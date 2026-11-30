@@ -399,6 +399,8 @@ local function handleCommand(msg)
         else
             AmazingHub:Print("Resistance scan unavailable.")
         end
+    elseif msg == "compat" or msg:match("^compat%s") then -- Amazing Hub: other addons (hub-extra/CompatGuard.lua)
+        if AmazingHub.CompatGuard then AmazingHub.CompatGuard.Command((msg:gsub("^compat%s*", ""))) end
     elseif msg == "errors" then
         AmazingHub:ShowErrors()
     elseif msg == "style" or msg:match("^style%s") then

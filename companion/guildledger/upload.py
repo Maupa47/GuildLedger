@@ -17,7 +17,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from . import discord, hubdata, loot
+from . import beacons, discord, hubdata, loot
 from .store import Spool
 
 log = logging.getLogger(__name__)
@@ -95,6 +95,7 @@ class Uploader:
                 res.rows += len(links)
             res.rows += self._loot(guild, name, res)
             res.rows += self._loot(guild, name, res, hubdata, "hub")  # shared/schema.md 8
+            res.rows += self._loot(guild, name, res, beacons, "beacons")  # shared/schema.md 9
             roster = self.spool.pending_roster(guild)
             if roster is not None:
                 data = build_file(guild, name if name != guild else None, self.collector, [], [], roster)

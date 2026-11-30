@@ -95,8 +95,8 @@ def test_settings_sections_and_world_map():
 def test_ledger_tab_is_built_in():
     toc = (HUB / "AmazingHub.toc").read_text("utf-8")
     assert toc.rstrip().endswith(
-        "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nUI\\NowWidgets.lua\nUI\\StyleProbe.lua\nUI\\StyleForever.lua\nUI\\StyleKit.lua\nUI\\StyleWire.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua")
-    for name in ("PackMigrate.lua", "PackTweaks.lua", "TableSort.lua", "ChatTag.lua", "WishImport.lua", "LedgerPanel.lua", "SettingsPlus.lua", "Windows.lua", "Links.lua", "ClearBox.lua", "Materials.lua", "Joined.lua", "SearchBox.lua", "OrderWhisper.lua", "NowWidgets.lua", "StyleProbe.lua", "StyleForever.lua", "StyleKit.lua", "StyleWire.lua",
+        "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nUI\\NowWidgets.lua\nUI\\StyleProbe.lua\nUI\\StyleForever.lua\nUI\\StyleKit.lua\nUI\\StyleWire.lua\nUI\\CompatGuard.lua\nUI\\CompatLadder.lua\nUI\\CompatLauncher.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua")
+    for name in ("PackMigrate.lua", "PackTweaks.lua", "TableSort.lua", "ChatTag.lua", "WishImport.lua", "LedgerPanel.lua", "SettingsPlus.lua", "Windows.lua", "Links.lua", "ClearBox.lua", "Materials.lua", "Joined.lua", "SearchBox.lua", "OrderWhisper.lua", "NowWidgets.lua", "StyleProbe.lua", "StyleForever.lua", "StyleKit.lua", "StyleWire.lua", "CompatGuard.lua", "CompatLadder.lua", "CompatLauncher.lua",
                  "ItemCatalog.lua"):
         assert (HUB / "UI" / name).read_bytes() == (ROOT / "addon" / "hub-extra" / name).read_bytes()
 
@@ -1007,3 +1007,9 @@ def test_no_global_functions_with_generic_names():
             if not declared and not name.startswith(("AmazingHub", "GuildLedger")):
                 found.append(f"{rel}: {name}")
     assert found == []
+
+
+def test_other_addons_guards_black_box_self_repair_and_launcher():
+    """K3/K4 (docs/dev/compat-instructions.md 9): Core guards, CompatGuard, CompatLadder, CompatLauncher."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_compat.lua"), HUB) == "ok"

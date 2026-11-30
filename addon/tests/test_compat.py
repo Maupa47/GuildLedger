@@ -28,6 +28,8 @@ ALLOWED_WRITES = {
     "SLASH_AMAZINGHUB1", "SLASH_AMAZINGHUB2", "BINDING_HEADER_AMAZINGHUB", "BINDING_NAME_AMAZINGHUB_TOGGLE",
     # the developer addon (admin's install only)
     "AmazingHubDevFeatures", "AmazingHubDevKit",
+    # the game's addon compartment calls the function the TOC names (hub-extra/CompatLauncher.lua)
+    "AmazingHub_OnAddonCompartmentClick",
 }
 # Names a careless addon leaves behind as globals: our code must never read them as globals (it would get
 # theirs). This is the "foreign-global tolerance" check, done on the compiled code.

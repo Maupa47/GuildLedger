@@ -205,14 +205,14 @@ end
 -- Schedule a one-shot callback after `delay` seconds
 function Compat.After(delay, fn)
     if C_Timer and C_Timer.After then
-        C_Timer.After(delay, fn)
+        C_Timer.After(delay, AmazingHub.Guarded and AmazingHub.Guarded(fn) or fn) -- Amazing Hub: guarded
     end
 end
 
 -- Create a repeating ticker (returns a ticker object with :Cancel())
 function Compat.NewTicker(interval, fn, iterations)
     if C_Timer and C_Timer.NewTicker then
-        return C_Timer.NewTicker(interval, fn, iterations)
+        return C_Timer.NewTicker(interval, AmazingHub.Guarded and AmazingHub.Guarded(fn) or fn, iterations) -- Amazing Hub
     end
     return nil
 end

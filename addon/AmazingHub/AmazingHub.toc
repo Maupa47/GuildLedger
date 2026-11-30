@@ -6,6 +6,7 @@
 ## SavedVariables: AmazingHubDB
 ## DefaultState: enabled
 ## IconTexture: Interface\AddOns\AmazingHub\Media\minimap-logo
+## AddonCompartmentFunc: AmazingHub_OnAddonCompartmentClick
 ## OptionalDeps: GuildLedger, AmazingHubDev
 ## X-License: MIT
 ## X-Category: Guild
@@ -233,5 +234,8 @@ UI\StyleProbe.lua
 UI\StyleForever.lua
 UI\StyleKit.lua
 UI\StyleWire.lua
+UI\CompatGuard.lua
+UI\CompatLadder.lua
+UI\CompatLauncher.lua
 Data\ItemCatalog.lua
 UI\ItemCatalog.lua

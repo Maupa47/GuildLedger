@@ -9,6 +9,7 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
+from guildledger.beacons import ROW_TYPES as BEACON_TYPES
 from guildledger.hubdata import ROW_TYPES as HUB_TYPES
 from guildledger.loot import ROW_TYPES as LOOT_TYPES
 
@@ -98,7 +99,7 @@ def decode(data: bytes, header: Header) -> dict[str, GuildRows]:
                 g.roster = (at, members)
         elif kind in LOOT_TYPES:
             g.loot.append((kind, obj))
-        elif kind in HUB_TYPES:
+        elif kind in HUB_TYPES or kind in BEACON_TYPES:  # beacons ride with the hub rows (shared/schema.md 9)
             g.hub.append((kind, obj))
         else:
             pass  # a newer companion's row type: counted, not used (never reject a whole upload for it)

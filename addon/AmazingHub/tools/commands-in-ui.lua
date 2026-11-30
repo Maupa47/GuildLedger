@@ -114,6 +114,7 @@ local IN_UI = {
   -- The Bank tab (issue #380); its sort and stop are the bar under the game's bank.
   bank        = { { "UI/Features.lua", 'id = "bank"' }, { "UI/GuildBankPanel.lua", "B:StartSort(B:OrganizableTabs())" } },
   ally        = { { "UI/AlliancePanel.lua", "ALLY():Create(" }, { "UI/AlliancePanel.lua", "ALLY():RequestJoin(" } },
+  compat      = { { "UI/SettingsPlus.lua", "AmazingHub.CompatGuard.Show()" } },
 }
 local ALIAS = {
   points = { "dkp" }, equity = { "lootequity" }, bulletin = { "board" }, polls = { "poll" },

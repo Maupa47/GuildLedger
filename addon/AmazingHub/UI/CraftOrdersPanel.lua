@@ -902,7 +902,7 @@ local function buildDialog()
     end
     input:SetScript("OnEnterPressed", function(self) setItem(self:GetText()); self:SetText(""); self:ClearFocus() end)
     if HandleModifiedItemClick then
-        hooksecurefunc("HandleModifiedItemClick", function(link)
+        (AmazingHub.OnShiftClick or function(_, f) hooksecurefunc("HandleModifiedItemClick", f) end)(AmazingHub, function(link) -- Amazing Hub: one shift-click hook
             if f:IsShown() and IsShiftKeyDown() and type(link) == "string" and link:match("item:%d+") then setItem(link) end
         end)
     end
@@ -1108,7 +1108,7 @@ local function itemHasCrafters(id)
 end
 
 if HandleModifiedItemClick and AmazingHub.CraftOrders then
-    hooksecurefunc("HandleModifiedItemClick", function(link)
+    (AmazingHub.OnShiftClick or function(_, f) hooksecurefunc("HandleModifiedItemClick", f) end)(AmazingHub, function(link) -- Amazing Hub: one shift-click hook
         if not (IsAltKeyDown() and not IsShiftKeyDown() and not IsControlKeyDown()) then return end
         if type(link) ~= "string" or AmazingHub.Compat.InCombat() then return end
         if AmazingHub:GetSetting("altClickCrafts") == false or busyFrameOpen() then return end

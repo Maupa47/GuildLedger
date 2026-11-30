@@ -135,6 +135,10 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
         refreshHairlines()
     end
 end)
+do -- Amazing Hub: the core events run guarded (other addons, hub-extra/CompatGuard.lua)
+    local raw = eventFrame.GetScript and eventFrame:GetScript("OnEvent")
+    if raw then eventFrame:SetScript("OnEvent", function(...) AmazingHub:SafeCall(raw, ...) end) end
+end
 
 ----------------------------------------------------------------------
 -- Initialization
@@ -523,7 +527,7 @@ function AmazingHub:RunStartup(name, entry, fn, ...)
         startup.stacks[name] = res.stack
         if entry and entry.feature then startup.failedFeatures[entry.feature] = name end
         if entry and entry.ui then startup.failedFeatures[entry.ui] = name end
-        self:RecordError(name .. ": " .. res.msg)
+        self:RecordError(name .. ": " .. res.msg, res.stack) -- Amazing Hub: with its stack
         -- Debug mode hands the whole error to the client's handler (BugSack,
         -- scriptErrors), the way an unguarded start-up always did.
         if self.Logger.debug and geterrorhandler then
@@ -667,7 +671,7 @@ function AmazingHub:HookGuildFrame()
     -- all, so the Raid tab (and every other tab) stays completely untainted.
     if ToggleGuildFrame and not self._guildHookInstalled then
         self._guildHookInstalled = true
-        hooksecurefunc("ToggleGuildFrame", function()
+        hooksecurefunc("ToggleGuildFrame", AmazingHub.GuardFeature("guildkey", function() -- Amazing Hub: guarded, self-repair
             if self._suppressGuildHijack then return end
             -- In combat the game will not let an addon hide Blizzard's guild frame, which holds protected
             -- pieces: hijacking then left both windows open side by side (#261). The key opens Blizzard's.
@@ -703,7 +707,7 @@ function AmazingHub:HookGuildFrame()
                 -- The toggle just closed the native frame: close ours to match.
                 self:HideFrontDoor()
             end
-        end)
+        end))
     end
 
     -- Add a "Amazing Hub" button to Blizzard's own guild frames so you can jump from
@@ -875,7 +879,11 @@ end
 local ERROR_RING_MAX = 50
 
 -- Push one message into the session error ring shown by /amazing errors.
-function AmazingHub:RecordError(msg)
+function AmazingHub:RecordError(msg, stack, feature)
+    local Compat = AmazingHub.Compat -- Amazing Hub: never a secret value; the saved black box (CompatGuard.lua)
+    if Compat and Compat.IsSecret and Compat.IsSecret(msg) then msg = "an error with a secret value" end
+    local G = AmazingHub.CompatGuard
+    if G and G.Note then pcall(G.Note, msg, stack, feature) end
     local ring = AmazingHub.State.errors
     ring[#ring + 1] = { msg = tostring(msg), when = (GetServerTime and GetServerTime()) or 0 }
     while #ring > ERROR_RING_MAX do table.remove(ring, 1) end
@@ -888,9 +896,85 @@ end
 -- Returns (ok, errOrResult). Use for event handlers and panel refreshes.
 function AmazingHub:SafeCall(fn, ...)
     if type(fn) ~= "function" then return false end
-    local ok, err = pcall(fn, ...)
-    if not ok then AmazingHub:RecordError(err) end
+    local ok, err, stack -- Amazing Hub: with the stack of what failed (hub-extra/CompatGuard.lua)
+    if select("#", ...) == 0 then
+        ok, err = xpcall(fn, AmazingHub.WithStack)
+    else
+        local args, n = { ... }, select("#", ...)
+        ok, err = xpcall(function() return fn(unpack(args, 1, n)) end, AmazingHub.WithStack)
+    end
+    if not ok then
+        if type(err) == "table" and err.__amzErr then err, stack = err.msg, err.stack end
+        AmazingHub:RecordError(err, stack)
+        AmazingHub.ReRaise(err, stack)
+    end
     return ok, err
+end
+
+-- Amazing Hub (other addons, docs/dev/compat-instructions.md 9.2): the error handler that keeps the stack, a guard
+-- that names its feature (and asks the self-repair ladder, hub-extra/CompatLadder.lua, whether the feature runs), a
+-- guard for chat filters (they must return their values), and one hook on HandleModifiedItemClick for every feature.
+function AmazingHub.WithStack(e)
+    local Compat = AmazingHub.Compat
+    if Compat and Compat.IsSecret and Compat.IsSecret(e) then e = "an error with a secret value" end
+    local okS, text = pcall(tostring, e)
+    return { __amzErr = true, msg = okS and text or "error", stack = debugstack and debugstack(2, 12, 0) or nil }
+end
+
+-- In debug mode a caught error still reaches the client's handler (BugSack): a guard never hides it from a developer.
+function AmazingHub.ReRaise(msg, stack)
+    if AmazingHub.Logger and AmazingHub.Logger.debug and geterrorhandler then
+        local okS, text = pcall(tostring, msg)
+        pcall(geterrorhandler(), (okS and text or "error") .. (stack and ("\n" .. stack) or ""))
+    end
+end
+
+function AmazingHub.GuardFeature(feature, fn)
+    return function(...)
+        local Ladder = AmazingHub.Ladder
+        if feature and Ladder and Ladder.On and not Ladder:On(feature) then return end
+        local args, n = { ... }, select("#", ...)
+        local ok, err = xpcall(function() return fn(unpack(args, 1, n)) end, AmazingHub.WithStack)
+        if not ok then
+            local msg, stack = err, nil
+            if type(err) == "table" and err.__amzErr then msg, stack = err.msg, err.stack end
+            AmazingHub:RecordError(msg, stack, feature)
+            AmazingHub.ReRaise(msg, stack)
+        end
+    end
+end
+
+function AmazingHub.Guarded(fn)
+    if type(fn) ~= "function" then return fn end
+    return AmazingHub.GuardFeature(nil, fn)
+end
+
+function AmazingHub.GuardFilter(filter)
+    local function pass(ok, ...)
+        if ok then return ... end
+        AmazingHub:RecordError((...), nil, "chattag")
+        return false
+    end
+    return function(...)
+        local Ladder = AmazingHub.Ladder
+        if Ladder and Ladder.On and not Ladder:On("chattag") then return false end
+        return pass(pcall(filter, ...))
+    end
+end
+
+local shiftListeners
+function AmazingHub:OnShiftClick(fn)
+    if not shiftListeners then
+        shiftListeners = {}
+        if hooksecurefunc and HandleModifiedItemClick then
+            hooksecurefunc("HandleModifiedItemClick", function(...)
+                local Compat = AmazingHub.Compat
+                if Compat and Compat.IsSecret and Compat.IsSecret(...) then return end
+                for i = 1, #shiftListeners do shiftListeners[i](...) end
+            end)
+        end
+    end
+    shiftListeners[#shiftListeners + 1] = AmazingHub.GuardFeature("shiftclick", fn)
 end
 
 ----------------------------------------------------------------------

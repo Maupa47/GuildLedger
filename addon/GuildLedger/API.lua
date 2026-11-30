@@ -13,6 +13,28 @@ local function ready() return not ns.disabled and S.DB() ~= nil end
 
 function API.Version() return S.VERSION end
 
+-- The one write the hub may make besides the settings (decision 2026-11-30): an error it caught, so the guild's
+-- collectors may hear of it (Beacon.lua: no names, a budget, see shared/schema.md 5). sig = 8 hex, feature = a short
+-- word, foreign = up to 3 addon folder names. Anything else is dropped. True when it was taken.
+function API.ReportError(sig, feature, foreign)
+    if not ready() or not ns.Beacon then return false end
+    return ns.Beacon.Report(sig, feature, foreign) and true or false
+end
+
+-- { errors (this session), heard (kinds of member error reports this collector holds), lines = { text, ... } }
+function API.GetCompat()
+    local out = { errors = ns.errors, heard = 0, lines = {} }
+    if not ready() then return out end
+    local db = S.DB()
+    for i, r in ipairs(type(db.errs) == "table" and db.errs or {}) do
+        if i > 10 then break end
+        out.lines[#out.lines + 1] = string.format("[%s] %s x%d: %s", tostring(r.sig), tostring(r.where), r.n or 1,
+            tostring(r.msg))
+    end
+    if ns.Beacon and ns.Beacon.HeardCount then out.heard = ns.Beacon.HeardCount() end
+    return out
+end
+
 function API.IsCollector() return ready() and S.IsCollector() or false end
 
 function API.GetModules()

@@ -48,12 +48,42 @@ function C.Clock()
     return GetTime and GetTime() or 0
 end
 
+-- Timer callbacks run guarded (other addons, docs/dev/compat-instructions.md 9.2): an error is recorded, never raised.
+local function guarded(where, fn)
+    return function(...)
+        if ns.Safe then return ns.Safe(where, fn, ...) end
+        return fn(...)
+    end
+end
+
 function C.After(seconds, fn)
-    if C_Timer and C_Timer.After then C_Timer.After(seconds, fn) end
+    if C_Timer and C_Timer.After then C_Timer.After(seconds, guarded("timer", fn)) end
 end
 
 function C.Ticker(seconds, fn)
-    if C_Timer and C_Timer.NewTicker then return C_Timer.NewTicker(seconds, fn) end
+    if C_Timer and C_Timer.NewTicker then return C_Timer.NewTicker(seconds, guarded("ticker", fn)) end
+end
+
+-- The loaded addons, sorted (C_AddOns, AddOnsDocumentation.lua in vendor-ref): for the error records' addon set.
+function C.LoadedAddons()
+    local A, names = C_AddOns, {}
+    if not (A and A.GetNumAddOns and A.GetAddOnInfo and A.IsAddOnLoaded) then return names end
+    for i = 1, A.GetNumAddOns() or 0 do
+        local name = A.GetAddOnInfo(i)
+        if type(name) == "string" and not IsSecret(name) and A.IsAddOnLoaded(i) then names[#names + 1] = name end
+    end
+    table.sort(names)
+    return names
+end
+
+function C.Stack()
+    if debugstack then return debugstack(3, 12, 0) end
+end
+
+function C.Build()
+    if not GetBuildInfo then return "?" end
+    local v, b = GetBuildInfo()
+    return tostring(v) .. "." .. tostring(b)
 end
 
 function C.PlayerName()

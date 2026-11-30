@@ -633,11 +633,35 @@ function Plus.BuildMap(F)
 end
 
 ----------------------------------------------------------------------
+-- Other addons (0.8.0, CompatGuard.lua / CompatLadder.lua): what stepped back, and the report for Discord
+----------------------------------------------------------------------
+function Plus.BuildCompat(F)
+    local G, Ladder = AmazingHub.CompatGuard, AmazingHub.Ladder
+    if not G then return end
+    F:Section("Other addons")
+    F:Note("When another addon gets in the way, Amazing Hub records the error and, if one of its own features keeps"
+        .. " failing, switches that feature off for the session. Nothing of the other addon is changed.")
+    local function off()
+        local list = Ladder and Ladder.Off and Ladder.Off() or {}
+        local names = {}
+        for _, o in ipairs(list) do names[#names + 1] = o.label end
+        return #names > 0 and ("Switched off now: " .. table.concat(names, "; ")) or "Every feature runs normally."
+    end
+    local note = F:Note(off())
+    F:Sync(function() if note and note.SetText then note:SetText(off()) end end)
+    F:Buttons({
+        { "Report for Discord", function() AmazingHub.CompatGuard.Show() end, w = 170 },
+        { "Try every feature again", function() if Ladder then Ladder:Reset() end; F:Refresh() end, w = 190 },
+    }, { gap = 10 })
+end
+
+----------------------------------------------------------------------
 -- Hook into upstream's Settings pages
 ----------------------------------------------------------------------
 
 local EXTRA = { chat = Plus.BuildMessages, profile = Plus.BuildCollector,
-    interface = function(F) Plus.BuildNow(F); Plus.BuildLook(F); Plus.BuildRoster(F); Plus.BuildMap(F) end }
+    interface = function(F) Plus.BuildNow(F); Plus.BuildLook(F); Plus.BuildRoster(F); Plus.BuildMap(F) end,
+    data = Plus.BuildCompat }
 -- upstream's page keys, and the old ones it still accepts (UI/SettingsPanel.lua OLD_KEYS); anything else is "profile"
 local KNOWN = { profile = true, interface = true, chat = true, modules = true, rules = true, data = true }
 local OLD_KEYS = { general = "profile", raid = "rules", officer = "rules", about = "data" }

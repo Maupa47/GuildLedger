@@ -266,8 +266,8 @@ local function BuildFinder()
     -- Shift-click an item anywhere → query it (only while the finder is open).
     if not f._clickHooked and HandleModifiedItemClick then
         f._clickHooked = true
-        hooksecurefunc("HandleModifiedItemClick", function(link)
-            if not f:IsShown() or not IsShiftKeyDown() or not link then return end
+        (AmazingHub.OnShiftClick or function(_, f) hooksecurefunc("HandleModifiedItemClick", f) end)(AmazingHub, function(link) -- Amazing Hub: one shift-click hook
+            if not f:IsShown() or not IsShiftKeyDown() or type(link) ~= "string" then return end
             local id = tonumber(link:match("item:(%d+)"))
             if id then f.RunQuery(id) end
         end)

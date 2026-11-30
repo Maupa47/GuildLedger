@@ -96,7 +96,7 @@ local function acceptLinks(box)
         end
     end
     if HandleModifiedItemClick then
-        hooksecurefunc("HandleModifiedItemClick", function(link) if IsShiftKeyDown() then insert(link) end end)
+        (AmazingHub.OnShiftClick or function(_, f) hooksecurefunc("HandleModifiedItemClick", f) end)(AmazingHub, function(link) if IsShiftKeyDown() then insert(link) end end) -- Amazing Hub
     end
     if ChatEdit_InsertLink then hooksecurefunc("ChatEdit_InsertLink", insert) end
 end

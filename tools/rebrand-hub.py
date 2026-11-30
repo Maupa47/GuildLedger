@@ -541,6 +541,62 @@ PATCHES: list[tuple[str, str, str, str]] = [
     ("UI/GuildBankPanel.lua", "        if host and host:IsShown() then b:SetPoint(\"BOTTOMLEFT\", host, \"TOPLEFT\", 0, 4)",
      "        if host and host:IsVisible() then b:SetPoint(\"BOTTOMLEFT\", host, \"TOPLEFT\", 0, 4)",
      "guild bank sell bar: anchor only to a visible bank"),
+    # Other addons, K3/K4 (docs/dev/compat-instructions.md 9): guards with stacks, one shift-click hook, guarded chat
+    # filters, the guild key's self-repair, /amazing compat (hub-extra/CompatGuard.lua, CompatLadder.lua).
+    ('Core/Core.lua',
+     'function AmazingHub:RecordError(msg)\n    local ring = AmazingHub.State.errors\n',
+     'function AmazingHub:RecordError(msg, stack, feature)\n    local Compat = AmazingHub.Compat -- Amazing Hub: never a secret value; the saved black box (CompatGuard.lua)\n    if Compat and Compat.IsSecret and Compat.IsSecret(msg) then msg = "an error with a secret value" end\n    local G = AmazingHub.CompatGuard\n    if G and G.Note then pcall(G.Note, msg, stack, feature) end\n    local ring = AmazingHub.State.errors\n',
+     'errors: the saved black box'),
+    ('Core/Core.lua',
+     '-- pcall a function, capturing any error into AmazingHub.State.errors.\n-- Returns (ok, errOrResult). Use for event handlers and panel refreshes.\nfunction AmazingHub:SafeCall(fn, ...)\n    if type(fn) ~= "function" then return false end\n    local ok, err = pcall(fn, ...)\n    if not ok then AmazingHub:RecordError(err) end\n    return ok, err\nend',
+     '-- pcall a function, capturing any error into AmazingHub.State.errors.\n-- Returns (ok, errOrResult). Use for event handlers and panel refreshes.\nfunction AmazingHub:SafeCall(fn, ...)\n    if type(fn) ~= "function" then return false end\n    local ok, err, stack -- Amazing Hub: with the stack of what failed (hub-extra/CompatGuard.lua)\n    if select("#", ...) == 0 then\n        ok, err = xpcall(fn, AmazingHub.WithStack)\n    else\n        local args, n = { ... }, select("#", ...)\n        ok, err = xpcall(function() return fn(unpack(args, 1, n)) end, AmazingHub.WithStack)\n    end\n    if not ok then\n        if type(err) == "table" and err.__amzErr then err, stack = err.msg, err.stack end\n        AmazingHub:RecordError(err, stack)\n        AmazingHub.ReRaise(err, stack)\n    end\n    return ok, err\nend\n\n-- Amazing Hub (other addons, docs/dev/compat-instructions.md 9.2): the error handler that keeps the stack, a guard\n-- that names its feature (and asks the self-repair ladder, hub-extra/CompatLadder.lua, whether the feature runs), a\n-- guard for chat filters (they must return their values), and one hook on HandleModifiedItemClick for every feature.\nfunction AmazingHub.WithStack(e)\n    local Compat = AmazingHub.Compat\n    if Compat and Compat.IsSecret and Compat.IsSecret(e) then e = "an error with a secret value" end\n    local okS, text = pcall(tostring, e)\n    return { __amzErr = true, msg = okS and text or "error", stack = debugstack and debugstack(2, 12, 0) or nil }\nend\n\n-- In debug mode a caught error still reaches the client\'s handler (BugSack): a guard never hides it from a developer.\nfunction AmazingHub.ReRaise(msg, stack)\n    if AmazingHub.Logger and AmazingHub.Logger.debug and geterrorhandler then\n        local okS, text = pcall(tostring, msg)\n        pcall(geterrorhandler(), (okS and text or "error") .. (stack and ("\\n" .. stack) or ""))\n    end\nend\n\nfunction AmazingHub.GuardFeature(feature, fn)\n    return function(...)\n        local Ladder = AmazingHub.Ladder\n        if feature and Ladder and Ladder.On and not Ladder:On(feature) then return end\n        local args, n = { ... }, select("#", ...)\n        local ok, err = xpcall(function() return fn(unpack(args, 1, n)) end, AmazingHub.WithStack)\n        if not ok then\n            local msg, stack = err, nil\n            if type(err) == "table" and err.__amzErr then msg, stack = err.msg, err.stack end\n            AmazingHub:RecordError(msg, stack, feature)\n            AmazingHub.ReRaise(msg, stack)\n        end\n    end\nend\n\nfunction AmazingHub.Guarded(fn)\n    if type(fn) ~= "function" then return fn end\n    return AmazingHub.GuardFeature(nil, fn)\nend\n\nfunction AmazingHub.GuardFilter(filter)\n    local function pass(ok, ...)\n        if ok then return ... end\n        AmazingHub:RecordError((...), nil, "chattag")\n        return false\n    end\n    return function(...)\n        local Ladder = AmazingHub.Ladder\n        if Ladder and Ladder.On and not Ladder:On("chattag") then return false end\n        return pass(pcall(filter, ...))\n    end\nend\n\nlocal shiftListeners\nfunction AmazingHub:OnShiftClick(fn)\n    if not shiftListeners then\n        shiftListeners = {}\n        if hooksecurefunc and HandleModifiedItemClick then\n            hooksecurefunc("HandleModifiedItemClick", function(...)\n                local Compat = AmazingHub.Compat\n                if Compat and Compat.IsSecret and Compat.IsSecret(...) then return end\n                for i = 1, #shiftListeners do shiftListeners[i](...) end\n            end)\n        end\n    end\n    shiftListeners[#shiftListeners + 1] = AmazingHub.GuardFeature("shiftclick", fn)\nend',
+     'errors: SafeCall keeps the stack; guards; one shift-click hook'),
+    ('Core/Core.lua',
+     '        self:RecordError(name .. ": " .. res.msg)\n',
+     '        self:RecordError(name .. ": " .. res.msg, res.stack) -- Amazing Hub: with its stack\n',
+     'errors: start-up failures keep their stack'),
+    ('Core/Core.lua',
+     '    end\nend)\n\n----------------------------------------------------------------------\n-- Initialization\n',
+     '    end\nend)\ndo -- Amazing Hub: the core events run guarded (other addons, hub-extra/CompatGuard.lua)\n    local raw = eventFrame.GetScript and eventFrame:GetScript("OnEvent")\n    if raw then eventFrame:SetScript("OnEvent", function(...) AmazingHub:SafeCall(raw, ...) end) end\nend\n\n----------------------------------------------------------------------\n-- Initialization\n',
+     'errors: the core event frame is guarded'),
+    ('Core/Core.lua',
+     '        hooksecurefunc("ToggleGuildFrame", function()\n',
+     '        hooksecurefunc("ToggleGuildFrame", AmazingHub.GuardFeature("guildkey", function() -- Amazing Hub: guarded, self-repair\n',
+     'guild key: the hook is guarded and can step back'),
+    ('Core/Core.lua',
+     '            end\n        end)\n    end\n\n    -- Add a "Amazing Hub" button to Blizzard\'s own guild frames',
+     '            end\n        end))\n    end\n\n    -- Add a "Amazing Hub" button to Blizzard\'s own guild frames',
+     "guild key: the guard's closing bracket"),
+    ('Core/Compat.lua',
+     '        C_Timer.After(delay, fn)\n',
+     '        C_Timer.After(delay, AmazingHub.Guarded and AmazingHub.Guarded(fn) or fn) -- Amazing Hub: guarded\n',
+     'timers: Compat.After callbacks are guarded'),
+    ('Core/Compat.lua',
+     '        return C_Timer.NewTicker(interval, fn, iterations)\n',
+     '        return C_Timer.NewTicker(interval, AmazingHub.Guarded and AmazingHub.Guarded(fn) or fn, iterations) -- Amazing Hub\n',
+     'timers: Compat.NewTicker callbacks are guarded'),
+    ('Modules/LootMaster.lua',
+     '        hooksecurefunc("HandleModifiedItemClick", function(_, itemLocation)\n',
+     '        (AmazingHub.OnShiftClick or function(_, f) hooksecurefunc("HandleModifiedItemClick", f) end)(AmazingHub, function(_, itemLocation) -- Amazing Hub: one shift-click hook\n',
+     'shift-click: loot master'),
+    ('UI/CraftFinder.lua',
+     '        hooksecurefunc("HandleModifiedItemClick", function(link)\n            if not f:IsShown() or not IsShiftKeyDown() or not link then return end\n',
+     '        (AmazingHub.OnShiftClick or function(_, f) hooksecurefunc("HandleModifiedItemClick", f) end)(AmazingHub, function(link) -- Amazing Hub: one shift-click hook\n            if not f:IsShown() or not IsShiftKeyDown() or type(link) ~= "string" then return end\n',
+     'shift-click: craft finder, and only a link that is text'),
+    ('UI/GuildBankPanel.lua',
+     '        hooksecurefunc("HandleModifiedItemClick", function(link) if IsShiftKeyDown() then insert(link) end end)\n',
+     '        (AmazingHub.OnShiftClick or function(_, f) hooksecurefunc("HandleModifiedItemClick", f) end)(AmazingHub, function(link) if IsShiftKeyDown() then insert(link) end end) -- Amazing Hub\n',
+     'shift-click: guild bank'),
+    ('Core/Commands.lua',
+     '    elseif msg == "errors" then\n',
+     '    elseif msg == "compat" or msg:match("^compat%s") then -- Amazing Hub: other addons (hub-extra/CompatGuard.lua)\n        if AmazingHub.CompatGuard then AmazingHub.CompatGuard.Command((msg:gsub("^compat%s*", ""))) end\n    elseif msg == "errors" then\n',
+     '/amazing compat'),
+    # /amazing compat has its way in from the interface: Settings > Data > Other addons (hub-extra/SettingsPlus.lua).
+    ("tools/commands-in-ui.lua",
+     "  ally        = { { \"UI/AlliancePanel.lua\", \"ALLY():Create(\" }, { \"UI/AlliancePanel.lua\", \"ALLY():RequestJoin(\" } },\n}\n",
+     "  ally        = { { \"UI/AlliancePanel.lua\", \"ALLY():Create(\" }, { \"UI/AlliancePanel.lua\", \"ALLY():RequestJoin(\" } },\n"
+     "  compat      = { { \"UI/SettingsPlus.lua\", \"AmazingHub.CompatGuard.Show()\" } },\n}\n",
+     "test: /amazing compat is in Settings"),
     # Loot equity: plain words.
     ("UI/LootWindow.lua",
      "countText:SetText(string.format(L[\"%d members with loot/raid history\"], #rows))",
@@ -968,6 +1024,12 @@ PATCHES: list[tuple[str, str, str, str]] = [
 
 # Patches whose anchor occurs a known number of times: (file, old, new, why, times).
 PATCHES_ALL: list[tuple[str, str, str, str, int]] = [
+    ('UI/CraftOrdersPanel.lua', 'hooksecurefunc("HandleModifiedItemClick", function(link)\n',
+     '(AmazingHub.OnShiftClick or function(_, f) hooksecurefunc("HandleModifiedItemClick", f) end)(AmazingHub, function(link) -- Amazing Hub: one shift-click hook\n',
+     'shift-click: craft orders', 2),
+    ('Modules/ChatTweaks.lua', 'self:_MakeFilter())',
+     '(AmazingHub.GuardFilter or function(x) return x end)(self:_MakeFilter()))',
+     'chat tag: the filters are guarded and can step back', 3),
     ("tools/site-loot.lua", "== \"Chaupa Costa\"", "== OWN",
      "test fixture: the original test character's name", 4),
     ("tools/site-loot.lua", "wl[\"chaupa costa\"]", "wl[OWN:lower()]", "test fixture: the same name as a key", 4),
@@ -980,7 +1042,7 @@ PATCHES_ALL: list[tuple[str, str, str, str, int]] = [
 
 # Our own hub files: (file in addon/hub-extra, folder in the hub). Appended to the TOC in this order. The item
 # catalogue's data (tools/build-catalog.py) comes before the file that hands it to the wishlist.
-EXTRAS = [("PackMigrate.lua", "UI"), ("PackTweaks.lua", "UI"), ("TableSort.lua", "UI"), ("ChatTag.lua", "UI"), ("WishImport.lua", "UI"), ("LedgerPanel.lua", "UI"), ("SettingsPlus.lua", "UI"), ("Windows.lua", "UI"), ("Links.lua", "UI"), ("ClearBox.lua", "UI"), ("Materials.lua", "UI"), ("Joined.lua", "UI"), ("SearchBox.lua", "UI"), ("OrderWhisper.lua", "UI"), ("NowWidgets.lua", "UI"), ("StyleProbe.lua", "UI"), ("StyleForever.lua", "UI"), ("StyleKit.lua", "UI"), ("StyleWire.lua", "UI"),
+EXTRAS = [("PackMigrate.lua", "UI"), ("PackTweaks.lua", "UI"), ("TableSort.lua", "UI"), ("ChatTag.lua", "UI"), ("WishImport.lua", "UI"), ("LedgerPanel.lua", "UI"), ("SettingsPlus.lua", "UI"), ("Windows.lua", "UI"), ("Links.lua", "UI"), ("ClearBox.lua", "UI"), ("Materials.lua", "UI"), ("Joined.lua", "UI"), ("SearchBox.lua", "UI"), ("OrderWhisper.lua", "UI"), ("NowWidgets.lua", "UI"), ("StyleProbe.lua", "UI"), ("StyleForever.lua", "UI"), ("StyleKit.lua", "UI"), ("StyleWire.lua", "UI"), ("CompatGuard.lua", "UI"), ("CompatLadder.lua", "UI"), ("CompatLauncher.lua", "UI"),
           ("Data/ItemCatalog.lua", "Data"), ("ItemCatalog.lua", "UI")]
 
 # Files that call the chat globals directly get guarded file-locals in front, so no code path sends past the guard.
@@ -1014,6 +1076,7 @@ TOC_HEADER =f"""## Interface: 16001
 ## SavedVariables: AmazingHubDB
 ## DefaultState: enabled
 ## IconTexture: Interface\\AddOns\\AmazingHub\\Media\\minimap-logo
+## AddonCompartmentFunc: AmazingHub_OnAddonCompartmentClick
 ## OptionalDeps: GuildLedger, AmazingHubDev
 ## X-License: MIT
 ## X-Category: Guild

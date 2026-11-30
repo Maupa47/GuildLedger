@@ -8,6 +8,7 @@ ns.Store = S
 S.VERSION = "0.7.0"
 S.SCHEMA = 3
 S.MAX_LINKS = 500 -- collector: link requests kept until the companion uploads them (ring buffer)
+S.MAX_BEACONS = 500 -- collector: error reports heard from members (shared/schema.md 9), ring buffer
 S.MEMBER_MAX = 2000 -- member role: lines kept for collectors (CLAUDE.md 5.7)
 S.MEMBER_AGE = 3 * 86400
 S.MAX_CHAT = 20000
@@ -323,6 +324,19 @@ function S.AddLink(clubId, row)
     end
     g.links[#g.links + 1] = row
     while #g.links > S.MAX_LINKS do table.remove(g.links, 1) end
+    S.unsaved = S.unsaved + 1
+    return true
+end
+
+-- Collector: an error report from a member (Beacon.lua). One row per signature, member and day (the id).
+function S.AddBeacon(clubId, row)
+    local g = S.Guild(clubId)
+    g.beacons = g.beacons or {}
+    for _, r in ipairs(g.beacons) do
+        if r.id == row.id then return false end
+    end
+    g.beacons[#g.beacons + 1] = row
+    while #g.beacons > S.MAX_BEACONS do table.remove(g.beacons, 1) end
     S.unsaved = S.unsaved + 1
     return true
 end

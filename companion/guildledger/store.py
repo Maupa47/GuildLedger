@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterator
 
-from . import hubdata, loot
+from . import beacons, hubdata, loot
 from .svparse import as_dict, as_list
 
 log = logging.getLogger(__name__)
@@ -78,6 +78,7 @@ class ImportResult:
     events_updated: int = 0  # actor filled in on a log row
     members_new: int = 0
     links_new: int = 0
+    beacons_new: int = 0  # addon error reports from members (shared/schema.md 9)
     skipped: int = 0  # malformed rows
     min_ts: int | None = None  # oldest timestamp among changed chat/event rows
     guilds: list[str] = field(default_factory=list)
@@ -88,7 +89,7 @@ class ImportResult:
     @property
     def changed(self) -> int:
         return (self.chat_new + self.chat_updated + self.chat_merged + self.events_new + self.events_updated
-                + self.members_new + self.links_new)
+                + self.members_new + self.links_new + self.beacons_new)
 
     def summary(self) -> str:
         return (f"chat +{self.chat_new} (updated {self.chat_updated}, merged {self.chat_merged}), "
@@ -106,6 +107,7 @@ class Spool:
         self.db.executescript(_DDL)
         loot.ensure(self.db)  # Amazing Hub's loot data (shared/schema.md 7)
         hubdata.ensure(self.db)  # professions, guild bank, alt links (shared/schema.md 8)
+        beacons.ensure(self.db)  # addon error reports from members (shared/schema.md 9)
         self._migrate()
 
     def _migrate(self) -> None:
@@ -162,6 +164,7 @@ class Spool:
                     members = [dict(m, g=guid) for guid, m in roster.items() if isinstance(m, dict)]
                     self.import_roster(guild, _int(g.get("rosterAt")), members, res)
                 self._supersede(guild)
+        res.beacons_new = beacons.import_sv(self.db, root, collector)  # shared/schema.md 9
         return res
 
     def import_rows(self, guild: str, name: str | None, chat: list[Any], events: list[Any],

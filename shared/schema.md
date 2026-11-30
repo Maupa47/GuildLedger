@@ -134,6 +134,7 @@ dropped), held during a boss-fight lock or a throttle. Every message ≤ 255 byt
 | `L` link request | a member who typed `/gl link CODE` | at once, then every 3 min until a collector answers `Y`, at most 30 min | HIGH | ≤ 10 per linking member |
 | `Y` link received | collectors | answer to `L`, ≤ 1 per code per minute | HIGH | ≤ 1 per `L` |
 | `A` alt | characters of an account that requested a link | once per session, 45 s after login | HIGH | ≤ 1 per login of a linked account |
+| `E` error report (0.8.0) | any player whose GuildLedger or Amazing Hub caught an error (Beacon.lua) | a random 60–300 s after the error; at most 3 per session; never during a boss-fight lock; not at all once 5 other members reported the same signature that day (every client hears every report) | BULK | an error every member hits at once: ≤ 1 000 × 1 over 4 minutes (≈ 4/s), stopping as soon as each client has heard 5; typical: a few per evening |
 | `P` map position | players with sharing on (on by default since decision 6) | only while a `V` for their zone or a parent map was heard in the last 45 s; only after moving 15 units or every 30 s; at most 1 per 3 s with up to 10 sharers heard on that map in the last 30 s, 1 per 5 s with up to 30, 1 per 10 s with more (0.7.0; older clients: 1 per 10 s) | HIGH | 10 sharers: 3.3/s; 30 sharers at 5 s: 6/s; 50 at 10 s: 5/s; nobody looking: 0 |
 
 Receivers: every online GuildLedger client receives every message; handling one is a table lookup (no
@@ -227,3 +228,24 @@ recipes JSON, extra JSON, src, seen_at, uploaded)`, `bank_tabs(guild, tab, name,
 uploaded)`, `bank_money(guild, read_at, copper, read_by, uploaded)`, `bank_log(guild, id, ts_utc, stream, kind, who,
 item_id, count, copper, tab2, first_collector, uploaded, posted)`, `alt_links(guild, alt, main, author, ts, removed,
 legacy, uploaded)`. Discord use: phase D4 (professions) and D5 (bank); the ledger goes to an officers' channel only.
+
+## 9. Addon error reports (0.8.0, 2026-11-30; docs/dev/compat-instructions.md 9.2 and 12)
+
+Message `E` (section 5): `E TAB sig TAB feature TAB version TAB addonSet TAB others`. `sig` = 8 hex, the same on every
+client for the same error (a hash of the message with numbers and quoted text taken out, plus the first stack line
+of our own code); `feature` ≤ 24 characters `[A-Za-z0-9_.-]` (a hub file name such as `Minimap`, or `GL.<where>` for
+GuildLedger); `version` the pack version; `addonSet` 8 hex, a hash of the sender's loaded addon list; `others` up
+to 3 addon folder names (≤ 32 characters each, comma separated) found in the error's stack. **Never** message text,
+character names or chat.
+
+Collectors keep what they hear in `guilds["<clubId>"].beacons` (ring buffer, 500): `{ id = sig|w|day, t, sig, f, v,
+s, x (others, comma separated), w }`, where `w` = 8 hex hash of the sender's name (members are counted, not named).
+Every client also keeps its own errors in `GuildLedgerDB.errs` (50 kinds: sig, where, msg with double-quoted text
+blanked, stack, n, first, last, ver, build, foreign) and Amazing Hub in `AmazingHubDB.compat.errors` (100 kinds, same
+idea) and `AmazingHubDB.compat.strikes` (self-repair, CompatLadder.lua). Neither is uploaded.
+
+Companion and bot: table `beacons(guild, id, ts_utc, sig, feature, version, addon_set, others, sender, first_collector,
+uploaded, PRIMARY KEY(guild, id))`, insert if absent (`companion/guildledger/beacons.py`). Upload row type `beacon`
+(keys t sig f v s x w) in the same files as hub rows. The bot's daily `#gl-ops` report lists the day's signatures by
+the number of members, with the other addons most of them had ("`0a1b2c3d` Minimap: **14** members, 13 of them with
+FarmHud").

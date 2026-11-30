@@ -14,7 +14,7 @@ import time
 from datetime import datetime, timedelta, tzinfo
 from typing import Any
 
-from guildledger import discord
+from guildledger import beacons, discord
 from guildledger.config import resolve_tz
 
 from ..store import Archive
@@ -74,6 +74,10 @@ def build_report(archive: Archive, start: int, end: int, tz: tzinfo | None) -> s
                              " AND ts_utc >= ? AND ts_utc < ? GROUP BY kind", (guild, start, end)).fetchall())
         if ev:
             lines.append("Roster: " + ", ".join(f"{k} {v}" for k, v in sorted(ev.items())))
+        errs = beacons.report_lines(db, guild, start, end)  # addon errors members' clients reported (schema.md 9)
+        if errs:
+            lines.append("Addon errors reported by members:")
+            lines += [f"• {line}" for line in errs]
     up = db.execute("SELECT collector, COUNT(*), SUM(rows), SUM(status='rejected') FROM uploads"
                     " WHERE received_at >= ? AND received_at < ? GROUP BY collector ORDER BY collector",
                     (start, end)).fetchall()

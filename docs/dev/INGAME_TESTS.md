@@ -864,3 +864,18 @@ No game needed for K1: the checks are tests (`addon/tests/test_compat.py`). K0 n
 Result (2026-11-30): K0-1 dropped (decision D1: nobody uses the other *Guild Ledger*). The admin installed about 400
 addons (736 folders, 9 GB); the snapshot holds them all.
 
+## Other addons K3 and K4: guards, black box, self-repair, error reports (2026-11-30) — with the lab round
+
+Install as usual (`.\tools\install.ps1 -Copy`, `/reload`). Turn on the developer addon for K-2 and K-3.
+
+| # | Do | Expect |
+|---|---|---|
+| K-1 | `/amazing compat` (or Settings > Data > Other addons > Report for Discord) | a window with a copy box: versions, the loaded addons with versions, "Stepped back: nothing", errors recorded |
+| K-2 | `/amazing compat test chattag` three times within a minute (developer addon), then open the hub | no chat line at the moment it happens; the footer says "1 off"; one line on opening the hub; `/amazing compat` says "Tag in front of guild chat lines ... failed 3 times"; guild chat lines have no tag |
+| K-3 | Settings > Data > Other addons > Try every feature again | the tag is back; the footer has no "off" |
+| K-4 | with EllesmereUI (its Blizzard skins) or ClassicUI Forever loaded: press the guild key | Blizzard's (or their) guild window opens and stays; no error; `/amazing compat` names the reason; the hub opens by `/amazing`, its key binding, the minimap button and the addon compartment (the list under the minimap's addon button) |
+| K-5 | with a panel addon that shows LibDataBroker launchers (e.g. an info bar) | an "Amazing Hub" entry that opens the hub |
+| K-6 | as a member with an error (K-2 on a second account), wait 5 minutes; on the collector `/gl status` | "Addon error reports: ... heard 1 from members, kept 1 for the Discord report"; after the companion's upload the next daily `#gl-ops` report lists the signature with "1 member" |
+| K-7 | with `/amazing debug` on, K-2 again | BugSack (or the game's error window) shows the error as well |
+
+Result: (pending)

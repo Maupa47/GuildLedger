@@ -14,7 +14,7 @@ from guildledger.svparse import parse  # noqa: E402
 
 ADDON_DIR = (ROOT / "addon" / "GuildLedger").as_posix()
 STUB = (Path(__file__).parent / "wowstub.lua").as_posix()
-FILES = ["Compat.lua", "Store.lua", "Core.lua", "Comms.lua", "Chat.lua", "Roster.lua", "Relay.lua", "Map.lua", "Link.lua", "Kudos.lua", "Welcome.lua", "API.lua"]  # TOC order
+FILES = ["Compat.lua", "Store.lua", "Core.lua", "Comms.lua", "Chat.lua", "Roster.lua", "Relay.lua", "Map.lua", "Link.lua", "Kudos.lua", "Welcome.lua", "Beacon.lua", "API.lua"]  # TOC order
 
 ALIA = ("Alia Testwood", "Player-1111-0000AAAA")
 BRAM = ("Bram Exampleson", "Player-1111-0000BBBB")

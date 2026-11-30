@@ -575,6 +575,7 @@ function M.Status()
         ns.Line(string.format("Lines given to collectors since login: %d.", stats.answered))
     end
     Comms.StatusLines()
+    for _, line in ipairs(ns.Beacon and ns.Beacon.StatusLines() or {}) do ns.Line(line) end
     local names = {}
     for who in pairs(collectors) do names[#names + 1] = who end
     table.sort(names)

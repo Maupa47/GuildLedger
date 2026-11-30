@@ -43,8 +43,13 @@ to 4). Tested by the admin in one session (2026-11-30): A1 to A22 pass.
 `tools/compat-scan.py`), every global read and write checked from the compiled code (`addon/tests/test_compat.py`),
 findings F1 to F9 in docs/dev/COMPAT_REPORT.md. F1 closed by decision D1. K2 done (2026-11-30): 736 folders, 306 projects
 scanned in under 4 minutes (`python tools/compat-scan.py --corpus ...`): no hard conflict, 23 "likely" read by hand
-(COMPAT_REPORT part 3), one fixed on our side (guild bank bars and bag addons). Next: K3 (guards, saved error
-records, one shift-click hook, minimap launcher, gamepad). Open by decision (D2): side
+(COMPAT_REPORT part 3), one fixed on our side (guild bank bars and bag addons). K3 and K4 built together
+(2026-11-30, decisions D2, D3, D5): guarded entry points with stacks, the saved black box and `/amazing compat`
+(Settings > Data > Other addons), one shift-click hook, a LibDataBroker launcher and the addon compartment, self-repair
+ladders with a breaker and probation, a registry (ClassicUI Forever, EllesmereUI's skins, the hub's upstream take the
+guild key), and error reports to the collectors (kind E) counted in the daily `#gl-ops` report. Not seen in game yet:
+checks K-1 to K-7. Next: K5, the lab (dev addon that switches addon sets and runs the smoke steps, plus a collector
+script), then the in-game round K6. Open by decision (D2): side
 tabs in place of the tab row.
 
 The community plan is complete and pack 0.7.0 is public. Checked 2026-11-26: hub round H-c (H48-H52), hub data

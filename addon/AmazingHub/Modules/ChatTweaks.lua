@@ -141,17 +141,17 @@ end
 function ChatTweaks:_RegisterFilters()
     if not ChatFrame_AddMessageEventFilter then return end
     if AmazingHub.db.chatTweaks.guild ~= false then
-        ChatFrame_AddMessageEventFilter("CHAT_MSG_GUILD", self:_MakeFilter())
+        ChatFrame_AddMessageEventFilter("CHAT_MSG_GUILD", (AmazingHub.GuardFilter or function(x) return x end)(self:_MakeFilter()))
     end
     if AmazingHub.db.chatTweaks.officer ~= false then
-        ChatFrame_AddMessageEventFilter("CHAT_MSG_OFFICER", self:_MakeFilter())
+        ChatFrame_AddMessageEventFilter("CHAT_MSG_OFFICER", (AmazingHub.GuardFilter or function(x) return x end)(self:_MakeFilter()))
     end
     -- Whispers, party and raid (#429): always hooked, each line checked against its setting, so the
     -- setting takes effect without a reload. Only a guild member (in the cache) gets a prefix.
     local others = {}
     for event in pairs(EVENT_SETTING) do others[#others + 1] = event end
     table.sort(others)
-    for _, event in ipairs(others) do ChatFrame_AddMessageEventFilter(event, self:_MakeFilter()) end
+    for _, event in ipairs(others) do ChatFrame_AddMessageEventFilter(event, (AmazingHub.GuardFilter or function(x) return x end)(self:_MakeFilter())) end
 end
 
 ----------------------------------------------------------------------

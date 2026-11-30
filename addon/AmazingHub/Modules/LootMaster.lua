@@ -363,7 +363,7 @@ function LootMaster:HookBagClicks()
             LootMaster:RollFromBagClick(btn:GetParent():GetID(), btn:GetID())
         end)
     elseif HandleModifiedItemClick then
-        hooksecurefunc("HandleModifiedItemClick", function(_, itemLocation)
+        (AmazingHub.OnShiftClick or function(_, f) hooksecurefunc("HandleModifiedItemClick", f) end)(AmazingHub, function(_, itemLocation) -- Amazing Hub: one shift-click hook
             if not (itemLocation and itemLocation.IsBagAndSlot and itemLocation:IsBagAndSlot()) then return end
             local bagId, slotId = itemLocation:GetBagAndSlot()
             -- The player's own bags: backpack 0, four bags, the reagent bag. The bank's are

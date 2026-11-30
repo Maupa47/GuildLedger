@@ -73,9 +73,69 @@ function ns.Debug(msg, quiet)
     while #db.diag > 400 do table.remove(db.diag, 1) end
 end
 
-local function reportError(where, err)
+-- A short, stable hash: the same text gives the same 8 hex digits on every client (the hub's CompatGuard.Hash).
+function ns.Hash(s)
+    local h = 5381
+    for i = 1, #s do h = (h * 33 + s:byte(i)) % 4294967296 end
+    return string.format("%08x", h)
+end
+
+-- Other addons named in a stack or message: folder names after AddOns/, ours and Blizzard's left out.
+function ns.Foreign(...)
+    local out, seen = {}, {}
+    for i = 1, select("#", ...) do
+        local s = select(i, ...)
+        if type(s) == "string" then
+            for name in s:gmatch("AddOns[/\\]([%w_%-%.!]+)[/\\]") do
+                if name ~= "GuildLedger" and name ~= "AmazingHub" and not name:find("^Blizzard_") and not seen[name] then
+                    seen[name] = true
+                    out[#out + 1] = name
+                end
+            end
+        end
+    end
+    return out
+end
+
+ns.ERRS_MAX = 50
+
+-- The black box (docs/dev/compat-instructions.md 9.2): each kind of error once, counted, in GuildLedgerDB.errs.
+-- No chat text and no names: double-quoted text in a message is blanked.
+local function keep(where, msg, stack)
+    local db = ns.Store and ns.Store.DB and ns.Store.DB()
+    local firstOurs = ""
+    for line in (stack or ""):gmatch("[^\n]+") do
+        if line:find("GuildLedger[/\\]") then firstOurs = line:gsub(":%d+:", ":#:"); break end
+    end
+    local norm = msg:gsub("0x%x+", "#"):gsub("%d+", "#"):gsub("\"[^\"]*\"", "\"\"")
+    local sig = ns.Hash(norm .. "|" .. firstOurs)
+    local foreign = ns.Foreign(stack, msg)
+    if db then
+        db.errs = type(db.errs) == "table" and db.errs or {}
+        local found
+        for _, r in ipairs(db.errs) do if r.sig == sig then found = r end end
+        local now = C.Now()
+        if found then
+            found.n, found.last = (found.n or 1) + 1, now
+        else
+            table.insert(db.errs, 1, { sig = sig, where = where, msg = (msg:gsub("\"[^\"]*\"", "\"…\"")):sub(1, 240),
+                stack = stack and stack:sub(1, 900) or nil, n = 1, first = now, last = now, ver = ns.Store.VERSION,
+                build = C.Build(), foreign = foreign })
+            while #db.errs > ns.ERRS_MAX do table.remove(db.errs) end
+        end
+    end
+    if ns.Beacon and ns.Beacon.Report then pcall(ns.Beacon.Report, sig, "GL." .. tostring(where), foreign) end
+end
+
+local function reportError(where, err, stack)
+    if C.IsSecret(err) then err = "an error with a secret value" end
     ns.errors = ns.errors + 1
     ns.lastError = where .. ": " .. tostring(err)
+    pcall(keep, where, tostring(err), stack)
+    -- With debug on a caught error also reaches the client's handler (BugSack): a guard never hides it.
+    if ns.Store.Opts().debug and geterrorhandler then
+        pcall(geterrorhandler(), ns.lastError .. (stack and ("\n" .. stack) or ""))
+    end
     -- Silent by default (players see nothing in chat); /gl status shows the count, debug prints it.
     local now = C.Clock()
     if ns.Store.Opts().debug and now - lastErrorPrint > 10 then
@@ -86,8 +146,13 @@ end
 
 -- Run fn(...) and swallow errors (no Lua error popups on login, ever).
 function ns.Safe(where, fn, ...)
-    local ok, err = pcall(fn, ...)
-    if not ok then reportError(where, err) end
+    local args, n = { ... }, select("#", ...)
+    local stack
+    local ok, err = xpcall(function() return fn(unpack(args, 1, n)) end, function(e)
+        stack = C.Stack()
+        return e
+    end)
+    if not ok then reportError(where, err, stack) end
 end
 
 ---------------------------------------------------------------------------------------------------
