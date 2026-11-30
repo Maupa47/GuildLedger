@@ -512,6 +512,8 @@ local function buildTabs(p)
         cell:SetScript("OnLeave", function() GameTooltip:Hide() end)
         cell:SetScript("OnClick", function(self) if self.slot and IsShiftKeyDown() then linkToChat(self.slot.id, self.slot.l) end end)
         cells[i] = cell
+        local W = AmazingHub.StyleForever and AmazingHub.StyleForever.Wire -- Amazing Hub: the game's slot frame
+        if W and W.Slot then W.Slot(cell) end
     end
 
     local strip = CreateFrame("Frame", nil, main, "BackdropTemplate")

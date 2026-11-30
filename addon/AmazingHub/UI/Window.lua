@@ -167,10 +167,9 @@ end
 ----------------------------------------------------------------------
 local SITE = "the guild website"
 local FOOTER = {
-    { key = "site",     label = "the guild website", priority = 100 },   -- its click is the copy box, below
     { key = "help",     label = "/amazing help",  priority = 80,
       run = function() if SlashCmdList.AMAZINGHUB then SlashCmdList.AMAZINGHUB("help") end end },
-    { key = "blizzard", label = "Game guild window", priority = 95, -- Amazing Hub: always shown
+    { key = "blizzard", label = "Classic Guild UI", priority = 95, -- Amazing Hub: always shown
       run = function() if AmazingHub.OpenBlizzardGuildUI then AmazingHub:OpenBlizzardGuildUI() end end },
 }
 
@@ -202,10 +201,12 @@ local function createWindow()
     -- over it, and the title bar starts under its top edge, the title centred between the metal and
     -- the tabs (#148). All zero on a flat frame.
     local nine = f.__nine
-    local sideL = nine and math.floor((nine.LeftEdge:GetWidth() or 0) + 0.5) or 0
-    local sideR = nine and math.floor((nine.RightEdge:GetWidth() or 0) + 0.5) or 0
-    local footLift = nine and METAL_EDGE or 0
-    local topInset = nine and METAL_EDGE or 0
+    local SF = AmazingHub.StyleForever -- Amazing Hub: the stock frame's insets
+    local chrome = SF and SF.Chrome and SF.Chrome(f) or nil
+    local sideL = chrome and chrome.side or (nine and math.floor((nine.LeftEdge:GetWidth() or 0) + 0.5) or 0)
+    local sideR = chrome and chrome.side or (nine and math.floor((nine.RightEdge:GetWidth() or 0) + 0.5) or 0)
+    local footLift = chrome and chrome.foot or (nine and METAL_EDGE or 0)
+    local topInset = chrome and chrome.top or (nine and METAL_EDGE or 0)
 
     ------------------------------------------------------------------
     -- Title bar: the drag handle
@@ -243,6 +244,7 @@ local function createWindow()
     local wordmark = text(18, "wordmark", C.gold)
     wordmark:SetPoint("LEFT", 10, 0)
     wordmark:SetText("AmazingHub")
+    f.wordmark = wordmark -- Amazing Hub: StyleForever.lua empties it
 
     local close = UI:TitleBarButton(bar, "close")
     close:SetScript("OnClick", function() f:Hide() end)
@@ -469,15 +471,20 @@ local function createWindow()
         end
         if self.band == "bar" then return end
 
+        local officerFrom -- Amazing Hub: the officers' tabs at the right end, after a gap (Classic look)
+        local W = AmazingHub.StyleForever and AmazingHub.StyleForever.Wire
+        if W and W.TabOrder then shown, officerFrom = W.TabOrder(shown) end
+        local officerGap = officerFrom and W.OFFICER_GAP or 0
         local widths, active = {}, nil
         for i, tab in ipairs(shown) do
             widths[i] = math.max(TAB_MIN_W, math.ceil(tab.label:GetStringWidth()) + TAB_TEXT_PAD)
             if tab.key == self.activeTab then active = i end
         end
-        local visible, hidden = UI:FitTabs(widths, w - 2 * RULE_PAD, TAB_GAP, MORE_W, active)
+        local visible, hidden = UI:FitTabs(widths, w - 2 * RULE_PAD - officerGap, TAB_GAP, MORE_W, active)
         local x, placed = RULE_PAD, {}
         for _, i in ipairs(visible) do
             local tab = shown[i]
+            if officerFrom and i >= officerFrom and officerGap > 0 then x, officerGap = x + officerGap, 0 end -- Amazing Hub
             tab:ClearAllPoints()
             tab:SetPoint("LEFT", rule, "LEFT", x, 0)
             tab:SetWidth(widths[i])
@@ -532,7 +539,7 @@ local function createWindow()
             for _, item in ipairs(TITLE_ITEMS) do item.frame:Hide() end
             return
         end
-        local left = 10 + math.ceil(wordmark:GetStringWidth()) + 10
+        local left = self.titleLeft or (10 + math.ceil(wordmark:GetStringWidth()) + 10) -- Amazing Hub
         local right = CLOSE_X + close:GetWidth() + 2 + minimise:GetWidth() + TITLE_GAP
         local spec = {}
         for i, item in ipairs(TITLE_ITEMS) do

@@ -4,6 +4,7 @@ config.toml
 *.db-shm
 logs/
 vendor-ref/
+docs/dev/stock_example_images/
 __pycache__/
 *.pyc
 .venv/

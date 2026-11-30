@@ -260,6 +260,8 @@ function AmazingHub:CreateOrderQueue(parent)
             if at == 4 and s == 4 then col = C.ok end
             x.bar:SetVertexColor(col.r, col.g, col.b, 1)
             local ink = (s == at and C.gold) or (s < at and C.textSoft) or C.labelDim
+            local W = AmazingHub.StyleForever and AmazingHub.StyleForever.Wire -- Amazing Hub: one status word, the
+            if W and W.On() then x.label:SetShown(s == at or at == 0) end       -- current step's (Classic look)
             x.label:SetTextColor(ink.r, ink.g, ink.b)
         end
     end

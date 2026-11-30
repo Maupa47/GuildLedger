@@ -623,13 +623,13 @@ there; H47 meant: an order to one crafter should whisper them. Changed, to check
 
 | # | Do | Expect |
 |---|---|---|
-| H48 | Crafts list: Shift + click a recipe that makes an item; then an enchant | the item's link; the enchant's recipe link. Same in the title bar's search list |
-| H49 | open a Blacksmithing recipe learned from plans | under the crafters: "Recipe: [Blacksmithing: …]" and "Learned from: [Plans: …]"; hover shows the tooltip, Shift + click links each; a trainer recipe shows only "Recipe" |
-| H50 | Members toolbar | "Reset" always between Analytics and the search box; with nothing to reset a click changes nothing |
-| H51 | Crafts → an item → "Ask" one crafter (To <name> only) → Send order | the order is in the list, and the crafter gets "[Amazing Hub] I sent you a craft order: [item] … Open Amazing Hub > Crafts > Orders to accept it." |
-| H52 | the same with "Send to anyone" | the order is in the list, nobody gets a whisper |
+| H48 | Crafts list: Shift + click a recipe that makes an item; then an enchant | the item's link; the enchant's recipe link. Same in the title bar's search list | works
+| H49 | open a Blacksmithing recipe learned from plans | under the crafters: "Recipe: [Blacksmithing: …]" and "Learned from: [Plans: …]"; hover shows the tooltip, Shift + click links each; a trainer recipe shows only "Recipe" | works
+| H50 | Members toolbar | "Reset" always between Analytics and the search box; with nothing to reset a click changes nothing | works
+| H51 | Crafts → an item → "Ask" one crafter (To <name> only) → Send order | the order is in the list, and the crafter gets "[Amazing Hub] I sent you a craft order: [item] … Open Amazing Hub > Crafts > Orders to accept it." | works
+| H52 | the same with "Send to anyone" | the order is in the list, nobody gets a whisper | works
 
-Result: (pending)
+Result (2026-11-26): all work.
 
 ## Hub data upload (phase X, 2026-11-26) — after the next deployment
 
@@ -637,33 +637,217 @@ Order: deploy the bot first (`.\tools\deploy.ps1`), then run the companion from 
 
 | # | Do | Expect |
 |---|---|---|
-| X1 | in game `/reload` with the hub, then watch the companion window | a line "imported AmazingHub.lua: hub: professions N, bank tabs N, money 1, ledger +N, alt links N" |
-| X2 | wait for the upload | no ❌ in `#gl-ingest`; the upload message gets ✅ |
-| X3 | `/reload` again without changes | no new "hub:" line with numbers above 0, no new upload for it |
+| X1 | in game `/reload` with the hub, then watch the companion window | a line "imported AmazingHub.lua: hub: professions N, bank tabs N, money 1, ledger +N, alt links N" | works 
+| X2 | wait for the upload | no ❌ in `#gl-ingest`; the upload message gets ✅ | works
+| X3 | `/reload` again without changes | no new "hub:" line with numbers above 0, no new upload for it | works
 
-Result: (pending)
+Result (2026-11-26): all work.
 
 ## Professions in Discord (D4, bot 0.7.0) — after deploying the bot and a collector running the 0.7.0 companion
 
 | # | Do | Expect |
 |---|---|---|
-| P1 | make a forum #professions (members cannot post), `/setup professions forum:#professions` | "Professions: #professions …"; `/setup show` lists it |
-| P2 | wait up to 10 minutes (a big guild: a few rounds) | a help post and one post per profession: crafters with skill and "seen …", then "Recipes known in the guild" |
-| P3 | a member learns a recipe, `/reload`, the companion uploads; wait 10 minutes | that profession's post is edited in place (no new post), the recipe line names them |
-| P4 | `/craft` and type `linen` | suggestions; "known in the guild" ones first |
-| P5 | pick one | recipe, profession, skill, what it makes, materials, crafters with last seen; only you see the answer |
+| P1 | make a forum #professions (members cannot post), `/setup professions forum:#professions` | "Professions: #professions …"; `/setup show` lists it | works
+| P2 | wait up to 10 minutes (a big guild: a few rounds) | a help post and one post per profession: crafters with skill and "seen …", then "Recipes known in the guild" | works
+| P3 | a member learns a recipe, `/reload`, the companion uploads; wait 10 minutes | that profession's post is edited in place (no new post), the recipe line names them | works
+| P4 | `/craft` and type `linen` | suggestions; "known in the guild" ones first | works
+| P5 | pick one | recipe, profession, skill, what it makes, materials, crafters with last seen; only you see the answer | works
 
-Result: (pending)
+Result (2026-11-26): all work.
 
 ## Guild bank in Discord (D5, bot 0.7.0) — after deploying the bot and a collector running the 0.7.0 companion
 
 | # | Do | Expect |
 |---|---|---|
-| G1 | channels #guild-bank (members read only) and #bank-ledger (officers only); `/setup bank channel:#guild-bank ledger_channel:#bank-ledger` | the answer names both, no warning; `/setup show` lists them |
-| G2 | a member with Amazing Hub opens the guild bank in game, `/reload`; the companion uploads; wait 5 minutes | #guild-bank: a gold message and one message per tab with item names and counts, "Read … by …" |
-| G3 | someone deposits or takes something, opens the bank again, `/reload`; wait 5 minutes | the tab's message is edited (no new message); #bank-ledger gets the new line(s), e.g. "**Name** deposited 20x Linen Cloth (Mats)" |
-| G4 | `/bank` and type `lin` | suggestions with counts; pick one: how many in which tab, read when |
-| G5 | `/setup bank` with a ledger channel everyone can see | the answer warns that the ledger should be officers only |
+| G1 | channels #guild-bank (members read only) and #bank-ledger (officers only); `/setup bank channel:#guild-bank ledger_channel:#bank-ledger` | the answer names both, no warning; `/setup show` lists them | works
+| G2 | a member with Amazing Hub opens the guild bank in game, `/reload`; the companion uploads; wait 5 minutes | #guild-bank: a gold message and one message per tab with item names and counts, "Read … by …" | works
+| G3 | someone deposits or takes something, opens the bank again, `/reload`; wait 5 minutes | the tab's message is edited (no new message); #bank-ledger gets the new line(s), e.g. "**Name** deposited 20x Linen Cloth (Mats)" | works
+| G4 | `/bank` and type `lin` | suggestions with counts; pick one: how many in which tab, read when | works
+| G5 | `/setup bank` with a ledger channel everyone can see | the answer warns that the ledger should be officers only | works
+
+Result (2026-11-26): all work.
+
+## Now page as widgets, and three small changes (next pack, 2026-11-26) — run when ready
+
+Install the build first: close the CurseForge app, then in PowerShell in the repo folder
+`.\tools\install.ps1 -Copy` (it copies the addon folders into AddOns and replaces what is there), then `/reload`.
+
+| # | Do | Expect |
+|---|---|---|
+| W1 | `/amazing`, tab Now | no column at the left any more: one grid of boxes, three in a row. By default: Next raid, Needs me, Activity, Next event, Your readiness (or the raids countdown), Guild pulse, Craft orders, Guild bank, Your loot, Guild chat | yes
+| W2 | the Next raid widget | name, date and "N going", the big countdown ticking every second; the ">" in its corner opens the calendar |yes
+| W3 | Needs me and Activity | the same lines as before; a click on a line opens its screen |yes
+| W4 | Craft orders | "N waiting for you" (gold) or "Nothing waits for you"; under it orders for you ("from <name>") and your own ("to <name>") with their state; a click opens Crafts |yes
+| W5 | Guild bank | the gold, "N of M slots used", requests waiting if any, "Read … ago by …"; never read: "Not read yet: open the guild bank in game once." |yes
+| W6 | Settings → Interface → Now page | "Widgets in a row" 1 to 4, "Widget height" Small / Medium / Large, one switch per widget | set the indexes for search for the widgets, so if some searches for widgets it also leads to the settings, also make a widget that says adjust widgets on now page and if u click it takes u to the settings page, also add in the settings a feature so the order which the widgets are displayed can be change, 
+| W7 | set 2 in a row, Large, switch Guild chat off; go back to Now | changed at once, no /reload; after /reload still so | works
+| W8 | make the window narrow | fewer widgets in a row, never squeezed; the page scrolls | works
+| W9 | an officer posts a bulletin notice | a Bulletin widget appears while the notice runs, and goes when it ends | works
+| W10 | Roster: the search field | says "Search members" | works
+| W11 | bottom bar of the hub | no "the guild website"; "Classic Guild UI" opens the game's guild window |works
+| W12 | BugSack after all of this | no errors |
+
+Result (2026-11-26): W1 to W11 work. Asked for at W6 and built, to check in round W-b below: the search finds
+the widget settings, a widget that leads to them, and the order of the widgets can be changed. W12 not answered.
+
+### Round W-b (`.\tools\install.ps1 -Copy`, `/reload`)
+
+| # | Do | Expect |
+|---|---|---|
+| W13 | type `widget` in the title bar's search, before ever opening Settings | under SETTINGS: "Widgets on the Now page: which, order, size"; a click opens Settings → Interface with "Now page widgets" unfolded |
+| W14 | Now page, last widget "ADJUST WIDGETS" | a line of text and a button "Adjust widgets"; the button and the ">" open the same settings |
+| W15 | Settings → Interface → Now page widgets | a numbered list of the widgets in their order, each with a tick, "Up" and "Down"; the first has no Up, the last no Down |
+| W16 | press Down on "1. Next raid", go to Now | Next raid is second; after `/reload` still |
+| W17 | "Back to the usual order" | the list and the page are in the first order again |
+
+
+## UI redesign R0: the art probe (docs/dev/ui-redesign-instructions.md, 2026-11-26) — run when ready
+
+Nothing looks different yet. This round only shows which pieces of the game's art exist on the client and what
+they look like, so the redesign is built on art that is really there.
+
+| # | Do | Expect / send |
+|---|---|---|
+| R0-1 | type `/amazing style probe` | chat: "Style probe: N of M pieces of art found."; a window "Style probe" with headings (Window frame, Window background, Parchment, Inset, Header bars, Rows and selection, Cards and tiles, Dividers, Tabs, Buttons, Inputs, Bars) |
+| R0-2 | screenshot the window, scroll down one window height, screenshot again, until the end (about 5 or 6 pictures, PNG, normal UI scale) | send the pictures |
+| R0-3 | the last block "Stretched to 260 x 90 with sliced corners" | in the picture: are the corners of each piece crisp, or smeared? |
+| R0-4 | `/reload`, then tell Claude | Claude reads the sizes and the missing names from the saved file itself |
+| R0-5 | for the leather look (guide 5.0): type `/fstack`, hold SHIFT, point at the Spellbook's frame edge, at one of its tabs, and at a header bar ("General") in the Character window | the green "Atlas:" names you see, typed or as a screenshot |
+
+Result (2026-11-26, eight screenshots from the admin): every piece exists on the client except `Spellbook-Page-1`
+and `Spellbook-Page-2`. At their own size the frame's corners are 95 px with the title band and both bronze lines
+in them: stock proportion is scale 1, not the hub's 0.25. `UI-Character-Info-Title` is a leather bar with ornate
+caps and stretches cleanly; `common-insideframe`, the list buttons, the outfit cards, `common-framedivider`,
+`QuestLog-frame-devider`, `common-stat-bar-BG` and the tertiary buttons carry their own slices;
+`groupfinder-button-cover` and `Profession-overview-Card` stretch cleanly with margins of a third. The client's
+parchment is light (`QuestBG-Parchment`, `spellbook-Page-Left/Right-C60`). R0-5: `/fstack` showed the Spellbook's
+frame (`PlayerSpellsFrame.NineSlice.TopEdge`) but no leather atlas; the admin accepts generated leather.
+
+## UI redesign R1: the window's chrome (2026-11-26) — run when ready
+
+Install: close the CurseForge app, `.\tools\install.ps1 -Copy`, then `/reload`. Classic style (the default).
+For every row a screenshot helps more than words; for R1-1 open the game's Character window beside the hub.
+
+| # | Do | Expect / send |
+|---|---|---|
+| R1-1 | `/amazing`, with the Character window (C) open beside it; one screenshot of both | the hub's frame looks like the Character window's: the same bronze line thickness, a dark title band with "Amazing Hub" centred in it in gold, cut corners. No second line inside the frame | yes
+| R1-2 | top-left corner | the guild's emblem in a round bronze ring, as a stock window's portrait. It must not cover the first tab or the guild's name | it doesnt but the logo is not centered
+| R1-3 | top-right corner | red close and minimise buttons, the same size as the Character window's close button, sitting in the title band |yes
+| R1-4 | the row under the title band | guild name · N online, the search box, Sync: all readable, nothing under the ring or the buttons |yes
+| R1-5 | the background | dark paper with a faint texture (look twice), not one flat colour; no visible repeat, no seam | looks good like that
+| R1-6 | bottom-right of the content | the guild's emblem, faint; Settings → Interface → Window look → "Guild emblem behind the content" off: gone at once | yes
+| R1-7 | the bottom strip | leather with a row of stitches along its top; the links and the version readable on it | remove those stiches, they dont look great and can be added later if needed
+| R1-8 | drag the window by the title band; resize it with the corner grip | it moves and resizes; the frame follows without gaps | the resize triangle is a bit small and not obvious enough
+| R1-9 | the minimise button, then again | folds to the thin bar it had before (flat, "AmazingHub" at the left), and unfolds with the frame back | yes
+| R1-10 | every tab once | content starts inside the frame on all sides; nothing is cut by the frame |nothing cut, all looks good
+| R1-11 | `/amazing style modern`, look, then `/amazing style classic` and `/reload` | Modern is exactly as before | works
+| R1-12 | BugSack | no errors | no errors
+
+Result (2026-11-26, one screenshot beside the Character window): frame, title band, buttons, toolbar row,
+watermark and folding are right. Changed after the admin's notes, to check in round R1-b: the emblem was not
+centred in the ring (now placed as the game's own guild window places it, with the tabard's background and
+border); the stitches are gone; the resize grip is larger and gold. R1-5, R1-10, R1-11, R1-12 not answered.
+
+### Round R1-b (`.\tools\install.ps1 -Copy`, `/reload`)
+
+| # | Do | Expect / send |
+|---|---|---|
+| R1-13 | top-left ring (a close screenshot) | the tabard's coloured disc with the emblem centred in the ring, as in the game's guild window (J) | topf left corner logo is centered now
+| R1-14 | bottom strip | leather, no stitches | yes its removed
+| R1-15 | bottom-right corner | a gold resize triangle, clearly bigger than before; dragging it resizes | that looks good
+| R1-16 | the background, looking closely (R1-5) | is the paper texture visible at all? Too faint, right, or too strong? | yes looks good like that
+| R1-17 | every tab once (R1-10); `/amazing style modern` and back (R1-11); BugSack (R1-12) | nothing cut by the frame; Modern as before; no errors | yes it works
+
+Result (2026-11-26, the admin's notes): R1-5 and R1-10 to R1-17 all good: the emblem is centred, the stitches
+are gone, the grip is clear, the paper "looks good like that", nothing is cut, Modern is as before, no errors.
+R1 is done. (Round W-b, W13 to W17, has no notes yet.)
+
+## UI redesign R2: the component kit (2026-11-26) — run when ready
+
+Install: close the CurseForge app, `.\tools\install.ps1 -Copy`, `/reload`. No screen of the hub changes in this
+round: the components are only shown on one page, to be judged before they go onto the Roster (R3).
+
+| # | Do | Expect / send |
+|---|---|---|
+| R2-1 | type `/amazing style kit`; open the Character window (C) beside it; one screenshot of both | a page "Style kit" on the hub's paper with every part below |
+| R2-2 | Well, with table rows | a darker box in a thin bronze frame with ornate corners; five rows: every second one with a faint band, one with a soft hover band, one with the gold selection band; no lines between rows |
+| R2-3 | Cards | three dark cards with a thin line and soft corners: plain, lighter (hover), gold (selected). Is the selected one too loud for a card that is only "chosen"? |
+| R2-4 | Number chips | three small cards: a white number, a gold caption under it |
+| R2-5 | Section header bar | leather bars with ornate ends and centred white text, as "General" in the Character window; the wide one not smeared |
+| R2-6 | Dividers | a bronze line fading at its ends, a thin plain line, a short vertical bronze divider |
+| R2-7 | Buttons | red primary; grey secondary with gold text; the same lighter (hover), sunk (pressed), dim with grey text (disabled); red text (danger); a link; a small "+". Hover and click the first grey one: it reacts |
+| R2-8 | Segmented toggle | three joined grey buttons, "In the guild" pressed with white text and a gold line; a click moves the choice |
+| R2-9 | Search field | rounded field with a magnifier and a grey "Search members"; typing hides the hint and shows a round clear button; the button empties it |
+| R2-10 | Status bars | three bars in a dark track: green, amber, red, each with centred white text |
+| R2-11 | Item slots, leather strip, paper depths | four bronze slot frames; a leather strip; three paper swatches: page, well (clearly darker), card (a little lighter) |
+| R2-12 | anything that looks heavier or cheaper than the Character window beside it | say which part |
+| R2-13 | BugSack | no errors |
 
 Result: (pending)
 
+## UI redesign R3 to R5: the look on every screen (2026-11-26) — run when ready
+
+The admin asked for the whole redesign in one go, with the detailed look afterwards. Install: close the
+CurseForge app, `.\tools\install.ps1 -Copy`, `/reload`. For each tab one screenshot is the quickest answer.
+
+| # | Do | Expect / send |
+|---|---|---|
+| R3-1 | every tab once, BugSack open | no errors; nothing unreadable, nothing missing that was there before |
+| R3-2 | blocks (the Now widgets, cards in other tabs) | dark canvas cards with a thin bronze line and corners cut at 45 degrees, nothing square behind the corners; the Now widgets get a lighter line when the mouse is over them |
+| R3-3 | insets (table bodies, lists, sidebars) | the same, darker, no ornaments |
+| R3-4 | buttons everywhere | dark canvas buttons with cut corners and gold text, lighter and white under the mouse, sunk when pressed, dim when off; nothing stretched, no black square behind; the one red button per screen is unchanged; links are still links |
+| R3-5 | filters and toggles (Roster: Online only, rank and class filters; Crafts and Bank filters; Settings choices) | the chosen one is pressed, white, with a gold line under it; none has a fill colour of its own |
+| R3-6 | section titles (Settings pages, sidebars) | a plain leather bar with cut corners behind each title, no ornate ends, no line above it; a folded Settings section still opens on a click |
+| R3-7 | number chips (Guild pulse, Roster, Bank) | small cards, the caption in gold, no gold line on top |
+| R3-8 | Roster rows | every second row has a faint band, the row under the mouse a soft band, the selected member a gold band; no lines between rows, no gold edge at the left |
+| R3-9 | sub-tabs (Bank, Guild, Loot) | no grey band behind them |
+| R3-10 | search fields and other fields with a hint | the hint is grey; a search field has a magnifier at its left |
+| R3-13 | tables other than the Roster (Crafts, Bank ledger, Loot, Leadership) | the same two row tones and the same warm tone under the mouse on every one |
+| R3-11 | `/amazing style modern`, every tab, then back to classic and `/reload` | Modern exactly as before |
+| R3-12 | what still looks old | name the tab and the part |
+
+First look (2026-11-26, three close screenshots from the admin): the game's grey button and leather bar art smeared
+when stretched, the bars' ornate ends looked "low poly", and a black square stood behind cut corners. Changed:
+cards, insets, buttons and header bars are now our own plain canvas pieces with corners cut at 45 degrees and
+clear outside the cut, drawn with a tiled middle (`tools/make-hub-art.py`, `piece-*.tga`); a surface's square
+backdrop is cleared while it wears a piece. No ornaments.
+
+Result: (pending)
+
+## UI redesign, everything: one test session (2026-11-26) — run when ready
+
+The admin wants one big session, not rounds. This list replaces R2 and R3 above: it holds everything built for the
+redesign that has not been seen in game. Install: close the CurseForge app, `.\tools\install.ps1 -Copy`,
+`/reload`. Write what is off next to the row; a screenshot per tab is the quickest.
+
+Fixed after the second look (three close screenshots): the "stitched" bottom line of buttons (a bevel that was
+light on half of the bottom edge, repeated along the button), dark square corners behind cut corners (clear pixels
+were black and bled into the line), a number tile covering its neighbour's border, corners that read as round
+(the cuts are larger now: 5 px on buttons and bars, 8 px on cards and insets).
+
+| # | Where | Expect |
+|---|---|---|
+| A1 | every tab once, BugSack open | no errors; nothing missing that was there before | works
+| A2 | buttons, everywhere | dark canvas, corners cut at 45 degrees, one even bronze line all round (the bottom as the top), nothing dark behind the corners; gold text, white under the mouse; sunk when pressed; dim when off | works
+| A3 | dropdowns (Loot: "The guild", "Reason") | the same button, the arrow at the right | yes
+| A4 | filters and toggles (Raids: All / 20+ man; Roster: Online only; Crafts; Bank; Settings choices) | the chosen one sunk, white text, a gold line under it |yes
+| A5 | cards (Now widgets, cards in other tabs) | dark canvas, a thin line, cut corners; a lighter line under the mouse where a card can be clicked |yes
+| A6 | insets (table bodies, lists, sidebars) | darker, a thin line, cut corners, no ornaments |yes
+| A7 | section titles (Raids: "Raid Attendance"; Settings) | a plain leather bar with cut corners behind the title |yes
+| A8 | number tiles (Guild pulse, Bank) | each a small card with all four borders; the caption in gold |yes
+| A9 | Roster, top | the six numbers in one thin strip: number at the left, caption beside it. Anything cut or overlapping? | no
+| A10 | Roster rows | a faint band on every second row, a soft band under the mouse, a gold band on the selected member |yes
+| A11 | other tables (Crafts, Bank ledger, Loot, Leadership, Raids) | the same two row tones, the same warm tone under the mouse, the same gold wash on a selected row |yes
+| A12 | sub-tabs (Bank, Guild, Loot, Raids) | a little lower than the window's tabs, no grey band behind them |yes
+| A13 | long lists | arrow caps at the top and bottom of the scroll bar; a click scrolls a step; no caps where nothing scrolls |yes
+| A14 | progress bars (Crafts skill, attunements, readiness) | the game's bar texture as the fill, tinted as before |yes
+| A15 | Bank → Tabs: the grid | each cell in the game's slot frame |yes
+| A16 | search fields (Roster, title bar, others that say "Search") | a magnifier at the left, the hint in grey |yes
+| A17 | the window's edge | the paper darkens softly toward the frame on all four sides | yes
+| A18 | the window's tabs, as an officer | Leadership and Ledger at the right end, after a small gap; Settings before them |yes
+| A19 | Now → Activity, after several rank changes in a row | one line "N rank changes" in place of N lines; a click opens the log |yes
+| A20 | Crafts → Orders: a running order | the four-step bar with one word under it, the current step's | yes
+| A21 | `/amazing style kit` | the kit page shows the same pieces as the screens |yes
+| A22 | `/amazing style modern`, every tab, then `/amazing style classic` and `/reload` | Modern exactly as before the redesign: no cut corners, no strip, the old tab order |yes
+
+Result (2026-11-30): A1 to A22 all pass. The redesign is done; adjustments only as they come up.

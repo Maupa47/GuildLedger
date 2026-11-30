@@ -3,6 +3,8 @@
 -- Premium guild roster UI with modern visual design
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
+-- Amazing Hub: file-local, so no other addon's globals of the same names clash with them
+local CreateRosterRow, UpdateRosterRow, ShowRowTooltip
 local C = AmazingHub.Colors
 local L = AmazingHub.L
 
@@ -557,6 +559,9 @@ end
 function AmazingHub:CreateRosterPanel(parent, host)
     host = host or parent
     rosterInstances = rosterInstances + 1
+    local SFW = AmazingHub.StyleForever and AmazingHub.StyleForever.Wire -- Amazing Hub: a thin strip of tiles
+    local thin = SFW ~= nil and SFW.On() == true
+    local KPI_BAND_HEIGHT = thin and 52 or KPI_BAND_HEIGHT
     local uid = rosterInstances > 1 and tostring(rosterInstances) or ""
     rosterPanels[#rosterPanels + 1] = parent
     rosterHosts[#rosterHosts + 1] = host
@@ -590,7 +595,12 @@ function AmazingHub:CreateRosterPanel(parent, host)
         local value = UI:CreateText(card, "—", 20, valueColor.r, valueColor.g, valueColor.b)
         -- The game's font sits higher in its box: on Forever the number touched the card's top
         -- edge at 7 (#148). The amazinghub look keeps its 7.
-        value:SetPoint("TOPLEFT", 12, AmazingHub.Style.current == "forever" and -10 or -7)
+        if thin then -- Amazing Hub: the number at the left, its caption beside it
+            AmazingHub:ApplyFont(value, 16)
+            value:SetPoint("LEFT", 10, 0)
+        else
+            value:SetPoint("TOPLEFT", 12, AmazingHub.Style.current == "forever" and -10 or -7)
+        end
 
         local lbl = UI:CreateText(card, labelText, 9, C.textDim.r, C.textDim.g, C.textDim.b)
 
@@ -598,11 +608,11 @@ function AmazingHub:CreateRosterPanel(parent, host)
         if subLabelText ~= nil then
             -- Two-line caption: main label pushed up, sub-label takes the
             -- usual bottom-padding slot the single-line siblings use.
-            lbl:SetPoint("BOTTOMLEFT", 12, 22)
+            if thin then lbl:SetPoint("LEFT", value, "RIGHT", 8, 6) else lbl:SetPoint("BOTTOMLEFT", 12, 22) end
             sub = UI:CreateText(card, subLabelText, 8, C.textDim.r, C.textDim.g, C.textDim.b)
-            sub:SetPoint("BOTTOMLEFT", 12, 8)
+            if thin then sub:SetPoint("LEFT", value, "RIGHT", 8, -6) else sub:SetPoint("BOTTOMLEFT", 12, 8) end
         else
-            lbl:SetPoint("BOTTOMLEFT", 12, 8)
+            if thin then lbl:SetPoint("LEFT", value, "RIGHT", 8, 0) else lbl:SetPoint("BOTTOMLEFT", 12, 8) end
         end
 
         return value, sub
@@ -691,7 +701,7 @@ function AmazingHub:CreateRosterPanel(parent, host)
 
     -- Search box: the shared field (#371). Its placeholder, its gold border while typing and its
     -- Escape are the component's; the filter hooks the text.
-    local searchBox = UI:CreateInput(statsBar, 160, 22, { max = 30, placeholder = L["Search / 60-70 / >=60"] })
+    local searchBox = UI:CreateInput(statsBar, 160, 22, { max = 30, placeholder = "Search members" })
     searchBox:HookScript("OnTextChanged", function(self)
         host.searchFilter = self:GetText()
         host:RefreshRoster()
@@ -1485,11 +1495,14 @@ local function PaintRow(row)
     local c = (row.selected and C.popup) or (row.hovered and C.panel) or C.well
     row:SetBackdropColor(c.r, c.g, c.b, 1)
     row.selMark:SetShown(row.selected == true)
+    local W = AmazingHub.StyleForever and AmazingHub.StyleForever.Wire -- Amazing Hub: the Classic look's rows
+    if W and W.Row then W.Row(row) end
 end
 
 function CreateRosterRow(parent, rowIndex, uid, host)
     local row = CreateFrame("Button", "AmazingHubRow" .. (uid or "") .. rowIndex, parent, "BackdropTemplate")
     row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    row.rowIndex = rowIndex -- Amazing Hub
     row:SetHeight(ROW_HEIGHT)
     row:SetPoint("TOPLEFT", 0, -((rowIndex - 1) * ROW_HEIGHT))
     row:SetPoint("RIGHT", parent, "RIGHT", -18, 0)

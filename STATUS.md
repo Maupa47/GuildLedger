@@ -7,48 +7,49 @@ Last updated: 2026-11-26. Keep this file current when something changes. Overvie
 | | Where | State |
 |---|---|---|
 | **Part 1: addon pack** | | |
-| Admin PC | CurseForge copies in the AddOns folder (no longer linked from the repo: the CurseForge app deleted repo files through the links on 2026-11-24) | 0.6.0 |
-| Players | CurseForge "Amazing Forever Guild Pack" | 0.6.0 |
+| Admin PC | CurseForge copies in the AddOns folder (no longer linked from the repo: the CurseForge app deleted repo files through the links on 2026-11-24) | 0.7.0 |
+| Players | CurseForge "Amazing Forever Guild Pack" | 0.7.0, published 2026-11-26 |
 | **Part 2: collection system** | | |
-| Bot | the VPS (`<server>` = `[deploy] ssh` in `bot\config.toml`), systemd `guildledger-bot` | 0.6.0, deployed 2026-11-24 with the `[loot]` webhook; 3 collector webhooks |
+| Bot | the VPS (`<server>` = `[deploy] ssh` in `bot\config.toml`), systemd `guildledger-bot` | 0.7.0 (deployed 2026-11-26, before D7: `/setup show` has no counters line yet); 3 collector webhooks |
 | Collectors | the admin and two officers | officers: `/collector invite` still to do (bot needs *Manage Webhooks* in `#gl-ingest`) |
 | Backups | VPS, daily 04:30, 14 days | restore check passed 2026-11-12 |
 | Monitoring | `#gl-ops` | **off**: `[ops] webhook` empty (docs/collection/ADMIN.md section 5) |
 | Code | GitHub `Maupa47/GuildLedger` (public) | CI runs every test on push; release `v0.6.0` published |
 | **Part 3: Discord community** | | |
 | Link, roles | the same bot | `/link`, `/roles`, lookups run since 0.4.0; link chain not yet verified in game (Phase 0 below) |
-| Sign-up, role menus, character forum | the same bot | **built, not deployed** (pack 0.7.0, docs/dev/archive/PLAN_COMMUNITY.md D1-D3) |
+| Sign-up, role menus, character forum | the same bot | deployed with 0.7.0; profession forum and guild bank set up and checked (P1-P5, G1-G5) |
 
 Discord can only be as current as the last `/reload` or logout of any collector (WoW writes addon data only
 then); the bot then holds chat 60 s before posting.
 
 ## Next steps (in order)
 
-1. **Phase 0 of the community plan:** run the checks in docs/dev/INGAME_TESTS.md "Community round 0.7.0" C0
-   first (one member links a main and an alt through the whole chain), then E1–E8, D1–D8, B38–B48, M1–M6.
-2. **Deploy the 0.7.0 bot** (`.\tools\deploy.ps1`), then set it up in Discord: docs/discord/SERVER.md
-   (bot permissions, `/setup gate` in a test channel first, role menus, character forum). Checks C1–C14.
+**Built after 0.7.0, not released, not tested in game (2026-11-26):** the Now page as widgets
+(`addon/hub-extra/NowWidgets.lua`, Settings > Interface > Now page), "Search members", no website link,
+"Classic Guild UI"; redesign phase R0, the art probe (`/amazing style probe`), run by the admin; redesign phase
+R1, the window's chrome (`addon/hub-extra/StyleForever.lua`: stock frame, title band, emblem medallion, dark
+parchment page, leather footer, watermark; textures from `tools/make-hub-art.py`). Checks W1-W12 and R1-1 to
+R1-17 in docs/dev/INGAME_TESTS.md: R1 passed. Redesign phase R2, the components
+(`addon/hub-extra/StyleKit.lua`: well, card, header bar, dividers, secondary button, segmented toggle, row
+marks, chips, bars, search field) and the kit page (`/amazing style kit`, `addon/AmazingHubDev/Kit.lua`), built;
+and, at the admin's wish in one go, on every screen through the shared factories
+(`addon/hub-extra/StyleWire.lua`: cards, wells, buttons, toggles, header bars, chips, the Roster's rows). Not
+seen in game yet. The whole redesign is built (containers are our own cut-corner pieces, `piece-*.tga`; rows,
+selection, sub-tabs, scroll bars, progress bars, bank slots, the shade toward the frame, the guide's layout ideas 1
+to 4). Tested by the admin in one session (2026-11-30): A1 to A22 pass. Next: checks
+together with other addons (compatibility). Open by decision (D2): side
+tabs in place of the tab row.
+
+The community plan is complete and pack 0.7.0 is public. Checked 2026-11-26: hub round H-c (H48-H52), hub data
+upload (X1-X3), professions (P1-P5) and guild bank (G1-G5) in Discord.
+
+1. **Redeploy the bot** (`.\tools\deploy.ps1`) so it has D7 (counter channels moved, not duplicated; listed in
+   `/setup show`).
+2. **Community round** checks C0-C18 in docs/dev/INGAME_TESTS.md (link chain, sign-up check, welcome, role menus,
+   character forum, `/whois`, `/joined`): no results recorded yet.
 3. **Monitoring:** `#gl-ops` webhook (ADMIN.md section 5): the bot check and role menus report there.
-4. **Addon 0.7.0** (login greeting after 30 s, faster map dots, link requests waiting, join dates): CurseForge
-   upload after the in-game checks C15–C18.
-5. **Re-pin the hub to GuildOS 1.40** (plan phase U): audit done (docs/addon/HUB_AUDIT.md section 10). U2 built on
-   branch `repin-140` (HUB_AUDIT 10.11): the tools that act for the player are hidden in the CurseForge pack and
-   shown with the developer addon `addon/AmazingHubDev` (admin's own install); saved data copied to the new key.
-   Hub rounds U3, U3b done (fixes: whispers to surnames, Bulk "Next" line, tag texts, UI scale 60–140 %, sort
-   mixes online and offline). **Phase H built** on the branch (2026-11-25): windows in front, search box in the
-   title bar, "×" in search fields, roster reset, online-first setting, folded window reopens whole, chat
-   annotation defaults, Shift-click links, alt question tests, bank count beside materials, GuildLedger join
-   dates in the Joined column. Rounds U3c and H passed (2026-11-26) except fixes now waiting for round H-c
-   (H48–H52: item vs recipe links, recipe and "learned from" lines, Reset always shown, order whisper to one
-   crafter). **Phase X built** (hub professions, guild bank and alt links uploaded and archived, shared/schema.md 8);
-   needs the bot deployed before the new companion. **D4 built** (profession forum, `/craft`). **Pack 0.7.0
-   packaged** (`dist\Amazing-Forever-Guild-Pack-0.7.0.zip`, docs/addon/CURSEFORGE.md). Next: upload to CurseForge,
-   deploy the bot (then the companion release `v0.7.0`). Merged into main 2026-11-26. **D5 built** (bank channel,
-   officers' ledger, `/bank`). D7 and P done (2026-11-26): every admin decision in docs/dev/DECISIONS.md,
-   finished plans in docs/dev/archive/. The community plan is complete; what is left is checking in game and Discord
-   (docs/dev/INGAME_TESTS.md: H48-H52, C0-C18, P1-P5, G1-G5, X1-X3).
-   Item catalogue (phase C): `tools/build-catalog.py` → `shared/catalog/` (bot `/wish add` suggestions) and
-   `addon/hub-extra/Data/ItemCatalog.lua` (hub wishlist and search, wired in on the branch). Forever has no boss loot data.
+4. **Officers:** `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
+5. Companion release tag `v0.7.0`, if not pushed yet, so collectors' companions update themselves.
 6. GLMeterProbe: run `/glmeter` (M1–M6) so the result can be recorded and the probe removed.
 
 Defaults in use until the admin decides otherwise (docs/dev/archive/PLAN_COMMUNITY.md section 4): nickname = the main's

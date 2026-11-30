@@ -95,8 +95,8 @@ def test_settings_sections_and_world_map():
 def test_ledger_tab_is_built_in():
     toc = (HUB / "AmazingHub.toc").read_text("utf-8")
     assert toc.rstrip().endswith(
-        "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua")
-    for name in ("PackMigrate.lua", "PackTweaks.lua", "TableSort.lua", "ChatTag.lua", "WishImport.lua", "LedgerPanel.lua", "SettingsPlus.lua", "Windows.lua", "Links.lua", "ClearBox.lua", "Materials.lua", "Joined.lua", "SearchBox.lua", "OrderWhisper.lua",
+        "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nUI\\NowWidgets.lua\nUI\\StyleProbe.lua\nUI\\StyleForever.lua\nUI\\StyleKit.lua\nUI\\StyleWire.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua")
+    for name in ("PackMigrate.lua", "PackTweaks.lua", "TableSort.lua", "ChatTag.lua", "WishImport.lua", "LedgerPanel.lua", "SettingsPlus.lua", "Windows.lua", "Links.lua", "ClearBox.lua", "Materials.lua", "Joined.lua", "SearchBox.lua", "OrderWhisper.lua", "NowWidgets.lua", "StyleProbe.lua", "StyleForever.lua", "StyleKit.lua", "StyleWire.lua",
                  "ItemCatalog.lua"):
         assert (HUB / "UI" / name).read_bytes() == (ROOT / "addon" / "hub-extra" / name).read_bytes()
 
@@ -810,3 +810,200 @@ def test_opened_recipe_lists_its_recipe_and_what_teaches_it():
     assert "Learned from: Plans: Copper Bracers" in b and not b.endswith("Bracers*")   # not cached: name, no link yet
     assert "Learned from" not in c                                                       # trainer recipe: nothing to link
 
+
+
+def test_now_page_is_a_grid_of_widgets_the_player_chooses():
+    """0.8.0: hub-extra/NowWidgets.lua. Which widgets show, how many in a row, how tall."""
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        local settings = {}
+        function GetServerTime() return 1790000000 end
+        AmazingHub = { GuildBank = {}, db = {}, UI = { Agora = { Notices = function() return NOTICES or {} end } },
+                       Colors = setmetatable({}, { __index = function() return { r = 1, g = 1, b = 1 } end }),
+                       CraftOrders = {
+                           IsActive = function(o) return o.st ~= "done" end,
+                           StateOf = function(o) return o.st end,
+                           NameOf = function(k) return k end,
+                           Rows = function(_, view)
+                               if view == "forme" then return { { id = "a", item = 1, n = 2, who = "Buyer", st = "open" } } end
+                               return { { id = "b", item = 2, n = 1, who = "Me", to = "Smith", st = "accepted", cr = "Smith" },
+                                        { id = "c", item = 3, n = 1, who = "Me", st = "done" },
+                                        { id = "a", item = 1, n = 2, who = "Buyer", st = "open" } }
+                           end } }
+        function AmazingHub:GetSetting(k) return settings[k] end
+        function AmazingHub:SetSetting(k, v) settings[k] = v end
+        function AmazingHub.UI:IsFeatureAllowed() return true end
+        function AmazingHub.UI:GetFeature(id) return id end
+        function AmazingHub:CreateNowPanel() end
+    """)
+    lua.execute((HUB / "UI" / "NowWidgets.lua").read_text("utf-8"))
+    out = lua.eval("""(function()
+        local N, r = AmazingHub.NowWidgets, {}
+        local cards = {}
+        for _, w in ipairs(N.WIDGETS) do cards[w.id] = { id = w.id } end
+        local function ids()
+            local t = {}
+            for _, e in ipairs(N.Shown(cards)) do t[#t + 1] = e.id end
+            return table.concat(t, ",")
+        end
+        r[#r + 1] = ids()                                   -- defaults: no notice, no recruitment
+        NOTICES = { {} }
+        N.SetOn("recruit", true); N.SetOn("activity", false)
+        r[#r + 1] = ids()
+        local cols, cw, ch, used = N.Grid(1000, 7, 12)       -- 3 in a row by default, medium
+        r[#r + 1] = cols .. "/" .. cw .. "/" .. ch .. "/" .. used
+        N.SetPerRow(9); N.SetSize("large")
+        cols, cw, ch, used = N.Grid(1000, 7, 12)             -- at most 4, and only while each keeps 240
+        r[#r + 1] = cols .. "/" .. ch .. "/" .. used
+        cols = N.Grid(400, 7, 12)
+        r[#r + 1] = tostring(cols)
+        N.SetSize("huge")                                    -- not a size: stays
+        r[#r + 1] = N.Size()
+        local lines, waiting = N.OrderLines()
+        r[#r + 1] = #lines .. "/" .. waiting .. "/" .. lines[1].who .. "/" .. lines[2].who .. "/" .. tostring(lines[2].mine)
+        return table.concat(r, "#")
+    end)()""")
+    first, second, grid, big, narrow, size, orders = out.split("#")
+    assert first == "adjust,needs,orders,chat,event,raid,pulse,activity,bank,ready"   # loot: no tracker in this fake
+    assert second == "adjust,needs,bulletin,orders,chat,event,raid,pulse,bank,ready,recruit"
+    moved = lua.eval("""(function()
+        local N, r = AmazingHub.NowWidgets, {}
+        local function ids() local t = {}; for i, w in ipairs(N.Ordered()) do if i <= 3 then t[#t + 1] = w.id end end; return table.concat(t, ",") end
+        r[1] = tostring(N.Move("adjust", -1)) .. ":" .. ids()      -- already first
+        r[2] = tostring(N.Move("bulletin", -1)) .. ":" .. ids()
+        r[3] = tostring(N.Move("adjust", 1)) .. ":" .. ids()
+        AmazingHub:SetSetting("nowOrder", { "bank", "gone", "bank" })   -- an unknown and a repeated name
+        r[4] = ids() .. "/" .. #N.Ordered()
+        N.ResetOrder()
+        r[5] = ids()
+        return table.concat(r, "#")
+    end)()""")
+    assert moved == ("false:adjust,needs,bulletin#true:adjust,bulletin,needs#true:bulletin,adjust,needs"
+                     "#bank,adjust,needs/13#adjust,needs,bulletin")
+    folded = lua.eval("""(function()
+        local N = AmazingHub.NowWidgets
+        AmazingHub.db.rosterLog = { events = {
+            { action = "promote", timestamp = 1000 }, { action = "promote", timestamp = 990 },
+            { action = "demote", timestamp = 980 }, { action = "promote", timestamp = 100 }, { action = "join", timestamp = 970 } } }
+        local out = N.FoldActivity({
+            { ts = 1005, text = "loot" }, { ts = 1000, text = "p1", id = "management", sub = "log" }, { ts = 990, text = "p2" },
+            { ts = 980, text = "d1" }, { ts = 970, text = "joined" }, { ts = 100, text = "p-old" } })
+        local t = {}
+        for _, v in ipairs(out) do t[#t + 1] = v.text end
+        return table.concat(t, "|") .. "#" .. tostring(out[2].id) .. "#" .. #N.FoldActivity({ { ts = 1000, text = "p1" }, { ts = 990, text = "p2" } })
+    end)()""")
+    assert folded == "loot|3 rank changes|joined|p-old#management#2"   # three in a row fold; two do not
+
+    assert grid == "3/325/190/594"
+    assert big == "4/250/512"            # 9 asked: at most 4, which 1000 px just holds
+    assert narrow == "1"
+    assert size == "large"
+    assert orders == "2/1/Buyer/Smith/true"   # for me first; my own running order; finished and repeats left out
+
+
+def test_now_page_builds_places_and_fills_its_widgets():
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_now.lua"), HUB) == "ok"
+
+
+def test_style_probe_lists_each_candidate_once_and_marks_what_is_missing():
+    """Redesign R0 (docs/dev/ui-redesign-instructions.md): hub-extra/StyleProbe.lua."""
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        local settings, applied = {}, nil
+        AmazingHub = { Style = { Apply = function(_, id) applied = id; return "applied" end } }
+        function AmazingHub:SetSetting(k, v) settings[k] = v end
+        function AmazingHub:GetSetting(k) return settings[k] end
+        function APPLIED() return applied end
+        function GetBuildInfo() return "1.60.1", "71139" end
+        C_Texture = { GetAtlasInfo = function(name)
+            if name == "common-insideframe" then error("no such atlas") end
+            if name == "bank-divider" then return nil end
+            return { width = 64.4, height = 32, tilesHorizontally = name:sub(1, 1) == "_", tilesVertically = false,
+                     sliceData = name == "Profession-overview-Card" and {} or nil }
+        end }
+    """)
+    lua.execute((HUB / "UI" / "StyleProbe.lua").read_text("utf-8"))
+    out = lua.eval("""(function()
+        local P = AmazingHub.StyleProbe
+        local rows, missing = P.Rows()
+        local seen, twice = {}, {}
+        for _, r in ipairs(rows) do
+            if seen[r.name] then twice[#twice + 1] = r.name end
+            seen[r.name] = true
+        end
+        for _, name in ipairs(P.SLICED) do if not seen[name] then twice[#twice + 1] = "unlisted " .. name end end
+        P.Save(rows, missing)
+        local s = AmazingHub:GetSetting("styleProbe")
+        table.sort(missing)
+        local passed = AmazingHub.Style:Apply("forever")
+        return table.concat({ #rows, table.concat(twice, ","), table.concat(missing, ","), s.build,
+            s.sizes["_UI-Frame-Metal-EdgeTop"], s.sizes["Profession-overview-Card"],
+            tostring(s.sizes["Interface\\\\FrameGeneral\\\\UI-Background-Rock"]), tostring(passed), APPLIED() }, "#")
+    end)()""")
+    count, twice, missing, build, edge, card, rock, passed, applied = out.split("#")
+    assert int(count) > 100 and twice == ""
+    assert missing == "bank-divider,common-insideframe"       # nil and an error both read as missing
+    assert build == "1.60.1.71139"
+    assert edge == "64x32 tilesH" and card == "64x32 ownSlices"
+    assert rock == "nil"                                      # a texture file has no atlas size
+    assert passed == "applied" and applied == "forever"       # any other word still switches the style
+
+
+def test_forever_chrome_stock_frame_parchment_emblem_and_folded_bar():
+    """Redesign R1 (docs/dev/ui-redesign-instructions.md): hub-extra/StyleForever.lua."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_chrome.lua"), HUB) == "ok"
+
+
+def test_generated_art_is_what_the_script_makes(tmp_path):
+    """The .tga files are build output of tools/make-hub-art.py: 32-bit, power-of-two, and in the built hub."""
+    import struct
+    for name, size in (("parchment", (512, 512)), ("leather", (512, 128)), ("piece-card", (128, 128)),
+                       ("piece-card-hover", (128, 128)), ("piece-card-selected", (128, 128)), ("piece-well", (128, 128)),
+                       ("piece-button", (64, 32)), ("piece-button-hover", (64, 32)), ("piece-button-pressed", (64, 32)),
+                       ("piece-button-disabled", (64, 32)), ("piece-bar", (128, 32))):
+        src = HUB.parent / "hub-extra" / "Media" / f"{name}.tga"
+        head = struct.unpack("<BBBHHBHHHHBB", src.read_bytes()[:18])
+        assert head[2] == 2 and (head[8], head[9]) == size and head[10] == 32
+        assert (HUB / "Media" / f"{name}.tga").read_bytes() == src.read_bytes()
+
+
+def test_forever_components_states_fallbacks_and_the_kit_page():
+    """Redesign R2 (docs/dev/ui-redesign-instructions.md 5): hub-extra/StyleKit.lua, AmazingHubDev/Kit.lua."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_kit.lua"), HUB) == "ok"
+
+
+def test_forever_look_reaches_every_screen_through_the_factories():
+    """Redesign R3 to R5 (docs/dev/ui-redesign-instructions.md 6.1): hub-extra/StyleWire.lua."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_wire.lua"), HUB) == "ok"
+
+
+def test_every_hub_file_compiles():
+    """A patch can push a long upstream function over Lua's limits (200 locals): every file must still compile."""
+    lua = _luajit().LuaRuntime()
+    compile_ = lua.eval("function(s, n) local fn, err = loadstring(s, n); return err end")
+    files = [f for f in HUB.rglob("*.lua") if not f.relative_to(HUB).as_posix().startswith("tools/")]
+    files += list((HUB.parent / "AmazingHubDev").glob("*.lua"))
+    assert len(files) > 150
+    for f in files:
+        assert compile_(f.read_text("utf-8"), "@" + f.name) is None, f.name
+
+
+def test_no_global_functions_with_generic_names():
+    """Other addons (2026-11-30): a global `function X(` with a generic name clashes with any addon that has one too."""
+    import re
+    rx = re.compile(r"^function ([A-Za-z_][A-Za-z0-9_]*)\(", re.M)
+    found = []
+    for f in list(HUB.rglob("*.lua")) + list((HUB.parent / "GuildLedger").glob("*.lua")):
+        rel = f.relative_to(HUB.parent).as_posix()
+        if "/tools/" in rel or "/Libs/" in rel:
+            continue
+        text = f.read_text("utf-8")
+        for name in rx.findall(text):
+            declared = re.search(r"^local [A-Za-z_, ]*\b" + name + r"\b", text, re.M)
+            if not declared and not name.startswith(("AmazingHub", "GuildLedger")):
+                found.append(f"{rel}: {name}")
+    assert found == []

@@ -3,6 +3,8 @@
 -- Shows full gear inspection, professions, and attunement details
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
+-- Amazing Hub: file-local, so no other addon's globals of the same names clash with them
+local CreateDetailFrame, PopulateDetail, CreateSectionHeader, CreateGearRow, CreateProfessionRow, CreateAttunementRow
 local C = AmazingHub.Colors
 local L = AmazingHub.L
 

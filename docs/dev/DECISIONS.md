@@ -82,3 +82,20 @@ Ask each at the phase named; until answered use the default and say so in `STATU
 | 2026-11-26 | Reset is always in the member toolbar | tools/rebrand-hub.py |
 | 2026-11-26 | A craft order to one crafter also whispers them, in the CurseForge pack too (exception to "nothing on the player's behalf by default": only from the player's own Send click, guild members only) | hub-extra/OrderWhisper.lua |
 | 2026-11-26 | Pack 0.7.0 is released with the re-pinned hub and phase H | docs/addon/CURSEFORGE.md |
+
+## After 0.7.0 (next pack: 0.8.0)
+
+| Date | Decision | Where it shows |
+|---|---|---|
+| 2026-11-26 | The Now page is only widgets. Next raid, Needs me and Activity are widgets like the rest; new widgets: craft orders, guild bank. The player chooses which show, how many sit in a row (1 to 4) and how tall they are (Settings > Interface > Now page) | hub-extra/NowWidgets.lua, SettingsPlus.lua |
+| 2026-11-26 | The member list's search field says "Search members" | tools/rebrand-hub.py |
+| 2026-11-26 | No guild website link in the hub's bottom bar | tools/rebrand-hub.py |
+| 2026-11-26 | "Game guild window" is named "Classic Guild UI" | tools/rebrand-hub.py |
+| 2026-11-26 | The hub is restyled to look like a stock Forever window: docs/dev/ui-redesign-instructions.md. Phase R0, the art probe, is built and run | hub-extra/StyleProbe.lua |
+| 2026-11-26 | Redesign D1: centred title and the guild's emblem in a medallion top-left. D3: the pack may ship generated textures (leather as in the mockup, dark parchment). D4: one emblem watermark bottom-right, with a setting. D2 (side tabs) stays open | hub-extra/StyleForever.lua, tools/make-hub-art.py |
+| 2026-11-26 | Now page: the widgets' order can be changed (Up / Down in Settings); a widget "Adjust widgets" leads to those settings; the search finds them under "widget" | hub-extra/NowWidgets.lua, SettingsPlus.lua |
+| 2026-11-26 | Redesign: no stitched seam on the leather footer (may come back later); the resize grip is larger and gold | hub-extra/StyleForever.lua |
+| 2026-11-26 | Now page, the usual order of the widgets: Adjust widgets, Needs me, (Bulletin while a notice runs), Craft orders, Guild chat, Next event, Next raid, Guild pulse, Activity, Guild bank, Your loot, the raids countdown, Recruitment | hub-extra/NowWidgets.lua |
+| 2026-11-26 | Redesign: the admin wants the whole look built in one go and judges it afterwards, instead of a screenshot round per phase. R3 to R5 are done through the hub's shared factories, one file | hub-extra/StyleWire.lua |
+| 2026-11-26 | Redesign: no ornate game art on containers. Cards, insets, buttons and header bars are our own plain canvas with corners cut at 45 degrees (two angles per corner), nothing square behind them; ornaments can come later. Everything of every phase is built at once, adjustments at the end | tools/make-hub-art.py, hub-extra/StyleKit.lua, StyleWire.lua |
+| 2026-11-26 | Redesign: one test session at the end, no rounds. Built for it: the guide's layout ideas 1 to 4 (a run of rank changes is one Activity line; the Roster's six tiles are one thin strip; one status word under an order's step bar; the officers' tabs last, after a gap), sub-tabs one size smaller, scroll-bar caps, the game's fill in progress bars, slot frames in the bank grid, a soft shade toward the frame, one selection wash for every table. Idea 5 (side tabs in place of the tab row) is not built: it is decision D2, still the admin's to make | hub-extra/StyleWire.lua, StyleForever.lua, NowWidgets.lua, tools/rebrand-hub.py |

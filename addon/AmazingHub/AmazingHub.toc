@@ -228,5 +228,10 @@ UI\Materials.lua
 UI\Joined.lua
 UI\SearchBox.lua
 UI\OrderWhisper.lua
+UI\NowWidgets.lua
+UI\StyleProbe.lua
+UI\StyleForever.lua
+UI\StyleKit.lua
+UI\StyleWire.lua
 Data\ItemCatalog.lua
 UI\ItemCatalog.lua

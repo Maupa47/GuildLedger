@@ -400,8 +400,135 @@ PATCHES: list[tuple[str, str, str, str]] = [
     # The way back to the game's own guild window: always in the bottom bar, with a clear name.
     ("UI/Window.lua",
      "    { key = \"blizzard\", label = L[\"Blizzard\"], priority = 50,\n",
-     "    { key = \"blizzard\", label = \"Game guild window\", priority = 95, -- Amazing Hub: always shown\n",
-     "bottom bar: Game guild window button stays"),
+     "    { key = \"blizzard\", label = \"Classic Guild UI\", priority = 95, -- Amazing Hub: always shown\n",
+     "bottom bar: Classic Guild UI button stays"),
+    # No link to a guild website: this pack has none (admin, 2026-11-26).
+    ("UI/Window.lua",
+     "    { key = \"site\",     label = \"the guild website\", priority = 100 },   -- its click is the copy box, below\n",
+     "",
+     "bottom bar: no guild website link"),
+    ("UI/RosterFrame.lua",
+     "placeholder = L[\"Search / 60-70 / >=60\"] })",
+     "placeholder = \"Search members\" })",
+     "member list: the search field says what it searches"),
+    # The Forever look (hub-extra/StyleForever.lua): the stock frame in stock proportion needs other insets than
+    # upstream's quarter-size frame, and the title moves into the frame's band.
+    ("UI/Window.lua",
+     "    local nine = f.__nine\n"
+     "    local sideL = nine and math.floor((nine.LeftEdge:GetWidth() or 0) + 0.5) or 0\n"
+     "    local sideR = nine and math.floor((nine.RightEdge:GetWidth() or 0) + 0.5) or 0\n"
+     "    local footLift = nine and METAL_EDGE or 0\n"
+     "    local topInset = nine and METAL_EDGE or 0\n",
+     "    local nine = f.__nine\n"
+     "    local SF = AmazingHub.StyleForever -- Amazing Hub: the stock frame's insets\n"
+     "    local chrome = SF and SF.Chrome and SF.Chrome(f) or nil\n"
+     "    local sideL = chrome and chrome.side or (nine and math.floor((nine.LeftEdge:GetWidth() or 0) + 0.5) or 0)\n"
+     "    local sideR = chrome and chrome.side or (nine and math.floor((nine.RightEdge:GetWidth() or 0) + 0.5) or 0)\n"
+     "    local footLift = chrome and chrome.foot or (nine and METAL_EDGE or 0)\n"
+     "    local topInset = chrome and chrome.top or (nine and METAL_EDGE or 0)\n",
+     "window: the stock frame's insets"),
+    # Member list (guide, section 10, idea 2): the six number tiles as one thin strip in the Classic look, the
+    # number and its caption side by side. The module-level height stays for the Modern style.
+    ("UI/RosterFrame.lua",
+     "    rosterInstances = rosterInstances + 1\n",
+     "    rosterInstances = rosterInstances + 1\n"
+     "    local SFW = AmazingHub.StyleForever and AmazingHub.StyleForever.Wire -- Amazing Hub: a thin strip of tiles\n"
+     "    local thin = SFW ~= nil and SFW.On() == true\n"
+     "    local KPI_BAND_HEIGHT = thin and 52 or KPI_BAND_HEIGHT\n",
+     "member list: a thin strip of tiles in the Classic look"),
+    ("UI/RosterFrame.lua",
+     "        value:SetPoint(\"TOPLEFT\", 12, AmazingHub.Style.current == \"forever\" and -10 or -7)\n",
+     "        if thin then -- Amazing Hub: the number at the left, its caption beside it\n"
+     "            AmazingHub:ApplyFont(value, 16)\n"
+     "            value:SetPoint(\"LEFT\", 10, 0)\n"
+     "        else\n"
+     "            value:SetPoint(\"TOPLEFT\", 12, AmazingHub.Style.current == \"forever\" and -10 or -7)\n"
+     "        end\n",
+     "member list tiles: the number"),
+    ("UI/RosterFrame.lua",
+     "            lbl:SetPoint(\"BOTTOMLEFT\", 12, 22)\n",
+     "            if thin then lbl:SetPoint(\"LEFT\", value, \"RIGHT\", 8, 6) else lbl:SetPoint(\"BOTTOMLEFT\", 12, 22) end\n",
+     "member list tiles: caption over a second line"),
+    ("UI/RosterFrame.lua",
+     "            sub:SetPoint(\"BOTTOMLEFT\", 12, 8)\n",
+     "            if thin then sub:SetPoint(\"LEFT\", value, \"RIGHT\", 8, -6) else sub:SetPoint(\"BOTTOMLEFT\", 12, 8) end\n",
+     "member list tiles: the second line"),
+    ("UI/RosterFrame.lua",
+     "            lbl:SetPoint(\"BOTTOMLEFT\", 12, 8)\n",
+     "            if thin then lbl:SetPoint(\"LEFT\", value, \"RIGHT\", 8, 0) else lbl:SetPoint(\"BOTTOMLEFT\", 12, 8) end\n",
+     "member list tiles: the caption"),
+    ("UI/GuildBankPanel.lua",
+     "linkToChat(self.slot.id, self.slot.l) end end)\n        cells[i] = cell\n",
+     "linkToChat(self.slot.id, self.slot.l) end end)\n        cells[i] = cell\n"
+     "        local W = AmazingHub.StyleForever and AmazingHub.StyleForever.Wire -- Amazing Hub: the game's slot frame\n"
+     "        if W and W.Slot then W.Slot(cell) end\n",
+     "guild bank grid: slot frames in the Classic look"),
+    ("UI/Window.lua",
+     "        local widths, active = {}, nil\n        for i, tab in ipairs(shown) do\n",
+     "        local officerFrom -- Amazing Hub: the officers' tabs at the right end, after a gap (Classic look)\n"
+     "        local W = AmazingHub.StyleForever and AmazingHub.StyleForever.Wire\n"
+     "        if W and W.TabOrder then shown, officerFrom = W.TabOrder(shown) end\n"
+     "        local officerGap = officerFrom and W.OFFICER_GAP or 0\n"
+     "        local widths, active = {}, nil\n        for i, tab in ipairs(shown) do\n",
+     "window tabs: officers' tabs last"),
+    ("UI/Window.lua",
+     "UI:FitTabs(widths, w - 2 * RULE_PAD, TAB_GAP, MORE_W, active)",
+     "UI:FitTabs(widths, w - 2 * RULE_PAD - officerGap, TAB_GAP, MORE_W, active)",
+     "window tabs: room for the gap"),
+    ("UI/Window.lua",
+     "            local tab = shown[i]\n            tab:ClearAllPoints()\n            tab:SetPoint(\"LEFT\", rule, \"LEFT\", x, 0)\n",
+     "            local tab = shown[i]\n"
+     "            if officerFrom and i >= officerFrom and officerGap > 0 then x, officerGap = x + officerGap, 0 end -- Amazing Hub\n"
+     "            tab:ClearAllPoints()\n            tab:SetPoint(\"LEFT\", rule, \"LEFT\", x, 0)\n",
+     "window tabs: the gap before the officers' tabs"),
+    ("UI/CraftOrdersPanel.lua",
+     "            local ink = (s == at and C.gold) or (s < at and C.textSoft) or C.labelDim\n",
+     "            local ink = (s == at and C.gold) or (s < at and C.textSoft) or C.labelDim\n"
+     "            local W = AmazingHub.StyleForever and AmazingHub.StyleForever.Wire -- Amazing Hub: one status word, the\n"
+     "            if W and W.On() then x.label:SetShown(s == at or at == 0) end       -- current step's (Classic look)\n",
+     "craft orders: one status word under the step bar"),
+    ("UI/RosterFrame.lua",
+     "    row.selMark:SetShown(row.selected == true)\nend\n",
+     "    row.selMark:SetShown(row.selected == true)\n"
+     "    local W = AmazingHub.StyleForever and AmazingHub.StyleForever.Wire -- Amazing Hub: the Classic look's rows\n"
+     "    if W and W.Row then W.Row(row) end\nend\n",
+     "member list: rows in the Classic look"),
+    ("UI/RosterFrame.lua",
+     "    row:RegisterForClicks(\"LeftButtonUp\", \"RightButtonUp\")\n    row:SetHeight(ROW_HEIGHT)\n",
+     "    row:RegisterForClicks(\"LeftButtonUp\", \"RightButtonUp\")\n    row.rowIndex = rowIndex -- Amazing Hub\n"
+     "    row:SetHeight(ROW_HEIGHT)\n",
+     "member list: a row knows its place"),
+    ("UI/Window.lua",
+     "    wordmark:SetText(\"AmazingHub\")\n",
+     "    wordmark:SetText(\"AmazingHub\")\n    f.wordmark = wordmark -- Amazing Hub: StyleForever.lua empties it\n",
+     "window: the wordmark is reachable"),
+    ("UI/Window.lua",
+     "        local left = 10 + math.ceil(wordmark:GetStringWidth()) + 10\n",
+     "        local left = self.titleLeft or (10 + math.ceil(wordmark:GetStringWidth()) + 10) -- Amazing Hub\n",
+     "window: the toolbar row starts where StyleForever.lua says"),
+    # Other addons (2026-11-30): upstream defines these helpers as globals with generic names; another addon with
+    # the same name would replace them. Declared local at the top of their file, the later `function X(` fills the
+    # local. Each is used only in its own file.
+    ("UI/MemberDetail.lua",
+     "-- Shows full gear inspection, professions, and attunement details\n"
+     "----------------------------------------------------------------------\n"
+     "local UI = AmazingHub.UI\n",
+     "-- Shows full gear inspection, professions, and attunement details\n"
+     "----------------------------------------------------------------------\n"
+     "local UI = AmazingHub.UI\n"
+     "-- Amazing Hub: file-local, so no other addon's globals of the same names clash with them\n"
+     "local CreateDetailFrame, PopulateDetail, CreateSectionHeader, CreateGearRow, CreateProfessionRow, CreateAttunementRow\n",
+     "member detail: helpers are not globals"),
+    ("UI/RosterFrame.lua",
+     "-- Premium guild roster UI with modern visual design\n"
+     "----------------------------------------------------------------------\n"
+     "local UI = AmazingHub.UI\n",
+     "-- Premium guild roster UI with modern visual design\n"
+     "----------------------------------------------------------------------\n"
+     "local UI = AmazingHub.UI\n"
+     "-- Amazing Hub: file-local, so no other addon's globals of the same names clash with them\n"
+     "local CreateRosterRow, UpdateRosterRow, ShowRowTooltip\n",
+     "roster: helpers are not globals"),
     # Loot equity: plain words.
     ("UI/LootWindow.lua",
      "countText:SetText(string.format(L[\"%d members with loot/raid history\"], #rows))",
@@ -841,7 +968,7 @@ PATCHES_ALL: list[tuple[str, str, str, str, int]] = [
 
 # Our own hub files: (file in addon/hub-extra, folder in the hub). Appended to the TOC in this order. The item
 # catalogue's data (tools/build-catalog.py) comes before the file that hands it to the wishlist.
-EXTRAS = [("PackMigrate.lua", "UI"), ("PackTweaks.lua", "UI"), ("TableSort.lua", "UI"), ("ChatTag.lua", "UI"), ("WishImport.lua", "UI"), ("LedgerPanel.lua", "UI"), ("SettingsPlus.lua", "UI"), ("Windows.lua", "UI"), ("Links.lua", "UI"), ("ClearBox.lua", "UI"), ("Materials.lua", "UI"), ("Joined.lua", "UI"), ("SearchBox.lua", "UI"), ("OrderWhisper.lua", "UI"),
+EXTRAS = [("PackMigrate.lua", "UI"), ("PackTweaks.lua", "UI"), ("TableSort.lua", "UI"), ("ChatTag.lua", "UI"), ("WishImport.lua", "UI"), ("LedgerPanel.lua", "UI"), ("SettingsPlus.lua", "UI"), ("Windows.lua", "UI"), ("Links.lua", "UI"), ("ClearBox.lua", "UI"), ("Materials.lua", "UI"), ("Joined.lua", "UI"), ("SearchBox.lua", "UI"), ("OrderWhisper.lua", "UI"), ("NowWidgets.lua", "UI"), ("StyleProbe.lua", "UI"), ("StyleForever.lua", "UI"), ("StyleKit.lua", "UI"), ("StyleWire.lua", "UI"),
           ("Data/ItemCatalog.lua", "Data"), ("ItemCatalog.lua", "UI")]
 
 # Files that call the chat globals directly get guarded file-locals in front, so no code path sends past the guard.
@@ -957,6 +1084,10 @@ def build(src: Path, out: Path, any_commit: bool) -> int:
         toc_text += f"{folder}\\{base}\n"
         count += 1
     toc.write_bytes(toc_text.encode("utf-8"))
+    # Our own art (tools/make-hub-art.py), beside upstream's.
+    for art in sorted((ROOT / "addon" / "hub-extra" / "Media").glob("*.tga")):
+        shutil.copy2(art, out / "Media" / art.name)
+        count += 1
     for f in sorted(out.rglob("*.lua")):
         rel = f.relative_to(out).as_posix()
         if rel.startswith("tools/"):

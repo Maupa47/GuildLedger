@@ -6,10 +6,13 @@
   .\tools\install.ps1
   .\tools\install.ps1 -AddOnsDir "E:\Games\World of Warcraft\_forever_\Interface\AddOns"
   .\tools\install.ps1 -Remove
+  .\tools\install.ps1 -Copy     # copies the folders instead (replaces what is there). Use this while the
+                                # CurseForge app manages the AddOns folder: it deletes files through links.
 #>
 param(
     [string]$AddOnsDir = "",
-    [switch]$Remove
+    [switch]$Remove,
+    [switch]$Copy
 )
 
 $ErrorActionPreference = "Stop"
@@ -41,6 +44,14 @@ foreach ($dir in Get-ChildItem -Path $repoAddons -Directory) {
             $existing.Delete()   # removes the junction only, never the repo files
             Write-Host "removed $link"
         }
+        continue
+    }
+
+    if ($Copy) {
+        if ($existing -and $existing.LinkType -eq "Junction") { $existing.Delete() }   # the link only, never the repo files
+        robocopy $dir.FullName $link /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
+        if ($LASTEXITCODE -ge 8) { Write-Error "copying $($dir.Name) failed (robocopy $LASTEXITCODE)" }
+        Write-Host "copy $($dir.Name) -> $link"
         continue
     }
 

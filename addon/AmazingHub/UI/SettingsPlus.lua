@@ -7,7 +7,8 @@
 -- is made when the page changes shape. Each time a fresh Form appears, this file appends:
 --   Chat page       "Chat messages": one switch for both addons' unprompted chat lines (off), the login
 --                   greeting (on), GuildLedger's developer mode (off)
---   Interface page  "World map": GuildLedger's map switches and the look of the dots (through GuildLedgerAPI)
+--   Interface page  "Now page": the widgets of the Now tab (NowWidgets.lua); "Member list"; "World map":
+--                   GuildLedger's map switches and the look of the dots (through GuildLedgerAPI)
 --   Profile page    "Collector (officers)": the officer's role switch (/gl collector on|off)
 -- Fold-out: on a page with two sections or more every heading becomes "+"/"-"; a click opens or closes its
 -- section. The first section of a page starts open, the others closed; what the player chose is remembered
@@ -135,11 +136,29 @@ function Plus.Record(page, F)
     index[page] = list
 end
 
+-- What the search finds before a page was ever opened (a page is only indexed once it is built), and what
+-- has no switch of its own: { label, section } by page.
+Plus.STATIC = {
+    interface = {
+        { label = "Widgets on the Now page: which, order, size", section = "Now page widgets" },
+        { label = "Guild emblem behind the content (watermark)", section = "Window look" },
+    },
+}
+
 function Plus.Index()
     local out = {}
     for _, page in ipairs(PAGE_ORDER) do
         out[#out + 1] = { page = page, pageLabel = T("Settings"), label = T(PAGE_LABEL[page]) }
-        for _, e in ipairs(index[page] or {}) do out[#out + 1] = e end
+        local built, have = index[page] or {}, {}
+        for _, e in ipairs(built) do
+            out[#out + 1] = e
+            have[e.label] = true
+        end
+        for _, s in ipairs(Plus.STATIC[page] or {}) do
+            if not have[s.label] then
+                out[#out + 1] = { page = page, pageLabel = pageLabel(page), label = s.label, section = s.section }
+            end
+        end
     end
     return out
 end
@@ -329,6 +348,71 @@ local function choices(F, label, list, get, pick, shown)
         f:SetHeight(y + 24)
         return y + 24
     end })
+end
+
+----------------------------------------------------------------------
+-- Now page (0.8.0): which widgets show, how many in a row, how tall (NowWidgets.lua)
+----------------------------------------------------------------------
+function Plus.BuildNow(F)
+    local N = AmazingHub.NowWidgets
+    if not N then return end
+    F:Section(N.SECTION)
+    F:Note("The Now page is made of widgets. Choose which ones show, their order, how many sit side by side"
+        .. " and how tall they are.")
+    local per = {}
+    for i = 1, N.MAX_PER_ROW do per[i] = { id = i, text = tostring(i), w = 44 } end
+    choices(F, "Widgets in a row", per, N.PerRow, N.SetPerRow)
+    F:Note("In a narrow window fewer fit: a widget is never squeezed under its smallest width.", { indent = 34 })
+    choices(F, "Widget height", {
+        { id = "small", text = "Small", w = 80 }, { id = "medium", text = "Medium", w = 80 },
+        { id = "large", text = "Large", w = 80 },
+    }, N.Size, N.SetSize)
+    F:Note("Widgets, in the order they are placed. Tick to show; Up and Down move one.", { gap = 12 })
+    -- One row per place: row i shows the widget that is i-th now, so a move only changes what the rows say.
+    local rows = {}
+    for i = 1, #N.WIDGETS do
+        local f = frame(F, 22)
+        local cb = UI:CreateCheckbox(f, "", 18)
+        cb:SetPoint("LEFT", 4, 0)
+        local up = UI:CreateButton(f, "Up", 44, 20)
+        up:SetPoint("LEFT", f, "LEFT", 330, 0)
+        local down = UI:CreateButton(f, "Down", 52, 20)
+        down:SetPoint("LEFT", up, "RIGHT", 4, 0)
+        local row = { cb = cb, up = up, down = down }
+        cb.checkbox.onChanged = function(_, on) if row.id then N.SetOn(row.id, on and true or false) end end
+        up:SetScript("OnClick", function() if row.id then N.Move(row.id, -1); F:Refresh() end end)
+        down:SetScript("OnClick", function() if row.id then N.Move(row.id, 1); F:Refresh() end end)
+        rows[i] = row
+        F:Row(f, { wide = true, h = 22, gap = 2 })
+    end
+    F:Sync(function()
+        local list = N.Ordered()
+        for i, row in ipairs(rows) do
+            local w = list[i]
+            row.id = w and w.id
+            row.cb.label:SetText(w and (i .. ".  " .. w.label) or "")
+            row.cb.checkbox:SetChecked(w and N.IsOn(w.id) or false)
+            if row.up.SetEnabled then
+                row.up:SetEnabled(i > 1)
+                row.down:SetEnabled(i < #list)
+            end
+        end
+    end)
+    Plus.nowRows = rows
+    F:Buttons({ { "Back to the usual order", function() N.ResetOrder(); F:Refresh() end, w = 190 } }, { gap = 10 })
+end
+
+----------------------------------------------------------------------
+-- Window look (0.8.0, StyleForever.lua): the guild emblem behind the content, Classic style only
+----------------------------------------------------------------------
+function Plus.BuildLook(F)
+    local SF = AmazingHub.StyleForever
+    if not (SF and SF.Active and SF.Active() and SF.HasEmblem()) then return end
+    F:Section("Window look")
+    F:Check("Guild emblem behind the content (watermark)",
+        "Faint, at the bottom right of the window. Classic style only.",
+        function() return AmazingHub:GetSetting("watermark") ~= false end,
+        function(on) SF.SetWatermark(on) end)
 end
 
 function Plus.BuildMap(F)
@@ -553,7 +637,7 @@ end
 ----------------------------------------------------------------------
 
 local EXTRA = { chat = Plus.BuildMessages, profile = Plus.BuildCollector,
-    interface = function(F) Plus.BuildRoster(F); Plus.BuildMap(F) end }
+    interface = function(F) Plus.BuildNow(F); Plus.BuildLook(F); Plus.BuildRoster(F); Plus.BuildMap(F) end }
 -- upstream's page keys, and the old ones it still accepts (UI/SettingsPanel.lua OLD_KEYS); anything else is "profile"
 local KNOWN = { profile = true, interface = true, chat = true, modules = true, rules = true, data = true }
 local OLD_KEYS = { general = "profile", raid = "rules", officer = "rules", about = "data" }
