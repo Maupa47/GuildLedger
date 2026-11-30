@@ -3,6 +3,8 @@
     python tools/compat-scan.py --self              writes docs/dev/COMPAT_SURFACE.md (our own surface, K1)
     python tools/compat-scan.py --self --check      exit 1 when sections 2 to 6 of that file are out of date
     python tools/compat-scan.py --manifest DIR      writes docs/dev/COMPAT_CORPUS.md for a snapshot (K0)
+    python tools/compat-scan.py --corpus DIR        scans a snapshot and crosses it with our surface (K2,
+                                                    tools/compat_corpus.py; part 2 of docs/dev/COMPAT_REPORT.md)
 
 Regular expressions over comment-stripped Lua, standard library only. Where a pattern is ambiguous the line goes
 under "unsure" instead of being guessed. The precise list of globals (every read and write, inside functions too)
@@ -393,7 +395,12 @@ def main() -> int:
     ap.add_argument("--self", action="store_true", dest="own")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--manifest", type=Path)
+    ap.add_argument("--corpus", type=Path)
     a = ap.parse_args()
+    if a.corpus:
+        sys.path.insert(0, str(Path(__file__).parent))
+        import compat_corpus
+        return compat_corpus.run(a.corpus.resolve(), ROOT)
     if a.manifest:
         return run_manifest(a.manifest)
     if a.own:

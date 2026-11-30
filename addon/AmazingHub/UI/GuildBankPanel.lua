@@ -1466,7 +1466,7 @@ local function buildDrawer()
     function drawer:Dock()
         self:ClearAllPoints()
         local host = GuildBankFrame
-        if not (host and host:IsShown()) then
+        if not (host and host:IsVisible()) then -- Amazing Hub: a bag addon may hide it through its parent
             self:SetPoint("CENTER")
             self:SetHeight(440)
             return
@@ -1590,7 +1590,7 @@ local function buildBar()
         if type(pos) == "table" and tonumber(pos.x) and tonumber(pos.y) then
             self:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", pos.x, pos.y)
             self:SetWidth(tonumber(pos.w) or BAR_W)
-        elseif host and host:IsShown() then
+        elseif host and host:IsVisible() then -- Amazing Hub: a bag addon may hide it through its parent
             self:SetPoint("BOTTOMLEFT", host, "TOPLEFT", 0, 4)
             self:SetPoint("BOTTOMRIGHT", host, "TOPRIGHT", 0, 4)
         else
@@ -1721,7 +1721,7 @@ if AmazingHub.GuildBankCleanup then
         local b = sellBar or buildSellBar()
         b:ClearAllPoints()
         local host = MerchantFrame
-        if host and host:IsShown() then b:SetPoint("BOTTOMLEFT", host, "TOPLEFT", 0, 4)
+        if host and host:IsVisible() then b:SetPoint("BOTTOMLEFT", host, "TOPLEFT", 0, 4)
         else b:SetPoint("TOP", UIParent, "TOP", 0, -120) end
         b:Draw()
     end

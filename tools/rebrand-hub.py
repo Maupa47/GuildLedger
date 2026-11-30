@@ -529,6 +529,18 @@ PATCHES: list[tuple[str, str, str, str]] = [
      "-- Amazing Hub: file-local, so no other addon's globals of the same names clash with them\n"
      "local CreateRosterRow, UpdateRosterRow, ShowRowTooltip\n",
      "roster: helpers are not globals"),
+    # Other addons (2026-11-30, COMPAT_REPORT part 3): Baganator, ArkInventory and Bagnon replace the guild bank by
+    # moving Blizzard's frame into a hidden parent. IsShown() stays true then; IsVisible() says whether it is seen, so
+    # our bars no longer anchor to an invisible window.
+    ("UI/GuildBankPanel.lua", "        if not (host and host:IsShown()) then\n",
+     "        if not (host and host:IsVisible()) then -- Amazing Hub: a bag addon may hide it through its parent\n",
+     "guild bank drawer: dock only to a visible bank"),
+    ("UI/GuildBankPanel.lua", "        elseif host and host:IsShown() then\n",
+     "        elseif host and host:IsVisible() then -- Amazing Hub: a bag addon may hide it through its parent\n",
+     "guild bank bar: anchor only to a visible bank"),
+    ("UI/GuildBankPanel.lua", "        if host and host:IsShown() then b:SetPoint(\"BOTTOMLEFT\", host, \"TOPLEFT\", 0, 4)",
+     "        if host and host:IsVisible() then b:SetPoint(\"BOTTOMLEFT\", host, \"TOPLEFT\", 0, 4)",
+     "guild bank sell bar: anchor only to a visible bank"),
     # Loot equity: plain words.
     ("UI/LootWindow.lua",
      "countText:SetText(string.format(L[\"%d members with loot/raid history\"], #rows))",
