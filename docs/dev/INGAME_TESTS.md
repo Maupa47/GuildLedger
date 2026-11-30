@@ -935,4 +935,7 @@ goes on. The S9 sets need a controller or the game's gamepad mode switched on be
 | K5-5 | log out, then Claude Code runs `python tools/compat-collect.py` | a file `docs/dev/compat-runs/<date>-S0.md` |
 | K5-6 | with EllesmereUI: `/eui` > Blizzard Skins+ > Blizzard Window Skins > Guild & Communities off, `/reload`, press the guild key | the hub opens again on the guild key; `/amazing compat` no longer lists the guild key as stepped back |
 
-Result: (pending)
+Result (2026-12-01, the admin): S0 and every UI suite (S1a-S1j: EllesmereUI, ClassicUI Forever, ForeverUI, NDui,
+DaylightUI, FlareUI, GW2 UI, SpartanUI, LUI, frame movers and DarkMode) **good**: 56 smoke steps each, no error, no
+blocked action, no step-back (reports in docs/dev/compat-runs/, `python tools/compat-collect.py`). The admin judged
+S2-S10 not needed before 0.8.0: the corpus scan covers them, and errors in the field are now recorded and reported.

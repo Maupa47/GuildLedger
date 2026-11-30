@@ -51,7 +51,8 @@ guild key), and error reports to the collectors (kind E) counted in the daily `#
 checks K-1 to K-7. K5 built (2026-11-30): the lab (`/amazing lab`, addon/AmazingHubDev/Lab.lua: 45 sets from the
 corpus, smoke run through every tab, manual steps per set, bisect, restore) and `tools/compat-collect.py` (reports in
 docs/dev/compat-runs/). The guild key now steps back for EllesmereUI only while its own Guild & Communities skin is
-on (read through its public getter). Next: the in-game round K6 (INGAME_TESTS.md "K5 and K6"). Open by decision (D2): side
+on (read through its public getter). In-game round (2026-12-01): S0 and all UI suites (S1a-S1j)
+clean; S2-S10 left to the field (error reports). Pack, companion and bot 0.8.0. Open by decision (D2): side
 tabs in place of the tab row.
 
 The community plan is complete and pack 0.7.0 is public. Checked 2026-11-26: hub round H-c (H48-H52), hub data

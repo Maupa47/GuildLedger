@@ -85,15 +85,57 @@ download. In game: `/gl collector on`, then `/reload`.
 
 Guilds that don't use the logging system can still use everything else; GuildLedger then simply does nothing.
 
+## 🧩 Works with other addons
+
+Tested in game with every common UI suite on WoW: Forever: EllesmereUI, ClassicUI Forever, ForeverUI, NDui,
+DaylightUI, FlareUI, GW2 UI, SpartanUI, LUI, and with MoveAny, BlizzMove, BetterBlizzFrames and DarkMode.
+About 400 more addons were checked by reading their code; none clashes. Known limits:
+
+- **ClassicUI Forever** and **EllesmereUI** (its Guild & Communities skin) keep the guild key for their own guild
+  window; open the hub with `/amazing`, its key binding, the minimap button or the game's addon menu. In
+  EllesmereUI you can switch that skin off (`/eui` → Blizzard Skins+ → Blizzard Window Skins → Guild &
+  Communities) and the guild key opens the hub again.
+- If a feature keeps failing next to another addon, it switches itself off quietly and the hub's footer says
+  "1 off". `/amazing compat` shows why and gives a report you can copy into your guild's Discord.
+
 ## Privacy
 
 Members' guild chat is shared only with the guild's own officers' collectors, which archive it for the guild.
 Positions on the world map are shared only with guild members looking at the same zone and are never stored.
+If one of the two addons catches an error, it tells the guild's officers' collectors which part failed, the
+addon versions and up to three other addon names involved — never chat, names or anything you typed — at most
+three times a session.
 
 ---
 
 Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS* — thank you!
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
+```
+
+## Changelog for 0.8.0
+
+```
+Amazing Hub, new look and new start page:
+- The whole window in the WoW: Forever style: parchment pages, leather bars, the guild's tabard on top,
+  cut-corner cards and buttons, a bigger resize grip.
+- The Now page is made of widgets: Needs me, Craft orders, Guild chat, Next event, Next raid, Guild pulse,
+  Activity, Guild bank, Your loot, Raid opens, Recruitment. Choose which ones show, their order, how many
+  per row and their size (Settings -> Interface -> Now page widgets, or the "Adjust widgets" widget).
+- "Game guild window" is now "Classic Guild UI"; the member search says "Search members".
+
+Works with other addons (tested with every common UI suite):
+- Errors are caught and kept instead of popping up; /amazing compat (Settings -> Data -> Other addons)
+  shows them with your addon list, ready to copy for Discord.
+- A feature that keeps failing next to another addon switches itself off quietly ("1 off" in the footer);
+  "Try every feature again" brings it back.
+- The guild key leaves Blizzard's guild window alone with the gamepad UI, ClassicUI Forever or
+  EllesmereUI's guild skin.
+- Open the hub from the game's addon menu (under the minimap) and from info-bar addons.
+- Guild bank bars no longer float over bag addons' windows.
+
+GuildLedger:
+- Errors are caught the same way and reported to the guild's collectors (which part, versions,
+  other addons involved; never chat or names), so officers see problems without anyone having to ask.
 ```
 
 ## Changelog for 0.7.0

@@ -420,8 +420,10 @@ local function begin()
         if A.IsAddOnLoaded and A.IsAddOnLoaded(n) then versions[n] = version(n) else versions[n] = "not loaded" end
     end
     local build = GetBuildInfo and (select(1, GetBuildInfo()) .. "." .. select(2, GetBuildInfo())) or "?"
+    L.seq = (tonumber(L.seq) or 0) + 1   -- runs in the same second stay apart and in order
     local id = string.format("%s-%s", date("%Y%m%d-%H%M%S"), p.set)
-    local run = { id = id, set = p.set, label = set.label, style = (AmazingHub and AmazingHub.Style and AmazingHub.Style.current) or p.style,
+    if L.runs[id] then id = id .. "-" .. L.seq end
+    local run = { id = id, seq = L.seq, set = p.set, label = set.label, style = (AmazingHub and AmazingHub.Style and AmazingHub.Style.current) or p.style,
         bisect = p.bisect, chosen = p.chosen, addons = versions, build = build, started = time(), steps = {},
         gamepad = (InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled()) and true or false }
     L.runs[id] = run
@@ -473,7 +475,7 @@ function Lab.Bisect()
     local L = db()
     local last
     for _, r in pairs(L.runs) do
-        if r.verdict == "bad" and not r.bisect and (not last or r.started > last.started) then last = r end
+        if r.verdict == "bad" and not r.bisect and (not last or (r.seq or 0) > (last.seq or 0)) then last = r end
     end
     if not last then return say("no bad run to bisect yet.") end
     if not last.chosen or #last.chosen < 2 then return say(last.set .. " has only one addon: it is the one.") end
