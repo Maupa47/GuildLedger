@@ -109,7 +109,7 @@ local function flat(frame, fill, line)
     bg:SetAllPoints()
     bg:SetVertexColor(fill.r, fill.g, fill.b, 1)
     if line and frame.SetBackdrop then
-        frame:SetBackdrop({ edgeFile = WHITE, edgeSize = 1 })
+        frame:SetBackdrop({ edgeFile = WHITE, edgeSize = AmazingHub.UI:Edge(frame) })
         frame:SetBackdropBorderColor(line.r, line.g, line.b, 1)
     end
     return bg

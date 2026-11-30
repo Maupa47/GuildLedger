@@ -53,6 +53,7 @@ function UI:SetButtonVariant(b) return b end
 function UI:CreateTab(parent, text) local t = obj(parent, "Button"); t.text = text; return t end
 function UI:CreateCheckbox(parent, label) local f = obj(parent, "Frame"); f.checkbox = obj(f, "CheckButton"); return f end
 function UI:GetMainWindow() end
+function UI:Edge() return 1 end
 
 local gold, white, grey = { r = 1, g = 0.8, b = 0 }, { r = 1, g = 1, b = 1 }, { r = 0.4, g = 0.4, b = 0.4 }
 AmazingHub = {

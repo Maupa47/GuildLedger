@@ -851,3 +851,16 @@ were black and bled into the line), a number tile covering its neighbour's borde
 | A22 | `/amazing style modern`, every tab, then `/amazing style classic` and `/reload` | Modern exactly as before the redesign: no cut corners, no strip, the old tab order |yes
 
 Result (2026-11-30): A1 to A22 all pass. The redesign is done; adjustments only as they come up.
+
+## Other addons, K0 and K1 (2026-11-30): docs/dev/compat-instructions.md
+
+No game needed for K1: the checks are tests (`addon/tests/test_compat.py`). K0 needs one thing from the admin.
+
+| # | Do | Expect / send |
+|---|---|---|
+| K0-1 | On the CurseForge website (not the app), open the addon *Guild Ledger* by ravenfall, tab Files, download the newest file as a zip, and save it (unopened) in the repo folder `vendor-ref\addons-zips\` (create the folder if it is missing). Do not install it | Tell Claude. It then runs `.\tools\snapshot-addons.ps1`, which unpacks the zip next to the snapshot, and reads its folder, saved-data and message names (F1) |
+| K0-2 | Later, for addons you do not want installed but members may use: the same, one zip each | The scan includes them |
+
+Result (2026-11-30): K0-1 dropped (decision D1: nobody uses the other *Guild Ledger*). The admin installed about 400
+addons (736 folders, 9 GB); the snapshot holds them all.
+

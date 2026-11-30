@@ -36,8 +36,13 @@ and, at the admin's wish in one go, on every screen through the shared factories
 (`addon/hub-extra/StyleWire.lua`: cards, wells, buttons, toggles, header bars, chips, the Roster's rows). Not
 seen in game yet. The whole redesign is built (containers are our own cut-corner pieces, `piece-*.tga`; rows,
 selection, sub-tabs, scroll bars, progress bars, bank slots, the shade toward the frame, the guide's layout ideas 1
-to 4). Tested by the admin in one session (2026-11-30): A1 to A22 pass. Next: checks
-together with other addons (compatibility). Open by decision (D2): side
+to 4). Tested by the admin in one session (2026-11-30): A1 to A22 pass.
+
+**Other addons (docs/dev/compat-instructions.md), 2026-11-30:** K0 snapshot of the admin's installed addons (736 folders, about 400 addons)
+(git-ignored; manifest docs/dev/COMPAT_CORPUS.md); K1 done: our surface (docs/dev/COMPAT_SURFACE.md,
+`tools/compat-scan.py`), every global read and write checked from the compiled code (`addon/tests/test_compat.py`),
+findings F1 to F9 in docs/dev/COMPAT_REPORT.md. F1 closed by decision D1. Next: K2 (scan the corpus against our
+surface). Open by decision (D2): side
 tabs in place of the tab row.
 
 The community plan is complete and pack 0.7.0 is public. Checked 2026-11-26: hub round H-c (H48-H52), hub data
