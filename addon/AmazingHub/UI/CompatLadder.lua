@@ -34,10 +34,23 @@ L.BURST, L.BURST_WINDOW, L.SESSION_MAX = 3, 60, 10
 
 -- Known addons (from the corpus scan, docs/dev/COMPAT_REPORT.md part 3). folder = { feature, reason, version the
 -- adapter was written against }. Each only chooses one of our own steps: nothing of theirs is touched.
+-- Optional: active = function returning false when the player has switched that part of the other addon off
+-- (read through the addon's own public getter, never its saved tables; any doubt counts as on), and fix = where
+-- the player switches it off in that addon, shown by /amazing compat. We never switch it off ourselves.
 L.REGISTRY = {
     ClassicUIForever = { "guildkey", "ClassicUI Forever opens its own guild window on the guild key", "0.65.2" },
     EllesmereUIBlizzardSkin = { "guildkey",
-        "EllesmereUI restyles Blizzard's guild window: it is left alone instead of being swapped", "9.9.6" },
+        "EllesmereUI restyles Blizzard's guild window: it is left alone instead of being swapped", "9.9.6",
+        -- EllesmereUIBlizzardSkin.lua: EllesmereUI.GetBlizzWindowStyle(winKey) -> "off" | "eui" | "modern" | "blizzard"
+        active = function()
+            local E = EllesmereUI
+            local get = type(E) == "table" and E.GetBlizzWindowStyle
+            if type(get) ~= "function" then return true end
+            local ok, style = pcall(get, "guild")
+            return not (ok and style == "off")
+        end,
+        fix = "/eui > Blizzard Skins+ > Blizzard Window Skins > Guild & Communities off, then /reload",
+    },
 }
 -- The hub's upstream, which does the same swap (2.9.7). Its name is never shown in game (decision 2026-11-14), so
 -- the folder name is put together here and the reason does not say it.
@@ -79,7 +92,16 @@ function L.Check(feature)
             return "the native gamepad interface is on (closing Blizzard's guild window from an addon can stop the controller)"
         end
         for name, entry in pairs(L.REGISTRY) do
-            if entry[1] == feature and loaded(name) then return entry[2] end
+            if entry[1] == feature and loaded(name) then
+                local on = true
+                if type(entry.active) == "function" then
+                    local ok, res = pcall(entry.active)
+                    on = not ok or res ~= false
+                end
+                if on then
+                    return entry.fix and (entry[2] .. ". To give the guild key back to the hub: " .. entry.fix) or entry[2]
+                end
+            end
         end
     elseif feature == "minimap" then
         if not Minimap then return "this interface has no minimap" end

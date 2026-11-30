@@ -130,6 +130,7 @@ local CHAT_ONLY = {
   lfg = "opens by itself for a player with no guild",
   resscan = "debug: the resistance scan, printed",
   altlimit = "an audit printed in chat, as GRM's /grm altlimit (issue #424)",
+  lab = "developer addon only: the compatibility lab (AmazingHubDev/Lab.lua)",
   ["attune debug"] = "debug", ["attunements debug"] = "debug", ["attune dumpquests"] = "debug: a quest-id dump",
 }
 

@@ -589,14 +589,19 @@ PATCHES: list[tuple[str, str, str, str]] = [
      'shift-click: guild bank'),
     ('Core/Commands.lua',
      '    elseif msg == "errors" then\n',
-     '    elseif msg == "compat" or msg:match("^compat%s") then -- Amazing Hub: other addons (hub-extra/CompatGuard.lua)\n        if AmazingHub.CompatGuard then AmazingHub.CompatGuard.Command((msg:gsub("^compat%s*", ""))) end\n    elseif msg == "errors" then\n',
-     '/amazing compat'),
+     '    elseif msg == "compat" or msg:match("^compat%s") then -- Amazing Hub: other addons (hub-extra/CompatGuard.lua)\n        if AmazingHub.CompatGuard then AmazingHub.CompatGuard.Command((msg:gsub("^compat%s*", ""))) end\n    elseif msg == "lab" or msg:match("^lab%s") then -- Amazing Hub: the compatibility lab, developer addon only (AmazingHubDev/Lab.lua)\n        if type(AmazingHubDevLab) == "table" then AmazingHubDevLab.Command((msg:gsub("^lab%s*", ""))) else AmazingHub:Print("The lab is part of the developer addon, which is not installed.") end\n    elseif msg == "errors" then\n',
+     '/amazing compat and /amazing lab'),
     # /amazing compat has its way in from the interface: Settings > Data > Other addons (hub-extra/SettingsPlus.lua).
     ("tools/commands-in-ui.lua",
      "  ally        = { { \"UI/AlliancePanel.lua\", \"ALLY():Create(\" }, { \"UI/AlliancePanel.lua\", \"ALLY():RequestJoin(\" } },\n}\n",
      "  ally        = { { \"UI/AlliancePanel.lua\", \"ALLY():Create(\" }, { \"UI/AlliancePanel.lua\", \"ALLY():RequestJoin(\" } },\n"
      "  compat      = { { \"UI/SettingsPlus.lua\", \"AmazingHub.CompatGuard.Show()\" } },\n}\n",
      "test: /amazing compat is in Settings"),
+    ("tools/commands-in-ui.lua",
+     "  altlimit = \"an audit printed in chat, as GRM's /grm altlimit (issue #424)\",\n",
+     "  altlimit = \"an audit printed in chat, as GRM's /grm altlimit (issue #424)\",\n"
+     "  lab = \"developer addon only: the compatibility lab (AmazingHubDev/Lab.lua)\",\n",
+     "test: /amazing lab is chat-only"),
     # Loot equity: plain words.
     ("UI/LootWindow.lua",
      "countText:SetText(string.format(L[\"%d members with loot/raid history\"], #rows))",

@@ -119,7 +119,8 @@ Shared and tooling:
                         PACK_PLAN.md for packs 0.4-0.6, PLAN_COMMUNITY.md for 0.7)
 /tools/install.ps1      junction addon folders into the Forever AddOns dir (-Copy: copy them)
 /tools/compat-scan.py   other addons: our surface, the corpus scan (compat_corpus.py), docs/dev/COMPAT_*.md;
-                        snapshot-addons.ps1 copies the installed addons to vendor-ref (docs/dev/compat-instructions.md)
+                        snapshot-addons.ps1 copies the installed addons to vendor-ref (docs/dev/compat-instructions.md);
+                        compat-collect.py turns a lab round (AmazingHubDev/Lab.lua, /amazing lab) into docs/dev/compat-runs/
 /tools/deploy.ps1       pack code (no secrets/data), copy to the server over SSH, run bot/deploy/setup.sh
                         (-FirstTime: also config + archive; -UpdateConfig: config only; -DryRun: list only)
 /tools/package-collector.ps1  dist/: Amazing-Forever-Guild-Pack-<v>.zip (CurseForge) and

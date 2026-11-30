@@ -197,6 +197,18 @@ gamepad = false
 Ladder:Reset()
 loadedAddons[#loadedAddons + 1] = "EllesmereUIBlizzardSkin"
 check(not Ladder:On("guildkey"), "EllesmereUI's skin: the swap is off")
+check(Ladder.state.why.guildkey:find("/eui", 1, true), "and says where to switch the skin off")
+local guildStyle = "off"
+EllesmereUI = { GetBlizzWindowStyle = function(key) assert(key == "guild"); return guildStyle end }
+Ladder:Reset()
+check(Ladder:On("guildkey"), "its guild skin switched off in EllesmereUI: the swap is on again")
+guildStyle = "eui"
+Ladder:Reset()
+check(not Ladder:On("guildkey"), "its guild skin on: the swap is off")
+EllesmereUI.GetBlizzWindowStyle = function() error("broken getter") end
+Ladder:Reset()
+check(not Ladder:On("guildkey"), "a failing getter counts as on")
+EllesmereUI = nil
 loadedAddons[#loadedAddons] = nil
 Ladder:Reset()
 loadedAddons[#loadedAddons + 1] = "Guild" .. "OS"

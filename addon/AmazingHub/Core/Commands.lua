@@ -401,6 +401,8 @@ local function handleCommand(msg)
         end
     elseif msg == "compat" or msg:match("^compat%s") then -- Amazing Hub: other addons (hub-extra/CompatGuard.lua)
         if AmazingHub.CompatGuard then AmazingHub.CompatGuard.Command((msg:gsub("^compat%s*", ""))) end
+    elseif msg == "lab" or msg:match("^lab%s") then -- Amazing Hub: the compatibility lab, developer addon only (AmazingHubDev/Lab.lua)
+        if type(AmazingHubDevLab) == "table" then AmazingHubDevLab.Command((msg:gsub("^lab%s*", ""))) else AmazingHub:Print("The lab is part of the developer addon, which is not installed.") end
     elseif msg == "errors" then
         AmazingHub:ShowErrors()
     elseif msg == "style" or msg:match("^style%s") then

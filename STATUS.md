@@ -48,8 +48,10 @@ scanned in under 4 minutes (`python tools/compat-scan.py --corpus ...`): no hard
 (Settings > Data > Other addons), one shift-click hook, a LibDataBroker launcher and the addon compartment, self-repair
 ladders with a breaker and probation, a registry (ClassicUI Forever, EllesmereUI's skins, the hub's upstream take the
 guild key), and error reports to the collectors (kind E) counted in the daily `#gl-ops` report. Not seen in game yet:
-checks K-1 to K-7. Next: K5, the lab (dev addon that switches addon sets and runs the smoke steps, plus a collector
-script), then the in-game round K6. Open by decision (D2): side
+checks K-1 to K-7. K5 built (2026-11-30): the lab (`/amazing lab`, addon/AmazingHubDev/Lab.lua: 45 sets from the
+corpus, smoke run through every tab, manual steps per set, bisect, restore) and `tools/compat-collect.py` (reports in
+docs/dev/compat-runs/). The guild key now steps back for EllesmereUI only while its own Guild & Communities skin is
+on (read through its public getter). Next: the in-game round K6 (INGAME_TESTS.md "K5 and K6"). Open by decision (D2): side
 tabs in place of the tab row.
 
 The community plan is complete and pack 0.7.0 is public. Checked 2026-11-26: hub round H-c (H48-H52), hub data
