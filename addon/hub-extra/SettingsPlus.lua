@@ -367,7 +367,8 @@ function Plus.BuildNow(F)
         { id = "small", text = "Small", w = 80 }, { id = "medium", text = "Medium", w = 80 },
         { id = "large", text = "Large", w = 80 },
     }, N.Size, N.SetSize)
-    F:Note("Widgets, in the order they are placed. Tick to show; Up and Down move one.", { gap = 12 })
+    F:Note("Widgets, in the order they are placed. Tick to show; Up and Down move one; High makes a widget 1, 2 or 3"
+        .. " places tall (it then also takes the places below it).", { gap = 12 })
     -- One row per place: row i shows the widget that is i-th now, so a move only changes what the rows say.
     local rows = {}
     for i = 1, #N.WIDGETS do
@@ -378,7 +379,12 @@ function Plus.BuildNow(F)
         up:SetPoint("LEFT", f, "LEFT", 330, 0)
         local down = UI:CreateButton(f, "Down", 52, 20)
         down:SetPoint("LEFT", up, "RIGHT", 4, 0)
-        local row = { cb = cb, up = up, down = down }
+        local tall = UI:CreateButton(f, "1 high", 64, 20)
+        tall:SetPoint("LEFT", down, "RIGHT", 12, 0)
+        local row = { cb = cb, up = up, down = down, tall = tall }
+        tall:SetScript("OnClick", function()
+            if row.id then N.SetSpan(row.id, N.Span(row.id) % N.MAX_SPAN + 1); F:Refresh() end
+        end)
         cb.checkbox.onChanged = function(_, on) if row.id then N.SetOn(row.id, on and true or false) end end
         up:SetScript("OnClick", function() if row.id then N.Move(row.id, -1); F:Refresh() end end)
         down:SetScript("OnClick", function() if row.id then N.Move(row.id, 1); F:Refresh() end end)
@@ -392,6 +398,8 @@ function Plus.BuildNow(F)
             row.id = w and w.id
             row.cb.label:SetText(w and (i .. ".  " .. w.label) or "")
             row.cb.checkbox:SetChecked(w and N.IsOn(w.id) or false)
+            local tallText = w and (N.Span(w.id) .. " high") or ""
+            if row.tall.label then row.tall.label:SetText(tallText) else row.tall:SetText(tallText) end   -- the hub's buttons draw a label
             if row.up.SetEnabled then
                 row.up:SetEnabled(i > 1)
                 row.down:SetEnabled(i < #list)

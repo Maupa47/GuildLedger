@@ -95,8 +95,8 @@ def test_settings_sections_and_world_map():
 def test_ledger_tab_is_built_in():
     toc = (HUB / "AmazingHub.toc").read_text("utf-8")
     assert toc.rstrip().endswith(
-        "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nUI\\NowWidgets.lua\nUI\\StyleProbe.lua\nUI\\StyleForever.lua\nUI\\StyleKit.lua\nUI\\StyleWire.lua\nUI\\CompatGuard.lua\nUI\\CompatLadder.lua\nUI\\CompatLauncher.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua")
-    for name in ("PackMigrate.lua", "PackTweaks.lua", "TableSort.lua", "ChatTag.lua", "WishImport.lua", "LedgerPanel.lua", "SettingsPlus.lua", "Windows.lua", "Links.lua", "ClearBox.lua", "Materials.lua", "Joined.lua", "SearchBox.lua", "OrderWhisper.lua", "NowWidgets.lua", "StyleProbe.lua", "StyleForever.lua", "StyleKit.lua", "StyleWire.lua", "CompatGuard.lua", "CompatLadder.lua", "CompatLauncher.lua",
+        "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nUI\\NowWidgets.lua\nUI\\StyleProbe.lua\nUI\\StyleForever.lua\nUI\\StyleKit.lua\nUI\\StyleWire.lua\nUI\\CompatGuard.lua\nUI\\CompatLadder.lua\nUI\\CompatLauncher.lua\nUI\\ServerClock.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua")
+    for name in ("PackMigrate.lua", "PackTweaks.lua", "TableSort.lua", "ChatTag.lua", "WishImport.lua", "LedgerPanel.lua", "SettingsPlus.lua", "Windows.lua", "Links.lua", "ClearBox.lua", "Materials.lua", "Joined.lua", "SearchBox.lua", "OrderWhisper.lua", "NowWidgets.lua", "StyleProbe.lua", "StyleForever.lua", "StyleKit.lua", "StyleWire.lua", "CompatGuard.lua", "CompatLadder.lua", "CompatLauncher.lua", "ServerClock.lua",
                  "ItemCatalog.lua"):
         assert (HUB / "UI" / name).read_bytes() == (ROOT / "addon" / "hub-extra" / name).read_bytes()
 
@@ -864,13 +864,13 @@ def test_now_page_is_a_grid_of_widgets_the_player_chooses():
         return table.concat(r, "#")
     end)()""")
     first, second, grid, big, narrow, size, orders = out.split("#")
-    assert first == "adjust,needs,orders,chat,event,raid,pulse,activity,bank,ready"   # loot: no tracker in this fake
-    assert second == "adjust,needs,bulletin,orders,chat,event,raid,pulse,bank,ready,recruit"
+    assert first == "adjust,needs,raid,orders,chat,activity,event,pulse,bank,ready"   # loot: no tracker in this fake
+    assert second == "adjust,needs,raid,orders,chat,bulletin,event,pulse,bank,ready,recruit"
     moved = lua.eval("""(function()
         local N, r = AmazingHub.NowWidgets, {}
         local function ids() local t = {}; for i, w in ipairs(N.Ordered()) do if i <= 3 then t[#t + 1] = w.id end end; return table.concat(t, ",") end
         r[1] = tostring(N.Move("adjust", -1)) .. ":" .. ids()      -- already first
-        r[2] = tostring(N.Move("bulletin", -1)) .. ":" .. ids()
+        r[2] = tostring(N.Move("raid", -1)) .. ":" .. ids()
         r[3] = tostring(N.Move("adjust", 1)) .. ":" .. ids()
         AmazingHub:SetSetting("nowOrder", { "bank", "gone", "bank" })   -- an unknown and a repeated name
         r[4] = ids() .. "/" .. #N.Ordered()
@@ -878,8 +878,8 @@ def test_now_page_is_a_grid_of_widgets_the_player_chooses():
         r[5] = ids()
         return table.concat(r, "#")
     end)()""")
-    assert moved == ("false:adjust,needs,bulletin#true:adjust,bulletin,needs#true:bulletin,adjust,needs"
-                     "#bank,adjust,needs/13#adjust,needs,bulletin")
+    assert moved == ("false:adjust,needs,raid#true:adjust,raid,needs#true:raid,adjust,needs"
+                     "#bank,adjust,needs/13#adjust,needs,raid")
     folded = lua.eval("""(function()
         local N = AmazingHub.NowWidgets
         AmazingHub.db.rosterLog = { events = {

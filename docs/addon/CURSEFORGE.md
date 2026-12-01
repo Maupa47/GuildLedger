@@ -118,10 +118,13 @@ Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
 Amazing Hub, new look and new start page:
 - The whole window in the WoW: Forever style: parchment pages, leather bars, the guild's tabard on top,
   cut-corner cards and buttons, a bigger resize grip.
-- The Now page is made of widgets: Needs me, Craft orders, Guild chat, Next event, Next raid, Guild pulse,
-  Activity, Guild bank, Your loot, Raid opens, Recruitment. Choose which ones show, their order, how many
-  per row and their size (Settings -> Interface -> Now page widgets, or the "Adjust widgets" widget).
+- The Now page is made of widgets: Needs me, Next raid, Craft orders, Guild chat, Activity, Next event,
+  Guild pulse, Guild bank, Your loot, Raid opens, Recruitment. Choose which ones show, their order, how
+  many per row, their size, and make single widgets 2 or 3 places high (Settings -> Interface -> Now page
+  widgets, or the "Adjust widgets" widget).
+- The server time, with its time zone, at the bottom right: the same clock for everyone in the guild.
 - "Game guild window" is now "Classic Guild UI"; the member search says "Search members".
+- An unknown /amazing command now points to /amazing help.
 
 Works with other addons (tested with every common UI suite):
 - Errors are caught and kept instead of popping up; /amazing compat (Settings -> Data -> Other addons)

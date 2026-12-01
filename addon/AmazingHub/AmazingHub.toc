@@ -237,5 +237,6 @@ UI\StyleWire.lua
 UI\CompatGuard.lua
 UI\CompatLadder.lua
 UI\CompatLauncher.lua
+UI\ServerClock.lua
 Data\ItemCatalog.lua
 UI\ItemCatalog.lua

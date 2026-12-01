@@ -884,7 +884,7 @@ local function handleCommand(msg)
         -- behaviour of opening the roster. A bare /amazing is the documented way
         -- to open the roster and is not a typo, so it stays silent.
         if msg ~= "" then
-            AmazingHub:Print(string.format(L["Unknown command. Type %s for the list."], "|cffFFD700/gos help|r"))
+            AmazingHub:Print(string.format(L["Unknown command. Type %s for the list."], "|cffFFD700/amazing help|r"))
         end
         AmazingHub:ToggleRoster()
     end

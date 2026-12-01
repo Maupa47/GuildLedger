@@ -30,18 +30,18 @@ local RECENT_ORDERS = 8
 local DASH = "\226\128\148"
 local DOT = " \194\183 "
 
--- In the order they are placed unless the player changed it (the admin's order, 2026-11-26). `on` is the default. Upstream's cards are named by `card`, their place in
+-- In the order they are placed unless the player changed it (the admin's order, 2026-12-01). `on` is the default. Upstream's cards are named by `card`, their place in
 -- the list CreateDashboardPanel keeps (panel.dash.cards).
 Now.WIDGETS = {
     { id = "adjust",   label = "Adjust widgets (leads to these settings)", on = true },
     { id = "needs",    label = "Needs me",                            on = true },
-    { id = "bulletin", label = "Bulletin (only while a notice runs)", on = true },
+    { id = "raid",     label = "Next raid",                           on = true },
     { id = "orders",   label = "Craft orders",                        on = true },
     { id = "chat",     label = "Guild chat",                          on = true,  card = 6 },
-    { id = "event",    label = "Next event, with your answer",        on = true,  card = 1 },
-    { id = "raid",     label = "Next raid",                           on = true },
-    { id = "pulse",    label = "Guild pulse",                         on = true,  card = 3 },
     { id = "activity", label = "Activity",                            on = true },
+    { id = "bulletin", label = "Bulletin (only while a notice runs)", on = true },
+    { id = "event",    label = "Next event, with your answer",        on = true,  card = 1 },
+    { id = "pulse",    label = "Guild pulse",                         on = true,  card = 3 },
     { id = "bank",     label = "Guild bank",                          on = true },
     { id = "loot",     label = "Your loot",                           on = true,  card = 5 },
     { id = "ready",    label = "Your readiness (the raids countdown)", on = true, card = 2 },
@@ -51,6 +51,7 @@ Now.SECTION = "Now page widgets"   -- the Settings section (SettingsPlus.lua), a
 Now.SIZES = { small = 150, medium = 190, large = 250 }
 Now.SIZE_ORDER = { "small", "medium", "large" }
 Now.MAX_PER_ROW = 4
+Now.MAX_SPAN = 3   -- a widget can be 1, 2 or 3 places high
 
 local function T(k) local L = AmazingHub.L; return L and L[k] or k end
 local function now() return (GetServerTime and GetServerTime()) or time() end
@@ -139,13 +140,52 @@ function Now.SetSize(s)
     Now.Apply()
 end
 
--- `n` widgets in a page `w` wide: columns, a widget's width and height, the height used.
-function Now.Grid(w, n, gutter)
+-- How many places high one widget is (settings.nowSpan[id], 1 by default).
+function Now.Span(id)
+    local t = AmazingHub:GetSetting("nowSpan")
+    local n = type(t) == "table" and tonumber(t[id]) or 1
+    return math.max(1, math.min(Now.MAX_SPAN, math.floor(n or 1)))
+end
+
+function Now.SetSpan(id, n)
+    local t = AmazingHub:GetSetting("nowSpan")
+    if type(t) ~= "table" then
+        t = {}
+        AmazingHub:SetSetting("nowSpan", t)
+    end
+    n = math.max(1, math.min(Now.MAX_SPAN, math.floor(tonumber(n) or 1)))
+    t[id] = n > 1 and n or nil
+    Now.Apply()
+end
+
+-- Places widgets of the given heights (spans) in `cols` columns, reading order: each takes the first free place
+-- (top left to bottom right) with room below it for its height. Returns { col, row } per widget (0-based) and
+-- the rows used. Three columns, the second widget 2 high: it takes places 2 and 5.
+function Now.Place(cols, spans)
+    local taken, out, rows = {}, {}, 0
+    local function free(r, c, h)
+        for k = 0, h - 1 do if taken[(r + k) * cols + c] then return false end end
+        return true
+    end
+    for i, h in ipairs(spans) do
+        local at = 0
+        while not free(math.floor(at / cols), at % cols, h) do at = at + 1 end
+        local r, c = math.floor(at / cols), at % cols
+        for k = 0, h - 1 do taken[(r + k) * cols + c] = true end
+        out[i] = { col = c, row = r }
+        rows = math.max(rows, r + h)
+    end
+    return out, rows
+end
+
+-- `n` widgets in a page `w` wide: columns, a widget's width and height, the height used (`rows` when the
+-- placement is known, else n / cols).
+function Now.Grid(w, n, gutter, rows)
     local g = gutter or GUTTER
     local cols = math.max(1, math.min(Now.PerRow(), math.floor((w + g) / (MIN_W + g))))
     local cw = math.floor((w - g * (cols - 1)) / cols)
     local ch = Now.SIZES[Now.Size()]
-    local rows = math.ceil(n / cols)
+    rows = rows or math.ceil(n / cols)
     return cols, cw, ch, rows * ch + math.max(0, rows - 1) * g
 end
 
@@ -569,13 +609,18 @@ function AmazingHub:CreateNowPanel(panel, win)
         shown = Now.Shown(cards)
         local w = math.max(MIN_W, width)
         local g = UI.Agora.Gutter and UI.Agora.Gutter(w) or GUTTER
-        local cols, cw, ch, used = Now.Grid(w, #shown, g)
+        local cols = Now.Grid(w, #shown, g)
+        local spans = {}
+        for i, e in ipairs(shown) do spans[i] = Now.Span(e.id) end
+        local places, rows = Now.Place(cols, spans)
+        local _, cw, ch, used = Now.Grid(w, #shown, g, rows)
         for i, e in ipairs(shown) do
-            local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
+            local p, h = places[i], spans[i]
+            local eh = h * ch + (h - 1) * g
             e.card:ClearAllPoints()
-            e.card:SetPoint("TOPLEFT", col * (cw + g), -(row * (ch + g)))
-            e.card:SetSize(cw, ch)
-            e.card.innerW, e.card.innerH = math.max(1, cw - 2 * PAD), math.max(1, ch - BODY_TOP - PAD)
+            e.card:SetPoint("TOPLEFT", p.col * (cw + g), -(p.row * (ch + g)))
+            e.card:SetSize(cw, eh)
+            e.card.innerW, e.card.innerH = math.max(1, cw - 2 * PAD), math.max(1, eh - BODY_TOP - PAD)
             e.card:Show()
         end
         home:SetSize(w, math.max(1, used))

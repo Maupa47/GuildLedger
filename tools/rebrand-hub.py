@@ -591,6 +591,10 @@ PATCHES: list[tuple[str, str, str, str]] = [
      '    elseif msg == "errors" then\n',
      '    elseif msg == "compat" or msg:match("^compat%s") then -- Amazing Hub: other addons (hub-extra/CompatGuard.lua)\n        if AmazingHub.CompatGuard then AmazingHub.CompatGuard.Command((msg:gsub("^compat%s*", ""))) end\n    elseif msg == "lab" or msg:match("^lab%s") then -- Amazing Hub: the compatibility lab, developer addon only (AmazingHubDev/Lab.lua)\n        if type(AmazingHubDevLab) == "table" then AmazingHubDevLab.Command((msg:gsub("^lab%s*", ""))) else AmazingHub:Print("The lab is part of the developer addon, which is not installed.") end\n    elseif msg == "errors" then\n',
      '/amazing compat and /amazing lab'),
+    ('Core/Commands.lua',
+     '"|cffFFD700/gos help|r"',
+     '"|cffFFD700/amazing help|r"',
+     'an unknown command points to /amazing help, not upstream /gos'),
     # /amazing compat has its way in from the interface: Settings > Data > Other addons (hub-extra/SettingsPlus.lua).
     ("tools/commands-in-ui.lua",
      "  ally        = { { \"UI/AlliancePanel.lua\", \"ALLY():Create(\" }, { \"UI/AlliancePanel.lua\", \"ALLY():RequestJoin(\" } },\n}\n",
@@ -1047,7 +1051,7 @@ PATCHES_ALL: list[tuple[str, str, str, str, int]] = [
 
 # Our own hub files: (file in addon/hub-extra, folder in the hub). Appended to the TOC in this order. The item
 # catalogue's data (tools/build-catalog.py) comes before the file that hands it to the wishlist.
-EXTRAS = [("PackMigrate.lua", "UI"), ("PackTweaks.lua", "UI"), ("TableSort.lua", "UI"), ("ChatTag.lua", "UI"), ("WishImport.lua", "UI"), ("LedgerPanel.lua", "UI"), ("SettingsPlus.lua", "UI"), ("Windows.lua", "UI"), ("Links.lua", "UI"), ("ClearBox.lua", "UI"), ("Materials.lua", "UI"), ("Joined.lua", "UI"), ("SearchBox.lua", "UI"), ("OrderWhisper.lua", "UI"), ("NowWidgets.lua", "UI"), ("StyleProbe.lua", "UI"), ("StyleForever.lua", "UI"), ("StyleKit.lua", "UI"), ("StyleWire.lua", "UI"), ("CompatGuard.lua", "UI"), ("CompatLadder.lua", "UI"), ("CompatLauncher.lua", "UI"),
+EXTRAS = [("PackMigrate.lua", "UI"), ("PackTweaks.lua", "UI"), ("TableSort.lua", "UI"), ("ChatTag.lua", "UI"), ("WishImport.lua", "UI"), ("LedgerPanel.lua", "UI"), ("SettingsPlus.lua", "UI"), ("Windows.lua", "UI"), ("Links.lua", "UI"), ("ClearBox.lua", "UI"), ("Materials.lua", "UI"), ("Joined.lua", "UI"), ("SearchBox.lua", "UI"), ("OrderWhisper.lua", "UI"), ("NowWidgets.lua", "UI"), ("StyleProbe.lua", "UI"), ("StyleForever.lua", "UI"), ("StyleKit.lua", "UI"), ("StyleWire.lua", "UI"), ("CompatGuard.lua", "UI"), ("CompatLadder.lua", "UI"), ("CompatLauncher.lua", "UI"), ("ServerClock.lua", "UI"),
           ("Data/ItemCatalog.lua", "Data"), ("ItemCatalog.lua", "UI")]
 
 # Files that call the chat globals directly get guarded file-locals in front, so no code path sends past the guard.

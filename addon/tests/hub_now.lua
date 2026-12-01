@@ -114,15 +114,19 @@ local function shownIds()
   end
   return table.concat(t, ",")
 end
-check(shownIds() == "adjust,needs,orders,chat,event,raid,pulse,activity,bank,ready", "default widgets: " .. shownIds())
+check(shownIds() == "adjust,needs,raid,orders,chat,activity,event,pulse,bank,ready", "default widgets: " .. shownIds())
 check(not panel.home.dash.setup.shown, "the website's setup card shows")
 check(upstreamFills == 1, "upstream's cards were filled " .. upstreamFills .. " times")
 
 -- three in a row, 190 high, across 986 px (the scroll bar keeps 14)
 local cw = math.floor((986 - 24) / 3)
 check(W.raid.w == cw and W.raid.h == 190, "widget size " .. tostring(W.raid.w) .. "x" .. tostring(W.raid.h))
-local p = W.chat.points[1]   -- the fourth widget starts the second row
+local p = W.orders.points[1]   -- the fourth widget starts the second row
 check(p[2] == 0 and p[3] == -(190 + 12), "fourth widget at " .. tostring(p[2]) .. "," .. tostring(p[3]))
+-- three in a row, the second 2 high: it takes places 2 and 5, the fifth widget moves to place 6
+local places, prow = N.Place(3, { 1, 2, 1, 1, 1 })
+check(places[2].col == 1 and places[2].row == 0 and places[4].col == 0 and places[4].row == 1
+  and places[5].col == 2 and places[5].row == 1 and prow == 2, "a 2-high widget takes the place below it")
 check(panel.content.h == 4 * 190 + 3 * 12, "page height " .. tostring(panel.content.h))
 
 -- what our own widgets say
@@ -143,7 +147,7 @@ check(upstreamFills == 1, "a tick refilled everything")
 
 -- settings repaint the page at once
 N.SetOn("event", false); N.SetOn("ready", false); N.SetOn("pulse", false); N.SetOn("chat", false)
-check(shownIds() == "adjust,needs,orders,raid,activity,bank", "after switching upstream's cards off: " .. shownIds())
+check(shownIds() == "adjust,needs,raid,orders,activity,bank", "after switching upstream's cards off: " .. shownIds())
 local fills = upstreamFills
 panel.Refresh()
 check(upstreamFills == fills, "upstream's fill ran with none of its cards shown")
