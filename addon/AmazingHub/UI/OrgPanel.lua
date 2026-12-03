@@ -1,0 +1,321 @@
+----------------------------------------------------------------------
+-- Amazing Hub - Raids > Organisation, the screens (Amazing Forever Guild Pack; our own file, not upstream)
+-- docs/dev/organisation-instructions.md section 9. Phase O2: "My sign-up" (this character's raid sign-up).
+-- "This week" and "Planning" follow in O3/O4. Data and sync: Org.lua.
+-- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
+----------------------------------------------------------------------
+local UI = AmazingHub.UI
+local C = AmazingHub.Colors or {}
+local Org = AmazingHub.Org
+
+local function colour(name, r, g, b)
+    local c = C[name]
+    if type(c) == "table" then return c.r, c.g, c.b end
+    return r, g, b
+end
+
+local ROLE_ORDER = { "T", "H", "D" }
+local LEFT = 4
+local DAY_W, DAY_GAP = 96, 4
+local DATE_W, DATE_H = 70, 20
+
+-- A fresh form from the saved sign-up, or the defaults for a first one.
+local function formOf(mine)
+    if type(mine) == "table" and not mine.off then
+        local d = {}
+        for k, v in pairs(mine.d or {}) do d[k] = v end
+        return { r = mine.r, l = mine.l, s = mine.s, n = mine.n, w = mine.w, d = next(d) and d or nil, b = mine.b }
+    end
+    return { r = "", l = nil, s = 0, n = 2, w = "NNNNNNN", d = nil, b = nil }
+end
+
+-- My sign-up (O2). Returns its refresh.
+local function buildMine(panel)
+    local scroll, content = UI:CreateScrollFrame(panel, "AmazingHubOrgScroll")
+    scroll:SetPoint("TOPLEFT", 0, -UI.GAP)
+    scroll:SetPoint("BOTTOMRIGHT", -(UI.SCROLL_GUTTER or 26), 4)
+    if UI.BindScrollChildWidth then UI:BindScrollChildWidth(scroll, content) end
+    content:SetHeight(900)
+
+    local form = formOf(Org.Mine())
+    local refresh
+    local widgets = {}   -- everything below the level line, hidden below the sign-up level
+    local function keep(w) widgets[#widgets + 1] = w; return w end
+
+    local y = 0
+    local function text(str, size, r, g, b, x)
+        local fs = UI:CreateText(content, str, size or 12, r, g, b)
+        fs:SetJustifyH("LEFT")
+        fs:SetPoint("TOPLEFT", x or LEFT, -y)
+        fs:SetWidth(720)
+        return fs
+    end
+    local function section(str, first)
+        local t = UI:CreateSectionTitle(content, str, first)
+        t:SetPoint("TOPLEFT", LEFT, -y)
+        y = y + 24
+        return keep(t)
+    end
+
+    -- Head: whose sign-up this is, and the time rule.
+    local title = UI:CreateSectionTitle(content, "My raid sign-up", true)
+    title:SetPoint("TOPLEFT", LEFT, -y)
+    y = y + 22
+    local who = text("", 12, colour("label", 0.7, 0.7, 0.7))
+    y = y + 18
+    local levelLine = text("", 12)
+    y = y + 26
+
+    local formTop = y
+    -- Roles in order.
+    section("Roles, in order of preference")
+    local roleBtns = {}
+    for i, letter in ipairs(ROLE_ORDER) do
+        local b = keep(UI:CreateButton(content, Org.ROLE_NAMES[letter], 110, 22))
+        b:SetPoint("TOPLEFT", LEFT + (i - 1) * 116, -y)
+        b:SetScript("OnClick", function()
+            form.r = Org.ToggleRole(form.r, letter)
+            refresh()
+        end)
+        roleBtns[letter] = b
+    end
+    local lead = keep(UI:CreateCheckbox(content, "I can lead a raid (an officer approves it)"))
+    lead:SetPoint("TOPLEFT", LEFT + 3 * 116 + 12, -y + 1)
+    lead.checkbox.onChanged = function(_, on) form.l = on and true or nil end
+    y = y + 28
+    local roleHint = keep(text("Click the roles in the order you like them. Tanks and healers name a second role too.",
+        11, colour("label", 0.7, 0.7, 0.7)))
+    y = y + 26
+
+    -- Raids.
+    section("Raids I want")
+    local raidBoxes = {}
+    for i, raid in ipairs(Org.RAIDS) do
+        local cb = keep(UI:CreateCheckbox(content, string.format("%s (%d)", raid.name, raid.size)))
+        cb:SetPoint("TOPLEFT", LEFT + (i - 1) * 220, -y)
+        cb.checkbox.onChanged = function(_, on)
+            local s = form.s or 0
+            local has = math.floor(s / raid.bit) % 2 == 1
+            if on and not has then s = s + raid.bit elseif not on and has then s = s - raid.bit end
+            form.s = s
+        end
+        raidBoxes[raid.bit] = cb
+    end
+    y = y + 24
+    keep(text("Onyxia's Lair also needs the Drakefire Amulet; the addon cannot check it.", 11,
+        colour("label", 0.7, 0.7, 0.7)))
+    y = y + 20
+    keep(text("Nights a week at most:", 12))
+    local nights = keep(UI:CreateDropdown(content, 60, 22))
+    nights:SetPoint("TOPLEFT", LEFT + 150, -y + 3)
+    local opts = {}
+    for i = 1, 7 do opts[i] = { value = i, text = tostring(i) } end
+    nights:SetOptions(opts)
+    nights.onSelect = function(_, v) form.n = v end
+    y = y + 30
+
+    -- The week.
+    section("My week (server time, raids 20:00 to 22:00)")
+    local dayBtns = {}
+    for i = 1, 7 do
+        local b = keep(UI:CreateButton(content, "", DAY_W, 22))
+        b:SetPoint("TOPLEFT", LEFT + (i - 1) * (DAY_W + DAY_GAP), -y)
+        b:SetScript("OnClick", function()
+            form.w = Org.StepDay(form.w, i)
+            refresh()
+        end)
+        dayBtns[i] = b
+    end
+    y = y + 28
+    keep(text("Each click steps a day: Want, Can, Backup only, No. The week starts on the reset day.", 11,
+        colour("label", 0.7, 0.7, 0.7)))
+    y = y + 26
+
+    -- Single dates: the next six weeks.
+    section("Single dates (override the weekday)")
+    local headers, dateBtns = {}, {}
+    for i = 1, 7 do
+        local h = keep(UI:CreateHeaderText(content, ""))
+        h:SetPoint("TOPLEFT", LEFT + (i - 1) * (DATE_W + DAY_GAP), -y)
+        headers[i] = h
+    end
+    y = y + 16
+    for row = 1, 6 do
+        for col = 1, 7 do
+            local b = keep(UI:CreateButton(content, "", DATE_W, DATE_H))
+            b:SetPoint("TOPLEFT", LEFT + (col - 1) * (DATE_W + DAY_GAP), -y)
+            b:SetScript("OnClick", function(self)
+                if not self.dateKey then return end
+                local d, ok = Org.StepDate(form.d, self.dateKey)
+                form.d = d
+                if not ok then form.note = "At most " .. Org.MAX_DATES .. " single dates." end
+                refresh()
+            end)
+            dateBtns[#dateBtns + 1] = b
+        end
+        y = y + DATE_H + 4
+    end
+    keep(text("A click steps a date: as the weekday, Want, Can, Backup only, No. Marked dates differ from the weekday.",
+        11, colour("label", 0.7, 0.7, 0.7)))
+    y = y + 20
+    local fewHint = keep(text("", 12, colour("gold", 1, 0.82, 0)))
+    y = y + 26
+
+    -- A friend.
+    section("I would like to raid with")
+    local buddy = keep(UI:CreateInput(content, 220, 22, { max = Org.NAME_MAX, placeholder = "a guild member's name" }))
+    buddy:SetPoint("TOPLEFT", LEFT, -y)
+    buddy:HookScript("OnTextChanged", function(self) form.b = self:GetText() end)
+    y = y + 36
+
+    -- Save, confirm, withdraw.
+    local save = keep(UI:CreateButton(content, "Save", 110, 24))
+    save:SetPoint("TOPLEFT", LEFT, -y)
+    if UI.SetButtonVariant then UI:SetButtonVariant(save, "primary") end
+    local still = keep(UI:CreateButton(content, "Still right", 110, 24))
+    still:SetPoint("LEFT", save, "RIGHT", 8, 0)
+    local withdraw = keep(UI:CreateButton(content, "Withdraw", 110, 24))
+    withdraw:SetPoint("LEFT", still, "RIGHT", 8, 0)
+    y = y + 32
+    local status = keep(text("", 12))
+    y = y + 18
+    local note = keep(text("", 12, colour("gold", 1, 0.82, 0)))
+    y = y + 30
+    content:SetHeight(y)
+
+    save:SetScript("OnClick", function()
+        buddy:ClearFocus()
+        local saved, why = Org.Save(form)
+        form.note = saved and nil or why
+        if saved then form = formOf(saved) end
+        refresh()
+    end)
+    still:SetScript("OnClick", function()
+        local saved, why = Org.StillRight()
+        form.note = saved and nil or why
+        refresh()
+    end)
+    withdraw:SetScript("OnClick", function()
+        if Org.Withdraw() then form = formOf(nil) end
+        refresh()
+    end)
+
+    function refresh()
+        local cfg = Org.Cfg()
+        local mine, key = Org.Mine()
+        local level = Org.MyLevel()
+        local name = key and (key:match("^([^-]+)") or key) or "this character"
+        who:SetText("For " .. name .. ". Each of your characters has its own sign-up.")
+        local open = level >= cfg.minLevel
+        if open then
+            levelLine:SetText(level < cfg.seatLevel
+                and string.format("You can sign up now; you are seated once you reach level %d.", cfg.seatLevel) or "")
+        else
+            levelLine:SetText(string.format("Sign-up opens at level %d. You are level %d.", cfg.minLevel, level))
+        end
+        for _, w in ipairs(widgets) do w:SetShown(open) end
+        if not open then content:SetHeight(formTop + 10); return end
+        content:SetHeight(y)
+
+        for _, letter in ipairs(ROLE_ORDER) do
+            local b, at = roleBtns[letter], (form.r or ""):find(letter, 1, true)
+            b.label:SetText(at and (at .. " · " .. Org.ROLE_NAMES[letter]) or Org.ROLE_NAMES[letter])
+            UI:SetSelected(b, at and true or false)
+        end
+        lead.checkbox:SetChecked(form.l and true or false)
+        for _, raid in ipairs(Org.RAIDS) do
+            raidBoxes[raid.bit].checkbox:SetChecked(math.floor((form.s or 0) / raid.bit) % 2 == 1)
+        end
+        nights:SetValue(form.n)
+
+        local n = Org.WeekNum(type(GetServerTime) == "function" and GetServerTime() or time())
+        local keys, first = Org.WeekKeys(n)
+        for i = 1, 7 do
+            local s = form.w:sub(i, i)
+            dayBtns[i].label:SetText(Org.WeekdayName(first + i - 1) .. " · " .. Org.STATE_NAMES[s])
+            UI:SetSelected(dayBtns[i], s == "W")
+            headers[i]:SetText(Org.WeekdayName(first + i - 1):upper())
+        end
+        local today = Org.Today()
+        for idx, b in ipairs(dateBtns) do
+            local days = first + idx - 1
+            local k = Org.KeyOfDays(days)
+            local _, m, d = Org.CivilFromDays(days)
+            local o = form.d and form.d[k]
+            b.dateKey = days >= today and k or nil
+            b.label:SetText(string.format("%02d.%02d", d, m) .. (o and (" " .. o) or ""))
+            UI:SetSelected(b, o ~= nil)
+            b:SetEnabled(days >= today)
+        end
+        local good = Org.GoodNights({ w = form.w, d = form.d }, keys)
+        fewHint:SetText(good < 3 and "With three or more nights we can place you much more easily." or "")
+        if buddy:GetText() ~= (form.b or "") and not buddy:HasFocus() then buddy:SetText(form.b or "") end
+
+        local signed = mine and not mine.off
+        still:SetShown(signed and (GetServerTime() - (mine.ok or mine.at)) > cfg.stillRightDays * 86400 or false)
+        withdraw:SetShown(signed and true or false)
+        status:SetText(Org.StatusLine())
+        note:SetText(form.note or "")
+    end
+
+    panel:HookScript("OnShow", function() AmazingHub:SafeCall(refresh) end)   -- unsaved choices stay
+    AmazingHub:SafeCall(refresh)
+    return refresh
+end
+
+-- Raids > Organisation: a bar with the views (My sign-up; Planning for officers, OrgPlanning.lua).
+function AmazingHub:CreateOrgPanel(panel)
+    local bar = CreateFrame("Frame", nil, panel)
+    bar:SetPoint("TOPLEFT", 0, 0)
+    bar:SetPoint("TOPRIGHT", 0, 0)
+    bar:SetHeight(26)
+    local function view()
+        local f = CreateFrame("Frame", nil, panel)
+        f:SetPoint("TOPLEFT", 0, -28)
+        f:SetPoint("BOTTOMRIGHT", 0, 0)
+        f:Hide()
+        return f
+    end
+    local views = {
+        { key = "mine", label = "My sign-up", frame = view() },
+        { key = "planning", label = "Planning", frame = view(), officers = true },
+    }
+    views[1].refresh = buildMine(views[1].frame)
+    if AmazingHub.CreateOrgPlanning then
+        views[2].refresh = AmazingHub:CreateOrgPlanning(views[2].frame)
+    end
+    local active = "mine"
+    local function select(key)
+        for _, v in ipairs(views) do
+            if v.officers and not AmazingHub:IsOfficer() and v.key == key then key = "mine" end
+        end
+        active = key
+        for _, v in ipairs(views) do
+            local on = v.key == key
+            v.frame:SetShown(on)
+            if v.button then UI:SetSelected(v.button, on) end
+            if on and v.refresh then AmazingHub:SafeCall(v.refresh) end
+        end
+    end
+    local x = 4
+    for _, v in ipairs(views) do
+        local b = UI:CreateButton(bar, v.label, 110, 22)
+        b:SetPoint("LEFT", x, 0)
+        x = x + 116
+        b:SetScript("OnClick", function() select(v.key) end)
+        v.button = b
+    end
+    local function showButtons()
+        local officer = AmazingHub:IsOfficer()
+        for _, v in ipairs(views) do v.button:SetShown(not v.officers or officer) end
+        select(active)
+    end
+    Org.OnChanged = function()
+        for _, v in ipairs(views) do
+            if v.refresh and v.frame:IsVisible() then AmazingHub:SafeCall(v.refresh) end
+        end
+    end
+    panel:HookScript("OnShow", showButtons)
+    showButtons()
+    panel.SelectView = select
+end

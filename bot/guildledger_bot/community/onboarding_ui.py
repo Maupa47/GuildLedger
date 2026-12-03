@@ -33,23 +33,24 @@ class VerifyButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:gate:start")
 
     async def callback(self, interaction: dpy.Interaction) -> None:
         bot: LedgerBot = interaction.client  # type: ignore[assignment]
+        await interaction.response.defer(ephemeral=True, thinking=True)   # before any database call (5.1)
         role_id = await bot._db(bot._settings.get_int, "gate.role", 0)
         member = interaction.user
         if role_id and isinstance(member, dpy.Member) and any(r.id == role_id for r in member.roles):
-            await interaction.response.send_message("You are already verified.", ephemeral=True)
+            await interaction.followup.send("You are already verified.", ephemeral=True)
             return
         min_age = await bot._db(bot._settings.get_int, "gate.min_age_days", 0)
         created = member.created_at.timestamp() if getattr(member, "created_at", None) else None
         task = await bot._db(bot._gate.new_task, member.id, created, min_age)
         if task.status != "task":
-            await interaction.response.send_message(task.text, ephemeral=True)
+            await interaction.followup.send(task.text, ephemeral=True)
             if task.status == "locked":
                 await bot.ops_line(f"Bot check: {member} is locked out for a while (too many wrong tries).")
             return
         view = dpy.ui.View(timeout=None)
         for i, label in enumerate(task.labels or []):
             view.add_item(PickButton(i, label))
-        await interaction.response.send_message(task.text, view=view, ephemeral=True)
+        await interaction.followup.send(task.text, view=view, ephemeral=True)
 
 
 class PickButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:gate:pick:(?P<i>[0-4])"):
@@ -63,16 +64,17 @@ class PickButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:gate:pick:(?P<
 
     async def callback(self, interaction: dpy.Interaction) -> None:
         bot: LedgerBot = interaction.client  # type: ignore[assignment]
+        await interaction.response.defer()   # an update of this message; before the database call (5.1)
         res = await bot._db(bot._gate.check, interaction.user.id, self.i)
         if res.status == "wrong":
-            await interaction.response.edit_message(content=res.text)  # same buttons, one try less
+            await interaction.edit_original_response(content=res.text)  # same buttons, one try less
             return
         if res.status != "passed":
-            await interaction.response.edit_message(content=res.text, view=None)
+            await interaction.edit_original_response(content=res.text, view=None)
             if res.status == "locked":
                 await bot.ops_line(f"Bot check: {interaction.user} locked out after 3 wrong tries.")
             return
-        await interaction.response.edit_message(content="Thanks, checking done. One moment…", view=None)
+        await interaction.edit_original_response(content="Thanks, checking done. One moment…", view=None)
         await passed(bot, interaction)
 
 
@@ -121,9 +123,14 @@ class CodeButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:link:code"):
 
     async def callback(self, interaction: dpy.Interaction) -> None:
         bot: LedgerBot = interaction.client  # type: ignore[assignment]
+        await interaction.response.defer(ephemeral=interaction.guild is not None, thinking=True)
         code = await bot._db(bot._links.new_code, interaction.user.id)
-        await interaction.response.send_message(code_text(code), ephemeral=interaction.guild is not None,
-                                                allowed_mentions=NO_MENTIONS)
+        notices = await bot._db(bot._links.notices_for, interaction.user.id)
+        text = code_text(code)
+        if notices:   # what happened to earlier codes, when no private message could carry it
+            text = "\n".join(f"⚠️ {n}" for n in notices) + "\n\n" + text
+        await interaction.followup.send(text[:1990], ephemeral=interaction.guild is not None,
+                                        allowed_mentions=NO_MENTIONS)
 
 
 def code_text(code: str) -> str:

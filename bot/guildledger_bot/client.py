@@ -1,7 +1,10 @@
 """The Discord side: read uploads from #gl-ingest, react, post on a timer. Outbound connections only.
 
-All database and webhook work runs on one worker thread (sqlite connection + blocking HTTP), so the
-event loop never blocks and the archive is used by one thread only.
+Database work runs on two worker threads, each with its own connection to the archive (WAL, busy timeout):
+- "archive" (`_db`): everything a member or officer waits for (commands, buttons, menus) and the short rounds;
+- "background" (`_bg`): what may take long or wait on HTTP: processing uploads, the log posting rounds, the
+  #gl-ops report. A slow webhook there can no longer hold up a command (signup-instructions 5.1).
+The event loop itself never blocks.
 """
 
 from __future__ import annotations
@@ -19,7 +22,8 @@ from discord import app_commands
 from .collection import collectors, ingest
 from .collection.ops import Ops
 from .collection.post import make_loot_poster, make_poster, post_loot_once, post_once
-from .community import bank_ui, commands, counters, crafts_ui, directory_ui, onboarding_ui, roles, rolemenus_ui, setup
+from .community import (bank_ui, commands, common, counters, crafts_ui, directory_ui, onboarding_ui, roles,
+                        rolemenus_ui, setup)
 from .community.bank import Board
 from .community.crafts import CraftForum
 from .community.directory import Directory
@@ -46,7 +50,10 @@ class LedgerBot(dpy.Client):
         self.cfg = cfg
         self.once = once  # "backfill" command: catch up, post, exit
         self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="archive")
+        self._bg_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="background")
         self._archive: Archive | None = None
+        self._bg_archive: Archive | None = None  # the background thread's own connection
+        self._member_names: list[str] = []  # current guild members, for autocomplete without a database call
         self._poster = None
         self._loot_poster = None
         self._ops: Ops | None = None
@@ -74,30 +81,47 @@ class LedgerBot(dpy.Client):
     async def _db(self, fn: Callable[..., Any], *args: Any) -> Any:
         return await asyncio.get_running_loop().run_in_executor(self._pool, fn, *args)
 
+    async def _bg(self, fn: Callable[..., Any], *args: Any) -> Any:
+        return await asyncio.get_running_loop().run_in_executor(self._bg_pool, fn, *args)
+
+    async def refresh_names(self) -> None:
+        """The member names autocomplete offers, kept in memory; after each processed upload."""
+        if self._links is not None:
+            self._member_names = await self._db(self._links.member_names)
+
     async def setup_hook(self) -> None:
         def open_archive():
-            from guildledger import discord as gl_discord
             self._archive = Archive(self.cfg.db_path)
-            self._poster = make_poster(self._archive, self.cfg)
-            self._loot_poster = make_loot_poster(self._archive, self.cfg)
-            hook = gl_discord.Webhook(self.cfg.ops_webhook, "ops") if self.cfg.ops_webhook else None
-            self._ops = Ops(self._archive, hook, self.cfg.timezone, self.cfg.report_hour,
-                            self.cfg.alert_after_hours)
+            self._archive.db.execute("PRAGMA busy_timeout=15000")  # the other thread may be writing
             self._links = Links(self._archive)
             self._collectors = collectors.Registry(self._archive)
             self._settings = Settings(self._archive)
+            self._settings.load_all()
             self._gate = Gate(self._archive)
             self._menus = RoleMenus(self._archive)
             self._directory = Directory(self._archive)
             self._crafts = CraftForum(self._archive)
             self._bank = Board(self._archive)
-        await self._db(open_archive)
+
+        def open_background():
+            from guildledger import discord as gl_discord
+            self._bg_archive = Archive(self.cfg.db_path)
+            self._bg_archive.db.execute("PRAGMA busy_timeout=15000")
+            self._poster = make_poster(self._bg_archive, self.cfg)
+            self._loot_poster = make_loot_poster(self._bg_archive, self.cfg)
+            hook = gl_discord.Webhook(self.cfg.ops_webhook, "ops") if self.cfg.ops_webhook else None
+            self._ops = Ops(self._bg_archive, hook, self.cfg.timezone, self.cfg.report_hour,
+                            self.cfg.alert_after_hours)
+        await self._db(open_archive)   # first: it creates the community tables
+        await self._bg(open_background)
+        await self.refresh_names()
         await self.refresh_collectors()
         commands.register(self)
         collectors.register(self)
         setup.register_setup(self)
         crafts_ui.register_crafts(self)
         bank_ui.register_bank(self)
+        common.defer_all(self.tree)   # every command says "thinking" before its first database call
         self.add_dynamic_items(commands.LinkButton, collectors.PackageButton, onboarding_ui.VerifyButton,
                                onboarding_ui.PickButton, onboarding_ui.CodeButton, rolemenus_ui.RoleSelect)
         if not self.once:
@@ -131,15 +155,15 @@ class LedgerBot(dpy.Client):
                 return
         except dpy.DiscordException as e:
             log.info("could not announce collector %s in the invitation channel: %s", c.name, e)
-        await self._db(self._ops.send, f"✅ Collector {c.name} is connected: first upload received.")
+        await self._bg(self._ops.send, f"✅ Collector {c.name} is connected: first upload received.")
 
     async def on_ready(self) -> None:
         log.info("connected as %s; ingest channel %s; %d collector webhook(s)",
                  self.user, self.cfg.ingest_channel_id, len(self._hooks))
         await self.backfill()  # every (re)connect: whatever arrived while the bot was away
         if self.once:
-            await self._db(post_once, self._archive, self.cfg, self._poster)
-            await self._db(post_loot_once, self._archive, self.cfg, self._loot_poster)
+            await self._bg(post_once, self._bg_archive, self.cfg, self._poster)
+            await self._bg(post_loot_once, self._bg_archive, self.cfg, self._loot_poster)
             await self.close()
             return
         if self._post_task is None:
@@ -148,9 +172,9 @@ class LedgerBot(dpy.Client):
     async def _post_loop(self) -> None:
         while not self.is_closed():
             try:
-                await self._db(post_once, self._archive, self.cfg, self._poster)
-                await self._db(post_loot_once, self._archive, self.cfg, self._loot_poster)
-                await self._db(self._ops.tick)
+                await self._bg(post_once, self._bg_archive, self.cfg, self._poster)
+                await self._bg(post_loot_once, self._bg_archive, self.cfg, self._loot_poster)
+                await self._bg(self._ops.tick)
                 await self._link_round()
                 await self._directory_round()
                 await self._crafts_round()
@@ -178,6 +202,15 @@ class LedgerBot(dpy.Client):
             except dpy.DiscordException as e:
                 log.info("link confirmation for %s: DM not possible (%s); /link shows it", c.discord_user_id, e)
             await self._db(self._links.mark_notified, c.id, delivered)
+        for nid, uid, text in await self._db(self._links.notices_to_send):  # why a code did nothing
+            delivered = False
+            try:
+                user = self.get_user(uid) or await self.fetch_user(uid)
+                await user.send(text, allowed_mentions=NO_MENTIONS)
+                delivered = True
+            except dpy.DiscordException as e:
+                log.info("link notice for %s: DM not possible (%s); /link shows it", uid, e)
+            await self._db(self._links.mark_notice, nid, delivered)
         if time.monotonic() - self._roles_at > 3600:
             self._roles_at = time.monotonic()
             for uid in await self._db(self._links.linked_users):
@@ -215,7 +248,7 @@ class LedgerBot(dpy.Client):
         if self._ops is None:
             return
         try:
-            await self._db(self._ops.send, text)
+            await self._bg(self._ops.send, text)
         except Exception as e:  # noqa: BLE001
             log.info("ops line not sent: %s", e)
 
@@ -276,19 +309,20 @@ class LedgerBot(dpy.Client):
                 log.warning("upload %s from %s: download failed (%s); will retry on next backfill",
                             msg.id, collector, e)
                 return
-        out: Outcome = await self._db(self._archive.process_upload, msg.id, collector, msg.content, data)
+        out: Outcome = await self._bg(self._bg_archive.process_upload, msg.id, collector, msg.content, data)
         if out.status == "seen":
             return
         try:
             if out.status == "ok":
                 log.info("upload %s from %s: %s%s", msg.id, collector, out.result.summary(),
                          f"; {out.loot_result.summary()}" if out.loot_result and out.loot_result.changed else "")
+                await self.refresh_names()
                 await msg.add_reaction(OK)
                 if msg.webhook_id not in self.cfg.collectors:
                     await self._welcome_collector(msg.webhook_id)
             else:
                 log.warning("upload %s from %s rejected: %s", msg.id, collector, out.reason)
-                await self._db(self._ops.send, f"❌ Upload from {collector} rejected: {out.reason}")
+                await self._bg(self._ops.send, f"❌ Upload from {collector} rejected: {out.reason}")
                 await msg.add_reaction(BAD)
                 await msg.reply(f"rejected: {out.reason}", mention_author=False, allowed_mentions=NO_MENTIONS)
         except dpy.DiscordException as e:
@@ -300,4 +334,7 @@ class LedgerBot(dpy.Client):
         await super().close()
         if self._archive is not None:
             await self._db(self._archive.close)
+        if self._bg_archive is not None:
+            await self._bg(self._bg_archive.close)
         self._pool.shutdown(wait=True)
+        self._bg_pool.shutdown(wait=True)

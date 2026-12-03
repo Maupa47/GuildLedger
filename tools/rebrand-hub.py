@@ -1029,6 +1029,55 @@ PATCHES: list[tuple[str, str, str, str]] = [
      "end\n\n"
      "function Compat.TooltipUnit(tooltip)\n",
      "Compat.SpellLink: a recipe's link"),
+    # --- 10. Raid organisation (docs/dev/organisation-instructions.md O2, docs/addon/ORG_AUDIT.md item 1) ---------
+    ("UI/RosterFrame.lua",
+     "    local SUBTABS = {\n"
+     "        { key = \"sessions\",  label = L[\"Sessions\"],   panel = sessPanel,    officerOnly = false },\n",
+     "    -- Amazing Hub: Raids > Organisation comes first (hub-extra/OrgPanel.lua)\n"
+     "    local orgPanel = MakeSubPanel()\n"
+     "    if AmazingHub.CreateOrgPanel then AmazingHub:SafeCall(AmazingHub.CreateOrgPanel, AmazingHub, orgPanel, mainFrame) end\n"
+     "    local SUBTABS = {\n"
+     "        { key = \"organisation\", label = \"Organisation\", panel = orgPanel, officerOnly = false },\n"
+     "        { key = \"sessions\",  label = L[\"Sessions\"],   panel = sessPanel,    officerOnly = false },\n",
+     "Raids: the Organisation sub-tab, first"),
+    ("UI/RosterFrame.lua",
+     "        { key = \"raidtools\", label = L[\"Raid Tools\"], panel = rtPanel,      officerOnly = false },\n"
+     "    }\n",
+     "        { key = \"raidtools\", label = L[\"Raid Tools\"], panel = rtPanel,      officerOnly = false },\n"
+     "    }\n"
+     "    -- Amazing Hub: sub-tabs the pack hides (hub-extra/Org.lua; their data stays)\n"
+     "    local hide = (AmazingHub.RaidSubsHidden and AmazingHub.RaidSubsHidden()) or {}\n"
+     "    for i = #SUBTABS, 1, -1 do\n"
+     "        if hide[SUBTABS[i].key] then table.remove(SUBTABS, i) end\n"
+     "    end\n",
+     "Raids: hidden sub-tabs"),
+    ("UI/RosterFrame.lua",
+     "        activeSubTab = key\n"
+     "        for _, t in ipairs(subTabBtns) do t:SetActive(t.key == key) end\n",
+     "        local known = false -- Amazing Hub: an unknown or hidden key leaves the tab as it is\n"
+     "        for _, st in ipairs(SUBTABS) do if st.key == key then known = true end end\n"
+     "        if not known then return end\n"
+     "        activeSubTab = key\n"
+     "        for _, t in ipairs(subTabBtns) do t:SetActive(t.key == key) end\n",
+     "Raids: an unknown sub-tab key changes nothing"),
+    ("UI/RosterFrame.lua",
+     "        if not activeSubTab then\n"
+     "            SetSubTab(\"sessions\")\n"
+     "        end\n"
+     "    end)\n"
+     "\n"
+     "    SetSubTab(\"sessions\")\n",
+     "        if not activeSubTab then\n"
+     "            SetSubTab(\"organisation\") -- Amazing Hub\n"
+     "        end\n"
+     "    end)\n"
+     "\n"
+     "    SetSubTab(\"organisation\")\n",
+     "Raids: Organisation is the default sub-tab"),
+    ("UI/RosterFrame.lua",
+     "        signup:SetShown(used + UI.GAP + signup:GetWidth() + UI.GAP <= w)\n",
+     "        signup:SetShown(not hide.signup and used + UI.GAP + signup:GetWidth() + UI.GAP <= w) -- Amazing Hub\n",
+     "Raids: the Core Sign-up button follows the hidden list"),
 ]
 
 # Patches whose anchor occurs a known number of times: (file, old, new, why, times).
@@ -1052,6 +1101,8 @@ PATCHES_ALL: list[tuple[str, str, str, str, int]] = [
 # Our own hub files: (file in addon/hub-extra, folder in the hub). Appended to the TOC in this order. The item
 # catalogue's data (tools/build-catalog.py) comes before the file that hands it to the wishlist.
 EXTRAS = [("PackMigrate.lua", "UI"), ("PackTweaks.lua", "UI"), ("TableSort.lua", "UI"), ("ChatTag.lua", "UI"), ("WishImport.lua", "UI"), ("LedgerPanel.lua", "UI"), ("SettingsPlus.lua", "UI"), ("Windows.lua", "UI"), ("Links.lua", "UI"), ("ClearBox.lua", "UI"), ("Materials.lua", "UI"), ("Joined.lua", "UI"), ("SearchBox.lua", "UI"), ("OrderWhisper.lua", "UI"), ("NowWidgets.lua", "UI"), ("StyleProbe.lua", "UI"), ("StyleForever.lua", "UI"), ("StyleKit.lua", "UI"), ("StyleWire.lua", "UI"), ("CompatGuard.lua", "UI"), ("CompatLadder.lua", "UI"), ("CompatLauncher.lua", "UI"), ("ServerClock.lua", "UI"),
+          ("OrgSolver.lua", "UI"), ("Org.lua", "UI"), ("OrgPool.lua", "UI"), ("OrgPlanning.lua", "UI"),
+          ("OrgPanel.lua", "UI"),
           ("Data/ItemCatalog.lua", "Data"), ("ItemCatalog.lua", "UI")]
 
 # Files that call the chat globals directly get guarded file-locals in front, so no code path sends past the guard.

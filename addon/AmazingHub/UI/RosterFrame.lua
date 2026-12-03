@@ -475,13 +475,22 @@ function AmazingHub:CreateRaidHubPanel(container, mainFrame)
     ----------------------------------------------------------------
     -- Sub-tab definitions (Cores is officer-only)
     ----------------------------------------------------------------
+    -- Amazing Hub: Raids > Organisation comes first (hub-extra/OrgPanel.lua)
+    local orgPanel = MakeSubPanel()
+    if AmazingHub.CreateOrgPanel then AmazingHub:SafeCall(AmazingHub.CreateOrgPanel, AmazingHub, orgPanel, mainFrame) end
     local SUBTABS = {
+        { key = "organisation", label = "Organisation", panel = orgPanel, officerOnly = false },
         { key = "sessions",  label = L["Sessions"],   panel = sessPanel,    officerOnly = false },
         { key = "raiders",   label = L["Raiders"],    panel = raidersPanel, officerOnly = false },
         { key = "cores",     label = L["Cores"],      panel = coresPanel,   officerOnly = true  },
         { key = "audit",     label = L["Audit"],      panel = auditPanel,   officerOnly = false },
         { key = "raidtools", label = L["Raid Tools"], panel = rtPanel,      officerOnly = false },
     }
+    -- Amazing Hub: sub-tabs the pack hides (hub-extra/Org.lua; their data stays)
+    local hide = (AmazingHub.RaidSubsHidden and AmazingHub.RaidSubsHidden()) or {}
+    for i = #SUBTABS, 1, -1 do
+        if hide[SUBTABS[i].key] then table.remove(SUBTABS, i) end
+    end
 
     local activeSubTab = nil
     local subTabBtns   = {}
@@ -494,6 +503,9 @@ function AmazingHub:CreateRaidHubPanel(container, mainFrame)
         for _, st in ipairs(SUBTABS) do
             if st.key == key and st.officerOnly and not AmazingHub:IsOfficer() then return end
         end
+        local known = false -- Amazing Hub: an unknown or hidden key leaves the tab as it is
+        for _, st in ipairs(SUBTABS) do if st.key == key then known = true end end
+        if not known then return end
         activeSubTab = key
         for _, t in ipairs(subTabBtns) do t:SetActive(t.key == key) end
         for _, st in ipairs(SUBTABS) do
@@ -532,17 +544,17 @@ function AmazingHub:CreateRaidHubPanel(container, mainFrame)
     UI:MakeResponsive(subBar, function(_, w)
         local used = 4
         for _, t in ipairs(subTabBtns) do used = used + t:GetWidth() + 2 end
-        signup:SetShown(used + UI.GAP + signup:GetWidth() + UI.GAP <= w)
+        signup:SetShown(not hide.signup and used + UI.GAP + signup:GetWidth() + UI.GAP <= w) -- Amazing Hub
     end)
 
     -- Default to Sessions sub-tab
     container:SetScript("OnShow", function()
         if not activeSubTab then
-            SetSubTab("sessions")
+            SetSubTab("organisation") -- Amazing Hub
         end
     end)
 
-    SetSubTab("sessions")
+    SetSubTab("organisation")
 
     -- Exposed so the hub and /amazing can deep-link a sub-tab (same contract as
     -- CommunityPanel / AlliancePanel).

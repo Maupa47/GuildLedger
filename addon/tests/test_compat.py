@@ -27,7 +27,7 @@ ALLOWED_WRITES = {
     "AmazingHub", "AmazingHubDB", "AmazingHubInbox", "AmazingHubItemCatalog",
     "SLASH_AMAZINGHUB1", "SLASH_AMAZINGHUB2", "BINDING_HEADER_AMAZINGHUB", "BINDING_NAME_AMAZINGHUB_TOGGLE",
     # the developer addon (admin's install only)
-    "AmazingHubDevFeatures", "AmazingHubDevKit", "AmazingHubDevLab", "AmazingHubDevDB",
+    "AmazingHubDevFeatures", "AmazingHubDevKit", "AmazingHubDevLab", "AmazingHubDevDB", "SLASH_AMAZINGHUBORGBENCH1",
     # the game's addon compartment calls the function the TOC names (hub-extra/CompatLauncher.lua)
     "AmazingHub_OnAddonCompartmentClick",
 }

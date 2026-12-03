@@ -18,19 +18,34 @@ PREFIX = "setup."
 class Settings:
     def __init__(self, archive: Archive):
         self.a = archive
+        self._seen: dict[str, Any] = {}  # the last value read or written per key (cached())
 
     def get(self, key: str, default: Any = None) -> Any:
         v = self.a.get_state(PREFIX + key)
         if v is None or v == "":
+            self._seen[key] = None
             return default
         try:
-            return json.loads(v)
+            value = json.loads(v)
         except ValueError:
             return default
+        self._seen[key] = value
+        return value
+
+    def cached(self, key: str, default: Any = None) -> Any:
+        """The value as last read or written, without touching the database (for a form that must open at
+        once). The bot reads every setting at start (load_all), so this is current."""
+        v = self._seen.get(key)
+        return default if v is None else v
+
+    def load_all(self) -> None:
+        for k, v in self.all().items():
+            self._seen[k] = v
 
     def set(self, key: str, value: Any) -> None:
         self.a.set_state(PREFIX + key, "" if value is None else json.dumps(value, sort_keys=True,
                                                                            ensure_ascii=False))
+        self._seen[key] = value
 
     def get_int(self, key: str, default: int = 0) -> int:
         v = self.get(key, default)

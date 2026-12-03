@@ -140,6 +140,26 @@ dropped), held during a boss-fight lock or a throttle. Every message ≤ 255 byt
 Receivers: every online GuildLedger client receives every message; handling one is a table lookup (no
 disk, no chat output). New kinds (map, link) must add their row here before code (docs/dev/archive/PACK_PLAN.md rule 9).
 
+## 5b. Amazing Hub sync, domain `org` (raid organisation, docs/dev/organisation-instructions.md 8)
+
+These go through the **hub's** channel (prefix `AMAZINGHUB`, `SyncService:Publish`: LibSerialize, LibDeflate,
+230-byte chunks 0.1 s apart through ChatThrottleLib), not through `Comms.lua`. Sizes measured in
+docs/addon/ORG_AUDIT.md item 4. Over GUILD (WoW: Forever has no officer addon channel): every member's hub
+receives the bytes, only officers act on `relay`. Rows marked O4–O5 are planned and are not sent yet. `cfg` and
+`leads` are accepted only from officers (SyncService's officer check and Org.lua's own).
+
+| Kind | Sender | When | Priority | Worst case, whole guild |
+|---|---|---|---|---|
+| `org` field in the member data `BC` (no new kind; O2) | each character with a sign-up | with its member broadcast: every 300 s, on a save, when answering a request (≥ 120 s apart) | BULK | +1 chunk per broadcast (≈ 75 B on the wire); 110 raiders ≤ 22 extra/min; 1 000 signed up ≤ 200/min |
+| `seen` receipt (O2) | officers | at most once a minute per officer, only when sign-ups new to it were stored; ≤ 20 keys per message | BULK | 1–2 messages per officer per minute; 5 officers ≤ 10/min; usually 0 |
+| `relay` sign-ups (O2) | officers | after answering a request for data (`CommSystem:_Answer`, ≥ 120 s apart), at most every 10 min per officer; only sign-ups stored in the last 3 days, ≤ 60 per message | BULK | 60 sign-ups ≈ 2 KB ≈ 9 chunks; 5 officers ≤ 5 relays per 10 min |
+| `digest` (O3) | officers | with their answer to a request for data (`_Answer`, ≥ 120 s apart per officer), with the relay | BULK | 1 message (revisions of `cfg` and `leads`, count and checksum of sign-ups); 5 officers ≤ 2.5/min |
+| `want` (O3) | a client missing what a digest names (`su` = sign-ups: officers only) | 1–5 s after the digest, not when it heard the same `want` or the answer meanwhile; the same thing ≤ 1 per 5 min per client | BULK | ~20/min at most (bounded by logins); usually one per digest that names something new |
+| `cfg`, `leads` (O3) | officers | on change; as the answer to a `want`: 1–5 s later, by one officer (the others stand down when they hear it), the same thing ≤ 1 per minute per officer | NORMAL | 1–2 messages each |
+| `relay` with `all` (O3) | officers | the answer to a `want su`: every sign-up held, ≤ 60 per message, ≤ 1 per minute per officer | BULK | 110 sign-ups ≈ 2 messages of ≈ 9 chunks |
+| `plan`, `stats` (O4–O5) | officers | on change, on Publish, once per `want` | NORMAL (`stats` BULK) | `plan` 7–11 chunks per send; `stats` ~4 |
+| `answer` (O4) | a member holding a seat | one per click | NORMAL | 110 seats answering in 10 min ≈ 11/min |
+
 ## 6. Discord link (schema 3, docs/dev/archive/PACK_PLAN.md section 10)
 
 SavedVariables: collectors keep `guilds["<clubId>"].links` (ring buffer, 500): `{ id, t, k = "link"|"alt", code?, tag,

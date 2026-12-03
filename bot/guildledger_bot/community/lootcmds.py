@@ -25,7 +25,8 @@ def register_loot(bot: "LedgerBot") -> None:
     tree = bot.tree
 
     async def reply(inter: dpy.Interaction, text: str) -> None:
-        await inter.response.send_message(text[:1990], ephemeral=True, allowed_mentions=NO_MENTIONS)
+        from .common import reply as answer
+        await answer(inter, text)
 
     def db():
         return bot._archive.db

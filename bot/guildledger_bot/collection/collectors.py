@@ -236,10 +236,11 @@ def register(bot: "LedgerBot") -> None:
         if user.bot:
             await inter.response.send_message("That is a bot.", ephemeral=True)
             return
+        await inter.response.defer(thinking=True)   # public: the invitation is for everyone in the channel to see
         label = clean_name(name or "") or clean_name(await bot._db(bot._links.main_name, user.id) or "") \
             or clean_name(user.display_name) or f"collector {user.id}"
         await bot._db(bot._collectors.invite, user.id, label, inter.user.id, inter.channel_id)
-        await inter.response.send_message(
+        await inter.followup.send(
             f"{user.mention}, you are invited to run a **GuildLedger collector** (your PC sends the guild log to"
             f" the archive while you play; archive name: **{dpy.utils.escape_markdown(label)}**).\n"
             "Press the button to get your personal package; only you can use it, and you can press it again"
@@ -249,7 +250,8 @@ def register(bot: "LedgerBot") -> None:
     @group.command(name="remove", description="Revoke an officer's collector: deletes their upload link")
     @app_commands.describe(user="The officer")
     async def remove(inter: dpy.Interaction, user: dpy.User):
-        await inter.response.defer(ephemeral=True, thinking=True)
+        if not inter.response.is_done():
+            await inter.response.defer(ephemeral=True, thinking=True)
         webhook_id = await bot._db(bot._collectors.remove, user.id)
         await bot.refresh_collectors()
         note = "They had no collector set up here; any open invitation is withdrawn."
@@ -279,6 +281,6 @@ def register(bot: "LedgerBot") -> None:
         if open_:
             lines.append("**Invited, package not fetched yet**")
             lines += [f"- {dpy.utils.escape_markdown(n)} (<@{u}>)" for u, n in open_]
-        await inter.response.send_message("\n".join(lines)[:1990], ephemeral=True, allowed_mentions=NO_MENTIONS)
+        await inter.followup.send("\n".join(lines)[:1990], ephemeral=True, allowed_mentions=NO_MENTIONS)
 
     bot.tree.add_command(group)

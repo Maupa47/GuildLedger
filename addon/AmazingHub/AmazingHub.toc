@@ -238,5 +238,10 @@ UI\CompatGuard.lua
 UI\CompatLadder.lua
 UI\CompatLauncher.lua
 UI\ServerClock.lua
+UI\OrgSolver.lua
+UI\Org.lua
+UI\OrgPool.lua
+UI\OrgPlanning.lua
+UI\OrgPanel.lua
 Data\ItemCatalog.lua
 UI\ItemCatalog.lua

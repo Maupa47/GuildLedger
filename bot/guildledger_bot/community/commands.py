@@ -42,11 +42,12 @@ class LinkButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:link:(?P<act>y
 
     async def callback(self, interaction: dpy.Interaction) -> None:
         bot: LedgerBot = interaction.client  # type: ignore[assignment]
+        await interaction.response.defer()   # an update of this message; before the database call (5.1)
         msg = await bot._db(bot._links.answer, self.cid, interaction.user.id, self.act == "yes")
         try:
-            await interaction.response.edit_message(content=msg, view=None)
+            await interaction.edit_original_response(content=msg, view=None)
         except dpy.DiscordException:
-            await interaction.response.send_message(msg, ephemeral=True)
+            await interaction.followup.send(msg, ephemeral=True)
         if msg.startswith("Linked"):
             await after_link(bot, interaction.user.id, interaction)
 
@@ -136,6 +137,9 @@ def register(bot: "LedgerBot") -> None:
         code = await bot._db(bot._links.new_code, inter.user.id)
         pending = await bot._db(bot._links.open_for, inter.user.id)
         text = code_text(code)
+        notices = await bot._db(bot._links.notices_for, inter.user.id)
+        if notices:   # what happened to earlier codes, when the private message could not reach them
+            text = "\n".join(f"⚠️ {n}" for n in notices) + "\n\n" + text
         mine = await bot._db(bot._links.chars, inter.user.id)
         if mine:
             main = await bot._db(bot._links.main_name, inter.user.id)
@@ -182,7 +186,10 @@ def register(bot: "LedgerBot") -> None:
     tree.add_command(app_commands.ContextMenu(name="Characters", callback=characters_menu))
 
     async def member_names(inter: dpy.Interaction, current: str):
-        names = await bot._db(bot._links.search_members, current)
+        # From memory (bot.refresh_names after each upload): an autocomplete has 3 s and must not queue behind
+        # anything (signup-instructions 5.1).
+        from .link import filter_names
+        names = filter_names(bot._member_names, current)
         return [app_commands.Choice(name=n[:100], value=n[:100]) for n in names]
 
     async def my_chars(inter: dpy.Interaction, current: str):
@@ -212,7 +219,8 @@ def register(bot: "LedgerBot") -> None:
         await reply(inter, "\n".join(out))
 
     @tree.command(name="main", description="Choose your main character (your nickname and forum post follow it)")
-    @app_commands.describe(character="One of your linked characters; empty = the highest level counts")
+    @app_commands.describe(character="One of YOUR linked characters (only those are suggested); empty = the highest"
+                                     " level counts")
     @app_commands.autocomplete(character=my_chars)
     async def main_cmd(inter: dpy.Interaction, character: str | None = None):
         msg = await bot._db(bot._links.set_main, inter.user.id, character)

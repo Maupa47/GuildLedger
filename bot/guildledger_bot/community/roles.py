@@ -110,7 +110,8 @@ def register_roles(bot: "LedgerBot") -> None:
 
     @roles.command(name="sync", description="Apply the role settings to every linked member now")
     async def sync(inter: dpy.Interaction):
-        await inter.response.defer(ephemeral=True, thinking=True)
+        if not inter.response.is_done():
+            await inter.response.defer(ephemeral=True, thinking=True)
         users = await bot._db(bot._links.linked_users)
         for uid in users:
             await bot.sync_roles(uid)

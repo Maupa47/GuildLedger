@@ -94,7 +94,7 @@ def test_main_character_is_chosen_or_the_highest_level(env):
     assert links.main_name(USER) == "Ann One"
     assert links.set_main(USER, "ann alt") == "Main character: Ann Alt."
     assert links.main_name(USER) == "Ann Alt"
-    assert "not one of your linked" in links.set_main(USER, "Bob Two")
+    assert "not one of your characters" in links.set_main(USER, "Bob Two")
     links.unlink(USER, "Ann Alt")
     assert links.main_name(USER) == "Ann One", "a main that is no longer linked falls back"
     links.set_main(USER, None)

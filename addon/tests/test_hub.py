@@ -95,8 +95,8 @@ def test_settings_sections_and_world_map():
 def test_ledger_tab_is_built_in():
     toc = (HUB / "AmazingHub.toc").read_text("utf-8")
     assert toc.rstrip().endswith(
-        "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nUI\\NowWidgets.lua\nUI\\StyleProbe.lua\nUI\\StyleForever.lua\nUI\\StyleKit.lua\nUI\\StyleWire.lua\nUI\\CompatGuard.lua\nUI\\CompatLadder.lua\nUI\\CompatLauncher.lua\nUI\\ServerClock.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua")
-    for name in ("PackMigrate.lua", "PackTweaks.lua", "TableSort.lua", "ChatTag.lua", "WishImport.lua", "LedgerPanel.lua", "SettingsPlus.lua", "Windows.lua", "Links.lua", "ClearBox.lua", "Materials.lua", "Joined.lua", "SearchBox.lua", "OrderWhisper.lua", "NowWidgets.lua", "StyleProbe.lua", "StyleForever.lua", "StyleKit.lua", "StyleWire.lua", "CompatGuard.lua", "CompatLadder.lua", "CompatLauncher.lua", "ServerClock.lua",
+        "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nUI\\NowWidgets.lua\nUI\\StyleProbe.lua\nUI\\StyleForever.lua\nUI\\StyleKit.lua\nUI\\StyleWire.lua\nUI\\CompatGuard.lua\nUI\\CompatLadder.lua\nUI\\CompatLauncher.lua\nUI\\ServerClock.lua\nUI\\OrgSolver.lua\nUI\\Org.lua\nUI\\OrgPool.lua\nUI\\OrgPlanning.lua\nUI\\OrgPanel.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua")
+    for name in ("PackMigrate.lua", "PackTweaks.lua", "TableSort.lua", "ChatTag.lua", "WishImport.lua", "LedgerPanel.lua", "SettingsPlus.lua", "Windows.lua", "Links.lua", "ClearBox.lua", "Materials.lua", "Joined.lua", "SearchBox.lua", "OrderWhisper.lua", "NowWidgets.lua", "StyleProbe.lua", "StyleForever.lua", "StyleKit.lua", "StyleWire.lua", "CompatGuard.lua", "CompatLadder.lua", "CompatLauncher.lua", "ServerClock.lua", "OrgSolver.lua", "Org.lua", "OrgPool.lua", "OrgPlanning.lua", "OrgPanel.lua",
                  "ItemCatalog.lua"):
         assert (HUB / "UI" / name).read_bytes() == (ROOT / "addon" / "hub-extra" / name).read_bytes()
 
@@ -1019,3 +1019,103 @@ def test_compat_lab_switches_sets_records_steps_bisects_and_restores():
     """K5 (docs/dev/compat-instructions.md 10): addon/AmazingHubDev/Lab.lua on a fake addon list."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_lab.lua"), HUB) == "ok"
+
+
+def test_raid_signup_checks_merges_relays_and_receipts():
+    """Raid organisation O2 (docs/dev/organisation-instructions.md): hub-extra/Org.lua."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_org.lua"), HUB) == "ok"
+
+
+def test_raid_planning_pool_numbers_settings_leads_digest_and_want():
+    """Raid organisation O3: hub-extra/OrgPool.lua and the cfg, leads, digest and want of Org.lua."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_org_plan.lua"), HUB) == "ok"
+
+
+def test_my_signup_screen_builds_clicks_and_saves():
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_org_panel.lua"), HUB) == "ok"
+
+
+def test_raids_tab_has_organisation_first_and_hides_cores_and_raiders():
+    text = (HUB / "UI" / "RosterFrame.lua").read_text(encoding="utf-8")
+    assert text.count('key = "organisation"') == 1 and 'SetSubTab("organisation")' in text
+    assert "RaidSubsHidden" in text and "not hide.signup" in text
+    toc = (HUB / "AmazingHub.toc").read_text(encoding="utf-8")
+    assert toc.index("UI\\Org.lua") < toc.index("UI\\OrgPanel.lua")
+    tweaks = (HUB / "UI" / "PackTweaks.lua").read_text(encoding="utf-8")
+    assert "OFF_BY_DEFAULT = { loot = true, trials = true }" in tweaks
+
+
+def test_raid_solver_hand_made_cases():
+    """Raid organisation O1 (docs/dev/organisation-instructions.md 7): hub-extra/OrgSolver.lua."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_org_solver.lua"), HUB) == "ok"
+
+
+def _org_check_hard_rules(players: dict, res, minfill={40: 0.6, 20: 0.9, 10: 0.9}) -> None:
+    tmpl = {40: (4, 6, 8), 20: (3, 4, 4), 10: (2, 2, 2)}
+    nights, sizes = {}, {}
+    for raid in res.raids.values():
+        size, night = raid.size, raid.night
+        tmin, tmax, heal = tmpl[size]
+        seats = [(s.id, s.role) for s in raid.seats.values()]
+        roles = [r for _, r in seats]
+        assert 1 <= night <= 7 and len(seats) <= size
+        assert len(seats) >= minfill[size] * size - 1e-9, "minimum of guild seats"
+        assert 1 <= roles.count("T") <= tmax and 1 <= roles.count("H") <= heal, "tanks and healers within the template"
+        assert raid.lead and players[raid.lead]["lead"] and raid.lead in dict(seats), "an approved lead is seated"
+        for pid, role in seats:
+            p = players[pid]
+            assert p["avail"][night - 1] in "WC", "seated only on want or can"
+            assert role in p["roles"] and size in p["sizes"], "only a named role and a wanted raid"
+            assert night not in nights.setdefault(pid, set()), "once a night"
+            nights[pid].add(night)
+            assert size not in sizes.setdefault(pid, set()), "once per raid size"
+            sizes[pid].add(size)
+    for pid, ns in nights.items():
+        assert len(ns) <= players[pid]["max_nights"], "at most their nights a week"
+
+
+def test_raid_solver_matches_the_prototype_and_keeps_every_hard_rule(tmp_path):
+    """30 made-up guilds from tools/roster-sim/sim.py: the Lua plain solve is the prototype's plan exactly; the
+    best of 30 tries obeys every hard rule and is worth at least as much; 150 raiders solve in < 50 ms a try."""
+    import json
+    import time
+    sim = ROOT / "tools" / "roster-sim"
+    subprocess.run([sys.executable, "sim.py", "fixtures", str(tmp_path)], cwd=sim, check=True, capture_output=True)
+    lj = _luajit()
+    L = lj.LuaRuntime(unpack_returned_tuples=True)
+    S = L.execute(f"return dofile([[{(HUB / 'UI' / 'OrgSolver.lua').as_posix()}]])")
+
+    def lua(v):
+        if isinstance(v, dict):
+            return L.table_from({k: lua(x) for k, x in v.items()})
+        if isinstance(v, list):
+            return L.table_from([lua(x) for x in v])
+        return v
+
+    files = sorted(tmp_path.glob("*.json"))
+    assert len(files) == 30
+    slowest = 0.0
+    for f in files:
+        d = json.loads(f.read_text())
+        players = {p["id"]: p for p in d["players"]}
+        inp = lua({"players": [{k: v for k, v in p.items() if v is not None} for p in d["players"]], "seed": 7})
+        plain = S.SolvePlain(inp)
+        got = [(r.size, r.gid, r.night, [(s.id, s.role) for s in r.seats.values()]) for r in plain.raids.values()]
+        want = [(r["size"], r["gid"], r["night"], [tuple(m) for m in r["members"]]) for r in d["plan"]]
+        assert got == want and plain.value == d["value"], f"{f.name}: the Lua solve differs from the prototype"
+        _org_check_hard_rules(players, plain)
+        t = time.perf_counter()
+        best = S.Solve(inp)
+        per_try = (time.perf_counter() - t) / 31
+        if len(players) >= 150:
+            slowest = max(slowest, per_try)
+        _org_check_hard_rules(players, best)
+        assert best.value >= plain.value, f"{f.name}: the best of 30 is worth less than the plain solve"
+        for pid, by_size in best.reasons.items():
+            for size, why in by_size.items():
+                assert why != "seat open, not filled", f"{f.name}: solver fault for {pid} ({size})"
+    assert 0 < slowest < 0.05, f"150 raiders take {slowest * 1000:.1f} ms a try"

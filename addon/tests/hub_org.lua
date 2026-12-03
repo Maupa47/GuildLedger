@@ -1,0 +1,237 @@
+-- Raid organisation, phase O2 (addon/hub-extra/Org.lua as built into addon/AmazingHub/UI): the sign-up's
+-- checks, dates, merging, relays and receipts, against a fake hub. Synthetic names only.
+-- Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
+ADDON = ADDON or "."
+
+local function check(cond, what)
+  if not cond then error("FAIL: " .. what, 0) end
+end
+
+local NOW = 1796900000            -- 2026-12-10 (a Thursday), UTC
+local clock = NOW
+function GetServerTime() return clock end
+function GetTime() return clock end
+function time() return clock end
+local myLevel = 60
+function UnitLevel() return myLevel end
+function GetRealmName() return "Realm" end
+function IsInGuild() return true end
+
+local roster = {   -- name, level, class
+  { "Ann Tester", 60, "WARRIOR" }, { "Bob Low", 57, "MAGE" }, { "Cid Officer", 60, "PRIEST" }, { "Me Myself", 60, "DRUID" },
+}
+function GetNumGuildMembers() return #roster end
+function GetGuildRosterInfo(i)
+  local r = roster[i]
+  return r[1], "Member", 3, r[2], nil, nil, nil, nil, true, nil, r[3]
+end
+
+local timers, published, broadcasts, roles = {}, {}, 0, nil
+local officer = false
+local features = { raids = { subs = { "sessions", "raiders", "cores", "audit", "raidtools" } } }
+local handlers = {}
+AmazingHub = {
+  db = { profile = {}, members = {} },
+  UI = { GetFeature = function(_, id) return features[id] end },
+  Compat = {
+    PlayerName = function() return "Me Myself" end,
+    RealmOffset = function() return 3600 end,
+    After = function(_, fn) timers[#timers + 1] = fn end,
+  },
+  SyncService = {
+    OFFICER_DOMAINS = {}, MEMBER_ACTIONS = {},
+    On = function(_, dom, fn) handlers[dom] = fn end,
+    Publish = function(_, dom, act, data) published[#published + 1] = { dom = dom, act = act, data = data }; return "id" end,
+  },
+  DataCollector = {
+    GetBroadcastData = function() return { name = "Me Myself", class = "DRUID", level = myLevel } end,
+    StoreReceivedData = function(_, key, data)
+      AmazingHub.db.members[key] = AmazingHub.db.members[key] or {}
+      for k, v in pairs(data) do AmazingHub.db.members[key][k] = v end
+      return true
+    end,
+  },
+  CommSystem = {
+    _Answer = function() return "answered" end,
+    BroadcastMyData = function() broadcasts = broadcasts + 1 end,
+  },
+}
+function AmazingHub:GetPlayerKey(name) return name .. "-Realm" end
+function AmazingHub:KeyOfRosterName(full) return full .. "-Realm" end
+function AmazingHub:LocalMemberKey(key) return (key:match("^([^-]+)") or key) .. "-Realm" end
+function AmazingHub:WholeRoster() return roster end
+function AmazingHub:IsOfficer() return officer end
+function AmazingHub:SafeCall(fn, ...) return pcall(fn, ...) end
+function AmazingHub:SetMyRoles(r) roles = r; broadcasts = broadcasts + 1 end
+
+dofile(ADDON .. "/UI/Org.lua")
+local Org = AmazingHub.Org
+check(Org, "Org loaded")
+
+-- Wiring: the domain, member actions, handler; Organisation first, Cores and Raiders gone.
+check(AmazingHub.SyncService.OFFICER_DOMAINS.org == true, "org is an officer domain")
+check(AmazingHub.SyncService.MEMBER_ACTIONS.org.answer and AmazingHub.SyncService.MEMBER_ACTIONS.org.want, "member actions")
+check(handlers.org == Org.OnSync, "handler registered")
+check(table.concat(features.raids.subs, ",") == "organisation,sessions,audit,raidtools", "subs: " .. table.concat(features.raids.subs, ","))
+local hidden = AmazingHub.RaidSubsHidden()
+check(hidden.cores and hidden.raiders and hidden.signup and not hidden.sessions, "hidden sub-tabs")
+
+-- Dates.
+check(Org.KeyOfDays(Org.DaysFromCivil(2026, 12, 9)) == "20261209", "civil round trip")
+check(Org.DaysOfKey("20260231") == nil and Org.DaysOfKey("2026129") == nil and Org.DaysOfKey("20261209"), "date keys")
+check(Org.WeekdayName(Org.DaysFromCivil(2026, 12, 9)) == "Wed", "2026-12-09 is a Wednesday")
+local keys, first = Org.WeekKeys(Org.WeekNum(NOW))
+check(keys[1] == "20261209" and keys[7] == "20261215", "the week runs Wednesday to Tuesday: " .. keys[1] .. ".." .. keys[7])
+check(Org.WeekdayName(first) == "Wed", "first day is the reset day")
+check(Org.WeekNum(Org.WeekStart(1093) + 1) == 1093 and keys[1] == Org.KeyOfDays(Org.WeekFirstDay(1093)), "week 1093 is the first raid week")
+check(Org.ServerClock(NOW) == string.format("%02d:%02d", math.floor((NOW + 3600) % 86400 / 3600), math.floor((NOW + 3600) % 3600 / 60)), "server clock")
+
+-- Validation: in and out of range.
+local function rec(t)
+  local r = { v = 1, at = NOW, ok = NOW, r = "TD", s = 7, n = 3, w = "WCNNWCB" }
+  for k, v in pairs(t or {}) do r[k] = v end
+  return r
+end
+check(Org.Validate(rec()), "a good sign-up")
+local bad = {
+  { v = 2 }, { at = "x" }, { at = 12 }, { r = "" }, { r = "TX" }, { r = "TT" }, { r = "THDT" }, { s = 0 }, { s = 8 },
+  { n = 0 }, { n = 1.5 }, { w = "WCNNWC" }, { w = "WCNNWCX" }, { l = "yes" }, { d = { ["20261301"] = "W" } },
+  { d = { ["20261210"] = "Z" } }, { b = "a|cffname" }, { b = string.rep("x", 49) }, { off = "yes" },
+}
+for i, t in ipairs(bad) do check(Org.Validate(rec(t)) == nil, "out of range #" .. i) end
+local many = {}
+for i = 1, 21 do many[Org.KeyOfDays(Org.Today() + i)] = "N" end
+check(Org.Validate(rec({ d = many })) == nil, "more than 20 dates")
+check(select(2, Org.Validate(rec({ r = "T" }))) == "second role", "tank without a second role is refused")
+check(select(2, Org.Validate(rec({ r = "H" }))) == "second role", "healer without a second role is refused")
+check(Org.Validate(rec({ r = "D" })), "damage alone is fine")
+local clean = Org.Validate(rec({ extra = "x", d = { ["20261212"] = "N" } }))
+check(clean.extra == nil and clean.d["20261212"] == "N", "unknown fields are dropped, known kept")
+check(Org.Validate({ v = 1, at = NOW, off = true }).off == true, "a withdrawal is valid on its own")
+
+-- A single date beats the weekday, either way.
+local r1 = rec({ w = "NNNNNNN", d = { [keys[3]] = "W" } })
+check(Org.StateOn(r1, 3, keys[3]) == "W" and Org.StateOn(r1, 4, keys[4]) == "N", "free on one date although the weekday says no")
+local r2 = rec({ w = "WWWWWWW", d = { [keys[2]] = "N" } })
+check(Org.StateOn(r2, 2, keys[2]) == "N" and Org.GoodNights(r2, keys) == 6, "blocked on one date")
+
+-- Past dates are dropped.
+local d = { [Org.KeyOfDays(Org.Today() - 1)] = "N", [Org.KeyOfDays(Org.Today())] = "W", [Org.KeyOfDays(Org.Today() + 3)] = "C" }
+local kept = Org.DropPast(d, Org.Today())
+local n = 0
+for _ in pairs(kept) do n = n + 1 end
+check(n == 2 and kept[Org.KeyOfDays(Org.Today() - 1)] == nil, "past dates dropped")
+
+-- Form steps.
+check(Org.ToggleRole("", "H") == "H" and Org.ToggleRole("HD", "H") == "D" and Org.ToggleRole("HD", "T") == "HDT", "roles in order")
+check(Org.StepDay("WCBNNNN", 1) == "CCBNNNN" and Org.StepDay("WCBNNNN", 4) == "WCBWNNN", "weekday steps")
+local sd = nil
+local seq = {}
+for _ = 1, 5 do sd = Org.StepDate(sd, "20261224"); seq[#seq + 1] = sd and sd["20261224"] or "-" end
+check(table.concat(seq) == "WCBN-", "date steps: " .. table.concat(seq))
+
+-- Saving: below level 58 refused on this end; tank alone refused; buddy must be on the roster.
+myLevel = 57
+local ok, why = Org.Save({ r = "TD", s = 1, n = 2, w = "WWNNNNN" })
+check(ok == nil and why:find("Sign%-up opens at level 58"), "level 57 cannot save")
+myLevel = 60
+ok, why = Org.Save({ r = "T", s = 1, n = 2, w = "WWNNNNN" })
+check(ok == nil and why:find("second role"), "tank alone cannot save")
+ok, why = Org.Save({ r = "TD", s = 1, n = 2, w = "WWNNNNN", b = "Nobody Here" })
+check(ok == nil and why:find("not on the guild"), "unknown buddy")
+check(Org.StatusLine() == "Not signed up yet.", "status before saving")
+ok = Org.Save({ r = "HD", l = true, s = 5, n = 2, w = "WWNNCNN", b = "ann tester",
+  d = { [Org.KeyOfDays(Org.Today() - 2)] = "W", [keys[5]] = "N" } })
+check(ok and ok.b == "Ann Tester" and ok.d[keys[5]] == "N" and ok.d[Org.KeyOfDays(Org.Today() - 2)] == nil, "saved, buddy as on the roster")
+check(roles and roles.HEALER and roles.DPS and not roles.TANK, "the hub's own roles follow the sign-up")
+check(Org.StatusLine():find("Not received by an officer yet"), "status after saving: " .. Org.StatusLine())
+local out = AmazingHub.DataCollector:GetBroadcastData()
+check(out.org and out.org.r == "HD" and out.org.at == NOW, "the sign-up rides in the member data")
+
+-- Receiving another member's sign-up from their member data.
+local DC = AmazingHub.DataCollector
+local function bc(name, level, org)
+  return DC:StoreReceivedData(name .. "-Realm", { name = name, class = "X", level = level, org = org })
+end
+officer = true
+bc("Ann Tester", 60, rec({ at = NOW - 100 }))
+local s = AmazingHub.db.org.signups["Ann Tester-Realm"]
+check(s and s.src == "own" and s.rec.at == NOW - 100, "stored from the member's own data")
+check(AmazingHub.db.members["Ann Tester-Realm"].org == nil, "the field is not kept in the member record")
+bc("Bob Low", 57, rec())
+check(AmazingHub.db.org.signups["Bob Low-Realm"] == nil, "below level 58 refused on the receiving end")
+bc("Ann Tester", 60, rec({ at = NOW - 500, r = "D" }))
+check(AmazingHub.db.org.signups["Ann Tester-Realm"].rec.r == "TD", "an older sign-up does not replace a newer one")
+bc("Ann Tester", 60, rec({ at = NOW - 50, r = "D" }))
+check(AmazingHub.db.org.signups["Ann Tester-Realm"].rec.r == "D", "the newest wins")
+bc("Ann Tester", 60, rec({ r = "T" }))
+check(AmazingHub.db.org.signups["Ann Tester-Realm"].rec.r == "D", "an invalid sign-up changes nothing")
+
+-- A 0.8.0-shaped record without org changes nothing.
+local before = AmazingHub.db.org.signups["Ann Tester-Realm"].rec.at
+check(DC:StoreReceivedData("Ann Tester-Realm", { name = "Ann Tester", class = "X", level = 60 }) == true, "old record stored")
+check(AmazingHub.db.org.signups["Ann Tester-Realm"].rec.at == before, "a record without org leaves the sign-up")
+
+-- Officers confirm once a minute: one "seen" with the new keys.
+check(#timers >= 1, "a receipt is queued")
+published = {}
+local t = table.remove(timers, 1); t()
+check(#published == 1 and published[1].act == "seen", "one receipt")
+local seenKeys = {}
+for _, e in ipairs(published[1].data.l) do seenKeys[e.k] = e.a end
+check(seenKeys["Ann Tester-Realm"] == NOW - 50 and seenKeys["Me Myself-Realm"] == nil, "the receipt names new sign-ups, not my own")
+
+-- A relay never replaces a newer own one; a newer relay does replace; members ignore relays.
+handlers.org({ act = "relay", data = { l = { { k = "Ann Tester-Other", r = rec({ at = NOW - 60, r = "HD" }) } } } }, "Cid Officer-Realm")
+check(AmazingHub.db.org.signups["Ann Tester-Realm"].rec.r == "D", "an older relay does not replace the own sign-up")
+handlers.org({ act = "relay", data = { l = { { k = "Ann Tester-Other", r = rec({ at = NOW - 50, r = "HD" }) } } } }, "Cid Officer-Realm")
+check(AmazingHub.db.org.signups["Ann Tester-Realm"].src == "own", "a relay of the same time does not replace the own one")
+handlers.org({ act = "relay", data = { l = { { k = "Ann Tester-Other", r = rec({ at = NOW - 10, r = "HD" }) } } } }, "Cid Officer-Realm")
+local a = AmazingHub.db.org.signups["Ann Tester-Realm"]
+check(a.rec.r == "HD" and a.src == "relay" and a.by == "Cid Officer", "a newer relay is taken, and says who passed it on")
+bc("Ann Tester", 60, rec({ at = NOW - 10, r = "HD" }))
+check(AmazingHub.db.org.signups["Ann Tester-Realm"].src == "own", "the own copy of the same time takes over from the relay")
+handlers.org({ act = "relay", data = { l = { { k = "Bob Low-Realm", r = rec() } } } }, "Cid Officer-Realm")
+check(AmazingHub.db.org.signups["Bob Low-Realm"] == nil, "a relayed sign-up below level 58 is refused")
+officer = false
+handlers.org({ act = "relay", data = { l = { { k = "Cid Officer-Realm", r = rec() } } } }, "Cid Officer-Realm")
+check(AmazingHub.db.org.signups["Cid Officer-Realm"] == nil, "members ignore relays until O3")
+
+-- The receipt reaches the member: "Received by".
+handlers.org({ act = "seen", data = { l = { { k = "Me Myself-Elsewhere", a = NOW - 1 } } } }, "Cid Officer-Realm")
+check(Org.StatusLine():find("Not received"), "a receipt for another time is not mine")
+handlers.org({ act = "seen", data = { l = { { k = "Me Myself-Elsewhere", a = NOW } } } }, "Cid Officer-Realm")
+check(Org.StatusLine():find("^Saved%. Received by Cid Officer, %d%d:%d%d server time%.$"), "received: " .. Org.StatusLine())
+
+-- Officers relay what changed in the last 3 days, at most every 10 minutes, from their answer to a request.
+officer = true
+published, timers = {}, {}
+check(AmazingHub.CommSystem:_Answer() == "answered", "the hub's answer still runs")
+check(#timers == 1, "relay scheduled after the answer")
+timers[1]()
+check(#published == 2 and published[1].act == "relay" and #published[1].data.l >= 2 and published[2].act == "digest", "relay and digest sent")
+check(Org.SendRelay() == 0, "not again within 10 minutes")
+clock = NOW + 4 * 86400
+check(Org.SendRelay() == 0, "nothing stored in the last 3 days: nothing to relay")
+clock = NOW
+
+-- Stale after 21 days unconfirmed, or 14 days unseen.
+check(not Org.IsStale(rec(), NOW + 20 * 86400), "20 days is fine")
+check(Org.IsStale(rec(), NOW + 22 * 86400), "stale after 21 days")
+check(Org.IsStale(rec(), NOW, NOW - 15 * 86400), "stale when unseen for 15 days")
+check(Org.IsStale({ v = 1, at = NOW, off = true }, NOW), "withdrawn counts as gone")
+
+-- Still right and withdraw; the withdrawal travels as its own record.
+clock = NOW + 15 * 86400
+local again = Org.StillRight()
+check(again and again.at == clock and again.ok == clock and again.r == "HD", "still right renews the times")
+local w = Org.Withdraw()
+check(w and w.off and AmazingHub.DataCollector:GetBroadcastData().org.off == true, "withdrawal is sent")
+check(Org.StatusLine():find("^Withdrawn"), "status after withdrawing")
+
+-- Per character: another character of the account has no sign-up of its own yet.
+AmazingHub.Compat.PlayerName = function() return "Alt Character" end
+check(AmazingHub.DataCollector:GetBroadcastData().org == nil, "an alt without a sign-up sends none")
+check(Org.StatusLine() == "Not signed up yet.", "each character has its own sign-up")
+
+print("ok")

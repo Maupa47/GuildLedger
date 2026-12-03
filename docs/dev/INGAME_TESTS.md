@@ -939,3 +939,76 @@ Result (2026-12-01, the admin): S0 and every UI suite (S1a-S1j: EllesmereUI, Cla
 DaylightUI, FlareUI, GW2 UI, SpartanUI, LUI, frame movers and DarkMode) **good**: 56 smoke steps each, no error, no
 blocked action, no step-back (reports in docs/dev/compat-runs/, `python tools/compat-collect.py`). The admin judged
 S2-S10 not needed before 0.8.0: the corpus scan covers them, and errors in the field are now recorded and reported.
+
+## Sign-up 2, phase F0: fixes from the community round (2026-12-01) — after deploying the bot
+
+Deploy first: `powershell -ExecutionPolicy Bypass -File .\tools\deploy.ps1`. Then repeat these from the community
+round; write what differs in the last column.
+
+| # | Do | Expect |
+|---|---|---|
+| F0-1 (C5) | second Discord account: **Get my link code**, use it in game on a character that is **already linked to your first account**; a collector `/reload`s | a private message: "… is already linked to another Discord account …". With private messages from the server off: press **Get my link code** again, the same text is shown above the new code |
+| F0-2 (C8) | the same with `!link CODE` in guild chat | the same message; `#guild-chat-log` still shows `!link ••••` |
+| F0-3 (C10) | officer: `/linkapprove user:@member character:` and type 3 letters of a name | names that contain those letters, not only names from A; the answer comes at once ("Linked: …" or why not) |
+| F0-4 (C11) | as a member: `/main` | if Discord still blocks it, check SERVER.md section 1 step 4 (Integrations and *Use Application Commands*); the suggestions are only your own linked characters |
+| F0-5 (C12) | `/setup rolemenu post channel:#pick-roles` | "Role panel posted …" and the panel in the channel |
+
+Result: (pending)
+
+## Raid organisation, phase O2: the raid sign-up (2026-12-01) — after installing the new pack
+
+Two accounts: A (a member, level 58 or higher) and B (an officer). A third character below level 58 for check O2-6.
+Install: `powershell -ExecutionPolicy Bypass -File .\tools\install.ps1`, then `/reload` on every account.
+
+| # | Do | Expect |
+|---|---|---|
+| O2-1 | A: open the hub (`/amazing`) | the **Raids** tab is there without ticking anything; it opens on **Organisation**; the sub-tabs are Organisation, Sessions, Audit, Raid Tools; no Raiders, no Cores, no "Core Sign-up" button |yes
+| O2-2 | A: Raids > Organisation | "My raid sign-up", "For <your character>. Each of your characters has its own sign-up." The week buttons start with **Wed**; the single dates show the next six weeks from this Wednesday, past days greyed |yes
+| O2-3 | A: click **Tank** only, tick a raid, **Save** | "Tanks and healers name a second role too." and nothing saved |yes
+| O2-4 | A: Tank, then Damage ("1 · Tank", "2 · Damage"); tick Barrow Deeps; nights 2; click Wed to Want, Sat to Can; click one date two weeks ahead (it shows "W"); type a guild member's name in "I would like to raid with" in lower case; **Save** | "Saved. Not received by an officer yet …" (or "Received by …" if B is online); the name field shows the name as the roster writes it. With fewer than three good nights the gold hint about three nights shows |yes
+| O2-5 | B online (officer). Wait up to five minutes, A keeps the tab open | A's status line changes to "Saved. Received by <B's name>, HH:MM server time." |
+| O2-6 | a character below 58: Raids > Organisation | only "Sign-up opens at level 58. You are level N." |
+| O2-7 | A: `/reload`, open the tab again | everything as saved; the status line unchanged |
+| O2-8 | A: **Withdraw** | "Withdrawn. Officers will not plan you until you save again." |
+| O2-9 | A on another character of the same account | "Not signed up yet." (each character has its own) |
+| O2-10 | A: Settings → Modules: untick Raids, `/reload` | the Raids tab is gone and stays gone after another `/reload` |
+| O2-11 | BugSack / `/amazing debug` during all of the above | no Lua errors |
+| O2-12 | an officer types `/amazing selftest` once | the line `raidtracker.weekly_reset` passes (the hub's reset day matches this client; ORG_AUDIT item 8) |
+
+What B cannot see yet: the list of sign-ups (Planning comes in O3). Whether B received it shows on A's status line.
+
+Result: (pending)
+
+## Raid organisation, phase O1: the solver's speed in the game (2026-12-03) — developer addon only
+
+The solver has no screen yet (Planning comes in O3/O4). This check needs the AmazingHubDev addon (installed by
+`tools/install.ps1`, never in the CurseForge pack).
+
+| # | Do | Expect |
+|---|---|---|
+| O1-1 | `/reload`, then `/amzorg` | "solving a made-up guild of 60 with 30 tries, one per frame ...", then one line: "60 raiders, 31 solves over 31 frames: N ms a solve, longest frame M ms (under 50 ms). R raids, S seats, value V." | longest fram 12.1ms
+| O1-2 | `/amzorg 150` | the same for 150 raiders; the longest frame still "under 50 ms" | 112.6 but why do you think its too slow, i guess its fine no?
+| O1-3 | while O1-2 runs, move the character and the camera | the game does not stutter noticeably |
+
+Write N, M (both runs) into the result line.
+
+Result: (pending)
+
+## Raid organisation, phase O3: Planning, first half (2026-12-03)
+
+Accounts: B and D are officers, A a member with a sign-up (O2). Install the pack again and `/reload` everywhere.
+Also repeat O1-2 (`/amzorg 150`): the longest frame should now be well under 50 ms (a solve is split over frames).
+
+| # | Do | Expect |
+|---|---|---|
+| O3-1 | A (member): Raids > Organisation | the buttons "My sign-up" only; no "Planning" |
+| O3-2 | B (officer): Raids > Organisation > **Planning** | "Next week, from Wed DD.MM" selected, "This week, from …" beside it; "The pool" with five lines and one gold line naming the bottleneck (for example "1 approved lead: enough for one raid.") |
+| O3-3 | B: compare "Nights against roles" with A's sign-up | A counts on their want and can nights, in each role they named; a backup-only night counts under Backup only |
+| O3-4 | B: the list "Sign-ups" | A's row: name, class, roles in order, raids, nights, the week as letters (W, C, B, N), status "offers to lead" if A ticked it; the filter narrows by name |
+| O3-5 | B: **Approve lead** on A's row | the button turns to "Remove lead", the pool counts one approved lead; D (other officer, online) sees the same after opening Planning |
+| O3-6 | B: Settings, change "Tries per proposal" to 20, **Save settings** | "Saved and sent to the guild."; "Settings version 1, by B"; D sees 20 after reopening Planning |
+| O3-7 | B: set "10: tanks at least" to 3, Save | "Not saved: check "tanks 10"." and nothing changes |
+| O3-8 | D logs out, B changes a setting, D logs in and waits up to 3 minutes, opens Planning | D shows B's new value (caught up through the digest and want) |
+| O3-9 | BugSack during all of the above | no Lua errors |
+
+Result: (pending)

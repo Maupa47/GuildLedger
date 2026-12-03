@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import secrets
+import unicodedata
 import time
 import json
 from dataclasses import dataclass
@@ -40,7 +41,34 @@ CREATE TABLE IF NOT EXISTS link_confirms(
 CREATE TABLE IF NOT EXISTS link_user_state(discord_user_id INTEGER PRIMARY KEY, out_since INTEGER);
 CREATE TABLE IF NOT EXISTS link_mains(discord_user_id INTEGER PRIMARY KEY, guild TEXT NOT NULL, guid TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS link_welcomed(discord_user_id INTEGER PRIMARY KEY, at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS claims(
+  guild TEXT NOT NULL, guid TEXT NOT NULL, name TEXT NOT NULL, discord_user_id INTEGER NOT NULL,
+  claimed_at INTEGER NOT NULL, PRIMARY KEY (guild, guid));
+CREATE TABLE IF NOT EXISTS link_notices(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, discord_user_id INTEGER NOT NULL, text TEXT NOT NULL,
+  created_at INTEGER NOT NULL, delivered INTEGER NOT NULL DEFAULT 0, shown INTEGER NOT NULL DEFAULT 0);
 """
+NOTICE_DAYS = 7  # an undelivered notice is shown by /link (and the sign-up summary) for this long
+
+# Why a link request that carried a user's code did not open a confirmation, in plain words (signup-instructions
+# 5.2). {name} is the character, {mins} the code's lifetime.
+REFUSALS = {
+    "sender is not a current guild member": "Your link code arrived from **{name}**, but that character is not on"
+        " the guild's member list yet. The list comes with the next upload from an officer; try again later, or ask"
+        " an officer to link you (/linkapprove).",
+    "code expired": "Your link code arrived after it had run out (it lasts {mins} minutes). Get a new one with"
+        " /link and use it straight away.",
+    "code already used": "That link code was already used. Get a new one with /link.",
+    "already linked": "**{name}** is already linked to you; nothing more to do.",
+    "character is linked to another Discord user": "**{name}** is already linked to another Discord account. If"
+        " that account is yours too, remove the link there with /unlink; otherwise ask an officer.",
+    "blocked by the user": "You said earlier that **{name}** is not yours, so your code was not used for it. Ask an"
+        " officer (/linkapprove) if that was a mistake.",
+    "confirmation already open": "A confirmation for **{name}** is already waiting for you: answer it in the"
+        " private message from this bot, or use /link to see it.",
+    "user has %d open confirmations" % MAX_OPEN: "You have %d confirmations waiting; answer them first (/link"
+        " shows them), then use your code again." % MAX_OPEN,
+}
 
 
 @dataclass
@@ -51,6 +79,24 @@ class Confirm:
     guid: str
     name: str
     kind: str  # "link" (typed a code) or "alt" (another character of a linked account)
+
+
+def fold(s: str) -> str:
+    """Lower case without accents, for matching what someone typed ("Zoe" finds "Zoë")."""
+    return "".join(c for c in unicodedata.normalize("NFKD", s or "") if not unicodedata.combining(c)).lower()
+
+
+def filter_names(names: list[str], text: str, limit: int = 25) -> list[str]:
+    """Autocomplete from a list in memory: names starting with the text first, then names containing it."""
+    t = fold(text).strip()
+    starts, inner = [], []
+    for n in names:
+        f = fold(n)
+        if not t or f.startswith(t):
+            starts.append(n)
+        elif t in f:
+            inner.append(n)
+    return (starts + inner)[:limit]
 
 
 class Links:
@@ -149,6 +195,15 @@ class Links:
         return opened
 
     def _process_row(self, r: Any) -> str:
+        if r["kind"] in ("link", "chat"):
+            code = self.db.execute("SELECT * FROM link_codes WHERE code=?", (r["code"],)).fetchone()
+            if code is None:
+                return "unknown code"  # nobody to tell: the code belongs to no one
+            result = self._process_code(r, code)
+            if result in REFUSALS:   # the code's owner hears why nothing happened
+                ttl = CHAT_CODE_TTL if r["kind"] == "chat" else CODE_TTL
+                self._notice(code["discord_user_id"], REFUSALS[result].format(name=r["name"], mins=ttl // 60))
+            return result
         guild = r["guild"]
         member = self._member(guild, r["guid"], r["name"])
         if member is None:
@@ -156,20 +211,8 @@ class Links:
         guid, name = member
         linked = self.db.execute("SELECT discord_user_id FROM links WHERE guild=? AND guid=?",
                                  (guild, guid)).fetchone()
-        if r["kind"] in ("link", "chat"):
-            code = self.db.execute("SELECT * FROM link_codes WHERE code=?", (r["code"],)).fetchone()
-            if code is None:
-                return "unknown code"
-            if code["used_at"] is not None:
-                return "code already used"
-            ttl = CHAT_CODE_TTL if r["kind"] == "chat" else CODE_TTL
-            if not (code["created_at"] - 60 <= r["ts_utc"] <= code["created_at"] + ttl):
-                return "code expired"
-            user = code["discord_user_id"]
-            if linked:
-                return "already linked" if linked[0] == user else "character is linked to another Discord user"
-            return self._open_confirm(user, guild, guid, name, r["tag"], r["code"], r["first_collector"])
-        # alt: another character of an account whose tag belongs to a linked user
+        # alt: another character of an account whose tag belongs to a linked user (no notice: these come at
+        # every login of an alt and are only offers)
         owner = self.db.execute("SELECT discord_user_id FROM links WHERE tag=? ORDER BY linked_at LIMIT 1",
                                 (r["tag"],)).fetchone()
         if owner is None:
@@ -177,6 +220,50 @@ class Links:
         if linked:
             return "already linked"
         return self._open_confirm(owner[0], guild, guid, name, r["tag"], None, r["first_collector"])
+
+    def _process_code(self, r: Any, code: Any) -> str:
+        if code["used_at"] is not None:
+            return "code already used"
+        ttl = CHAT_CODE_TTL if r["kind"] == "chat" else CODE_TTL
+        if not (code["created_at"] - 60 <= r["ts_utc"] <= code["created_at"] + ttl):
+            return "code expired"
+        guild = r["guild"]
+        member = self._member(guild, r["guid"], r["name"])
+        if member is None:
+            return "sender is not a current guild member"
+        guid, name = member
+        linked = self.db.execute("SELECT discord_user_id FROM links WHERE guild=? AND guid=?",
+                                 (guild, guid)).fetchone()
+        user = code["discord_user_id"]
+        if linked:
+            return "already linked" if linked[0] == user else "character is linked to another Discord user"
+        return self._open_confirm(user, guild, guid, name, r["tag"], r["code"], r["first_collector"])
+
+    # ------------------------------------------------------------------ notices (why a code did nothing)
+
+    def _notice(self, user_id: int, text: str) -> None:
+        self.db.execute("INSERT INTO link_notices(discord_user_id, text, created_at) VALUES(?,?,?)",
+                        (user_id, text, int(self.now())))
+
+    def notices_to_send(self) -> list[tuple[int, int, str]]:
+        """(id, user, text) of notices not tried yet; the bot sends each as a private message once."""
+        return [(r[0], r[1], r[2]) for r in self.db.execute(
+            "SELECT id, discord_user_id, text FROM link_notices WHERE delivered=0 ORDER BY id")]
+
+    def mark_notice(self, notice_id: int, delivered: bool) -> None:
+        with self.db:
+            self.db.execute("UPDATE link_notices SET delivered=? WHERE id=?", (1 if delivered else 2, notice_id))
+
+    def notices_for(self, user_id: int, mark: bool = True) -> list[str]:
+        """Notices a private message could not carry (last NOTICE_DAYS days), for /link and the sign-up summary.
+        Each is shown once when `mark`."""
+        since = int(self.now()) - NOTICE_DAYS * 86400
+        rows = self.db.execute("SELECT id, text FROM link_notices WHERE discord_user_id=? AND delivered=2 AND"
+                               " shown=0 AND created_at>=? ORDER BY id", (user_id, since)).fetchall()
+        if mark and rows:
+            with self.db:
+                self.db.executemany("UPDATE link_notices SET shown=1 WHERE id=?", [(r[0],) for r in rows])
+        return [r[1] for r in rows]
 
     # ------------------------------------------------------------------ confirmations
 
@@ -253,24 +340,32 @@ class Links:
             with self.db:
                 self.db.execute("DELETE FROM link_mains WHERE discord_user_id=?", (user_id,))
             return "Main character cleared: your highest-level character counts as main."
-        r = self.db.execute("SELECT guild, guid, name FROM links WHERE discord_user_id=? AND lower(name)=lower(?)",
-                            (user_id, name)).fetchone()
+        r = self.db.execute("SELECT guild, guid, name FROM links WHERE discord_user_id=? AND lower(name)=lower(?)"
+                            " UNION ALL SELECT guild, guid, name FROM claims WHERE discord_user_id=? AND"
+                            " lower(name)=lower(?)", (user_id, name, user_id, name)).fetchone()
         if r is None:
-            return f"{name} is not one of your linked characters (see /link)."
+            return f"{name} is not one of your characters (see /link)."
         with self.db:
             self.db.execute("INSERT OR REPLACE INTO link_mains VALUES(?,?,?)", (user_id, r["guild"], r["guid"]))
         return f"Main character: {r['name']}."
 
     def main_of(self, user_id: int) -> dict[str, Any] | None:
-        """The main: the one the user chose (if still linked and in the guild), else the highest level in the guild."""
+        """The main: the one the user chose (if still theirs, linked or claimed, and in the guild), else the
+        highest-level linked character in the guild, else the first claim (signup-instructions F1)."""
         r = self.db.execute(
-            "SELECT l.name, l.guid, l.guild FROM link_mains x JOIN links l ON l.discord_user_id=x.discord_user_id"
-            " AND l.guild=x.guild AND l.guid=x.guid JOIN members m ON m.guild=l.guild AND m.guid=l.guid"
-            " WHERE x.discord_user_id=? AND m.in_guild=1", (user_id,)).fetchone()
+            "SELECT m.name, m.guid, m.guild FROM link_mains x JOIN members m ON m.guild=x.guild AND m.guid=x.guid"
+            " WHERE x.discord_user_id=:u AND m.in_guild=1 AND (EXISTS (SELECT 1 FROM links l WHERE l.guild=x.guild"
+            " AND l.guid=x.guid AND l.discord_user_id=:u) OR EXISTS (SELECT 1 FROM claims c WHERE c.guild=x.guild"
+            " AND c.guid=x.guid AND c.discord_user_id=:u))", {"u": user_id}).fetchone()
         if r is None:
             r = self.db.execute(
                 "SELECT l.name, l.guid, l.guild FROM links l JOIN members m ON m.guild=l.guild AND m.guid=l.guid"
                 " WHERE l.discord_user_id=? AND m.in_guild=1 ORDER BY m.level DESC, l.linked_at LIMIT 1",
+                (user_id,)).fetchone()
+        if r is None:
+            r = self.db.execute(
+                "SELECT c.name, c.guid, c.guild FROM claims c JOIN members m ON m.guild=c.guild AND m.guid=c.guid"
+                " WHERE c.discord_user_id=? AND m.in_guild=1 ORDER BY c.claimed_at, c.name LIMIT 1",
                 (user_id,)).fetchone()
         return dict(r) if r else None
 
@@ -302,6 +397,11 @@ class Links:
             " LEFT JOIN members m ON m.guild=l.guild AND m.guid=l.guid WHERE l.discord_user_id=? ORDER BY l.name",
             (user_id,)).fetchall()
         return [dict(r) for r in rows]
+
+    def member_names(self) -> list[str]:
+        """Every current guild member's name, for the bot's in-memory autocomplete (filter_names)."""
+        return [r[0] for r in self.db.execute("SELECT DISTINCT name FROM members WHERE in_guild=1 ORDER BY name"
+                                              " COLLATE NOCASE")]
 
     def search_members(self, text: str, limit: int = 25) -> list[str]:
         """Guild member names for autocomplete: names starting with the text first, then names containing it."""

@@ -32,12 +32,13 @@ class WelcomeModal(dpy.ui.Modal, title="Welcome message"):
         self.text.default = current or ""
 
     async def on_submit(self, interaction: dpy.Interaction) -> None:
+        await interaction.response.defer(ephemeral=True, thinking=True)
         value = (self.text.value or "").strip() or None
         await self.bot._db(self.bot._settings.set, "welcome.text", value)
         from .onboarding_ui import welcome_message
         preview, _ = await welcome_message(self.bot)
-        await interaction.response.send_message("Saved. New members get:\n\n" + preview, ephemeral=True,
-                                                allowed_mentions=NO_MENTIONS)
+        await interaction.followup.send("Saved. New members get:\n\n" + preview, ephemeral=True,
+                                        allowed_mentions=NO_MENTIONS)
 
 
 def register_setup(bot: "LedgerBot") -> None:
@@ -74,7 +75,9 @@ def register_setup(bot: "LedgerBot") -> None:
 
     @setup.command(name="welcome", description="Edit the private welcome message new members get")
     async def welcome(inter: dpy.Interaction):
-        await inter.response.send_modal(WelcomeModal(bot, await bot.setting("welcome.text")))
+        # The form first (Discord waits 3 s for it); the current text comes from memory, not the database.
+        await inter.response.send_modal(WelcomeModal(bot, bot._settings.cached("welcome.text") if bot._settings
+                                                     else None))
 
     @setup.command(name="addon", description="The download link of the addon pack shown in the welcome")
     @app_commands.describe(url="e.g. the CurseForge page; empty to remove")
@@ -144,7 +147,8 @@ def register_setup(bot: "LedgerBot") -> None:
     @app_commands.describe(category="The category for two locked voice channels (needs Manage Channels there)")
     async def counters(inter: dpy.Interaction, category: dpy.CategoryChannel):
         from .counters import setup_counters
-        await inter.response.defer(ephemeral=True, thinking=True)
+        if not inter.response.is_done():
+            await inter.response.defer(ephemeral=True, thinking=True)
         await inter.followup.send(await setup_counters(bot, category), ephemeral=True, allowed_mentions=NO_MENTIONS)
 
     rolemenu = app_commands.Group(name="rolemenu", description="Interest and language role menus", parent=setup)

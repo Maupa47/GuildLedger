@@ -22,6 +22,14 @@ lists them all. `bot\config.toml` keeps only the token, the IDs the bot needs to
 3. **Server Settings → Roles**: drag the bot's role **above** every role it hands out: the role from the bot
    check, the linked-member role, the rank roles and every interest and language role. Discord refuses
    anything else and the bot says so in `#gl-ops`.
+4. **Members must be allowed to use the bot's commands** (`/link`, `/main`, `/chars`, `/whois` …). Two places
+   can block them, and a blocked command looks to the member as if it did not exist or "is not allowed":
+   - **Server Settings → Integrations → the bot → Manage**: under *Roles & Members* `@everyone` (or the members'
+     role) must be allowed, and each member command must not be limited to other roles or channels there.
+   - **Channel permissions**: the members' role needs **Use Application Commands** in the channels where they
+     type commands (it is on by default; check it was not switched off in a category).
+   Officer and admin commands (`/linkapprove`, `/setup`, `/collector`) are hidden from members by Discord on
+   their own, because of the permission each needs (Manage Roles, Manage Server).
 
 ## 2. Channels
 

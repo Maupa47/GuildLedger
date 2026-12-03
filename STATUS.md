@@ -24,6 +24,54 @@ then); the bot then holds chat 60 s before posting.
 
 ## Next steps (in order)
 
+**Paused 2026-12-01 by the admin, come back to it after loot and raid organisation:** Sign-up 2 in Discord
+(docs/dev/signup-instructions.md). Done: F0 and F1 (below, not committed when paused, not deployed). Still to
+do: deploy and run F0-1 to F0-5 in `docs/dev/INGAME_TESTS.md`; phases F2 (the conversation, `/setup signup`),
+F3 (roles), F4 (character display), F5 (guides, release). Also open: the admin's answer on Discord server tags
+(Discord's own guild tags cannot be given by a bot; the bot could reward wearing one with a role).
+
+**Now (2026-12-01):** loot (docs/dev/loot-instructions.md, phases L0 to L6) and raid organisation
+(docs/dev/organisation-instructions.md, phases O0, O2, O1, O3 to O6). Raids open 2026-12-09.
+L0 and O0 done 2026-12-01: docs/addon/LOOT_AUDIT.md, docs/addon/ORG_AUDIT.md; decisions of both files in
+DECISIONS.md; the solver prototype moved to tools/roster-sim/. Answers recorded in DECISIONS.md (off spec 20, floor -30
+for guild members and 0 for outside players, start at 30, 20 per raid night, sign-up per character). Next: O2,
+then L1.
+O2 built 2026-12-01, not released, not tested in game: `addon/hub-extra/Org.lua` (the sign-up in the member data,
+checks, officers' receipts and relays), `OrgPanel.lua` (Raids > Organisation, "My sign-up"), the sub-tab patch
+(tools/rebrand-hub.py section 10), Raids on by default, Cores, Raiders and Core Sign-up hidden; budgets in
+shared/schema.md 5b; checks O2-1 to O2-12 in docs/dev/INGAME_TESTS.md. Next: the admin runs O2 in game, then the
+pack is released (target Friday 2026-12-04), then O1 (solver) and L1.
+O2 in game 2026-12-03 (admin, one account): O2-1 to O2-4 passed; O2-5 to O2-12 wait for a second player.
+O1 built 2026-12-03, not tested in game: `addon/hub-extra/OrgSolver.lua`, the port of tools/roster-sim/solver.py
+(same plan and value as the prototype on 30 made-up guilds; every hard rule checked; 150 raiders in under 20 ms
+a solve under lupa); `tools/roster-sim/sim.py fixtures`; `/amzorg` in AmazingHubDev times it in the game
+(O1-1 to O1-3). One change from the prototype: a raid with a pinned night is formed before new raids, so a pin
+cannot be outbid by an unpinned raid (without pins the plans are identical).
+O1 in game 2026-12-03: 60 raiders 12.1 ms longest frame; 150 raiders 112.6 ms (too long). Fixed: a solve now
+pauses when a frame's 15 ms are up and goes on next frame (run:Step(timeUp)); /amzorg shows it (O1-2 again).
+O3 built 2026-12-03, not tested in game: Raids > Organisation > Planning for officers (`OrgPlanning.lua`): the week
+to plan, the pool in numbers and its bottleneck line, nights against roles, the settings (seats, minimums,
+weights, tries, times, levels, old sub-tabs), the list of sign-ups with a filter and Approve/Remove lead;
+`OrgPool.lua` (pool and numbers, pure); in Org.lua the officers' `cfg` and `leads` documents and the catch-up
+(`digest` with the answer to a request, `want`, one answer per thing); checks O3-1 to O3-9; 2026-12-03 the admin checked alone what one account can (all fine), the rest waits for
+other players. Next: O4 (Propose,
+Publish, answers; due on the officers' PCs Monday 2026-12-07), then L1.
+
+**Sign-up 2 (docs/dev/signup-instructions.md), phase F0 built 2026-12-01, not deployed:** what the bot's log showed
+for the community round (names left out): the codes of C5 and C8 arrived and were refused because that character
+was already linked to the tester's other Discord account, and nobody was told; `/linkapprove` (C10) failed with
+"Unknown interaction" (Discord's 3 seconds ran out); every few minutes the character and profession forum rounds
+run into Discord's edit limit (HTTP 429, about 5 s per edit) and finish late, which only slows those rounds.
+Fixed: commands and buttons say "thinking" before any database call; uploads, the log posting and the #gl-ops
+report run on their own thread and connection; autocomplete names come from memory; a refused link code is
+explained to its owner by private message, or by /link and "Get my link code" when private messages are closed;
+`/main` describes that it suggests only your own characters; SERVER.md says where Discord blocks member commands.
+Phase F1 built 2026-12-01: `bot/guildledger_bot/community/signup.py` (claims, the class question with its limits,
+protected ranks, guests, pending entries approved by an officer or by a later member list, a link displacing a
+claim, release after leaving the server), `link.main_of` and `/main` know claimed characters; tests in
+bot/tests/test_signup.py. Nothing uses it in Discord yet (phase F2). Next: deploy F0, the admin repeats C5, C8,
+C10, C11, C12 (F0-1 to F0-5); phase F2, the conversation.
+
 **Built after 0.7.0, not released, not tested in game (2026-11-26):** the Now page as widgets
 (`addon/hub-extra/NowWidgets.lua`, Settings > Interface > Now page), "Search members", no website link,
 "Classic Guild UI"; redesign phase R0, the art probe (`/amazing style probe`), run by the admin; redesign phase
