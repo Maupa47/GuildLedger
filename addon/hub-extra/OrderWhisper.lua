@@ -14,6 +14,11 @@
 local OW = {}
 AmazingHub.PackOrderWhisper = OW
 
+-- 0.9.0 (admin, 2026-12-04): orders without a trade step. The bars on the game's trade and mail windows stay
+-- away (UI/CraftOrdersPanel.lua asks this flag, tools/rebrand-hub.py section 12); who brings the materials is a
+-- note on the order.
+AmazingHub.PackNoOrderBars = true
+
 -- The whisper's text for order `o`.
 function OW.Text(o)
     local _, link = AmazingHub.Compat.GetItemInfo(o.item)

@@ -658,6 +658,7 @@ local function drawLootSettings(content, y, scope, inForce, col)
     end
     -- A switch at the content's edge, its box flush with the labels above it (#371).
     local function check(key, text, on)
+        if AmazingHub.LootHidden and AmazingHub.LootHidden(key) then return end -- Amazing Hub
         local cb = UI:CreateCheckbox(content, text, 14)
         cb:SetPoint("TOPLEFT", 0, -(y + 4))
         cb.checkbox:SetChecked(on)
@@ -708,6 +709,9 @@ function AmazingHub:RefreshLootRuleTab(content, scope)
     end
     local y = 0
 
+    local lootHidden = AmazingHub.LootHidden or function() return false end -- Amazing Hub
+    if lootHidden("scope") then scope = ""; content.__lootScope = "" end
+    if not lootHidden("scope") then -- Amazing Hub: one rule, one pool
     -- Whose rule: the guild's or a core's.
     local ofLbl = UI:CreateHeaderText(content, L["RULE OF"], 10)
     ofLbl:SetPoint("TOPLEFT", 0, -(y + 6))
@@ -729,6 +733,7 @@ function AmazingHub:RefreshLootRuleTab(content, scope)
             y = paragraph(content, string.format(L["%s follow the guild."], table.concat(followers, ", ")), y, 0, 11, C.label)
         end
     end
+    end -- Amazing Hub
 
     local siteRule = scope ~= "" and CM and CM.LootRuleFromSite and CM:LootRuleFromSite(scope)
     local inForce = AmazingHub:GetLootSystem(scope)
@@ -740,7 +745,7 @@ function AmazingHub:RefreshLootRuleTab(content, scope)
     if siteRule then
         y = paragraph(content, L["This core's loot rule is set on the guild website, which sends it with the raid's roster."], y, 0, 11, C.label)
         y = paragraph(content, string.format(L["Model: %s"], LR:ModelName(siteRule)), y, 0, 12, C.text)
-    elseif isOfficer then
+    elseif isOfficer and not lootHidden("models") then -- Amazing Hub: one model
         y = drawModels(content, y, scope, redraw)
     else
         y = paragraph(content, string.format(L["Model: %s"], LR:ModelName(rule)), y, 0, 12, C.text)
@@ -775,7 +780,7 @@ function AmazingHub:RefreshLootRuleTab(content, scope)
         end
         local col = labelColumn(content, labels)
         y = drawLootSettings(content, y, scope, inForce, col)
-        if LR then y = AmazingHub:BuildLootRuleEditor(content, y, scope ~= "" and scope or nil, redraw, col) end
+        if LR and not lootHidden("editor") then y = AmazingHub:BuildLootRuleEditor(content, y, scope ~= "" and scope or nil, redraw, col) end -- Amazing Hub
     end
     -- What the model spends lives in Accounts: one place for each setting.
     if isOfficer and AmazingHub.Points and AmazingHub:LootSystemUsesPoints(inForce) then
@@ -1254,6 +1259,12 @@ function AmazingHub:CreateLootWindow(container, _mainFrame)
         { key = "lists",    label = L["Lists"],    absent = not (AmazingHub.Wishlist or AmazingHub.SoftRes) },
         { key = "history",  label = L["History"] },
     }
+    -- Amazing Hub: sub-tabs the pack hides, and its names for them (hub-extra/LootPack.lua)
+    for _, s in ipairs(SUBS) do
+        if AmazingHub.LootHidden and AmazingHub.LootHidden("sub:" .. s.key) then s.absent = true end
+        local own = AmazingHub.LootSubLabel and AmazingHub.LootSubLabel(s.key)
+        if own then s.label = own end
+    end
     local panels, tabs, built = {}, {}, {}
     local active
     local select

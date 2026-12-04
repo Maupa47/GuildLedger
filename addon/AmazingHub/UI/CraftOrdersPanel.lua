@@ -55,7 +55,9 @@ local STATE_TEXT = {
 
 -- One line on what an order asks for: whose materials, and the tip. `mine`: I placed it.
 local function termsText(o, mine)
-    local t = (o.mode == "own" and L["Crafter's materials"]) or (mine and L["Your materials"]) or L["Their materials"]
+    -- Amazing Hub: who brings the materials, in words
+    local t = (o.mode == "own" and "Materials: the crafter's own") or (mine and "Materials: you bring them")
+        or ("Materials: " .. nameOf(o.who) .. " brings them")
     if (o.tip or 0) > 0 then t = t .. " · " .. money(o.tip) end
     return t
 end
@@ -103,9 +105,6 @@ local function cardActions(view, o)
     local function act(what) return function() O:Act(id, what) end end
     if view == "mine" then
         if st == "open" then return nil, { L["Cancel"], act("cancel") } end
-        if st == "accepted" and o.mode == "mats" then
-            return { L["Trade"], function() trade(o.cr) end }, { L["Cancel"], act("cancel") }
-        end
         if st == "accepted" or st == "mats" then
             return { L["Whisper"], function() whisper(o.cr) end }, { L["Received"], act("done") }
         end
@@ -117,11 +116,8 @@ local function cardActions(view, o)
         if st == "open" and o.to == me then
             return { L["Accept"], act("accept") }, { L["Decline"], act("decline") }
         end
-        if o.cr == me and st == "accepted" and o.mode == "mats" then
-            return { L["Whisper"], function() whisper(o.who) end }, { L["Give back"], act("release") }
-        end
-        if o.cr == me and (st == "accepted" or st == "mats") then
-            return { L["Trade"], function() trade(o.who) end }, { L["Done"], act("done") }
+        if o.cr == me and (st == "accepted" or st == "mats") then -- Amazing Hub: no materials step, no trade
+            return { L["Done"], act("done") }, { L["Whisper"], function() whisper(o.who) end }
         end
         return nil, nil
     elseif view == "open" and st == "open" then
@@ -151,7 +147,7 @@ function AmazingHub:CreateOrderQueue(parent)
 
     local title = UI:CreateTitle(q, L["Orders"], 13)
     title:SetPoint("TOPLEFT", 10, -10)
-    local hint = UI:CreateText(q, L["trade and mail in one click"], 10, C.label.r, C.label.g, C.label.b)
+    local hint = UI:CreateText(q, "", 10, C.label.r, C.label.g, C.label.b) -- Amazing Hub: no trade and mail bars
     hint:SetPoint("TOPRIGHT", -10, -14)
 
     -- The three views, one segmented row.
@@ -525,7 +521,13 @@ function AmazingHub:CreateCraftDetail(parent)
                 slot.ask:ClearAllPoints()
                 slot.ask:SetPoint("TOPLEFT", x2 + colW - 72, -8 - i * 20 + 2)
                 local key = c.key
-                slot.ask:SetScript("OnClick", function() self.toKey = key; self:Paint() end)
+                slot.ask:SetScript("OnClick", function()
+                    if r.item then self.toKey = key; self:Paint(); return end
+                    -- Amazing Hub: a craft that makes no item (an enchant) cannot be ordered: ask by whisper
+                    local what = (AmazingHub.Compat.SpellLink and r.recipeId and AmazingHub.Compat.SpellLink(r.recipeId))
+                        or r.name or L["this item"]
+                    AmazingHub:OpenWhisper(nameOf(key), string.format(L["Can you craft %s?"], what))
+                end)
             end
         end
         local extra, extraOnline = #r.crafters - WHO_LINES, 0
@@ -1063,6 +1065,7 @@ local function paintMailBar()
 end
 
 function AmazingHub:RefreshCraftOrderBars()
+    if AmazingHub.PackNoOrderBars then return end -- Amazing Hub: no bars on the trade and mail windows
     AmazingHub:SafeCall(paintTradeBar)
     AmazingHub:SafeCall(paintMailBar)
 end

@@ -112,11 +112,30 @@ end
 local WEEKDAYS = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" }
 function Org.WeekdayName(days) return WEEKDAYS[(days + 4) % 7 + 1] end   -- 1970-01-01 was a Thursday
 
--- A sign-up as it may travel, or nil and why. Returns a clean copy with only the known fields.
+-- Fields this version reads; any other plain field a later version adds is kept as it came (FUTURE_*), so a
+-- sign-up passed on by an older client loses nothing (admin, 2026-12-04: the data must outlive changes).
+local KNOWN = { v = true, at = true, ok = true, r = true, l = true, s = true, n = true, w = true, d = true, b = true, off = true }
+Org.FUTURE_MAX, Org.FUTURE_TEXT = 8, 60
+local function keepFuture(rec, out)
+    local n = 0
+    for k, x in pairs(rec) do
+        if not KNOWN[k] and type(k) == "string" and #k <= 16 and n < Org.FUTURE_MAX then
+            local t = type(x)
+            if t == "number" or t == "boolean" or (t == "string" and #x <= Org.FUTURE_TEXT and not x:find("[%c|]")) then
+                out[k] = x
+                n = n + 1
+            end
+        end
+    end
+    return out
+end
+
+-- A sign-up as it may travel, or nil and why. Returns a clean copy: the known fields checked, later ones kept.
+-- A record of a later version (v > 1) is read by its version-1 fields.
 function Org.Validate(rec)
-    if type(rec) ~= "table" or rec.v ~= Org.VERSION then return nil, "version" end
+    if type(rec) ~= "table" or not whole(rec.v, 1, 99) then return nil, "version" end
     if not whole(rec.at, 1500000000, 4000000000) then return nil, "time" end
-    if rec.off == true then return { v = Org.VERSION, at = rec.at, off = true } end
+    if rec.off == true then return keepFuture(rec, { v = rec.v, at = rec.at, off = true }) end
     if rec.off ~= nil then return nil, "withdrawn" end
     local ok = rec.ok
     if ok == nil then ok = rec.at end
@@ -152,7 +171,7 @@ function Org.Validate(rec)
     if b ~= nil then
         if type(b) ~= "string" or #b < 2 or #b > Org.NAME_MAX or b:find("[%c|]") then return nil, "buddy" end
     end
-    return { v = Org.VERSION, at = rec.at, ok = ok, r = r, l = rec.l, s = rec.s, n = rec.n, w = rec.w, d = d, b = b }
+    return keepFuture(rec, { v = rec.v, at = rec.at, ok = ok, r = r, l = rec.l, s = rec.s, n = rec.n, w = rec.w, d = d, b = b })
 end
 
 -- The dates from `todayDays` on: past ones are dropped (organisation-instructions 8 A).
@@ -263,6 +282,8 @@ function Org.Cfg()
     return out
 end
 
+local restoredFor = setmetatable({}, { __mode = "k" })
+
 -- The pack's part of the per-guild saved data, made on first use (AmazingHub.db exists only after the guild
 -- was resolved).
 function Org.DB()
@@ -273,10 +294,56 @@ function Org.DB()
         o = {}
         db.org = o
     end
+    o.v = o.v or Org.DATA_VERSION   -- the layout of db.org; Org.Migrate moves an older one forward
     o.mine = o.mine or {}           -- [characterKey] = this account's own sign-up of that character
     o.signups = o.signups or {}     -- [memberKey] = { rec, src = "own"|"relay", by, got }
     o.receipts = o.receipts or {}   -- [characterKey] = { at, by, t }: an officer stored this sign-up
+    if not restoredFor[o] then   -- once a session per table (not saved in the file)
+        restoredFor[o] = true
+        pcall(Org.Migrate, o)
+        pcall(Org.Restore, o)
+    end
     return o
+end
+
+Org.DATA_VERSION = 1
+
+-- An older layout of db.org, moved forward (nothing to move yet: version 1 is the first).
+function Org.Migrate(o)
+    if type(o) ~= "table" then return end
+    if (o.v or 1) < Org.DATA_VERSION then o.v = Org.DATA_VERSION end
+end
+
+-- The account's own sign-ups, also kept outside the guild's data (AmazingHubDB.orgMine[<guild's db key>]), so a
+-- reset of the guild's data (/amazing reset) or a broken file does not lose them. Restored where missing.
+local function guildDbKey()
+    if type(AmazingHubDB) ~= "table" or type(AmazingHub.db) ~= "table" then return nil end
+    for k, v in pairs(AmazingHubDB) do
+        if v == AmazingHub.db and type(k) == "string" then return k end
+    end
+end
+function Org.Mirror(key, rec)
+    local g = guildDbKey()
+    if not g or type(key) ~= "string" then return false end
+    AmazingHubDB.orgMine = type(AmazingHubDB.orgMine) == "table" and AmazingHubDB.orgMine or {}
+    local m = AmazingHubDB.orgMine
+    m[g] = type(m[g]) == "table" and m[g] or {}
+    m[g][key] = rec
+    return true
+end
+function Org.Restore(o)
+    local g = guildDbKey()
+    local m = g and type(AmazingHubDB.orgMine) == "table" and AmazingHubDB.orgMine[g]
+    if type(m) ~= "table" then return 0 end
+    local n = 0
+    for key, rec in pairs(m) do
+        local held = o.mine[key]
+        if type(rec) == "table" and Org.Validate(rec) and (type(held) ~= "table" or (held.at or 0) < (rec.at or 0)) then
+            o.mine[key] = rec
+            n = n + 1
+        end
+    end
+    return n
 end
 
 function Org.Today()
@@ -436,6 +503,7 @@ function Org.Save(fields)
     local clean, why = Org.Validate(rec)
     if not clean then return nil, "This sign-up cannot be saved (" .. tostring(why) .. ")." end
     db.mine[key] = clean
+    pcall(Org.Mirror, key, clean)
     Org.Store(key, clean, "own", shortName(key))
     if AmazingHub.IsOfficer and AmazingHub:IsOfficer() then
         db.receipts[key] = { at = clean.at, by = "you", t = now }
@@ -465,6 +533,7 @@ function Org.Withdraw()
     -- A field left out never clears a receiver's copy, so a withdrawal is a record of its own (ORG_AUDIT item 2).
     local rec = { v = Org.VERSION, at = serverNow(), off = true }
     db.mine[key] = rec
+    pcall(Org.Mirror, key, rec)
     Org.Store(key, rec, "own", shortName(key))
     if AmazingHub.CommSystem and AmazingHub.CommSystem.BroadcastMyData then
         pcall(AmazingHub.CommSystem.BroadcastMyData, AmazingHub.CommSystem, true)
@@ -563,7 +632,15 @@ end
 Org.LEADS_MAX = 200
 Org.WANT_GAP = 300        -- a client asks for the same thing at most every 5 minutes
 Org.ANSWER_GAP = 60       -- an officer answers the same thing at most once a minute
-Org.KINDS = { cfg = true, leads = true, su = true }
+Org.KINDS = { cfg = true, leads = true, stats = true, su = true }   -- and "p<week>", a published plan (OrgPlan.lua)
+Org.DAYS = { "Wed", "Thu", "Fri", "Sat", "Sun", "Mon", "Tue" }   -- the raid week from the reset day
+-- Filled by OrgPlan.lua: digest parts and checks, answerers for "p<week>", handlers for more actions, and what
+-- an officer does after answering a request for data.
+Org.DigestParts, Org.DigestChecks, Org.Answerers, Org.Handlers, Org.AfterAnswer = {}, {}, {}, {}, {}
+
+function Org.ValidKind(kind)
+    return type(kind) == "string" and (Org.KINDS[kind] or kind:match("^p%d+$") ~= nil) or false
+end
 
 function Org.DocNewer(held, doc)
     if type(doc) ~= "table" or not whole(doc.rev, 1, 1e9) or not whole(doc.at, 1500000000, 4000000000) then return false end
@@ -629,6 +706,10 @@ function Org.Leads()
 end
 
 local function writeDoc(kind, v)
+    return Org.WriteDoc(kind, v)
+end
+-- Officers: a new revision of an officers' document (cfg, leads, stats), kept and sent.
+function Org.WriteDoc(kind, v)
     local db = Org.DB()
     if not db then return nil end
     local field = kind .. "Doc"
@@ -660,13 +741,15 @@ function Org.SetLead(key, on)
 end
 
 local function onDoc(kind, env, sender)
-    if not officerSender(sender) then return end   -- only officers write cfg and leads (also SyncService's check)
+    if not officerSender(sender) then return end   -- only officers write cfg, leads, stats (also SyncService's check)
     local doc, db = env.data, Org.DB()
     if type(doc) ~= "table" or not db then return end
     heard[kind] = serverNow()
     local v
     if kind == "cfg" then
         v = Org.ValidateCfg(doc.v)
+    elseif kind == "stats" then
+        v = Org.ValidateStats and Org.ValidateStats(doc.v)   -- OrgNight.lua
     else
         local raw = Org.ValidateLeads(doc.v)
         if raw then
@@ -709,7 +792,9 @@ end
 -- Officers: what they hold, small (section 8 F). Plans and counts join in O4 and O5.
 function Org.Digest()
     local n, h = Org.SignupSum()
-    return { cfg = rev("cfg"), leads = rev("leads"), su = { n = n, h = h } }
+    local d = { cfg = rev("cfg"), leads = rev("leads"), stats = rev("stats"), su = { n = n, h = h } }
+    for _, part in ipairs(Org.DigestParts) do pcall(part, d) end   -- the plans (OrgPlan.lua)
+    return d
 end
 
 function Org.SendDigest()
@@ -751,10 +836,12 @@ local function onDigest(env, sender)
     local lack = {}
     if type(d.cfg) == "number" and d.cfg > rev("cfg") then lack.cfg = true end
     if type(d.leads) == "number" and d.leads > rev("leads") then lack.leads = true end
+    if type(d.stats) == "number" and d.stats > rev("stats") then lack.stats = true end
     if isOfficer() and type(d.su) == "table" then
         local n, h = Org.SignupSum()
         if d.su.n ~= n or d.su.h ~= h then lack.su = true end
     end
+    for _, f in ipairs(Org.DigestChecks) do pcall(f, d, lack) end
     if next(lack) then Org.QueueWant(lack) end
 end
 
@@ -779,7 +866,9 @@ function Org.FireAnswer(kind)
     if not since or (heard[kind] and heard[kind] >= since) then return false end   -- another officer answered
     local db = Org.DB()
     if not db then return false end
-    if kind == "su" then
+    if kind:match("^p%d+$") then
+        if not (Org.Answerers.p and Org.Answerers.p(kind)) then return false end
+    elseif kind == "su" then
         Org.SendAllSignups()
     else
         local doc = db[kind .. "Doc"]
@@ -807,12 +896,18 @@ local function onWant(env, sender)
     local l = type(env.data) == "table" and env.data.l
     if type(l) ~= "table" then return end
     local now, db = serverNow(), Org.DB()
-    for i = 1, math.min(#l, 3) do
+    for i = 1, math.min(#l, 6) do
         local kind = l[i]
-        if Org.KINDS[kind] then
+        if Org.ValidKind(kind) then
             heardWant[kind] = now
             if isOfficer() and db then
-                local have = (kind == "su") and next(db.signups) ~= nil or type(db[kind .. "Doc"]) == "table"
+                local have
+                if kind == "su" then have = next(db.signups) ~= nil
+                elseif Org.KINDS[kind] then have = type(db[kind .. "Doc"]) == "table"
+                else
+                    local w = tonumber(kind:match("^p(%d+)$"))
+                    have = type(db.plans) == "table" and type(db.plans[w]) == "table"
+                end
                 if have then Org.QueueAnswer(kind) end
             end
         end
@@ -826,10 +921,14 @@ function Org.OnSync(env, sender)
         if type(env.data) == "table" and env.data.all then heard.su = serverNow() end
         onRelay(env, sender)
     elseif act == "seen" then onSeen(env, sender)
-    elseif act == "cfg" or act == "leads" then onDoc(act, env, sender)
+    elseif act == "cfg" or act == "leads" or act == "stats" then onDoc(act, env, sender)
     elseif act == "digest" then onDigest(env, sender)
-    elseif act == "want" then onWant(env, sender) end
+    elseif act == "want" then onWant(env, sender)
+    elseif Org.Handlers[act] then Org.Handlers[act](env, sender) end
 end
+
+-- Another officer sent `kind`: a pending answer for it stands down (OrgPlan.lua calls this for plans).
+function Org.NoteHeard(kind) heard[kind] = serverNow() end
 
 -- Tests only: forget the timers' state between cases.
 function Org._ResetSync()
@@ -927,6 +1026,7 @@ local function wire()
                 compat().After(9 + math.random() * 2, function()
                     AmazingHub:SafeCall(Org.SendRelay)
                     AmazingHub:SafeCall(Org.SendDigest)
+                    for _, f in ipairs(Org.AfterAnswer) do AmazingHub:SafeCall(f) end
                 end)
             end
             return r

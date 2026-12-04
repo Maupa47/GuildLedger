@@ -34,14 +34,19 @@ The pack contains two addons. Each works on its own; together they show each oth
 
 ## 🏰 Amazing Hub — your guild window (`/amazing`)
 
-- **Roster** — who is online, last seen, alts and ranks, at a glance.
+- **Roster** — who is online, rank, class, last seen and alts, at a glance.
 - **Professions & recipes** — every member's professions and *known recipes*. Looking for a crafter?
   `/amazing craft <item>` tells you who can make it.
 - **Guild** — calendar, activity and polls.
 - **Ledger** — the state of GuildLedger and the Discord link box.
 - **Settings** — tidy fold-out sections; *World map* lets you style the guild members' dots: round or square,
   size, outline and a colour for every class.
-- **Raids, Loot, Trials** — off by default; switch them on in *Settings → Modules* if your guild uses them.
+- **Raids** — sign up for your guild's raids once (roles, raids, the nights that suit you); officers plan the
+  week, publish it, and you answer *I'll be there* or *Can't make it*. Raid leads invite with one click.
+- **Loot** — one set of loot rules for the whole guild: points with a fixed price, main spec before off spec.
+  Your points show on every roll.
+- **Search** — the box in the title bar finds members, recipes, items, the guild bank, settings and places.
+- **A short tour** shows the important places the first time you open the hub (`/amazing tour` any time).
 - **Classic or Modern look** — looks like the game's own windows by default; *Settings → Interface style*
   switches to a flat, dark Modern look.
 
@@ -102,6 +107,8 @@ About 400 more addons were checked by reading their code; none clashes. Known li
 
 Members' guild chat is shared only with the guild's own officers' collectors, which archive it for the guild.
 Positions on the world map are shared only with guild members looking at the same zone and are never stored.
+A raid sign-up (roles, raids, the nights that suit you) is shared with your guild's members and officers, and the
+officers' collectors keep it for the guild so it survives updates; withdraw it at any time.
 If one of the two addons catches an error, it tells the guild's officers' collectors which part failed, the
 addon versions and up to three other addon names involved — never chat, names or anything you typed — at most
 three times a session.
@@ -110,6 +117,37 @@ three times a session.
 
 Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS* — thank you!
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
+```
+
+## Changelog for 0.9.0
+
+```
+Raids (the Raids tab is on for everyone now):
+- Raids > Organisation > My sign-up: your roles in order, the raids you want (10, 20, 40), how many nights a
+  week, your week in two rows of wide buttons (Want / Can / Backup only / No) and single dates for the next
+  six weeks. Each character has its own sign-up; officers confirm they received it ("Received by ...").
+- This week: your raids with night, 20:00 to 22:00 server time, lead and role; I'll be there / Can't make it;
+  where you are a backup and why you got no raid; the whole plan.
+- For officers: Planning (the sign-ups in numbers, what limits the raids, nights against roles, settings,
+  approving raid leads), Draft (the week proposed by the addon, changed by hand, published as calendar
+  events), Raid night (invite in one click per step, who is missing, close the night, counts per raider).
+- "My raids" widget on the Now page.
+
+Loot (the Loot tab is on for everyone now):
+- One loot system for the whole guild: points with a fixed price. Main spec before off spec, then the most
+  points, then the roll. Main spec 30, off spec 20, the price shows on the roll buttons.
+- Wishlists, soft reserves, bidding and the other loot models are hidden (their data stays).
+
+Amazing Hub:
+- A short tour of the important places the first time you open the hub; /amazing tour shows it again.
+- Search finds words in any order ("bank guild"), members by rank or class, every setting, and places
+  like "raid sign-up" or "craft orders".
+- The member list has no left panel any more: rank and class are columns.
+- Role icons (tank, healer, damage) in front of guild chat lines: off by default, switch them on in
+  Settings -> Chat.
+- Craft orders: no "materials delivered" step and no trade bars; each order says who brings the
+  materials. "Ask them" on an enchant whispers the enchanter.
+- /amazing compat shows what you can do about a feature that stepped back on its own line, in gold.
 ```
 
 ## Changelog for 0.8.0

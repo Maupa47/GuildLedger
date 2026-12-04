@@ -49,7 +49,7 @@ L.REGISTRY = {
             local ok, style = pcall(get, "guild")
             return not (ok and style == "off")
         end,
-        fix = "/eui > Blizzard Skins+ > Blizzard Window Skins > Guild & Communities off, then /reload",
+        fix = "type /eui, open Blizzard Skins+ > Blizzard Window Skins, switch Guild & Communities off, then type /reload",
     },
 }
 -- The hub's upstream, which does the same swap (2.9.7). Its name is never shown in game (decision 2026-11-14), so
@@ -206,11 +206,32 @@ function L.Off()
     return out
 end
 
+-- A reason and what the player can do about it, apart (the reason may carry the fix after FIX_SEP).
+L.FIX_SEP = ". To give the guild key back to the hub: "
+function L.SplitWhy(why)
+    why = tostring(why)
+    local at = why:find(L.FIX_SEP, 1, true)
+    if not at then return why, nil end
+    return why:sub(1, at - 1), why:sub(at + #L.FIX_SEP)
+end
+
+-- What the player can do, one sentence per stepped-back feature that has a fix (shown apart, in gold).
+function L.Fixes()
+    local out = {}
+    for _, o in ipairs(L.Off()) do
+        local _, fix = L.SplitWhy(o.why)
+        if fix then out[#out + 1] = string.format("%s: %s.", o.label, fix) end
+    end
+    return out
+end
+
 function L:ReportLines()
     local lines = {}
     for feature in pairs(L.FEATURES) do L:On(feature) end   -- run the checks, so the report is current
     for _, o in ipairs(L.Off()) do
-        lines[#lines + 1] = string.format("Stepped back: %s (now: %s), because %s", o.label, o.step, tostring(o.why))
+        local because, fix = L.SplitWhy(o.why)
+        lines[#lines + 1] = string.format("Stepped back: %s (now: %s), because %s.", o.label, o.step, because)
+        if fix then lines[#lines + 1] = "    WHAT TO DO: " .. fix .. "." end
     end
     if #lines == 0 then lines[1] = "Stepped back: nothing, every feature runs normally" end
     return lines

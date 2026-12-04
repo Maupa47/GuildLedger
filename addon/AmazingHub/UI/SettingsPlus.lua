@@ -145,6 +145,28 @@ Plus.STATIC = {
     },
 }
 
+-- Every page indexed, once a session (0.9.0): a page never opened is built into a hidden frame, so the search
+-- finds all its switches; Reveal then opens the real page at that section.
+local indexedAll = false
+function Plus.IndexAll()
+    if indexedAll then return end
+    indexedAll = true
+    if not (AmazingHub.RefreshSettingsPanel and type(CreateFrame) == "function" and AmazingHub.db) then return end
+    local host = CreateFrame("Frame", nil, UIParent)
+    host:SetSize(600, 400)
+    host:Hide()
+    for _, page in ipairs(PAGE_ORDER) do
+        if not index[page] then
+            local content = CreateFrame("Frame", nil, host)
+            content:SetSize(560, 400)
+            Plus.hidden = true
+            pcall(AmazingHub.RefreshSettingsPanel, AmazingHub, content, page)
+            Plus.hidden = false
+            for _, e in ipairs(index[page] or {}) do e.F, e.obj = nil, nil end   -- open the real page, not this copy
+        end
+    end
+end
+
 function Plus.Index()
     local out = {}
     for _, page in ipairs(PAGE_ORDER) do

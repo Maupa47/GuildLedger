@@ -54,8 +54,51 @@ to plan, the pool in numbers and its bottleneck line, nights against roles, the 
 weights, tries, times, levels, old sub-tabs), the list of sign-ups with a filter and Approve/Remove lead;
 `OrgPool.lua` (pool and numbers, pure); in Org.lua the officers' `cfg` and `leads` documents and the catch-up
 (`digest` with the answer to a request, `want`, one answer per thing); checks O3-1 to O3-9; 2026-12-03 the admin checked alone what one account can (all fine), the rest waits for
-other players. Next: O4 (Propose,
-Publish, answers; due on the officers' PCs Monday 2026-12-07), then L1.
+other players. Committed and pushed 2026-12-03 (b9e3ff7).
+O4 built 2026-12-03, not tested in game: Raids > Organisation gets "This week" (everyone: my raids with I'll be
+there / Can't make it, where I am a backup, why I got no raid, open seats with Put in for officers and raid leads,
+the whole plan) and "Draft" (officers: Propose fresh or keep groups, raid cards with a menu per seat (pin, take
+out, move, swap), Add, a raid's night and its pin, Drop, rule problems in red, raiders without a raid and why,
+Publish after one confirmation). `OrgPlan.lua` (plans, checks, publish, answers, Put in, catch-up of plans and
+answers, the calendar events re-sent every 10 minutes for clients that missed them), `OrgDraft.lua`, `OrgWeek.lua`,
+the Now widget "My raids". Publishing makes one calendar event per raid ("Barrow Deeps · group 1", 20:00 server
+time, a note with the seats for older packs); a change updates it, a dropped raid cancels it. Checks O4-1 to
+O4-12. The admin is the only one signed up so far: Propose finds no raid; O4 waits for other players.
+L1 built 2026-12-04, not tested in game: `addon/hub-extra/LootPack.lua`. Every client plays points with a fixed
+price whatever it saved (system, guild or raid-team rule, night's rule); MS 30, OS 20 (67 %), labels "MS · 30" /
+"OS · 20" on every raider's popup; floor -30 for guild members, 0 for outsiders (at the floor or below a raider
+cannot ask; one point above they can); recipes to the bank character; nobody asked: no automatic destination;
+no wishlist or priority shortcuts; one points pool (the guild's), one price (no price by slot, no entry cost);
+the loot table and Alt + click only for officers. Once per account: Loot Master on, the pack's numbers (30 per
+item, cap 90, 10 per boss automatic, 20 per raid, start 30, reason Standby 10) where the hub's defaults were.
+Loot tab on by default. Officers' changes to off-spec %, floors and attendance travel in the points snapshot
+(packOsPct, packFloor, packFloorOut, packAtt). Checks L1-1 to L1-9.
+O5 built 2026-12-04, not tested in game: `addon/hub-extra/OrgNight.lua`, the view "Raid night" (officers and raid
+leads): per published raid of this and next week the hub's own raid stepper (invite who is seated, online and not
+in the group; make a raid; invite the rest; arrange groups; one step per click; leader or assistant only; the web
+companion's switch does not apply to our rosters), who is missing (online / offline), Close the night (who is in the
+lead's group counts as came; the counts seated, yes, no in time, no less than 12 h before, no-show, came go out as
+the officers' "stats" and show in Planning's list), Add a second night (behind its switch per size in Planning >
+Settings; ranked by how many of the raid are free; same seats, its own calendar event). "Came" is read from the
+group, not from the raid tracker (ORG_AUDIT item 9: unmeasured surname and secret-name risks). Checks O5-1 to O5-7.
+L2 built 2026-12-04, not tested in game: the Loot window shows only the guild's rule. Hidden (code and saved data
+stay): the Lists sub-tab (wishlists, priorities, soft reserves); on Rules the choice of raid team, the model picker,
+the rule editor and the switches auto-announce, wishlist auto-council, attendance tiebreaker, penalize received
+items; on Points the choice of raid team, Apply Decay, the mode, weekly decay, decay rounding, entry cost and
+refund, the EPGP fields; the loot table's ATT% column while no minimum attendance is set; the popup's "Not on your
+lists"; wishlist lines on tooltips, in the roster and member detail; [SR] lines; the Wishlist feature;
+`/amazing wish`, `softres`, `open wishlist` answer "Not part of this guild's loot rules."; the search box sends an
+item to the guild bank only. Sub-tabs renamed Rules and Points. 14 small patches in tools/rebrand-hub.py section
+11, each asking AmazingHub.LootHidden. Checks L2-1 to L2-6. Next: L3 (the rules card, price preview, settings
+pages), L4 (Discord), the release.
+0.9.0 prepared 2026-12-04 (not committed, not tested in game): the sign-ups are safe (kept whole in the archive by
+the companion and the bot: raid_signups, raid_plans, raid_stats; later fields kept by older clients; own sign-ups
+mirrored account-wide and restored after /amazing reset); the tour (`addon/hub-extra/Tour.lua`, once per account,
+`/amazing tour`); roster without the left panel, rank a default column; role icons in guild chat; search with
+words in any order, members by rank or class, every settings page indexed, places; craft orders without the
+materials step and the trade bars, "Ask them" whispers for an enchant; the compat report's "What to do" apart and
+in gold. Versions 0.9.0; changelog in docs/addon/CURSEFORGE.md; README updated. Checks P9-1 to P9-9.
+Next: the admin checks P9, commits, tags v0.9.0 and publishes; deploy the bot (the new archive tables).
 
 **Sign-up 2 (docs/dev/signup-instructions.md), phase F0 built 2026-12-01, not deployed:** what the bot's log showed
 for the community round (names left out): the codes of C5 and C8 arrived and were refused because that character

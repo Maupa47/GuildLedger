@@ -2985,7 +2985,7 @@ function LootMaster:ShowRollPopup(itemLink, duration, itemId, ask)
     if st.prio then chips[#chips + 1] = string.format(L["Officer prio #%d"], st.prio) end
     if st.wishlist then chips[#chips + 1] = string.format(L["Wishlist #%d"], st.wishlist) end
     for _, c in ipairs(st.counters) do chips[#chips + 1] = string.format(L["%s tonight: %d"], c.name, c.value or 0) end
-    if #chips == 0 then chips[1] = L["Not on your lists"] end
+    if #chips == 0 and not (AmazingHub.LootHidden and AmazingHub.LootHidden("lists")) then chips[1] = L["Not on your lists"] end -- Amazing Hub
     local badges, widths = {}, {}
     for i, text in ipairs(chips) do
         local b = UI:CreateBadge(f, text)
@@ -3645,7 +3645,8 @@ function LootMaster:RefreshRollFrame()
     local counters = LR:Counters(rule)
     local spec = {}
     for _, col in ipairs(TABLE_COLS) do
-        if not (col.key == "plus" and #counters == 0) then spec[#spec + 1] = col end
+        if not (col.key == "plus" and #counters == 0)
+            and not (col.key == "att" and AmazingHub.LootHidden and AmazingHub.LootHidden("att")) then spec[#spec + 1] = col end -- Amazing Hub
     end
     -- As wide as the scroll child BindScrollChildWidth keeps, from the window's own width.
     local tableW = math.max(1, W - TABLE_LIST_W - TABLE_PAD * 2 - 14 - (tonumber(UI.SCROLL_GUTTER) or 12))

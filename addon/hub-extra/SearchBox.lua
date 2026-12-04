@@ -28,18 +28,61 @@ S.DROP_W = 380
 local ROW_H, HEAD_H = 18, 16
 
 local function lower(s) return type(s) == "string" and s:lower() or "" end
-local function has(hay, q) return lower(hay):find(q, 1, true) ~= nil end
+
+-- A match (0.9.0): every word of the query somewhere in the text, in any order ("bank guild" finds "Guild
+-- bank"), or the query without its spaces inside the text without them ("guildbank"). Colour codes and links
+-- in the text are not searched.
+local function plain(s)
+    return (lower(s):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h", ""):gsub("|h", ""))
+end
+function S.Words(q)
+    local out = {}
+    for w in lower(q):gmatch("%S+") do out[#out + 1] = w end
+    return out
+end
+function S.Match(hay, q)
+    local h = plain(hay)
+    if h == "" then return false end
+    local words = type(q) == "table" and q or S.Words(q)
+    if #words == 0 then return false end
+    local all = true
+    for _, w in ipairs(words) do
+        if not h:find(w, 1, true) then all = false break end
+    end
+    if all then return true end
+    local joined = table.concat(words)
+    return #joined >= 3 and (h:gsub("%s+", "")):find(joined, 1, true) ~= nil
+end
+local function has(hay, q) return S.Match(hay, q) end
 
 ----------------------------------------------------------------------
 -- What matches (pure apart from the hub's own readers; tested under lupa)
 ----------------------------------------------------------------------
 
+-- Members by name, in any word order ("surname first"), also by rank or class ("officer", "priest").
+function S.Members(q)
+    local out = {}
+    if type(GetNumGuildMembers) ~= "function" then return out end
+    for i = 1, GetNumGuildMembers() or 0 do
+        local name, rankName, _, level, classLoc, _, _, _, online, _, classFile = GetGuildRosterInfo(i)
+        if type(name) == "string" then
+            local short = name:match("^([^-]+)") or name
+            local byName = has(short, q)
+            if byName or has(short .. " " .. tostring(rankName or "") .. " " .. tostring(classLoc or ""), q) then
+                out[#out + 1] = { name = short, class = classFile or "", level = level or 0, online = online, byName = byName }
+            end
+        end
+    end
+    table.sort(out, function(a, b)
+        if a.byName ~= b.byName then return a.byName end
+        if (a.online and true or false) ~= (b.online and true or false) then return a.online and true or false end
+        return a.name < b.name
+    end)
+    return out
+end
+
 local function memberRows(q, add)
-    local Search = AmazingHub.Search
-    if not (Search and Search.Query) then return end
-    local ok, res = pcall(Search.Query, Search, q)
-    if not ok or type(res) ~= "table" then return end
-    for _, m in ipairs(res.members or {}) do
+    for _, m in ipairs(S.Members(q)) do
         add({ text = string.format("%s  |cff8c8c8cL%d%s|r", m.name, m.level or 0, m.online and "" or " \194\183 offline"),
               class = m.class, go = function() S.OpenMember(m.name) end })
     end
@@ -48,8 +91,14 @@ end
 local function recipeRows(q, add)
     local D = AmazingHub.ProfDirectory
     if not (D and D.RecipeRows) then return end
-    local ok, rows = pcall(D.RecipeRows, nil, nil, q)
+    -- the directory filters by one word; the rest of the words are matched here, in any order
+    local words = S.Words(q)
+    table.sort(words, function(a, b) return #a > #b end)
+    local ok, rows = pcall(D.RecipeRows, nil, nil, words[1] or q)
     if not ok or type(rows) ~= "table" then return end
+    local kept = {}
+    for _, r in ipairs(rows) do if has(r.name, q) then kept[#kept + 1] = r end end
+    rows = kept
     table.sort(rows, function(a, b)
         local ka, kb = #(a.crafters or {}) > 0, #(b.crafters or {}) > 0
         if ka ~= kb then return ka end
@@ -83,14 +132,14 @@ local function itemRows(q, add)
         if type(e) == "table" and has(e.name, q) then hits[#hits + 1] = { id = id, name = e.name } end
     end
     table.sort(hits, function(a, b)
-        local sa, sb = lower(a.name):sub(1, #q) == q, lower(b.name):sub(1, #q) == q -- names that start with it first
+        local sa, sb = lower(a.name):sub(1, #q) == q, lower(b.name):sub(1, #q) == q -- names that start with the query first
         if sa ~= sb then return sa end
         return lower(a.name) < lower(b.name)
     end)
     for _, h in ipairs(hits) do
         add({ text = h.name, item = h.id, go = function()
-            if bankCount(h.id) > 0 then UI:OpenWindow("bank")
-            elseif AmazingHub.ShowWishlistFrame then AmazingHub:ShowWishlistFrame() end
+            -- the guild bank when it holds the item; never a wishlist (loot-instructions L2: not part of the rules)
+            if bankCount(h.id) > 0 then UI:OpenWindow("bank") end
         end })
     end
 end
@@ -117,8 +166,9 @@ end
 
 local function settingRows(q, add)
     local Plus = AmazingHub.SettingsPlus
+    if Plus and Plus.IndexAll then pcall(Plus.IndexAll) end   -- every page, once a session (0.9.0)
     for _, e in ipairs(Plus and Plus.Index and Plus.Index() or {}) do
-        if has(e.label, q) or has(e.section, q) then
+        if has(tostring(e.label) .. " " .. tostring(e.section or "") .. " " .. tostring(e.words or ""), q) then
             local where = e.pageLabel .. (e.section and e.section ~= e.label and (" \226\128\186 " .. e.section) or "")
             add({ text = string.format("%s  |cff8c8c8c%s|r", e.label, where),
                   go = function() Plus.Reveal(e) end })
@@ -126,11 +176,36 @@ local function settingRows(q, add)
     end
 end
 
+-- Places inside the tabs, with the words people use for them (0.9.0): { label, tab, sub, words }.
+S.PLACES = {
+    { "Raid sign-up", "raids", "organisation", "raid signup sign up roster nights availability organisation" },
+    { "This week's raids", "raids", "organisation", "raid plan week my raids seat backup" },
+    { "Raid sessions and attendance", "raids", "sessions", "attendance session tracker" },
+    { "Loot rules", "loot", "rule", "loot rules dkp points price main spec off spec" },
+    { "Points (DKP)", "loot", "accounts", "points dkp standings balance award charge" },
+    { "Loot history", "loot", "history", "loot history items won" },
+    { "Craft orders", "recipes", nil, "craft order crafting enchant profession recipe crafter" },
+    { "Guild bank", "bank", nil, "guild bank gold items ledger" },
+    { "Guild calendar", "guild", "calendar", "calendar events dates" },
+    { "Member list", "roster", nil, "roster members list players" },
+    { "Discord link (Ledger)", "ledger", nil, "discord link code ledger" },
+    { "Settings", "settings", nil, "settings options preferences config" },
+}
+
 local function tabRows(q, add)
+    local seen = {}
     for _, id in ipairs(UI.featureOrder or {}) do
         local def = UI.features and UI.features[id]
         if def and def.tab and has(def.label, q) and S.TabShown(def) then
+            seen[id] = true
             add({ text = def.label, go = function() UI:OpenWindow(id) end })
+        end
+    end
+    for _, p in ipairs(S.PLACES) do
+        local def = UI.features and UI.features[p[2]]
+        if (not def or S.TabShown(def)) and has(p[1] .. " " .. p[4], q) and not (seen[p[2]] and not p[3]) then
+            add({ text = string.format("%s  |cff8c8c8c%s|r", p[1], def and def.label or p[2]),
+                  go = function() UI:OpenWindow(p[2], p[3]) end })
         end
     end
 end

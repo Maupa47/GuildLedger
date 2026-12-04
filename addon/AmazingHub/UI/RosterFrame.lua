@@ -355,7 +355,8 @@ local KPI_SPEC = {
 
 local ROW_HEIGHT = 24          -- the sketch's table row (#377)
 local HEADER_HEIGHT = 36
-local RAIL_WIDTH = 156          -- left filter/segment rail (roster dashboard)
+local RAIL_WIDTH = 0            -- Amazing Hub: no left rail; rank and class are columns
+local RAIL_DRAWN = 156          -- the rail is still built, hidden, at its own width
 -- +16 over the original 66 so the "Players" card has room for its
 -- "of N chars" sub-label under the usual caption; the other cards keep
 -- their same anchors, just with a touch more breathing room below.
@@ -649,7 +650,8 @@ function AmazingHub:CreateRosterPanel(parent, host)
     local rail = CreateFrame("Frame", nil, parent)
     rail:SetPoint("TOPLEFT", 0, -KPI_BAND_HEIGHT)
     rail:SetPoint("BOTTOMLEFT", 0, 0)
-    rail:SetWidth(RAIL_WIDTH)
+    rail:SetWidth(RAIL_DRAWN)
+    rail:Hide() -- Amazing Hub
     local railBg = rail:CreateTexture(nil, "BACKGROUND")
     railBg:SetAllPoints()
     railBg:SetTexture("Interface\\Buttons\\WHITE8x8")
@@ -907,7 +909,7 @@ function AmazingHub:CreateRosterPanel(parent, host)
     ----------------------------------------------------------------
     local WHITE = "Interface\\Buttons\\WHITE8x8"
     local RAIL_PAD = 8
-    local RAIL_BTN_W = RAIL_WIDTH - RAIL_PAD * 2 - 2
+    local RAIL_BTN_W = RAIL_DRAWN - RAIL_PAD * 2 - 2
 
     host.segment = "all"     -- "all" | "online" | "rank:<index>"
     host.classFilter = nil   -- classFile or nil

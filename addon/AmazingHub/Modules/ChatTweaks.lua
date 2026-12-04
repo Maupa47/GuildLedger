@@ -131,6 +131,7 @@ function ChatTweaks:_MakeFilter()
             own       = AmazingHub.ChatTag and cached.fullKey and AmazingHub.ChatTag.For(cached.fullKey), -- Amazing Hub
             shortTag  = (cfg.altShort and AmazingHub.AltRoster and cached.fullKey) and AmazingHub.AltRoster:ShortTag(cached.fullKey) or nil,
             nick      = (cfg.nick ~= false and AmazingHub.MemberMarks and cached.fullKey) and AmazingHub.MemberMarks:Nick(cached.fullKey) or nil,
+            fullKey   = cached.fullKey, -- Amazing Hub: whose line it is (role icons, hub-extra/ChatTag.lua)
         }
         local prefix = ChatTweaks:_BuildPrefix(info, cfg)
         if prefix == "" then return false end

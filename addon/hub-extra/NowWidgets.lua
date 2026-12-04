@@ -39,6 +39,7 @@ Now.WIDGETS = {
     { id = "orders",   label = "Craft orders",                        on = true },
     { id = "chat",     label = "Guild chat",                          on = true,  card = 6 },
     { id = "activity", label = "Activity",                            on = true },
+    { id = "myraids",  label = "My raids (Raids > Organisation)",     on = true },
     { id = "bulletin", label = "Bulletin (only while a notice runs)", on = true },
     { id = "event",    label = "Next event, with your answer",        on = true,  card = 1 },
     { id = "pulse",    label = "Guild pulse",                         on = true,  card = 3 },
@@ -354,6 +355,50 @@ OWN.raid = { build = function(parent)
             meta:SetText(T("No raid scheduled."))
         end
         card.Tick()
+    end
+    return card
+end }
+
+-- My raids (organisation-instructions section 9): the seats this character holds in the published weeks,
+-- with the answer given, and for an officer or raid lead the open seats of the raids they lead.
+OWN.myraids = { has = function() return AmazingHub.OrgPlan ~= nil and allowed("raids") end, build = function(parent)
+    local card = makeCard(parent, "MY RAIDS", function() UI:OpenWindow("raids", "organisation") end)
+    function card.Fill()
+        local Plan, Org = AmazingHub.OrgPlan, AmazingHub.Org
+        local list, t = {}, now()
+        local go = function() UI:OpenWindow("raids", "organisation") end
+        local me = Org.MyKey()
+        local cfg = Org.Cfg()
+        for _, week in ipairs(Plan.WeeksNow()) do
+            local first = Org.WeekFirstDay(week)
+            for _, s in ipairs(Plan.Mine(week).seats) do
+                local raid = s.raid
+                if Plan.When(week, raid.night, cfg) + cfg.hours * 3600 >= t then
+                    local _, m, d = Org.CivilFromDays(first + raid.night - 1)
+                    local a = s.answer and s.answer.a
+                    list[#list + 1] = { text = string.format("%s, %s %02d.%02d", Plan.RaidTitle(raid),
+                        Org.WeekdayName(first + raid.night - 1), d, m),
+                        right = a == "yes" and "going" or (a == "no" and "can't" or "answer?"),
+                        mark = a == nil and C.gold or nil, go = go }
+                end
+            end
+            local plan = Plan.Published(week)
+            if plan and AmazingHub:IsOfficer() then
+                local answers = Plan.Answers(week)
+                for _, raid in ipairs(plan.raids) do
+                    if raid.lead == me then
+                        local _, open = Plan.Counts(raid, cfg, answers[raid.id])
+                        local n = open.T + open.H + open.D
+                        if n > 0 then
+                            list[#list + 1] = { text = string.format("Open in %s: %d", Plan.RaidTitle(raid), n),
+                                mark = C.danger, go = go }
+                        end
+                    end
+                end
+            end
+        end
+        if #list == 0 then list[1] = { text = "No raid planned for you yet.", soft = true, go = go } end
+        drawRows(card, list)
     end
     return card
 end }

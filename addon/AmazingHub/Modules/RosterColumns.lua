@@ -12,7 +12,7 @@ local RosterColumns = {}
 AmazingHub.RosterColumns = RosterColumns
 
 -- The list as it was before anyone could change it.
-RosterColumns.DEFAULT = { "level", "class", "avgIlvl", "race", "lastSeen", "professions", "zone" }
+RosterColumns.DEFAULT = { "level", "class", "rank", "avgIlvl", "lastSeen", "professions", "zone", "race" } -- Amazing Hub: rank
 
 -- The stored choice, or a copy of the default. Anything but a list of strings reads as the default;
 -- repeats and Member are dropped.

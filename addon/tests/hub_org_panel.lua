@@ -63,6 +63,7 @@ function UI:CreateDropdown(parent)
   local dd = button(parent, "")
   function dd:SetOptions(o) self.options = o end
   function dd:SetValue(v) self.value = v end
+  function dd:SetPlaceholder(t) self.placeholder = t end
   return dd
 end
 function UI:GetFeature() return nil end
@@ -87,9 +88,14 @@ function AmazingHub:SafeCall(fn, ...)
   return ok
 end
 
+dofile(ADDON .. "/UI/OrgSolver.lua")
 dofile(ADDON .. "/UI/Org.lua")
 dofile(ADDON .. "/UI/OrgPool.lua")
+dofile(ADDON .. "/UI/OrgPlan.lua")
 dofile(ADDON .. "/UI/OrgPlanning.lua")
+dofile(ADDON .. "/UI/OrgDraft.lua")
+dofile(ADDON .. "/UI/OrgWeek.lua")
+dofile(ADDON .. "/UI/OrgNight.lua")
 dofile(ADDON .. "/UI/OrgPanel.lua")
 local Org = AmazingHub.Org
 
@@ -173,4 +179,56 @@ approve.scripts.OnClick(approve)
 check(AmazingHub.Org.Leads()["Ann Tester-Realm"] and find("Remove lead"), "approved")
 find("Save settings").scripts.OnClick()
 check(findText("^Saved and sent to the guild%.$") and AmazingHub.db.org.cfgDoc.rev == 1, "settings saved")
+
+-- O4: Draft (officers) and This week (everyone). A 10 of synthetic raiders who all want Wednesday.
+local people = { { "Ann Tester", "TD", "WARRIOR", true }, { "Tank Two", "TD", "DRUID" }, { "Heal One", "HD", "PRIEST" },
+  { "Heal Two", "HD", "SHAMAN" } }
+for i, c in ipairs({ "MAGE", "ROGUE", "HUNTER", "WARLOCK", "PALADIN", "MAGE" }) do people[#people + 1] = { "Dps N" .. i, "D", c } end
+function GetNumGuildMembers() return #people end
+function GetGuildRosterInfo(i) local r = people[i]; return r[1], "Member", 3, 60, nil, nil, nil, nil, true, nil, r[3] end
+clock = clock + 60   -- the roster is read again after 30 s
+for _, r in ipairs(people) do
+  AmazingHub.db.org.signups[r[1] .. "-Realm"] = { rec = { v = 1, at = clock, ok = clock, r = r[2], l = r[4], s = 1, n = 1,
+    w = "WNNNNNN" }, src = "own", got = clock }
+end
+AmazingHub.Compat.EpochOfRealm = function() return clock + 86400 * 7 end
+function AmazingHub:ShowDialog(_, _, _, data) if data and data.go then data.go() end end
+local events, made = {}, 0
+AmazingHub.Calendar = { GetEvents = function() return events end,
+  Create = function(_, title, when, size, note) made = made + 1; events["E" .. made] = { id = "E" .. made, title = title, note = note }; return events["E" .. made] end,
+  Update = function() end, Cancel = function() end, Rsvp = function() end }
+all = {}
+panel = obj(nil, "Panel")
+AmazingHub:CreateOrgPanel(panel)
+check(find("This week") and find("Draft").shown, "This week and Draft views")
+find("Draft").scripts.OnClick()
+check(findText("^No draft for this week%. 10 raiders in the pool%. Propose makes one%.$"), "no draft yet")
+find("Propose").scripts.OnClick()
+check(findText("^Draft %(only you see it%): 1 raids, 10 seats, 0 rule problems%.$"), "a draft of one raid: " .. tostring((findText("^Draft") or {}).text))
+check(findText("^Barrow Deeps .- group 1$"), "the raid card")
+local seat
+for _, o in ipairs(all) do if rawget(o, "placeholder") and tostring(o.placeholder):find("Dps N1") then seat = o end end
+check(seat and seat.options and #seat.options >= 2, "a seat is a menu")
+find("Publish").scripts.OnClick()
+check(made == 1 and findText("^Published%. Members see it"), "published with one calendar event")
+-- O5: the raid night view lists the published raid with Invite, who is missing, Close the night.
+find("Raid night").scripts.OnClick()
+check(find("Invite") or find("Start raid"), "the invite button")
+check(findText("^Missing, online: "), "who is missing")
+find("Close the night").scripts.OnClick()
+check(findText("^Closed Barrow Deeps"), "closed: " .. tostring((findText("^Closed") or {}).text))
+check(AmazingHub.db.org.statsDoc and AmazingHub.db.org.statsDoc.rev == 1, "the counts are kept")
+-- This week, as a seated member
+AmazingHub.Compat.PlayerName = function() return "Heal One" end
+officer = false
+all = {}
+panel = obj(nil, "Panel")
+AmazingHub:CreateOrgPanel(panel)
+find("This week").scripts.OnClick()
+check(findText("^Next week, from Wed 16%.12$"), "next week's plan shown")
+check(findText("Your role: healer%.$"), "my seat and role")
+find("Can't make it").scripts.OnClick()
+check(AmazingHub.OrgPlan.MyAnswer(AmazingHub.Org.WeekNum(clock) + 1, AmazingHub.OrgPlan.Published(AmazingHub.Org.WeekNum(clock) + 1).raids[1].id).a == "no",
+  "the answer is stored")
+check(findText("^Healers: Heal One %(no%), Heal Two$") or findText("^Healers: Heal Two, Heal One %(no%)$") or findText("Heal One %(no%)"), "the whole plan shows the answer")
 print("ok")

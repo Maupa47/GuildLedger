@@ -98,6 +98,7 @@ function AmazingHub:BuildLootAccounts(panel)
     local coreDD = UI:CreateDropdown(top, 160, 22)
     coreDD:SetPoint("LEFT", coreLbl, "RIGHT", 8, 0)
     coreDD.isScope = true
+    if AmazingHub.LootHidden and AmazingHub.LootHidden("core") then coreLbl:Hide(); coreDD:Hide() end -- Amazing Hub: one pool
     local acctLbl = UI:CreateHeaderText(top, L["ACCOUNT"], 10)
     acctLbl:SetPoint("LEFT", coreDD, "RIGHT", 16, 0)
     local acctDD = UI:CreateDropdown(top, 170, 22)
@@ -185,6 +186,7 @@ function AmazingHub:BuildLootAccounts(panel)
             local n = inScope(P.ApplyDecay, P)
             status:SetText(string.format(L["Decay applied to %d player(s)."], n or 0))
         end)
+        if AmazingHub.LootHidden and AmazingHub.LootHidden("decayPct") then decayBtn:Hide(); decayBtn:SetWidth(1) end -- Amazing Hub: no decay
         local syncBtn = UI:CreateButton(row2, L["Sync"], 70, 20)
         syncBtn:SetPoint("LEFT", decayBtn, "RIGHT", 6, 0)
         syncBtn:SetScript("OnClick", function()
@@ -471,7 +473,7 @@ function AmazingHub:BuildLootAccounts(panel)
         local x = UI.LabelColumn(widths, 0, 12, 200)
 
         -- Mode: DKP or Loot Council; EPGP is the loot system's own (issue #319).
-        if AmazingHub:GetLootSystem(scope) ~= "epgp" then
+        if AmazingHub:GetLootSystem(scope) ~= "epgp" and not (AmazingHub.LootHidden and AmazingHub.LootHidden("mode")) then
             lbl(L["Mode:"], y)
             local modes = { { value = "dkp", text = "DKP" }, { value = "council", text = L["Loot Council"] } }
             if mode == "epgp" then table.insert(modes, 2, { value = "epgp", text = "EPGP" }) end
@@ -484,7 +486,7 @@ function AmazingHub:BuildLootAccounts(panel)
             y = y + 30
         end
         for _, f in ipairs(NUMBER_FIELDS) do
-            if not ((f.epgp and not epgp) or (f.dkp and epgp)) then
+            if not ((f.epgp and not epgp) or (f.dkp and epgp)) and not (AmazingHub.LootHidden and AmazingHub.LootHidden(f.key)) then
                 lbl(f.label, y)
                 local box = input(content, 60, true, 6)
                 box:SetPoint("TOPLEFT", x, -y)
@@ -505,6 +507,7 @@ function AmazingHub:BuildLootAccounts(panel)
                 y = y + 28
             end
         end
+        if not (AmazingHub.LootHidden and AmazingHub.LootHidden("decayRound")) then -- Amazing Hub
         lbl(L["Decay rounding:"], y)
         local roundDD = UI:CreateDropdown(content, 140, 22)
         roundDD:SetPoint("TOPLEFT", x, -y)
@@ -512,6 +515,7 @@ function AmazingHub:BuildLootAccounts(panel)
         roundDD:SetValue(cfg.decayRound or "near")
         roundDD.onSelect = function(_, v) P:SetConfigKey("decayRound", v, scope) end
         y = y + 30
+        end -- Amazing Hub
         -- A switch at the content's edge, its box flush with the labels above it (#371).
         local function switch(key, text)
             local cb = UI:CreateCheckbox(content, text, 14)

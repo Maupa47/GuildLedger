@@ -1012,3 +1012,92 @@ Also repeat O1-2 (`/amzorg 150`): the longest frame should now be well under 50 
 | O3-9 | BugSack during all of the above | no Lua errors |
 
 Result: (pending)
+
+## Raid organisation, phase O4: Propose, Publish, answers (2026-12-03) — needed by Monday 2026-12-07
+
+Accounts: B (officer), A and C (members with sign-ups for the 10 on the same night). For a real proposal the pool
+needs an approved lead, a tank and a healer free that night (approve a lead in Planning first). Install the pack
+again and `/reload` everywhere.
+
+| # | Do | Expect |
+|---|---|---|
+| O4-1 | B: Raids > Organisation | four buttons: My sign-up, This week, Planning, Draft. A and C see My sign-up and This week |
+| O4-2 | B: **Draft**, "Next week" selected, **Fresh**, **Propose** | "Solving … n of 31" for a moment, then "Draft (only you see it): R raids, S seats, P rule problems." and one card per raid: name and group, night menu, "pin night", Drop, lead, one line per seat ("T  Name (W)"), open seats, "Add ...", problems in red; below "Without a raid" with each reason |
+| O4-3 | B: click a seat line → **Take out** | the seat is gone, the raider appears under "Without a raid: taken out by an officer"; if that breaks a rule, a red line names it |
+| O4-4 | B: **Add ...** → pick someone | they are seated; then click their line → **Pin here**: "[pinned]"; **Propose again (pins kept)**: they are still there |
+| O4-5 | B: change a raid's night in its menu | the night changes, "pin night" is ticked; raiders not free that night are named in red |
+| O4-6 | B: **Publish** → confirm | "Published. Members see it in This week and in the calendar."; Guild > Calendar shows "<raid> · group N" at 20:00 server time with a note listing lead, tanks, healers, damage and open seats |
+| O4-7 | A (seated): This week | "Next week, from Wed …", the raid card with date, "20:00 to 22:00 server time", lead, "Your role: …", buttons I'll be there / Can't make it; the whole plan below |
+| O4-8 | A: **I'll be there** | the button is marked; in the calendar event A's answer is "yes" |
+| O4-9 | C (if not seated): This week | "Backup for <raid> on <day>." or "No Barrow Deeps for you this week: <reason>." |
+| O4-10 | A: **Can't make it** | B (officer) sees under This week "Open in <raid> on <day>: 1 …" and "A can't make it", with **Put in ...** listing free raiders of that role; pick C |
+| O4-11 | C after `/reload`: This week; Now page | C holds the seat; the Now page widget "My raids" shows it with "answer?" |
+| O4-12 | a member with pack 0.8.0 (if there is one) | sees the raid in Guild > Calendar with the note text; no errors |
+
+Also: BugSack during all of the above (no Lua errors).
+
+Result: (pending)
+
+## Loot L1: one loot system for everyone (2026-12-04)
+
+Install the pack again and `/reload`. The Loot window still shows the hub's editors and lists; they are hidden
+in L2. What counts here is what the rule *does*.
+
+| # | Do | Expect |
+|---|---|---|
+| L1-1 | any account that never touched the Loot switches: open the hub | the **Loot** tab is there; Settings > Modules: Loot Master is ticked (also on an install where it was off before, once) |
+| L1-2 | Loot > Rule | the model in force is points with a fixed price (DKP), whatever was chosen before |
+| L1-3 | Settings > Diagnostics > Test functions: the raider's popup | the answer buttons read "MS · 30" and "OS · 20"; the popup shows "Points: N." |
+| L1-4 | Loot > Accounts (officer) | cost per item 30, cap 90, points per boss 10 (automatic), per raid 20, starting points 30; a reason "Standby" worth 10 |
+| L1-5 | a member (not officer) loots a corpse as master looter, or Alt + clicks an item in the bag | no loot table opens, no roll starts |
+| L1-6 | an officer does the same | the loot table opens / the roll starts as before |
+| L1-7 | in a raid with a second officer: roll one item, two raiders answer main spec with different points | the one with more points wins; the winner pays 30 (off spec: 20) |
+| L1-8 | a raider at -30 points answers main spec | "not in this roll"; at -29 they may ask |
+| L1-9 | BugSack | no Lua errors |
+
+Result: (pending)
+
+## Raid organisation, phase O5: the raid night (2026-12-04)
+
+Needs a published week (O4) with you (officer) seated in a raid, and one or two seated members online.
+
+| # | Do | Expect |
+|---|---|---|
+| O5-1 | Raids > Organisation > **Raid night** | each published raid of this and next week from yesterday on: name, date ("· tonight" on the day), lead, time; a button "Start raid" / "Invite (n)"; "Missing, online: …" and "Missing, offline: …"; **Close the night** |
+| O5-2 | not in a group: click the button | the seated members who are online get an invite (one click per step: invite, "Convert to raid", "Invite the rest", "Arrange groups"); chat says "Invited n, already here m." |
+| O5-3 | a member who is in your group but neither leader nor assistant: the same view | (only officers see the view; for an officer who is not leader or assistant) the button says "Only the group's leader or an assistant can invite." and nothing happens |
+| O5-4 | after the members joined | "Everyone seated is in your group." |
+| O5-5 | **Close the night** | "Closed <raid>: who was in your group counts as came."; Planning's list shows per raider "seated 1, came 1, yes …"; a second officer sees the same after reopening |
+| O5-6 | Planning > Settings: tick "A second night for an unfinished 10", Save; Raid night: **Add a second night ...** | nights listed best first ("Thu: 8 of 10 free"); picking one publishes "<raid> · group 1, second night" with its own calendar event |
+| O5-7 | BugSack | no Lua errors |
+
+Result: (pending)
+
+## Loot L2: what does not belong is hidden (2026-12-04)
+
+| # | Do | Expect |
+|---|---|---|
+| L2-1 | open the Loot tab, as a member and as an officer | sub-tabs **Rules**, **Points**, **History**; no Lists |
+| L2-2 | officer: Rules | no "RULE OF" selector, no model list, no answers editor; settings: roll duration, minimum attendance, loot threshold, disenchanter, bank character; no switches for auto-announce, wishlist auto-council, attendance tiebreaker, penalize received items; "How players will read it" stays |
+| L2-3 | officer: Points | no CORE selector, no Apply Decay; Account settings: no Mode, weekly decay, decay rounding, cost to enter, back to whoever loses; points per boss / raid / on time / late / stayed / left early, starting points, cap, cost per item, reasons stay |
+| L2-4 | type `/amazing wish`, `/amazing open wishlist` | one line: "Not part of this guild's loot rules."; nothing opens |
+| L2-5 | hover an item that had wishlist entries; search an item in the hub's search box | no wishlist lines on the tooltip; the search result opens the guild bank when it holds the item, else nothing |
+| L2-6 | Settings > Diagnostics > Test Loot Frame / Test Roll Popup | no ATT% column (no minimum set), no PRIO/WISH rows; the popup has no "Not on your lists" chip |
+
+Result: (pending)
+
+## 0.9.0 before distributing (2026-12-04)
+
+| # | Do | Expect |
+|---|---|---|
+| P9-1 | an account that never saw the tour: open the hub | after a moment a box beside the window: "Welcome to Amazing Hub", 1 / 11; **Next** opens each tab in turn (Now, search, Roster, Crafts, Raids > Organisation twice, Loot, Guild calendar, Ledger, Settings); **Done** closes it; it does not come back; `/amazing tour` shows it again |
+| P9-2 | Roster | no left panel; Rank and Class columns (an account that chose its own columns keeps them) |
+| P9-3 | someone with roles set (or a raid sign-up) writes in guild chat | no icons at first (off by default); Settings > Chat > "Role icons" on: icons in front of the line; off again removes them |
+| P9-4 | search "bank guild", "officer", "priest", "raid sign", a word from a setting you never opened | Guild bank; members of that rank / class; the place "Raid sign-up"; the setting (click: Settings opens on its page) |
+| P9-5 | Crafts: an enchant, **Ask them** on a crafter | the chat box opens: "/w <name> Can you craft <enchant>?" |
+| P9-6 | send a craft order, the crafter accepts | the order says "Materials: <you / name> brings them" or "Materials: the crafter's own"; the crafter has **Done** and Whisper; no trade bar on the trade window, no mail bar |
+| P9-7 | `/amazing compat` with EllesmereUI's guild skin on | a gold "What to do:" block above the report; in the report a line "WHAT TO DO: type /eui, open …" |
+| P9-8 | save a raid sign-up, `/amazing reset`, log in again | the sign-up is still there |
+| P9-9 | a collector `/reload`s; after the bot's next round | the archive holds the sign-ups (admin: `sqlite3` on the server, `SELECT member, at FROM raid_signups`) |
+
+Result: (pending)

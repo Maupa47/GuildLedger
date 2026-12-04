@@ -220,7 +220,7 @@ function AmazingHub:CreateOrgPlanning(frame)
         rows[i] = r
         return r
     end
-    local empty = text("", 12, colour("label", 0.7, 0.7, 0.7), LEFT)
+    local empty = text("", 12, colour("label", 0.7, 0.7, 0.7))
 
     function refresh()
         local now = type(GetServerTime) == "function" and GetServerTime() or time()
@@ -284,6 +284,9 @@ function AmazingHub:CreateOrgPlanning(frame)
             local sizes = Pool.sizesOf(e.rec.s)
             local lead = e.approved and (e.offered and "lead" or "lead (offer withdrawn)") or (e.offered and "offers to lead" or "")
             local status = e.status ~= "" and (lead ~= "" and (e.status .. ", " .. lead) or e.status) or lead
+            local Night = AmazingHub.OrgNight
+            local counts = Night and Night.Line(e.key) or ""
+            if counts ~= "" then status = status ~= "" and (status .. "; " .. counts) or counts end
             local vals = { e.name, e.cls, table.concat(roles, " > "), table.concat(sizes, ", "), tostring(e.rec.n), e.week, status }
             for col, fs in ipairs(r.cells) do
                 fs:ClearAllPoints()

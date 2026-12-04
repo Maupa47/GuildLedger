@@ -50,6 +50,9 @@ EXPECTED_FAIL = {
     "site-night.lua": "whisper to a non-member is blocked",
     "whisper-not-found.lua": "whisper to a non-member is blocked",
     "whisper-queue.lua": "whisper to a non-member is blocked",
+    # 0.9.0 (admin, 2026-12-04)
+    "crafts-tab.lua": "craft orders have no materials step and no trade (tools/rebrand-hub.py section 12)",
+    "roster-columns.lua": "rank is a default column of the member list (section 13)",
 }
 
 # Checks of the tools that act for the player (decision 7): hidden in the CurseForge pack, shown with the
@@ -95,8 +98,8 @@ def test_settings_sections_and_world_map():
 def test_ledger_tab_is_built_in():
     toc = (HUB / "AmazingHub.toc").read_text("utf-8")
     assert toc.rstrip().endswith(
-        "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nUI\\NowWidgets.lua\nUI\\StyleProbe.lua\nUI\\StyleForever.lua\nUI\\StyleKit.lua\nUI\\StyleWire.lua\nUI\\CompatGuard.lua\nUI\\CompatLadder.lua\nUI\\CompatLauncher.lua\nUI\\ServerClock.lua\nUI\\OrgSolver.lua\nUI\\Org.lua\nUI\\OrgPool.lua\nUI\\OrgPlanning.lua\nUI\\OrgPanel.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua")
-    for name in ("PackMigrate.lua", "PackTweaks.lua", "TableSort.lua", "ChatTag.lua", "WishImport.lua", "LedgerPanel.lua", "SettingsPlus.lua", "Windows.lua", "Links.lua", "ClearBox.lua", "Materials.lua", "Joined.lua", "SearchBox.lua", "OrderWhisper.lua", "NowWidgets.lua", "StyleProbe.lua", "StyleForever.lua", "StyleKit.lua", "StyleWire.lua", "CompatGuard.lua", "CompatLadder.lua", "CompatLauncher.lua", "ServerClock.lua", "OrgSolver.lua", "Org.lua", "OrgPool.lua", "OrgPlanning.lua", "OrgPanel.lua",
+        "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nUI\\NowWidgets.lua\nUI\\StyleProbe.lua\nUI\\StyleForever.lua\nUI\\StyleKit.lua\nUI\\StyleWire.lua\nUI\\CompatGuard.lua\nUI\\CompatLadder.lua\nUI\\CompatLauncher.lua\nUI\\ServerClock.lua\nUI\\OrgSolver.lua\nUI\\Org.lua\nUI\\OrgPool.lua\nUI\\OrgPlan.lua\nUI\\OrgPlanning.lua\nUI\\OrgDraft.lua\nUI\\OrgWeek.lua\nUI\\OrgNight.lua\nUI\\OrgPanel.lua\nUI\\LootPack.lua\nUI\\Tour.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua")
+    for name in ("PackMigrate.lua", "PackTweaks.lua", "TableSort.lua", "ChatTag.lua", "WishImport.lua", "LedgerPanel.lua", "SettingsPlus.lua", "Windows.lua", "Links.lua", "ClearBox.lua", "Materials.lua", "Joined.lua", "SearchBox.lua", "OrderWhisper.lua", "NowWidgets.lua", "StyleProbe.lua", "StyleForever.lua", "StyleKit.lua", "StyleWire.lua", "CompatGuard.lua", "CompatLadder.lua", "CompatLauncher.lua", "ServerClock.lua", "OrgSolver.lua", "Org.lua", "OrgPool.lua", "OrgPlan.lua", "OrgPlanning.lua", "OrgDraft.lua", "OrgWeek.lua", "OrgNight.lua", "OrgPanel.lua", "LootPack.lua", "Tour.lua",
                  "ItemCatalog.lua"):
         assert (HUB / "UI" / name).read_bytes() == (ROOT / "addon" / "hub-extra" / name).read_bytes()
 
@@ -169,8 +172,9 @@ def test_raw_addon_sends_only_in_guarded_places():
 def test_defaults_and_names():
     core = (HUB / "Core" / "Core.lua").read_text("utf-8")
     assert "local OFF_UNTIL_TESTED = { alliance = true, recruitment = true, web = true, founding = true }" in core
-    for k in ("lootMaster", "consumableChecker", "recruitment"):
+    for k in ("consumableChecker", "recruitment"):
         assert re.search(rf"\n\s+{k} = false,", core), k
+    assert re.search(r"\n\s+lootMaster = true,", core), "Loot Master on since 0.9.0 (loot-instructions L1)"
     assert 'M.PREFIX_ROOT = "AmzHub"' in (HUB / "Libs" / "LibAmzHubMesh.lua").read_text("utf-8")
     toc = (HUB / "AmazingHub.toc").read_text("utf-8")
     assert "## Interface: 16001\n" in toc and "## SavedVariables: AmazingHubDB\n" in toc
@@ -724,6 +728,9 @@ def test_title_bar_search_groups_its_results():
             SafeCall = function(_, fn, ...) return fn(...) end,
         }
         for i = 1, 20 do AmazingHub.Wishlist.catalog[10000 + i] = { name = "Linen Thing " .. i } end
+        local guild = { { "Linnea Brook-Realm", "Officer", 30, "Mage", "MAGE" }, { "Ann Other-Realm", "Member", 60, "Priest", "PRIEST" } }
+        function GetNumGuildMembers() return #guild end
+        function GetGuildRosterInfo(i) local g = guild[i]; return g[1], g[2], 1, g[3], g[4], nil, nil, nil, true, nil, g[5] end
     """)
     lua.execute((HUB / "UI" / "SearchBox.lua").read_text("utf-8"))
     out = lua.eval("""(function()
@@ -739,12 +746,26 @@ def test_title_bar_search_groups_its_results():
         local s = S.Query("online members")
         s[1].rows[1].go()
         r[#r + 1] = s[1].key
+        -- 0.9.0: words in any order, joined words, rank and class, places
+        r[#r + 1] = tostring(S.Match("Guild bank", "bank guild")) .. tostring(S.Match("Guild bank", "guildbank"))
+            .. tostring(S.Match("Guild bank", "bank raid"))
+        local b = S.Query("brook linnea")
+        r[#r + 1] = b[1].key .. ":" .. #b[1].rows
+        local o = S.Query("officer")
+        r[#r + 1] = o[1].key .. ":" .. o[1].rows[1].text:sub(1, 12)
+        local cl = S.Query("cloak linen")
+        r[#r + 1] = cl[1].key .. ":" .. cl[1].rows[1].text:sub(1, 11)
+        AmazingHub.UI.features.raids = { id = "raids", label = "Raids", tab = true }
+        local pl = S.Query("raid sign")
+        r[#r + 1] = pl[#pl].key .. ":" .. pl[#pl].rows[1].text:sub(1, 12)
+        pl[#pl].rows[1].go()
         return table.concat(r, ",") .. ";" .. table.concat(opened, ",")
     end)()""")
     head, opened = out.split(";")
-    assert head.split(",") == ["0", "members=1", "recipes=2", "items=8", "bank=1", "settings=1", "Linen Cloak",
-                               "Linen Cloth", "tabs:Bank", "settings"]
-    assert opened == "bank:nil,reveal:interface"
+    assert head.split(",") == ["0", "members=1", "recipes=2", "items=8", "bank=1", "settings=1", "tabs=1", "Linen Cloak",
+                               "Linen Cloth", "tabs:Bank", "settings", "truetruefalse", "members:1", "members:Linnea Brook",
+                               "recipes:Linen Cloak", "tabs:Raid sign-up"]
+    assert opened == "bank:nil,reveal:interface,raids:organisation"
 
 
 
@@ -879,7 +900,7 @@ def test_now_page_is_a_grid_of_widgets_the_player_chooses():
         return table.concat(r, "#")
     end)()""")
     assert moved == ("false:adjust,needs,raid#true:adjust,raid,needs#true:raid,adjust,needs"
-                     "#bank,adjust,needs/13#adjust,needs,raid")
+                     "#bank,adjust,needs/14#adjust,needs,raid")
     folded = lua.eval("""(function()
         local N = AmazingHub.NowWidgets
         AmazingHub.db.rosterLog = { events = {
@@ -1033,6 +1054,36 @@ def test_raid_planning_pool_numbers_settings_leads_digest_and_want():
     assert _run_lua(lj, Path(__file__).with_name("hub_org_plan.lua"), HUB) == "ok"
 
 
+def test_raid_week_draft_rules_publish_answers_backups_and_catch_up():
+    """Raid organisation O4: hub-extra/OrgPlan.lua and OrgDraft.lua's Propose."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_org_week.lua"), HUB) == "ok"
+
+
+def test_one_loot_system_for_the_whole_guild():
+    """Loot L1 (docs/dev/loot-instructions.md): hub-extra/LootPack.lua against the hub's real loot modules."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_loot.lua"), HUB) == "ok"
+
+
+def test_loot_window_hides_what_is_not_the_guilds_rule(tmp_path):
+    """Loot L2: the real Loot window with hub-extra/LootPack.lua, on upstream's own client stub (the part of
+    tools/loot-window.lua before its checks), as a member and as an officer."""
+    lj = _luajit()
+    up = (HUB / "tools" / "loot-window.lua").read_text(encoding="utf-8")
+    cut = up.index("local function lootTab(UI)")
+    script = tmp_path / "loot-ui.lua"
+    script.write_text(up[:cut] + "\n" + Path(__file__).with_name("hub_loot_ui.lua").read_text(encoding="utf-8"),
+                      encoding="utf-8")
+    assert _run_lua(lj, script, HUB) == "ok"
+
+
+def test_the_tour_once_per_account_and_on_command():
+    """0.9.0: hub-extra/Tour.lua."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_tour.lua"), HUB) == "ok"
+
+
 def test_my_signup_screen_builds_clicks_and_saves():
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_org_panel.lua"), HUB) == "ok"
@@ -1045,7 +1096,7 @@ def test_raids_tab_has_organisation_first_and_hides_cores_and_raiders():
     toc = (HUB / "AmazingHub.toc").read_text(encoding="utf-8")
     assert toc.index("UI\\Org.lua") < toc.index("UI\\OrgPanel.lua")
     tweaks = (HUB / "UI" / "PackTweaks.lua").read_text(encoding="utf-8")
-    assert "OFF_BY_DEFAULT = { loot = true, trials = true }" in tweaks
+    assert "OFF_BY_DEFAULT = { trials = true }" in tweaks
 
 
 def test_raid_solver_hand_made_cases():
@@ -1119,3 +1170,44 @@ def test_raid_solver_matches_the_prototype_and_keeps_every_hard_rule(tmp_path):
             for size, why in by_size.items():
                 assert why != "seat open, not filled", f"{f.name}: solver fault for {pid} ({size})"
     assert 0 < slowest < 0.05, f"150 raiders take {slowest * 1000:.1f} ms a try"
+
+
+def test_role_icons_in_front_of_guild_chat_lines():
+    """0.9.0: hub-extra/ChatTag.lua puts the member's roles in front of their guild chat lines."""
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        settings = {}
+        AmazingHub = {
+            Compat = { PlayerName = function() return "Me Myself" end, TextureExists = function() return true end },
+            db = { members = { ["Ann One-Realm"] = { prefRoles = { HEALER = true, DPS = true } } } },
+            Org = { DB = function() return { signups = { ["Bob Two-Realm"] = { rec = { r = "TD" } } } } end },
+            ChatTweaks = { _BuildPrefix = function(_, info, cfg) return "[60]" end },
+        }
+        function AmazingHub:GetSetting(k) return settings[k] end
+        function AmazingHub:SetSetting(k, v) settings[k] = v end
+        function AmazingHub:GetPlayerKey(n) return n .. "-Realm" end
+        function AmazingHub:GetMyRoles() return { TANK = true } end
+        C_Texture = { GetAtlasInfo = function(name) return { width = 16 } end }
+    """)
+    lua.execute((HUB / "UI" / "ChatTag.lua").read_text("utf-8"))
+    out = lua.eval("""(function()
+        local T, CT = AmazingHub.ChatTag, AmazingHub.ChatTweaks
+        local r = {}
+        local off = CT:_BuildPrefix({ fullKey = "Bob Two-Realm" }, {})   -- off by default
+        settings.chatRoleIcons = true
+        r[#r + 1] = T.RolesOf("Bob Two-Realm") .. "/" .. T.RolesOf("Ann One-Realm") .. "/" .. T.RolesOf("Me Myself-Realm")
+            .. "/" .. T.RolesOf("Nobody-Realm")
+        r[#r + 1] = CT:_BuildPrefix({ fullKey = "Bob Two-Realm" }, {})
+        r[#r + 1] = CT:_BuildPrefix({ fullKey = "Nobody-Realm" }, {})
+        settings.chatRoleIcons = false
+        r[#r + 1] = CT:_BuildPrefix({ fullKey = "Bob Two-Realm" }, {})
+        r[#r + 1] = T.RoleIcon("H", "file") .. "|" .. T.RoleIcon("D", "none")
+        return off .. "~" .. table.concat(r, "~")
+    end)()""")
+    parts = out.split("~")
+    assert parts.pop(0) == "[60]"                       # off until the player switches it on
+    assert parts[0] == "TD/HD/T/"                       # sign-up order first, else the hub's roles
+    assert parts[1] == "|A:UI-LFG-RoleIcon-Tank:13:13|a|A:UI-LFG-RoleIcon-DPS:13:13|a [60]"
+    assert parts[2] == "[60]" and parts[3] == "[60]"    # none known, or switched off: the line as before
+    assert parts[4].startswith("|TInterface\\LFGFrame\\UI-LFG-ICON-ROLES:13:13:0:0:256:256:67:134:0:67|t|")
+    assert parts[4].endswith("D|r")

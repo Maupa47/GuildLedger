@@ -145,7 +145,7 @@ disk, no chat output). New kinds (map, link) must add their row here before code
 These go through the **hub's** channel (prefix `AMAZINGHUB`, `SyncService:Publish`: LibSerialize, LibDeflate,
 230-byte chunks 0.1 s apart through ChatThrottleLib), not through `Comms.lua`. Sizes measured in
 docs/addon/ORG_AUDIT.md item 4. Over GUILD (WoW: Forever has no officer addon channel): every member's hub
-receives the bytes, only officers act on `relay`. Rows marked O4–O5 are planned and are not sent yet. `cfg` and
+receives the bytes, only officers act on `relay`. Every row is sent since O5. `cfg` and
 `leads` are accepted only from officers (SyncService's officer check and Org.lua's own).
 
 | Kind | Sender | When | Priority | Worst case, whole guild |
@@ -157,8 +157,10 @@ receives the bytes, only officers act on `relay`. Rows marked O4–O5 are planne
 | `want` (O3) | a client missing what a digest names (`su` = sign-ups: officers only) | 1–5 s after the digest, not when it heard the same `want` or the answer meanwhile; the same thing ≤ 1 per 5 min per client | BULK | ~20/min at most (bounded by logins); usually one per digest that names something new |
 | `cfg`, `leads` (O3) | officers | on change; as the answer to a `want`: 1–5 s later, by one officer (the others stand down when they hear it), the same thing ≤ 1 per minute per officer | NORMAL | 1–2 messages each |
 | `relay` with `all` (O3) | officers | the answer to a `want su`: every sign-up held, ≤ 60 per message, ≤ 1 per minute per officer | BULK | 110 sign-ups ≈ 2 messages of ≈ 9 chunks |
-| `plan`, `stats` (O4–O5) | officers | on change, on Publish, once per `want` | NORMAL (`stats` BULK) | `plan` 7–11 chunks per send; `stats` ~4 |
-| `answer` (O4) | a member holding a seat | one per click | NORMAL | 110 seats answering in 10 min ≈ 11/min |
+| `plan` (O4) | officers and raid leads (officer rank) | on Publish and every change (Put in); as the answer to a `want p<week>`: 1–5 s later by one officer, ≤ 1 per minute per week; carries the answers held | NORMAL | 7–11 chunks per send (7 raids, 110 seats) plus ~1 chunk of answers |
+| `answer` (O4) | a member holding a seat | one per click (I'll be there / Can't make it); also the calendar's own `rsvp` for that event | NORMAL | 110 seats answering in 10 min ≈ 11/min (+ the same in `rsvp`) |
+| calendar `event` update (domain `event`, existing; O4) | officers | the plan's events again at their stored revision, with the answer to a request for data, ≤ 1 per 10 min per officer | BULK | 7 events × 1–3 chunks per 10 min per officer |
+| `stats` (O5) | officers and raid leads | on Close the night (≤ one per raid night), and as the answer to a `want stats` (one officer, ≤ 1 per minute) | NORMAL | ~4 chunks for 110 raiders |
 
 ## 6. Discord link (schema 3, docs/dev/archive/PACK_PLAN.md section 10)
 
@@ -242,12 +244,25 @@ hyphen in lower case, `name` that name as written.
 | `bank_money` | `t, copper, by` | one per guild; the newest `t` wins |
 | `bank_log` | `id, k, t, ty, n, item, c, g, t2` | `id = sha1("k\|t\|ty\|n\|item\|c\|g\|t2")[:16]`, the n-th equal line in the ledger `…#n` (two equal deposits in one hour are two lines); insert-if-absent (the hub syncs its ledger, so every client holds the same lines in the same order) |
 | `altlink` | `alt, main, author, t, removed, legacy` | key `alt`; a newer `t` replaces (`removed`: unlinked) |
+| `signup` (0.9.0) | `member, name, at, off, rec` (the hub's sign-up record whole, `org.signups[key].rec`) | key `member`; a newer `at` replaces |
+| `raidplan` (0.9.0) | `week, rev, at, by, plan, answers` (`org.plans[week].v` and `org.answers[week]`, whole) | key `week`; a higher `(rev, at)` replaces; the same with more answers replaces |
+| `raidstats` (0.9.0) | `rev, at, by, stats` (`org.statsDoc.v` whole) | one per guild; a higher `(rev, at)` replaces |
 
 **Tables** (spool and archive, `guildledger.hubdata.ensure`): `hub_profs(guild, member, prof, name, skill, max, spec,
 recipes JSON, extra JSON, src, seen_at, uploaded)`, `bank_tabs(guild, tab, name, read_at, read_by, slots JSON,
 uploaded)`, `bank_money(guild, read_at, copper, read_by, uploaded)`, `bank_log(guild, id, ts_utc, stream, kind, who,
 item_id, count, copper, tab2, first_collector, uploaded, posted)`, `alt_links(guild, alt, main, author, ts, removed,
-legacy, uploaded)`. Discord use: phase D4 (professions) and D5 (bank); the ledger goes to an officers' channel only.
+legacy, uploaded)`, `raid_signups(guild, member, name, at, off, rec JSON, uploaded)`, `raid_plans(guild, week, rev,
+at, by, plan JSON, answers JSON, uploaded)`, `raid_stats(guild, rev, at, by, stats JSON, uploaded)`. Discord use: phase
+D4 (professions) and D5 (bank); the ledger goes to an officers' channel only. The raid records are kept whole (JSON as
+the hub wrote them), so a later pack can read them back whatever it adds (admin, 2026-12-04).
+
+**Sign-up format** (`org.signups[key].rec`, docs/dev/organisation-instructions.md 8 A): `v` (1), `at`, `ok`, `r`
+(roles "THD" in order), `l`, `s` (raids 1/2/4 added), `n`, `w` (7 states from the reset day), `d` (dates), `b`, `off`.
+Compatibility rules (Org.lua): a reader takes any `v` ≥ 1 by these fields; plain fields it does not know (up to 8,
+numbers, booleans, text ≤ 60) are kept and passed on, so an older client never drops what a newer one added. A new
+meaning for an existing field needs a new field name instead. The account's own sign-ups are also kept in
+`AmazingHubDB.orgMine[<guild db key>]` and restored after a reset of the guild's data.
 
 ## 9. Addon error reports (0.8.0, 2026-11-30; docs/dev/compat-instructions.md 9.2 and 12)
 

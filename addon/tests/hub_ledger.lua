@@ -110,17 +110,16 @@ do
   check(body and body:find("OFF_BY_DEFAULT", 1, true), "IsFeatureEnabled reads OFF_BY_DEFAULT")
   assert(loadstring("local OFF_UNTIL_TESTED = {}\n" .. body))()
   AmazingHub.db = { settings = { modules = { raidTracker = true } } }
-  for _, id in ipairs({ "loot", "trials" }) do
-    check(AmazingHub:IsFeatureEnabled(id) == false, id .. " tab is off by default")
-  end
+  check(AmazingHub:IsFeatureEnabled("trials") == false, "trials tab is off by default")
   check(AmazingHub:IsFeatureEnabled("roster") and AmazingHub:IsFeatureEnabled("guild"), "other tabs stay on")
   check(AmazingHub:IsFeatureEnabled("raids") == true, "Raids is on by default (organisation decision 21)")
+  check(AmazingHub:IsFeatureEnabled("loot") == true, "Loot is on by default (loot-instructions L1)")
   AmazingHub.db.settings.modules.raids = false
   check(AmazingHub:IsFeatureEnabled("raids") == false, "a player who switched Raids off keeps it off")
-  AmazingHub.db.settings.modules.loot = true
-  check(AmazingHub:IsFeatureEnabled("loot") == true, "ticking Loot in Settings shows it")
+  AmazingHub.db.settings.modules.trials = true
+  check(AmazingHub:IsFeatureEnabled("trials") == true, "ticking Trials in Settings shows it")
   AmazingHub.db = nil
-  check(AmazingHub:IsFeatureEnabled("loot") == false, "off before the saved settings load too")
+  check(AmazingHub:IsFeatureEnabled("trials") == false, "off before the saved settings load too")
 end
 
 dofile(ADDON .. "/UI/LedgerPanel.lua")

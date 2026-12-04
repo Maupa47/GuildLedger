@@ -98,6 +98,7 @@ local bad = {
   { n = 0 }, { n = 1.5 }, { w = "WCNNWC" }, { w = "WCNNWCX" }, { l = "yes" }, { d = { ["20261301"] = "W" } },
   { d = { ["20261210"] = "Z" } }, { b = "a|cffname" }, { b = string.rep("x", 49) }, { off = "yes" },
 }
+bad[1] = { v = 0 }
 for i, t in ipairs(bad) do check(Org.Validate(rec(t)) == nil, "out of range #" .. i) end
 local many = {}
 for i = 1, 21 do many[Org.KeyOfDays(Org.Today() + i)] = "N" end
@@ -105,8 +106,10 @@ check(Org.Validate(rec({ d = many })) == nil, "more than 20 dates")
 check(select(2, Org.Validate(rec({ r = "T" }))) == "second role", "tank without a second role is refused")
 check(select(2, Org.Validate(rec({ r = "H" }))) == "second role", "healer without a second role is refused")
 check(Org.Validate(rec({ r = "D" })), "damage alone is fine")
-local clean = Org.Validate(rec({ extra = "x", d = { ["20261212"] = "N" } }))
-check(clean.extra == nil and clean.d["20261212"] == "N", "unknown fields are dropped, known kept")
+local clean = Org.Validate(rec({ extra = "x", later = 3, nested = { 1 }, bad = "a|cff", d = { ["20261212"] = "N" } }))
+check(clean.extra == "x" and clean.later == 3 and clean.nested == nil and clean.bad == nil and clean.d["20261212"] == "N",
+  "plain fields of a later version are kept, tables and codes are not")
+check(Org.Validate(rec({ v = 2, r = "HD" })).r == "HD", "a later version is read by its version-1 fields")
 check(Org.Validate({ v = 1, at = NOW, off = true }).off == true, "a withdrawal is valid on its own")
 
 -- A single date beats the weekday, either way.
@@ -228,6 +231,15 @@ check(again and again.at == clock and again.ok == clock and again.r == "HD", "st
 local w = Org.Withdraw()
 check(w and w.off and AmazingHub.DataCollector:GetBroadcastData().org.off == true, "withdrawal is sent")
 check(Org.StatusLine():find("^Withdrawn"), "status after withdrawing")
+
+-- The own sign-ups are kept outside the guild's data too: a reset of the guild's data brings them back.
+AmazingHubDB = { ["Test Guild-Realm"] = AmazingHub.db }
+Org.Save({ r = "TD", s = 1, n = 2, w = "WWNNNNN" })
+local savedAt = Org.Mine().at
+check(AmazingHubDB.orgMine["Test Guild-Realm"]["Me Myself-Realm"].at == savedAt, "mirrored account-wide")
+AmazingHub.db = { profile = {}, members = {} }          -- /amazing reset: the guild's data starts empty
+AmazingHubDB["Test Guild-Realm"] = AmazingHub.db
+check(Org.Mine() and Org.Mine().at == savedAt and Org.Mine().r == "TD", "restored after a reset")
 
 -- Per character: another character of the account has no sign-up of its own yet.
 AmazingHub.Compat.PlayerName = function() return "Alt Character" end

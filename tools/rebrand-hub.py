@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PINNED = "1f9fa9d"  # GuildOS 1.40.0, audited in docs/addon/HUB_AUDIT.md section 10
 PINNED_VERSION = "1.40.0"
-HUB_VERSION = "0.8.0"
+HUB_VERSION = "0.9.0"
 
 # What is not copied (not part of the addon, or replaced by our own files).
 SKIP_DIRS = {".git", ".github", "docs", "specs", "__pycache__"}  # specs: upstream's design notes (1.40)
@@ -155,7 +155,7 @@ PATCHES: list[tuple[str, str, str, str]] = [
      "network and chat-posting features start off"),
     ("Core/Core.lua",
      "            lootMaster = true,\n            consumableChecker = true,\n            recruitment = true,\n",
-     "            lootMaster = false,        -- Amazing Hub: announces in raid chat; officers switch it on\n"
+     "            lootMaster = true,         -- Amazing Hub: on since 0.9.0, the guild's loot system (hub-extra/LootPack.lua)\n"
      "            consumableChecker = false, -- Amazing Hub: posts results in chat; officers switch it on\n"
      "            recruitment = false,       -- Amazing Hub: welcome lines / auto-invite; officers switch it on\n",
      "chat-posting modules start off"),
@@ -1078,6 +1078,158 @@ PATCHES: list[tuple[str, str, str, str]] = [
      "        signup:SetShown(used + UI.GAP + signup:GetWidth() + UI.GAP <= w)\n",
      "        signup:SetShown(not hide.signup and used + UI.GAP + signup:GetWidth() + UI.GAP <= w) -- Amazing Hub\n",
      "Raids: the Core Sign-up button follows the hidden list"),
+    # --- 11. One loot system (docs/dev/loot-instructions.md L1) -------------------------------------------------
+    ("tools/loot-window.lua",
+     "      if path ~= w[2] then\n",
+     "      if path ~= w[2] and path ~= \"UI/LootPack.lua\" then   -- Amazing Hub: LootPack overrides what is read, writes no setting\n",
+     "loot window test: LootPack.lua reads wishlistOnlyMode as off and saves nothing"),
+    # L2: what does not belong is hidden (docs/addon/LOOT_AUDIT.md section 1). Each asks AmazingHub.LootHidden
+    # (hub-extra/LootPack.lua); without it the hub shows everything, as upstream.
+    ("UI/LootWindow.lua",
+     "        { key = \"history\",  label = L[\"History\"] },\n    }\n    local panels, tabs, built = {}, {}, {}\n",
+     "        { key = \"history\",  label = L[\"History\"] },\n    }\n"
+     "    -- Amazing Hub: sub-tabs the pack hides, and its names for them (hub-extra/LootPack.lua)\n"
+     "    for _, s in ipairs(SUBS) do\n"
+     "        if AmazingHub.LootHidden and AmazingHub.LootHidden(\"sub:\" .. s.key) then s.absent = true end\n"
+     "        local own = AmazingHub.LootSubLabel and AmazingHub.LootSubLabel(s.key)\n"
+     "        if own then s.label = own end\n"
+     "    end\n"
+     "    local panels, tabs, built = {}, {}, {}\n",
+     "Loot: hidden sub-tabs (Lists) and the pack's names"),
+    ("UI/LootWindow.lua",
+     "    -- Whose rule: the guild's or a core's.\n",
+     "    local lootHidden = AmazingHub.LootHidden or function() return false end -- Amazing Hub\n"
+     "    if lootHidden(\"scope\") then scope = \"\"; content.__lootScope = \"\" end\n"
+     "    if not lootHidden(\"scope\") then -- Amazing Hub: one rule, one pool\n"
+     "    -- Whose rule: the guild's or a core's.\n",
+     "Loot rule tab: no choice of core (start)"),
+    ("UI/LootWindow.lua",
+     "            y = paragraph(content, string.format(L[\"%s follow the guild.\"], table.concat(followers, \", \")), y, 0, 11, C.label)\n"
+     "        end\n    end\n",
+     "            y = paragraph(content, string.format(L[\"%s follow the guild.\"], table.concat(followers, \", \")), y, 0, 11, C.label)\n"
+     "        end\n    end\n    end -- Amazing Hub\n",
+     "Loot rule tab: no choice of core (end)"),
+    ("UI/LootWindow.lua",
+     "    elseif isOfficer then\n        y = drawModels(content, y, scope, redraw)\n",
+     "    elseif isOfficer and not lootHidden(\"models\") then -- Amazing Hub: one model\n        y = drawModels(content, y, scope, redraw)\n",
+     "Loot rule tab: no model picker"),
+    ("UI/LootWindow.lua",
+     "    local function check(key, text, on)\n        local cb = UI:CreateCheckbox(content, text, 14)\n",
+     "    local function check(key, text, on)\n"
+     "        if AmazingHub.LootHidden and AmazingHub.LootHidden(key) then return end -- Amazing Hub\n"
+     "        local cb = UI:CreateCheckbox(content, text, 14)\n",
+     "Loot rule tab: switches that do nothing in the guild's rule"),
+    ("UI/LootWindow.lua",
+     "        if LR then y = AmazingHub:BuildLootRuleEditor(content, y, scope ~= \"\" and scope or nil, redraw, col) end\n",
+     "        if LR and not lootHidden(\"editor\") then y = AmazingHub:BuildLootRuleEditor(content, y, scope ~= \"\" and scope or nil, redraw, col) end -- Amazing Hub\n",
+     "Loot rule tab: no rule editor"),
+    ("UI/PointsPanel.lua",
+     "    coreDD.isScope = true\n",
+     "    coreDD.isScope = true\n"
+     "    if AmazingHub.LootHidden and AmazingHub.LootHidden(\"core\") then coreLbl:Hide(); coreDD:Hide() end -- Amazing Hub: one pool\n",
+     "Points: no choice of core"),
+    ("UI/PointsPanel.lua",
+     "        local syncBtn = UI:CreateButton(row2, L[\"Sync\"], 70, 20)\n",
+     "        if AmazingHub.LootHidden and AmazingHub.LootHidden(\"decayPct\") then decayBtn:Hide(); decayBtn:SetWidth(1) end -- Amazing Hub: no decay\n"
+     "        local syncBtn = UI:CreateButton(row2, L[\"Sync\"], 70, 20)\n",
+     "Points: no Apply Decay"),
+    ("UI/PointsPanel.lua",
+     "        if AmazingHub:GetLootSystem(scope) ~= \"epgp\" then\n            lbl(L[\"Mode:\"], y)\n",
+     "        if AmazingHub:GetLootSystem(scope) ~= \"epgp\" and not (AmazingHub.LootHidden and AmazingHub.LootHidden(\"mode\")) then\n            lbl(L[\"Mode:\"], y)\n",
+     "Points: no mode switch"),
+    ("UI/PointsPanel.lua",
+     "            if not ((f.epgp and not epgp) or (f.dkp and epgp)) then\n                lbl(f.label, y)\n",
+     "            if not ((f.epgp and not epgp) or (f.dkp and epgp)) and not (AmazingHub.LootHidden and AmazingHub.LootHidden(f.key)) then\n                lbl(f.label, y)\n",
+     "Points: fields that do nothing in the guild's rule"),
+    ("UI/PointsPanel.lua",
+     "        lbl(L[\"Decay rounding:\"], y)\n",
+     "        if not (AmazingHub.LootHidden and AmazingHub.LootHidden(\"decayRound\")) then -- Amazing Hub\n"
+     "        lbl(L[\"Decay rounding:\"], y)\n",
+     "Points: no decay rounding (start)"),
+    ("UI/PointsPanel.lua",
+     "        roundDD.onSelect = function(_, v) P:SetConfigKey(\"decayRound\", v, scope) end\n        y = y + 30\n",
+     "        roundDD.onSelect = function(_, v) P:SetConfigKey(\"decayRound\", v, scope) end\n        y = y + 30\n        end -- Amazing Hub\n",
+     "Points: no decay rounding (end)"),
+    ("Modules/LootMaster.lua",
+     "        if not (col.key == \"plus\" and #counters == 0) then spec[#spec + 1] = col end\n",
+     "        if not (col.key == \"plus\" and #counters == 0)\n"
+     "            and not (col.key == \"att\" and AmazingHub.LootHidden and AmazingHub.LootHidden(\"att\")) then spec[#spec + 1] = col end -- Amazing Hub\n",
+     "Loot table: attendance only while a minimum is set"),
+    ("Modules/LootMaster.lua",
+     "    if #chips == 0 then chips[1] = L[\"Not on your lists\"] end\n",
+     "    if #chips == 0 and not (AmazingHub.LootHidden and AmazingHub.LootHidden(\"lists\")) then chips[1] = L[\"Not on your lists\"] end -- Amazing Hub\n",
+     "Raider's popup: no lists chip"),
+    # --- 12. Craft orders, simpler (admin, 2026-12-04): no materials-delivered step, no trade, a plain note on who
+    # brings the materials; "Ask them" on a craft that makes no item (an enchant) whispers the crafter.
+    ("UI/CraftOrdersPanel.lua",
+     "    local t = (o.mode == \"own\" and L[\"Crafter's materials\"]) or (mine and L[\"Your materials\"]) or L[\"Their materials\"]\n",
+     "    -- Amazing Hub: who brings the materials, in words\n"
+     "    local t = (o.mode == \"own\" and \"Materials: the crafter's own\") or (mine and \"Materials: you bring them\")\n"
+     "        or (\"Materials: \" .. nameOf(o.who) .. \" brings them\")\n",
+     "craft orders: who brings the materials, in words"),
+    ("UI/CraftOrdersPanel.lua",
+     "        if st == \"accepted\" and o.mode == \"mats\" then\n"
+     "            return { L[\"Trade\"], function() trade(o.cr) end }, { L[\"Cancel\"], act(\"cancel\") }\n"
+     "        end\n",
+     "",
+     "craft orders: no trade step for the one who ordered"),
+    ("UI/CraftOrdersPanel.lua",
+     "        if o.cr == me and st == \"accepted\" and o.mode == \"mats\" then\n"
+     "            return { L[\"Whisper\"], function() whisper(o.who) end }, { L[\"Give back\"], act(\"release\") }\n"
+     "        end\n"
+     "        if o.cr == me and (st == \"accepted\" or st == \"mats\") then\n"
+     "            return { L[\"Trade\"], function() trade(o.who) end }, { L[\"Done\"], act(\"done\") }\n"
+     "        end\n",
+     "        if o.cr == me and (st == \"accepted\" or st == \"mats\") then -- Amazing Hub: no materials step, no trade\n"
+     "            return { L[\"Done\"], act(\"done\") }, { L[\"Whisper\"], function() whisper(o.who) end }\n"
+     "        end\n",
+     "craft orders: the crafter marks it done, no materials step"),
+    ("UI/CraftOrdersPanel.lua",
+     "    local hint = UI:CreateText(q, L[\"trade and mail in one click\"], 10, C.label.r, C.label.g, C.label.b)\n",
+     "    local hint = UI:CreateText(q, \"\", 10, C.label.r, C.label.g, C.label.b) -- Amazing Hub: no trade and mail bars\n",
+     "craft orders: no trade and mail hint"),
+    ("UI/CraftOrdersPanel.lua",
+     "                slot.ask:SetScript(\"OnClick\", function() self.toKey = key; self:Paint() end)\n",
+     "                slot.ask:SetScript(\"OnClick\", function()\n"
+     "                    if r.item then self.toKey = key; self:Paint(); return end\n"
+     "                    -- Amazing Hub: a craft that makes no item (an enchant) cannot be ordered: ask by whisper\n"
+     "                    local what = (AmazingHub.Compat.SpellLink and r.recipeId and AmazingHub.Compat.SpellLink(r.recipeId))\n"
+     "                        or r.name or L[\"this item\"]\n"
+     "                    AmazingHub:OpenWhisper(nameOf(key), string.format(L[\"Can you craft %s?\"], what))\n"
+     "                end)\n",
+     "craft orders: Ask them whispers for an enchant"),
+    ("UI/CraftOrdersPanel.lua",
+     "function AmazingHub:RefreshCraftOrderBars()\n"
+     "    AmazingHub:SafeCall(paintTradeBar)\n"
+     "    AmazingHub:SafeCall(paintMailBar)\n",
+     "function AmazingHub:RefreshCraftOrderBars()\n"
+     "    if AmazingHub.PackNoOrderBars then return end -- Amazing Hub: no bars on the trade and mail windows\n"
+     "    AmazingHub:SafeCall(paintTradeBar)\n"
+     "    AmazingHub:SafeCall(paintMailBar)\n",
+     "craft orders: no trade and mail bars"),
+    # --- 13. Roster without the left rail; rank a default column; role icons in chat (admin, 2026-12-04) --------
+    ("UI/RosterFrame.lua",
+     "local RAIL_WIDTH = 156          -- left filter/segment rail (roster dashboard)\n",
+     "local RAIL_WIDTH = 0            -- Amazing Hub: no left rail; rank and class are columns\n"
+     "local RAIL_DRAWN = 156          -- the rail is still built, hidden, at its own width\n",
+     "roster: no left rail"),
+    ("UI/RosterFrame.lua",
+     "    rail:SetWidth(RAIL_WIDTH)\n",
+     "    rail:SetWidth(RAIL_DRAWN)\n    rail:Hide() -- Amazing Hub\n",
+     "roster: the rail stays hidden"),
+    ("UI/RosterFrame.lua",
+     "    local RAIL_BTN_W = RAIL_WIDTH - RAIL_PAD * 2 - 2\n",
+     "    local RAIL_BTN_W = RAIL_DRAWN - RAIL_PAD * 2 - 2\n",
+     "roster: rail buttons keep their width"),
+    ("Modules/RosterColumns.lua",
+     "RosterColumns.DEFAULT = { \"level\", \"class\", \"avgIlvl\", \"race\", \"lastSeen\", \"professions\", \"zone\" }\n",
+     "RosterColumns.DEFAULT = { \"level\", \"class\", \"rank\", \"avgIlvl\", \"lastSeen\", \"professions\", \"zone\", \"race\" } -- Amazing Hub: rank\n",
+     "roster: rank is a default column"),
+    ("Modules/ChatTweaks.lua",
+     "            nick      = (cfg.nick ~= false and AmazingHub.MemberMarks and cached.fullKey) and AmazingHub.MemberMarks:Nick(cached.fullKey) or nil,\n",
+     "            nick      = (cfg.nick ~= false and AmazingHub.MemberMarks and cached.fullKey) and AmazingHub.MemberMarks:Nick(cached.fullKey) or nil,\n"
+     "            fullKey   = cached.fullKey, -- Amazing Hub: whose line it is (role icons, hub-extra/ChatTag.lua)\n",
+     "chat: the author's key for the role icons"),
 ]
 
 # Patches whose anchor occurs a known number of times: (file, old, new, why, times).
@@ -1101,8 +1253,8 @@ PATCHES_ALL: list[tuple[str, str, str, str, int]] = [
 # Our own hub files: (file in addon/hub-extra, folder in the hub). Appended to the TOC in this order. The item
 # catalogue's data (tools/build-catalog.py) comes before the file that hands it to the wishlist.
 EXTRAS = [("PackMigrate.lua", "UI"), ("PackTweaks.lua", "UI"), ("TableSort.lua", "UI"), ("ChatTag.lua", "UI"), ("WishImport.lua", "UI"), ("LedgerPanel.lua", "UI"), ("SettingsPlus.lua", "UI"), ("Windows.lua", "UI"), ("Links.lua", "UI"), ("ClearBox.lua", "UI"), ("Materials.lua", "UI"), ("Joined.lua", "UI"), ("SearchBox.lua", "UI"), ("OrderWhisper.lua", "UI"), ("NowWidgets.lua", "UI"), ("StyleProbe.lua", "UI"), ("StyleForever.lua", "UI"), ("StyleKit.lua", "UI"), ("StyleWire.lua", "UI"), ("CompatGuard.lua", "UI"), ("CompatLadder.lua", "UI"), ("CompatLauncher.lua", "UI"), ("ServerClock.lua", "UI"),
-          ("OrgSolver.lua", "UI"), ("Org.lua", "UI"), ("OrgPool.lua", "UI"), ("OrgPlanning.lua", "UI"),
-          ("OrgPanel.lua", "UI"),
+          ("OrgSolver.lua", "UI"), ("Org.lua", "UI"), ("OrgPool.lua", "UI"), ("OrgPlan.lua", "UI"), ("OrgPlanning.lua", "UI"),
+          ("OrgDraft.lua", "UI"), ("OrgWeek.lua", "UI"), ("OrgNight.lua", "UI"), ("OrgPanel.lua", "UI"), ("LootPack.lua", "UI"), ("Tour.lua", "UI"),
           ("Data/ItemCatalog.lua", "Data"), ("ItemCatalog.lua", "UI")]
 
 # Files that call the chat globals directly get guarded file-locals in front, so no code path sends past the guard.

@@ -49,15 +49,17 @@ that is not yours. `/unlink` in Discord removes the link.
 
 A guild window with:
 
-- **Search everything** in the title bar: members, recipes, items, the guild bank, settings and tabs as you type.
+- **Search everything** in the title bar: members (also by rank or class), recipes, items, the guild bank, every
+  setting, tabs and places such as "raid sign-up" or "craft orders", as you type; words may come in any order.
   Click a line to go there (Enter opens the marked one); Shift + click links an item into chat.
   `/amazing search <text>` opens it with the text filled in.
-- **Roster** with last seen, alts and ranks. Sorting by a column mixes online and offline members (*Settings →
+- **Roster** with rank, class, last seen and alts as columns. Sorting by a column mixes online and offline members (*Settings →
   Interface → Member list* to keep online members first); **Reset** puts rank, class, search and sort back.
 - **Crafts**: every member's professions and known recipes, and who can craft an item (`/amazing craft <item>`).
   An opened recipe shows its materials (times the quantity you order), how many the guild bank holds, the
   recipe itself and what teaches it (plans, pattern, formula ...). Shift + click links the item, an enchant's
-  recipe, or the plans. **Craft orders**: send one to everyone or to one crafter, who then also gets a whisper.
+  recipe, or the plans. **Craft orders**: send one to everyone or to one crafter, who then also gets a whisper;
+  each order says who brings the materials. For an enchant, *Ask them* whispers the enchanter.
 - **Bank**: the guild bank's contents from the last member with the hub who opened it.
 - **Guild**: calendar, activity, polls
 - **Ledger**: what GuildLedger is doing and the Discord link box
@@ -65,12 +67,25 @@ A guild window with:
   default: the pack stays quiet, only answers to your own commands and clicks show); *World map* has the map switches and the look of the guild
   members' dots: round or square, size, outline, a colour per class; *Chat → Guild chat* sets the tag others see
   in front of your guild chat lines ("My own tag"); *Interface → UI scale* from 60 % to 140 %.
-- **Raids, Loot, Trials**: off by default; tick them in *Settings → Modules* if your guild uses them
+- **Raids** (*Raids → Organisation*):
+  - *My sign-up*: your roles in order (tank and healer need a second role), the raids you want, how many nights a
+    week, your week (click a day: Want, Can, Backup only, No) and single dates for the next six weeks. **Save**.
+    The line under it says when an officer received it. Each of your characters has its own sign-up; from level 58.
+  - *This week*: your raids (night, 20:00 to 22:00 server time, lead, your role). Click **I'll be there** or
+    **Can't make it** (the raid lead then puts a backup in). Where you are a backup and why you got no raid.
+  - Officers: *Planning* (the sign-ups in numbers, nights against roles, settings, approve raid leads), *Draft*
+    (**Propose**, change seats by hand, **Publish**: one calendar event per raid), *Raid night* (**Start raid**
+    invites the seated raiders step by step, who is missing, **Close the night** counts who came).
+- **Loot**: the guild's loot rules (points with a fixed price: main spec 30, off spec 20; main spec before off
+  spec, then the most points, then the roll). *Rules* explains them, *Points* shows the standings. Officers award
+  and charge points there.
+- **Trials**: off by default; tick it in *Settings → Modules* if your guild uses it
+- **Tour**: the first time you open the hub a short tour shows the important places; `/amazing tour` again.
 
 Shift + click links items from any hub list (materials, wishlists, loot, search results). Every search field has
 an × to empty it. A hub window comes to the front when it opens or is clicked; a window closed while folded to
-its bar opens full size again. Guild chat shows each member's level and alt tag in front of their lines (on by
-default; *Settings → Chat*).
+its bar opens full size again. Guild chat shows each member's level and alt tag in front of their lines (on by default; *Settings → Chat*);
+role icons (tank, healer, damage) can be switched on there too.
 
 The window looks like the game's own windows (**Classic**); *Settings → Interface style* switches to a flat
 **Modern** look (or `/amazing style modern`). `/amazing help` lists all commands.

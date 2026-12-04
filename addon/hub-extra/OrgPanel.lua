@@ -16,7 +16,7 @@ end
 
 local ROLE_ORDER = { "T", "H", "D" }
 local LEFT = 4
-local DAY_W, DAY_GAP = 96, 4
+local DAY_W, DAY_GAP = 170, 6
 local DATE_W, DATE_H = 70, 20
 
 -- A fresh form from the saved sign-up, or the defaults for a first one.
@@ -117,16 +117,18 @@ local function buildMine(panel)
     -- The week.
     section("My week (server time, raids 20:00 to 22:00)")
     local dayBtns = {}
+    -- Two rows (four days, then three): "Wed · Backup only" needs room (admin, 2026-12-04).
     for i = 1, 7 do
+        local row, col = (i <= 4) and 0 or 1, (i <= 4) and (i - 1) or (i - 5)
         local b = keep(UI:CreateButton(content, "", DAY_W, 22))
-        b:SetPoint("TOPLEFT", LEFT + (i - 1) * (DAY_W + DAY_GAP), -y)
+        b:SetPoint("TOPLEFT", LEFT + col * (DAY_W + DAY_GAP), -(y + row * 28))
         b:SetScript("OnClick", function()
             form.w = Org.StepDay(form.w, i)
             refresh()
         end)
         dayBtns[i] = b
     end
-    y = y + 28
+    y = y + 56
     keep(text("Each click steps a day: Want, Can, Backup only, No. The week starts on the reset day.", 11,
         colour("label", 0.7, 0.7, 0.7)))
     y = y + 26
@@ -278,13 +280,24 @@ function AmazingHub:CreateOrgPanel(panel)
     end
     local views = {
         { key = "mine", label = "My sign-up", frame = view() },
+        { key = "week", label = "This week", frame = view() },
         { key = "planning", label = "Planning", frame = view(), officers = true },
+        { key = "draft", label = "Draft", frame = view(), officers = true },
+        { key = "night", label = "Raid night", frame = view(), officers = true },
     }
+    local builders = { week = "CreateOrgWeek", planning = "CreateOrgPlanning", draft = "CreateOrgDraft",
+        night = "CreateOrgNight" }
     views[1].refresh = buildMine(views[1].frame)
-    if AmazingHub.CreateOrgPlanning then
-        views[2].refresh = AmazingHub:CreateOrgPlanning(views[2].frame)
+    for _, v in ipairs(views) do
+        local make = builders[v.key] and AmazingHub[builders[v.key]]
+        if make then v.refresh = make(AmazingHub, v.frame) end
     end
+    -- This week first once a week is published, else the sign-up.
+    local Plan = AmazingHub.OrgPlan
     local active = "mine"
+    if Plan and Plan.WeeksNow then
+        for _, w in ipairs(Plan.WeeksNow()) do if Plan.Published(w) then active = "week" end end
+    end
     local function select(key)
         for _, v in ipairs(views) do
             if v.officers and not AmazingHub:IsOfficer() and v.key == key then key = "mine" end

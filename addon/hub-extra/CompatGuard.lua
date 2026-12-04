@@ -248,6 +248,12 @@ function G.Show()
         local close = UI:CreateCloseButton(frame)
         close:SetPoint("TOPRIGHT", -6, -6)
         close:SetScript("OnClick", function() frame:Hide() end)
+        -- What the player can do, apart and in gold above the report (a member read past it inside the text).
+        local todo = UI:CreateText(frame, "", 12, C.gold.r, C.gold.g, C.gold.b)
+        todo:SetPoint("TOPLEFT", 12, -34)
+        todo:SetWidth(596)
+        todo:SetJustifyH("LEFT")
+        frame.todo = todo
         local area = UI:CreateTextArea(frame, 596, 360)
         area:SetPoint("TOPLEFT", 12, -34)
         frame.area = area
@@ -272,6 +278,20 @@ end
 
 function G.Refresh()
     if not frame then return end
+    local L = AmazingHub.Ladder
+    local fixes = (L and L.Fixes) and L.Fixes() or {}
+    local shift = 0
+    if frame.todo then
+        if #fixes > 0 then
+            frame.todo:SetText("What to do:\n" .. table.concat(fixes, "\n"))
+            shift = (frame.todo.GetStringHeight and frame.todo:GetStringHeight() or 30) + 10
+        else
+            frame.todo:SetText("")
+        end
+        frame.area:ClearAllPoints()
+        frame.area:SetPoint("TOPLEFT", 12, -34 - shift)
+        if frame.area.SetHeight then frame.area:SetHeight(360 - shift) end
+    end
     frame.area.edit:SetText(G.Report())
     frame.area.edit:HighlightText()
     frame.area.edit:SetFocus()

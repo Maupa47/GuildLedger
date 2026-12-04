@@ -7,7 +7,7 @@
 --   web           - the upstream project's web companion
 -- Tabs that are off until a player ticks them in Settings -> MODULES (Core.lua's IsFeatureEnabled reads
 -- OFF_BY_DEFAULT; a player's own choice is saved and wins):
---   loot, trials (raids until 0.8.0)
+--   trials (raids and loot until 0.8.0)
 -- Keeps the hub quiet in chat unless the player switches messages on (see "Chat messages" below).
 -- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
@@ -15,7 +15,8 @@ local UI = AmazingHub.UI
 
 AmazingHub.HIDDEN_FEATURES = { "achievements", "alliance", "recruitment", "web" }
 -- raids is on since 0.9.0 (organisation decision 21: everyone sees the Raids tab and signs up there)
-AmazingHub.OFF_BY_DEFAULT = { loot = true, trials = true }
+-- loot is on since 0.9.0 (the guild adopted one loot system: hub-extra/LootPack.lua)
+AmazingHub.OFF_BY_DEFAULT = { trials = true }
 
 local function never() return false end
 for _, id in ipairs(AmazingHub.HIDDEN_FEATURES) do
@@ -26,7 +27,7 @@ end
 -- A line beside the checkbox in Settings, so players know what the tab is.
 local DESC = {
     raids = "Tab: raid sign-up and the week's raids (Organisation), raid sessions and attendance.",
-    loot = "Tab: the Loot window (loot rule, points, wishlists, history). Off by default.",
+    loot = "Tab: the Loot window (the guild's loot rules, points, history).",
     trials = "Tab (officers): trial members and their progress. Off by default.",
 }
 for id, text in pairs(DESC) do

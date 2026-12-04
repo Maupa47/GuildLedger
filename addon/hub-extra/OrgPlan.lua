@@ -1,0 +1,705 @@
+----------------------------------------------------------------------
+-- Amazing Hub - raid organisation, the week's plan (Amazing Forever Guild Pack; our own file, not upstream)
+-- docs/dev/organisation-instructions.md sections 8 D/H and 9, phase O4: a draft from the solver, edits by hand,
+-- the hard rules checked on every change, Publish (the plan to the guild and one calendar event per raid),
+-- the seated raiders' answers, open seats with their backups, and Put in.
+--   A draft lives only on the proposing officer's PC (db.org.drafts[week]). A published plan is an officers'
+--   document like cfg (Org.DocNewer): db.org.plans[week] = { rev, at, by, v = plan }. Answers are the seat
+--   holders' own (domain "org", member action "answer"), kept per week and raid, newest per raider.
+-- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
+----------------------------------------------------------------------
+local Org = AmazingHub.Org
+local Plan = {}
+AmazingHub.OrgPlan = Plan
+
+local floor = math.floor
+Plan.MAX_RAIDS = 20
+Plan.NOTE_MAX, Plan.TITLE_MAX = 500, 60   -- the hub's event editor cuts longer ones (ORG_AUDIT item 5)
+Plan.LATE_NO = 12 * 3600                  -- "no" less than 12 hours before the raid (counted in O5)
+Plan.RESEND_EVERY = 600                   -- officers re-send the plan's calendar events at most every 10 min
+Plan.ROLE_NAMES = { T = "tank", H = "healer", D = "damage" }
+Plan.ROLE_PLURAL = { T = "Tanks", H = "Healers", D = "Damage" }
+
+local function serverNow() return type(GetServerTime) == "function" and GetServerTime() or time() end
+local function short(key) return type(key) == "string" and (key:match("^([^-]+)") or key) or "?" end
+Plan.short = short
+local function isOfficer() return AmazingHub.IsOfficer and AmazingHub:IsOfficer() or false end
+
+local function raidName(size)
+    for _, r in ipairs(Org.RAIDS) do if r.size == size then return r.name end end
+    return tostring(size)
+end
+Plan.raidName = raidName
+
+function Plan.RaidId(week, size, gid) return string.format("%d-%d-%d", week, size, gid) end
+
+local function templateOf(cfg, size)
+    return { tmin = cfg["t" .. size .. "min"], tmax = cfg["t" .. size .. "max"], heal = cfg["h" .. size],
+        fill = cfg["fill" .. size] / 100 }
+end
+
+----------------------------------------------------------------------
+-- Pure: a plan from a solver result, counts, the rule check, the calendar note
+----------------------------------------------------------------------
+-- result = OrgSolver's; returns the plan table (8 H) for `week`.
+function Plan.FromResult(result, week, mode)
+    local plan = { week = week, mode = mode or "fresh", raids = {}, reasons = {} }
+    for _, r in ipairs(result.raids or {}) do
+        local seats = {}
+        for _, s in ipairs(r.seats) do seats[#seats + 1] = { k = s.id, r = s.role } end
+        plan.raids[#plan.raids + 1] = { id = Plan.RaidId(week, r.size, r.gid), size = r.size, gid = r.gid,
+            night = r.night, lead = r.lead, seats = seats }
+    end
+    for key, bySize in pairs(result.reasons or {}) do
+        plan.reasons[key] = {}
+        for size, why in pairs(bySize) do plan.reasons[key][size] = why end
+    end
+    return plan
+end
+
+function Plan.Copy(t)
+    if type(t) ~= "table" then return t end
+    local out = {}
+    for k, v in pairs(t) do out[k] = Plan.Copy(v) end
+    return out
+end
+
+-- A raid's seats by role, and its open seats against the template; a seat whose holder said "no" is open.
+function Plan.Counts(raid, cfg, answers)
+    local t = templateOf(cfg, raid.size)
+    local n, taken = { T = 0, H = 0, D = 0 }, 0
+    for _, s in ipairs(raid.seats) do
+        local a = answers and answers[s.k]
+        if not (a and a.a == "no") then
+            n[s.r] = (n[s.r] or 0) + 1
+            taken = taken + 1
+        end
+    end
+    local oT = math.max(0, t.tmin - n.T)
+    local oH = math.max(0, t.heal - n.H)
+    return n, { T = oT, H = oH, D = math.max(0, raid.size - taken - oT - oH) }, taken
+end
+
+local function hasRole(roles, r)
+    for _, x in ipairs(roles or {}) do if x == r then return true end end
+    return false
+end
+
+-- Every broken hard rule (section 7) of a plan, by raid id, in plain words; `pool` = OrgPool's entries.
+function Plan.Check(plan, pool, cfg, leads)
+    local byId = {}
+    for _, p in ipairs(pool or {}) do byId[p.id] = p end
+    local problems, total = {}, 0
+    local function add(id, text)
+        problems[id] = problems[id] or {}
+        table.insert(problems[id], text)
+        total = total + 1
+    end
+    local nightsOf, sizesOf = {}, {}
+    for _, raid in ipairs(plan.raids) do
+        local t = templateOf(cfg, raid.size)
+        local day = Org.DAYS and Org.DAYS[raid.night] or ("night " .. raid.night)
+        local n, lead = { T = 0, H = 0, D = 0 }, false
+        for _, s in ipairs(raid.seats) do
+            local p, name = byId[s.k], short(s.k)
+            n[s.r] = (n[s.r] or 0) + 1
+            if not p then
+                add(raid.id, name .. " has no valid sign-up")
+            else
+                local state = p.avail:sub(raid.night, raid.night)
+                if state ~= "W" and state ~= "C" then add(raid.id, name .. " is not free on " .. day) end
+                if not hasRole(p.roles, s.r) then add(raid.id, name .. " did not name " .. Plan.ROLE_NAMES[s.r]) end
+                if not hasRole(p.sizes, raid.size) then add(raid.id, name .. " did not ask for the " .. raid.size) end
+                if type(p.level) == "number" and p.level < cfg.seatLevel then
+                    add(raid.id, name .. " is not level " .. cfg.seatLevel .. " yet")
+                end
+                if p.lead and (leads == nil or leads[s.k]) then lead = true end
+            end
+            nightsOf[s.k] = nightsOf[s.k] or {}
+            sizesOf[s.k] = sizesOf[s.k] or {}
+            if nightsOf[s.k][raid.night] then add(raid.id, name .. " is in two raids on " .. day) end
+            -- a second night (decision 20) is the same raid again: not a second raid of that size or a night more
+            if not raid.second then
+                if sizesOf[s.k][raid.size] then add(raid.id, name .. " is in two " .. raid.size .. "s") end
+                sizesOf[s.k][raid.size] = true
+            end
+            nightsOf[s.k][raid.night] = raid.second and "second" or true
+        end
+        if #raid.seats > raid.size then add(raid.id, "more seats than a " .. raid.size .. " has") end
+        if n.T > t.tmax then add(raid.id, "more than " .. t.tmax .. " tanks") end
+        if n.H > t.heal then add(raid.id, "more than " .. t.heal .. " healers") end
+        if n.T < 1 then add(raid.id, "no tank") end
+        if n.H < 1 then add(raid.id, "no healer") end
+        if not lead then add(raid.id, "no approved raid lead") end
+        local need = math.ceil(t.fill * raid.size - 1e-9)
+        if #raid.seats < need then add(raid.id, string.format("only %d of the %d guild seats it needs", #raid.seats, need)) end
+    end
+    for key, nights in pairs(nightsOf) do
+        local p = byId[key]
+        local c = 0
+        for _, kind in pairs(nights) do if kind == true then c = c + 1 end end
+        if p and c > p.max_nights then
+            for _, raid in ipairs(plan.raids) do
+                for _, s in ipairs(raid.seats) do
+                    if s.k == key then add(raid.id, short(key) .. " is over their " .. p.max_nights .. " nights a week") end
+                end
+            end
+        end
+    end
+    return problems, total
+end
+
+-- The calendar event's note: what a member on an older pack reads (section 9). Lead, tanks, healers and open
+-- seats in full; damage by name while it fits in 500 letters.
+function Plan.Note(raid, cfg)
+    local by = { T = {}, H = {}, D = {} }
+    for _, s in ipairs(raid.seats) do table.insert(by[s.r] or by.D, short(s.k)) end
+    for _, list in pairs(by) do table.sort(list) end
+    local _, open = Plan.Counts(raid, cfg)
+    local parts = {}
+    parts[#parts + 1] = "Lead: " .. (raid.lead and short(raid.lead) or "none") .. "."
+    parts[#parts + 1] = "Tanks: " .. (#by.T > 0 and table.concat(by.T, ", ") or "none") .. "."
+    parts[#parts + 1] = "Healers: " .. (#by.H > 0 and table.concat(by.H, ", ") or "none") .. "."
+    local openText = {}
+    for _, r in ipairs({ "T", "H", "D" }) do
+        if open[r] > 0 then openText[#openText + 1] = open[r] .. " " .. Plan.ROLE_NAMES[r] end
+    end
+    local tail = (#openText > 0 and ("Open: " .. table.concat(openText, ", ") .. ". ") or "")
+        .. "Answers and changes: Raids > Organisation."
+    local head = table.concat(parts, " ") .. " Damage: "
+    local dmg, shown = {}, 0
+    for i, name in ipairs(by.D) do
+        local more = #by.D - i
+        local rest = more > 0 and (", +" .. more .. " more") or ""
+        local try = head .. table.concat(dmg, ", ") .. (#dmg > 0 and ", " or "") .. name .. rest .. ". " .. tail
+        if #try > Plan.NOTE_MAX then break end
+        dmg[#dmg + 1] = name
+        shown = i
+    end
+    local left = #by.D - shown
+    local damage = #by.D == 0 and "none" or (table.concat(dmg, ", ") .. (left > 0 and ((#dmg > 0 and ", " or "") .. "+" .. left .. " more") or ""))
+    local note = head .. damage .. ". " .. tail
+    if #note > Plan.NOTE_MAX then note = note:sub(1, Plan.NOTE_MAX) end
+    return note
+end
+
+function Plan.Title(raid)
+    local t = string.format("%s \194\183 group %d%s", raidName(raid.size), (raid.gid or 0) + 1,
+        raid.second and ", second night" or "")
+    return #t > Plan.TITLE_MAX and t:sub(1, Plan.TITLE_MAX) or t
+end
+
+-- The night's start as UTC: the night's server date at slotHour:slotMinute.
+function Plan.When(week, night, cfg)
+    local days = Org.WeekFirstDay(week) + night - 1
+    local y, m, d = Org.CivilFromDays(days)
+    local C = AmazingHub.Compat
+    if C and C.EpochOfRealm then
+        return C.EpochOfRealm({ year = y, month = m, day = d, hour = cfg.slotHour, minute = cfg.slotMinute })
+    end
+    return days * 86400 + cfg.slotHour * 3600 + cfg.slotMinute * 60
+end
+
+----------------------------------------------------------------------
+-- Draft edits (pure on the draft table): each returns true when it changed something
+----------------------------------------------------------------------
+local function raidOf(plan, id)
+    for i, r in ipairs(plan.raids) do if r.id == id then return r, i end end
+end
+Plan.RaidOf = raidOf
+
+local function seatIndex(raid, key)
+    for i, s in ipairs(raid.seats) do if s.k == key then return i end end
+end
+
+local function refreshLead(raid, leads)
+    raid.lead = nil
+    for _, s in ipairs(raid.seats) do
+        if leads and leads[s.k] then raid.lead = s.k; return end
+    end
+end
+Plan.RefreshLead = refreshLead
+
+function Plan.TakeOut(draft, raidId, key, leads)
+    local raid = raidOf(draft, raidId)
+    local i = raid and seatIndex(raid, key)
+    if not i then return false end
+    table.remove(raid.seats, i)
+    Plan.Unpin(draft, raidId, key)
+    draft.reasons[key] = draft.reasons[key] or {}
+    draft.reasons[key][raid.size] = draft.reasons[key][raid.size] or "taken out by an officer"
+    refreshLead(raid, leads)
+    return true
+end
+
+function Plan.Add(draft, raidId, key, role, leads)
+    local raid = raidOf(draft, raidId)
+    if not raid or seatIndex(raid, key) then return false end
+    table.insert(raid.seats, { k = key, r = role })
+    if draft.reasons[key] then draft.reasons[key][raid.size] = nil end
+    refreshLead(raid, leads)
+    return true
+end
+
+function Plan.Move(draft, fromId, key, toId, leads)
+    local a = raidOf(draft, fromId)
+    local i = a and seatIndex(a, key)
+    local b = raidOf(draft, toId)
+    if not i or not b or a == b or seatIndex(b, key) then return false end
+    local seat = table.remove(a.seats, i)
+    table.insert(b.seats, seat)
+    Plan.Unpin(draft, fromId, key)
+    refreshLead(a, leads); refreshLead(b, leads)
+    return true
+end
+
+function Plan.Swap(draft, idA, keyA, idB, keyB, leads)
+    local a, b = raidOf(draft, idA), raidOf(draft, idB)
+    local i, j = a and seatIndex(a, keyA), b and seatIndex(b, keyB)
+    if not i or not j or a == b then return false end
+    a.seats[i].k, b.seats[j].k = keyB, keyA
+    Plan.Unpin(draft, idA, keyA); Plan.Unpin(draft, idB, keyB)
+    refreshLead(a, leads); refreshLead(b, leads)
+    return true
+end
+
+function Plan.SetNight(draft, raidId, night, pin)
+    local raid = raidOf(draft, raidId)
+    if not raid or night < 1 or night > 7 then return false end
+    raid.night = night
+    raid.pin = pin and true or nil
+    return true
+end
+
+function Plan.DropRaid(draft, raidId, leads)
+    local raid, i = raidOf(draft, raidId)
+    if not raid then return false end
+    for _, s in ipairs(Plan.Copy(raid.seats)) do Plan.TakeOut(draft, raidId, s.k, leads) end
+    table.remove(draft.raids, i)
+    return true
+end
+
+-- Pins: a seat stays when the officer proposes again; a raid's night likewise (raid.pin).
+function Plan.Pin(draft, raidId, key)
+    local raid = raidOf(draft, raidId)
+    local i = raid and seatIndex(raid, key)
+    if not i then return false end
+    draft.pins = draft.pins or {}
+    draft.pins[raidId .. "|" .. key] = { id = key, size = raid.size, gid = raid.gid, role = raid.seats[i].r }
+    raid.seats[i].pin = true
+    return true
+end
+
+function Plan.Unpin(draft, raidId, key)
+    if draft.pins then draft.pins[raidId .. "|" .. key] = nil end
+    local raid = raidOf(draft, raidId)
+    local i = raid and seatIndex(raid, key)
+    if i then raid.seats[i].pin = nil end
+end
+
+-- The solver's pins from a draft (Propose again keeps them).
+function Plan.SolverPins(draft)
+    local pins = { nights = {}, seats = {} }
+    if type(draft) ~= "table" then return pins end
+    for _, raid in ipairs(draft.raids or {}) do
+        if raid.pin then
+            pins.nights[raid.size] = pins.nights[raid.size] or {}
+            pins.nights[raid.size][raid.gid] = raid.night
+        end
+    end
+    for _, p in pairs(draft.pins or {}) do pins.seats[#pins.seats + 1] = Plan.Copy(p) end
+    return pins
+end
+
+-- Candidates to add to a raid: free that night (want, can, backup only), no seat that night or in that size,
+-- asked for that size; best fit first (state, then the first role the raid still needs).
+function Plan.Candidates(plan, raid, pool, cfg, answers)
+    local seated, sizeSeated = {}, {}
+    for _, r in ipairs(plan.raids) do
+        for _, s in ipairs(r.seats) do
+            local a = answers and answers[r.id] and answers[r.id][s.k]
+            if not (a and a.a == "no") then
+                if r.night == raid.night then seated[s.k] = true end
+                if r.size == raid.size then sizeSeated[s.k] = true end
+            end
+        end
+    end
+    local _, open = Plan.Counts(raid, cfg, answers and answers[raid.id])
+    local rank = { W = 3, C = 2, B = 1 }
+    local out = {}
+    for _, p in ipairs(pool) do
+        local state = p.avail:sub(raid.night, raid.night)
+        local tooLow = type(p.level) == "number" and p.level < cfg.seatLevel
+        if rank[state] and not tooLow and not seated[p.id] and not sizeSeated[p.id] and hasRole(p.sizes, raid.size) then
+            local role, fit = p.roles[1], 0
+            for i, r in ipairs(p.roles) do
+                if open[r] and open[r] > 0 then role = r; fit = (r ~= "D" and 2 or 1) * (4 - i); break end
+            end
+            out[#out + 1] = { key = p.id, name = p.name, role = role, state = state, score = rank[state] * 10 + fit,
+                roles = p.roles }
+        end
+    end
+    table.sort(out, function(a, b)
+        if a.score ~= b.score then return a.score > b.score end
+        return a.name < b.name
+    end)
+    return out
+end
+
+----------------------------------------------------------------------
+-- Saved data
+----------------------------------------------------------------------
+local function db()
+    local o = Org.DB()
+    if not o then return nil end
+    o.drafts = o.drafts or {}
+    o.plans = o.plans or {}
+    o.answers = o.answers or {}
+    o.events = o.events or {}   -- [raidId] = calendar event id
+    return o
+end
+Plan.DB = db
+
+function Plan.Published(week)
+    local o = db()
+    local doc = o and o.plans[week]
+    return type(doc) == "table" and doc.v or nil, doc
+end
+
+function Plan.Answers(week)
+    local o = db()
+    if not o then return {} end
+    o.answers[week] = o.answers[week] or {}
+    return o.answers[week]
+end
+
+-- Who sat out last week: asked for a raid in last week's plan and got none (decision 15).
+function Plan.SatOut(week)
+    local last = Plan.Published(week - 1)
+    local out = {}
+    if last then for key in pairs(last.reasons or {}) do out[key] = true end end
+    return out
+end
+
+-- Keep groups: last week's raids as the solver takes them.
+function Plan.LastForSolver(week)
+    local last = Plan.Published(week - 1)
+    if not last then return nil end
+    local out = {}
+    for _, r in ipairs(last.raids) do
+        out[r.size] = out[r.size] or {}
+        local members = {}
+        for _, s in ipairs(r.seats) do members[#members + 1] = { s.k, s.r } end
+        table.insert(out[r.size], { gid = r.gid, night = r.night, members = members })
+    end
+    return out
+end
+
+----------------------------------------------------------------------
+-- Publish, answers, Put in (game side)
+----------------------------------------------------------------------
+local function publish(action, data, priority)
+    local SS = AmazingHub.SyncService
+    if SS and SS.Publish then
+        local ok, id = pcall(SS.Publish, SS, "org", action, data, { priority = priority or "NORMAL" })
+        return ok and id
+    end
+end
+
+-- One calendar event per raid: created, updated, or cancelled when the raid is gone (section 9).
+function Plan.SyncEvents(plan, oldPlan, cfg)
+    local Cal, o = AmazingHub.Calendar, db()
+    if not Cal or not o then return 0 end
+    local events, done, keep = Cal.GetEvents and Cal:GetEvents() or {}, 0, {}
+    for _, raid in ipairs(plan.raids) do
+        local title, when, note = Plan.Title(raid), Plan.When(plan.week, raid.night, cfg), Plan.Note(raid, cfg)
+        local id = o.events[raid.id]
+        local e = id and events[id]
+        if e and not e.canceled then
+            pcall(Cal.Update, Cal, id, title, when, raid.size, note, "RAID")
+        else
+            local ok, made = pcall(Cal.Create, Cal, title, when, raid.size, note, "RAID")
+            if ok and type(made) == "table" then o.events[raid.id] = made.id end
+        end
+        keep[raid.id] = true
+        done = done + 1
+    end
+    for _, raid in ipairs(oldPlan and oldPlan.raids or {}) do
+        local id = o.events[raid.id]
+        if not keep[raid.id] and id then
+            pcall(Cal.Cancel, Cal, id)
+            o.events[raid.id] = nil
+        end
+    end
+    return done
+end
+
+-- Officers: publish a plan (a draft, or a changed published plan). Returns the document.
+function Plan.Publish(plan)
+    if not isOfficer() then return nil, "Only officers can publish." end
+    local o = db()
+    if not o then return nil, "The guild's data is not loaded yet." end
+    local week = plan.week
+    local held = o.plans[week]
+    local clean = Plan.Copy(plan)
+    clean.pins = nil
+    for _, r in ipairs(clean.raids) do for _, s in ipairs(r.seats) do s.pin = nil end end
+    local doc = { rev = ((type(held) == "table" and held.rev) or 0) + 1, at = serverNow(),
+        by = short(Org.MyKey()), v = clean }
+    o.plans[week] = doc
+    -- the raids' event ids travel too, so another officer can update the same events
+    clean.ev = {}
+    for _, r in ipairs(clean.raids) do clean.ev[r.id] = o.events[r.id] end
+    Plan.SyncEvents(clean, held and held.v, Org.Cfg())
+    for _, r in ipairs(clean.raids) do clean.ev[r.id] = o.events[r.id] end
+    publish("plan", { rev = doc.rev, at = doc.at, by = doc.by, v = clean, ans = Plan.Answers(week) }, "NORMAL")
+    o.drafts[week] = nil
+    if Org.OnChanged then pcall(Org.OnChanged) end
+    return doc
+end
+
+-- A plan as it may travel: checked shape and caps; nil when anything is off.
+function Plan.Validate(v)
+    if type(v) ~= "table" or type(v.week) ~= "number" or type(v.raids) ~= "table" or #v.raids > Plan.MAX_RAIDS then return nil end
+    local out = { week = v.week, mode = v.mode == "keep" and "keep" or "fresh", raids = {}, reasons = {}, ev = {} }
+    for _, r in ipairs(v.raids) do
+        if type(r) ~= "table" or type(r.id) ~= "string" or (r.size ~= 10 and r.size ~= 20 and r.size ~= 40)
+            or type(r.night) ~= "number" or r.night < 1 or r.night > 7 or type(r.gid) ~= "number"
+            or type(r.seats) ~= "table" or #r.seats > r.size then return nil end
+        local seats = {}
+        for _, s in ipairs(r.seats) do
+            if type(s) ~= "table" or type(s.k) ~= "string" or #s.k > 80 or not Org.ROLE_KEYS[s.r] then return nil end
+            seats[#seats + 1] = { k = AmazingHub:LocalMemberKey(s.k), r = s.r }
+        end
+        out.raids[#out.raids + 1] = { id = r.id, size = r.size, gid = r.gid, night = r.night,
+            lead = type(r.lead) == "string" and AmazingHub:LocalMemberKey(r.lead) or nil, seats = seats,
+            second = r.second == true or nil, of = type(r.of) == "string" and r.of or nil }
+    end
+    if type(v.reasons) == "table" then
+        for k, bySize in pairs(v.reasons) do
+            if type(k) == "string" and type(bySize) == "table" then
+                local m = {}
+                for size, why in pairs(bySize) do
+                    if (size == 10 or size == 20 or size == 40) and type(why) == "string" and #why <= 60 then m[size] = why end
+                end
+                out.reasons[AmazingHub:LocalMemberKey(k)] = m
+            end
+        end
+    end
+    if type(v.ev) == "table" then
+        for id, ev in pairs(v.ev) do if type(id) == "string" and type(ev) == "string" then out.ev[id] = ev end end
+    end
+    return out
+end
+
+local function holder(plan, raidId, key)
+    local raid = plan and raidOf(plan, raidId)
+    if not raid then return nil end
+    local i = seatIndex(raid, key)
+    return i and raid.seats[i] or nil, raid
+end
+
+-- An answer is kept when its sender holds the seat in the plan this client has, and it is newer.
+local function takeAnswer(week, raidId, key, a, t)
+    local plan = Plan.Published(week)
+    if not holder(plan, raidId, key) then return false end
+    if (a ~= "yes" and a ~= "no") or type(t) ~= "number" then return false end
+    local ans = Plan.Answers(week)
+    ans[raidId] = ans[raidId] or {}
+    local held = ans[raidId][key]
+    if held and held.t >= t then return false end
+    ans[raidId][key] = { a = a, t = t }
+    return true
+end
+Plan.TakeAnswer = takeAnswer
+
+local function onPlan(env, sender)
+    if not (AmazingHub.IsOfficerByName and AmazingHub:IsOfficerByName(sender)) then return end
+    local d, o = env.data, db()
+    if type(d) ~= "table" or not o then return end
+    local v = Plan.Validate(d.v)
+    if not v then return end
+    Org.NoteHeard("p" .. v.week)
+    if Org.DocNewer(o.plans[v.week], d) then
+        o.plans[v.week] = { rev = d.rev, at = d.at, by = type(d.by) == "string" and d.by:sub(1, 48) or short(sender), v = v }
+        for id, ev in pairs(v.ev or {}) do o.events[id] = ev end
+    end
+    if type(d.ans) == "table" then
+        for raidId, byKey in pairs(d.ans) do
+            if type(byKey) == "table" then
+                for key, a in pairs(byKey) do
+                    if type(a) == "table" then takeAnswer(v.week, raidId, AmazingHub:LocalMemberKey(key), a.a, a.t) end
+                end
+            end
+        end
+    end
+    if Org.OnChanged then pcall(Org.OnChanged) end
+end
+
+local function onAnswer(env, sender)
+    local d = env.data
+    if type(d) ~= "table" or type(d.w) ~= "number" or type(d.id) ~= "string" then return end
+    local key = AmazingHub:LocalMemberKey(sender)
+    if takeAnswer(d.w, d.id, key, d.a, d.t) and Org.OnChanged then pcall(Org.OnChanged) end
+end
+
+-- A seated member: "I'll be there" / "Can't make it". Also the calendar's own answer for the raid's event.
+function Plan.Answer(week, raidId, yes)
+    local key = Org.MyKey()
+    local plan = Plan.Published(week)
+    local seat = holder(plan, raidId, key)
+    if not seat then return nil, "You hold no seat in that raid." end
+    local a, t = yes and "yes" or "no", serverNow()
+    takeAnswer(week, raidId, key, a, t)
+    publish("answer", { w = week, id = raidId, a = a, t = t }, "NORMAL")
+    local o, Cal = db(), AmazingHub.Calendar
+    local ev = o and o.events[raidId]
+    if Cal and Cal.Rsvp and ev then pcall(Cal.Rsvp, Cal, ev, a, Org.ROLE_KEYS[seat.r]) end
+    if Org.OnChanged then pcall(Org.OnChanged) end
+    return a
+end
+
+function Plan.MyAnswer(week, raidId)
+    local a = Plan.Answers(week)[raidId]
+    return a and a[Org.MyKey()] or nil
+end
+
+-- Officers: put a backup into the seat of `outKey` (who said no, or an open seat when outKey is nil).
+function Plan.PutIn(week, raidId, outKey, inKey, role)
+    if not isOfficer() then return nil, "Only officers and raid leads can put a backup in." end
+    local plan = Plan.Published(week)
+    if not plan then return nil end
+    local copy = Plan.Copy(plan)
+    local raid = raidOf(copy, raidId)
+    if not raid then return nil end
+    if outKey then
+        local i = seatIndex(raid, outKey)
+        if i then role = role or raid.seats[i].r; table.remove(raid.seats, i) end
+        copy.reasons[outKey] = copy.reasons[outKey] or {}
+        copy.reasons[outKey][raid.size] = "said they cannot make it"
+    end
+    if seatIndex(raid, inKey) then return nil end
+    table.insert(raid.seats, { k = inKey, r = role or "D" })
+    if copy.reasons[inKey] then copy.reasons[inKey][raid.size] = nil end
+    return Plan.Publish(copy)
+end
+
+-- The week's raids for this character: seats (with the answer), backup chances, and reasons.
+function Plan.Mine(week)
+    local plan = Plan.Published(week)
+    local key = Org.MyKey()
+    local out = { seats = {}, backup = {}, reasons = {} }
+    if not plan or not key then return out end
+    local mine = Org.Mine()
+    local seatedNights, seatedSizes = {}, {}
+    for _, raid in ipairs(plan.raids) do
+        local i = seatIndex(raid, key)
+        if i then
+            out.seats[#out.seats + 1] = { raid = raid, role = raid.seats[i].r, answer = Plan.MyAnswer(week, raid.id) }
+            seatedNights[raid.night], seatedSizes[raid.size] = true, true
+        end
+    end
+    if type(mine) == "table" and not mine.off then
+        local keys = Org.WeekKeys(week)
+        local sizes = AmazingHub.OrgPool and AmazingHub.OrgPool.sizesOf(mine.s) or {}
+        for _, raid in ipairs(plan.raids) do
+            local state = Org.StateOn(mine, raid.night, keys[raid.night])
+            local wants = false
+            for _, s in ipairs(sizes) do if s == raid.size then wants = true end end
+            if wants and (state == "W" or state == "C" or state == "B") and not seatedNights[raid.night]
+                and not seatedSizes[raid.size] then
+                out.backup[#out.backup + 1] = raid
+            end
+        end
+    end
+    for size, why in pairs(plan.reasons[key] or {}) do out.reasons[#out.reasons + 1] = { size = size, why = why } end
+    table.sort(out.seats, function(a, b) return a.raid.night < b.raid.night end)
+    table.sort(out.reasons, function(a, b) return a.size > b.size end)
+    return out
+end
+
+----------------------------------------------------------------------
+-- Catch-up: the plans in the digest, "want p<week>", and the calendar events re-sent (ORG_AUDIT item 5)
+----------------------------------------------------------------------
+local function weeksNow()
+    local n = Org.WeekNum(serverNow())
+    return { n, n + 1 }
+end
+Plan.WeeksNow = weeksNow
+
+local function answerCount(week)
+    local c = 0
+    for _, byKey in pairs(Plan.Answers(week)) do for _ in pairs(byKey) do c = c + 1 end end
+    return c
+end
+
+Org.DigestParts = Org.DigestParts or {}
+table.insert(Org.DigestParts, function(d)
+    d.p = {}
+    for _, w in ipairs(weeksNow()) do
+        local _, doc = Plan.Published(w)
+        if doc then d.p[tostring(w)] = { r = doc.rev, a = answerCount(w) } end
+    end
+end)
+
+Org.DigestChecks = Org.DigestChecks or {}
+table.insert(Org.DigestChecks, function(d, lack)
+    if type(d.p) ~= "table" then return end
+    for _, w in ipairs(weeksNow()) do
+        local e = d.p[tostring(w)]
+        if type(e) == "table" and type(e.r) == "number" then
+            local _, doc = Plan.Published(w)
+            local myRev = doc and doc.rev or 0
+            if e.r > myRev or (e.r == myRev and type(e.a) == "number" and e.a > answerCount(w)) then
+                lack["p" .. w] = true
+            end
+        end
+    end
+end)
+
+Org.Answerers = Org.Answerers or {}
+Org.Answerers.p = function(kind)
+    local w = tonumber(kind:match("^p(%d+)$"))
+    if not w then return false end
+    local _, doc = Plan.Published(w)
+    if not doc then return false end
+    publish("plan", { rev = doc.rev, at = doc.at, by = doc.by, v = doc.v, ans = Plan.Answers(w) }, "NORMAL")
+    return true
+end
+
+Org.Handlers = Org.Handlers or {}
+Org.Handlers.plan = onPlan
+Org.Handlers.answer = onAnswer
+
+-- Officers: the plan's calendar events again, at the revision each already has, so a client that missed one
+-- (offline when it was made, or an older pack) gets it; clients that have it drop the copy.
+local lastResend = -1e9
+function Plan.ResendEvents(force)
+    if not isOfficer() then return 0 end
+    local now = serverNow()
+    if not force and now - lastResend < Plan.RESEND_EVERY then return 0 end
+    local Cal, SS, o = AmazingHub.Calendar, AmazingHub.SyncService, db()
+    if not (Cal and Cal.GetEvents and SS and SS.GetRevision and o) then return 0 end
+    lastResend = now
+    local events, sent = Cal:GetEvents(), 0
+    for _, w in ipairs(weeksNow()) do
+        local plan = Plan.Published(w)
+        for _, raid in ipairs(plan and plan.raids or {}) do
+            local id = o.events[raid.id]
+            local e = id and events[id]
+            local ok, rev = pcall(SS.GetRevision, SS, "event", id)
+            if e and ok and type(rev) == "number" and rev > 0 then
+                SS:Publish("event", e.canceled and "cancel" or "update", e.canceled and { id = id } or { event = {
+                    id = e.id, title = e.title, when = e.when, size = e.size, note = e.note, kind = e.kind,
+                    author = e.author, createdAt = e.createdAt, shareAlliance = e.shareAlliance, series = e.series,
+                } }, { rev = rev })
+                sent = sent + 1
+            end
+        end
+    end
+    return sent
+end
+Org.AfterAnswer = Org.AfterAnswer or {}
+table.insert(Org.AfterAnswer, Plan.ResendEvents)
+
+return Plan

@@ -1,5 +1,5 @@
 """Hub data outside the game (shared/schema.md 8): every member's professions and recipes, the guild bank (tabs,
-money, ledger) and the officers' alt links, read from Amazing Hub's own SavedVariables file (AmazingHub.lua) and
+money, ledger), the officers' alt links, and the raid organisation (sign-ups, published weeks, counts; 0.9.0), read from Amazing Hub's own SavedVariables file (AmazingHub.lua) and
 merged into the same SQLite file as the chat archive. Companion and bot use the same tables and merge rules, so
 several collectors uploading the same data produce each row once. Same pattern as loot.py (section 7).
 
@@ -20,7 +20,7 @@ from .svparse import as_dict, as_list
 
 log = logging.getLogger(__name__)
 
-ROW_TYPES = ("prof", "bank_tab", "bank_money", "bank_log", "altlink")
+ROW_TYPES = ("prof", "bank_tab", "bank_money", "bank_log", "altlink", "signup", "raidplan", "raidstats")
 
 DDL = """
 CREATE TABLE IF NOT EXISTS hub_profs(
@@ -45,6 +45,19 @@ CREATE TABLE IF NOT EXISTS alt_links(
   guild TEXT NOT NULL, alt TEXT NOT NULL, main TEXT, author TEXT, ts INTEGER NOT NULL DEFAULT 0,
   removed INTEGER NOT NULL DEFAULT 0, legacy INTEGER NOT NULL DEFAULT 0, uploaded INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (guild, alt));
+-- Raid organisation (0.9.0, docs/dev/organisation-instructions.md 8): each record kept whole as the hub wrote it
+-- (JSON), so a later format of the addon can read it back.
+CREATE TABLE IF NOT EXISTS raid_signups(
+  guild TEXT NOT NULL, member TEXT NOT NULL, name TEXT NOT NULL, at INTEGER NOT NULL, off INTEGER NOT NULL DEFAULT 0,
+  rec TEXT NOT NULL, uploaded INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (guild, member));
+CREATE TABLE IF NOT EXISTS raid_plans(
+  guild TEXT NOT NULL, week INTEGER NOT NULL, rev INTEGER NOT NULL, at INTEGER NOT NULL, by TEXT,
+  plan TEXT NOT NULL, answers TEXT NOT NULL DEFAULT '{}', uploaded INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (guild, week));
+CREATE TABLE IF NOT EXISTS raid_stats(
+  guild TEXT NOT NULL PRIMARY KEY, rev INTEGER NOT NULL, at INTEGER NOT NULL, by TEXT, stats TEXT NOT NULL,
+  uploaded INTEGER NOT NULL DEFAULT 0);
 """
 
 
@@ -60,11 +73,14 @@ class HubResult:
     money: int = 0
     log_new: int = 0
     alts: int = 0
+    signups: int = 0
+    plans: int = 0
+    stats: int = 0
     skipped: int = 0
 
     @property
     def changed(self) -> int:
-        return self.profs + self.tabs + self.money + self.log_new + self.alts
+        return self.profs + self.tabs + self.money + self.log_new + self.alts + self.signups + self.plans + self.stats
 
     def add(self, other: "HubResult") -> None:
         for k in self.__dataclass_fields__:
@@ -72,7 +88,8 @@ class HubResult:
 
     def summary(self) -> str:
         return (f"hub: professions {self.profs}, bank tabs {self.tabs}, money {self.money},"
-                f" ledger +{self.log_new}, alt links {self.alts}")
+                f" ledger +{self.log_new}, alt links {self.alts}, raid sign-ups {self.signups}, raid weeks {self.plans},"
+                f" raid counts {self.stats}")
 
 
 def _int(v: Any) -> int | None:
@@ -162,6 +179,25 @@ def rows_from_hub(gdb: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
         out["altlink"].append({"alt": alt, "main": _str(e.get("main")) or None, "author": _str(e.get("author")),
                                "t": _int(e.get("ts")) or 0, "removed": bool(e.get("removed")),
                                "legacy": bool(e.get("legacy"))})
+    org = as_dict(gdb.get("org"))
+    for key, e in as_dict(org.get("signups")).items():
+        rec = as_dict(as_dict(e).get("rec"))
+        if not isinstance(key, str) or not _int(rec.get("at")):
+            continue
+        out["signup"].append({"member": member_of(key), "name": name_of(key), "at": _int(rec.get("at")),
+                              "off": bool(rec.get("off")), "rec": rec})
+    for wk, doc in as_dict(org.get("plans")).items():
+        doc = as_dict(doc)
+        week, rev = _int(wk), _int(doc.get("rev"))
+        if not week or not rev or not isinstance(doc.get("v"), dict):
+            continue
+        answers = as_dict(as_dict(org.get("answers")).get(wk)) or as_dict(as_dict(org.get("answers")).get(week))
+        out["raidplan"].append({"week": week, "rev": rev, "at": _int(doc.get("at")) or 0, "by": _str(doc.get("by")),
+                                "plan": doc["v"], "answers": answers})
+    stats = as_dict(org.get("statsDoc"))
+    if _int(stats.get("rev")) and isinstance(stats.get("v"), dict):
+        out["raidstats"].append({"rev": _int(stats.get("rev")), "at": _int(stats.get("at")) or 0,
+                                 "by": _str(stats.get("by")), "stats": stats["v"]})
     return out
 
 
@@ -171,7 +207,7 @@ def merge(db: sqlite3.Connection, guild: str, kind: str, rows: Iterable[dict[str
           collector: str | None) -> HubResult:
     res = HubResult()
     fn = {"prof": _merge_prof, "bank_tab": _merge_tab, "bank_money": _merge_money, "bank_log": _merge_log,
-          "altlink": _merge_alt}.get(kind)
+          "altlink": _merge_alt, "signup": _merge_signup, "raidplan": _merge_plan, "raidstats": _merge_stats}.get(kind)
     if fn is None:
         return res
     with db:
@@ -248,6 +284,45 @@ def _merge_alt(db, guild, r, collector, res):
     res.alts += 1
 
 
+def _merge_signup(db, guild, r, collector, res):
+    at, member = int(r["at"]), str(r["member"])
+    old = db.execute("SELECT at FROM raid_signups WHERE guild=? AND member=?", (guild, member)).fetchone()
+    if old and old[0] >= at:
+        return
+    db.execute("INSERT INTO raid_signups(guild, member, name, at, off, rec, uploaded) VALUES(?,?,?,?,?,?,0)"
+               " ON CONFLICT(guild, member) DO UPDATE SET name=excluded.name, at=excluded.at, off=excluded.off,"
+               " rec=excluded.rec, uploaded=0",
+               (guild, member, str(r.get("name") or member), at, int(bool(r.get("off"))),
+                json.dumps(r.get("rec") or {}, sort_keys=True)))
+    res.signups += 1
+
+
+def _merge_plan(db, guild, r, collector, res):
+    week, rev, at = int(r["week"]), int(r["rev"]), int(r.get("at") or 0)
+    answers = json.dumps(r.get("answers") or {}, sort_keys=True)
+    old = db.execute("SELECT rev, at, answers FROM raid_plans WHERE guild=? AND week=?", (guild, week)).fetchone()
+    if old and (old[0], old[1]) > (rev, at):
+        return
+    if old and (old[0], old[1]) == (rev, at) and len(old[2]) >= len(answers):
+        return   # the same week, no answers more than held
+    db.execute("INSERT INTO raid_plans(guild, week, rev, at, by, plan, answers, uploaded) VALUES(?,?,?,?,?,?,?,0)"
+               " ON CONFLICT(guild, week) DO UPDATE SET rev=excluded.rev, at=excluded.at, by=excluded.by,"
+               " plan=excluded.plan, answers=excluded.answers, uploaded=0",
+               (guild, week, rev, at, r.get("by"), json.dumps(r["plan"], sort_keys=True), answers))
+    res.plans += 1
+
+
+def _merge_stats(db, guild, r, collector, res):
+    rev, at = int(r["rev"]), int(r.get("at") or 0)
+    old = db.execute("SELECT rev, at FROM raid_stats WHERE guild=?", (guild,)).fetchone()
+    if old and (old[0], old[1]) >= (rev, at):
+        return
+    db.execute("INSERT INTO raid_stats(guild, rev, at, by, stats, uploaded) VALUES(?,?,?,?,?,0)"
+               " ON CONFLICT(guild) DO UPDATE SET rev=excluded.rev, at=excluded.at, by=excluded.by,"
+               " stats=excluded.stats, uploaded=0", (guild, rev, at, r.get("by"), json.dumps(r["stats"], sort_keys=True)))
+    res.stats += 1
+
+
 def import_hub(db: sqlite3.Connection, data: dict[str, Any], guild_names: dict[str, str], collector: str) -> HubResult:
     """Companion: a parsed AmazingHub.lua into the spool."""
     total = HubResult()
@@ -279,6 +354,14 @@ def pending(db: sqlite3.Connection, guild: str) -> list[tuple[str, dict[str, Any
     for r in db.execute("SELECT * FROM alt_links WHERE guild=? AND uploaded=0", (guild,)):
         out.append(("altlink", {"alt": r["alt"], "main": r["main"], "author": r["author"], "t": r["ts"],
                                 "removed": bool(r["removed"]), "legacy": bool(r["legacy"])}))
+    for r in db.execute("SELECT * FROM raid_signups WHERE guild=? AND uploaded=0", (guild,)):
+        out.append(("signup", {"member": r["member"], "name": r["name"], "at": r["at"], "off": bool(r["off"]),
+                               "rec": json.loads(r["rec"])}))
+    for r in db.execute("SELECT * FROM raid_plans WHERE guild=? AND uploaded=0", (guild,)):
+        out.append(("raidplan", {"week": r["week"], "rev": r["rev"], "at": r["at"], "by": r["by"],
+                                 "plan": json.loads(r["plan"]), "answers": json.loads(r["answers"])}))
+    for r in db.execute("SELECT * FROM raid_stats WHERE guild=? AND uploaded=0", (guild,)):
+        out.append(("raidstats", {"rev": r["rev"], "at": r["at"], "by": r["by"], "stats": json.loads(r["stats"])}))
     return out
 
 
@@ -297,3 +380,11 @@ def mark_uploaded(db: sqlite3.Connection, guild: str, rows: list[tuple[str, dict
                 db.execute("UPDATE bank_log SET uploaded=1 WHERE guild=? AND id=?", (guild, r["id"]))
             elif kind == "altlink":
                 db.execute("UPDATE alt_links SET uploaded=1 WHERE guild=? AND alt=? AND ts=?", (guild, r["alt"], r["t"]))
+            elif kind == "signup":
+                db.execute("UPDATE raid_signups SET uploaded=1 WHERE guild=? AND member=? AND at=?",
+                           (guild, r["member"], r["at"]))
+            elif kind == "raidplan":
+                db.execute("UPDATE raid_plans SET uploaded=1 WHERE guild=? AND week=? AND rev=? AND at=?",
+                           (guild, r["week"], r["rev"], r["at"]))
+            elif kind == "raidstats":
+                db.execute("UPDATE raid_stats SET uploaded=1 WHERE guild=? AND rev=? AND at=?", (guild, r["rev"], r["at"]))
