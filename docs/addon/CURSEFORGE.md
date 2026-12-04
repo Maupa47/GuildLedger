@@ -164,6 +164,8 @@ Amazing Hub:
 - Craft orders: no "materials delivered" step and no trade bars; each order says who brings the
   materials. "Ask them" on an enchant whispers the enchanter.
 - /amazing compat shows what you can do about a feature that stepped back on its own line, in gold.
+
+For officers who collect: the raid sign-ups, published weeks and counts go into the guild's archive too.
 ```
 
 ## Changelog for 0.8.0
