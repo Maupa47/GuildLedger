@@ -25,8 +25,9 @@ A guild window and a silent guild-chat helper for WoW: Forever: roster, professi
 ```markdown
 # Amazing Forever Guild Pack
 
-Everything a **WoW: Forever** guild needs in one install: a clean guild window, every member's professions and
-recipes at a glance, and a silent helper that keeps your guild's chat log complete for your officers.
+Everything a **WoW: Forever** guild needs in one install: a guild window for every member, raid sign-ups and
+weekly raid planning, one fair loot system, every member's professions and recipes, and a silent helper that
+keeps your guild's chat log complete for your officers.
 
 The pack contains two addons. Each works on its own; together they show each other's information.
 
@@ -34,19 +35,22 @@ The pack contains two addons. Each works on its own; together they show each oth
 
 ## 🏰 Amazing Hub — your guild window (`/amazing`)
 
-- **Roster** — who is online, rank, class, last seen and alts, at a glance.
-- **Professions & recipes** — every member's professions and *known recipes*. Looking for a crafter?
-  `/amazing craft <item>` tells you who can make it.
-- **Guild** — calendar, activity and polls.
-- **Ledger** — the state of GuildLedger and the Discord link box.
-- **Settings** — tidy fold-out sections; *World map* lets you style the guild members' dots: round or square,
-  size, outline and a colour for every class.
-- **Raids** — sign up for your guild's raids once (roles, raids, the nights that suit you); officers plan the
-  week, publish it, and you answer *I'll be there* or *Can't make it*. Raid leads invite with one click.
-- **Loot** — one set of loot rules for the whole guild: points with a fixed price, main spec before off spec.
-  Your points show on every roll.
-- **Search** — the box in the title bar finds members, recipes, items, the guild bank, settings and places.
-- **A short tour** shows the important places the first time you open the hub (`/amazing tour` any time).
+- **Now** — what matters to you right now, as widgets you choose, order and size: your next raid, what needs
+  you, craft orders, guild chat, activity, the guild bank and more.
+- **Raids** — sign up once: your roles in order, the raids you want (10, 20, 40), how many nights a week and the
+  nights that suit you. Officers plan the week (the addon proposes it, they adjust it) and publish it to the guild
+  calendar. You see your raids under *This week* and answer **I'll be there** or **Can't make it**; the raid lead
+  puts a backup in. Raid leads invite everyone with one click per step.
+- **Loot** — one set of loot rules for the whole guild: points with a fixed price, main spec before off spec,
+  then the most points, then the roll. Prices show on the roll buttons; your points show on every roll.
+- **Roster** — every member with rank, class, level, item level, last seen and professions; the columns are yours
+  to choose.
+- **Crafts** — who in the guild can craft what, with materials and what teaches the recipe. Send a craft order to
+  everyone or to one crafter (who gets a whisper); each order says who brings the materials.
+- **Search** — the box in the title bar finds members (also by rank or class), recipes, items, the guild bank,
+  every setting and places like "raid sign-up". Words may come in any order.
+- **Guild** — calendar, activity and polls. **Bank** — the guild bank's contents. **Ledger** — the Discord link.
+- **A short tour** shows the important places the first time you open the hub.
 - **Classic or Modern look** — looks like the game's own windows by default; *Settings → Interface style*
   switches to a flat, dark Modern look.
 
@@ -61,17 +65,23 @@ channel. Lines an officer has received are deleted from your copy right away.
 
 - **No setup, no chat spam, no windows.** Nothing appears unless you type a command.
 - **Guild members on the world map:** see where your guildmates are on the map of your zone, as class-coloured
-  dots you can restyle. Never shown inside instances or during boss fights, never saved. `/gl map share off`
-  hides you; `/gl map pins off` hides the dots.
+  dots you can restyle. Never shown inside instances or during boss fights, never saved.
 - **Discord link (opt-in):** type `/link` in your guild's Discord, then `/gl link CODE` in game (or use the box
-  in the hub's Ledger tab) and confirm in Discord. Officers can then give Discord roles by guild rank.
-  `/unlink` removes it at any time.
+  in the hub's Ledger tab) and confirm in Discord.
+
+## ⌨️ Most important commands
 
 | Command | |
 |---|---|
+| `/amazing` | open the guild window |
+| `/amazing tour` | the tour of the important places again |
+| `/amazing help` | all hub commands |
+| `/amazing craft <item>` | who in the guild can craft it |
+| `/amazing search <text>` | search everything |
+| `/amazing compat` | what stepped back because of another addon, and a report to copy for Discord |
 | `/gl status` | what GuildLedger is doing right now, in plain words |
-| `/gl who` | everyone online with GuildLedger |
-| `/amazing` | open the guild window (`/amazing help` for all commands) |
+| `/gl link CODE` | link your character to the guild's Discord |
+| `/gl map share off` · `/gl map pins off` | hide yourself on the map · hide the dots |
 
 ## 🔒 Safe by design
 
@@ -83,25 +93,31 @@ channel. Lines an officer has received are deleted from your copy right away.
 
 ## 🛡️ For guild officers
 
-GuildLedger is the in-game half of a guild logging system: officers who run it as a *collector* send the guild
-chat and every join, leave, kick and rank change to a permanent archive and to Discord. That part needs a small
-companion program and a personal upload link from your guild's GuildLedger admin; it is **not** part of this
-download. In game: `/gl collector on`, then `/reload`.
+- **Raids → Organisation:** *Planning* (the sign-ups in numbers, what limits the raids, approving raid leads, all
+  settings), *Draft* (**Propose**, change seats by hand, **Publish**), *Raid night* (invite, who is missing,
+  **Close the night** counts who came).
+- **Loot:** award and charge points, the raid's boss kills pay by themselves; the numbers (price, off-spec share,
+  cap, floor) are the guild's and reach every officer.
+- GuildLedger is the in-game half of a guild logging system: officers who run it as a *collector* send the guild
+  chat, every join, leave, kick and rank change, and the raid sign-ups to a permanent archive and to Discord. That
+  part needs a small companion program and a personal upload link from your guild's admin; it is **not** part of
+  this download. In game: `/gl collector on`, then `/reload`.
 
 Guilds that don't use the logging system can still use everything else; GuildLedger then simply does nothing.
 
 ## 🧩 Works with other addons
 
-Tested in game with every common UI suite on WoW: Forever: EllesmereUI, ClassicUI Forever, ForeverUI, NDui,
-DaylightUI, FlareUI, GW2 UI, SpartanUI, LUI, and with MoveAny, BlizzMove, BetterBlizzFrames and DarkMode.
-About 400 more addons were checked by reading their code; none clashes. Known limits:
+Tested in game with every common UI suite on WoW: Forever — **EllesmereUI**, **ClassicUI Forever**, **ForeverUI**,
+**NDui**, **DaylightUI**, **FlareUI**, **GW2 UI**, **SpartanUI**, **LUI** — and with **MoveAny**, **BlizzMove**,
+**BetterBlizzFrames** and **DarkMode**. About **400 more addons** were checked by reading their code; none clashes.
+Known limits:
 
 - **ClassicUI Forever** and **EllesmereUI** (its Guild & Communities skin) keep the guild key for their own guild
   window; open the hub with `/amazing`, its key binding, the minimap button or the game's addon menu. In
   EllesmereUI you can switch that skin off (`/eui` → Blizzard Skins+ → Blizzard Window Skins → Guild &
   Communities) and the guild key opens the hub again.
 - If a feature keeps failing next to another addon, it switches itself off quietly and the hub's footer says
-  "1 off". `/amazing compat` shows why and gives a report you can copy into your guild's Discord.
+  "1 off". `/amazing compat` shows why and what to do, and gives a report you can copy into your guild's Discord.
 
 ## Privacy
 
