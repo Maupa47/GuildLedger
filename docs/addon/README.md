@@ -80,7 +80,8 @@ A guild window with:
   spec, then the most points, then the roll). *Rules* explains them, *Points* shows the standings. Officers award
   and charge points there.
 - **Trials**: off by default; tick it in *Settings → Modules* if your guild uses it
-- **Tour**: the first time you open the hub a short tour shows the important places; `/amazing tour` again.
+- **Tour**: the first time you open the hub a guided tour leads you through the important places, ending on the raid
+  sign-up (about a minute; closing the hub pauses it); `/amazing tour` again.
 
 Shift + click links items from any hub list (materials, wishlists, loot, search results). Every search field has
 an × to empty it. A hub window comes to the front when it opens or is clicked; a window closed while folded to

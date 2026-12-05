@@ -1090,7 +1090,18 @@ Result: (pending)
 
 | # | Do | Expect |
 |---|---|---|
-| P9-1 | an account that never saw the tour: open the hub | after a moment a box beside the window: "Welcome to Amazing Hub", 1 / 11; **Next** opens each tab in turn (Now, search, Roster, Crafts, Raids > Organisation twice, Loot, Guild calendar, Ledger, Settings); **Done** closes it; it does not come back; `/amazing tour` shows it again |
+| P9-1 | an account that never saw the tour: open the hub | after a moment the Now page, a pulsing gold frame around the window, a small box in its middle: "Amazing Hub", 1 / 14, **no close button**; **Next** is grey for about a second and a half |
+| P9-1a | Next, Next | the gold frame goes around the widgets, then around the "Adjust widgets" card; the rest of the window is dimmed; the box jumps each time (right of the window, then under the card) |
+| P9-1b | Next: "Search" | the search box is framed, green line "Type two letters.", no Next; type two letters: the step moves on by itself, the result list is framed; Next empties the box |
+| P9-1c | Next | "Classic Guild UI": the footer link is framed, the box above it |
+| P9-1d | "Click the Crafts tab." | the Crafts tab is framed and nothing happens until you click it; then Crafts is framed. The same for **Settings** and **Raids** |
+| P9-1e | after the Raids tab | "This week" is shown and framed; Next; "Click My sign-up." frames that button; click it: "Sign up!" with **Done** (on a character below level 58: "Opens at level 58. ...") |
+| P9-1f | **Done** | the tour is gone, you are on Raids > Organisation > My sign-up; it does not come back; `/amazing tour` shows it again, now **with** a close button |
+| P9-1g | on any step: close the hub (ESC), open it again; enter combat | the box and the frame disappear with the hub and in combat; back on the same step afterwards; nothing is marked as seen |
+| P9-1h | on a "Click the ... tab." step: wait 20 seconds; or make the window so narrow that the tab moves into the » menu | a Next appears that opens the tab itself |
+| P9-1i | on a step that shows a tab: click another tab | within a second you are back on the step's tab |
+| P9-1j | `/amazing tour skip` | the tour ends and counts as seen (for officers who help somebody) |
+| P9-1k | look at the gold frame and the dimming in both styles (Classic, Modern), at UI scale 0.8 and 1.2, with the window at the right screen edge | the frame sits on the feature, the dimming covers the window and nothing else, the box stays on the screen |
 | P9-2 | Roster | no left panel; Rank and Class columns (an account that chose its own columns keeps them) |
 | P9-3 | someone with roles set (or a raid sign-up) writes in guild chat | no icons at first (off by default); Settings > Chat > "Role icons" on: icons in front of the line; off again removes them |
 | P9-4 | search "bank guild", "officer", "priest", "raid sign", a word from a setting you never opened | Guild bank; members of that rank / class; the place "Raid sign-up"; the setting (click: Settings opens on its page) |

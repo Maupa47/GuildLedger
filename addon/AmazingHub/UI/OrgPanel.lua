@@ -331,4 +331,9 @@ function AmazingHub:CreateOrgPanel(panel)
     panel:HookScript("OnShow", showButtons)
     showButtons()
     panel.SelectView = select
+    -- For the tour (Tour.lua): each view's button and frame, and which view shows.
+    panel.views = {}
+    for _, v in ipairs(views) do panel.views[v.key] = { button = v.button, frame = v.frame } end
+    panel.ActiveView = function() return active end
+    AmazingHub.OrgPanelFrame = panel
 end

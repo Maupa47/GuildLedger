@@ -50,7 +50,7 @@ The pack contains two addons. Each works on its own; together they show each oth
 - **Search** — the box in the title bar finds members (also by rank or class), recipes, items, the guild bank,
   every setting and places like "raid sign-up". Words may come in any order.
 - **Guild** — calendar, activity and polls. **Bank** — the guild bank's contents. **Ledger** — the Discord link.
-- **A short tour** shows the important places the first time you open the hub.
+- **A guided tour** leads you through the important places the first time you open the hub (about a minute).
 - **Classic or Modern look** — looks like the game's own windows by default; *Settings → Interface style*
   switches to a flat, dark Modern look.
 
@@ -133,6 +133,17 @@ three times a session.
 
 Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS* — thank you!
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
+```
+
+## Changelog for 0.9.1
+
+```
+Amazing Hub:
+- The tour is now a guided tour that leads you through the hub once (about a minute): a gold frame
+  shows each feature, you type in the search and click the tabs yourself, and it ends on the raid
+  sign-up. Closing the hub only pauses it; it continues where you left. Everyone sees it once, also
+  those who already saw the short tour of 0.9.0.
+- /amazing tour shows it again (with a close button); /amazing tour skip ends it.
 ```
 
 ## Changelog for 0.9.0

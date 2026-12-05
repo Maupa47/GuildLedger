@@ -24,6 +24,11 @@ then); the bot then holds chat 60 s before posting.
 
 ## Next steps (in order)
 
+**Everything not tested, not measured or not built yet, in one list: `docs/dev/OPEN.md` (2026-12-05).**
+
+**0.9.0 released 2026-12-05 (CurseForge). 0.9.1 (2026-12-05): the guided tour (`addon/hub-extra/Tour.lua`, Tour.VERSION 2,
+so everyone sees it once more); checks P9-1 to P9-1k.**
+
 **Paused 2026-12-01 by the admin, come back to it after loot and raid organisation:** Sign-up 2 in Discord
 (docs/dev/signup-instructions.md). Done: F0 and F1 (below, not committed when paused, not deployed). Still to
 do: deploy and run F0-1 to F0-5 in `docs/dev/INGAME_TESTS.md`; phases F2 (the conversation, `/setup signup`),
@@ -94,7 +99,8 @@ pages), L4 (Discord), the release.
 0.9.0 prepared 2026-12-04 (not committed, not tested in game): the sign-ups are safe (kept whole in the archive by
 the companion and the bot: raid_signups, raid_plans, raid_stats; later fields kept by older clients; own sign-ups
 mirrored account-wide and restored after /amazing reset); the tour (`addon/hub-extra/Tour.lua`, once per account,
-`/amazing tour`); roster without the left panel, rank a default column; role icons in guild chat; search with
+`/amazing tour`; since 2026-12-05 a guided tutorial that has to be gone through: a frame on each feature, the
+player clicks search, tabs and My sign-up themselves, no close button, ends on the raid sign-up; checks P9-1 to P9-1k); roster without the left panel, rank a default column; role icons in guild chat; search with
 words in any order, members by rank or class, every settings page indexed, places; craft orders without the
 materials step and the trade bars, "Ask them" whispers for an enchant; the compat report's "What to do" apart and
 in gold. Versions 0.9.0; changelog in docs/addon/CURSEFORGE.md; README updated. Checks P9-1 to P9-9.

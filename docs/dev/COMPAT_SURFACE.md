@@ -10,14 +10,14 @@ The exact global reads and writes come from the compiled code (`test_compat.py`)
 ### GuildLedger
 
 - Interface: `16001`
-- Version: `0.8.0`
+- Version: `0.9.1`
 - SavedVariables: `GuildLedgerDB`
 - files loaded: 13 (0 XML)
 
 ### AmazingHub
 
 - Interface: `16001`
-- Version: `0.8.0`
+- Version: `0.9.1`
 - SavedVariables: `AmazingHubDB`
 - OptionalDeps: `GuildLedger, AmazingHubDev`
 - files loaded: 218 (0 XML)
@@ -180,6 +180,8 @@ Named frames (`…` = a name built at run time from this start):
 - `AmazingHubTabMenu`
 - `AmazingHubTalentViewer`
 - `AmazingHubTour`
+- `AmazingHubTourMark`
+- `AmazingHubTourShade`
 - `AmazingHubTradeCouncil`
 - `AmazingHubTrialScroll`
 - `AmazingHubWarnDialog`
@@ -1735,20 +1737,20 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/UI/OrgWeek.lua:70 (frame script)
 - AmazingHub/UI/OrgNight.lua:260 (frame script)
 - AmazingHub/UI/OrgPanel.lua:76 (frame script)
-- AmazingHub/UI/OrgPanel.lua:123 (frame script)
-- AmazingHub/UI/OrgPanel.lua:147 (frame script)
-- AmazingHub/UI/OrgPanel.lua:168 (frame script)
-- AmazingHub/UI/OrgPanel.lua:186 (frame script)
-- AmazingHub/UI/OrgPanel.lua:193 (frame script)
-- AmazingHub/UI/OrgPanel.lua:198 (frame script)
-- AmazingHub/UI/OrgPanel.lua:316 (frame script)
-- AmazingHub/UI/OrgPanel.lua:329 (frame script)
-- AmazingHub/UI/Tour.lua:82 (frame script)
-- AmazingHub/UI/Tour.lua:83 (frame script)
-- AmazingHub/UI/Tour.lua:99 (frame script)
-- AmazingHub/UI/Tour.lua:102 (frame script)
-- AmazingHub/UI/Tour.lua:106 (frame script)
-- AmazingHub/UI/Tour.lua:171 (timer)
+- AmazingHub/UI/OrgPanel.lua:125 (frame script)
+- AmazingHub/UI/OrgPanel.lua:149 (frame script)
+- AmazingHub/UI/OrgPanel.lua:170 (frame script)
+- AmazingHub/UI/OrgPanel.lua:188 (frame script)
+- AmazingHub/UI/OrgPanel.lua:195 (frame script)
+- AmazingHub/UI/OrgPanel.lua:200 (frame script)
+- AmazingHub/UI/OrgPanel.lua:318 (frame script)
+- AmazingHub/UI/OrgPanel.lua:331 (frame script)
+- AmazingHub/UI/Tour.lua:299 (frame script)
+- AmazingHub/UI/Tour.lua:302 (frame script)
+- AmazingHub/UI/Tour.lua:306 (frame script)
+- AmazingHub/UI/Tour.lua:580 (frame script)
+- AmazingHub/UI/Tour.lua:591 (frame script)
+- AmazingHub/UI/Tour.lua:603 (timer)
 
 Unsure:
 
