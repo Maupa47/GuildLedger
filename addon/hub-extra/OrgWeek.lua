@@ -143,13 +143,13 @@ function AmazingHub:CreateOrgWeek(frame)
                             end
                             y = y + line(string.format("Open in %s on %s: %s.", raidTitle(raid), dateLabel(first + raid.night - 1),
                                 #parts > 0 and table.concat(parts, ", ") or "none"), LEFT, y, 740, GOLD) + 4
-                            local cands = Plan.Candidates(plan, raid, built.pool, cfg, answers)
+                            local cands = Plan.Candidates(plan, raid, built.all, cfg, answers)
                             local function opts(role)
                                 local list = {}
                                 for _, c in ipairs(cands) do
                                     for _, r in ipairs(c.roles) do
                                         if r == role then
-                                            list[#list + 1] = { value = c.key, text = string.format("%s (%s)", c.name, Org.STATE_NAMES[c.state]) }
+                                            list[#list + 1] = { value = c.key, text = string.format("%s%s (%s)", c.name, c.guest and " [guest]" or "", Org.STATE_NAMES[c.state]) }
                                         end
                                     end
                                     if #list >= 20 then break end
@@ -190,9 +190,10 @@ function AmazingHub:CreateOrgWeek(frame)
                     end
                 end
                 -- the whole plan
-                y = y + line("The whole plan", LEFT, y, 740, GOLD, 12) + 4
+                local guest = AmazingHub.Guest and AmazingHub.Guest.Is()   -- a guest knows only their own raids
+                if not guest then y = y + line("The whole plan", LEFT, y, 740, GOLD, 12) + 4 end
                 local answers = Plan.Answers(week)
-                for _, raid in ipairs(plan.raids) do
+                for _, raid in ipairs(guest and {} or plan.raids) do
                     local by = { T = {}, H = {}, D = {} }
                     for _, s in ipairs(raid.seats) do
                         local a = answers[raid.id] and answers[raid.id][s.k]

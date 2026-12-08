@@ -99,10 +99,11 @@ function Plan.Check(plan, pool, cfg, leads)
     for _, raid in ipairs(plan.raids) do
         local t = templateOf(cfg, raid.size)
         local day = Org.DAYS and Org.DAYS[raid.night] or ("night " .. raid.night)
-        local n, lead = { T = 0, H = 0, D = 0 }, false
+        local n, lead, guild = { T = 0, H = 0, D = 0 }, false, 0
         for _, s in ipairs(raid.seats) do
             local p, name = byId[s.k], short(s.k)
             n[s.r] = (n[s.r] or 0) + 1
+            if not (p and p.guest) then guild = guild + 1 end   -- guests do not fill the guild's minimum
             if not p then
                 add(raid.id, name .. " has no valid sign-up")
             else
@@ -132,7 +133,7 @@ function Plan.Check(plan, pool, cfg, leads)
         if n.H < 1 then add(raid.id, "no healer") end
         if not lead then add(raid.id, "no approved raid lead") end
         local need = math.ceil(t.fill * raid.size - 1e-9)
-        if #raid.seats < need then add(raid.id, string.format("only %d of the %d guild seats it needs", #raid.seats, need)) end
+        if guild < need then add(raid.id, string.format("only %d of the %d guild seats it needs", guild, need)) end
     end
     for key, nights in pairs(nightsOf) do
         local p = byId[key]
@@ -335,8 +336,8 @@ function Plan.Candidates(plan, raid, pool, cfg, answers)
             for i, r in ipairs(p.roles) do
                 if open[r] and open[r] > 0 then role = r; fit = (r ~= "D" and 2 or 1) * (4 - i); break end
             end
-            out[#out + 1] = { key = p.id, name = p.name, role = role, state = state, score = rank[state] * 10 + fit,
-                roles = p.roles }
+            out[#out + 1] = { key = p.id, name = p.name, role = role, state = state, score = rank[state] * 10 + fit - (p.guest and 100 or 0),   -- guild members first
+                roles = p.roles, guest = p.guest }
         end
     end
     table.sort(out, function(a, b)
@@ -344,6 +345,61 @@ function Plan.Candidates(plan, raid, pool, cfg, answers)
         return a.name < b.name
     end)
     return out
+end
+
+-- Guests (Guest.lua) into the seats the guild left open, after the solver (decision of 2026-12-05): never a raid
+-- of their own, never a member's seat. Want before can, the first role before the second. A pinned guest
+-- (draft.pins) returns to their raid first. Returns how many were seated.
+function Plan.FillGuests(draft, guests, cfg)
+    local nights, count, sizes, seated = {}, {}, {}, 0
+    for _, r in ipairs(draft.raids) do
+        for _, s in ipairs(r.seats) do
+            nights[s.k .. r.night], sizes[s.k .. ":" .. r.size] = true, true
+            count[s.k] = (count[s.k] or 0) + 1
+        end
+    end
+    local function fits(p, r, role)
+        local state = p.avail:sub(r.night, r.night)
+        return (state == "W" or state == "C") and hasRole(p.roles, role) and hasRole(p.sizes, r.size)
+            and (p.level or 0) >= cfg.seatLevel and not nights[p.id .. r.night] and not sizes[p.id .. ":" .. r.size]
+            and (count[p.id] or 0) < p.max_nights and state
+    end
+    local function seat(p, r, role, pin)
+        table.insert(r.seats, { k = p.id, r = role, pin = pin })
+        nights[p.id .. r.night], sizes[p.id .. ":" .. r.size] = true, true
+        count[p.id] = (count[p.id] or 0) + 1
+        seated = seated + 1
+    end
+    for id, pin in pairs(draft.pins or {}) do
+        for _, r in ipairs(draft.raids) do
+            if id == r.id .. "|" .. pin.id then
+                for _, p in ipairs(guests) do
+                    local _, open = Plan.Counts(r, cfg)
+                    if p.id == pin.id and open[pin.role] > 0 and fits(p, r, pin.role) then seat(p, r, pin.role, true) end
+                end
+            end
+        end
+    end
+    for _, r in ipairs(draft.raids) do
+        for _, role in ipairs({ "T", "H", "D" }) do
+            while true do
+                local _, open = Plan.Counts(r, cfg)
+                if open[role] <= 0 then break end
+                local best, score
+                for _, p in ipairs(guests) do
+                    local state = fits(p, r, role)
+                    if state then
+                        local sc = state == "W" and 10 or 0
+                        for i, x in ipairs(p.roles) do if x == role then sc = sc - i end end
+                        if not best or sc > score then best, score = p, sc end
+                    end
+                end
+                if not best then break end
+                seat(best, r, role)
+            end
+        end
+    end
+    return seated
 end
 
 ----------------------------------------------------------------------

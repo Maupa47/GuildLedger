@@ -54,7 +54,9 @@ function Night.Missing(raid, answers, roster, inGroup, me)
     for _, s in ipairs(Night.Holders(raid, answers)) do
         if s.k ~= me and not inGroup(s.k) then
             local m = roster and roster[s.k]
-            out[#out + 1] = { key = s.k, name = short(s.k), online = m and m.online and true or false, role = s.r }
+            out[#out + 1] = { key = s.k, name = short(s.k), role = s.r,
+                -- nobody can see whether a guest is online: they are asked
+                online = (m and m.online or (not m and roster and AmazingHub.Guest and Org.Guests()[s.k])) and true or false }
         end
     end
     table.sort(out, function(a, b)
@@ -348,7 +350,7 @@ function AmazingHub:CreateOrgNight(frame)
                     if cfg["second" .. raid.size] and not raid.second and not Plan.RaidOf(plan, raid.id .. "-2") then
                         local built = Plan.PoolFor(week)
                         local opts = {}
-                        for _, n in ipairs(Night.SecondNights(plan, raid, built.pool, answers[raid.id])) do
+                        for _, n in ipairs(Night.SecondNights(plan, raid, built.all, answers[raid.id])) do
                             opts[#opts + 1] = { value = n.night, text = string.format("%s: %d of %d free",
                                 Org.WeekdayName(first + n.night - 1), n.free, n.of) }
                         end

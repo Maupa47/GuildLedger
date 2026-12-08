@@ -1110,6 +1110,10 @@ function AmazingHub:RefreshLootPanel(content, countText, header)
             GameTooltip:Hide()
             self:SetBackdropColor(self.bg.r, self.bg.g, self.bg.b, self.bg.a or 0.4)
         end or nil)
+        row:SetScript("OnMouseUp", entry.itemLink and function() -- Amazing Hub: the item's card
+            local id = tonumber(entry.itemLink:match("item:(%d+)"))
+            if id and AmazingHub.ItemCard then AmazingHub.ItemCard.Show(id) end
+        end or nil)
         -- My own personal item, still in my bags to trade: offered to the raid from here (retail, #185).
         local offerable = AmazingHub.TradeCouncil and not entry.awarded and entry.itemLink
             and GetServerTime() - (entry.timestamp or 0) < AmazingHub.TradeCouncil.OFFER_TTL
@@ -1258,6 +1262,7 @@ function AmazingHub:CreateLootWindow(container, _mainFrame)
         { key = "accounts", label = L["Accounts"], absent = not AmazingHub.Points },
         { key = "lists",    label = L["Lists"],    absent = not (AmazingHub.Wishlist or AmazingHub.SoftRes) },
         { key = "history",  label = L["History"] },
+        { key = "items",    label = "Items", absent = not AmazingHub.BuildLootItems }, -- Amazing Hub
     }
     -- Amazing Hub: sub-tabs the pack hides, and its names for them (hub-extra/LootPack.lua)
     for _, s in ipairs(SUBS) do
@@ -1288,6 +1293,7 @@ function AmazingHub:CreateLootWindow(container, _mainFrame)
         end,
         lists = buildLists,
         history = buildHistory,
+        items = function(p) AmazingHub:BuildLootItems(p) end, -- Amazing Hub (ItemCard.lua)
     }
 
     select = function(key, filter)

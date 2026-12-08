@@ -415,17 +415,23 @@ Result: (pending)
 
 Needs: the bot updated (`.\tools\deploy.ps1`, a normal update), `[loot] webhook` set for `#guild-loot`
 (docs/collection/ADMIN.md section 2, "Loot channel"), a collector with the new companion, and an officer who uses
-Amazing Hub's loot tools (Settings → Modules: Raids and Loot; Settings → Loot → loot system **DKP / Points**).
+Amazing Hub's loot tools (the Loot tab).
 
 | # | What | Expected |
 |---|---|---|
-| D1 | officer, in game: DKP tab → give a player +5 (any reason), `/reload` | companion window: `imported AmazingHub.lua: loot: points +1, standings …`; then `uploaded …` |
+| D1 | officer, in game: Loot > Points → give a player +5 (any reason), `/reload` | companion window: `imported AmazingHub.lua: loot: points +1, standings …`; then `uploaded …` |
 | D2 | Discord: `/dkp` | the standings, as in game; `/dkp character:<that player>` shows their points |
 | D3 | `#guild-loot` after ~10 minutes | one line `💰 +5 <reason> by <officer>: <player>` |
 | D4 | a raid with master loot: award one item, finish the raid (leave the instance), `/reload` | `#guild-loot`: `🎁 <player> got [<item>] (<raid>)`, and ~10 min after the raid ended one embed "Raid: <name>" with bosses, attendance, loot, standings |
 | D5 | two officers with companions both `/reload` after the same raid | every line and the raid summary appear **once** |
+| D0 | after the deploy: type `/wish` in Discord; then `/dkp` | no `/wish` or `/wishlist` (restart Discord with Ctrl+R if they are still listed); `/dkp` is offered |
+
+Only with `[loot] wishlists = true` (off since L4, 2026-12-08):
+
+| # | What | Expected |
+|---|---|---|
 | D6 | a member adds items to their wishlist in game; a collector `/reload`s; Discord `/wishlist character:<member>` | the same items in the same order |
-| D7 | Discord: `/wish add item:<item ID or Wowhead link>`, then `/wish export` | "Added …"; a line `GLW1:<your character>:<id>,…` to copy (pasting it in game needs the addon import, not built yet) |
+| D7 | Discord: `/wish add item:<item ID or Wowhead link>`, then `/wish export` | "Added …"; a line `GLW1:<your character>:<id>,…` to copy (the hub's wishlist window imports it since 0.5.4; hidden since 0.9.0) |
 | D8 | `/wish add` for someone else's character (not an officer) | refused: "not one of your linked characters" |
 
 Result: (pending)
@@ -1112,3 +1118,143 @@ Result: (pending)
 | P9-9 | a collector `/reload`s; after the bot's next round | the archive holds the sign-ups (admin: `sqlite3` on the server, `SELECT member, at FROM raid_signups`) |
 
 Result: (pending)
+
+## 0.9.2 fixes (2026-12-05)
+
+Install the new pack (or `tools\install.ps1`), `/reload`.
+
+| # | Do | Expected |
+|---|---|---|
+| P10-1 | Crafts: open an enchant, click **Ask them** next to a crafter who is a guild member | A small hub box "Whisper to <name>" with "Can you craft [enchant]?" in it; the game's chat box does **not** open |
+| P10-2 | Press Enter in that box | The whisper appears in chat as sent by you; the box closes |
+| P10-3 | Right after P10-2, type `/ginvite <a name not in the guild>` in the normal chat box (an officer who may invite) | The invite goes out; **no** "blocked" message, no offer to disable an addon |
+| P10-4 | Roster: right-click a member, Whisper (and the Whisper on a craft order) | The same hub box; Escape closes it without sending |
+| P10-5 | Raids > Organisation > My sign-up, "I would like to raid with": type two letters of a member's name | A list of matching members (class colour, level, offline marked) under the box |
+| P10-6 | Click a name in that list | The name is in the box; beside it the member in class colour with level; Save works |
+| P10-7 | Type a name that is not in the guild | Beside the box, in orange: "Not a guild member: pick a name from the list." |
+| P10-8 | `/amazing tour`, go through all steps | Every box shows its whole text (Crafts "... Order from them.", Settings "... The search finds settings too." in full, nothing cut off with "..."); no × on the box, also on this replay. A player who finished the 0.9.1 tour gets it again once after updating |
+| P10-9 | Settings > Profile > Getting started | The button says "Start the guided tour" and starts it; the old welcome window does not open |
+| P10-10 | Type `tutorial` (and `welcome`) in the hub's search | A line "Guided tour (welcome tutorial)"; clicking it starts the tour |
+
+## 0.9.3: guests (2026-12-08)
+
+Alone, on a character that is not in the guild (P11-4 on one that is):
+
+| # | Do | Expect |
+|---|---|---|
+| P11-1 | Log in without a guild, press **J** | the game's own window; no hub, wizard, tour or Lua error |
+| P11-2 | `/amazing` | opens on Raids > Organisation; only the tabs Raids and Loot; no search field |
+| P11-3 | Below level 58: My sign-up, Save. At 58 or higher: fill in, Save | below: "Sign-up opens at level 58". Above: "Saved. It reaches the guild while you are in a group with a member ..." |
+| P11-4 | Log in on your guild character | hub, J, tabs, search and your sign-up exactly as before |
+
+With a guest (level 58+, outside the guild, pack 0.9.3) and an officer (0.9.3):
+
+| # | Do | Expect |
+|---|---|---|
+| P11-5 | Guest saves a sign-up, then joins the officer's party; wait a minute | guest's My sign-up: "Received by <officer>. Waiting ..." and the points |
+| P11-6 | Officer: Raids > Organisation > Planning | the guest first in the list, "guest, waiting", button Accept guest |
+| P11-7 | Officer presses Accept guest | officer: "guest"; guest within a minute: "Accepted: ..." |
+| P11-8 | Guest leaves the party, changes the sign-up, Save; wait two minutes | officer's list shows the change (hidden whisper); no line in either chat |
+| P11-9 | Officer: Draft, Propose, in a week with open seats | the guest sits in an open seat, marked [guest] |
+| P11-10 | Officer publishes; guest opens This week | only the guest's own raid, no "The whole plan"; I'll be there reaches the officer |
+| P11-11 | Same as P11-5 with a plain member (not an officer) in the party, an officer online elsewhere | received as well |
+| P11-12 | Raid night with the guest: invite stepper, then a loot roll | the guest is invited; can roll, points count |
+
+## Loot L3: the loot screens (2026-12-08)
+
+| # | Do | Expect |
+|---|---|---|
+| L3-1 | any member: Loot > Rules | "You have N points", then the rules in plain words (30 / 20 points, up to 90, more than -30); no settings |
+| L3-2 | officer: Loot > Rules, scroll down | SETTINGS FOR OFFICERS and SPECIAL ITEMS; texts not cut off or overlapping |
+| L3-3 | click into the item field, shift-click an item in the bag, Add: bank; then Remove | the item's name is listed, then gone |
+| L3-4 | officer: Loot > Points > Account settings | new: Off spec pays 67, Members below zero 30, Outsiders below zero 0; "Pay the raid-end awards" ticked |
+| L3-5 | change Off spec pays to 50, save; Loot > Rules; set it back to 67 | the page reads "Off spec: 15 points", then 20 again |
+| L3-6 | raid, master looter (officer): open a roll, one raider answers, End now | the line above Award: "X pays 30 points: 80 now, 50 after." Award charges exactly that |
+| L3-7 | roll nobody answers, End now | "Nobody asked ..."; button To the guild bank in place of Award; nothing is sent before a click |
+| L3-8 | open a roll for an item on the special list | no roll; it goes to the named character |
+| L3-9 | end of a raid night led by an officer | everybody in the raid got 20 "Raid attended", once |
+
+## Raid evening: loot round and organisation round (L6 and O6, 2026-12-08)
+
+One list for the first raid, in the order of the evening; the steps are in docs/addon/RAID_GUIDE.md. It stands for
+L1-7, L1-8, L3-6 to L3-9, L5-7, O4, O5, B0-6, B4-1, B5-6 and D1 to D5.
+
+**Alone, before (about 10 minutes):**
+
+| # | Do | Expect |
+|---|---|---|
+| RE-1 | Settings > Diagnostics > Test functions: the loot popup, the loot table, the roll window | each opens; the popup's buttons say "MS · 30" and "OS · 20"; no Lua error |
+| RE-2 | Loot > Rules | your points, the rules in plain words, the shared-points line; at the bottom the officers' settings |
+| RE-3 | Loot > Points > Account settings | per boss 10, per raid 20, start 30, cap 90, per item 30; both switches at the bottom ticked |
+| RE-4 | Planning, the week from Wed 09.12 | the sign-ups in numbers; at least one approved lead; "Draft proposes and publishes the raids." |
+| RE-5 | Draft, the same week: Propose, look, Publish | one card per raid, then "Published ..."; the raid is in Guild > Calendar on its night |
+
+**With one other player in a party, if possible before Friday:**
+
+| # | Do | Expect |
+|---|---|---|
+| RE-6 | set Master Looter in the party (you); kill something that drops an uncommon bind-on-equip item or better; or Alt + click a tradeable item in your bag | the loot table opens; Open Roll shows the other player the popup without them having set anything |
+| RE-7 | the other player answers MS; End now; Award | the line above Award names the price; the points go down by 30; write down whether the item went over by itself or by trade |
+| RE-8 | Undo last award | the 30 points are back; trade the item back |
+
+**The raid:**
+
+| # | When | Do | Expect |
+|---|---|---|---|
+| RE-9 | start | Raid night: Start raid, click by click | everybody seated is invited; the names are right, also those with a surname; write down where it stops |
+| RE-10 | first boss | nothing | each raider +10 within a minute in Loot > Points; if not: Award Raid, and note it |
+| RE-11 | first boss | `/amzdb` (developer addon) | the boss's name and number, and "from Creature-..." after looting |
+| RE-12 | first item | Open Roll; two raiders answer MS, one OS | the MS raider with more points is on top |
+| RE-13 | some item | two MS raiders with the same points | the higher roll is on top |
+| RE-14 | some item | an OS winner | pays 20 |
+| RE-15 | some item | nobody asks | To the guild bank, or Disenchant; nothing happens before your click |
+| RE-16 | a raider at 85 or more | a boss dies | they stop at 90; the history says "cap reached" |
+| RE-17 | a raider on a confirmed alt | earns and wins | the main's row moves |
+| RE-18 | any | ask one plain member what they see | the popup, their points, no officer buttons |
+| RE-19 | end | Close the night, then leave the instance | "counts as came"; a short while later each raider +20 "Raid attended", once |
+| RE-20 | after | a collector `/reload`s; ~15 minutes later look in Discord | `/dkp` matches the game; `/loot` names the bosses; `/catalog status` shows sources; the loot channel (if set up) has each item once and one summary |
+
+Result: (pending)
+
+## Loot L5: points per player (0.9.4, 2026-12-08)
+
+L5-1 to L5-5 alone as an officer with an alt in the guild; L5-6 to L5-8 with others.
+
+| # | Do | Expect |
+|---|---|---|
+| L5-1 | log in once on the alt and once on the main with the pack; `/amazing myalts` on the main, Link | the alt is linked (nothing is offered if it is linked already) |
+| L5-2 | Loot > Points | a button "Alts (N new)" |
+| L5-3 | click it; Confirm beside your alt | "... uses the points of <main>"; the button's number goes down |
+| L5-4 | Who: your alt, reason Other, 5 points, Award; then Charge 5 | both change the main's row; the history says "(<alt>)"; the alt has no row of its own |
+| L5-5 | hover the main's row; Loot > Rules on the alt | "+1" and the alt's name; the main's points, "Shared with <main>" |
+| L5-6 | another officer (0.9.4): Loot > Points | the same list and points, without doing anything |
+| L5-7 | in a raid on the alt: a boss dies; win an item | the main's points +10, then minus the price; the loot table showed the main's balance |
+| L5-8 | after a collector's `/reload`, bot deployed: `/dkp character:<alt>` | "<alt> shares the points of <main> ..." |
+
+## 0.9.4: the item and recipe database (2026-12-08)
+
+`/amzdb` needs the developer addon AmazingHubDev; it prints to your own chat only.
+
+| # | Do | Expect |
+|---|---|---|
+| B0-1 | `/amzdb` in a city | "place: ...", no Lua error |
+| B0-2 | open a profession trainer, `/amzdb` | a number of trainer lines, three of them with a skill number (the spell may say "none") |
+| B0-3 | the same at a trainer of a profession you do not have | paste what it prints |
+| B0-4 | inside a dungeon, after a boss dies, `/amzdb` | "last boss fight": number, name, success 1, creatures |
+| B0-5 | open that boss's loot, `/amzdb` | "last loot": the item and "from Creature-..."; paste it if SECRET or missing |
+| B0-6 | B0-4 and B0-5 in a raid | the same |
+| B1-1 | Crafts, any profession you have | column LEARN: a number up to 300 or "Trainer", in the recipe's colour for your skill; no "315-330" |
+| B1-2 | three recipes of your profession: compare the colour with the game's own window | the same colour (paste names and your skill if not) |
+| B1-3 | open a recipe of the highest level | "Learn ..." and the difficulty in words; no number above 300 |
+| B1-4 | a recipe saying "Trainer": open that trainer once, look again in Crafts, `/reload`, look again | a number in place of "Trainer", also after the `/reload` |
+| B4-1 | after a dungeon boss's loot (uncommon or better), `/amzdb` | "kept so far": the drops went up |
+| B5-1 | type an item in the search field, click it | the item card: what it is, where it drops, crafters, bank, winners |
+| B5-2 | Loot > Items; type; pick a slot; click a row; Shift + click a row | the list narrows; the card opens; the item is linked in chat |
+| B5-3 | left click in the bank list and in Loot > History; right click on an item in the loot table | the card |
+| B5-4 | after B4-1: Loot > Items, then the item's tooltip | under that dungeon and boss; the tooltip line "Amazing: ..." |
+| B5-5 | Settings > General: untick "Item tooltips say where the item drops" | the tooltip line is gone |
+| B5-6 | officer, loot table with a recipe in it | "Nobody in the guild knows this." or "Known by N members." |
+| B3-1 | after a raid, a collector's `/reload`, bot deployed: `/catalog status` | build 1.60.1.71309, sources above 0 |
+| B3-2 | 20 awards of the first raid in Discord | the boss is right (trash items may be wrong when nobody with the companion looted) |
+| B6-1 | Discord: `/item query:` and type an item | suggestions; what it is, where it drops, crafters, bank |
+| B6-2 | `/craft` for a high recipe | "learn ..." or "trainer"; no "skill 1" |

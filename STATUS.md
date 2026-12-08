@@ -26,6 +26,18 @@ then); the bot then holds chat 60 s before posting.
 
 **Everything not tested, not measured or not built yet, in one list: `docs/dev/OPEN.md` (2026-12-05).**
 
+**0.9.2 (2026-12-05): hub whispers open the hub's own box (a /ginvite after a hub whisper was blocked), a member
+picker for "I would like to raid with", tour fixes; checks P10-1 to P10-10. **
+
+**0.9.3 (2026-12-08): guest mode built, checks P11-1 to P11-12 pending (OPEN.md 8). Loot L3 built (checks L3-1 to L3-9); Loot L4 built (Discord without `/wish` and `/wishlist`; deploy
+the bot, check D0); Loot L5 built (points per player, L5-1 to L5-8);
+L6 and O6 built (docs/addon/RAID_GUIDE.md,
+round "Raid evening" RE-1 to RE-20); release steps: OPEN.md 7. The first raid is on Friday 2026-12-11 (admin, 2026-12-08).**
+
+**0.9.4 (2026-12-08): the item and recipe database (docs/dev/DATABASE.md), build 1.60.1.71309, 5217 items, 2491 recipes,
+0 drop sources yet; item file 298 KB. The plan's default answers A to G are in use. Checks B0-1 to B6-2 pending. Deploy
+the bot before releasing the companion.**
+
 **0.9.0 released 2026-12-05 (CurseForge). 0.9.1 (2026-12-05): the guided tour (`addon/hub-extra/Tour.lua`, Tour.VERSION 2,
 so everyone sees it once more); checks P9-1 to P9-1k.**
 

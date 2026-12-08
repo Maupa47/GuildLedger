@@ -564,7 +564,7 @@ local function lootTab(UI)
   for line in io.popen('ls "' .. ADDON .. '/UI"'):lines() do uiFiles[#uiFiles + 1] = "UI/" .. line end
   for _, w in ipairs(WRITES) do
     for _, path in ipairs(uiFiles) do
-      if path ~= w[2] and path ~= "UI/LootPack.lua" then   -- Amazing Hub: LootPack overrides what is read, writes no setting
+      if path ~= w[2] and path ~= "UI/LootPack.lua" and path ~= "UI/LootScreens.lua" then   -- Amazing Hub: LootPack saves no setting; LootScreens draws the Rules tab in place of LootWindow
         check(not read(path):find(w[1], 1, true), w[1] .. " is written from " .. w[2] .. " alone, not " .. path)
       end
     end

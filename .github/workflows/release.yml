@@ -22,7 +22,7 @@ jobs:
       - name: Tests
         run: |
           pip install pytest lupa "discord.py>=2.4,<3"
-          python -m pytest addon/tests companion/tests bot/tests -q
+          python -m pytest addon/tests companion/tests bot/tests tools/tests -q
       - name: Build the package
         working-directory: companion
         run: |

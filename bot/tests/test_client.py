@@ -160,6 +160,21 @@ def test_slash_commands_are_registered(tmp_path):
         names = sorted(c.name for c in bot.tree.get_commands())
         await shutdown(bot)
         return names
-    assert asyncio.run(go()) == ["Characters", "activity", "bank", "chars", "collector", "craft", "dkp", "inactive", "joined", "link",
+    assert asyncio.run(go()) == ["Characters", "activity", "bank", "catalog", "chars", "collector", "craft", "dkp", "inactive", "item", "joined", "link",
                                  "linkapprove", "linkstatus", "loot", "main", "roles", "seen", "setup", "unlink",
-                                 "whois", "wish", "wishlist"]
+                                 "whois"]
+
+
+def test_wishlist_commands_only_with_the_switch(tmp_path):
+    from types import SimpleNamespace as NS
+
+    import discord as dpy
+    from discord import app_commands
+    from guildledger_bot.community.lootcmds import register_loot
+
+    def names(on):
+        tree = app_commands.CommandTree(dpy.Client(intents=dpy.Intents.none()))
+        register_loot(NS(tree=tree, cfg=BotConfig(**{**vars(cfg(tmp_path)), "loot_wishlists": on})))
+        return sorted(c.name for c in tree.get_commands())
+    assert names(False) == ["dkp", "loot"]
+    assert names(True) == ["dkp", "loot", "wish", "wishlist"]

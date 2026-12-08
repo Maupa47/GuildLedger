@@ -632,7 +632,7 @@ end
 Org.LEADS_MAX = 200
 Org.WANT_GAP = 300        -- a client asks for the same thing at most every 5 minutes
 Org.ANSWER_GAP = 60       -- an officer answers the same thing at most once a minute
-Org.KINDS = { cfg = true, leads = true, stats = true, su = true }   -- and "p<week>", a published plan (OrgPlan.lua)
+Org.KINDS = { cfg = true, leads = true, guests = true, stats = true, su = true }   -- and "p<week>", a published plan (OrgPlan.lua)
 Org.DAYS = { "Wed", "Thu", "Fri", "Sat", "Sun", "Mon", "Tue" }   -- the raid week from the reset day
 -- Filled by OrgPlan.lua: digest parts and checks, answerers for "p<week>", handlers for more actions, and what
 -- an officer does after answering a request for data.
@@ -705,6 +705,13 @@ function Org.Leads()
     return (type(doc) == "table" and type(doc.v) == "table") and doc.v or {}
 end
 
+-- The guests the officers accepted (players outside the guild, Guest.lua): { [key] = true }, checked as leads are.
+function Org.Guests()
+    local db = Org.DB()
+    local doc = db and db.guestsDoc
+    return (type(doc) == "table" and type(doc.v) == "table") and doc.v or {}
+end
+
 local function writeDoc(kind, v)
     return Org.WriteDoc(kind, v)
 end
@@ -738,6 +745,17 @@ function Org.SetLead(key, on)
     for k in pairs(Org.Leads()) do list[k] = true end
     list[key] = on and true or nil
     return writeDoc("leads", list)
+end
+
+-- Officers: accept a guest, or take it back (they are "waiting" again).
+function Org.SetGuest(key, on)
+    if not isOfficer() then return nil, "Only officers can accept guests." end
+    if type(key) ~= "string" then return nil end
+    local list, n = {}, 0
+    for k in pairs(Org.Guests()) do list[k] = true; n = n + 1 end
+    if on and n >= Org.LEADS_MAX then return nil, "The guest list is full: remove someone first." end
+    list[key] = on and true or nil
+    return writeDoc("guests", list)
 end
 
 local function onDoc(kind, env, sender)
@@ -792,7 +810,7 @@ end
 -- Officers: what they hold, small (section 8 F). Plans and counts join in O4 and O5.
 function Org.Digest()
     local n, h = Org.SignupSum()
-    local d = { cfg = rev("cfg"), leads = rev("leads"), stats = rev("stats"), su = { n = n, h = h } }
+    local d = { cfg = rev("cfg"), leads = rev("leads"), guests = rev("guests"), stats = rev("stats"), su = { n = n, h = h } }
     for _, part in ipairs(Org.DigestParts) do pcall(part, d) end   -- the plans (OrgPlan.lua)
     return d
 end
@@ -837,6 +855,7 @@ local function onDigest(env, sender)
     if type(d.cfg) == "number" and d.cfg > rev("cfg") then lack.cfg = true end
     if type(d.leads) == "number" and d.leads > rev("leads") then lack.leads = true end
     if type(d.stats) == "number" and d.stats > rev("stats") then lack.stats = true end
+    if isOfficer() and type(d.guests) == "number" and d.guests > rev("guests") then lack.guests = true end
     if isOfficer() and type(d.su) == "table" then
         local n, h = Org.SignupSum()
         if d.su.n ~= n or d.su.h ~= h then lack.su = true end
@@ -921,7 +940,7 @@ function Org.OnSync(env, sender)
         if type(env.data) == "table" and env.data.all then heard.su = serverNow() end
         onRelay(env, sender)
     elseif act == "seen" then onSeen(env, sender)
-    elseif act == "cfg" or act == "leads" or act == "stats" then onDoc(act, env, sender)
+    elseif act == "cfg" or act == "leads" or act == "guests" or act == "stats" then onDoc(act, env, sender)
     elseif act == "digest" then onDigest(env, sender)
     elseif act == "want" then onWant(env, sender)
     elseif Org.Handlers[act] then Org.Handlers[act](env, sender) end

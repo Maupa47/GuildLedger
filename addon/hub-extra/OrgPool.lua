@@ -22,6 +22,8 @@ local function rolesOf(r)
     return out
 end
 
+Pool.WAIT_DAYS = 14   -- a guest nobody accepted drops off the list after this
+
 local function sizesOf(s)
     local out = {}
     for _, raid in ipairs({ { 1, 10 }, { 2, 20 }, { 4, 40 } }) do
@@ -33,10 +35,11 @@ Pool.sizesOf = sizesOf
 
 -- signups = db.org.signups ({ [key] = { rec, src, by, got } }); roster = Org.Roster() ({ [key] = { name, level,
 -- class, seen } }); members = db.members (gear: avgIlvl); leads = { [key] = true }; keys = the week's 7 dates.
--- Returns { pool = entries for the solver, stale, low, gone, withdrawn } (each a list of { key, name, why }).
-function Pool.Build(signups, roster, members, leads, cfg, keys, now)
+-- accepted = Org.Guests(). Returns { pool = entries for the solver (guild members), guests = accepted guests' entries,
+-- all = both, waiting, stale, low, gone, withdrawn } (the last lists of { key, name, why }).
+function Pool.Build(signups, roster, members, leads, cfg, keys, now, accepted)
     local O = org()
-    local out = { pool = {}, stale = {}, low = {}, gone = {}, withdrawn = 0 }
+    local out = { pool = {}, guests = {}, all = {}, waiting = {}, stale = {}, low = {}, gone = {}, withdrawn = 0 }
     leads, members = leads or {}, members or {}
     local nameToKey = {}
     for key, m in pairs(roster or {}) do
@@ -51,6 +54,23 @@ function Pool.Build(signups, roster, members, leads, cfg, keys, now)
             -- nothing
         elseif rec.off then
             out.withdrawn = out.withdrawn + 1
+        elseif not m and rec.gc and next(roster or {}) then   -- a guest: class and level are in the sign-up
+            local entry = { id = key, name = name, cls = rec.gc, roles = rolesOf(rec.r), lead = false, offered = false,
+                sizes = sizesOf(rec.s), max_nights = rec.n, ilvl = 0, level = rec.gl, satout = false, rec = rec,
+                buddyName = rec.b, guest = true, avail = "" }
+            for i = 1, 7 do entry.avail = entry.avail .. O.StateOn(rec, i, keys[i]) end
+            if accepted and accepted[key] then
+                if type(rec.gl) ~= "number" or rec.gl < cfg.minLevel then
+                    out.low[#out.low + 1] = { key = key, name = name, why = "level " .. tostring(rec.gl) }
+                elseif O.IsStale(rec, now, nil, cfg) then
+                    out.stale[#out.stale + 1] = { key = key, name = name, rec = rec, guest = true,
+                        why = "guest, not confirmed for " .. cfg.staleDays .. " days" }
+                else
+                    out.guests[#out.guests + 1] = entry
+                end
+            elseif now - (rec.ok or rec.at) <= Pool.WAIT_DAYS * 86400 then
+                out.waiting[#out.waiting + 1] = entry
+            end
         elseif not m then
             out.gone[#out.gone + 1] = { key = key, name = name, why = "not in the guild" }
         elseif type(m.level) == "number" and m.level < cfg.minLevel then
@@ -72,7 +92,10 @@ function Pool.Build(signups, roster, members, leads, cfg, keys, now)
         end
     end
     local byName = function(a, b) return a.name < b.name end
+    table.sort(out.guests, byName); table.sort(out.waiting, byName)
     table.sort(out.pool, byName); table.sort(out.stale, byName); table.sort(out.low, byName); table.sort(out.gone, byName)
+    for _, p in ipairs(out.pool) do out.all[#out.all + 1] = p end
+    for _, p in ipairs(out.guests) do out.all[#out.all + 1] = p end
     return out
 end
 

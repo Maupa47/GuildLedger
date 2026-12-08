@@ -95,7 +95,7 @@ end
 T.PROFESSIONS = {
     recipes = {
         name = function(r) return r.name end,
-        skill = function(r) return r.yellow end,
+        skill = function(r) return AmazingHub.RecipeSkill and AmazingHub.RecipeSkill.Learn(r) end,
         who = function(r) return type(r.crafters) == "table" and #r.crafters or 0 end,
         req = function(r) return r.reqSkill end,
     },

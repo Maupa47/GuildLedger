@@ -162,4 +162,131 @@ officer = true
 LM:OnLootOpened(); LM:RollFromBagClick(0, 1)
 check(opened == 1 and bagRolls == 1, "an officer: as before")
 
+-- 8. Points per player (L5, hub-extra/LootAlts.lua)
+do
+  local LA = dofile(ADDON .. "/UI/LootAlts.lua")
+  for name, ok in pairs(LP.wrapped) do check(ok, "wrapped: " .. name) end
+  local function K(n) return AmazingHub:GetPlayerKey(n) end
+  local main, alt, third, solo = K("Anna Main"), K("Anna Alt"), K("Anna Third"), K("Solo Man")
+  local pool = AmazingHub.db.points
+  local function reset(links)
+    pool.config = { startingPoints = 30, cap = 90, itemCost = 30, bossAward = 10, raidAward = 20, raidEndAwards = true }
+    pool.standings, pool.log, pool.appliedOps, pool.appliedCount, pool.weekly = {}, {}, {}, 0, nil
+    AmazingHub.db.altLinks = links or {}
+    AmazingHub.db.members = { [main] = { class = "MAGE" }, [alt] = { class = "ROGUE" } }
+    sent = {}
+  end
+  local function rec(n, earned, spent)
+    return { current = n, earned = earned or 0, spent = spent or 0, name = "x", class = "" }
+  end
+
+  -- a link alone shares nothing: a member could claim anybody's character
+  reset({ [alt] = main, [third] = main })
+  pool.standings[main], pool.standings[alt] = rec(60, 30, 0), rec(40, 30, 20)
+  check(LP.Owner(alt) == alt and P:Get(alt) == 40, "a link is not enough")
+  local pending = LA.Pending()
+  check(#pending == 2 and pending[1].alt == alt and pending[1].points == 40, "offered to an officer, those with points first")
+  officer = false
+  check(LA.Share(pending) == 0 and LP.Owner(alt) == alt and not LA.Separate(alt), "a member cannot confirm")
+  officer = true
+  check(LA.Text(pending[1]):find("40 and 60 become 70", 1, true), "says what will happen: " .. LA.Text(pending[1]))
+  check(LA.Share(pending) == 2, "an officer confirms")
+  check(P:Get(main) == 70 and P:Get(alt) == 70 and P:Get(third) == 70, "one balance; the starting points count once")
+  check(pool.standings[alt] == nil and pool.standings[main].earned == 60 and pool.standings[main].spent == 20, "one row")
+  check(#LA.Pending() == 0 and P:Get(solo) == 30, "nothing left; nobody else touched")
+  check(#sent == 1 and sent[1].act == "snapshot" and sent[1].data.config.packAlts["Anna Alt"] == "Anna Main", "one snapshot")
+  check(LA.Share(pending) == 0 and P:Get(main) == 70, "confirmed twice: nothing more")
+
+  -- another client, with no alt links and another realm in its keys, ends the same
+  local snap, there = sent[1].data, AmazingHub.db.points
+  local copy = { config = snap.config, standings = {} }
+  for k, v in pairs(snap.standings) do copy.standings[(k:gsub("%-.*$", "-Elsewhere"))] = v end
+  AmazingHub.db.altLinks, pool.standings, pool.config = {}, {}, {}
+  P:OnSync({ act = "snapshot", rev = 100, data = { core = "", mode = "dkp", config = copy.config, standings = copy.standings } })
+  check(P:Get(alt) == 70 and P:Get(main) == 70, "the other client: the same balance without any link")
+
+  -- earning, paying and undoing on the alt move the owner's balance, on the wire too
+  sent = {}
+  P:Award(alt, 10, "Boss")
+  check(P:Get(main) == 80 and sent[1].data.entries[1].key == main, "earned on the alt")
+  check(pool.log[1].reason == "Boss (Anna Alt)", "the history names the character: " .. tostring(pool.log[1].reason))
+  check(pool.standings[main].class == "MAGE", "the row keeps the owner's class")
+  P:Charge(alt, 30, "Sword")
+  check(P:Get(main) == 50 and P:Get(alt) == 50, "paid on the alt")
+  P:Refund(alt, 30, "Undo")
+  check(P:Get(main) == 80, "given back")
+  P:Award(third, 30, "Much")
+  check(P:Get(main) == 90 and P:Get(alt) == 90, "one cap for the player")
+  -- an older client's entry that names the alt
+  P:OnSync({ act = "delta", data = { entries = { { op = "old-1", core = "", key = alt, name = "Anna Alt", delta = -20, reason = "x", kind = "spend", ts = 1 } } } })
+  check(P:Get(main) == 70 and pool.standings[alt] == nil, "an older client's entry lands on the owner")
+
+  -- an officer's older client sends a snapshot with the alt's row again
+  P:OnSync({ act = "snapshot", rev = 101, data = { core = "", mode = "dkp", config = pool.config,
+    standings = { [main] = rec(70), [alt] = rec(40) } } })
+  check(P:Get(main) == 80 and pool.standings[alt] == nil, "folded into the owner's row")
+
+  local rows = P:GetStandings()
+  check(#rows == 1 and rows[1].key == main and #rows[1].packAlts == 2, "one row per player")
+
+  -- two characters of one player in the raid: one award
+  reset()
+  pool.config.packAlts = { ["Anna Alt"] = "Anna Main" }
+  local names = { "Anna Main", "Anna Alt", "Solo Man" }
+  GetNumGroupMembers = function() return #names end
+  UnitExists = function() return true end
+  local identity = AmazingHub.Compat.UnitIdentity
+  AmazingHub.Compat.UnitIdentity = function(u) return names[tonumber(u:match("%d+"))], nil, "WARRIOR" end
+  P:AwardRaidGroup(10, "Boss")
+  check(P:Get(main) == 40 and P:Get(solo) == 40, "a boss pays a player once: " .. P:Get(main))
+  P:AwardRaidGroup(10, "Boss 2")
+  check(P:Get(main) == 50, "and the next boss again")
+  AmazingHub.Compat.UnitIdentity = identity
+
+  -- the raid night: first on the main, later that night on the alt
+  reset()
+  pool.config.packAlts = { ["Anna Alt"] = "Anna Main" }
+  local lead = AmazingHub:GetPlayerKey(AmazingHub.Compat.PlayerName())
+  local function night(...)
+    local members = {}
+    for _, k in ipairs({ ... }) do members[k] = true end
+    return { startTime = 1796900000, endTime = 1796907200, instanceID = 249, leader = lead, snapshots = { { members = members } } }
+  end
+  P:OnRaidEnd(night(lead, main))
+  check(P:Get(main) == 50, "20 for the night: " .. P:Get(main))
+  P:OnRaidEnd(night(lead, alt))
+  check(P:Get(main) == 50, "not again on the alt")
+  P:OnRaidEnd(night(lead, alt, main))
+  check(P:Get(main) == 50 and P:Get(lead) == 50, "nor when the raid ends once more")
+
+  -- sums above the cap stop there; somebody below zero carries it over
+  check(LA.Sum(rec(80), rec(80), 30, 90) == 90 and LA.Sum(rec(80), rec(100), 30, 90) == 100, "the cap")
+  check(LA.Sum(rec(-20), rec(60), 30, 90) == 10, "a debt moves too")
+
+  -- an alt without points, a main without a row; separating gives no new starting points
+  reset({ [alt] = main })
+  check(LA.Share(LA.Pending()) == 1 and P:Get(alt) == 30 and pool.standings[main].current == 30, "nobody had points yet")
+  P:Award(alt, 10, "x")
+  check(LA.Separate(alt) and P:Get(alt) == 0 and P:Get(main) == 40, "separated: the alt starts at 0")
+
+  -- a whole group follows; a change of main in the hub moves nothing
+  reset()
+  LA.Share({ { alt = third, main = alt } })
+  LA.Share({ { alt = alt, main = main } })
+  check(LP.Owner(third) == main and LP.Owner(alt) == main, "whoever shared with the alt follows")
+  AmazingHub.db.altLinks = { [main] = alt, [third] = alt }
+  check(#LA.Pending() == 0, "another main: still one player")
+
+  -- junk from the network
+  pool.config.packAlts = { ["Anna Alt"] = 5, ["Anna Third"] = "Anna Third", [7] = "x", ["Solo Man"] = "Anna Main", ["Anna Main"] = "Solo Man" }
+  check(LP.Owner(alt) == alt and LP.Owner(third) == third and LP.Owner(solo) == solo and LP.Owner(main) == main, "junk and loops count for nothing")
+  check(#LA.Shared() == 0, "and are not listed")
+
+  -- what a player reads
+  reset({ [alt] = main, [third] = main })
+  LA.Share({ { alt = alt, main = main } })
+  check(LA.MineText(alt) == "Shared with Anna Main. An officer still has to confirm: Anna Third.", LA.MineText(alt))
+  check(LA.MineText(solo) == "", "nothing for a player with one character")
+end
+
 print("ok")

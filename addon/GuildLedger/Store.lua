@@ -5,7 +5,7 @@ local _, ns = ...
 local S = {}
 ns.Store = S
 
-S.VERSION = "0.9.1"
+S.VERSION = "0.9.4"
 S.SCHEMA = 3
 S.MAX_LINKS = 500 -- collector: link requests kept until the companion uploads them (ring buffer)
 S.MAX_BEACONS = 500 -- collector: error reports heard from members (shared/schema.md 9), ring buffer

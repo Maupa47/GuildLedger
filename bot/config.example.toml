@@ -52,15 +52,17 @@ every_seconds = 30
 
 
 [loot]
-# Optional. Amazing Hub's loot data from the collectors (DKP/points, loot history, wishlists, raid attendance).
+# Optional. Amazing Hub's loot data from the collectors (points, loot history, raid attendance).
 # FILL IN to switch posting on: webhook URL of a #guild-loot channel (Edit Channel -> Integrations -> Webhooks ->
 # New Webhook -> Copy Webhook URL). The bot posts there: items handed out, points changes, and one summary per
-# raid night (bosses, attendance, loot, standings). Empty = archived and /dkp /loot /wishlist work, no posts.
+# raid night (bosses, attendance, loot, standings). Empty = archived and /dkp and /loot work, no posts.
 webhook = ""
 # Wait this long before posting, so every collector's copy is merged first (seconds).
 hold_seconds = 600
 # How many players the standings under a raid summary show.
 standings_top = 10
+# true = the commands /wish and /wishlist as well. Wishlists are not part of the guild's loot rules.
+wishlists = false
 
 
 [ops]

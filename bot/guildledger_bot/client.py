@@ -22,7 +22,7 @@ from discord import app_commands
 from .collection import collectors, ingest
 from .collection.ops import Ops
 from .collection.post import make_loot_poster, make_poster, post_loot_once, post_once
-from .community import (bank_ui, commands, common, counters, crafts_ui, directory_ui, onboarding_ui, roles,
+from .community import (bank_ui, items, commands, common, counters, crafts_ui, directory_ui, onboarding_ui, roles,
                         rolemenus_ui, setup)
 from .community.bank import Board
 from .community.crafts import CraftForum
@@ -121,6 +121,7 @@ class LedgerBot(dpy.Client):
         setup.register_setup(self)
         crafts_ui.register_crafts(self)
         bank_ui.register_bank(self)
+        items.register_items(self)
         common.defer_all(self.tree)   # every command says "thinking" before its first database call
         self.add_dynamic_items(commands.LinkButton, collectors.PackageButton, onboarding_ui.VerifyButton,
                                onboarding_ui.PickButton, onboarding_ui.CodeButton, rolemenus_ui.RoleSelect)

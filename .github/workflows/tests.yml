@@ -16,4 +16,4 @@ jobs:
       - name: Install test dependencies
         run: pip install pytest lupa "discord.py>=2.4,<3"
       - name: Run all tests (addon under Lua 5.1, companion, bot)
-        run: python -m pytest addon/tests companion/tests bot/tests -q
+        run: python -m pytest addon/tests companion/tests bot/tests tools/tests -q

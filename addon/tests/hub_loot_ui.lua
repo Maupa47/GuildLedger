@@ -10,6 +10,8 @@ local printed = {}
 AmazingHub.Print = function(_, msg) printed[#printed + 1] = msg end
 local LP = dofile(ADDON .. "/UI/LootPack.lua")
 check(LP and AmazingHub.LootHidden, "LootPack loaded")
+local LS = dofile(ADDON .. "/UI/LootScreens.lua")
+local LA = dofile(ADDON .. "/UI/LootAlts.lua")
 
 local HIDDEN_RULE = { "Wishlist Auto-Council", "Attendance tiebreaker", "Penalize Players", "Auto-announce loot",
   "Add answer", "How raiders answer", "RULE OF" }
@@ -33,11 +35,20 @@ for _, who in ipairs({ true, false }) do
   for _, label in ipairs(HIDDEN_RULE) do check(not shows(rule, label), role .. ": hidden on Rules: " .. label) end
   check(#tagged(rule, "isScope") == 0, role .. ": no choice of core")
   check(#buttons(rule, "MS > OS +1") == 0 and #buttons(rule, "DKP / Points") == 0, role .. ": no model picker")
-  check(shows(rule, "Who may ask.") and shows(rule, "Who takes it."), role .. ": the rule as players read it")
+  check(shows(rule, "YOUR POINTS") and shows(rule, "You have ") and shows(rule, "Main spec: ") and shows(rule, "Then the higher roll."),
+    role .. ": the rules card and the own points")
+  check(shows(rule, "SETTINGS FOR OFFICERS") == who and #tagged(rule, "packItemBox") == (who and 1 or 0), role .. ": settings for officers only")
   if who then
-    for _, key in ipairs({ "rollDuration", "minAttendancePct", "lootThreshold", "disenchanter", "bank" }) do
+    for _, key in ipairs({ "rollDuration", "lootThreshold", "disenchanter", "bank" }) do
       check(#tagged(rule, "lootKey", key) == 1, "officer: kept on Rules: " .. key)
     end
+    check(#tagged(rule, "packKey", "minAttendancePct") == 1, "officer: the shared attendance minimum")
+    tagged(rule, "packItemBox")[1].text = "|Hitem:777|h[Thing]|h"
+    click(rule, "Add: bank")
+    check(LP.Items()[1].id == 777 and LP.Items()[1].to == "bank", "an item added from its link")
+    check(LP.Rule().exceptions[1].on.items[1] == 777 and shows(rule, "to the bank character"), "in the rule and on the list")
+    click(rule, "Remove")
+    check(#LP.Items() == 0 and #LP.Rule().exceptions == 1, "taken off again")
     for _, key in ipairs({ "autoAnnounce", "wishlistOnlyMode", "attTiebreaker", "recvPenalty" }) do
       check(#tagged(rule, "lootKey", key) == 0, "officer: hidden switch: " .. key)
     end
@@ -53,12 +64,38 @@ for _, who in ipairs({ true, false }) do
     for _, label in ipairs({ "Award", "Charge", "Award Raid", "Sync" }) do
       check(#buttons(acc, label) >= 1, "officer: kept on Points: " .. label)
     end
+    -- points per player: the Alts button, the list, the row
+    local a, m = AmazingHub:GetPlayerKey("Zed Alt"), AmazingHub:GetPlayerKey("Zed Main")
+    AmazingHub.db.altLinks = { [a] = m }
+    acc.Refresh()
+    check(#buttons(acc, "Alts (1 new)") == 1, "officer: the Alts button says how many wait")
+    UISpecialFrames = UISpecialFrames or {}
+    click(acc, "Alts (1 new)")
+    check(LA.frame:IsShown() and shows(LA.frame, "Zed Alt belongs to Zed Main"), "the list")
+    click(LA.frame, "Confirm")
+    check(LP.Owner(a) == m and shows(LA.frame, "Zed Alt uses the points of Zed Main"), "confirmed")
+    acc.Refresh()
+    check(shows(acc, "Zed Main |cff9d9d9d+1|r"), "the row: one player, one more character")
+    click(LA.frame, "Separate")
+    check(LP.Owner(a) == a, "separated")
+    AmazingHub.db.altLinks, AmazingHub.db.points.config.packAlts = {}, nil
+    AmazingHub.db.points.standings[a], AmazingHub.db.points.standings[m] = nil, nil
+    LA.frame:Hide()
+    acc.Refresh()
     click(acc, "Account settings")
     for _, label in ipairs(HIDDEN_POINTS) do check(not shows(acc, label), "officer: hidden in the points' settings: " .. label) end
     for _, label in ipairs({ "Points per boss:", "Points per raid:", "On time:", "Late:", "Stayed until the end:", "Left early:",
       "Starting points:", "Points cap:", "Cost per item:" }) do
       check(shows(acc, label), "officer: kept in the points' settings: " .. label)
     end
+    for _, key in ipairs({ "osPercent", "floor", "floorOutside" }) do
+      check(#tagged(acc, "packKey", key) == 1, "officer: the pack's number: " .. key)
+    end
+    check(tagged(acc, "packKey", "floor")[1]:GetText() == "30", "the floor reads as how far below zero")
+    typeAndSave(tagged(acc, "packKey", "floor")[1], "40")
+    check(LP.Get("floor") == -40, "and is kept as a floor")
+    AmazingHub.db.points.config.packFloor = nil
+    check(AmazingHub.db.points.config.raidEndAwards == true, "the raid-night points are on")
   end
 end
 
@@ -70,6 +107,95 @@ AmazingHub.db.points.config.packAtt = nil
 check(#AmazingHub.Wishlist:GetItemInterest(1) == 0 and AmazingHub.Wishlist:ListFor("k") == nil, "no wishlist lines")
 check(#AmazingHub.SoftRes:GetReserves(1) == 0 and #AmazingHub.SoftRes:GetInRaidReserves(1) == 0, "no reserves")
 check(#AmazingHub.LootMaster:InterestFor(1) == 0, "no lists in the loot table")
+
+-- the texts
+local function card(n)
+  local out = {}
+  for _, b in ipairs(LS.Card(n)) do for _, l in ipairs(b) do out[#out + 1] = l end end
+  return table.concat(out, "\n")
+end
+local function has(t, s) return t:find(s, 1, true) ~= nil end
+local base = { boss = 10, auto = true, raid = 20, onTime = 0, late = 0, stayed = 0, leftEarly = 0, raidEnd = true, start = 30, cap = 90,
+  ms = 30, os = 20, floor = -30, floorOutside = 0, attendance = 0, reasons = { { name = "Standby", value = 10 } }, special = 0 }
+local function with(t) local n = {}; for k, v in pairs(base) do n[k] = v end; for k, v in pairs(t) do n[k] = v end; return n end
+local t = card(base)
+check(has(t, "Every boss: 10 points.") and has(t, "Every raid night: 20 points") and has(t, "Standby: 10") and has(t, "up to 90")
+  and has(t, "Main spec: 30 points. Off spec: 20") and has(t, "more than -30") and has(t, "outside the guild: while they have more than 0"), "the card: " .. t)
+t = card(with({ cap = 0, os = 15, floor = -1000, auto = false, attendance = 50, special = 2 }))
+check(has(t, "no limit to how many") and has(t, "Off spec: 15") and has(t, "may go below zero") and has(t, "given by an officer")
+  and has(t, "Below 50%") and has(t, "2 items go"), "other numbers")
+check(not has(card(with({ raidEnd = false })), "raid night"), "switched off: not promised")
+check(LS.Preview("Anna", 30, 80) == "Anna pays 30 points: 80 now, 50 after.", "the preview")
+check(LS.MyLine(50, { earned = 60, spent = 40 }, 3, 25) == "You have 50 points (earned 60, spent 40). Place 3 of 25.", "my line")
+check(has(LS.Unclaimed(true, "", "x"), "bank character") and LS.Unclaimed(false, "", "Dora") == "Nobody asked. Press Disenchant.", "nobody asked")
+check(LS.ItemId("123") == 123 and LS.ItemId("abc") == nil, "item numbers")
+officer = false
+check(LP.SetItem(5, "bank") == nil and #LP.Items() == 0, "a member changes nothing")
+officer = true
+AmazingHub.db.points.config.packItems = { { id = "x", to = "bank" }, { id = 5, to = "mars" }, 7, { id = 9, to = "de" } }
+check(#LP.Items() == 1 and LP.Items()[1].id == 9, "a list from the network is checked")
+AmazingHub.db.points.config.packItems = nil
+check(AmazingHub:DefaultLootScope() == "", "always the guild's pool")
+
+-- the loot table: the preview, and an item nobody asked for
+do
+  local LM = AmazingHub.LootMaster
+  LM.IsMasterLooter = function() return true end
+  AmazingHub.db.points.config.itemCost, AmazingHub.db.points.config.startingPoints = 30, 30
+  GetInstanceInfo = GetInstanceInfo or function() return "", "none", 0, "", 0, 0, false, 0 end
+  LM.SafeSendChat, LM.SafeSendChatAuto, LM.SafeSendAddon = function() end, function() end, function() end
+  local link = "|cffa335ee|Hitem:500|h[Blade]|h|r"
+  LM.lootItems = { { link = link, slot = 1, quality = 4 } }
+  LM.activeLoot = { link = link, slot = 1, itemId = 500, core = "", ended = true, rule = LP.Rule(), system = "dkp" }
+  LM.rolls = {}
+  local f = LM:LootTable()
+  f.selected = LM.lootItems[1]
+  f:Show()
+  LM:RefreshRollFrame()
+  check(f.packBankBtn:IsShown() and not f.awardBtn:IsShown() and has(f.decision:GetText(), "Nobody asked"), "nobody asked: the bank button and the line")
+  local sentTo
+  LM.SendToDestination = function(_, x, l) sentTo = x.to .. l; return true end
+  f.packBankBtn.scripts.OnClick(f.packBankBtn)
+  check(sentTo == "bank" .. link, "sent on the click")
+  LM.rolls[AmazingHub:GetPlayerKey("Anna")] = { name = "Anna", rollType = "OS", roll = 50, dkp = 30 }
+  LM:RefreshRollFrame()
+  check(not f.packBankBtn:IsShown() and f.awardBtn:IsShown() and has(f.decision:GetText(), "Anna pays 20 points: 30 now, 10 after."),
+    "the preview: " .. tostring(f.decision:GetText()))
+  officer = false
+  LM:RefreshRollFrame()
+  check(has(f.decision:GetText(), "no points are charged"), "a loot master who is no officer is told")
+  officer = true
+  check(LM:BlockedLine("Anna", { k = "points", min = -29 }, { dkp = -30 }) == "[Loot] Anna: not in this roll (-30 points; needs more than -30)", "the floor in words")
+end
+
+-- Loot > Items and the item card (docs/dev/database-instructions.md B5), on the real window
+do
+  officer = false
+  local game = AmazingHub.Client.game
+  AmazingHub.Client.game = "FOREVER"
+  local catalog = AmazingHub.Wishlist
+  AmazingHub.Wishlist = { catalog = { [41] = { name = "Blade of Tests", quality = 4, slot = "one-hand", kind = "sword", ilvl = 66, bind = 1 },
+    [42] = { name = "Unseen Helm", quality = 4, slot = "head", kind = "plate", ilvl = 66, bind = 1 } } }
+  AmazingHubItemSources = { instances = { [900] = { "Cave", "raid" } }, bosses = { [1] = { "First", 900, 1 } }, items = { [41] = { { 900, 1, 2, 5, 1 } } } }
+  AmazingHub.QualityColors = AmazingHub.QualityColors or {}
+  dofile(ADDON .. "/UI/ItemDB.lua")
+  local K = dofile(ADDON .. "/UI/ItemCard.lua")
+  local win = lootWindow()
+  win.SelectSub("items")
+  check(win.ActiveSub() == "items", "Loot > Items opens")
+  local p2 = win.panels.items
+  check(shows(p2, "Cave") and shows(p2, "First") and shows(p2, "Blade of Tests") and shows(p2, "Source not seen yet"), "the browser's rows")
+  local b
+  walk(p2, function(f) if f.item == 41 and f.scripts and f.scripts.OnClick then b = f end end)
+  check(b, "the item's row")
+  b.scripts.OnClick(b)
+  check(K.frame:IsShown() and has(K.frame.name:GetText(), "Blade of Tests") and has(K.frame.body:GetText(), "seen 2 times"), "its card")
+  p2.slot:Select("head")
+  check(#p2.list == 2 and p2.list[2].item == 42, "the slot filter")
+  K.Show(777777)
+  check(has(K.frame.name:GetText(), "777777"), "a card for an item nobody knows")
+  AmazingHub.Wishlist, AmazingHub.Client.game = catalog, game
+end
 
 -- the commands answer one line and open nothing
 printed = {}

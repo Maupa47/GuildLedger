@@ -196,6 +196,7 @@ function AmazingHub:BuildLootAccounts(panel)
         settingsBtn = UI:CreateButton(row2, L["Account settings"], 130, 20)
         settingsBtn:SetPoint("RIGHT", 0, 0)
         settingsBtn:ClearAllPoints()
+        local altsBtn = AmazingHub.LootAltsButton and AmazingHub.LootAltsButton(row2) -- Amazing Hub: points per player
         status = UI:CreateText(panel, "", 11, C.textSoft.r, C.textSoft.g, C.textSoft.b)
         status:SetPoint("TOPLEFT", row2, "BOTTOMLEFT", 0, -4)
         status:SetPoint("RIGHT", panel, "RIGHT", -GAP, 0)
@@ -210,7 +211,8 @@ function AmazingHub:BuildLootAccounts(panel)
             row2:ClearAllPoints()
             row2:SetPoint("TOPLEFT", 0, -top2)
             row2:SetPoint("TOPRIGHT", -GAP, -top2)
-            local h2 = UI:FlowBar(row2, { raidBtn, decayBtn, syncBtn, settingsBtn }, { gap = 6, rowGap = 4, rowH = 20 })
+            if altsBtn then altsBtn.packUpdate() end -- Amazing Hub
+            local h2 = UI:FlowBar(row2, altsBtn and { raidBtn, decayBtn, syncBtn, altsBtn, settingsBtn } or { raidBtn, decayBtn, syncBtn, settingsBtn }, { gap = 6, rowGap = 4, rowH = 20 })
             body:ClearAllPoints()
             body:SetPoint("TOPLEFT", 0, -(top2 + h2 + 22))
             body:SetPoint("BOTTOMRIGHT", 0, GAP)
@@ -421,6 +423,7 @@ function AmazingHub:BuildLootAccounts(panel)
             row.cells.earned:SetTextColor(C.textSoft.r, C.textSoft.g, C.textSoft.b)
             row.cells.spent:SetTextColor(C.textSoft.r, C.textSoft.g, C.textSoft.b)
             row.cells.rank:SetTextColor(C.label.r, C.label.g, C.label.b)
+            if AmazingHub.LootPointsRow then AmazingHub.LootPointsRow(row, s) end -- Amazing Hub: points per player
         end
         for i = #list + 1, #standRows do standRows[i]:Hide() end
         empty:SetText(account and L["Nobody on this account yet."] or L["No points recorded yet."])
@@ -516,6 +519,7 @@ function AmazingHub:BuildLootAccounts(panel)
         roundDD.onSelect = function(_, v) P:SetConfigKey("decayRound", v, scope) end
         y = y + 30
         end -- Amazing Hub
+        if AmazingHub.LootPackFields then y = AmazingHub.LootPackFields(content, y, x) end -- Amazing Hub
         -- A switch at the content's edge, its box flush with the labels above it (#371).
         local function switch(key, text)
             local cb = UI:CreateCheckbox(content, text, 14)

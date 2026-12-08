@@ -6,13 +6,24 @@ Forever ships no Encounter Journal tables (JournalInstance/JournalEncounter/Jour
 every Forever build, checked 2026-11-24), so there is no "which boss drops what" here: the hub learns that from
 loot players see. Raids that are not open yet are encrypted in the exports; run this again after they open.
 
-Writes:
-    addon/hub-extra/Data/ItemCatalog.lua   items players may wish for (equippable, uncommon or better), Forever only
-    shared/catalog/items.json              the same items, for the bot (/wish add autocomplete)
-    shared/catalog/recipes.json            profession recipes: spell, name, profession, materials, item made
-    shared/catalog/names.json              every item's English name by ID, for the bot (bank, materials)
+Two kinds of fact (docs/dev/database-instructions.md 4): `files`, replaced whole at every run, and `seen`, what the
+guild saw itself (shared/catalog/seen.json: drops, trainer levels, items the files hide), which no run ever removes.
 
-    python tools/build-catalog.py [--build 1.60.1.71037] [--cache DIR]
+Writes:
+    addon/hub-extra/Data/ItemCatalog.lua   equippable items, uncommon or better, Forever only
+    addon/hub-extra/Data/RecipeLearn.lua   skill to learn a recipe, where the hub's own recipe data has none
+    addon/hub-extra/Data/ItemSources.lua   where the guild saw items drop
+    shared/catalog/items.json              the same items, for the bot
+    shared/catalog/recipes.json            profession recipes: skill numbers, materials, item made
+    shared/catalog/names.json              every item's English name by ID, for the bot (bank, materials)
+    shared/catalog/instances.json          dungeons and raids with their bosses, by ID
+    docs/dev/catalog-changes/<build>.md    what changed against the files before
+
+    python tools/build-catalog.py                       the pinned build again (BUILD below)
+    python tools/build-catalog.py --build latest        the newest Forever build
+    python tools/build-catalog.py --seen export.json    first take over what /catalog export gave
+    python tools/build-catalog.py --check               is there a newer build? (exit code 1 when behind)
+    --cache DIR keeps the downloaded tables (outside git)
 
 Data © Blizzard Entertainment; exports by wago.tools. Standard library only.
 """
@@ -21,19 +32,32 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime as dt
 import io
 import json
+import re
 import sys
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = "1.60.1.71037"
-TABLES = ["ItemSparse", "Item", "SkillLine", "SkillLineAbility", "SpellEffect", "SpellReagents", "SpellName"]
+PRODUCT = "wowf"
+SKILL_CAP = 300  # where professions end on Forever; every output's header carries it, nothing else knows it
+TABLES = ["ItemSparse", "Item", "SkillLine", "SkillLineAbility", "SpellEffect", "SpellReagents", "SpellName",
+          "ItemEffect", "ItemXItemEffect", "Map", "DungeonEncounter"]
+# The professions the hub lists (upstream's tools/prof_catalog.py).
+PROFESSIONS = {129: "First Aid", 164: "Blacksmithing", 165: "Leatherworking", 171: "Alchemy", 182: "Herbalism",
+               185: "Cooking", 186: "Mining", 197: "Tailoring", 202: "Engineering", 333: "Enchanting", 356: "Fishing",
+               393: "Skinning"}
+RECIPE_CLASS, LEARN_TRIGGER = 9, 6   # Item.ClassID of a recipe; ItemEffect.TriggerType "learn"
+KINDS = {(4, 1): "cloth", (4, 2): "leather", (4, 3): "mail", (4, 4): "plate", (2, 0): "axe", (2, 1): "axe", (2, 2): "bow",
+         (2, 3): "gun", (2, 4): "mace", (2, 5): "mace", (2, 6): "polearm", (2, 7): "sword", (2, 8): "sword",
+         (2, 10): "staff", (2, 13): "fist weapon", (2, 15): "dagger", (2, 16): "thrown", (2, 18): "crossbow",
+         (2, 19): "wand", (2, 20): "fishing pole"}
 CREATE_ITEM = 24
-PROFESSION_CATEGORIES = {11, 9}  # primary, secondary (cooking, first aid, fishing)
 MIN_QUALITY = 2                 # uncommon
 MAX_LUA_BYTES = 400 * 1024
+MAX_DATA_BYTES = 150 * 1024      # each other data file
 SLOTS = {1: "head", 2: "neck", 3: "shoulder", 4: "shirt", 5: "chest", 6: "waist", 7: "legs", 8: "feet", 9: "wrist",
          10: "hands", 11: "finger", 12: "trinket", 13: "one-hand", 14: "shield", 15: "ranged", 16: "back",
          17: "two-hand", 18: "bag", 19: "tabard", 20: "chest", 21: "main hand", 22: "off hand", 23: "held in off hand",
@@ -62,6 +86,62 @@ def fetch(table: str, build: str, cache: Path | None) -> list[dict]:
     return list(csv.DictReader(io.StringIO(text)))
 
 
+def newest_build(text: str | None = None) -> str:
+    """The newest Forever build wago.tools has (its build list is newest first)."""
+    if text is None:
+        req = urllib.request.Request("https://wago.tools/api/builds", headers={"User-Agent": "guildledger-catalog/1.0"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            text = r.read().decode("utf-8")
+    builds = [b["version"] for b in json.loads(text).get(PRODUCT, [])]
+    if not builds:
+        sys.exit(f"wago.tools lists no build of {PRODUCT}")
+    return max(builds, key=lambda v: [num(x) for x in v.split(".")])
+
+
+def pinned_build(root: Path) -> str:
+    """The build the committed files were made from."""
+    f = root / "shared" / "catalog" / "items.json"
+    if not f.is_file():
+        sys.exit("no catalogue yet: run with --build latest")
+    return json.loads(f.read_text("utf-8"))["build"]
+
+
+# ---------------------------------------------------------------------- what the guild saw (seen.json)
+
+def empty_seen() -> dict:
+    return {"version": 1, "trainer": {}, "instances": {}, "encounters": {}, "sources": [], "items": []}
+
+
+def load_seen(path: Path) -> dict:
+    seen = empty_seen()
+    if path.is_file():
+        seen.update(json.loads(path.read_text("utf-8")))
+    return seen
+
+
+def merge_seen(old: dict, new: dict) -> dict:
+    """Everything of both: nothing the guild saw is dropped (only an estimate gives way). The export counts everything the archive holds, so for
+    the same source the larger count and the later date win."""
+    if new.get("version") != 1:
+        sys.exit("that is not a file from /catalog export")
+    out = {**empty_seen(), "trainer": {**old["trainer"], **new.get("trainer", {})},
+           "instances": {**old["instances"], **new.get("instances", {})},
+           "encounters": {**old["encounters"], **new.get("encounters", {})}}
+    src, again = {}, {s["item"] for s in new.get("sources", [])}
+    kept = [s for s in old["sources"] if s["exact"] or s["item"] not in again]  # a newer export corrects an estimate
+    for s in [*kept, *new.get("sources", [])]:
+        key = (s["item"], s.get("instance", 0), s.get("encounter", 0))
+        have = src.get(key)
+        src[key] = dict(s) if not have else {
+            **s, "count": max(have["count"], s["count"]), "exact": max(have["exact"], s["exact"]),
+            "first": min(have["first"], s["first"]), "last": max(have["last"], s["last"])}
+    out["sources"] = [src[k] for k in sorted(src)]
+    items = {i["id"]: i for i in old["items"]}
+    items.update({i["id"]: i for i in new.get("items", [])})
+    out["items"] = [items[k] for k in sorted(items)]
+    return out
+
+
 def build_items(t: dict) -> list[dict]:
     kind = {num(r["ID"]): r for r in t["Item"]}
     out = []
@@ -72,14 +152,47 @@ def build_items(t: dict) -> list[dict]:
         if not name or q < MIN_QUALITY or q > 5 or inv not in SLOTS or inv in (18, 19, 24):
             continue
         out.append({"id": iid, "name": name, "quality": q, "slot": SLOTS[inv], "ilvl": num(r.get("ItemLevel")),
-                    "req": num(r.get("RequiredLevel"))})
+                    "req": num(r.get("RequiredLevel")), "bind": num(r.get("Bonding")),
+                    "kind": KINDS.get((num(kind.get(iid, {}).get("ClassID")), num(kind.get(iid, {}).get("SubclassID"))), "")})
     out.sort(key=lambda x: x["id"])
     return out
 
 
-def build_recipes(t: dict) -> list[dict]:
-    lines = {num(r["ID"]): r["DisplayName_lang"] for r in t["SkillLine"]
-             if num(r.get("CategoryID")) in PROFESSION_CATEGORIES and num(r["ID"]) not in (2933, 2934)}
+def add_seen_items(items: list[dict], names: dict[int, str], seen: dict) -> list[dict]:
+    """Items the guild saw that the files hide; where the files know one, the files win."""
+    have = {i["id"] for i in items}
+    for s in seen["items"]:
+        if s["id"] not in names and s["id"] not in have and s.get("name"):
+            items.append({"id": s["id"], "name": s["name"], "quality": s.get("quality") or 0, "slot": "", "ilvl": 0,
+                          "req": 0, "bind": 0, "kind": "", "seen": True})
+    return sorted(items, key=lambda x: x["id"])
+
+
+def build_instances(t: dict) -> list[dict]:
+    bosses = {}
+    for e in t["DungeonEncounter"]:
+        bosses.setdefault(num(e["MapID"]), []).append(
+            (num(e["OrderIndex"]), num(e["ID"]), (e.get("Name_lang") or "").strip()))
+    out = []
+    for m in t["Map"]:
+        mid, kind, name = num(m["ID"]), num(m.get("InstanceType")), (m.get("MapName_lang") or "").strip()
+        if kind in (1, 2) and name and mid in bosses:
+            out.append({"id": mid, "name": name, "kind": "raid" if kind == 2 else "dungeon",
+                        "size": num(m.get("MaxPlayers")),
+                        "bosses": [{"id": b, "name": n} for _, b, n in sorted(set(bosses[mid]))]})
+    return sorted(out, key=lambda x: x["id"])
+
+
+def build_recipes(t: dict, seen: dict | None = None) -> list[dict]:
+    trainer = {num(k): num(v) for k, v in (seen or {}).get("trainer", {}).items()}
+    sparse = {num(r["ID"]): r for r in t["ItemSparse"]}
+    recipe_items = {num(r["ID"]) for r in t["Item"] if num(r.get("ClassID")) == RECIPE_CLASS}
+    effects = {num(r["ID"]): num(r["SpellID"]) for r in t["ItemEffect"] if num(r.get("TriggerType")) == LEARN_TRIGGER}
+    teach = {}  # recipe spell -> [(required skill, item)]; an item without an ItemSparse row is not in the game
+    for x in t["ItemXItemEffect"]:
+        iid, spell = num(x["ItemID"]), effects.get(num(x["ItemEffectID"]))
+        if spell and iid in recipe_items and iid in sparse:
+            teach.setdefault(spell, []).append((num(sparse[iid].get("RequiredSkillRank")), iid))
     names = {num(r["ID"]): r["Name_lang"] for r in t["SpellName"]}
     made = {}
     for e in t["SpellEffect"]:
@@ -95,14 +208,21 @@ def build_recipes(t: dict) -> list[dict]:
     out, seen = [], set()
     for r in t["SkillLineAbility"]:
         line, spell = num(r["SkillLine"]), num(r["Spell"])
-        if line not in lines or spell in seen or spell not in reagents or num(r.get("AcquireMethod")) == 3:
+        if line not in PROFESSIONS or spell in seen or spell not in reagents or num(r.get("AcquireMethod")) == 3:
             continue
         seen.add(spell)
         item = made.get(spell, 0)
+        low, high = num(r.get("TrivialSkillLineRankLow")), num(r.get("TrivialSkillLineRankHigh"))
+        found = sorted(teach.get(spell, []))
+        learn = next((rank for rank, _ in found if 0 < rank <= SKILL_CAP), 0)
+        src = "item" if learn else "none"
+        if not learn and 0 < trainer.get(spell, 0) <= SKILL_CAP:
+            learn, src = trainer[spell], "seen"
         out.append({"spell": spell, "name": names.get(spell) or item_names.get(item) or str(spell),
-                    "profession": lines[line], "skill": num(r.get("MinSkillLineRank")),
+                    "profession": PROFESSIONS[line], "learn": learn, "learn_src": src, "yellow": low,
+                    "green": (low + high) // 2, "grey": high, "recipe_item": found[0][1] if found else 0,
                     "item": item, "item_name": item_names.get(item, ""), "materials": reagents[spell]})
-    out.sort(key=lambda x: (x["profession"], x["skill"], x["name"]))
+    out.sort(key=lambda x: (x["profession"], x["yellow"], x["name"], x["spell"]))
     return out
 
 
@@ -110,39 +230,141 @@ def lua_str(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ") + '"'
 
 
-def render_lua(items: list[dict], build: str) -> str:
-    head = ("-- Amazing Hub item catalogue for WoW: Forever. GENERATED by tools/build-catalog.py from build "
-            f"{build}: do not edit.\n-- Data (c) Blizzard Entertainment; exports by wago.tools. Items players may wish "
-            "for: id = { name, quality, slot, item level }.\n-- Loaded on Forever only (addon/hub-extra/ItemCatalog.lua);"
-            " no boss or instance: Forever has no Encounter Journal data.\n")
-    rows = [f"[{i['id']}]={{{lua_str(i['name'])},{i['quality']},{lua_str(i['slot'])},{i['ilvl']}}}," for i in items]
-    return head + "AmazingHubItemCatalog = {\nbuild = " + lua_str(build) + ",\nitems = {\n" + "\n".join(rows) + "\n}}\n"
+def head(what: str, build: str, date: str) -> str:
+    return (f"-- Amazing Hub: {what} GENERATED by tools/build-catalog.py from build {build} on {date}: do not edit.\n"
+            f"-- Data (c) Blizzard Entertainment; exports by wago.tools. Profession cap {SKILL_CAP}.\n")
+
+
+def render_lua(items: list[dict], build: str, date: str) -> str:
+    rows = [f"[{i['id']}]={{{lua_str(i['name'])},{i['quality']},{lua_str(i['slot'])},{i['ilvl']},"
+            f"{lua_str(i['kind'])},{i['bind']}}}," for i in items]
+    return (head("item catalogue for WoW: Forever.", build, date)
+            + "-- id = { name, quality, slot, item level, kind, binds (1 on pickup, 2 on equip) }\n"
+            + f"AmazingHubItemCatalog = {{\nbuild = {lua_str(build)},\nitems = {{\n" + "\n".join(rows) + "\n}}\n")
+
+
+def upstream_unknown(text: str) -> set[int]:
+    """Recipes for which the hub's own data (Data/ProfCatalogForever.lua, field 7 reqSkill) has no skill to learn."""
+    return {int(m.group(1)) for m in re.finditer(r"^\s*\[(\d+)\] = \{(?:-?\d+,){6}0,", text, re.M)}
+
+
+def render_learn(recipes: list[dict], unknown: set[int], build: str, date: str) -> str:
+    rows = [f"[{r['spell']}]={r['learn']}," for r in sorted(recipes, key=lambda r: r["spell"])
+            if r["learn"] and r["spell"] in unknown]
+    return (head("skill to learn a recipe, where the hub's recipe data has none.", build, date)
+            + f"AmazingHubRecipeLearn = {{\ncap = {SKILL_CAP},\nlearn = {{\n" + "\n".join(rows) + "\n}}\n")
+
+
+def render_sources(instances: list[dict], seen: dict, build: str, date: str) -> str:
+    files_i = {i["id"]: i for i in instances}
+    order = {b["id"]: n for i in instances for n, b in enumerate(i["bosses"], 1)}
+    files_b = {b["id"]: b["name"] for i in instances for b in i["bosses"]}
+    used_i, used_b, items = set(), {}, {}
+    for s in seen["sources"]:
+        used_i.add(s.get("instance", 0))
+        if s.get("encounter"):
+            used_b[s["encounter"]] = s.get("instance", 0)
+        items.setdefault(s["item"], []).append(s)
+    out = [head("where the guild saw items drop (shared/catalog/seen.json).", build, date)
+           + "-- items: id = { { instance, boss (0 = other), times seen, last seen (unix), exact (1) or estimated (0) }, ... }",
+           "AmazingHubItemSources = {", "instances = {"]
+    for i in sorted(used_i - {0}):
+        s = seen["instances"].get(str(i), {})
+        f = files_i.get(i, {})
+        out.append(f"[{i}]={{{lua_str(f.get('name') or s.get('name') or str(i))},{lua_str(f.get('kind') or s.get('kind') or '')}}},")
+    out += ["},", "bosses = {"]
+    for b in sorted(used_b):
+        s = seen["encounters"].get(str(b), {})
+        out.append(f"[{b}]={{{lua_str(files_b.get(b) or s.get('name') or str(b))},{used_b[b]},{order.get(b, 99)}}},")
+    out += ["},", "items = {"]
+    for iid in sorted(items):
+        src = sorted(items[iid], key=lambda s: (-s["count"], -s["last"], s.get("instance", 0), s.get("encounter", 0)))
+        out.append(f"[{iid}]={{" + ",".join(
+            f"{{{s.get('instance', 0)},{s.get('encounter', 0)},{s['count']},{s['last']},{s['exact']}}}" for s in src) + "},")
+    return "\n".join(out) + "\n}}\n"
+
+
+# ---------------------------------------------------------------------- what changed
+
+def changes(old: dict, new: dict, what: str, key: str, watch: tuple[str, ...]) -> list[str]:
+    a, b = ({r[key]: r for r in d.get(what, [])} for d in (old, new))
+    gone, fresh = [a[k] for k in sorted(a.keys() - b.keys())], [b[k] for k in sorted(b.keys() - a.keys())]
+    both = sorted(a.keys() & b.keys())
+    renamed = [(a[k], b[k]) for k in both if a[k]["name"] != b[k]["name"]]
+    moved = [(b[k], [f"{w} {a[k][w]} → {b[k][w]}" for w in watch if w in a[k] and a[k][w] != b[k].get(w)]) for k in both]
+    moved = [(r, m) for r, m in moved if m]
+    out = [f"## {what.capitalize()}", "", f"{len(b)} now, {len(a)} before: {len(fresh)} new, {len(gone)} gone, {len(renamed)}"
+           f" renamed, {len(moved)} with changed numbers.", ""]
+    for title, rows in (("New", [f"{r['name']} ({r[key]})" for r in fresh]),
+                        ("Gone", [f"{r['name']} ({r[key]})" for r in gone]),
+                        ("Renamed", [f"{x['name']} → {y['name']} ({y[key]})" for x, y in renamed]),
+                        ("Changed", [f"{r['name']} ({r[key]}): {', '.join(m)}" for r, m in moved])):
+        if rows:
+            out += [f"### {title}", ""] + [f"- {x}" for x in rows[:200]]
+            out += ([f"- … and {len(rows) - 200} more"] if len(rows) > 200 else []) + [""]
+    return out
+
+
+def run(root: Path, build: str, date: str, t: dict, seen: dict) -> dict:
+    """Every output from the tables `t` and `seen`. Nothing is written when a file would be over its limit."""
+    names = {num(r["ID"]): (r.get("Display_lang") or "").strip() for r in t["ItemSparse"]
+             if (r.get("Display_lang") or "").strip()}
+    items = add_seen_items(build_items(t), names, seen)
+    for s in seen["items"]:
+        names.setdefault(s["id"], s.get("name") or str(s["id"]))
+    recipes, instances = build_recipes(t, seen), build_instances(t)
+    up = root / "addon" / "AmazingHub" / "Data" / "ProfCatalogForever.lua"
+    unknown = upstream_unknown(up.read_text("utf-8")) if up.is_file() else set()
+    data, cat = root / "addon" / "hub-extra" / "Data", root / "shared" / "catalog"
+    meta = {"build": build, "made": date, "cap": SKILL_CAP, "source": "wago.tools exports of Blizzard game data"}
+    js = lambda d: json.dumps({**meta, **d}, ensure_ascii=False, separators=(",", ":"))  # noqa: E731
+    out = {data / "ItemCatalog.lua": (render_lua(items, build, date), MAX_LUA_BYTES),
+           data / "RecipeLearn.lua": (render_learn(recipes, unknown, build, date), MAX_DATA_BYTES),
+           data / "ItemSources.lua": (render_sources(instances, seen, build, date), MAX_DATA_BYTES),
+           cat / "items.json": (js({"items": items}), 0), cat / "recipes.json": (js({"recipes": recipes}), 0),
+           cat / "names.json": (js({"names": {str(k): v for k, v in sorted(names.items())}}), 0),
+           cat / "instances.json": (js({"instances": instances}), 0),
+           cat / "seen.json": (json.dumps(seen, ensure_ascii=False, indent=1) + "\n", 0)}
+    for f, (text, limit) in out.items():
+        if limit and len(text.encode("utf-8")) > limit:
+            sys.exit(f"{f.name} would be {len(text.encode('utf-8')) // 1024} KB, over the {limit // 1024} KB limit")
+    log = root / "docs" / "dev" / "catalog-changes" / f"{build}.md"
+    old = {w: json.loads((cat / f"{w}.json").read_text("utf-8")) if (cat / f"{w}.json").is_file() else {}
+           for w in ("items", "recipes")}
+    before = old["items"].get("build", "none")
+    if not (before == build and log.is_file()):  # the same build again keeps the note of what it brought
+        lines = [f"# Game data {build}", "", f"Made {date} by tools/build-catalog.py; before: build {before}.", ""]
+        lines += changes(old["items"], {"items": items}, "items", "id", ("quality", "slot", "ilvl"))
+        lines += changes(old["recipes"], {"recipes": recipes}, "recipes", "spell", ("learn", "yellow", "grey", "item"))
+        out[log] = ("\n".join(lines).rstrip() + "\n", 0)
+    for f, (text, _) in out.items():
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text, "utf-8", newline="\n")
+        if f.suffix == ".lua":
+            print(f"  {f.name}: {len(text.encode('utf-8')) // 1024} KB")
+    return {"items": items, "recipes": recipes, "instances": instances}
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("--build", default=BUILD)
+    p.add_argument("--build", help="a build number, or 'latest' (default: the build of the committed files)")
     p.add_argument("--cache", type=Path)
+    p.add_argument("--seen", type=Path, help="the file from /catalog export, merged into shared/catalog/seen.json")
+    p.add_argument("--check", action="store_true", help="only compare with the newest build")
     args = p.parse_args(argv)
-    t = {name: fetch(name, args.build, args.cache) for name in TABLES}
-    items, recipes = build_items(t), build_recipes(t)
-    lua = render_lua(items, args.build)
-    if len(lua.encode("utf-8")) > MAX_LUA_BYTES:
-        sys.exit(f"ItemCatalog.lua would be {len(lua) // 1024} KB, over the {MAX_LUA_BYTES // 1024} KB limit")
-    (ROOT / "addon" / "hub-extra" / "Data").mkdir(parents=True, exist_ok=True)
-    (ROOT / "addon" / "hub-extra" / "Data" / "ItemCatalog.lua").write_text(lua, "utf-8", newline="\n")
-    cat = ROOT / "shared" / "catalog"
-    cat.mkdir(parents=True, exist_ok=True)
-    meta = {"build": args.build, "source": "wago.tools exports of Blizzard game data"}
-    (cat / "items.json").write_text(json.dumps({**meta, "items": items}, ensure_ascii=False, separators=(",", ":")),
-                                    "utf-8", newline="\n")
-    names = {num(r["ID"]): (r.get("Display_lang") or "").strip() for r in t["ItemSparse"]
-             if (r.get("Display_lang") or "").strip()}
-    (cat / "names.json").write_text(json.dumps({**meta, "names": {str(k): v for k, v in sorted(names.items())}},
-                                               ensure_ascii=False, separators=(",", ":")), "utf-8", newline="\n")
-    (cat / "recipes.json").write_text(json.dumps({**meta, "recipes": recipes}, ensure_ascii=False,
-                                                 separators=(",", ":")), "utf-8", newline="\n")
-    print(f"build {args.build}: {len(items)} items ({len(lua) // 1024} KB Lua), {len(recipes)} recipes")
+    if args.check:
+        have, newest = pinned_build(ROOT), newest_build()
+        print(f"catalogue: {have}, newest: {newest}" + ("" if have == newest else " -> run with --build latest"))
+        return 0 if have == newest else 1
+    build = pinned_build(ROOT) if not args.build else newest_build() if args.build == "latest" else args.build
+    seen = load_seen(ROOT / "shared" / "catalog" / "seen.json")
+    if args.seen:
+        seen = merge_seen(seen, json.loads(args.seen.read_text("utf-8")))
+    t = {name: fetch(name, build, args.cache) for name in TABLES}
+    made = run(ROOT, build, dt.date.today().isoformat(), t, seen)
+    learn = sum(1 for r in made["recipes"] if r["learn"])
+    print(f"build {build}: {len(made['items'])} items, {len(made['recipes'])} recipes ({learn} with the skill to learn),"
+          f" {len(made['instances'])} dungeons and raids, {len(seen['sources'])} sources seen")
     return 0
 
 

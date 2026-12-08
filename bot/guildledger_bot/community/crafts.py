@@ -151,9 +151,11 @@ def answer(db, spell: int) -> str:
     lines = []
     if r:
         made = r.get("item_name") or (catalog.name_of(r["item"]) if r.get("item") else None)
-        lines.append(title + f" ({esc(r.get('profession') or '?')}, skill {r.get('skill') or '?'})"
+        lines.append(title + f" ({esc(r.get('profession') or '?')}, {catalog.learn_text(r)})"
                      + (f" makes **{esc(made)}**" if made else ""))
         mats = [f"{n}x {esc(catalog.name_of(i) or f'item {i}')}" for i, n in (r.get("materials") or [])]
+        if catalog.steps(r):
+            lines.append("Skill points: " + catalog.steps(r))
         if mats:
             lines.append("Materials: " + ", ".join(mats))
     else:

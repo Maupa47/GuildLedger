@@ -1,3 +1,5 @@
+-- Amazing Hub guard (tools/rebrand-hub.py): chat leaves only to the guild, group or a guild member.
+local ChatFrame_OpenChat = function(...) local f = AmazingHub.PackWhisperOpenChat; if f then return f(...) end end
 ----------------------------------------------------------------------
 -- Amazing Hub - Join requests, the guild's side (specs/071-o-recrutamento in amazinghub-web, the mock's tab 3)
 -- A discreet notice when somebody asks the guild to take them, and the "Join requests" list an officer

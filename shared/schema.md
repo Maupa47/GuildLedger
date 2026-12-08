@@ -162,6 +162,21 @@ receives the bytes, only officers act on `relay`. Every row is sent since O5. `c
 | calendar `event` update (domain `event`, existing; O4) | officers | the plan's events again at their stored revision, with the answer to a request for data, ≤ 1 per 10 min per officer | BULK | 7 events × 1–3 chunks per 10 min per officer |
 | `stats` (O5) | officers and raid leads | on Close the night (≤ one per raid night), and as the answer to a `want stats` (one officer, ≤ 1 per minute) | NORMAL | ~4 chunks for 110 raiders |
 
+Loot L3: the officers' special items are `packItems` (`{ { id, to = "bank"|"de" } }`, at most 40) in the guild pool's
+config, sent with the existing points snapshot (no new message).
+
+`guest` (a member's hub passes a guest's sign-up and answers on; the only guest kind members may send): 2-6 s after
+hearing it in the group, not when another member did; the same state at most once a minute, at most 10 per 5 min per
+member; BULK, 1-2 chunks. `guestok` (an officer will answer, the others stand down): one per answer. `guests` (the
+accepted guests): like `leads`.
+
+**Guests, own prefix `AmzHubGuest`** (hub-extra/Guest.lua): parts `serial:i:n:body` of at most 220 bytes of body, at most
+10 parts, LibSerialize + LibDeflate. `a = "s"` guest -> PARTY/RAID or WHISPER to a remembered officer: `r` sign-up with
+`gc` class and `gl` level, `n` answers, `q` names the state; only with a sign-up, on change or when the last answer is
+30 min old; group at most every 5 min for the same state, whispers one a minute to at most 5 officers, then 15 min
+pause. `a = "o"` officer -> WHISPER: `at` of the sign-up, `q`, `acc` accepted, `pts`, `cfg`, `wk` the guest's own raids;
+2-10 s after the `guest`, on Accept and after Publish (at most 20 guests). Hidden whispers go through WhisperQueue.
+
 ## 6. Discord link (schema 3, docs/dev/archive/PACK_PLAN.md section 10)
 
 SavedVariables: collectors keep `guilds["<clubId>"].links` (ring buffer, 500): `{ id, t, k = "link"|"alt", code?, tag,
@@ -195,7 +210,7 @@ the guild is matched to GuildLedger's club by name, or the only guild in the spo
 | `type` | Keys | ID / merge rule |
 |---|---|---|
 | `points` | `id, pool ("" = guild, else core name), t, member, name, delta, kind, reason, by` | `id = pool\|t\|member\|delta\|kind\|author\|sha1(reason)[:8]` (identical on every officer's client: the hub syncs the entries); insert-if-absent |
-| `standing` | `pool, member, name, class, cur, earned, spent, mode, seen` | key `(pool, member)`; a row with a newer `seen` (mtime of the collector's AmazingHub.lua) replaces it |
+| `standing` | `pool, member, name, class, cur, earned, spent, mode, seen, alts: [name…]` (since 0.9.4: the player's other characters on this balance, from `points.config.packAlts = {[alt] = owner}`; a row without the key leaves it as it is) | key `(pool, member)`; a row with a newer `seen` (mtime of the collector's AmazingHub.lua) replaces it |
 | `loot` | `id, t, member, name, item, item_name, link, q, raid` | `id = member\|item\|floor(t/300)`; also the same member+item within ±300 s is the same award (each officer's client stamps it on arrival) |
 | `wishlist` | `member, name, class, items: [{item, name, ord, off}], seen` | key `member`; newer `seen` replaces the whole list |
 | `raid` | `id, inst, name, start, end, size, guild_raid, bosses: [{id, name, ok, t}], players: [key…]` | `id = inst\|start`; a raid with the same instance and name starting within ±2 h is the same night: bosses and players are united, `end` grows |
@@ -207,14 +222,15 @@ deploy the bot first.
 
 **Tables** (spool and archive, created by `guildledger.loot.ensure`): `points(guild, id, ts_utc, pool, member, name,
 delta, kind, reason, author, first_collector, uploaded, posted)`, `standings(guild, pool, member, name, class,
-current, earned, spent, mode, seen_at, uploaded)`, `loot(guild, id, ts_utc, member, name, item_id, item_name,
+current, earned, spent, mode, seen_at, uploaded, alts JSON)`, `loot(guild, id, ts_utc, member, name, item_id, item_name,
 item_link, quality, raid, first_collector, uploaded, posted)`, `wishlists(guild, member, name, class, items JSON,
 seen_at, uploaded)`, `raids(guild, id, instance_id, name, start_ts, end_ts, size, guild_raid, bosses JSON, players
 JSON, first_collector, uploaded, posted)`; bot only in use: `wishes(guild, member, name, item_id, item_name, offspec,
 added_by, added_at)` — wishes entered in Discord.
 
 **Discord → game wishlist string** (`/wish export`): `GLW1:<character>:<itemID>[o],<itemID>[o],…` (`o` = off spec;
-oldest first). The game side needs an import that accepts this line (Amazing Hub has no wishlist import yet).
+oldest first). Amazing Hub imports this line since 0.5.4 (`WishImport.lua`; the window is hidden since 0.9.0). The
+bot registers `/wish` and `/wishlist` only with `[loot] wishlists = true`.
 
 ## 8. Hub data outside the game: professions, guild bank, alt links (PLAN_COMMUNITY phase X, 2026-11-26)
 
@@ -247,6 +263,21 @@ hyphen in lower case, `name` that name as written.
 | `signup` (0.9.0) | `member, name, at, off, rec` (the hub's sign-up record whole, `org.signups[key].rec`) | key `member`; a newer `at` replaces |
 | `raidplan` (0.9.0) | `week, rev, at, by, plan, answers` (`org.plans[week].v` and `org.answers[week]`, whole) | key `week`; a higher `(rev, at)` replaces; the same with more answers replaces |
 | `raidstats` (0.9.0) | `rev, at, by, stats` (`org.statsDoc.v` whole) | one per guild; a higher `(rev, at)` replaces |
+| `trainer` (0.9.4) | `spell, skill, seen` (`packSeen.trainer[spell]`, `packSeen.trainerAt`): the profession skill at which a trainer teaches a recipe | key `spell`; a newer `seen` with another skill replaces |
+| `drop` (0.9.4) | `id, t, inst, iname, kind ("raid"/"dungeon"), enc, ename, npc, item, name, quality, exact` (`packSeen.drops[i]`, one row per item) | `id = "inst\|enc or npc\|item\|floor(t/300)"`; insert-if-absent, the neighbouring five minutes count as the same |
+
+**`packSeen`** (0.9.4, docs/dev/database-instructions.md), in the hub's guild data: `trainer[<recipe spell>] = skill`,
+`trainerAt`, and `drops`, a ring of 300 `{ t, i (instance ID), n (its name), k ("raid"/"dungeon"), e (encounter ID, 0
+none), b (boss name), c (creature ID, 0 none), x (1: the corpse is that boss's, or a creature's that is no boss; 0:
+estimated from the last kill), items = { { id, quality, name }… } }`. Written by `TrainerSeen.lua` and `DropSeen.lua`,
+never sent in game. Tables: `trainer_seen(guild, spell, skill, seen_at, uploaded)`, `drops(guild, id, ts_utc,
+instance_id, instance, kind, encounter_id, encounter, npc, item_id, item_name, quality, exact, first_collector,
+uploaded)`, and in the bot `item_sources` (worked out from `loot`, `raids` and `drops`;
+`bot/guildledger_bot/collection/sources.py`).
+
+**`shared/catalog/seen.json`** (`/catalog export`, merged by `tools/build-catalog.py --seen`): `version` 1, `trainer
+{spell: skill}`, `instances {id: {name, kind}}`, `encounters {id: {name, instance}}`, `sources [{item, instance,
+encounter (0 = none), count, first, last, exact}]`, `items [{id, name, quality}]` (seen, but not in the game files).
 
 **Tables** (spool and archive, `guildledger.hubdata.ensure`): `hub_profs(guild, member, prof, name, skill, max, spec,
 recipes JSON, extra JSON, src, seen_at, uploaded)`, `bank_tabs(guild, tab, name, read_at, read_by, slots JSON,

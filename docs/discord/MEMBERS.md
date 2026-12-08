@@ -37,8 +37,17 @@ choice removes that menu's roles.
 - the character forum: one post per member, titled with their main
 - `/craft recipe:` who can craft something and what it takes (start typing, recipes and items are suggested);
   the profession forum lists every crafter and recipe
+- `/item query:` what an item is, where the guild saw it drop, who crafts it
 - `/bank item:` how many of an item the guild bank holds, and in which tab (names are suggested); the bank
   channel shows everything in it
+
+## 5. Loot points
+
+- `/dkp` the points standings; `/dkp character:` one character's points (your characters share theirs)
+- `/loot` the items handed out last, with the boss when known; `/loot character:` one character's items
+
+Only you see the answer. It is as current as the last upload from the game (each answer of `/dkp` says from when).
+The loot rules themselves are in the game: `/amazing`, tab **Loot**, **Rules**.
 
 ## Pinned post
 

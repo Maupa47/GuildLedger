@@ -1,0 +1,391 @@
+----------------------------------------------------------------------
+-- Amazing Hub - the loot screens (Amazing Forever Guild Pack 0.9.3; our own file, not upstream)
+-- docs/dev/loot-instructions.md phase L3. Loot > Rules: one card in plain words from the numbers in force, the
+-- player's own points, and for officers the settings and the special items. Loot > Points > settings: the pack's
+-- own numbers. The loot table: what the winner will pay, and what to do with an item nobody asked for.
+-- Numbers and rule: LootPack.lua. Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
+----------------------------------------------------------------------
+local LP = AmazingHub.LootPack
+local UI, C = AmazingHub.UI, AmazingHub.Colors
+local LS = {}
+AmazingHub.LootScreens = LS
+if not LP then return LS end
+
+local function officer() return AmazingHub.IsOfficer and AmazingHub:IsOfficer() or false end
+local function config() local p = AmazingHub.db and AmazingHub.db.points; return type(p) == "table" and p.config or {} end
+local function num(v) return tonumber(v) or 0 end
+local function isGuest() return AmazingHub.Guest and AmazingHub.Guest.Is() or false end
+
+----------------------------------------------------------------------
+-- The texts (pure)
+----------------------------------------------------------------------
+LS.NO_FLOOR = -1000   -- this low or lower reads "no limit"
+
+-- The numbers in force.
+function LS.Numbers()
+    local c = config()
+    return {
+        boss = num(LP.Get("bossAward")), auto = LP.Get("autoAward") == true,
+        raid = num(LP.Get("raidAward")), onTime = num(c.onTimeAward), late = num(c.lateAward),
+        stayed = num(c.stayedAward), leftEarly = num(c.leftEarlyAward), raidEnd = c.raidEndAwards ~= false,
+        start = num(LP.Get("startingPoints")), cap = num(LP.Get("cap")),
+        ms = LP.Price(), os = LP.OsPrice(),
+        floor = LP.Get("floor"), floorOutside = LP.Get("floorOutside"), attendance = num(LP.Get("minAttendancePct")),
+        reasons = type(c.reasons) == "table" and c.reasons or {}, special = #LP.Items(),
+    }
+end
+
+-- The rules card: a list of { title, line, line, ... }.
+function LS.Card(n)
+    local earn = { "How you get points" }
+    if n.boss > 0 then
+        earn[#earn + 1] = string.format(n.auto and "Every boss: %d points." or "Every boss: %d points, given by an officer.", n.boss)
+    end
+    if n.raidEnd then
+        if n.raid > 0 then earn[#earn + 1] = string.format("Every raid night: %d points, also when no boss dies.", n.raid) end
+        for _, e in ipairs({ { n.onTime, "In the raid on time" }, { n.late, "In the raid late" },
+            { n.stayed, "Stayed until the end" }, { n.leftEarly, "Left early" } }) do
+            if e[1] > 0 then earn[#earn + 1] = string.format("%s: %d points.", e[2], e[1]) end
+        end
+    end
+    for _, r in ipairs(n.reasons) do
+        if type(r) == "table" and r.name and num(r.value) > 0 then
+            earn[#earn + 1] = string.format("%s: %d points, given by an officer.", r.name, r.value)
+        end
+    end
+    earn[#earn + 1] = string.format("Everybody starts with %d points. %s", n.start,
+        n.cap > 0 and string.format("You can hold up to %d.", n.cap) or "There is no limit to how many you can hold.")
+    earn[#earn + 1] = "Points belong to the player: all your characters share them (link yours with /amazing myalts; an officer confirms)."
+
+    local cost = { "What an item costs",
+        string.format("Main spec: %d points. Off spec: %d points. Only the winner pays.", n.ms, n.os),
+        "Main spec means the role you fill in that raid." }
+    if type(n.floor) ~= "number" or n.floor <= LS.NO_FLOOR then
+        cost[#cost + 1] = "Your points may go below zero."
+    else
+        cost[#cost + 1] = string.format("You can ask for items while you have more than %d points.", n.floor)
+    end
+    if type(n.floorOutside) == "number" and n.floorOutside > LS.NO_FLOOR and n.floorOutside ~= n.floor then
+        cost[#cost + 1] = string.format("Players outside the guild: while they have more than %d points.", n.floorOutside)
+    end
+    if n.attendance > 0 then
+        cost[#cost + 1] = string.format("Below %d%% attendance, main spec counts as off spec.", n.attendance)
+    end
+
+    local special = { "Special items", "Recipes go to the bank character. Officers hand them out." }
+    if n.special > 0 then
+        special[#special + 1] = string.format("%d %s on the officers' list to the bank or the disenchanter without a roll.",
+            n.special, n.special == 1 and "item goes" or "items go")
+    end
+    special[#special + 1] = "An item nobody asks for goes to the guild bank if it can be sold, else it is disenchanted."
+
+    return { { "Who gets an item", "1. Main spec goes before off spec.", "2. Then whoever has the most points.",
+        "3. Then the higher roll." }, cost, earn, special }
+end
+
+-- "You have 50 points (earned 60, spent 40). Place 3 of 25."
+function LS.MyLine(points, row, place, of)
+    local text = string.format("You have %d points", points)
+    if row then text = text .. string.format(" (earned %d, spent %d). Place %d of %d", num(row.earned), num(row.spent), place, of) end
+    return text .. "."
+end
+
+-- What the award will do: "Anna pays 30 points: 80 now, 50 after."
+function LS.Preview(name, cost, balance)
+    if cost <= 0 then return string.format("%s pays nothing.", name) end
+    return string.format("%s pays %d points: %d now, %d after.", name, cost, balance, balance - cost)
+end
+
+-- Nobody asked: where the item goes (the loot master clicks).
+function LS.Unclaimed(boe, bank, disenchanter)
+    if boe then
+        return "Nobody asked. It can be sold: press To the guild bank." .. (bank == "" and " (First name a bank character in Loot > Rules.)" or "")
+    end
+    return "Nobody asked. Press Disenchant." .. (disenchanter == "" and " (First name a disenchanter in Loot > Rules.)" or "")
+end
+
+----------------------------------------------------------------------
+-- My points
+----------------------------------------------------------------------
+function LS.Mine()
+    local P, Org = AmazingHub.Points, AmazingHub.Org
+    local key = Org and Org.MyKey and Org.MyKey() or AmazingHub:GetPlayerKey(AmazingHub.Compat.PlayerName())
+    if isGuest() then   -- a guest's points are what an officer last told them
+        local info = AmazingHub.Guest.DB().info[key]
+        return LS.MyLine(info and info.pts or LP.DEFAULTS.startingPoints)
+    end
+    if not P then return "" end
+    local owner = LP.Owner and LP.Owner(key) or key   -- points per player (LootAlts.lua)
+    local more = AmazingHub.LootAlts and AmazingHub.LootAlts.MineText and AmazingHub.LootAlts.MineText(key) or ""
+    if more ~= "" then more = " " .. more end
+    local list = P:GetStandings()
+    for i, row in ipairs(list) do
+        if row.key == owner then return LS.MyLine(num(row.current), row, i, #list) .. more end
+    end
+    return LS.MyLine(num(P:Get(key))) .. more
+end
+
+----------------------------------------------------------------------
+-- The raid-night points (answer C: 20 for attending) are paid unless an officer switched them off. Upstream pays
+-- them only once somebody switched them on, so nothing was ever paid.
+----------------------------------------------------------------------
+function LS.RaidEndOn()
+    local db = AmazingHub.db
+    local c = db and type(db.points) == "table" and db.points.config
+    if type(c) == "table" and c.raidEndAwards == nil then c.raidEndAwards = true end
+end
+local P, LM = AmazingHub.Points, AmazingHub.LootMaster
+if P and P.OnRaidEnd then
+    local base = P.OnRaidEnd
+    function P:OnRaidEnd(...) LS.RaidEndOn(); return base(self, ...) end
+end
+if AmazingHub.BuildLootAccounts then
+    local base = AmazingHub.BuildLootAccounts
+    function AmazingHub:BuildLootAccounts(...) LS.RaidEndOn(); return base(self, ...) end
+end
+-- The points screen starts on the guild's pool: on a raid team's it would change numbers nobody plays by.
+if AmazingHub.DefaultLootScope then function AmazingHub:DefaultLootScope() return "" end end
+
+----------------------------------------------------------------------
+-- Drawing helpers
+----------------------------------------------------------------------
+local FIELD = 28
+local function text(content, str, y, x, size, col)
+    col = col or C.text
+    local t = UI:CreateText(content, str, size or 12, col.r, col.g, col.b)
+    t:SetPoint("TOPLEFT", x or 0, -y)
+    t:SetWidth(math.max(120, (content:GetWidth() or 0) - (x or 0)))
+    t:SetJustifyH("LEFT")
+    if t.SetWordWrap then t:SetWordWrap(true) end
+    return y + math.max(14, math.ceil(t:GetStringHeight() or 14)) + 4
+end
+local function title(content, str, y, first)
+    if not first then y = y + 20 end
+    UI:CreateSectionTitle(content, str, first):SetPoint("TOPLEFT", 0, -y)
+    return y + 26
+end
+local function hint(content, str, after)
+    local t = UI:CreateText(content, str, 11, C.textSoft.r, C.textSoft.g, C.textSoft.b)
+    t:SetPoint("LEFT", after, "RIGHT", 8, 0)
+    t:SetPoint("RIGHT", content, "RIGHT", -4, 0)
+    t:SetJustifyH("LEFT")
+    if t.SetWordWrap then t:SetWordWrap(false) end
+end
+local function field(content, label, y, x, value, width, numeric, onSave, note)
+    local t = UI:CreateText(content, label, 12, C.text.r, C.text.g, C.text.b)
+    t:SetPoint("TOPLEFT", 0, -(y + 4))
+    local box = UI:CreateInput(content, width, 22, { numeric = numeric and true or nil, max = numeric and 4 or 64 })
+    box:SetPoint("TOPLEFT", x, -y)
+    box:SetText(tostring(value))
+    UI:AttachSaveButton(box, function(b)
+        local kept = onSave(b:GetText())
+        if kept ~= nil then b:SetText(tostring(kept)) end
+    end, { state = true })
+    if note then hint(content, note, box.saveButton) end
+    return box
+end
+
+-- A pack number; `sign` -1 shows a floor as how far below zero. What is refused leaves the old value.
+local function packField(content, label, name, y, x, sign, note)
+    local function shown() return sign * num(LP.Get(name)) end
+    local box = field(content, label, y, x, shown(), 60, true, function(v)
+        local n = tonumber(v)
+        local ok, why
+        if n then ok, why = LP.Set(name, sign * n) else why = "out of range" end
+        if not ok then AmazingHub:Print(why == "out of range" and "That number is not possible here." or why) end
+        return shown()
+    end, note)
+    box.packKey = name
+    return y + FIELD
+end
+
+-- Loot > Points > settings (a patch of tools/rebrand-hub.py calls it under the hub's own fields).
+function AmazingHub.LootPackFields(content, y, x)
+    y = packField(content, "Off spec pays (%):", "osPercent", y, x, 1, "Share of the cost per item")
+    y = packField(content, "Members, below zero:", "floor", y, x, -1, "30 = no more items at -30; 1000 = no limit")
+    y = packField(content, "Outsiders, below zero:", "floorOutside", y, x, -1, "The same for players outside the guild")
+    return y
+end
+
+-- A shift-clicked item lands in the box that has the keyboard.
+local linkBox, hooked
+local function acceptLinks(box)
+    linkBox = box
+    if hooked or type(hooksecurefunc) ~= "function" then return end
+    hooked = true
+    local function insert(link)
+        if type(link) == "string" and linkBox and linkBox:IsVisible() and linkBox:HasFocus() then linkBox:SetText(link) end
+    end
+    if type(HandleModifiedItemClick) == "function" then
+        local f = function(link) if IsShiftKeyDown() then insert(link) end end
+        if AmazingHub.OnShiftClick then AmazingHub.OnShiftClick(AmazingHub, f) else hooksecurefunc("HandleModifiedItemClick", f) end
+    end
+    if type(ChatEdit_InsertLink) == "function" then hooksecurefunc("ChatEdit_InsertLink", insert) end
+end
+
+function LS.ItemId(s)
+    s = tostring(s or "")
+    return tonumber(s:match("item:(%d+)") or s:match("^%s*(%d+)%s*$"))
+end
+
+local function drawSettings(content, y, redraw)
+    local x = 200
+    local cfg = LM:LootSettings("")
+    y = title(content, "SETTINGS FOR OFFICERS", y)
+    y = packField(content, "Attendance for main spec (%):", "minAttendancePct", y, x, 1, "0 = off. Shared with all officers")
+    y = text(content, "The next four are saved on this PC only: every raid lead sets the same.", y + 4, 0, 11, C.textSoft) + 2
+
+    local function saved(key)
+        return function(v)
+            local kept, why = LM:SetLootSetting(key, v, "")
+            if kept == nil and why == "range" then AmazingHub:Print("The time must be 5 to 120 seconds.") end
+            return LM:LootSettings("")[key]
+        end
+    end
+    field(content, "Time to answer (seconds):", y, x, cfg.rollDuration or 30, 60, true, saved("rollDuration")).lootKey = "rollDuration"
+    y = y + FIELD
+    local t = UI:CreateText(content, "List items from:", 12, C.text.r, C.text.g, C.text.b)
+    t:SetPoint("TOPLEFT", 0, -(y + 4))
+    local dd = UI:CreateDropdown(content, 160, 22)
+    dd:SetPoint("TOPLEFT", x, -y)
+    local opts = {}
+    for q = 2, 5 do
+        opts[#opts + 1] = { value = q, text = LM.THRESHOLD_NAMES[q] or tostring(q), color = AmazingHub.QualityColors[q] }
+    end
+    dd:SetOptions(opts)
+    dd:SetValue(cfg.lootThreshold or 3)
+    dd.lootKey = "lootThreshold"
+    dd.onSelect = function(_, q) LM:SetLootSetting("lootThreshold", q, "") end
+    y = y + FIELD
+    field(content, "Disenchanter:", y, x, cfg.disenchanter or "", 160, false, saved("disenchanter")).lootKey = "disenchanter"
+    y = y + FIELD
+    field(content, "Bank character:", y, x, cfg.bank or "", 160, false, saved("bank")).lootKey = "bank"
+    y = y + FIELD
+
+    y = title(content, "SPECIAL ITEMS", y)
+    y = text(content, "These items are not rolled for: when you open a roll for one, it goes to the bank character or the "
+        .. "disenchanter at once. Shared with all officers.", y, 0, 11, C.textSoft) + 4
+    for _, e in ipairs(LP.Items()) do
+        local name, link = AmazingHub.Compat.GetItemInfo(e.id)
+        text(content, string.format("%s: %s", link or name or ("Item " .. e.id),
+            e.to == "bank" and "to the bank character" or "to the disenchanter"), y + 4)
+        local del = UI:CreateButton(content, "Remove", 70, 22)
+        del:SetPoint("TOPRIGHT", 0, -y)
+        del.packItem = e.id
+        del:SetScript("OnClick", function() LP.SetItem(e.id, nil); redraw() end)
+        y = y + FIELD
+    end
+    local box = UI:CreateInput(content, 220, 22, { max = 200 })
+    box:SetPoint("TOPLEFT", 0, -y)
+    box.packItemBox = true
+    acceptLinks(box)
+    local prev = box
+    for _, to in ipairs({ { "bank", "Add: bank" }, { "de", "Add: disenchant" } }) do
+        local b = UI:CreateButton(content, to[2], 110, 22)
+        b:SetPoint("LEFT", prev, "RIGHT", 6, 0)
+        b:SetScript("OnClick", function()
+            local ok, why = LP.SetItem(LS.ItemId(box:GetText()), to[1])
+            if ok then redraw() else AmazingHub:Print(why) end
+        end)
+        prev = b
+    end
+    y = y + FIELD
+    return text(content, "Click into the field, then shift-click an item, or type the item's number.", y, 0, 11, C.textSoft)
+end
+
+-- Loot > Rules, in place of upstream's model picker and rule editor.
+if AmazingHub.RefreshLootRuleTab then
+    function AmazingHub:RefreshLootRuleTab(content)
+        for _, child in pairs({ content:GetChildren() }) do child:Hide() end
+        for _, region in pairs({ content:GetRegions() }) do region:Hide() end
+        content.__lootScope = ""
+        local function redraw()
+            AmazingHub:RefreshLootRuleTab(content)
+            if content.onRedraw then content.onRedraw() end
+        end
+        local y = title(content, "YOUR POINTS", 0, true)
+        y = text(content, LS.Mine(), y, 0, 13)
+        y = title(content, "THE LOOT RULES", y)
+        for i, block in ipairs(LS.Card(LS.Numbers())) do
+            y = text(content, block[1], i > 1 and y + 8 or y, 0, 13, C.gold or C.text)
+            for j = 2, #block do y = text(content, block[j], y, 10) end
+        end
+        if officer() and LM then y = drawSettings(content, y, redraw) end
+        content:SetHeight(math.max(1, y + 12))
+        return y
+    end
+end
+
+----------------------------------------------------------------------
+-- The loot table
+----------------------------------------------------------------------
+-- The open roll for the item shown, once it ended and nobody asked.
+function LS.NobodyAsked(f)
+    local loot = LM.activeLoot
+    if not (loot and loot.ended and not loot.delivered and f.selected and f.selected.link == loot.link) then return nil end
+    for _, r in pairs(LM.rolls or {}) do if r.rollType ~= "PASS" then return nil end end
+    return loot
+end
+
+if LM and LM.BuildLootTable and LM.RefreshRollFrame then
+    local build, refresh = LM.BuildLootTable, LM.RefreshRollFrame
+    function LM:BuildLootTable(...)
+        local f = build(self, ...)
+        if f and f.awardBtn then
+            -- in the Award button's place, which has nobody to award to then
+            local b = UI:CreateButton(f.awardBtn:GetParent(), "To the guild bank", 150, 26)
+            b:SetPoint("BOTTOMLEFT", 0, 0)
+            b:Hide()
+            b:SetScript("OnClick", function()
+                local loot = LS.NobodyAsked(f)
+                if loot and LM:IsMasterLooter() then
+                    if LM:SendToDestination({ to = "bank", name = "nobody asked" }, loot.link, loot.slot, loot.itemId, "norolls") then
+                        f.status:SetText("Sent to the guild bank.")
+                    end
+                    LM:RefreshRollFrame()
+                end
+            end)
+            f.packBankBtn = b
+        end
+        return f
+    end
+    function LM:RefreshRollFrame(...)
+        local out = refresh(self, ...)
+        local f = self.lootTable
+        if not (f and f:IsShown() and f.packBankBtn) then return out end
+        local loot = LS.NobodyAsked(f)
+        f.packBankBtn:SetShown(loot ~= nil and self:IsMasterLooter() and true or false)
+        f.awardBtn:SetShown(not f.packBankBtn:IsShown())
+        if loot then
+            local facts = self:ItemFacts(loot.link, loot.slot)
+            f.decision:SetText(LS.Unclaimed(facts and facts.bindType == 2, self:GetBank() or "", self:GetDisenchanter() or ""))
+            return out
+        end
+        loot = self.activeLoot
+        if f.chosen and loot and f.selected and f.selected.link == loot.link and P then
+            local line = "You are not an officer: no points are charged."
+            if officer() then
+                local key = AmazingHub:GetPlayerKey(f.chosen)
+                local row, others = self.rolls[key], {}
+                for _, r in pairs(self.rolls) do others[#others + 1] = r end
+                local has = num(P:Get(key))
+                line = LS.Preview(f.chosen, (AmazingHub.LootRule:PriceFor(row, others, LP.Price(), self:Rule(), has)), has)
+            end
+            f.decision:SetText((f.decision:GetText() or "") .. " " .. line)
+        end
+        return out
+    end
+end
+
+-- The raid's line for somebody at the floor, in words.
+if LM and LM.BlockedLine then
+    local base = LM.BlockedLine
+    function LM:BlockedLine(name, f, c, rule, ...)
+        if type(f) == "table" and f.k == "points" and type(f.min) == "number" then
+            return string.format("[Loot] %s: not in this roll (%d points; needs more than %d)", name, num(c and c.dkp), f.min - 1)
+        end
+        return base(self, name, f, c, rule, ...)
+    end
+end
+
+return LS

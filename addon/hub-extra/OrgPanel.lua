@@ -14,10 +14,118 @@ local function colour(name, r, g, b)
     return r, g, b
 end
 
+local Pick
 local ROLE_ORDER = { "T", "H", "D" }
 local LEFT = 4
 local DAY_W, DAY_GAP = 170, 6
 local DATE_W, DATE_H = 70, 20
+
+----------------------------------------------------------------------
+-- "I would like to raid with": a list of matching guild members under the box (Pick.Make) and a line beside it
+-- that shows the member once the name is one (Pick.Describe). Members are read as the hub's search reads them.
+----------------------------------------------------------------------
+Pick = { ROWS = 6, ROW_H = 20, W = 260 }
+
+local function classColour(file)
+    local c = (type(RAID_CLASS_COLORS) == "table" and RAID_CLASS_COLORS[file or ""]) or nil
+    if c then return c.r, c.g, c.b end
+    return 1, 1, 1
+end
+
+-- Guild members whose name matches `q` (two letters at least), best first.
+function Pick.Find(q)
+    q = type(q) == "string" and q:match("^%s*(.-)%s*$") or ""
+    if #q < 2 then return {} end
+    local S = AmazingHub.PackSearch
+    if not (S and S.Members) then return {} end
+    local ok, rows = pcall(S.Members, q)
+    if not ok or type(rows) ~= "table" then return {} end
+    local out = {}
+    for _, m in ipairs(rows) do
+        if m.byName then out[#out + 1] = m end
+        if #out >= Pick.ROWS then break end
+    end
+    return out
+end
+
+-- The member named exactly `name` (case ignored), or nil.
+function Pick.Member(name)
+    if type(name) ~= "string" or name == "" then return nil end
+    local want = name:lower()
+    for _, m in ipairs(Pick.Find(name)) do
+        if m.name:lower() == want then return m end
+    end
+end
+
+-- The line beside the box: the member, or what is wrong with the name.
+function Pick.Describe(fs, name)
+    if type(name) ~= "string" or name:match("^%s*$") or (AmazingHub.Guest and AmazingHub.Guest.Is()) then fs:SetText(""); return end
+    local m = Pick.Member(name)
+    if m then
+        local r, g, b = classColour(m.class)
+        fs:SetText(string.format("|cff%02x%02x%02x%s|r  |cff8c8c8cLevel %d%s|r", r * 255, g * 255, b * 255, m.name,
+            m.level or 0, m.online and ", online" or ""))
+    elseif #name:match("^%s*(.-)%s*$") < 2 then
+        fs:SetText("")
+    else
+        fs:SetText("|cffff8040Not a guild member: pick a name from the list.|r")
+    end
+end
+
+-- The list under `box`; `onPick(name)` when a name is clicked.
+function Pick.Make(parent, box, onPick)
+    local list = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    list:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 0, -2)
+    list:SetSize(Pick.W, Pick.ROW_H * Pick.ROWS + 4)
+    if list.SetBackdrop then
+        list:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = UI.Edge and UI:Edge(list) or 1 })
+        list:SetBackdropColor(0.05, 0.05, 0.06, 0.97)
+        list:SetBackdropBorderColor(0.45, 0.4, 0.25, 1)
+    end
+    list:SetFrameStrata("DIALOG")
+    list:Hide()
+    local rows, found = {}, {}
+    for i = 1, Pick.ROWS do
+        local b = CreateFrame("Button", nil, list)
+        b:SetSize(Pick.W - 4, Pick.ROW_H)
+        b:SetPoint("TOPLEFT", 2, -2 - (i - 1) * Pick.ROW_H)
+        local hl = b:CreateTexture(nil, "HIGHLIGHT")
+        if hl then
+            hl:SetAllPoints(b)
+            hl:SetColorTexture(1, 0.82, 0, 0.15)
+        end
+        b.text = UI:CreateText(b, "", 12)
+        b.text:SetPoint("LEFT", 6, 0)
+        b.text:SetJustifyH("LEFT")
+        b:SetScript("OnClick", function(self)
+            list:Hide()
+            if self.name then onPick(self.name) end
+        end)
+        rows[i] = b
+    end
+    local P = { frame = list }
+    function P.Fill(q)
+        found = Pick.Find(q)
+        if #found == 0 or (#found == 1 and found[1].name:lower() == (q or ""):lower()) then list:Hide(); return end
+        for i, b in ipairs(rows) do
+            local m = found[i]
+            b.name = m and m.name or nil
+            if m then
+                local r, g, bl = classColour(m.class)
+                b.text:SetText(string.format("|cff%02x%02x%02x%s|r  |cff8c8c8cL%d%s|r", r * 255, g * 255, bl * 255,
+                    m.name, m.level or 0, m.online and "" or ", offline"))
+            end
+            b:SetShown(m ~= nil)
+        end
+        list:SetHeight(Pick.ROW_H * #found + 4)
+        list:Show()
+    end
+    function P.Close() list:Hide() end
+    function P.TakeFirst()
+        if list:IsShown() and found[1] then list:Hide(); onPick(found[1].name) end
+    end
+    return P
+end
 
 -- A fresh form from the saved sign-up, or the defaults for a first one.
 local function formOf(mine)
@@ -165,9 +273,28 @@ local function buildMine(panel)
 
     -- A friend.
     section("I would like to raid with")
-    local buddy = keep(UI:CreateInput(content, 220, 22, { max = Org.NAME_MAX, placeholder = "a guild member's name" }))
+    local buddy = keep(UI:CreateInput(content, 220, 22, { max = Org.NAME_MAX, placeholder = "type a guild member's name" }))
     buddy:SetPoint("TOPLEFT", LEFT, -y)
-    buddy:HookScript("OnTextChanged", function(self) form.b = self:GetText() end)
+    -- 0.9.2 (admin, 2026-12-05): the name is picked from the guild's members as you type, and shown once it is one
+    local buddyLine = keep(UI:CreateText(content, "", 12))
+    buddyLine:SetPoint("LEFT", buddy, "RIGHT", 12, 0)
+    buddyLine:SetJustifyH("LEFT")
+    local picker = Pick.Make(content, buddy, function(name)
+        form.b = name
+        buddy:SetText(name)
+        buddy:ClearFocus()
+        refresh()
+    end)
+    buddy:HookScript("OnTextChanged", function(self, user)
+        form.b = self:GetText()
+        if user then picker.Fill(self:GetText()) end
+        Pick.Describe(buddyLine, form.b)
+    end)
+    buddy:HookScript("OnEditFocusLost", function()
+        -- after a click on a name has landed
+        if AmazingHub.Compat and AmazingHub.Compat.After then AmazingHub.Compat.After(0.2, picker.Close) else picker.Close() end
+    end)
+    buddy:HookScript("OnEnterPressed", function() picker.TakeFirst() end)
     y = y + 36
 
     -- Save, confirm, withdraw.
@@ -252,6 +379,7 @@ local function buildMine(panel)
         local good = Org.GoodNights({ w = form.w, d = form.d }, keys)
         fewHint:SetText(good < 3 and "With three or more nights we can place you much more easily." or "")
         if buddy:GetText() ~= (form.b or "") and not buddy:HasFocus() then buddy:SetText(form.b or "") end
+        Pick.Describe(buddyLine, form.b)
 
         local signed = mine and not mine.off
         still:SetShown(signed and (GetServerTime() - (mine.ok or mine.at)) > cfg.stillRightDays * 86400 or false)

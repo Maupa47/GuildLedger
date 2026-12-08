@@ -1,3 +1,6 @@
+-- Amazing Hub guard (tools/rebrand-hub.py): chat leaves only to the guild, group or a guild member.
+local ChatFrame_OpenChat = function(...) local f = AmazingHub.PackWhisperOpenChat; if f then return f(...) end end
+local ChatFrame_SendTell = function(...) local f = AmazingHub.PackWhisperSendTell; if f then return f(...) end end
 ----------------------------------------------------------------------
 -- Amazing Hub - The Groups tab (issue #341)
 -- The guild's own group finder: what is being formed and who is looking (Active), and the game's

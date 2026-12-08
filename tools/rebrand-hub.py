@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PINNED = "1f9fa9d"  # GuildOS 1.40.0, audited in docs/addon/HUB_AUDIT.md section 10
 PINNED_VERSION = "1.40.0"
-HUB_VERSION = "0.9.1"
+HUB_VERSION = "0.9.4"
 
 # What is not copied (not part of the addon, or replaced by our own files).
 SKIP_DIRS = {".git", ".github", "docs", "specs", "__pycache__"}  # specs: upstream's design notes (1.40)
@@ -948,13 +948,14 @@ PATCHES: list[tuple[str, str, str, str]] = [
      "recipes: whisper with a surname (item name)"),
     ("tools/probe.lua",
      "check(#Probe.EVENTS == 66, \"the probe checks the 66 events the addon registers\")",
-     "check(#Probe.EVENTS == 68, \"the probe checks the 68 events the addon registers\")",
-     "probe test: two events more (GLOBAL_MOUSE_DOWN and _UP, Amazing Hub)"),
+     "check(#Probe.EVENTS == 71, \"the probe checks the 71 events the addon registers\")",
+     "probe test: five events more (Amazing Hub)"),
     ("Core/Probe.lua",
      "    \"MERCHANT_CLOSED\", \"MERCHANT_SHOW\",   -- the guild bank cleanup sells at a vendor (#380)\n",
      "    \"MERCHANT_CLOSED\", \"MERCHANT_SHOW\",   -- the guild bank cleanup sells at a vendor (#380)\n"
-     "    \"GLOBAL_MOUSE_DOWN\", \"GLOBAL_MOUSE_UP\",   -- Amazing Hub: clicks (UI/PackTweaks.lua, Windows.lua, Links.lua)\n",
-     "probe: the event PackTweaks registers"),
+     "    \"GLOBAL_MOUSE_DOWN\", \"GLOBAL_MOUSE_UP\",   -- Amazing Hub: clicks (UI/PackTweaks.lua, Windows.lua, Links.lua)\n"
+     "    \"LOOT_READY\", \"TRAINER_SHOW\", \"TRAINER_UPDATE\",   -- Amazing Hub: the item database (DropSeen.lua, TrainerSeen.lua)\n",
+     "probe: the events our own files register"),
     # --- 9. Round H answers (2026-11-26) ------------------------------------------------------------------------
     ("UI/RosterFrame.lua",
      "    local TOOLBAR_PAD, TOOLBAR_GAP = 12, 10\n",
@@ -1081,13 +1082,14 @@ PATCHES: list[tuple[str, str, str, str]] = [
     # --- 11. One loot system (docs/dev/loot-instructions.md L1) -------------------------------------------------
     ("tools/loot-window.lua",
      "      if path ~= w[2] then\n",
-     "      if path ~= w[2] and path ~= \"UI/LootPack.lua\" then   -- Amazing Hub: LootPack overrides what is read, writes no setting\n",
+     "      if path ~= w[2] and path ~= \"UI/LootPack.lua\" and path ~= \"UI/LootScreens.lua\" then   -- Amazing Hub: LootPack saves no setting; LootScreens draws the Rules tab in place of LootWindow\n",
      "loot window test: LootPack.lua reads wishlistOnlyMode as off and saves nothing"),
     # L2: what does not belong is hidden (docs/addon/LOOT_AUDIT.md section 1). Each asks AmazingHub.LootHidden
     # (hub-extra/LootPack.lua); without it the hub shows everything, as upstream.
     ("UI/LootWindow.lua",
      "        { key = \"history\",  label = L[\"History\"] },\n    }\n    local panels, tabs, built = {}, {}, {}\n",
-     "        { key = \"history\",  label = L[\"History\"] },\n    }\n"
+     "        { key = \"history\",  label = L[\"History\"] },\n"
+     "        { key = \"items\",    label = \"Items\", absent = not AmazingHub.BuildLootItems }, -- Amazing Hub\n    }\n"
      "    -- Amazing Hub: sub-tabs the pack hides, and its names for them (hub-extra/LootPack.lua)\n"
      "    for _, s in ipairs(SUBS) do\n"
      "        if AmazingHub.LootHidden and AmazingHub.LootHidden(\"sub:\" .. s.key) then s.absent = true end\n"
@@ -1096,6 +1098,37 @@ PATCHES: list[tuple[str, str, str, str]] = [
      "    end\n"
      "    local panels, tabs, built = {}, {}, {}\n",
      "Loot: hidden sub-tabs (Lists) and the pack's names"),
+    # --- The item database (0.9.4, docs/dev/database-instructions.md) ------------------------------------------------
+    ("UI/LootWindow.lua",
+     "        history = buildHistory,\n    }\n",
+     "        history = buildHistory,\n        items = function(p) AmazingHub:BuildLootItems(p) end, -- Amazing Hub (ItemCard.lua)\n    }\n",
+     "Loot > Items"),
+    ("UI/LootWindow.lua",
+     "        -- My own personal item, still in my bags to trade: offered to the raid from here (retail, #185).\n",
+     "        row:SetScript(\"OnMouseUp\", entry.itemLink and function() -- Amazing Hub: the item's card\n"
+     "            local id = tonumber(entry.itemLink:match(\"item:(%d+)\"))\n"
+     "            if id and AmazingHub.ItemCard then AmazingHub.ItemCard.Show(id) end\n"
+     "        end or nil)\n"
+     "        -- My own personal item, still in my bags to trade: offered to the raid from here (retail, #185).\n",
+     "Loot > History: a click opens the item's card"),
+    ("UI/GuildBankPanel.lua",
+     "            elseif button == \"RightButton\" then panel.Prefill(\"requests\", it.id) end\n",
+     "            elseif button == \"RightButton\" then panel.Prefill(\"requests\", it.id)\n"
+     "            elseif AmazingHub.ItemCard then AmazingHub.ItemCard.Show(it.id) end -- Amazing Hub\n",
+     "bank list: a click opens the item's card"),
+    ("UI/ProfessionsPanel.lua",
+     "                    row.t2:SetText(e.grey > 0 and string.format(",
+     "                    row.t2:SetText(AmazingHub.RecipeSkill and AmazingHub.RecipeSkill.Cell(e) or e.grey > 0 and string.format( -- Amazing Hub: the skill to learn it\n                        ",
+     "crafts: the skill to learn a recipe instead of yellow-grey"),
+    ("UI/ProfessionsPanel.lua",
+     "    recipes  = { name = L[\"RECIPE\"], skill = L[\"SKILL\"],",
+     "    recipes  = { name = L[\"RECIPE\"], skill = \"LEARN\", --[[ Amazing Hub ]]",
+     "crafts: the column says Learn"),
+    ("UI/ProfessionsPanel.lua",
+     "    if e.reqSkill and e.reqSkill > 0 then parts[#parts + 1]",
+     "    if AmazingHub.RecipeSkill then AmazingHub.RecipeSkill.Meta(e, parts) -- Amazing Hub\n"
+     "    elseif e.reqSkill and e.reqSkill > 0 then parts[#parts + 1]",
+     "crafts: the opened recipe says Learn and the colours"),
     ("UI/LootWindow.lua",
      "    -- Whose rule: the guild's or a core's.\n",
      "    local lootHidden = AmazingHub.LootHidden or function() return false end -- Amazing Hub\n"
@@ -1141,6 +1174,26 @@ PATCHES: list[tuple[str, str, str, str]] = [
      "            if not ((f.epgp and not epgp) or (f.dkp and epgp)) then\n                lbl(f.label, y)\n",
      "            if not ((f.epgp and not epgp) or (f.dkp and epgp)) and not (AmazingHub.LootHidden and AmazingHub.LootHidden(f.key)) then\n                lbl(f.label, y)\n",
      "Points: fields that do nothing in the guild's rule"),
+    ("UI/PointsPanel.lua",
+     "        settingsBtn:ClearAllPoints()\n",
+     "        settingsBtn:ClearAllPoints()\n"
+     "        local altsBtn = AmazingHub.LootAltsButton and AmazingHub.LootAltsButton(row2) -- Amazing Hub: points per player\n",
+     "Points: the Alts button (hub-extra/LootAlts.lua)"),
+    ("UI/PointsPanel.lua",
+     "            local h2 = UI:FlowBar(row2, { raidBtn, decayBtn, syncBtn, settingsBtn }, { gap = 6, rowGap = 4, rowH = 20 })\n",
+     "            if altsBtn then altsBtn.packUpdate() end -- Amazing Hub\n"
+     "            local h2 = UI:FlowBar(row2, altsBtn and { raidBtn, decayBtn, syncBtn, altsBtn, settingsBtn } or { raidBtn, decayBtn, syncBtn, settingsBtn }, { gap = 6, rowGap = 4, rowH = 20 })\n",
+     "Points: the Alts button in the officers' row"),
+    ("UI/PointsPanel.lua",
+     "            row.cells.rank:SetTextColor(C.label.r, C.label.g, C.label.b)\n",
+     "            row.cells.rank:SetTextColor(C.label.r, C.label.g, C.label.b)\n"
+     "            if AmazingHub.LootPointsRow then AmazingHub.LootPointsRow(row, s) end -- Amazing Hub: points per player\n",
+     "Points: a player's other characters"),
+    ("UI/PointsPanel.lua",
+     "        -- A switch at the content's edge, its box flush with the labels above it (#371).\n        local function switch(key, text)\n",
+     "        if AmazingHub.LootPackFields then y = AmazingHub.LootPackFields(content, y, x) end -- Amazing Hub\n"
+     "        -- A switch at the content's edge, its box flush with the labels above it (#371).\n        local function switch(key, text)\n",
+     "Points: the pack's own numbers (hub-extra/LootScreens.lua)"),
     ("UI/PointsPanel.lua",
      "        lbl(L[\"Decay rounding:\"], y)\n",
      "        if not (AmazingHub.LootHidden and AmazingHub.LootHidden(\"decayRound\")) then -- Amazing Hub\n"
@@ -1230,6 +1283,14 @@ PATCHES: list[tuple[str, str, str, str]] = [
      "            nick      = (cfg.nick ~= false and AmazingHub.MemberMarks and cached.fullKey) and AmazingHub.MemberMarks:Nick(cached.fullKey) or nil,\n"
      "            fullKey   = cached.fullKey, -- Amazing Hub: whose line it is (role icons, hub-extra/ChatTag.lua)\n",
      "chat: the author's key for the role icons"),
+    # --- 14. The guided tour replaces the old first-run intro on the Settings button (admin, 2026-12-05)
+    ("UI/SettingsPanel.lua",
+     "    F:Buttons({ { L[\"Show welcome again\"], function() if AmazingHub.ShowOnboarding then AmazingHub:ShowOnboarding() end end, w = 170 } })\n"
+     "    F:Note(L[\"Replay the first-run intro\"], { gap = 6 })\n",
+     "    -- Amazing Hub: the guided tour (UI/Tour.lua), not the old first-run intro\n"
+     "    F:Buttons({ { \"Start the guided tour\", function() if AmazingHub.PackTour then AmazingHub.PackTour.Restart() end end, w = 190 } })\n"
+     "    F:Note(\"The welcome tutorial: a walk through the hub's important places (/amazing tour).\", { gap = 6 })\n",
+     "settings: the button starts the guided tour"),
 ]
 
 # Patches whose anchor occurs a known number of times: (file, old, new, why, times).
@@ -1252,18 +1313,24 @@ PATCHES_ALL: list[tuple[str, str, str, str, int]] = [
 
 # Our own hub files: (file in addon/hub-extra, folder in the hub). Appended to the TOC in this order. The item
 # catalogue's data (tools/build-catalog.py) comes before the file that hands it to the wishlist.
-EXTRAS = [("PackMigrate.lua", "UI"), ("PackTweaks.lua", "UI"), ("TableSort.lua", "UI"), ("ChatTag.lua", "UI"), ("WishImport.lua", "UI"), ("LedgerPanel.lua", "UI"), ("SettingsPlus.lua", "UI"), ("Windows.lua", "UI"), ("Links.lua", "UI"), ("ClearBox.lua", "UI"), ("Materials.lua", "UI"), ("Joined.lua", "UI"), ("SearchBox.lua", "UI"), ("OrderWhisper.lua", "UI"), ("NowWidgets.lua", "UI"), ("StyleProbe.lua", "UI"), ("StyleForever.lua", "UI"), ("StyleKit.lua", "UI"), ("StyleWire.lua", "UI"), ("CompatGuard.lua", "UI"), ("CompatLadder.lua", "UI"), ("CompatLauncher.lua", "UI"), ("ServerClock.lua", "UI"),
+EXTRAS = [("PackMigrate.lua", "UI"), ("PackTweaks.lua", "UI"), ("TableSort.lua", "UI"), ("ChatTag.lua", "UI"), ("WishImport.lua", "UI"), ("LedgerPanel.lua", "UI"), ("SettingsPlus.lua", "UI"), ("Windows.lua", "UI"), ("Links.lua", "UI"), ("ClearBox.lua", "UI"), ("Materials.lua", "UI"), ("Joined.lua", "UI"), ("SearchBox.lua", "UI"), ("OrderWhisper.lua", "UI"), ("WhisperBox.lua", "UI"), ("NowWidgets.lua", "UI"), ("StyleProbe.lua", "UI"), ("StyleForever.lua", "UI"), ("StyleKit.lua", "UI"), ("StyleWire.lua", "UI"), ("CompatGuard.lua", "UI"), ("CompatLadder.lua", "UI"), ("CompatLauncher.lua", "UI"), ("ServerClock.lua", "UI"),
           ("OrgSolver.lua", "UI"), ("Org.lua", "UI"), ("OrgPool.lua", "UI"), ("OrgPlan.lua", "UI"), ("OrgPlanning.lua", "UI"),
-          ("OrgDraft.lua", "UI"), ("OrgWeek.lua", "UI"), ("OrgNight.lua", "UI"), ("OrgPanel.lua", "UI"), ("LootPack.lua", "UI"), ("Tour.lua", "UI"),
-          ("Data/ItemCatalog.lua", "Data"), ("ItemCatalog.lua", "UI")]
+          ("OrgDraft.lua", "UI"), ("OrgWeek.lua", "UI"), ("OrgNight.lua", "UI"), ("OrgPanel.lua", "UI"), ("LootPack.lua", "UI"), ("LootScreens.lua", "UI"), ("LootAlts.lua", "UI"), ("Tour.lua", "UI"), ("Guest.lua", "UI"),
+          ("Data/ItemCatalog.lua", "Data"), ("ItemCatalog.lua", "UI"),
+          ("Data/RecipeLearn.lua", "Data"), ("RecipeSkill.lua", "UI"), ("TrainerSeen.lua", "UI"), ("DropSeen.lua", "UI"),
+          ("Data/ItemSources.lua", "Data"), ("ItemDB.lua", "UI"), ("ItemCard.lua", "UI")]
 
 # Files that call the chat globals directly get guarded file-locals in front, so no code path sends past the guard.
 # (Replacing the globals themselves would taint Blizzard's chat frame; file-locals touch only this addon.)
-SHADOW_RX = re.compile(r"(?<![.\w:])(SendChatMessage|JoinChannelByName|JoinTemporaryChannel)(?!\w)")
+SHADOW_RX = re.compile(r"(?<![.\w:])(SendChatMessage|JoinChannelByName|JoinTemporaryChannel|ChatFrame_OpenChat|ChatFrame_SendTell)(?!\w)")
+# 0.9.2: text an addon writes into the game's chat box taints it until a /reload, and a /ginvite typed there afterwards
+# is blocked (admin, 2026-12-05). Whispers open the hub's own box instead (addon/hub-extra/WhisperBox.lua).
 SHADOW_HEAD = {
     "SendChatMessage": "local SendChatMessage = function(...) return AmazingHub.Compat.GuardedChat(...) end",
     "JoinChannelByName": "local JoinChannelByName = nil",
     "JoinTemporaryChannel": "local JoinTemporaryChannel = nil",
+    "ChatFrame_OpenChat": "local ChatFrame_OpenChat = function(...) local f = AmazingHub.PackWhisperOpenChat; if f then return f(...) end end",
+    "ChatFrame_SendTell": "local ChatFrame_SendTell = function(...) local f = AmazingHub.PackWhisperSendTell; if f then return f(...) end end",
 }
 SHADOW_SKIP = {"Core/Compat.lua"}  # Compat holds the guard itself
 

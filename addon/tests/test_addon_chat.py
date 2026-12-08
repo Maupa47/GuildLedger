@@ -274,3 +274,16 @@ def test_only_allowed_globals():
     g.W.advance(30)
     after = set(L.eval("(function() local t = {} for k in pairs(_G) do t[#t+1] = k end return t end)()").values())
     assert after - before == {"GuildLedgerDB", "GuildLedgerAPI", "SLASH_GUILDLEDGER1", "SLASH_GUILDLEDGER2"}
+
+
+def test_idle_in_a_guild_that_is_not_ours():
+    """Guests (0.9.3): in another guild nothing is logged; our own guild's name, or none yet, works as before."""
+    for name, idle in (("Others", True), ("Amazing", False), ("amazing", False)):
+        g2 = Game.__new__(Game)
+        g2.L = lupa.LuaRuntime(unpack_returned_tuples=True)
+        g2.W = g2.L.eval(f"dofile([[{STUB}]])")
+        g2.L.execute(f"function GetGuildInfo() return '{name}' end")
+        g2.name = "Testa Collector"
+        g2.load()
+        g2.W.advance(60)
+        assert (g2.L.eval("next(GuildLedgerDB.guilds or {})") is None) is idle, name

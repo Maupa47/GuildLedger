@@ -1,0 +1,87 @@
+# Raiding with Amazing Hub
+
+Needs pack 0.9.4 or newer. Everything is in the guild window: type `/amazing`.
+
+- [Raiders](#raiders): sign up, answer, get loot (a text to post in Discord)
+- [Raid lead and loot master](#raid-lead-and-loot-master): the evening, step by step
+- [Officers](#officers-planning-the-week): planning the week
+- [When something does not work](#when-something-does-not-work)
+
+## Raiders
+
+Post this in Discord:
+
+> **How raiding works**
+> Install or update **Amazing Forever Guild Pack** (CurseForge), then type `/amazing` in game.
+>
+> **1. Sign up** (once; from level 58, seated at 60): **Raids > Organisation > My sign-up**. Click your roles in order (tanks and healers name a second one), the raids you want, how many nights, and your days. **Save**.
+> **2. Look at your week**: **Raids > Organisation > This week**. Press **I'll be there** or **Can't make it**.
+> **3. Be online** before the start, and not in another group. You get an invite.
+>
+> **Loot**
+> • A window pops up for each item: **MS** (main spec, 30 points), **OS** (off spec, 20) or **Pass**.
+> • Main spec goes first, then the most points, then the higher roll. Only the winner pays.
+> • You start with 30 points. Each boss gives 10, each raid night 20. You can hold 90.
+> • All your characters share your points. Raiding on an alt? Log in once on each character, type `/amazing myalts`, press **Link**, and tell an officer.
+> • Your points and all rules: `/amazing`, **Loot > Rules**.
+
+## Raid lead and loot master
+
+The group's **leader** and the **master looter** must both be officers with the pack (it can be one person):
+bosses pay points only when the leader is an officer, and only an officer's loot table charges points.
+
+### Before the raid
+
+1. **Loot > Points**: press **Sync**. One officer does it, whose points are up to date (normally last raid's leader).
+2. **Loot > Points > Alts**: confirm the raiding alts, if the button shows a number.
+3. **Loot > Rules**, at the bottom: type the **Disenchanter** and the **Bank character** (saved on your PC only).
+4. **Raids > Organisation > Raid night**: press **Start raid** (or **Invite**). Each click does one step: invite, make
+   a raid, invite the rest, arrange the groups. The lines below say who is missing.
+5. Set the game's loot method to **Master Looter**.
+
+### After a boss
+
+1. Check that the points came: **Loot > Points**, the list on the right. If not, press **Award Raid** once.
+2. The master looter opens the corpse. The loot table opens by itself.
+3. Pick an item on the left, press **Open Roll**. The raiders' windows pop up.
+   Somebody without the pack: type their name under *Answer for someone*, pick MS or OS, **Enter answer**.
+4. When everybody answered, or with **End now**: read the line above **Award**. It names the winner and what they pay.
+5. Press **Award**. If the game does not hand the item over, chat says "Trade queued": trade the winner.
+
+Nobody asked: an item that can be sold gets the button **To the guild bank**; press **Disenchant** for the others.
+Wrong person: **Undo last award** (bottom left) gives the points back. Get the item back by trade.
+
+### After the raid
+
+1. While the raiders are still in the group: **Raids > Organisation > Raid night > Close the night**.
+2. Everybody leaves the instance. A short while later each raider has 20 points for the night (**Loot > Points**).
+   Raiders who stood by: type the name under *Who*, reason **Standby**, **Award**.
+3. A collector types `/reload`, with the companion running: Discord and the archive get the evening.
+
+## Officers: planning the week
+
+A raid week starts on Wednesday. Normally the next week is published on Friday evening.
+
+1. **Raids > Organisation > Planning**: pick the week. The gold line says what limits the raids. **Approve lead** for
+   whoever may lead: there is no raid without an approved lead. **Accept guest** for players outside the guild.
+2. **Draft**: the same week, **Propose**. Change what you like: click a seat to take somebody out or pin them,
+   **Add ...** to put somebody in, the menu for the night. Red lines name broken rules.
+3. **Publish**. Every raid appears in the guild calendar and in the members' *This week*.
+4. During the week: **This week** shows who can't make it. **Put in ...** lists the raiders who are free.
+
+Change a published week: **Draft > Change the published plan**, then **Publish** again.
+Only one officer drafts a week: a draft is on that officer's PC until it is published.
+
+## When something does not work
+
+| What | Do |
+|---|---|
+| The loot table does not open | Is the loot method Master Looter, and you are it? Then type `/amazing lm` |
+| The loot table fails altogether | Let people type `/roll`, hand the item out by hand, then Loot > Points: name, reason **Other**, 30 (main) or 20 (off), **Charge** |
+| A boss gave no points | Loot > Points > **Award Raid**, once, by one officer |
+| The night gave no 20 points | Account settings: is "Pay the raid-end awards" ticked? Then *Who*, **Other**, 20, **Award** per raider |
+| A raider gets no loot window | Answer for them (After a boss, 3). Later: update the pack; Settings > Modules > Loot Master ticked |
+| Two officers see different points | The one with the right numbers presses **Sync** |
+| An alt has its own points | Loot > Points > **Alts** > **Confirm** |
+| The invite step stops | Invite by hand; the rest works the same |
+| A Lua error | Write down what you clicked; `/amazing compat` shows it |

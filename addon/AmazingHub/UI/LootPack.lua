@@ -73,6 +73,41 @@ function LP.Set(name, value)
     return true
 end
 
+-- The officers' special items: { { id, to = "bank"|"de" }, ... }, in the guild pool's config (packItems), so they
+-- travel with the points snapshot. Read checked: it came over the network.
+LP.ITEMS_MAX = 40
+function LP.Items()
+    local cfg, out, seen = guildConfig(), {}, {}
+    for _, e in ipairs(cfg and type(cfg.packItems) == "table" and cfg.packItems or {}) do
+        local id = type(e) == "table" and e.id
+        if type(id) == "number" and id == math.floor(id) and id >= 1 and id <= 9999999 and (e.to == "bank" or e.to == "de")
+            and not seen[id] and #out < LP.ITEMS_MAX then
+            seen[id] = true
+            out[#out + 1] = { id = id, to = e.to }
+        end
+    end
+    return out
+end
+
+-- Officers: add an item, change where it goes, or (to = nil) take it off the list.
+function LP.SetItem(id, to)
+    if not (AmazingHub.IsOfficer and AmazingHub:IsOfficer()) then return nil, "Only officers can change the loot numbers." end
+    if type(id) ~= "number" or id < 1 or id > 9999999 or id ~= math.floor(id) then return nil, "That is not an item." end
+    if to ~= nil and to ~= "bank" and to ~= "de" then return nil, "unknown" end
+    local cfg = guildConfig()
+    if not cfg then return nil, "The points are not loaded yet." end
+    local list = {}
+    for _, e in ipairs(LP.Items()) do if e.id ~= id then list[#list + 1] = e end end
+    if to then
+        if #list >= LP.ITEMS_MAX then return nil, "The list is full: remove an item first." end
+        list[#list + 1] = { id = id, to = to }
+    end
+    cfg.packItems = list
+    local P = points()
+    if P and P.BroadcastSnapshot then pcall(P.BroadcastSnapshot, P, "") end
+    return true
+end
+
 -- The price of an item in force: the guild's fixed price (no price by slot or by item).
 function LP.Price()
     local c = guildConfig()
@@ -115,6 +150,11 @@ function LP.Rule()
     end
     -- Recipes go to the bank character; officers hand them out (answer F).
     rule.exceptions = { { name = "Recipes to the guild bank", on = { cat = "recipe" }, to = "bank" } }
+    for _, to in ipairs({ "bank", "de" }) do
+        local ids = {}
+        for _, e in ipairs(LP.Items()) do if e.to == to then ids[#ids + 1] = e.id end end
+        if #ids > 0 then table.insert(rule.exceptions, 1, { name = "Special item", on = { items = ids }, to = to }) end
+    end
     rule.pack = true
     return rule
 end

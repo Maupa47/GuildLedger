@@ -56,6 +56,40 @@ def name_of(item_id: int) -> str | None:
     return i["name"] if i else names().get(int(item_id))
 
 
+@lru_cache(maxsize=1)
+def meta() -> dict:
+    """build, made and cap of the recipe file."""
+    return {k: _load("recipes.json", k) or None for k in ("build", "made", "cap")}
+
+
+@lru_cache(maxsize=1)
+def instances() -> dict[int, dict]:
+    return {int(i["id"]): i for i in _load("instances.json", "instances")}
+
+
+def learn_text(r: dict) -> str:
+    """How a recipe is learned: "learn 275", else "recipe" (an item teaches it) or "trainer"."""
+    if r.get("learn"):
+        return f"learn {r['learn']}"
+    return "recipe" if r.get("recipe_item") else "trainer"
+
+
+def steps(r: dict, cap: int | None = None) -> str:
+    """The recipe's difficulty in words, never past the skill cap (addon/hub-extra/RecipeSkill.lua says the same)."""
+    cap = cap or meta()["cap"] or 0
+    yellow, green, grey = (int(r.get(k) or 0) for k in ("yellow", "green", "grey"))
+    if not cap or not (yellow or grey):
+        return ""
+    if yellow >= cap:
+        return "always orange"
+    out = f"orange to {yellow}"
+    for limit, name in ((green, "yellow"), (grey, "green")):
+        if limit >= cap:
+            return f"{out}, then {name}"
+        out += f", {name} to {limit}"
+    return out
+
+
 QUALITY = {2: "uncommon", 3: "rare", 4: "epic", 5: "legendary"}
 
 

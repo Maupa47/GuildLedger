@@ -76,7 +76,7 @@ def test_loot_posts_lines_and_one_raid_summary_once(tmp_path):
     n = p.run(since=0)
     assert n >= 4
     text = "\n".join(fake.chat)
-    assert "**Alia Testwood** got **[Thunderfury]** (Molten Core)" in text
+    assert "**Alia Testwood** got **[Thunderfury]** (Molten Core, Ragnaros)" in text
     assert "**+10** Boss kill: Ragnaros by Testa Officer: Alia Testwood, Bram Exampleson" in text
     assert "**-30**" in text
     assert len(fake.embeds) == 1
@@ -129,6 +129,7 @@ def test_bot_config_reads_the_loot_section(tmp_path):
     f.write_text('[discord]\ntoken = "t"\ningest_channel_id = 1\n[collectors]\n5 = "A"\n[post]\nchat_webhook = "https://x"\n'
                  '[loot]\nwebhook = "https://y"\nhold_seconds = 60\nstandings_top = 5\n', encoding="utf-8")
     c = config.load(f)
+    assert c.loot_wishlists is False
     assert c.loot_webhook == "https://y" and c.loot_hold == 60 and c.loot_top == 5
 
 
@@ -143,3 +144,16 @@ def test_catalog_names_and_search():
     assert hits and len(hits) <= 25 and all(some["name"][:4].lower() in h["name"].lower() for h in hits)
     assert catalog.search_items("x") == [] and len(catalog.label(some)) <= 100
     assert catalog.recipes() and {"spell", "name", "profession", "materials"} <= set(catalog.recipes()[0])
+
+
+def test_points_per_player_one_row_and_an_alt_gets_the_mains(tmp_path):
+    from guildledger import loot as data
+    a = archive_with_two_collectors(tmp_path)
+    row = {"pool": "", "member": "bram exampleson", "name": "Bram Exampleson", "cur": 70, "seen": 9999999999,
+           "mode": "dkp", "alts": ["Alia Testwood"]}
+    data.merge(a.db, G, "standing", [row], "X")
+    assert [r["name"] for r in loot.standings(a.db, G)] == ["Bram Exampleson"]
+    assert loot.standings(a.db, G, "", "alia TESTWOOD")[0]["current"] == 70
+    assert loot.standings(a.db, G, "", "nobody") == []
+    data.merge(a.db, G, "standing", [row | {"alts": [], "seen": row["seen"] + 1}], "X")
+    assert len(loot.standings(a.db, G)) == 2

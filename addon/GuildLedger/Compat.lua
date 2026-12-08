@@ -101,8 +101,16 @@ end
 -- Clubs
 ---------------------------------------------------------------------------------------------------
 
+-- Guests (0.9.3): in another guild GuildLedger stays idle, so nobody's guild chat but ours is ever kept. A name
+-- that is not known yet counts as ours.
+C.OUR_GUILD = "Amazing"
+local function otherGuild()
+    local name = GetGuildInfo and GetGuildInfo("player")
+    return not IsSecret(name) and type(name) == "string" and name ~= "" and name:lower() ~= C.OUR_GUILD:lower()
+end
+
 function C.GuildClubId()
-    if not hasClub then return nil end
+    if not hasClub or otherGuild() then return nil end
     local id = Club.GetGuildClubId()
     if id == nil or IsSecret(id) then return nil end
     return id

@@ -260,6 +260,12 @@ function Plus.BuildMessages(F)
             local a = api()
             if a then call(a.SetMessages, on) end
         end)
+    if AmazingHub.ItemCard then -- 0.9.4: the item database
+        F:Check("Item tooltips say where the item drops",
+            "Only for items the guild has seen drop. Follows the setting for the guild's lines on item tooltips.",
+            function() return AmazingHub.ItemCard.TooltipOn() end,
+            function(on) AmazingHub:SetSetting("packItemSource", on and true or false) end)
+    end
     local a = api()
     if a and a.GetWelcome then -- login greeting (0.5.4): /gl welcome on|off
         F:Check("Greeting and the guild's message of the day when I log in",

@@ -24,10 +24,10 @@ ALLOWED_WRITES = {
     # GuildLedger: its saved data, the read-only bridge and its slash command
     "GuildLedgerDB", "GuildLedgerAPI", "SLASH_GUILDLEDGER1", "SLASH_GUILDLEDGER2",
     # Amazing Hub: the addon table, saved data, data files, slash, key binding texts
-    "AmazingHub", "AmazingHubDB", "AmazingHubInbox", "AmazingHubItemCatalog",
+    "AmazingHub", "AmazingHubDB", "AmazingHubInbox", "AmazingHubItemCatalog", "AmazingHubRecipeLearn", "AmazingHubItemSources",
     "SLASH_AMAZINGHUB1", "SLASH_AMAZINGHUB2", "BINDING_HEADER_AMAZINGHUB", "BINDING_NAME_AMAZINGHUB_TOGGLE",
     # the developer addon (admin's install only)
-    "AmazingHubDevFeatures", "AmazingHubDevKit", "AmazingHubDevLab", "AmazingHubDevDB", "SLASH_AMAZINGHUBORGBENCH1",
+    "AmazingHubDevFeatures", "AmazingHubDevKit", "AmazingHubDevLab", "AmazingHubDevDB", "SLASH_AMAZINGHUBORGBENCH1", "SLASH_AMAZINGHUBDB1",
     # the game's addon compartment calls the function the TOC names (hub-extra/CompatLauncher.lua)
     "AmazingHub_OnAddonCompartmentClick",
 }

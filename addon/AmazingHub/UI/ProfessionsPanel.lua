@@ -63,7 +63,7 @@ local COLUMNS = {
     },
 }
 local HEADERS = {
-    recipes  = { name = L["RECIPE"], skill = L["SKILL"], who = L["CRAFTERS"], req = L["REQUIRES"] },
+    recipes  = { name = L["RECIPE"], skill = "LEARN", --[[ Amazing Hub ]] who = L["CRAFTERS"], req = L["REQUIRES"] },
     crafters = { name = L["MEMBER"], skill = L["LEVEL"], who = L["RECIPES"], req = L["SPECIALIZATION"] },
 }
 
@@ -137,7 +137,8 @@ end
 -- What the opened recipe says besides its materials: where it is learned, the skill, the station.
 local function metaText(e)
     local parts = { sourceText(e) }
-    if e.reqSkill and e.reqSkill > 0 then parts[#parts + 1] = string.format(L["skill %d"], e.reqSkill) end
+    if AmazingHub.RecipeSkill then AmazingHub.RecipeSkill.Meta(e, parts) -- Amazing Hub
+    elseif e.reqSkill and e.reqSkill > 0 then parts[#parts + 1] = string.format(L["skill %d"], e.reqSkill) end
     parts[#parts + 1] = specName(e.spec)
     parts[#parts + 1] = stationName(e.focus)
     return table.concat(parts, " · ")
@@ -453,7 +454,8 @@ function AmazingHub:CreateProfessionsPanel(parent, _win)
                     end
                     -- A few recipes give no skill: the client's table says 0 for both. The range in
                     -- `text` to `label`, not gold (#371).
-                    row.t2:SetText(e.grey > 0 and string.format("|cff%s%d|r–|cff%s%d|r", hex(C.text), e.yellow,
+                    row.t2:SetText(AmazingHub.RecipeSkill and AmazingHub.RecipeSkill.Cell(e) or e.grey > 0 and string.format( -- Amazing Hub: the skill to learn it
+                        "|cff%s%d|r–|cff%s%d|r", hex(C.text), e.yellow,
                         hex(C.label), e.grey) or "")
                     row.t3:SetText(whoText(e.crafters, state.who))
                     row.t4:SetText(requiresText(e))

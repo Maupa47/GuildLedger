@@ -3,7 +3,9 @@
 Written 2026-12-05 (after 0.9.0 was committed). The checks themselves are in `docs/dev/INGAME_TESTS.md` under the
 names given here; `STATUS.md` says what each part is. Tick a line off by writing its result into INGAME_TESTS.md.
 
-## 1. Before the first raid week (published Monday 2026-12-07, raids from Wednesday 2026-12-09)
+## 1. Before the first raid (Friday 2026-12-11)
+
+**Run "Raid evening" (RE-1 to RE-20) in INGAME_TESTS.md; it stands for most rows below.** Guide: docs/addon/RAID_GUIDE.md.
 
 Needs other players; the admin alone has checked what one account can.
 
@@ -18,6 +20,8 @@ Needs other players; the admin alone has checked what one account can.
 | 0.9.0 itself: the guided tour, roster columns, role icons, search, enchant whisper, orders, compat report, sign-up survives a reset, the archive holds the sign-ups | P9-1 to P9-9 (P9-1 to P9-1k for the tour) | admin; P9-9 needs a collector and the bot |
 | Loot: one rule, prices, floors, only officers open the loot table | L1-1 to L1-9 | L1-7 and L1-8 need a raid |
 | Loot screens: what is hidden | L2-1 to L2-6 | admin |
+| Loot L5: points per player (Loot > Points > Alts) | L5-1 to L5-8 | L5-1 to L5-5 the admin alone |
+| Loot L3: the rules page, settings, special items, price preview, unclaimed items, raid-night points | L3-1 to L3-9 | admin; L3-6 to L3-9 need a raid |
 
 ## 2. Not measured on WoW: Forever (each can change how a feature works)
 
@@ -35,7 +39,7 @@ Needs other players; the admin alone has checked what one account can.
 |---|---|
 | Fixes from the community round (refused link codes explained, `/linkapprove` in time, `/main`, role panel) | F0-1 to F0-5 |
 | Community round left over | C9, C13 to C18 |
-| Loot outside the game (bot + companion) | D1 to D8 (D7 and `shared/schema.md` 7 still say the in-game wishlist import is not built; fix in L4) |
+| Loot outside the game (bot + companion) | D0 to D5 |
 | Easy collector setup (packages, self-update, autostart) | E1 to E8 |
 | The archive receives raid sign-ups, weeks and counts | P9-9 |
 | Character and profession forum rounds run into Discord's edit limit (HTTP 429) | noted only; slows those rounds |
@@ -49,11 +53,6 @@ probe (temporary, probably no longer needed).
 
 | Part | What | Notes |
 |---|---|---|
-| Loot L3 | the rules card for raiders, the price preview before an award, the settings pages (off-spec %, floors, Standby), the guild's own list of special items, a prompt for items nobody asked for | the hub's exceptions are ignored since L1 |
-| Loot L4 | Discord: `/wish` and `/wishlist` only behind a switch; docs for `/dkp` and `/loot`; correct D7 and schema 7 | deploy the bot afterwards |
-| Loot L5 | points per player (alts share one balance) | **ask the admin first** |
-| Loot L6 | the loot round in game, guides, release | |
-| Raids O6 | guides for raiders, raid leads and officers; the organisation round; release notes | |
 | Sign-up 2 F2 to F5 | the Discord sign-up conversation, roles, character display, guides | paused by the admin on 2026-12-01 |
 | Tour | the guided tour | built for 0.9.1 (2026-12-05); checks P9-1 to P9-1k |
 
@@ -62,10 +61,22 @@ probe (temporary, probably no longer needed).
 - **Loot floor:** today a guild member at -30 or below cannot ask for items, at -29 they can (and may fall to -59).
   Should -30 instead be a hard limit, so an item that would take someone below -30 cannot be won? (officers)
 - **Discord server tags:** a bot cannot give Discord's own guild tags; it could reward wearing one with a role. Wanted?
-- **Points per player (L5):** start it, or wait until after the first raid weeks?
 - **Hub first-run wizard:** its texts still mention choosing a loot model and wishlists (upstream's). Change them?
 
-## 7. Release steps left for 0.9.1
+## 7. Releasing 0.9.4 (contains 0.9.1 to 0.9.3)
 
-Tag `v0.9.1` and push the tag, upload `dist\Amazing-Forever-Guild-Pack-0.9.1.zip` to CurseForge with the 0.9.1
-changelog (docs/addon/CURSEFORGE.md). 0.9.0 is published.
+In this order: commit and push; deploy the bot (`tools/deploy.ps1`); push the tag `v0.9.4` (the officers' companions then
+update themselves: never before the bot is deployed); upload `dist\Amazing-Forever-Guild-Pack-0.9.4.zip` to CurseForge
+with the changelogs of every version not uploaded yet. All officers update before the first raid.
+
+## 8. Guest mode (built for 0.9.3 on 2026-12-08, not tested in game)
+
+Checks P11-1 to P11-12 (docs/dev/INGAME_TESTS.md); P11-1 to P11-4 need only a character outside the guild.
+Not measured on Forever: addon messages in a party, hidden whispers between players of different guilds, how names
+with a surname must be written there, the loot popup for a guest, the invite step for a guest.
+
+## 9. Item and recipe database (built for 0.9.4 on 2026-12-08, not tested in game)
+
+Checks B0-1 to B6-2 (docs/dev/INGAME_TESTS.md). Drop sources are empty until the first raid or dungeon. **Deploy the
+bot before the companion 0.9.4 is released.** Not built: the comparison with a loot addon (B8, optional) and a CI job
+that checks for new game data by itself (ask the admin first). Decision D (members share drops in game): no for now.

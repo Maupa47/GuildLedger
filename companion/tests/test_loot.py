@@ -76,3 +76,30 @@ def test_config_hub_path_defaults_next_to_the_guildledger_file(tmp_path):
 def test_the_stale_realmless_hub_copy_is_skipped_once_the_realm_key_exists():
     data = {"AmazingHubDB": {"G-": {"points": {}}, "G-Realm": {"points": {}}, "Solo-": {}, "_dbVersion": 2}}
     assert sorted(loot.hub_guilds(data)) == ["G-Realm", "Solo-"]
+
+
+def test_points_per_player_names_the_other_characters(tmp_path):
+    hub = {"points": {"config": {"packAlts": {"Alt One": "Main Man", "Alt Two": "Main Man", "x": 5}},
+                      "standings": {"Main Man-R": {"name": "Main Man", "current": 70}, "Solo-R": {"name": "Solo", "current": 30}}}}
+    s = spool_with_guild(tmp_path)
+    g = "100200300"
+    rows = {r["name"]: r for r in loot.rows_from_hub(hub, T0)["standing"]}
+    assert rows["Main Man"]["alts"] == ["Alt One", "Alt Two"] and rows["Solo"]["alts"] == []
+    loot.merge(s.db, g, "standing", rows.values(), None, spool=True)
+    assert {r["name"]: r["alts"] for _, r in loot.pending(s.db, g)} == {"Main Man": ["Alt One", "Alt Two"], "Solo": []}
+    loot.mark_uploaded(s.db, g, loot.pending(s.db, g))
+    old = {k: v for k, v in rows["Main Man"].items() if k != "alts"} | {"seen": T0 + 1}   # an older companion
+    assert loot.merge(s.db, g, "standing", [old], None).standings == 0
+    sep = rows["Main Man"] | {"alts": [], "seen": T0 + 2}                                  # separated again
+    assert loot.merge(s.db, g, "standing", [sep], None).standings == 1
+
+
+def test_a_standings_table_from_before_gets_the_column(tmp_path):
+    import sqlite3
+    db = sqlite3.connect(tmp_path / "old.db")
+    db.execute("CREATE TABLE standings(guild TEXT, pool TEXT, member TEXT, name TEXT, class TEXT, current REAL, earned REAL,"
+               " spent REAL, mode TEXT, seen_at INTEGER, uploaded INTEGER DEFAULT 0, PRIMARY KEY(guild, pool, member))")
+    db.execute("INSERT INTO standings VALUES('1','','a','A','',5,0,0,'dkp',1,1)")
+    loot.ensure(db)
+    loot.ensure(db)
+    assert db.execute("SELECT current, alts FROM standings").fetchone()[:] == (5, None)

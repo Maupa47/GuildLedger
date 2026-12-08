@@ -20,6 +20,8 @@ from typing import Any
 
 from guildledger import discord
 
+from . import sources
+
 log = logging.getLogger(__name__)
 
 EXPORT_PREFIX = "GLW1"  # /wish export string: GLW1:<character>:<itemID>[o],<itemID>[o],... (o = off spec)
@@ -99,8 +101,12 @@ class LootPoster:
         pts = self.db.execute("SELECT * FROM points WHERE guild=? AND posted=0 AND ts_utc<=? ORDER BY ts_utc",
                               (guild, cutoff)).fetchall()
         entries: list[tuple[int, str, list[tuple[str, str]]]] = []
+        origin = sources.award_sources(self.db, guild, items)
         for r in items:
-            raid = f" ({discord.escape(r['raid'])})" if r["raid"] else ""
+            where = r["raid"] or ""
+            if r["id"] in origin and origin[r["id"]]["encounter_name"]:
+                where = sources.place(origin[r["id"]])
+            raid = f" ({discord.escape(where)})" if where else ""
             entries.append((r["ts_utc"], f"`{_local(r['ts_utc'], self.tz):%H:%M}` 🎁 **{discord.escape(nice(r['name'], names))}**"
                             f" got **[{discord.escape(r['item_name'] or str(r['item_id'] or '?'))}]**{raid}",
                             [("loot", r["id"])]))
@@ -191,11 +197,15 @@ class LootPoster:
 
 def standings(db: sqlite3.Connection, guild: str, pool: str = "", member: str | None = None,
               limit: int = 25) -> list[sqlite3.Row]:
+    """One row per player: a character whose points were moved to another one (`alts` of that row) has no row of its
+    own, and asking for it gives that other row."""
+    rows = db.execute("SELECT * FROM standings WHERE guild=? AND pool=? ORDER BY current DESC, name",
+                      (guild, pool)).fetchall()
+    owner = {a.lower(): r["member"] for r in rows for a in json.loads(r["alts"] or "[]")}
     if member:
-        return db.execute("SELECT * FROM standings WHERE guild=? AND pool=? AND member=?",
-                          (guild, pool, member.strip().lower())).fetchall()
-    return db.execute("SELECT * FROM standings WHERE guild=? AND pool=? ORDER BY current DESC, name LIMIT ?",
-                      (guild, pool, limit)).fetchall()
+        m = member.strip().lower()
+        return [r for r in rows if r["member"] == owner.get(m, m)]
+    return [r for r in rows if r["member"] not in owner][:limit]
 
 
 def pools(db: sqlite3.Connection, guild: str) -> list[str]:

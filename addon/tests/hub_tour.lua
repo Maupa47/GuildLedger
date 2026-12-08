@@ -134,7 +134,8 @@ check(Tour.running and opened[#opened] == "home/nil", "the tour opened the first
 local box, mark = named.AmazingHubTour, named.AmazingHubTourMark
 check(box and box.shown and mark and mark.shown, "the box and the gold frame show")
 check(box.count.text == "1 / 14", "the count: " .. tostring(box.count.text))
-check(not box.close.shown, "no close button the first time")
+check(rawget(box, "close") == nil, "no close button (also on a replay: admin, 2026-12-05)")
+check(box.text.w == Tour.BOX_W - 24, "the text has a fixed width, so it wraps (0.9.1 cut it to one line)")
 check(not box.back.shown, "no Back on the first step")
 local function tick(dt) now = now + (dt or 0.1); Tour.Tick() end
 local function step() return (box.count.text:match("^(%d+)")) + 0 end
@@ -257,14 +258,10 @@ for _, s in ipairs(Tour.STEPS) do
 end
 level = 60
 
--- /amazing tour shows it again, now with a close button; /amazing tour skip ends it; other commands pass
+-- /amazing tour shows it again from the first step, without a close button; /amazing tour skip ends it;
+-- other commands pass
 SlashCmdList.AMAZINGHUB("tour")
-check(Tour.running and step() == 1 and box.close.shown, "/amazing tour: a replay can be closed")
-box.close.scripts.OnClick(box.close)
-check(not Tour.running, "closed")
-AmazingHubDB.packTour = nil
-SlashCmdList.AMAZINGHUB("tour")
-check(Tour.running and not box.close.shown, "an unseen tour has no close button")
+check(Tour.running and step() == 1 and rawget(box, "close") == nil, "/amazing tour: a replay, also without a close button")
 SlashCmdList.AMAZINGHUB("tour skip")
 check(not Tour.running and AmazingHubDB.packTour == Tour.VERSION, "/amazing tour skip")
 SlashCmdList.AMAZINGHUB("help")
@@ -290,4 +287,8 @@ AmazingHubDB.packTour = nil
 onboarded = false
 Tour.MaybeStart()
 check(not Tour.running, "the wizard first")
+
+-- 0.9.2: everybody does the tour again, also those who finished the 0.9.1 one
+AmazingHubDB.packTour = 2
+check(Tour.VERSION == 3 and not Tour.Seen(), "a player who saw the 0.9.1 tour gets it again")
 print("ok")

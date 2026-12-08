@@ -57,7 +57,7 @@ A guild window with:
   Interface → Member list* to keep online members first); **Reset** puts rank, class, search and sort back.
 - **Crafts**: every member's professions and known recipes, and who can craft an item (`/amazing craft <item>`).
   An opened recipe shows its materials (times the quantity you order), how many the guild bank holds, the
-  recipe itself and what teaches it (plans, pattern, formula ...). Shift + click links the item, an enchant's
+  recipe itself and what teaches it (plans, pattern, formula ...). *Learn* is the skill needed to learn it. Shift + click links the item, an enchant's
   recipe, or the plans. **Craft orders**: send one to everyone or to one crafter, who then also gets a whisper;
   each order says who brings the materials. For an enchant, *Ask them* whispers the enchanter.
 - **Bank**: the guild bank's contents from the last member with the hub who opened it.
@@ -67,7 +67,7 @@ A guild window with:
   default: the pack stays quiet, only answers to your own commands and clicks show); *World map* has the map switches and the look of the guild
   members' dots: round or square, size, outline, a colour per class; *Chat → Guild chat* sets the tag others see
   in front of your guild chat lines ("My own tag"); *Interface → UI scale* from 60 % to 140 %.
-- **Raids** (*Raids → Organisation*):
+- **Raids** (*Raids → Organisation*); the whole evening step by step: `RAID_GUIDE.md`:
   - *My sign-up*: your roles in order (tank and healer need a second role), the raids you want, how many nights a
     week, your week (click a day: Want, Can, Backup only, No) and single dates for the next six weeks. **Save**.
     The line under it says when an officer received it. Each of your characters has its own sign-up; from level 58.
@@ -76,9 +76,13 @@ A guild window with:
   - Officers: *Planning* (the sign-ups in numbers, nights against roles, settings, approve raid leads), *Draft*
     (**Propose**, change seats by hand, **Publish**: one calendar event per raid), *Raid night* (**Start raid**
     invites the seated raiders step by step, who is missing, **Close the night** counts who came).
+  - Guests: players outside the guild who raid with you can install the pack; they see only the raids and the loot
+    rules. An officer accepts them once in *Planning*.
 - **Loot**: the guild's loot rules (points with a fixed price: main spec 30, off spec 20; main spec before off
-  spec, then the most points, then the roll). *Rules* explains them, *Points* shows the standings. Officers award
-  and charge points there.
+  spec, then the most points, then the roll). *Rules* explains them, *Points* shows the standings. All
+  characters of a player share one balance: link yours with `/amazing myalts`, an officer confirms. Officers award
+  and charge points there. *Items*: raids, bosses and what the guild saw them drop. Click an item (also in the
+  search, the bank or *History*) for its card: where it drops, who crafts it, the bank's stock, who won it.
 - **Trials**: off by default; tick it in *Settings → Modules* if your guild uses it
 - **Tour**: the first time you open the hub a guided tour leads you through the important places, ending on the raid
   sign-up (about a minute; closing the hub pauses it); `/amazing tour` again.

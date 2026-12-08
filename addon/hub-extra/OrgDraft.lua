@@ -32,7 +32,8 @@ local function poolFor(week)
     local cfg = Org.Cfg()
     local keys = Org.WeekKeys(week)
     local o = Org.DB() or { signups = {} }
-    local built = Pool.Build(o.signups, Org.Roster(), AmazingHub.db and AmazingHub.db.members, Org.Leads(), cfg, keys, now())
+    local built = Pool.Build(o.signups, Org.Roster(), AmazingHub.db and AmazingHub.db.members, Org.Leads(), cfg, keys, now(),
+        Org.Guests())
     local sat = Plan.SatOut(week)
     for _, p in ipairs(built.pool) do p.satout = sat[p.id] or false end
     return built, cfg
@@ -66,6 +67,7 @@ function Plan.Propose(week, mode, done, progress)
                 if draft.pins and draft.pins[raid.id .. "|" .. s.k] then s.pin = true end
             end
         end
+        Plan.FillGuests(draft, built.guests, cfg)
         if o then o.drafts[week] = draft end
         if done then done(draft) end
     end
@@ -210,7 +212,7 @@ function AmazingHub:CreateOrgDraft(frame)
         local draft = current()
         if not draft then return end
         local built, cfg = poolFor(week)
-        local _, total = Plan.Check(draft, built.pool, cfg, Org.Leads())
+        local _, total = Plan.Check(draft, built.all, cfg, Org.Leads())
         local seats = 0
         for _, r in ipairs(draft.raids) do seats = seats + #r.seats end
         local msg = string.format("Publish %d raids with %d seats for the week from %s?", #draft.raids, seats,
@@ -255,7 +257,7 @@ function AmazingHub:CreateOrgDraft(frame)
                 status:SetText(string.format("No draft for this week. %d raiders in the pool. Propose makes one.", #built.pool))
             end
         else
-            local problems, total = Plan.Check(plan, built.pool, cfg, leads)
+            local problems, total = Plan.Check(plan, built.all, cfg, leads)
             local seats = 0
             for _, r in ipairs(plan.raids) do seats = seats + #r.seats end
             if not busy then
@@ -266,7 +268,7 @@ function AmazingHub:CreateOrgDraft(frame)
             local perRow = math.max(1, math.floor((width > 1 and width or 800) / (CARD_W + 8)))
             local col, rowTop, rowH = 0, yy, 0
             local byId = {}
-            for _, p in ipairs(built.pool) do byId[p.id] = p end
+            for _, p in ipairs(built.all) do byId[p.id] = p end
             for _, raid in ipairs(plan.raids) do
                 local x, cy = LEFT + col * (CARD_W + 8), rowTop
                 aText(string.format("%s \194\183 group %d", Plan.raidName(raid.size), raid.gid + 1), x, cy, CARD_W, 1, 0.82, 0, 12)
@@ -295,7 +297,8 @@ function AmazingHub:CreateOrgDraft(frame)
                 for _, s in ipairs(seats) do
                     local p = byId[s.k]
                     local state = p and p.avail:sub(raid.night, raid.night) or "?"
-                    local label = string.format("%s  %s%s (%s)", ROLE_LETTER[s.r], Plan.short(s.k), s.pin and " [pinned]" or "", state)
+                    local label = string.format("%s  %s%s%s (%s)", ROLE_LETTER[s.r], Plan.short(s.k), p and p.guest and " [guest]" or "",
+                        s.pin and " [pinned]" or "", state)
                     if draft then
                         local opts = { { value = "pin", text = s.pin and "Unpin" or "Pin here (kept on Propose again)" },
                             { value = "out", text = "Take out" } }
@@ -337,12 +340,12 @@ function AmazingHub:CreateOrgDraft(frame)
                     cy = cy + 16
                 end
                 if draft then
-                    local cands = Plan.Candidates(plan, raid, built.pool, cfg)
+                    local cands = Plan.Candidates(plan, raid, built.all, cfg)
                     local opts = {}
                     for i = 1, math.min(#cands, 25) do
                         local c = cands[i]
                         opts[#opts + 1] = { value = c.key .. "|" .. c.role,
-                            text = string.format("%s as %s (%s)", c.name, Plan.ROLE_NAMES[c.role], Org.STATE_NAMES[c.state]) }
+                            text = string.format("%s%s as %s (%s)", c.name, c.guest and " [guest]" or "", Plan.ROLE_NAMES[c.role], Org.STATE_NAMES[c.state]) }
                     end
                     if #opts > 0 then
                         aDropdown("Add ...", x, cy, CARD_W - 8, opts, function(v)

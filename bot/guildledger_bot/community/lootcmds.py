@@ -1,4 +1,5 @@
-"""Slash commands for the loot data (shared/schema.md 7): /dkp, /loot, /wishlist and /wish add|remove|export.
+"""Slash commands for the loot data (shared/schema.md 7): /dkp and /loot; /wishlist and /wish
+add|remove|export|list only with [loot] wishlists = true (docs/dev/loot-instructions.md L4).
 
 Everyone may look things up. A wish can be changed for one's own linked characters (/link); officers (Manage
 Roles) for anyone. All answers are ephemeral; database work runs on the bot's worker thread.
@@ -11,14 +12,14 @@ from typing import TYPE_CHECKING
 import discord as dpy
 from discord import app_commands
 
-from ..collection import loot
+from ..collection import loot, sources
 from .common import NO_MENTIONS, esc, is_officer, ts
 
 if TYPE_CHECKING:
     from ..client import LedgerBot
 
-NO_DATA = ("No loot data yet. It arrives once an officer with the companion has Amazing Hub's Raids/Loot tabs"
-           " in use (Settings -> Loot -> loot system) and has done a /reload or logout.")
+NO_DATA = ("No loot data yet. It arrives after points or items were given out in Amazing Hub and an officer with the"
+           " companion has done a /reload or logged out.")
 
 
 def register_loot(bot: "LedgerBot") -> None:
@@ -49,7 +50,7 @@ def register_loot(bot: "LedgerBot") -> None:
         mine = await own_chars(inter)
         return mine[0] if mine else None
 
-    @tree.command(name="dkp", description="DKP / points standings (Amazing Hub), or one character's points")
+    @tree.command(name="dkp", description="Loot points: the standings, or one character's points")
     @app_commands.describe(character="Character name (empty: the top of the list)",
                            pool="Raid core's own points (empty: the guild's)")
     async def dkp(inter: dpy.Interaction, character: str | None = None, pool: str | None = None):
@@ -66,7 +67,9 @@ def register_loot(bot: "LedgerBot") -> None:
         mode = (rows[0]["mode"] or "dkp").upper()
         if character:
             s = rows[0]
-            await reply(inter, f"**{esc(s['name'])}** ({mode}{', ' + esc(pool) if pool else ''}): {s['current']:g}"
+            asked = character.strip()
+            shared = f"**{esc(asked)}** shares the points of " if s["member"] != asked.lower() else ""
+            await reply(inter, f"{shared}**{esc(s['name'])}** ({mode}{', ' + esc(pool) if pool else ''}): {s['current']:g}"
                         f" (earned {s['earned']:g}, spent {s['spent']:g}) - as of {ts(s['seen_at'], 'R')}")
             return
         lines = [f"{i}. **{esc(s['name'])}** {s['current']:g}" for i, s in enumerate(rows, 1)]
@@ -85,9 +88,18 @@ def register_loot(bot: "LedgerBot") -> None:
         if not rows:
             await reply(inter, f"No items recorded for **{esc(character)}**." if character else NO_DATA)
             return
-        lines = [f"{ts(r['ts_utc'], 'd')} **{esc(r['name'])}**: [{esc(r['item_name'] or str(r['item_id']))}]"
-                 f"{' (' + esc(r['raid']) + ')' if r['raid'] else ''}" for r in rows]
+        origin = await bot._db(sources.award_sources, db(), g, rows)
+
+        def where(r) -> str:
+            src = origin.get(r["id"])
+            text = sources.place(src) if src and src["encounter_name"] else r["raid"]
+            return f" ({esc(text)})" if text else ""
+        lines = [f"{ts(r['ts_utc'], 'd')} **{esc(r['name'])}**: [{esc(r['item_name'] or str(r['item_id']))}]{where(r)}"
+                 for r in rows]
         await reply(inter, ("Recent loot" + (f" of {esc(character)}" if character else "") + ":\n") + "\n".join(lines))
+
+    if not bot.cfg.loot_wishlists:
+        return
 
     async def show_wishlist(inter: dpy.Interaction, character: str | None) -> None:
         g = await guild()

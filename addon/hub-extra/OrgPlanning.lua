@@ -85,7 +85,7 @@ function AmazingHub:CreateOrgPlanning(frame)
         weekBtns[k] = b
     end
     y = y + 28
-    text("Times are server time. Propose and Publish come with the next pack version.", 11, colour("label", 0.7, 0.7, 0.7))
+    text("Times are server time. Draft proposes and publishes the raids.", 11, colour("label", 0.7, 0.7, 0.7))
     y = y + 24
 
     -- The pool in numbers.
@@ -212,7 +212,9 @@ function AmazingHub:CreateOrgPlanning(frame)
         r.button.x = cx
         r.button:SetScript("OnClick", function(self)
             if self.key then
-                local _, why = Org.SetLead(self.key, self.approve)
+                local _, why
+                if self.guest then _, why = Org.SetGuest(self.key, self.approve)
+                else _, why = Org.SetLead(self.key, self.approve) end
                 if why then cfgNote:SetText(why) end
                 refresh()
             end
@@ -235,11 +237,12 @@ function AmazingHub:CreateOrgPlanning(frame)
         local cfg = Org.Cfg()
         local keys, first = Org.WeekKeys(week)
         local db = Org.DB() or { signups = {} }
-        local built = Pool.Build(db.signups, Org.Roster(), AmazingHub.db and AmazingHub.db.members, Org.Leads(), cfg, keys, now)
+        local built = Pool.Build(db.signups, Org.Roster(), AmazingHub.db and AmazingHub.db.members, Org.Leads(), cfg, keys, now,
+            Org.Guests())
         local n = Pool.Numbers(built, cfg)
 
-        numbers[1]:SetText(string.format("Signed up: %d. Not counted: %d stale, %d below level %d, %d withdrawn, %d gone from the guild.",
-            n.signed, n.stale, n.low, cfg.minLevel, built.withdrawn, #built.gone))
+        numbers[1]:SetText(string.format("Signed up: %d. Not counted: %d stale, %d below level %d, %d withdrawn, %d gone from the guild. Guests: %d accepted, %d waiting.",
+            n.signed, n.stale, n.low, cfg.minLevel, built.withdrawn, #built.gone, #built.guests, #built.waiting))
         numbers[2]:SetText(string.format("Signed up below level %d (planning only): %d.", cfg.seatLevel, n.below))
         numbers[3]:SetText(string.format("First role: %d tank, %d healer, %d damage. Can tank: %d. Can heal: %d.",
             n.first.T, n.first.H, n.first.D, n.tank, n.heal))
@@ -267,13 +270,24 @@ function AmazingHub:CreateOrgPlanning(frame)
             entries[#entries + 1] = { key = p.id, name = p.name, cls = p.cls, rec = p.rec, week = p.avail, status = status,
                 offered = p.offered, approved = Org.Leads()[p.id] and true or false }
         end
+        for _, g in ipairs(built.guests) do
+            entries[#entries + 1] = { key = g.id, name = g.name, cls = g.cls, rec = g.rec, week = g.avail, guest = "accepted",
+                status = (g.level or 0) < cfg.seatLevel and ("guest, level " .. tostring(g.level)) or "guest" }
+        end
+        for _, g in ipairs(built.waiting) do
+            entries[#entries + 1] = { key = g.id, name = g.name, cls = g.cls, rec = g.rec, week = g.avail, guest = "waiting",
+                status = string.format("guest, waiting (level %s)", tostring(g.level)) }
+        end
         for _, s in ipairs(built.stale) do
             local w = ""
             for i = 1, 7 do w = w .. Org.StateOn(s.rec, i, keys[i]) end
-            entries[#entries + 1] = { key = s.key, name = s.name, cls = "", rec = s.rec, week = w, status = s.why,
+            entries[#entries + 1] = { key = s.key, name = s.name, cls = "", rec = s.rec, week = w, status = s.why, guest = s.guest and "accepted" or nil,
                 offered = s.rec.l and true or false, approved = Org.Leads()[s.key] and true or false }
         end
-        table.sort(entries, function(a, b) return a.name < b.name end)
+        table.sort(entries, function(a, b)   -- guests who wait for an answer first
+            if (a.guest == "waiting") ~= (b.guest == "waiting") then return a.guest == "waiting" end
+            return a.name < b.name
+        end)
         entries = Pool.Filter(entries, filter:GetText(), leadsOnly.checkbox:GetChecked())
 
         local yy = listTop
@@ -297,7 +311,12 @@ function AmazingHub:CreateOrgPlanning(frame)
             r.button:ClearAllPoints()
             r.button:SetPoint("TOPLEFT", r.button.x, -yy + 2)
             r.button.key = e.key
-            if e.approved then
+            r.button.guest = e.guest ~= nil
+            if e.guest == "waiting" then
+                r.button.label:SetText("Accept guest"); r.button.approve = true; r.button:Show()
+            elseif e.guest then
+                r.button.label:SetText("Remove guest"); r.button.approve = false; r.button:Show()
+            elseif e.approved then
                 r.button.label:SetText("Remove lead"); r.button.approve = false; r.button:Show()
             elseif e.offered then
                 r.button.label:SetText("Approve lead"); r.button.approve = true; r.button:Show()

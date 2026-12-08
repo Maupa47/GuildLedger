@@ -84,3 +84,7 @@ Dots are plain frames on the canvas (no `AcquirePin`: its pools need an XML temp
 `MapCanvasPinMixin`, which may not be loaded when our addon loads). **To check in game:** dots appear and scale,
 no taint error when using the map in combat / clicking quest pins and flight points, positions in cities and
 instances (expected: nothing sent inside instances).
+
+## Item and recipe database (0.9.4, 2026-12-08): checked in the docs, not yet in game
+
+What the game files hold and which functions are used: docs/addon/DATABASE_AUDIT.md. To measure: B0-1 to B0-6.

@@ -42,7 +42,8 @@ The pack contains two addons. Each works on its own; together they show each oth
   calendar. You see your raids under *This week* and answer **I'll be there** or **Can't make it**; the raid lead
   puts a backup in. Raid leads invite everyone with one click per step.
 - **Loot** — one set of loot rules for the whole guild: points with a fixed price, main spec before off spec,
-  then the most points, then the roll. Prices show on the roll buttons; your points show on every roll.
+  then the most points, then the roll. Prices show on the roll buttons; your points show on every roll. All
+  your characters share your points. *Items* shows what your guild saw each boss drop.
 - **Roster** — every member with rank, class, level, item level, last seen and professions; the columns are yours
   to choose.
 - **Crafts** — who in the guild can craft what, with materials and what teaches the recipe. Send a craft order to
@@ -133,6 +134,58 @@ three times a session.
 
 Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS* — thank you!
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
+```
+
+## Changelog for 0.9.4
+
+```
+Amazing Hub:
+- Item card: click an item in the search, the guild bank or Loot > History to see what it is, where the guild
+  saw it drop, who can craft it, how many the bank holds and who won it.
+- Loot > Items: raids and dungeons, their bosses and what we saw them drop. It fills as the guild raids.
+- Item tooltips say where the item drops, once the guild has seen it (Settings > General switches it off).
+- Crafts: the column LEARN shows the skill you need to learn a recipe, coloured by how hard it is for you,
+  instead of numbers such as 315-330. "Trainer" means the number is not known yet; visit the trainer once and
+  it fills in by itself.
+- Officers: the loot table says whether anybody in the guild already knows a recipe.
+- Item and recipe data of game build 1.60.1.71309.
+- Loot points belong to the player: all your characters share one balance. Link yours with /amazing myalts;
+  an officer confirms each alt once (Loot > Points > Alts).
+```
+
+## Changelog for 0.9.3
+
+```
+Amazing Hub:
+- Guests: players outside the guild who raid with us can install the pack. Their hub (/amazing) shows only
+  the raid sign-up, their own raids and the loot rules; the J key keeps opening the game's own window.
+  A guest's sign-up reaches the officers while the guest is in a group with a guild member who has the pack.
+- Officers: new guests show first in Raids > Organisation > Planning as "guest, waiting"; press Accept guest.
+  Propose gives accepted guests only the seats the guild leaves open.
+- Loot > Rules: the guild's loot rules on one page in plain words, with your own points on top.
+- Fixed: the points for attending a raid night (20) were never paid by themselves.
+- Officers, Loot > Rules: settings, and a list of special items that go to the bank character or the
+  disenchanter without a roll. Loot > Points > Account settings: the off-spec price and how far below zero.
+- Loot master: the loot table says what the winner will pay before you award, and what to do with an item
+  nobody asked for (a button sends it to the guild bank).
+GuildLedger:
+- Does nothing in a guild that is not ours.
+```
+
+## Changelog for 0.9.2
+
+```
+Amazing Hub:
+- Fixed: after using a Whisper or "Ask them" button of the hub, /ginvite typed in chat was blocked by
+  the game ("blocked from an action only available to the Blizzard UI") until a /reload. The hub no
+  longer writes into the game's chat box: its whisper buttons open a small box of the hub's own;
+  write or keep the text, press Enter or Send. Answers arrive in chat as usual.
+- Raid sign-up, "I would like to raid with": as you type, matching guild members are listed (class
+  colour, level, online); click one. Beside the box the chosen member is shown, or a note when the
+  name is not a guild member.
+- The guided tour: its texts are no longer cut off; no close button any more, also when shown again
+  (Next leads through it); Settings > Profile > "Start the guided tour" and the search ("tour",
+  "tutorial", "welcome") start it. Everyone gets the tour once more, also those who finished it.
 ```
 
 ## Changelog for 0.9.1
@@ -316,7 +369,8 @@ GuildLedger:
    - `addon/GuildLedger/Store.lua` → `S.VERSION`
    - `tools/rebrand-hub.py` → `HUB_VERSION`
 2. **Rebuild the hub:** `python tools/rebrand-hub.py`
-3. **Run the tests:** `python -m pytest addon/tests companion/tests bot/tests` (all must pass).
+3. **Run the tests:** `python -m pytest addon/tests`, then the same for `companion/tests`, `bot/tests` and `tools/tests`
+   (all must pass).
 4. **Build the packages:** `powershell -ExecutionPolicy Bypass -File .\tools\package-collector.ps1`
    → `dist\Amazing-Forever-Guild-Pack-<version>.zip` (and the collector zip, which is **never** uploaded).
 5. **Upload:** CurseForge → your project → *Files* → *Upload File* → choose the Pack zip.

@@ -319,7 +319,8 @@ local function buildInventory(p, panel)
             if not it or it.header then return end
             if IsShiftKeyDown() then linkToChat(it.id, it.l)
             elseif IsAltKeyDown() and AmazingHub:IsOfficer() then panel.Prefill("needs", it.id)
-            elseif button == "RightButton" then panel.Prefill("requests", it.id) end
+            elseif button == "RightButton" then panel.Prefill("requests", it.id)
+            elseif AmazingHub.ItemCard then AmazingHub.ItemCard.Show(it.id) end -- Amazing Hub
         end)
         row.Layout = function(self)
             self.need:ClearAllPoints()

@@ -7,7 +7,7 @@
 -- on the marked row; Up and Down move the mark where the client offers them) goes there:
 --   member  -> the Roster tab and the member's card
 --   recipe  -> the Crafts tab opened on that recipe (AmazingHub:ShowCraftFor)
---   item    -> the Bank tab when the bank holds it, else the wishlist window
+--   item    -> the item's card (ItemCard.lua)
 --   bank    -> the Bank tab
 --   setting -> the Settings page, the section opened, scrolled to the switch, which blinks (SettingsPlus index)
 --   tab     -> that tab
@@ -138,8 +138,8 @@ local function itemRows(q, add)
     end)
     for _, h in ipairs(hits) do
         add({ text = h.name, item = h.id, go = function()
-            -- the guild bank when it holds the item; never a wishlist (loot-instructions L2: not part of the rules)
-            if bankCount(h.id) > 0 then UI:OpenWindow("bank") end
+            -- its card; never a wishlist (loot-instructions L2: not part of the rules)
+            if AmazingHub.ItemCard then AmazingHub.ItemCard.Show(h.id) end
         end })
     end
 end
@@ -184,12 +184,16 @@ S.PLACES = {
     { "Loot rules", "loot", "rule", "loot rules dkp points price main spec off spec" },
     { "Points (DKP)", "loot", "accounts", "points dkp standings balance award charge" },
     { "Loot history", "loot", "history", "loot history items won" },
+    { "Loot items: where they drop", "loot", "items", "loot items drops boss raid dungeon database where drop" },
     { "Craft orders", "recipes", nil, "craft order crafting enchant profession recipe crafter" },
     { "Guild bank", "bank", nil, "guild bank gold items ledger" },
     { "Guild calendar", "guild", "calendar", "calendar events dates" },
     { "Member list", "roster", nil, "roster members list players" },
     { "Discord link (Ledger)", "ledger", nil, "discord link code ledger" },
     { "Settings", "settings", nil, "settings options preferences config" },
+    -- 0.9.2: the guided tour; its own action instead of a tab
+    { "Guided tour (welcome tutorial)", "home", "tour", "tour tutorial welcome guide help intro introduction first steps",
+      function() if AmazingHub.PackTour and AmazingHub.PackTour.Restart then AmazingHub.PackTour.Restart() end end },
 }
 
 local function tabRows(q, add)
@@ -205,7 +209,7 @@ local function tabRows(q, add)
         local def = UI.features and UI.features[p[2]]
         if (not def or S.TabShown(def)) and has(p[1] .. " " .. p[4], q) and not (seen[p[2]] and not p[3]) then
             add({ text = string.format("%s  |cff8c8c8c%s|r", p[1], def and def.label or p[2]),
-                  go = function() UI:OpenWindow(p[2], p[3]) end })
+                  go = p[5] or function() UI:OpenWindow(p[2], p[3]) end })
         end
     end
 end

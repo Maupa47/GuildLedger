@@ -390,8 +390,9 @@ PAGES.profile = function(F)
     end
 
     F:Section(L["Getting started"])
-    F:Buttons({ { L["Show welcome again"], function() if AmazingHub.ShowOnboarding then AmazingHub:ShowOnboarding() end end, w = 170 } })
-    F:Note(L["Replay the first-run intro"], { gap = 6 })
+    -- Amazing Hub: the guided tour (UI/Tour.lua), not the old first-run intro
+    F:Buttons({ { "Start the guided tour", function() if AmazingHub.PackTour then AmazingHub.PackTour.Restart() end end, w = 190 } })
+    F:Note("The welcome tutorial: a walk through the hub's important places (/amazing tour).", { gap = 6 })
 end
 
 PAGES.interface = function(F)

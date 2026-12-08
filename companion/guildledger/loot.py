@@ -35,7 +35,7 @@ CREATE INDEX IF NOT EXISTS points_ts ON points(guild, ts_utc);
 CREATE TABLE IF NOT EXISTS standings(
   guild TEXT NOT NULL, pool TEXT NOT NULL, member TEXT NOT NULL, name TEXT NOT NULL, class TEXT,
   current REAL NOT NULL DEFAULT 0, earned REAL NOT NULL DEFAULT 0, spent REAL NOT NULL DEFAULT 0, mode TEXT,
-  seen_at INTEGER NOT NULL, uploaded INTEGER NOT NULL DEFAULT 0,
+  seen_at INTEGER NOT NULL, uploaded INTEGER NOT NULL DEFAULT 0, alts TEXT,
   PRIMARY KEY (guild, pool, member));
 CREATE TABLE IF NOT EXISTS loot(
   guild TEXT NOT NULL, id TEXT NOT NULL, ts_utc INTEGER NOT NULL, member TEXT NOT NULL, name TEXT NOT NULL,
@@ -64,6 +64,9 @@ CREATE INDEX IF NOT EXISTS raids_start ON raids(guild, start_ts);
 def ensure(db: sqlite3.Connection) -> None:
     db.row_factory = sqlite3.Row
     db.executescript(DDL)
+    if "alts" not in {r["name"] for r in db.execute("PRAGMA table_info(standings)")}:  # since 0.9.4 (points per player)
+        with db:
+            db.execute("ALTER TABLE standings ADD COLUMN alts TEXT")
 
 
 @dataclass
@@ -177,6 +180,10 @@ def rows_from_hub(gdb: dict[str, Any], seen: int) -> dict[str, list[dict[str, An
             out["points"].append({"id": points_id(pool, ts, member, delta, kind, author, reason), "pool": pool,
                                   "t": ts, "member": member, "name": name, "delta": delta, "kind": kind,
                                   "reason": reason, "by": author})
+        alts: dict[str, list[str]] = {}  # points per player: the other characters on a balance
+        for alt, main in as_dict(as_dict(p.get("config")).get("packAlts")).items():
+            if isinstance(alt, str) and isinstance(main, str):
+                alts.setdefault(member_key(main), []).append(alt)
         for key, s in as_dict(p.get("standings")).items():
             if not isinstance(s, dict):
                 continue
@@ -184,7 +191,7 @@ def rows_from_hub(gdb: dict[str, Any], seen: int) -> dict[str, list[dict[str, An
             out["standing"].append({"pool": pool, "member": member_key(name), "name": name,
                                     "class": _str(s.get("class")), "cur": _num(s.get("current"), 0),
                                     "earned": _num(s.get("earned"), 0), "spent": _num(s.get("spent"), 0),
-                                    "mode": mode, "seen": seen})
+                                    "mode": mode, "seen": seen, "alts": sorted(alts.get(member_key(name), []))})
     for e in as_list(gdb.get("lootHistory")):
         if not isinstance(e, dict):
             continue
@@ -260,20 +267,23 @@ def _merge_points(db, guild, r, collector, spool, res):
 def _merge_standing(db, guild, r, collector, spool, res):
     seen = int(r["seen"])
     key = (guild, str(r.get("pool") or ""), str(r["member"]))
-    old = db.execute("SELECT seen_at, current, earned, spent, mode FROM standings WHERE guild=? AND pool=? AND member=?",
+    old = db.execute("SELECT seen_at, current, earned, spent, mode, alts FROM standings WHERE guild=? AND pool=? AND member=?",
                      key).fetchone()
     if old and old[0] >= seen:
         return
-    vals = (float(r.get("cur") or 0), float(r.get("earned") or 0), float(r.get("spent") or 0), r.get("mode"))
+    if "alts" in r:
+        alts = json.dumps(sorted(str(a) for a in r["alts"] or []), ensure_ascii=False) if r["alts"] else None
+    else:  # a companion from before 0.9.4 does not say
+        alts = old["alts"] if old else None
+    vals = (float(r.get("cur") or 0), float(r.get("earned") or 0), float(r.get("spent") or 0), r.get("mode"), alts)
     if old and tuple(old)[1:] == vals:  # unchanged, newer sighting: no new upload for it
         db.execute("UPDATE standings SET seen_at=? WHERE guild=? AND pool=? AND member=?", (seen, *key))
         return
-    db.execute("INSERT INTO standings(guild, pool, member, name, class, current, earned, spent, mode, seen_at, uploaded)"
-               " VALUES(?,?,?,?,?,?,?,?,?,?,0) ON CONFLICT(guild, pool, member) DO UPDATE SET name=excluded.name,"
+    db.execute("INSERT INTO standings(guild, pool, member, name, class, current, earned, spent, mode, alts, seen_at, uploaded)"
+               " VALUES(?,?,?,?,?,?,?,?,?,?,?,0) ON CONFLICT(guild, pool, member) DO UPDATE SET name=excluded.name,"
                " class=excluded.class, current=excluded.current, earned=excluded.earned, spent=excluded.spent,"
-               " mode=excluded.mode, seen_at=excluded.seen_at, uploaded=0",
-               (guild, str(r.get("pool") or ""), str(r["member"]), str(r["name"]), r.get("class"),
-                float(r.get("cur") or 0), float(r.get("earned") or 0), float(r.get("spent") or 0), r.get("mode"), seen))
+               " mode=excluded.mode, alts=excluded.alts, seen_at=excluded.seen_at, uploaded=0",
+               (guild, str(r.get("pool") or ""), str(r["member"]), str(r["name"]), r.get("class"), *vals, seen))
     res.standings += 1
 
 
@@ -369,7 +379,7 @@ def pending(db: sqlite3.Connection, guild: str) -> list[tuple[str, dict[str, Any
     for r in db.execute("SELECT * FROM standings WHERE guild=? AND uploaded=0", (guild,)):
         out.append(("standing", {"pool": r["pool"], "member": r["member"], "name": r["name"], "class": r["class"],
                                  "cur": r["current"], "earned": r["earned"], "spent": r["spent"], "mode": r["mode"],
-                                 "seen": r["seen_at"]}))
+                                 "seen": r["seen_at"], "alts": json.loads(r["alts"] or "[]")}))
     for r in db.execute("SELECT * FROM loot WHERE guild=? AND uploaded=0 ORDER BY ts_utc", (guild,)):
         out.append(("loot", {"id": r["id"], "t": r["ts_utc"], "member": r["member"], "name": r["name"],
                              "item": r["item_id"], "item_name": r["item_name"], "link": r["item_link"],

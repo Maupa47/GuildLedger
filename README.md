@@ -63,7 +63,7 @@ the real files are git-ignored because they hold secrets.
 
 ```
 pip install pytest lupa discord.py
-python -m pytest addon/tests companion/tests bot/tests
+python -m pytest addon/tests companion/tests bot/tests tools/tests
 python tools/rebrand-hub.py                                   # after changing addon/hub-extra or the script
 powershell -ExecutionPolicy Bypass -File .\tools\package-collector.ps1   # dist\ zips
 ```

@@ -49,6 +49,7 @@ $addonDst = Join-Path $stage "GuildLedger"
 New-Item -ItemType Directory -Force $addonDst | Out-Null
 Get-ChildItem $addonSrc -File | Where-Object { $_.Extension -in ".toc", ".lua" } | Copy-Item -Destination $addonDst
 Copy-Item (Join-Path $root "docs\addon\README.md") (Join-Path $addonDst "README.md")
+Copy-Item (Join-Path $root "docs\addon\RAID_GUIDE.md") (Join-Path $addonDst "RAID_GUIDE.md")
 Copy-Item (Join-Path $root "LICENSE") (Join-Path $addonDst "LICENSE.txt")
 
 $hubDst = Join-Path $stage "AmazingHub"

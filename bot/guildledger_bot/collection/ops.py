@@ -18,6 +18,7 @@ from guildledger import beacons, discord
 from guildledger.config import resolve_tz
 
 from ..store import Archive
+from . import loot, sources
 
 log = logging.getLogger(__name__)
 
@@ -123,6 +124,16 @@ class Ops:
         start, end = day_bounds(now - timedelta(days=1), self.tz)
         if self.send(build_report(self.archive, start, end, self.tz)):
             self.archive.set_state("report_day", yesterday)
+            self._catalog()
+
+    def _catalog(self) -> None:
+        """One line a day while the guild has items the item database does not know (docs/dev/DATABASE.md)."""
+        guild = loot.main_guild(self.archive.db)
+        unknown = sources.unknown_items(self.archive.db, guild) if guild else []
+        if unknown:
+            names = ", ".join(discord.escape(i["name"] or str(i["id"])) for i in unknown[:8])
+            self.send(f"📦 The item database does not know {len(unknown)} item(s) the guild has seen: {names}"
+                      + (" …" if len(unknown) > 8 else "") + ". Time to update it (docs/dev/DATABASE.md).")
 
     def _health(self) -> None:
         last = self.archive.db.execute("SELECT MAX(received_at) FROM uploads WHERE status='ok'").fetchone()[0]

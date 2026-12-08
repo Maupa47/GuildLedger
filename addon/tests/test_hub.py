@@ -18,6 +18,9 @@ VENDOR = ROOT / "vendor-ref" / "GuildOS"
 # GuildOS's own checks (addon/AmazingHub/tools) that fail on purpose in the hub, and why. Anything else failing is a
 # regression. (Baseline at the pinned commit: compat-core and retail-stats fail there too.)
 EXPECTED_FAIL = {
+    "groups-panel.lua": "whispers open the hub's own whisper box, not the chat box (0.9.2, /ginvite taint)",
+    "guild-finder.lua": "whispers open the hub's own whisper box, not the chat box (0.9.2, /ginvite taint)",
+    "settings-panel.lua": "the Getting started button starts the guided tour instead of the old intro (0.9.2)",
     "chat-click.lua": "whisper to a non-member (recruiting) is blocked",
     "retail-namesakes.lua": "whisper to a non-member is blocked",
     "recruit-network.lua": "messages to non-members are blocked",
@@ -98,9 +101,9 @@ def test_settings_sections_and_world_map():
 def test_ledger_tab_is_built_in():
     toc = (HUB / "AmazingHub.toc").read_text("utf-8")
     assert toc.rstrip().endswith(
-        "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nUI\\NowWidgets.lua\nUI\\StyleProbe.lua\nUI\\StyleForever.lua\nUI\\StyleKit.lua\nUI\\StyleWire.lua\nUI\\CompatGuard.lua\nUI\\CompatLadder.lua\nUI\\CompatLauncher.lua\nUI\\ServerClock.lua\nUI\\OrgSolver.lua\nUI\\Org.lua\nUI\\OrgPool.lua\nUI\\OrgPlan.lua\nUI\\OrgPlanning.lua\nUI\\OrgDraft.lua\nUI\\OrgWeek.lua\nUI\\OrgNight.lua\nUI\\OrgPanel.lua\nUI\\LootPack.lua\nUI\\Tour.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua")
-    for name in ("PackMigrate.lua", "PackTweaks.lua", "TableSort.lua", "ChatTag.lua", "WishImport.lua", "LedgerPanel.lua", "SettingsPlus.lua", "Windows.lua", "Links.lua", "ClearBox.lua", "Materials.lua", "Joined.lua", "SearchBox.lua", "OrderWhisper.lua", "NowWidgets.lua", "StyleProbe.lua", "StyleForever.lua", "StyleKit.lua", "StyleWire.lua", "CompatGuard.lua", "CompatLadder.lua", "CompatLauncher.lua", "ServerClock.lua", "OrgSolver.lua", "Org.lua", "OrgPool.lua", "OrgPlan.lua", "OrgPlanning.lua", "OrgDraft.lua", "OrgWeek.lua", "OrgNight.lua", "OrgPanel.lua", "LootPack.lua", "Tour.lua",
-                 "ItemCatalog.lua"):
+        "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nUI\\WhisperBox.lua\nUI\\NowWidgets.lua\nUI\\StyleProbe.lua\nUI\\StyleForever.lua\nUI\\StyleKit.lua\nUI\\StyleWire.lua\nUI\\CompatGuard.lua\nUI\\CompatLadder.lua\nUI\\CompatLauncher.lua\nUI\\ServerClock.lua\nUI\\OrgSolver.lua\nUI\\Org.lua\nUI\\OrgPool.lua\nUI\\OrgPlan.lua\nUI\\OrgPlanning.lua\nUI\\OrgDraft.lua\nUI\\OrgWeek.lua\nUI\\OrgNight.lua\nUI\\OrgPanel.lua\nUI\\LootPack.lua\nUI\\LootScreens.lua\nUI\\LootAlts.lua\nUI\\Tour.lua\nUI\\Guest.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua\nData\\RecipeLearn.lua\nUI\\RecipeSkill.lua\nUI\\TrainerSeen.lua\nUI\\DropSeen.lua\nData\\ItemSources.lua\nUI\\ItemDB.lua\nUI\\ItemCard.lua")
+    for name in ("PackMigrate.lua", "PackTweaks.lua", "TableSort.lua", "ChatTag.lua", "WishImport.lua", "LedgerPanel.lua", "SettingsPlus.lua", "Windows.lua", "Links.lua", "ClearBox.lua", "Materials.lua", "Joined.lua", "SearchBox.lua", "OrderWhisper.lua", "WhisperBox.lua", "NowWidgets.lua", "StyleProbe.lua", "StyleForever.lua", "StyleKit.lua", "StyleWire.lua", "CompatGuard.lua", "CompatLadder.lua", "CompatLauncher.lua", "ServerClock.lua", "OrgSolver.lua", "Org.lua", "OrgPool.lua", "OrgPlan.lua", "OrgPlanning.lua", "OrgDraft.lua", "OrgWeek.lua", "OrgNight.lua", "OrgPanel.lua", "LootPack.lua", "LootScreens.lua", "LootAlts.lua", "Tour.lua", "Guest.lua",
+                 "ItemCatalog.lua", "RecipeSkill.lua", "TrainerSeen.lua", "DropSeen.lua", "ItemDB.lua", "ItemCard.lua"):
         assert (HUB / "UI" / name).read_bytes() == (ROOT / "addon" / "hub-extra" / name).read_bytes()
 
 
@@ -783,6 +786,48 @@ def test_whisper_box_drops_the_realm_of_a_member_key_on_forever():
     assert list(lua.eval("opened").values()) == ["/w Floyd-Mainchar ", "/w Neu hi", "/w Bob-Realm "]
 
 
+def test_whispers_never_write_into_the_chat_box():
+    """0.9.2 (admin, 2026-12-05): a /ginvite typed after a hub whisper was blocked. Text an addon writes into the chat
+    box taints it, so every opener goes to the hub's own whisper box (hub-extra/WhisperBox.lua)."""
+    openers = re.compile(r"(?<![.\w:\"])(ChatFrame_OpenChat|ChatFrame_SendTell)(?!\w)")
+    for f in HUB.rglob("*.lua"):
+        rel = f.relative_to(HUB).as_posix()
+        if rel.startswith("tools/"):
+            continue
+        head = f.read_text("utf-8").split("\n", 6)[:5]
+        for n in {m.group(1) for m in openers.finditer(_code(f))}:
+            assert any(l.startswith(f"local {n} = function(...) local f = AmazingHub.PackWhisper") for l in head), \
+                f"{rel} calls {n} without the guard"
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        sent, shown, members = {}, {}, { ["Ana Lima"] = true }
+        AmazingHub = {
+            Client = { has = { surnames = true } },
+            Dialogs = {},
+            Compat = { InOurGuild = function(n) return members[n] == true end, InChatLockdown = function() return false end,
+                       SendWhisper = function(text, target) sent[#sent + 1] = target .. "=" .. text; return true end },
+        }
+        function AmazingHub:WhisperTarget(n) return (n:gsub(" ", "-")) end
+        function AmazingHub:ShowDialog(which, a, b, data) shown[#shown + 1] = { which = which, a = a, data = data }; return {} end
+    """)
+    lua.execute((HUB / "UI" / "WhisperBox.lua").read_text("utf-8"))
+    out = lua.eval("""(function()
+        local r = {}
+        AmazingHub.PackWhisperOpenChat("/w Ana-Lima Can you craft it?")
+        AmazingHub.PackWhisperSendTell("Ana Lima-Realm")
+        AmazingHub.PackWhisperOpenChat("/w Stranger ")
+        AmazingHub.PackWhisperOpenChat("hello")
+        for _, s in ipairs(shown) do r[#r + 1] = s.which .. ":" .. s.a .. ":" .. tostring(s.data.text or s.data.line) end
+        local box = { GetText = function() return "  hi\tthere " end, GetParent = function() return { Hide = function() end } end }
+        AmazingHub.Dialogs.PACK_WHISPER.EditBoxOnEnterPressed(box, shown[1].data)
+        r[#r + 1] = sent[1]
+        r[#r + 1] = tostring(AmazingHub.PackWhisper.Send("Stranger", "x"))
+        return table.concat(r, "|")
+    end)()""")
+    assert out.split("|") == ["PACK_WHISPER:Ana Lima:Can you craft it?", "PACK_WHISPER:Ana Lima:",
+                              "PACK_WHISPER_TYPE:Stranger:/w Stranger ", "Ana-Lima=hi there", "false"]
+
+
 def test_order_to_one_crafter_whispers_them_and_to_anyone_does_not():
     """Round H-b (2026-11-26): hub-extra/OrderWhisper.lua."""
     lua = _luajit().LuaRuntime()
@@ -1060,6 +1105,12 @@ def test_raid_week_draft_rules_publish_answers_backups_and_catch_up():
     assert _run_lua(lj, Path(__file__).with_name("hub_org_week.lua"), HUB) == "ok"
 
 
+def test_item_database():
+    """docs/dev/database-instructions.md B1, B4, B5: recipe skill, trainer, drops, the card's text, the browser's rows."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_itemdb.lua"), HUB) == "ok"
+
+
 def test_one_loot_system_for_the_whole_guild():
     """Loot L1 (docs/dev/loot-instructions.md): hub-extra/LootPack.lua against the hub's real loot modules."""
     lj = _luajit()
@@ -1211,3 +1262,9 @@ def test_role_icons_in_front_of_guild_chat_lines():
     assert parts[2] == "[60]" and parts[3] == "[60]"    # none known, or switched off: the line as before
     assert parts[4].startswith("|TInterface\\LFGFrame\\UI-LFG-ICON-ROLES:13:13:0:0:256:256:67:134:0:67|t|")
     assert parts[4].endswith("D|r")
+
+
+def test_guests_see_only_the_sign_up_and_reach_the_officers():
+    """Guest mode: hub-extra/Guest.lua; members keep everything as it was."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_guest.lua"), HUB) == "ok"

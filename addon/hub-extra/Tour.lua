@@ -7,15 +7,16 @@
 --   * where it can, the player does the thing: types in the search box, clicks the Crafts, Settings and Raids
 --     tabs, clicks "My sign-up". The step moves on when they did it;
 --   * the texts are a few words;
---   * no close button the first time: closing the hub only pauses the tour, it is back on the same step when
---     the hub opens again, until the last step is done. (A replay with /amazing tour has a close button.)
+--   * no close button, also on a replay (admin, 2026-12-05: everybody goes through with Next): closing the hub
+--     only pauses the tour, it is back on the same step when the hub opens again, until the last step is done.
 -- Order: the window, the Now page's widgets, the search, Classic Guild UI, Crafts, Settings, and Raids last,
 -- ending on the raid sign-up with "sign up".
 -- Nobody is trapped: a step whose control cannot be shown (a narrow window hides a tab), or that waits longer
 -- than STUCK_AFTER seconds, gets a Next that does the click itself; three errors in a row end the tour; it hides
 -- in combat; `/amazing tour skip` ends it (for officers who help somebody).
 -- Shown once per account (AmazingHubDB.packTour): after the hub's own first-run wizard, or the first time the
--- window opens after the update. Again any time with /amazing tour. The tour changes no setting.
+-- window opens after the update. Again any time with /amazing tour, Settings > Profile > Getting started, or the
+-- search ("tour", "tutorial", "welcome"). The tour changes no setting.
 -- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
@@ -23,12 +24,12 @@ local C = AmazingHub.Colors or {}
 local Tour = {}
 AmazingHub.PackTour = Tour
 
-Tour.VERSION = 2        -- raise to show a changed tour once more to everybody
+Tour.VERSION = 3        -- raise to show a changed tour once more to everybody (3: 0.9.2, everybody again)
 Tour.NEXT_DELAY = 1.5   -- seconds before Next can be pressed on a step the player only looks at
 Tour.STUCK_AFTER = 20   -- seconds after which a "do it yourself" step offers Next (the tour does the click)
 Tour.DIM = 0.45         -- how dark the rest of the window gets (0: no dimming)
 Tour.TICK = 0.05        -- seconds between two looks at the step's state
-Tour.BOX_W = 250
+Tour.BOX_W = 270
 
 local WHITE = "Interface\\Buttons\\WHITE8x8"
 local GAP, PAD, EDGE = 10, 4, 2
@@ -283,20 +284,21 @@ local function build()
     f.title:SetPoint("TOPLEFT", 12, -10)
     f.title:SetPoint("RIGHT", f.count, "LEFT", -8, 0)
     f.title:SetJustifyH("LEFT")
+    -- A fixed width, so the text wraps and its height is known at once (0.9.1 measured it before the box had a
+    -- width and cut the first step's text to one line with "...").
+    local textW = Tour.BOX_W - 24
     f.text = UI:CreateText(f, "", 12)
     f.text:SetPoint("TOPLEFT", 12, -32)
-    f.text:SetPoint("RIGHT", -12, 0)
+    f.text:SetWidth(textW)
     f.text:SetJustifyH("LEFT")
     if f.text.SetWordWrap then f.text:SetWordWrap(true) end
+    if f.text.SetMaxLines then f.text:SetMaxLines(0) end
     f.hint = UI:CreateText(f, "", 12, 0.45, 1, 0.45)
     f.hint:SetPoint("TOPLEFT", f.text, "BOTTOMLEFT", 0, -6)
-    f.hint:SetPoint("RIGHT", -12, 0)
+    f.hint:SetWidth(textW)
     f.hint:SetJustifyH("LEFT")
     if f.hint.SetWordWrap then f.hint:SetWordWrap(true) end
-    -- Only on a replay (/amazing tour by somebody who finished it once).
-    f.close = UI.CreateCloseButton and UI:CreateCloseButton(f) or UI:CreateButton(f, "x", 20, 20)
-    f.close:SetPoint("TOPRIGHT", -6, -6)
-    f.close:SetScript("OnClick", function() Tour.Stop() end)
+    if f.hint.SetMaxLines then f.hint:SetMaxLines(0) end
     f.back = UI:CreateButton(f, T("Back"), 60, 22)
     f.back:SetPoint("BOTTOMLEFT", 10, 10)
     f.back:SetScript("OnClick", function() Tour.Go(at - 1) end)
@@ -483,6 +485,7 @@ local function refresh()
             found = target ~= nil
         end
     end
+    Tour.Fit()
     point(target or w, w)
     place(s, found)
     local own = s.done ~= nil
@@ -509,15 +512,33 @@ function Tour.Go(i)
     frame.count:SetText(string.format("%d / %d", at, #steps))
     frame.back:SetShown(at > 1)
     frame.next.label:SetText(at >= #steps and T("Done") or T("Next"))
-    frame.close:SetShown(Tour.replay == true)
-    frame.count:ClearAllPoints()
-    frame.count:SetPoint("TOPRIGHT", Tour.replay and -30 or -12, -12)
-    local h = 32 + (frame.text.GetStringHeight and frame.text:GetStringHeight() or 30)
-    if s.hint then h = h + 6 + (frame.hint.GetStringHeight and frame.hint:GetStringHeight() or 14) end
-    frame:SetHeight(math.max(96, h + 44))
+    Tour.Fit()
     frame:Show()
     Tour.paused = false
     refresh()
+end
+
+-- The height a string needs at the box's text width: measured, or (font not ready) counted from its width.
+-- The height a text needs at the box's width. Its own height is never set: a height measured before the game
+-- wrapped the text cut a two-line text to one line with "..." (0.9.2 check). The longest of: the measured
+-- height, and the lines its unwrapped width needs (with room for wrapping at word ends).
+local function tall(fs)
+    local h = fs.GetStringHeight and fs:GetStringHeight() or 0
+    local w = (fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth())
+        or (fs.GetStringWidth and fs:GetStringWidth()) or 0
+    local width = (Tour.BOX_W - 24) * 0.85
+    local lines = math.max(1, math.ceil((w or 0) / width))
+    return math.max(h or 0, lines * 15)
+end
+
+-- The box as tall as its texts. Again at every tick: once the game has wrapped a text, its height is known.
+function Tour.Fit()
+    if not frame then return end
+    local s = steps[at]
+    local h = 32 + tall(frame.text)
+    if s and s.hint then h = h + 6 + tall(frame.hint) end
+    h = math.max(96, h + 44)
+    if math.abs((frame:GetHeight() or 0) - h) >= 1 then frame:SetHeight(h) end
 end
 
 -- On from this step: by the player doing what it asked, or by Next (which does it for them).
@@ -582,7 +603,7 @@ function Tour.Start()
     return true
 end
 
--- The end: after the last step, the close button of a replay, or /amazing tour skip.
+-- The end: after the last step, or /amazing tour skip.
 function Tour.Stop()
     local s = steps[at]
     if Tour.running and s and s.leave then pcall(s.leave, window()) end
@@ -633,6 +654,12 @@ if AmazingHub.ShowOnboarding then
     end
 end
 
+-- From the first step, with the window open: /amazing tour, the Settings button, the search.
+function Tour.Restart()
+    if AmazingHub.UI and AmazingHub.UI.GetMainWindow then pcall(AmazingHub.UI.GetMainWindow, AmazingHub.UI) end
+    return Tour.Start()
+end
+
 -- /amazing tour (from the first step), /amazing tour skip (ends it)
 if type(SlashCmdList) == "table" and type(SlashCmdList.AMAZINGHUB) == "function" then
     local command = SlashCmdList.AMAZINGHUB
@@ -642,8 +669,7 @@ if type(SlashCmdList) == "table" and type(SlashCmdList.AMAZINGHUB) == "function"
             Tour.Stop()
             return
         elseif arg == "" then
-            if AmazingHub.UI and AmazingHub.UI.GetMainWindow then pcall(AmazingHub.UI.GetMainWindow, AmazingHub.UI) end
-            Tour.Start()
+            Tour.Restart()
             return
         end
         return command(msg, ...)

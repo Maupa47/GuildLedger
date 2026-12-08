@@ -39,11 +39,10 @@ collection system you need in addition:
 2. Fill in `bot\config.toml` (`[discord]`, `[post]`, `[collectors]`), then `.\tools\deploy.ps1 -UpdateConfig`.
 
 Slash commands: `/link`, `/unlink`, `/main`, `/chars`, `/whois`, `/seen`, `/joined`, `/activity`, `/dkp`, `/loot`,
-`/wishlist`, `/wish add|remove|export|list`, right-click → Apps → Characters; officers (Manage Roles):
-`/linkstatus`, `/linkapprove`, `/inactive`, `/roles`; admins (Manage Server): `/setup …`,
-`/collector invite|remove|list`, and `/wish` for anyone's characters (members only for their own linked ones).
+`/item`, `/craft`, `/bank`, right-click → Apps → Characters; officers (Manage Roles): `/linkstatus`, `/linkapprove`,
+`/inactive`, `/roles`, `/catalog status|export`; admins (Manage Server): `/setup …`, `/collector invite|remove|list`.
 
-### Loot channel (optional, Amazing Hub's DKP, loot, wishlists, raids)
+### Loot: `/dkp`, `/loot` and the loot channel (optional)
 
 The collectors' companions also send Amazing Hub's loot data (from `AmazingHub.lua`, no setting needed on their
 side). Without a loot channel it is only archived and the commands above work. To get posts:
@@ -55,9 +54,9 @@ side). Without a loot channel it is only archived and the commands above work. T
    killed, attendance, loot, top 10 standings). Rows wait `hold_seconds` (10 minutes) so every collector's copy is
    merged first. Rows from before the bot's first start are archived, not posted.
 
-The data exists only if officers use Amazing Hub's loot tools in game (Settings → Modules: Raids, Loot; Settings →
-Loot → loot system "DKP / Points" for points). `/wish add` stores wishes in the bot; `/wish export` gives the
-player a line to paste into the game.
+The data exists only if officers give out points and items through Amazing Hub in game, and reaches Discord after a
+collector's `/reload` or logout. Wishlists are not part of the guild's loot rules, so `/wish` and `/wishlist` are
+switched off (`[loot] wishlists = true` brings them back; nothing stored is deleted).
 
 ## 3. Adding an officer as a collector
 
