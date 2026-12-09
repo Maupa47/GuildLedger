@@ -23,12 +23,13 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..store import Archive
-from .link import _DDL as LINK_DDL, fold
+from .link import Links, fold
 
 MAX_RESULTS = 5     # search results shown as buttons
 MAX_CHARS = 10      # characters (main and alts) one person may name in the sign-up
 WRONG_MAX = 2       # wrong class answers before a character closes for that person
 LOCK_SECONDS = 86400
+MAX_PENDING = 3     # characters "not on the list" one person may have waiting
 DAY_LOCKS = 3       # closed characters in a day that close the whole sign-up for a day
 ALL = "*"           # claim_locks.guid for "the whole sign-up"
 DEFAULT_PROTECTED = 1   # rank index 0 and 1 (guild master, officers by default) need the in-game link
@@ -46,6 +47,7 @@ CREATE TABLE IF NOT EXISTS claim_pending(
   id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, name TEXT NOT NULL, class TEXT NOT NULL,
   created_at INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'open', decided_by INTEGER, decided_at INTEGER);
 CREATE TABLE IF NOT EXISTS guests(user_id INTEGER PRIMARY KEY, since INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS signup_told(user_id INTEGER PRIMARY KEY, at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS signup_left(user_id INTEGER PRIMARY KEY, left_at INTEGER NOT NULL);
 """
 
@@ -92,11 +94,20 @@ class Answer:
     displaced: list[int] = field(default_factory=list)
 
 
+@dataclass
+class Standing:
+    """What the database says about a person's access (phase F3)."""
+    kind: str                # none | guest | member | verified | keep (out of the guild, grace period) | gone
+    rank: str | None = None  # best guild rank of a linked character (verified)
+    cls: str | None = None   # the main's class token (verified, member)
+    soft: bool = False       # member whose linked character left within the grace period: take nothing yet
+
+
 class Signup:
     def __init__(self, archive: Archive, now=time.time):
         self.a, self.now = archive, now
         self.db = archive.db
-        self.db.executescript(LINK_DDL)   # links and claims live there
+        self._links = Links(archive, now)   # links and claims live there
         self.db.executescript(_DDL)
 
     # ------------------------------------------------------------------ settings
@@ -292,6 +303,25 @@ class Signup:
                                   (user_id, name, (cls or "").upper(), int(self.now())))
         return cur.lastrowid
 
+    def on_list(self, name: str) -> bool:
+        """Is exactly this character a current guild member? Then it goes through the class question, not through
+        "Not on the list" (which would get round the two tries and the protected ranks)."""
+        t = fold(" ".join((name or "").split()))
+        return any(fold(r[0]) == t for r in self.db.execute("SELECT name FROM members WHERE in_guild=1"))
+
+    def ask_pending(self, user_id: int, name: str, cls: str) -> tuple[int | None, str]:
+        """add_pending with its limits: (id, "") or (None, why not)."""
+        if self.locked_until(user_id):
+            return None, "The sign-up is closed for you today; ask an officer."
+        if self.on_list(name):
+            return None, "That character is on the list: press its name."
+        waiting = self.pending_of(user_id)
+        if any(fold(p["name"]) == fold(name) for p in waiting):
+            return None, "That character is waiting already."
+        if len(waiting) >= MAX_PENDING or self.count(user_id) >= MAX_CHARS:
+            return None, "You have enough characters waiting; ask an officer."
+        return self.add_pending(user_id, name, cls), ""
+
     def pending(self, pid: int) -> dict[str, Any] | None:
         r = self.db.execute("SELECT * FROM claim_pending WHERE id=?", (pid,)).fetchone()
         return dict(r) if r else None
@@ -316,7 +346,12 @@ class Signup:
         with self.db:
             cur = self.db.execute("UPDATE claim_pending SET status='declined', decided_by=?, decided_at=? WHERE id=?"
                                   " AND status='open'", (officer_id, int(self.now()), pid))
-        return self.pending(pid) if cur.rowcount else None
+        if cur.rowcount == 0:
+            return None
+        p = self.pending(pid)
+        if not self.has_record(p["user_id"]):
+            self.set_guest(p["user_id"])   # they stay the guest they were while waiting
+        return p
 
     def resolve_pending(self) -> list[tuple[int, str]]:
         """After each processed upload: an open entry whose name and class are now on the member list, and an
@@ -325,7 +360,7 @@ class Signup:
         rows = self.db.execute("SELECT * FROM claim_pending WHERE status IN ('open','approved')").fetchall()
         with self.db:
             for p in rows:
-                ms = self.db.execute("SELECT guild, guid, name, class FROM members WHERE in_guild=1 AND"
+                ms = self.db.execute("SELECT guild, guid, name, class, rank_index FROM members WHERE in_guild=1 AND"
                                      " lower(name)=lower(?)", (p["name"],)).fetchall()
                 if p["status"] == "open":
                     ms = [m for m in ms if (m["class"] or "").upper() == p["class"]]
@@ -334,6 +369,10 @@ class Signup:
                 m = ms[0]
                 if self._owner(m["guild"], m["guid"]) is not None:
                     continue
+                if m["rank_index"] is not None and m["rank_index"] <= self.protected_rank():
+                    continue   # rule 5: this rank needs the in-game link
+                if p["status"] == "open" and self.locked_until(p["user_id"], m["guild"], m["guid"]):
+                    continue   # rule 4: closed for this person; an officer decides
                 self.db.execute("INSERT INTO claims(guild, guid, name, discord_user_id, claimed_at) VALUES(?,?,?,?,?)",
                                 (m["guild"], m["guid"], m["name"], p["user_id"], int(self.now())))
                 self.db.execute("UPDATE claim_pending SET status='done' WHERE id=?", (p["id"],))
@@ -346,14 +385,55 @@ class Signup:
     def characters(self, user_id: int) -> list[dict[str, Any]]:
         """Links and claims together, links first, each with `verified`; approved pending entries last."""
         rows = [dict(r, verified=True) for r in self.db.execute(
-            "SELECT l.guild, l.guid, l.name, m.level, m.class, m.in_guild FROM links l LEFT JOIN members m"
+            "SELECT l.guild, l.guid, l.name, m.level, m.class, m.in_guild, m.rank_name, m.last_seen FROM links l LEFT JOIN members m"
             " ON m.guild=l.guild AND m.guid=l.guid WHERE l.discord_user_id=? ORDER BY l.name", (user_id,))]
         rows += [dict(r, verified=False) for r in self.db.execute(
-            "SELECT c.guild, c.guid, c.name, m.level, m.class, m.in_guild FROM claims c LEFT JOIN members m"
+            "SELECT c.guild, c.guid, c.name, m.level, m.class, m.in_guild, m.rank_name, m.last_seen FROM claims c LEFT JOIN members m"
             " ON m.guild=c.guild AND m.guid=c.guid WHERE c.discord_user_id=? ORDER BY c.name", (user_id,))]
         rows += [{"guild": None, "guid": None, "name": p["name"], "level": None, "class": p["class"], "in_guild": None,
                   "verified": False, "pending": p["status"]} for p in self.pending_of(user_id)]
         return rows
+
+    def standing(self, user_id: int, grace_days: int) -> Standing:
+        """Which roles a person should have (the table in signup-instructions F3)."""
+        if not self.has_record(user_id):
+            return Standing("none")   # rule 7: untouched
+        q = ("SELECT MAX(COALESCE(m.in_guild, 0)) FROM {t} x LEFT JOIN members m ON m.guild=x.guild AND m.guid=x.guid"
+             " WHERE x.discord_user_id=?")   # None: no such character, 0: none in the guild, 1: one is
+        linked, claimed = (self.db.execute(q.format(t=t), (user_id,)).fetchone()[0] for t in ("links", "claims"))
+        main = self._links.main_of(user_id)
+        cls = self.db.execute("SELECT class FROM members WHERE guild=? AND guid=?",
+                              (main["guild"], main["guid"])).fetchone()[0] if main else None
+        if linked:
+            self._inside(user_id)
+            return Standing("verified", rank=self._links.desired_rank(user_id)[0], cls=cls)
+        member = bool(claimed) or any(p["status"] == "approved" for p in self.pending_of(user_id))
+        if member and linked is None:
+            self._inside(user_id)
+            return Standing("member", cls=cls)
+        if linked is None and claimed is None:
+            return Standing("guest")
+        # characters, but of the linked ones none in the guild: the grace period runs
+        now = int(self.now())
+        with self.db:
+            self.db.execute("INSERT OR IGNORE INTO link_user_state VALUES(?,?)", (user_id, now))
+        since = self.db.execute("SELECT out_since FROM link_user_state WHERE discord_user_id=?",
+                                (user_id,)).fetchone()[0]
+        grace = now - (since or now) <= grace_days * 86400
+        if member:
+            return Standing("member", cls=cls, soft=grace)
+        return Standing("keep" if grace else "gone")
+
+    def _inside(self, user_id: int) -> None:
+        with self.db:
+            self.db.execute("DELETE FROM link_user_state WHERE discord_user_id=?", (user_id,))
+            self.db.execute("DELETE FROM signup_told WHERE user_id=?", (user_id,))
+
+    def tell_gone(self, user_id: int) -> bool:
+        """True once per time out of the guild: the private message saying why they are a guest now."""
+        with self.db:
+            return self.db.execute("INSERT OR IGNORE INTO signup_told VALUES(?,?)",
+                                   (user_id, int(self.now()))).rowcount == 1
 
     def in_guild_since(self, user_id: int) -> tuple[bool, int | None]:
         """(has a character in the guild now, last time one was seen) over links and claims."""
@@ -375,9 +455,20 @@ class Signup:
             self.db.execute("DELETE FROM guests WHERE user_id=?", (user_id,))
         return others
 
+    def on_links(self, user_id: int) -> list[tuple[int, str]]:
+        """on_linked for every link of `user_id`: (other person, character) who lost a claim. Someone left with
+        nothing becomes a guest, so their member role goes too."""
+        lost = []
+        for r in self.db.execute("SELECT guild, guid, name FROM links WHERE discord_user_id=?", (user_id,)).fetchall():
+            lost += [(o, r["name"]) for o in self.on_linked(user_id, r["guild"], r["guid"])]
+        for other, _ in lost:
+            if not self.has_record(other):
+                self.set_guest(other)
+        return lost
+
     def left_server(self, user_id: int) -> None:
         with self.db:
-            self.db.execute("INSERT OR REPLACE INTO signup_left VALUES(?,?)", (user_id, int(self.now())))
+            self.db.execute("INSERT OR IGNORE INTO signup_left VALUES(?,?)", (user_id, int(self.now())))
 
     def back_on_server(self, user_id: int) -> None:
         with self.db:
@@ -394,7 +485,8 @@ class Signup:
                                                " FROM links WHERE discord_user_id=?", (user_id, user_id))]
         with self.db:
             for t, col in (("claims", "discord_user_id"), ("links", "discord_user_id"), ("link_mains", "discord_user_id"),
-                           ("guests", "user_id"), ("signup_state", "user_id"), ("signup_left", "user_id")):
+                           ("guests", "user_id"), ("signup_state", "user_id"), ("signup_left", "user_id"),
+                           ("signup_told", "user_id"), ("link_user_state", "discord_user_id")):
                 self.db.execute(f"DELETE FROM {t} WHERE {col}=?", (user_id,))
             self.db.execute("UPDATE claim_pending SET status='released' WHERE user_id=? AND status IN ('open','approved')",
                             (user_id,))

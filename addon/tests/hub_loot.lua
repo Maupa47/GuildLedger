@@ -121,17 +121,41 @@ check(#P:ChargeEntry({ "A" }, "A", "x", 10, 0) == 0, "no cost to enter a roll")
 check(rule.exceptions[1].on.cat == "recipe" and rule.exceptions[1].to == "bank", "recipes to the bank")
 check(LR:ExceptionFor(rule, { id = 5, quality = 3 }, true) == nil, "nobody asked: no automatic destination")
 
--- 4. The floor: at -30 or below no more items, one point above may ask; outsiders at 0.
-check(LR:AnswerFor({ dkp = -30 }, "MS", rule) == nil, "at the floor: out")
-check(LR:AnswerFor({ dkp = -29 }, "MS", rule) == "MS", "one point above: in")
+-- 4. The floor is a hard limit: nobody asks for what would take them below -30; outsiders below 0.
+check(LR:AnswerFor({ dkp = 0 }, "MS", rule) == "MS" and LR:AnswerFor({ dkp = -1 }, "MS", rule) == nil, "main spec from 0")
+check(LR:AnswerFor({ dkp = -10 }, "OS", rule) == "OS" and LR:AnswerFor({ dkp = -11 }, "OS", rule) == nil, "off spec from -10")
+check(select(2, LR:AnswerFor({ dkp = -1 }, "MS", rule)).min == 0, "and says what is needed")
 check(LR:AnswerFor({ dkp = -40 }, "PASS", rule) == "PASS", "a pass is never refused")
 AmazingHub.Org = { Roster = function() return { ["Member One-Realm"] = { name = "Member One" } } end }
-check(LR:AnswerFor({ dkp = 0, name = "Stranger" }, "MS", rule) == nil, "an outsider at 0: out")
-check(LR:AnswerFor({ dkp = 1, name = "Stranger" }, "MS", rule) == "MS", "an outsider above 0: in")
-check(LR:AnswerFor({ dkp = -10, name = "Member One" }, "MS", rule) == "MS", "a member at -10: in")
+check(LR:AnswerFor({ dkp = 29, name = "Stranger" }, "MS", rule) == nil and LR:AnswerFor({ dkp = 19, name = "Stranger" }, "OS", rule) == nil, "an outsider without the price: out")
+check(LR:AnswerFor({ dkp = 30, name = "Stranger" }, "MS", rule) == "MS", "an outsider with it: in")
+check(LR:AnswerFor({ dkp = 0, name = "Member One" }, "MS", rule) == "MS", "a member at 0: in")
 cfg.packFloor = -50
-check(LR:AnswerFor({ dkp = -40 }, "MS", LR:Active()) == "MS", "the shared floor in force")
+check(LR:AnswerFor({ dkp = -20 }, "MS", LR:Active()) == "MS", "the shared floor in force")
+cfg.packFloor = -1000
+check(LR:AnswerFor({ dkp = -5000 }, "MS", LR:Active()) == "MS", "no limit")
 cfg.packFloor = nil
+-- at the award: the points may have changed since the answer
+do
+  local get, balance, gave = P.Get, 0, 0
+  P.Get = function() return balance end
+  LM.activeLoot = { link = "x", rule = LP.Rule() }
+  local now, mlNow = LM.AwardLootNow, LM.IsMasterLooter
+  LM.AwardLootNow = function() gave = gave + 1 end
+  LM.IsMasterLooter = function() return true end
+  LM.rolls = { [AmazingHub:GetPlayerKey("Member One")] = { name = "Member One", rollType = "MS" } }
+  LM:AwardLoot("Member One"); check(gave == 1, "0 points: awarded")
+  balance = -1
+  LM:AwardLoot("Member One"); check(gave == 1 and LM.packRefused:find("needs 0", 1, true), "-1: refused")
+  LM.rolls[AmazingHub:GetPlayerKey("Member One")].rollType = "OS"
+  LM:AwardLoot("Member One"); check(gave == 2, "off spec at -1: awarded")
+  balance = -30
+  LM:AwardLoot("Member One", true, true); check(gave == 3, "the bank and the disenchanter pay nothing")
+  officer = false
+  LM:AwardLoot("Member One"); check(gave == 4, "no officer: nothing is charged, nothing refused")
+  officer = true
+  P.Get, LM.AwardLootNow, LM.IsMasterLooter, LM.activeLoot, LM.rolls, LM.packRefused = get, now, mlNow, nil, {}, nil
+end
 
 -- 5. Officers change the numbers; they travel with the snapshot. Members cannot.
 sent = {}

@@ -15,7 +15,7 @@ AmazingHub.LootPack = LP
 LP.DEFAULTS = {
     system = "dkp",
     osPercent = 67,          -- off spec pays 20 of 30 (answer A): floor(30 * 0.67 + 0.5) = 20
-    floor = -30,             -- a guild member may go down to -30 (answer B)
+    floor = -30,             -- a guild member may go down to -30, never below (question 1, 2026-12-08)
     floorOutside = 0,        -- a player outside the guild down to 0 (answer B)
     itemCost = 30,
     cap = 90,
@@ -142,12 +142,7 @@ function LP.Rule()
             r.label = label("OS \194\183 " .. LP.OsPrice())
         end
     end
-    local floor = LP.Get("floor")
-    if type(floor) == "number" then
-        -- LootRule:AnswerFor: fails = (c.dkp or 0) < f.min, strict; balances are whole numbers, so
-        -- min = floor + 1 means "at the floor or below, no more items" (LOOT_AUDIT section 4).
-        rule.filters[#rule.filters + 1] = { k = "points", min = floor + 1, act = "block" }
-    end
+    -- The floor depends on what the answer costs: the wrap of AnswerFor below (LP.Least).
     -- Recipes go to the bank character; officers hand them out (answer F).
     rule.exceptions = { { name = "Recipes to the guild bank", on = { cat = "recipe" }, to = "bank" } }
     for _, to in ipairs({ "bank", "de" }) do
@@ -157,6 +152,15 @@ function LP.Rule()
     end
     rule.pack = true
     return rule
+end
+
+-- The least points `name` needs for `answer`, so that paying does not take them below the floor (a hard limit: admin,
+-- question 1, 2026-12-08), or nil without a limit. Outsiders have their own floor (answer B).
+LP.NO_FLOOR = -1000
+function LP.Least(name, answer, rule)
+    local floor = LP.Get(LP.InGuild(name) and "floor" or "floorOutside")
+    if type(floor) ~= "number" or floor <= LP.NO_FLOOR then return nil end
+    return floor + AmazingHub.LootRule:PriceFor({ rollType = answer }, {}, LP.Price(), rule)
 end
 
 -- Is `name` (as a candidate is named) on the guild roster? Unknown while the roster loads: then treated as a
@@ -209,8 +213,7 @@ LP.wrapped.unclaimed = wrap(LR, "ExceptionFor", function(base)
     end
 end)
 
--- 4. The floor for players outside the guild (answer B): the rule's own filter holds the guild members' floor;
---    an outsider below theirs is kept out the same way. RegisterRollNow names the candidate for AnswerFor.
+-- 4. The floor (LP.Least), for members and outsiders, by what the answer costs. RegisterRollNow names the candidate for AnswerFor.
 local current
 local LM = AmazingHub.LootMaster
 LP.wrapped.register = wrap(LM, "RegisterRollNow", function(base)
@@ -227,13 +230,37 @@ LP.wrapped.answer = wrap(LR, "AnswerFor", function(base)
         local answer, f = base(self, c, response, rule, ...)
         local r = rule or (self.Active and self:Active())
         local who = (type(c) == "table" and c.name) or current
-        if answer and response ~= "PASS" and type(r) == "table" and r.pack and who and not LP.InGuild(who) then
-            local min = LP.Get("floorOutside") + 1
-            if (c.dkp or 0) < min then
+        if answer and answer ~= "PASS" and type(r) == "table" and r.pack then
+            local min = LP.Least(who, answer, r)
+            if min and (c.dkp or 0) < min then
                 return nil, { k = "points", min = min, act = "block" }
             end
         end
         return answer, f
+    end
+end)
+
+--    And at the award: the points may have changed since the answer. Only where points are charged (an officer's click).
+function LP.Refusal(name)
+    local loot, P = LM.activeLoot, AmazingHub.Points
+    local rule = loot and LM:Rule()
+    if not (rule and rule.pack and P and AmazingHub.IsOfficer and AmazingHub:IsOfficer()) then return nil end
+    local key = AmazingHub:GetPlayerKey(name)
+    local row, has = LM.rolls and LM.rolls[key], P:Get(key) or 0
+    local min = LP.Least(name, row and row.rollType, rule)
+    if not min or has >= min then return nil end
+    return string.format("%s has %d points and needs %d for this item: pick somebody else.", name, has, min)
+end
+LP.wrapped.award = wrap(LM, "AwardLoot", function(base)
+    return function(self, name, silent, free, ...)
+        local no = not free and type(name) == "string" and LP.Refusal(name)
+        if no then
+            self.packRefused = no   -- LootScreens.lua shows it in the loot table
+            if AmazingHub.UserActed then AmazingHub.UserActed() end
+            AmazingHub:Print(no)
+            return
+        end
+        return base(self, name, silent, free, ...)
     end
 end)
 
@@ -352,6 +379,7 @@ LP.HIDDEN = {
     scope = true, models = true, editor = true,     -- Loot > Rule: the core choice, the model picker, the rule editor
     autoAnnounce = true, wishlistOnlyMode = true, attTiebreaker = true, recvPenalty = true,
     core = true, mode = true, decayPct = true, decayRound = true, entryCost = true, refundPct = true,   -- Points
+    equity = true,                                  -- Loot > History: the Equity page (admin, 2026-12-09)
     lists = true,                                   -- the popup's "Not on your lists"
 }
 function AmazingHub.LootHidden(key)

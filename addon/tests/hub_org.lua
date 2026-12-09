@@ -72,9 +72,11 @@ check(Org, "Org loaded")
 check(AmazingHub.SyncService.OFFICER_DOMAINS.org == true, "org is an officer domain")
 check(AmazingHub.SyncService.MEMBER_ACTIONS.org.answer and AmazingHub.SyncService.MEMBER_ACTIONS.org.want, "member actions")
 check(handlers.org == Org.OnSync, "handler registered")
-check(table.concat(features.raids.subs, ",") == "organisation,sessions,audit,raidtools", "subs: " .. table.concat(features.raids.subs, ","))
+check(table.concat(features.raids.subs, ",") == "organisation,audit,raidtools", "subs: " .. table.concat(features.raids.subs, ","))
 local hidden = AmazingHub.RaidSubsHidden()
-check(hidden.cores and hidden.raiders and hidden.signup and not hidden.sessions, "hidden sub-tabs")
+check(hidden.cores and hidden.raiders and hidden.signup and hidden.sessions, "hidden sub-tabs")
+local eRec = { v = 1, at = 1796900000, r = "D", s = 1, n = 1, w = "WNNNNNN", e = true }
+check(Org.Validate(eRec).e == true, "a reserve lead"); eRec.l = true; check(Org.Validate(eRec).e == nil, "not both"); eRec.l = nil; eRec.e = "x"; check(Org.Validate(eRec).e == nil, "nonsense dropped")
 
 -- Dates.
 check(Org.KeyOfDays(Org.DaysFromCivil(2026, 12, 9)) == "20261209", "civil round trip")
@@ -146,6 +148,27 @@ check(Org.StatusLine() == "Not signed up yet.", "status before saving")
 ok = Org.Save({ r = "HD", l = true, s = 5, n = 2, w = "WWNNCNN", b = "ann tester",
   d = { [Org.KeyOfDays(Org.Today() - 2)] = "W", [keys[5]] = "N" } })
 check(ok and ok.b == "Ann Tester" and ok.d[keys[5]] == "N" and ok.d[Org.KeyOfDays(Org.Today() - 2)] == nil, "saved, buddy as on the roster")
+check(ok.f == NOW, "the first save is the sign-up time")
+do   -- the place in line survives changes, not a withdrawal
+  local t0 = NOW
+  local db0 = AmazingHub.db.org
+  local k0
+  for k in pairs(db0.mine) do k0 = k end
+  local keep0 = db0.mine[k0]
+  local old = {}
+  for k, v in pairs(keep0) do old[k] = v end
+  old.f, old.at = t0 - 500, t0 - 100
+  db0.mine[k0] = old
+  check(Org.StillRight().f == t0 - 500, "still right keeps the place")
+  old.f = nil
+  db0.mine[k0] = old
+  check(Org.Save({ r = "HD", s = 5, n = 2, w = "WWNNCNN" }).f == t0 - 100, "an old sign-up counts from its last save")
+  db0.mine[k0] = { v = 1, at = t0 - 50, off = true }
+  check(Org.Save({ r = "HD", s = 5, n = 2, w = "WWNNCNN" }).f == t0, "after a withdrawal at the end of the line")
+  check(Org.Validate(rec({ f = NOW + 999999 })).f == nil and Org.Validate(rec({ f = "x" })).f == nil, "odd times dropped")
+  db0.mine[k0] = keep0
+  Org.Save({ r = keep0.r, l = keep0.l, s = keep0.s, n = keep0.n, w = keep0.w, d = keep0.d, b = keep0.b })
+end
 check(roles and roles.HEALER and roles.DPS and not roles.TANK, "the hub's own roles follow the sign-up")
 check(Org.StatusLine():find("Not received by an officer yet"), "status after saving: " .. Org.StatusLine())
 local out = AmazingHub.DataCollector:GetBroadcastData()

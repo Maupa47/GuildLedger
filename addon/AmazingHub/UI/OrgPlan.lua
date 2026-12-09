@@ -54,6 +54,7 @@ function Plan.FromResult(result, week, mode)
         plan.reasons[key] = {}
         for size, why in pairs(bySize) do plan.reasons[key][size] = why end
     end
+    Plan.SortRaids(plan.raids)
     return plan
 end
 
@@ -96,7 +97,9 @@ function Plan.Check(plan, pool, cfg, leads)
         total = total + 1
     end
     local nightsOf, sizesOf = {}, {}
+    local closed = plan.week and Plan.Closed(plan.week) or {}
     for _, raid in ipairs(plan.raids) do
+        if closed[raid.night] then add(raid.id, "the night is closed") end
         local t = templateOf(cfg, raid.size)
         local day = Org.DAYS and Org.DAYS[raid.night] or ("night " .. raid.night)
         local n, lead, guild = { T = 0, H = 0, D = 0 }, false, 0
@@ -114,7 +117,7 @@ function Plan.Check(plan, pool, cfg, leads)
                 if type(p.level) == "number" and p.level < cfg.seatLevel then
                     add(raid.id, name .. " is not level " .. cfg.seatLevel .. " yet")
                 end
-                if p.lead and (leads == nil or leads[s.k]) then lead = true end
+                if (p.lead and (leads == nil or leads[s.k])) or p.reserve then lead = true end
             end
             nightsOf[s.k] = nightsOf[s.k] or {}
             sizesOf[s.k] = sizesOf[s.k] or {}
@@ -131,7 +134,7 @@ function Plan.Check(plan, pool, cfg, leads)
         if n.H > t.heal then add(raid.id, "more than " .. t.heal .. " healers") end
         if n.T < 1 then add(raid.id, "no tank") end
         if n.H < 1 then add(raid.id, "no healer") end
-        if not lead then add(raid.id, "no approved raid lead") end
+        if not lead then add(raid.id, "no raid lead yet") end
         local need = math.ceil(t.fill * raid.size - 1e-9)
         if guild < need then add(raid.id, string.format("only %d of the %d guild seats it needs", guild, need)) end
     end
@@ -204,6 +207,18 @@ end
 ----------------------------------------------------------------------
 -- Draft edits (pure on the draft table): each returns true when it changed something
 ----------------------------------------------------------------------
+-- Raids in date order (admin, 2026-12-10): night, then the bigger raid, then the group. In place; returns the list.
+function Plan.SortRaids(list)
+    if type(list) ~= "table" then return list end
+    table.sort(list, function(a, b)
+        if (a.night or 0) ~= (b.night or 0) then return (a.night or 0) < (b.night or 0) end
+        if (a.size or 0) ~= (b.size or 0) then return (a.size or 0) > (b.size or 0) end
+        if (a.gid or 0) ~= (b.gid or 0) then return (a.gid or 0) < (b.gid or 0) end
+        return tostring(a.id) < tostring(b.id)
+    end)
+    return list
+end
+
 local function raidOf(plan, id)
     for i, r in ipairs(plan.raids) do if r.id == id then return r, i end end
 end
@@ -213,10 +228,20 @@ local function seatIndex(raid, key)
     for i, s in ipairs(raid.seats) do if s.k == key then return i end end
 end
 
+-- A reserve lead leads only when nobody approved is in the raid; needs no approval (admin, 2026-12-09).
+function Plan.IsReserve(key)
+    local o = Plan.DB and Plan.DB()
+    local e = o and type(o.signups) == "table" and o.signups[key]
+    return type(e) == "table" and type(e.rec) == "table" and e.rec.e == true and not e.rec.off and not e.rec.gc
+end
+
 local function refreshLead(raid, leads)
     raid.lead = nil
     for _, s in ipairs(raid.seats) do
         if leads and leads[s.k] then raid.lead = s.k; return end
+    end
+    for _, s in ipairs(raid.seats) do
+        if Plan.IsReserve(s.k) then raid.lead = s.k; return end
     end
 end
 Plan.RefreshLead = refreshLead
@@ -269,6 +294,7 @@ function Plan.SetNight(draft, raidId, night, pin)
     if not raid or night < 1 or night > 7 then return false end
     raid.night = night
     raid.pin = pin and true or nil
+    Plan.SortRaids(draft.raids)
     return true
 end
 
@@ -337,13 +363,55 @@ function Plan.Candidates(plan, raid, pool, cfg, answers)
                 if open[r] and open[r] > 0 then role = r; fit = (r ~= "D" and 2 or 1) * (4 - i); break end
             end
             out[#out + 1] = { key = p.id, name = p.name, role = role, state = state, score = rank[state] * 10 + fit - (p.guest and 100 or 0),   -- guild members first
-                roles = p.roles, guest = p.guest }
+                roles = p.roles, guest = p.guest, signed = p.signed or math.huge }
         end
     end
     table.sort(out, function(a, b)
         if a.score ~= b.score then return a.score > b.score end
+        if a.signed ~= b.signed then return a.signed < b.signed end   -- first come, first served
         return a.name < b.name
     end)
+    return out
+end
+
+-- Who the plan leaves out (admin, 2026-12-09: everyone should raid at least once a week, and who gets no 10 or no
+-- 20 looks for a group). pool = Pool.Build's all; a seat answered "no" counts as no seat. Returns
+-- { none = { { key, name, guest, why } }, missing = { [size] = same } }: none = asked for raids and has no seat at
+-- all; missing[size] = asked for that size and has no seat in one. why = the plan's reason(s), or "".
+function Plan.Coverage(plan, pool, answers)
+    local seats = {}
+    for _, r in ipairs(plan.raids or {}) do
+        for _, s in ipairs(r.seats) do
+            local a = answers and answers[r.id] and answers[r.id][s.k]
+            if not (a and a.a == "no") then
+                seats[s.k] = seats[s.k] or {}
+                seats[s.k][r.size] = true
+            end
+        end
+    end
+    local out = { none = {}, missing = {} }
+    for _, p in ipairs(pool or {}) do
+        if #(p.sizes or {}) > 0 then
+            local mine, why = seats[p.id], (plan.reasons or {})[p.id] or {}
+            local sizes = {}
+            for _, size in ipairs(p.sizes) do sizes[#sizes + 1] = size end
+            table.sort(sizes, function(a, b) return a > b end)
+            local whyAll = {}
+            for _, size in ipairs(sizes) do
+                if not (mine and mine[size]) then
+                    out.missing[size] = out.missing[size] or {}
+                    table.insert(out.missing[size], { key = p.id, name = p.name, guest = p.guest, why = why[size] or "" })
+                    if why[size] then whyAll[#whyAll + 1] = string.format("%s (the %d)", why[size], size) end
+                end
+            end
+            if not mine then
+                out.none[#out.none + 1] = { key = p.id, name = p.name, guest = p.guest, why = table.concat(whyAll, ", ") }
+            end
+        end
+    end
+    local byName = function(a, b) return a.name < b.name end
+    table.sort(out.none, byName)
+    for _, list in pairs(out.missing) do table.sort(list, byName) end
     return out
 end
 
@@ -391,7 +459,7 @@ function Plan.FillGuests(draft, guests, cfg)
                     if state then
                         local sc = state == "W" and 10 or 0
                         for i, x in ipairs(p.roles) do if x == role then sc = sc - i end end
-                        if not best or sc > score then best, score = p, sc end
+                        if not best or sc > score or (sc == score and (p.signed or math.huge) < (best.signed or math.huge)) then best, score = p, sc end
                     end
                 end
                 if not best then break end
@@ -415,6 +483,33 @@ local function db()
     return o
 end
 Plan.DB = db
+
+-- Nights an officer closed for a week (the raid is not open yet, a holiday): no raid is proposed on them. Kept on
+-- this PC with the drafts; { [night] = true }.
+function Plan.Closed(week)
+    local o = db()
+    if not o then return {} end
+    o.closed = type(o.closed) == "table" and o.closed or {}
+    local now = Org.WeekNum(serverNow())
+    for w in pairs(o.closed) do if type(w) ~= "number" or w < now then o.closed[w] = nil end end
+    o.closed[week] = type(o.closed[week]) == "table" and o.closed[week] or {}
+    return o.closed[week]
+end
+
+-- The pool as the solver sees it: nobody is free on a closed night.
+function Plan.WithoutClosed(list, closed)
+    if not next(closed) then return list end
+    local out = {}
+    for i, p in ipairs(list) do
+        local c = {}
+        for k, v in pairs(p) do c[k] = v end
+        local a = {}
+        for n = 1, 7 do a[n] = closed[n] and "N" or p.avail:sub(n, n) end
+        c.avail = table.concat(a)
+        out[i] = c
+    end
+    return out
+end
 
 function Plan.Published(week)
     local o = db()
@@ -545,6 +640,7 @@ function Plan.Validate(v)
     if type(v.ev) == "table" then
         for id, ev in pairs(v.ev) do if type(id) == "string" and type(ev) == "string" then out.ev[id] = ev end end
     end
+    Plan.SortRaids(out.raids)
     return out
 end
 
@@ -670,6 +766,7 @@ function Plan.Mine(week)
     end
     for size, why in pairs(plan.reasons[key] or {}) do out.reasons[#out.reasons + 1] = { size = size, why = why } end
     table.sort(out.seats, function(a, b) return a.raid.night < b.raid.night end)
+    Plan.SortRaids(out.backup)
     table.sort(out.reasons, function(a, b) return a.size > b.size end)
     return out
 end
@@ -757,5 +854,52 @@ function Plan.ResendEvents(force)
 end
 Org.AfterAnswer = Org.AfterAnswer or {}
 table.insert(Org.AfterAnswer, Plan.ResendEvents)
+
+-- 2026-12-09 (admin): a planned raid's calendar event is shown only to the players seated in it (any character of
+-- this account), officers included; the rest of the guild does not see it and cannot answer it. Raids > This week
+-- and the Draft still show every raid. True when `e` is a plan's event and none of my characters has a seat.
+function Plan.HideEvent(e)
+    local o = db()
+    if type(e) ~= "table" or not e.id or not o or type(o.events) ~= "table" then return false end
+    local raidId
+    for rid, ev in pairs(o.events) do
+        if ev == e.id then raidId = rid; break end
+    end
+    if not raidId then return false end
+    local plan = Plan.Published(tonumber(tostring(raidId):match("^(%d+)%-")))
+    local raid = plan and raidOf(plan, raidId)
+    if not raid then return true end
+    return not Plan.HasMySeat(raid)
+end
+
+-- Whether one of this account's characters (the one logged in, or any that signed up here) has a seat in `raid`.
+function Plan.HasMySeat(raid)
+    local o, mine = db(), {}
+    local me = Org.MyKey and Org.MyKey()
+    if me then mine[me] = true end
+    for key in pairs(o and type(o.mine) == "table" and o.mine or {}) do mine[key] = true end
+    for _, s in ipairs(type(raid) == "table" and raid.seats or {}) do
+        if mine[s.k] then return true end
+    end
+    return false
+end
+AmazingHub.OrgHideEvent = function(e) local ok, hide = pcall(Plan.HideEvent, e); return ok and hide or false end
+
+-- The upcoming list (next raid, dashboard, digest) leaves those events out; the month view does too
+-- (tools/rebrand-hub.py patch of UI/CalendarPanel.lua).
+do
+    local Cal = AmazingHub.Calendar
+    if Cal and type(Cal.GetUpcoming) == "function" and not Cal.packSeatsOnly then
+        Cal.packSeatsOnly = true
+        local upcoming = Cal.GetUpcoming
+        function Cal:GetUpcoming(...)
+            local list, out = upcoming(self, ...), {}
+            for _, e in ipairs(list) do
+                if not AmazingHub.OrgHideEvent(e) then out[#out + 1] = e end
+            end
+            return out
+        end
+    end
+end
 
 return Plan

@@ -51,6 +51,8 @@ async def apply_selection(bot: "LedgerBot", interaction: dpy.Interaction, grp: s
             if role is None:
                 role = await guild.create_role(name=label, permissions=dpy.Permissions.none(), mentionable=False,
                                                reason="GuildLedger role menu: first member picked it")
+                if getattr(bot, "_titles", None) is not None:
+                    await bot._db(bot._titles.made, role.id, label)   # ours: deleted again when unused
             await bot._db(bot._menus.set_role, grp, label, role.id)
             if role not in member.roles:
                 add_ids.append(role.id)

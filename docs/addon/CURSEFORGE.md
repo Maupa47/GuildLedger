@@ -136,21 +136,63 @@ Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
 ```
 
+## Changelog for 0.9.5
+
+```
+RAIDS
+- A planned raid now shows only to the players who have a seat in it: in the calendar, on the dashboard and in
+  This week. Nobody else sees it or can answer it. Officers still see the whole plan in This week.
+- Raids are always listed by date, earliest first.
+- Officers: "No raids on" in Draft closes single nights of a week, e.g. when a raid opens later than the reset.
+- Officers: the planner fills tank seats first and is content with five different classes in a 10.
+- Officers: below the raids, Draft lists who has no raid at all that week, and who has no 10 or no 20 and can
+  look for a group (guests included).
+
+OTHER
+- Guild chat: the short alt tag is on by default: [M] on a main, the main's name on an alt. It also knows the
+  alts the officers confirmed for points.
+```
+
 ## Changelog for 0.9.4
 
 ```
-Amazing Hub:
-- Item card: click an item in the search, the guild bank or Loot > History to see what it is, where the guild
-  saw it drop, who can craft it, how many the bank holds and who won it.
-- Loot > Items: raids and dungeons, their bosses and what we saw them drop. It fills as the guild raids.
-- Item tooltips say where the item drops, once the guild has seen it (Settings > General switches it off).
-- Crafts: the column LEARN shows the skill you need to learn a recipe, coloured by how hard it is for you,
-  instead of numbers such as 315-330. "Trainer" means the number is not known yet; visit the trainer once and
-  it fills in by itself.
-- Officers: the loot table says whether anybody in the guild already knows a recipe.
+RAIDS
+- First come, first served: with more sign-ups than seats, the earlier sign-up gets the seat. Changing your sign-up
+  keeps your place; withdrawing loses it.
+- New box in the sign-up: "Reserve raid lead", if you can lead in an emergency.
+- A card appears on your screen when you get, lose or change a raid seat, or still have to answer. Officers also see
+  who can't come and which guests are waiting.
+- Raid times also show in your own time zone if it differs from the server's.
+- Officers: Propose also plans raids that have no raid lead yet.
+
+LOOT AND POINTS
+- Points belong to the player: all your characters share one balance. Link yours with /amazing myalts; an officer
+  confirms each alt once.
+- Nobody can fall below -30 points. You need at least 0 points for main spec and -10 for off spec (players outside
+  the guild: 30 and 20).
+- The loot table shows your own points. Guests see their points change during the raid.
+- Officers: name fields list the raid, the guild and the guests; a first name is enough. The loot table says whether
+  anybody in the guild already knows a recipe.
+
+ITEMS AND CRAFTING
+- Item card: click an item in the search, the guild bank or the loot history to see where it drops, who can craft
+  it, how many the bank holds and who won it.
+- Loot > Items: raids and dungeons, their bosses and what the guild saw them drop. It fills for everybody as we raid.
+- Item tooltips say where an item drops, once the guild has seen it.
+- Crafts: the new column LEARN shows the skill you need to learn a recipe.
 - Item and recipe data of game build 1.60.1.71309.
-- Loot points belong to the player: all your characters share one balance. Link yours with /amazing myalts;
-  an officer confirms each alt once (Loot > Points > Alts).
+
+OTHER
+- "Discord" in the bottom bar: the link to join our Discord.
+- Shorter alt tags in guild chat.
+- Removed the pages Raids > Sessions and Loot > History > Equity. Attendance is still recorded.
+
+FIXED
+- Players were listed twice in the points, and raid points went to the wrong entry. Old double entries are merged.
+- The window stuck to the mouse after making it very small.
+- Your own dot on the world map.
+- A Lua error when pointing at a spell or buff during a fight.
+- Trading a won item to a player with a surname.
 ```
 
 ## Changelog for 0.9.3

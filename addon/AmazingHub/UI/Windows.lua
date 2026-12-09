@@ -52,6 +52,16 @@ function W.Scan()
     end
 end
 
+-- Dragged down to the bar, the window hides its resize grip under the mouse: the grip never hears the button go up,
+-- and the window stuck to the mouse (admin, 2026-12-09). Whoever lets go, sizing ends.
+function W.Release()
+    local f = AmazingHub.RosterFrame
+    if not (f and f.sizingFrom and f.Settle) then return false end
+    f:StopMovingOrSizing()
+    f:Settle()
+    return true
+end
+
 local style = UI.StylePopup
 if style then
     function UI:StylePopup(frame, ...)
@@ -80,7 +90,12 @@ end
 if type(CreateFrame) == "function" and AmazingHub.Compat and AmazingHub.Compat.RegisterEvent then
     local clicks = CreateFrame("Frame")
     AmazingHub.Compat.RegisterEvent(clicks, "GLOBAL_MOUSE_DOWN")
-    clicks:SetScript("OnEvent", function()
+    AmazingHub.Compat.RegisterEvent(clicks, "GLOBAL_MOUSE_UP")
+    clicks:SetScript("OnEvent", function(_, event, button)
+        if event == "GLOBAL_MOUSE_UP" then
+            if button == "LeftButton" then W.Release() end
+            return
+        end
         if AmazingHub.Compat.After then AmazingHub.Compat.After(0.2, W.Scan) end
     end)
 end

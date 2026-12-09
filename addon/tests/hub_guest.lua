@@ -255,6 +255,30 @@ AmazingHub.CommSystem:HandleBroadcast("Dps One", {}, nil)
 AmazingHub.CommSystem:HandleBroadcast("New Member", {}, "GUILD")
 check(#stored == 2 and stored[1] == "Dps One", "a stranger's member data is dropped")
 
+-- 8b. A guest in the group hears its own points when they change.
+do
+  boss(); Guest._Reset(); take(wire)
+  local pts, lead = 30, true
+  local get = AmazingHub.Points.Get
+  AmazingHub.Points.Get = function() return pts end
+  Compat.GroupRoster = function() return { [K("Gil Guest")] = true, ["~Gil"] = true, [K("Tank Two")] = true } end
+  UnitIsGroupLeader = function() return lead end
+  inGroup = true
+  check(Guest.TellPoints() == 1 and #wire > 0, "told, only the guest's")
+  local msgs = take(wire)
+  guest(); deliver(msgs, "Cid Officer")
+  check(Guest.DB().info[K("Gil Guest")].pts == 30, "the guest heard it")
+  boss(); check(Guest.TellPoints() == 0 and #wire == 0, "unchanged: silent")
+  pts = 0; check(Guest.TellPoints() == 1, "changed")
+  msgs = take(wire); guest(); deliver(msgs, "Cid Officer")
+  check(Guest.DB().info[K("Gil Guest")].pts == 0, "the new balance")
+  boss(); pts = 10; lead = false; check(Guest.TellPoints() == 0, "one officer speaks"); lead = true
+  guest(); check(Guest.TellPoints() == 0, "a guest never does")
+  Guest.OnPoints({ p = { ["Gil Guest"] = "x" } }); check(Guest.DB().info[K("Gil Guest")].pts == 0, "nonsense is dropped")
+  AmazingHub.Points.Get = get
+  boss(); take(wire)
+end
+
 -- 9. The guest joins the guild: the sign-up comes along, as a member's.
 guest(); clock = clock + 60
 check(Org.Save({ r = "D", s = 1, n = 1, w = "WWNNNNN" }), "signed up again")

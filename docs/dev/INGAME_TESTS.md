@@ -1196,6 +1196,11 @@ L1-7, L1-8, L3-6 to L3-9, L5-7, O4, O5, B0-6, B4-1, B5-6 and D1 to D5.
 | RE-6 | set Master Looter in the party (you); kill something that drops an uncommon bind-on-equip item or better; or Alt + click a tradeable item in your bag | the loot table opens; Open Roll shows the other player the popup without them having set anything |
 | RE-7 | the other player answers MS; End now; Award | the line above Award names the price; the points go down by 30; write down whether the item went over by itself or by trade |
 | RE-8 | Undo last award | the 30 points are back; trade the item back |
+| RE-8a | award another bind-on-equip item to a player with a surname, then open a trade with them | the item is in your side of the trade window by itself; both accept; "Trade complete" if hub messages are on. If it is not put in: put it in by hand, and note it |
+| RE-8b | in a fight, point at your own buffs, at spells on the action bar and at the enemy | no Lua error |
+| RE-8c | Loot > Points: Charge a test member until they have -1 (write down how much). Open Roll; they answer MS, then OS | MS: chat says "not in this roll (-1 points; needs 0)". OS: they are in the table. Cancel the roll and Award the points back |
+| RE-8d | kill a dungeon or raid boss and loot something green or better; a second member with the new pack is online elsewhere | within about a minute the item is in that member's Loot > Items under the boss (only if nobody told it before) |
+| RE-8e | Raids > Organisation > Planning: the list of sign-ups; then Propose with more sign-ups than seats | each row says "signed up dd.mm"; of those with the same role, the later sign-ups are without a seat (unless they sat out last week) |
 
 **The raid:**
 
@@ -1258,3 +1263,34 @@ L5-1 to L5-5 alone as an officer with an alt in the guild; L5-6 to L5-8 with oth
 | B3-2 | 20 awards of the first raid in Discord | the boss is right (trash items may be wrong when nobody with the companion looted) |
 | B6-1 | Discord: `/item query:` and type an item | suggestions; what it is, where it drops, crafters, bank |
 | B6-2 | `/craft` for a high recipe | "learn ..." or "trainer"; no "skill 1" |
+
+## Sign-up round 2 (2026-12-08) — after deploying the bot and the steps of docs/discord/SERVER.md section 3
+
+Accounts: **you** (admin, officer) and **T**, a second Discord account that plays a guild character (below: "Tess", a
+rank that is not protected). T starts without any role. If T is linked from an earlier round: `/unlink user:@T` first.
+
+| # | Do | Expect |
+|---|---|---|
+| S0 | you: start of the bot; `/setup show` | the bot is online; a line "New sign-up: on; guests: @Guest; officers' channel: …; ranks …: index 0 to 1; class roles: on" |
+| S1 | somebody who has a role today and never signed up | nothing changes for them, also an hour later |
+| S2 | T: **Verify**, press the named button | the same message now asks **Who are you?**; T has no role yet |
+| S3 | T: **I am a guest** | T gets Guest; the text says the voice channels are open; T sees only those. One button: **I play in the guild now** |
+| S4 | T: press it, type two letters that many names have | at most five names with their level, never a class; "type the surname too"; **Search again**, **Not on the list** |
+| S5 | T: **Search again**, the name of the guild master | pressing it: "needs the in-game link", with **Get my link code** |
+| S6 | T: **Search again**, a character you linked | "already taken" |
+| S7 | T: a stranger's character, the wrong class twice | "one more try", then "closed for you for 24 hours"; a line in the officers' channel |
+| S8 | T: Tess, the right class | "Tess is yours"; **Continue**, **Add another character** |
+| S9 | you: restart the bot (`ssh <server>`, `sudo systemctl restart guildledger-bot`); T: press **Continue** in the same message | it goes on: the two menus (if set up) |
+| S10 | T: pick a language, **Finish** | Guest gone; roles Member (named), the class (coloured), the language; nickname Tess; a private message with the link steps. T sees voice and the Discord guild chat, not the in-game guild chat |
+| S11 | T: **Verify** again | the summary: Tess (main), not verified; Add a character, (Change main), Change roles, Get my link code |
+| S12 | T: **Add a character**, a made-up name, **Not on the list**, a class | "waits for an officer"; the officers' channel has Approve / Decline |
+| S13 | you: **Decline** | the message says who declined; T gets a private message. Once more with another name and **Approve**: it says approved |
+| S14 | right-click T → Apps → **Characters**; `/whois character:Tess`; `/linkstatus` | Tess "not verified"; "named by @T (not verified)"; three numbers: verified, named, neither |
+| S15 | T: **Get my link code**, `/gl link CODE` in game on Tess; a collector `/reload`s; **Confirm** | Verified and the rank role; the whole server is open; Tess is shown without "not verified" |
+| S16 | a link takes a named character: T adds a character you play but have not linked; then you link it in game | it is yours; T gets a private message; the officers' channel a line |
+| S17 | T: **Verify** → **Change main** (with two characters) | nickname and class role follow |
+| S18 | T's characters all leave the guild (or: wait for a real case) | nothing for 7 days, then Guest and one private message |
+| S19 | T leaves the server and comes back within a week | roles are there again |
+| S20 | C9 and C13 to C18 from the community round above | as written there |
+
+Result: (pending)

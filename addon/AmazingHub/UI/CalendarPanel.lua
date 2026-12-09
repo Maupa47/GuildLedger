@@ -510,7 +510,7 @@ function AmazingHub:CreateCalendarSub(panel)
         -- Bucket events by day.
         local byDay = {}
         for _, e in pairs(CAL():GetEvents()) do
-            if not e.canceled then
+            if not e.canceled and not (AmazingHub.OrgHideEvent and AmazingHub.OrgHideEvent(e)) then -- Amazing Hub
                 local k = keyOfTs(e.when)
                 byDay[k] = byDay[k] or {}
                 byDay[k][#byDay[k] + 1] = e

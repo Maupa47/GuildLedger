@@ -26,7 +26,7 @@ end
 
 -- A line beside the checkbox in Settings, so players know what the tab is.
 local DESC = {
-    raids = "Tab: raid sign-up and the week's raids (Organisation), raid sessions and attendance.",
+    raids = "Tab: raid sign-up and the week's raids (Organisation).",
     loot = "Tab: the Loot window (the guild's loot rules, points, history).",
     trials = "Tab (officers): trial members and their progress. Off by default.",
 }
@@ -91,7 +91,7 @@ end
 
 ----------------------------------------------------------------------
 -- Guild chat annotation defaults (0.7.0, H6 / PLAN_COMMUNITY W16): once per guild's saved data, marked with
--- settings.packChatDefaults = 1: annotation on, class icon off, level on, alt tag on. What the player changes
+-- settings.packChatDefaults = 1 (2: the short tag too, admin 2026-12-09): annotation on, class icon off, level on, alt tag on. What the player changes
 -- afterwards is kept. Applied just before ChatTweaks starts, which reads `enabled` once at login.
 ----------------------------------------------------------------------
 local CT = AmazingHub.ChatTweaks
@@ -99,12 +99,42 @@ if CT and CT.Initialize then
     local init = CT.Initialize
     function CT:Initialize(...)
         local db = AmazingHub.db
-        if db and db.settings and db.settings.packChatDefaults ~= 1 then
+        -- 3 (admin, 2026-12-10): the short tag was found off; switched on once more, with the alt tag it needs
+        local done = db and db.settings and db.settings.packChatDefaults
+        if db and db.settings and done ~= 3 then
             db.chatTweaks = db.chatTweaks or {}
             local c = db.chatTweaks
-            c.enabled, c.classIcon, c.level, c.altTag = true, false, true, true
-            db.settings.packChatDefaults = 1
+            if done ~= 1 and done ~= 2 then
+                c.enabled, c.classIcon, c.level = true, false, true
+            end
+            c.altTag, c.altShort = true, true   -- [M] on a main, [main's name] on an alt, the own tag in brackets
+            db.settings.packChatDefaults = 3
         end
         return init(self, ...)
+    end
+end
+
+-- The short tag knows a player's characters from the hub's alt links (what members link themselves). Where those
+-- say nothing, the officers' list of who shares points (Loot > Points > Alts, LootAlts.lua: { [alt] = owner })
+-- tells it too: [M] on the owner, [owner's name] on an alt (admin, 2026-12-10).
+local AR = AmazingHub.AltRoster
+if AR and type(AR.ShortTag) == "function" and not AR.packShort then
+    AR.packShort = true
+    local short = AR.ShortTag
+    function AR:ShortTag(key, links, ...)
+        local tag = short(self, key, links, ...)
+        if tag or links or type(key) ~= "string" then return tag end
+        local db = AmazingHub.db
+        local p = db and type(db.points) == "table" and type(db.points.config) == "table" and db.points.config.packAlts
+        if type(p) ~= "table" then return nil end
+        local m = db.members and db.members[key]
+        local name = type(m) == "table" and type(m.name) == "string" and m.name or (key:match("^([^-]+)") or key)
+        name = name:match("^([^-]+)") or name
+        local owner = p[name]
+        if type(owner) == "string" and owner ~= name then return "[" .. owner .. "]" end
+        for _, o in pairs(p) do
+            if o == name then return (AmazingHub.L and AmazingHub.L["[M]"]) or "[M]" end
+        end
+        return nil
     end
 end

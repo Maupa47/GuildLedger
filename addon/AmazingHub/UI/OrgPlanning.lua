@@ -36,9 +36,11 @@ local SETTINGS = {
         { "w_want", "Seated on a \"want\" night" }, { "w_can", "Seated on a \"can\" night" },
         { "w_role1", "First role" }, { "w_role2", "Second role" }, { "w_role3", "Third role" },
         { "w_satout", "Sat out last week" }, { "w_buddy", "The person they asked for is in the raid" },
-        { "w_class_missing", "A new class in a 10 with fewer than six" }, { "w_class_extra", "A new class in a 10 with six or more" },
+        { "classCut", "Classes a 10 should have" },
+        { "w_class_missing", "A new class in a 10 below that" }, { "w_class_extra", "A new class in a 10 above that" },
         { "w_scarce", "Taken off for: a tank or healer used as damage while short" },
-        { "w_seat_missing", "Taken off for: an empty tank or healer seat" }, { "tries", "Tries per proposal" } } },
+        { "w_seat_missing", "Taken off for: an empty healer seat" },
+        { "w_tank_missing", "Taken off for: an empty tank seat" }, { "tries", "Tries per proposal" } } },
 }
 local SWITCHES = {
     { "second10", "A second night for an unfinished 10" }, { "second20", "A second night for an unfinished 20" },
@@ -246,7 +248,7 @@ function AmazingHub:CreateOrgPlanning(frame)
         numbers[2]:SetText(string.format("Signed up below level %d (planning only): %d.", cfg.seatLevel, n.below))
         numbers[3]:SetText(string.format("First role: %d tank, %d healer, %d damage. Can tank: %d. Can heal: %d.",
             n.first.T, n.first.H, n.first.D, n.tank, n.heal))
-        numbers[4]:SetText(string.format("Approved leads: %d. Offered to lead, not approved yet: %d.", n.leads, n.offered))
+        numbers[4]:SetText(string.format("Approved leads: %d. Reserve leads: %d. Offered to lead, not approved yet: %d.", n.leads, n.reserve, n.offered))
         numbers[5]:SetText(string.format("Want the 10: %d. The 20: %d. The 40: %d.", n.wants[10], n.wants[20], n.wants[40]))
         bottleneck:SetText(n.line)
 
@@ -268,7 +270,7 @@ function AmazingHub:CreateOrgPlanning(frame)
         for _, p in ipairs(built.pool) do
             local status = (type(p.level) == "number" and p.level < cfg.seatLevel) and ("level " .. p.level) or ""
             entries[#entries + 1] = { key = p.id, name = p.name, cls = p.cls, rec = p.rec, week = p.avail, status = status,
-                offered = p.offered, approved = Org.Leads()[p.id] and true or false }
+                offered = p.offered, reserve = p.reserve, approved = Org.Leads()[p.id] and true or false }
         end
         for _, g in ipairs(built.guests) do
             entries[#entries + 1] = { key = g.id, name = g.name, cls = g.cls, rec = g.rec, week = g.avail, guest = "accepted",
@@ -282,7 +284,7 @@ function AmazingHub:CreateOrgPlanning(frame)
             local w = ""
             for i = 1, 7 do w = w .. Org.StateOn(s.rec, i, keys[i]) end
             entries[#entries + 1] = { key = s.key, name = s.name, cls = "", rec = s.rec, week = w, status = s.why, guest = s.guest and "accepted" or nil,
-                offered = s.rec.l and true or false, approved = Org.Leads()[s.key] and true or false }
+                offered = s.rec.l and true or false, reserve = s.rec.e == true, approved = Org.Leads()[s.key] and true or false }
         end
         table.sort(entries, function(a, b)   -- guests who wait for an answer first
             if (a.guest == "waiting") ~= (b.guest == "waiting") then return a.guest == "waiting" end
@@ -296,11 +298,17 @@ function AmazingHub:CreateOrgPlanning(frame)
             local roles = {}
             for j = 1, #e.rec.r do roles[j] = ROLE_SHORT[e.rec.r:sub(j, j)] end
             local sizes = Pool.sizesOf(e.rec.s)
-            local lead = e.approved and (e.offered and "lead" or "lead (offer withdrawn)") or (e.offered and "offers to lead" or "")
+            local lead = e.approved and (e.offered and "lead" or "lead (offer withdrawn)") or (e.offered and "offers to lead" or e.reserve and "reserve lead" or "")
             local status = e.status ~= "" and (lead ~= "" and (e.status .. ", " .. lead) or e.status) or lead
             local Night = AmazingHub.OrgNight
             local counts = Night and Night.Line(e.key) or ""
             if counts ~= "" then status = status ~= "" and (status .. "; " .. counts) or counts end
+            local signed = Org.SignedAt(e.rec)
+            if signed then
+                local _, mo, dy = Org.CivilFromDays(math.floor(signed / 86400))
+                local since = string.format("signed up %02d.%02d", dy, mo)
+                status = status ~= "" and (since .. "; " .. status) or since
+            end
             local vals = { e.name, e.cls, table.concat(roles, " > "), table.concat(sizes, ", "), tostring(e.rec.n), e.week, status }
             for col, fs in ipairs(r.cells) do
                 fs:ClearAllPoints()

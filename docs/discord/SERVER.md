@@ -10,17 +10,19 @@ lists them all. `bot\config.toml` keeps only the token, the IDs the bot needs to
 
 ## 1. The bot application (once)
 
-1. https://discord.com/developers/applications → your app → **Bot**: turn on **Message Content Intent**
-   (needed to read the collectors' uploads). The *Server Members* intent stays **off**: every sign-up step starts
-   with a member's click or command.
+1. https://discord.com/developers/applications → your app → **Bot**: under *Privileged Gateway
+   Intents* turn on **Message Content Intent** (needed to read the collectors' uploads) and **Server Members Intent**
+   (the sign-up: who leaves the server, which roles nobody holds), then **Save Changes**. The bot
+   starts without the second one, but the new sign-up (section 3) cannot be switched on. After changing it, restart the
+   bot: `ssh <server> sudo systemctl restart guildledger-bot`.
 2. **Installation**: scopes `bot` and `applications.commands`. Permissions, all of them and nothing more (never
    Administrator):
-   - Manage Roles (gate role, rank roles, menu roles), Manage Nicknames (nickname = main character)
+   - Manage Roles (guest, member, rank, class and menu roles), Manage Nicknames (nickname = main character)
    - View Channels, Send Messages, Embed Links, Read Message History, Add Reactions
    - Create Posts, Send Messages in Threads, Manage Threads (character forum)
    - Manage Webhooks: give it **only in `#gl-ingest`** (channel settings → Permissions), for `/collector invite`
-3. **Server Settings → Roles**: drag the bot's role **above** every role it hands out: the role from the bot
-   check, the linked-member role, the rank roles and every interest and language role. Discord refuses
+3. **Server Settings → Roles**: drag the bot's role **above** every role it hands out: guest, member, verified,
+   the rank roles and every class, interest and language role. Discord refuses
    anything else and the bot says so in `#gl-ops`.
 4. **Members must be allowed to use the bot's commands** (`/link`, `/main`, `/chars`, `/whois` …). Two places
    can block them, and a blocked command looks to the member as if it did not exist or "is not allowed":
@@ -36,6 +38,7 @@ lists them all. `bot\config.toml` keeps only the token, the IDs the bot needs to
 | Channel | Who sees it | Who writes | For |
 |---|---|---|---|
 | verify channel (e.g. `#welcome`) | everyone | nobody (only the button) | the Verify button |
+| officers' channel (e.g. `#signup-officers`) | officers, the bot | officers, the bot | Approve / Decline for characters not on the member list yet, warnings |
 | roles channel (e.g. `#pick-roles`) | members | nobody | the role panel |
 | character forum (e.g. `#characters`, a **forum** channel) | linked members | only the bot | one post per member |
 | `#gl-ingest`, `#guild-chat-log`, `#guild-roster-log`, `#gl-ops` | admins/officers | bot, collectors | collection system ([ADMIN.md](../collection/ADMIN.md)) |
@@ -44,36 +47,86 @@ In the forum and the roles channel, members get no *Send Messages* / *Create Pos
 **tags named after the classes** (Warrior, Paladin, Hunter, Rogue, Priest, Shaman, Mage, Warlock, Druid): each
 member's post gets the tag of their main's class. (A forum may have at most 20 tags.)
 
-## 3. Sign-up: bot check → welcome → link
+## 3. Sign-up: bot check → your character → in-game link
 
-What a new member sees: the **Verify** button → a small task (press the named one of five buttons) → the role
-→ a private welcome message with the addon link, the link steps and a **Get my link code** button → after the
-link their nickname and roles follow by themselves, and they are offered the role menus once.
+What a new member sees, in one private message that changes as they go: **Verify** → a small task (press the named
+one of five buttons) → **I play in the guild** or **I am a guest** → the name of their main and its class (a question
+only its player is likely to know at once) → more characters if they like → languages and interests → **Finish**.
+They are in at once, with limited access. The in-game link (as before: code, `/gl link CODE`, Confirm) later opens the
+rest. Pressing **Verify** again always goes on where they stopped; a finished member sees their characters there.
 
-Set it up:
+### The three access roles
+
+The bot only gives and takes the roles. **What each opens is set by you**, in the permissions of the channels or
+categories:
+
+| Role | Who has it | Let it see | Set with |
+|---|---|---|---|
+| Guest | guests; people waiting for an officer; people whose characters all left the guild (after 7 days) | voice channels | `/setup signup guest_role:` |
+| Member | named a character | voice channels, the Discord guild chat (not the channels that show the in-game guild chat) | `/setup gate role:` |
+| Verified | linked a character in game (keeps Member) | everything else: in-game guild chat, forums, bank | `/roles verified` |
+
+**Use a new role for Member.** People who are in today have the old role from the old check. If you leave that role and
+its permissions alone and give `/setup gate` a new one (e.g. `@Member (named)`), nobody who is in today loses anything;
+the bot never touches anybody who has not signed up, named or linked a character.
+
+Set it up, step by step:
+
+**It is off until you switch it on in step 4**; until then Verify works as it always did.
+
+1. Section 1: **Server Members Intent** on, then restart the bot.
+2. Server Settings → Roles → **Create Role**: `Guest` and `Member (named)`. On *Permissions* leave everything as it is.
+   You have the verified role already (`/roles show` names it). Drag the bot's role above them.
+3. Make a channel only officers and the bot can see, e.g. `#signup-officers` (the bot needs View Channel and Send
+   Messages there).
+4. Type these commands:
 
 | Command | What it does |
 |---|---|
-| `/setup gate channel:#welcome role:@Member min_account_age_days:7` | posts the Verify button; the check gives that role. Accounts younger than the age (0 = off) are told to ask an officer |
+| `/setup signup state:on guest_role:@Guest officer_channel:#signup-officers class_roles:on` | switches the new sign-up on (`state:off`: back to the old way) and names what is still missing; the guests' role; where officers get questions; one coloured role per class. `protected_rank_index:` guild ranks from 0 to this number need the in-game link (default 1: guild master and the rank below; -1: none). A value you leave out stays as it is |
+| `/setup gate channel:#welcome role:@Member (named) min_account_age_days:7` | posts the Verify button; who names a character gets that role. Accounts younger than the age (0 = off) are told to ask an officer. Delete the old button's message |
 | `/setup welcome` | a window to write your own welcome text (empty = the default text; the link steps are always added) |
 | `/setup addon url:https://…` | the addon pack's download page, shown in the welcome |
 | `/setup nickname mode:on` | nickname = the member's main character, whole name (the server owner's cannot be set by a bot) |
-| `/setup announce channel:#general` | optional public line "👋 @member joined us, main **Name**" after their first link (default: none) |
+| `/setup announce channel:#general` | optional public line "👋 @member joined us, main **Name**" after their first in-game link (default: none) |
+| `/setup show` | check what is set |
+
+5. Channel permissions: for the voice category add `Guest` and `Member (named)` with View Channel and Connect; for the
+   Discord guild chat channel add `Member (named)` with View Channel, Send Messages and Read Message History.
+6. Try it with a second account (round "Sign-up round 2" in docs/dev/INGAME_TESTS.md).
+
+### Class roles
+
+With `class_roles:on` the bot makes a role per class the first time somebody's main has it, without permissions and at
+the bottom of the list. Class, language and interest roles **the bot made** are deleted again when nobody has had them
+for 7 days; roles you made by hand never are. **A class colour only shows on a name when no role above it has a
+colour**: take the colour off the rank roles if you want to see the classes.
+
+### What the officers see
+
+- "X says they play **Name** (Mage), who is not on the member list yet": **Approve** or **Decline** (Manage Roles). It
+  settles itself when a later member list has that name with that class.
+- A wrong class twice (that character is closed for that person for a day), three times a day (the whole sign-up is).
+- Someone linked a character in game that another person had only named: the link wins.
+- Someone left the server a week ago: their characters are free again.
+
+Naming a character is **not proof**: a class is public, so anybody can look it up. That is why it opens little, gives no
+rank role and is shown as "not verified" everywhere. A wrong one is removed with `/unlink user:@member`.
 
 Rules of the check: three wrong tries → ten minutes' wait; a task expires after two minutes; passes and lockouts
-are logged to `#gl-ops`. It keeps scripted accounts out; the proof that someone is in the guild is the link.
+are logged to `#gl-ops`. It keeps scripted accounts out; the proof that someone is in the guild is the in-game link.
 
 Officer shortcuts:
 - `/linkapprove user:@member character:Name` links a current guild member at once (for members who cannot wait
   for a collector). Recorded as approved by you.
-- `/linkstatus`, `/unlink user:@member`, `/roles …` as before.
+- `/linkstatus` counts verified, named and neither; `/unlink user:@member` (also what they only named), `/roles …`.
 
 ### Moving over from Pandez Guard (decision 1)
 
 Keep the two roles Pandez Guard uses: the one members get after its check, and the one for bots.
 
-1. `/setup gate` in a **test channel** with the members' role. Try it with a second Discord account: Verify →
-   task → role → private message.
+1. `/setup gate` in a **test channel**. Try it with a second Discord account: Verify → task → name a character →
+   Finish → role and private message.
 2. `/setup gate` again in the real verify channel (the old button in the test channel can be deleted).
 3. Switch off Pandez Guard's verify panel, delete its message.
 4. Rename the members' role if you like: a rename keeps the role's ID, so channel permissions stay.
@@ -105,8 +158,8 @@ only the roles of that menu, never any other role. Roles with moderator permissi
   level, class, rank, last seen and an armory link. `/whois character:` suggests names while typing.
 - Who may look up others (decision 5): everyone with the linked-member role (`/roles verified`); without such a
   role, everyone who linked a character. Officers always.
-- **Character forum:** `/setup directory forum:#characters`. The bot keeps one post per linked member (title: the
-  main; body: one line per character), "Not linked yet: A-C" … posts listing everybody else, and a help post.
+- **Character forum:** `/setup directory forum:#characters`. The bot keeps one post per member who named or linked a
+  character (title: the main; body: one line per character, "not verified" when it is not linked in game), "Not linked yet: A-C" … posts listing everybody else, and a help post.
   It checks every 10 minutes and writes at most 10 changes per round, so the first fill of a big guild takes
   a while. A member whose characters all left gets "(left)" for the grace period (`[link] grace_days`, 7), then
   the post goes.
@@ -130,7 +183,9 @@ only the roles of that menu, never any other role. Roles with moderator permissi
 
 - [ ] Bot permissions as in section 1; its role above every role it gives
 - [ ] Verify channel, roles channel, character forum with class tags; members cannot post in the last two
-- [ ] `/setup gate`, `/setup welcome`, `/setup addon`, `/setup nickname on`
+- [ ] Server Members Intent on (section 1), only for the new sign-up
+- [ ] Three access roles and their channel permissions (section 3)
+- [ ] `/setup gate`, `/setup signup`, `/setup welcome`, `/setup addon`, `/setup nickname on`
 - [ ] `/roles verified`, `/roles rank …`
 - [ ] `/setup rolemenu preset …`, `/setup rolemenu post`
 - [ ] `/setup directory`

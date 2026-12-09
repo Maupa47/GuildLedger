@@ -222,7 +222,7 @@ function CraftOrders:Apply(act, data, by)
         if not (st == "accepted" or st == "mats") or not (by == o.cr or by == o.who) then return nil end
         o.st = "done"
     elseif act == "can" then
-        if by ~= o.who or not ACTIVE[st] then return nil end
+        if (by ~= o.who and not AmazingHub:IsOfficerByName(by)) or not ACTIVE[st] then return nil end -- Amazing Hub
         o.st = "cancelled"
     else
         return nil

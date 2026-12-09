@@ -24,13 +24,13 @@ local STEPS = {
     {
         title = L["Welcome to Amazing Hub"],
         body  = (RETAIL and L["An all-in-one guild suite: roster, raid attendance, cores, recruitment, professions, leadership tools and audits — all synced between guildmates who run the addon."]
-            or L["An all-in-one guild suite: roster, raid attendance, loot, wishlists, attunements, leadership tools and audits — all synced between guildmates who run the addon."])
+            or "The guild's window: members, raid sign-up and calendar, loot points, professions and the guild bank, shared between everybody who has the pack.")
             .. "\n\n|cff888888" .. L["Made with care by "] .. "|cffFFD700Maupa|r|r",
     },
     {
         title = L["Getting started"],
         body  = RETAIL and L["Open it anytime with /amazing, the minimap button, or a key binding. Click any guildmate to see their full character — gear, spec and professions."]
-            or L["Open it anytime with /amazing, the minimap button, or a key binding. Click any guildmate to see their full character — gear, professions and attunements."],
+            or "Open it anytime with /amazing, the minimap button, or a key binding. Click any guildmate to see their character: gear and professions.",
     },
     {
         title = L["The guild button"],
@@ -40,7 +40,7 @@ local STEPS = {
     {
         title = L["Data & privacy"],
         body  = RETAIL and L["Amazing Hub shares your gear, professions, spec and wishlist with guildmates running the addon, so everyone sees the same roster. Officer notes and trials stay officer-only."]
-            or L["Amazing Hub shares your gear, professions, attunements, spec and wishlist with guildmates running the addon, so everyone sees the same roster. Officer notes and trials stay officer-only."],
+            or "Amazing Hub shares your gear, professions, spec and raid sign-up with guildmates who have the pack, so everyone sees the same. Officer notes stay officer-only.",
     },
     {
         title = L["Your raid roles"],
@@ -50,7 +50,7 @@ local STEPS = {
     {
         title = L["Officer tools"],
         body  = RETAIL and L["As an officer you unlock leadership tools. In Settings > Guild rules, set which guild ranks count as officers. In the Loot window's Rule tab, choose how the guild hands out loot: free roll, Wishlist or DKP."]
-            or L["As an officer you unlock leadership tools. In Settings > Guild rules, set which guild ranks count as officers. In the Loot window's Rule tab, choose how the guild hands out loot: /roll, TMB, Wishlist or DKP."],
+            or "As an officer you plan the raids in Raids > Organisation and hand out loot with points. Read Loot > Rules once: prices, points, and what happens to an item nobody wants.",
         officer = true,
     },
 }

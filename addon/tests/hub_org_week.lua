@@ -125,7 +125,56 @@ broken(function(d) for _, s in ipairs(d.raids[1].seats) do if s.k == K("Heal One
   for _, s in ipairs(d.raids[1].seats) do if s.k == K("Dps One") then s.k = K("Spare Heal"); s.r = "H" end end
   table.insert(d.raids[1].seats, 1, { k = K("Heal One"), r = "H" }); table.remove(d.raids[1].seats) end, "more than 2 healers")
 broken(function(d) for _, s in ipairs(d.raids[1].seats) do if s.k == K("Heal Two") then s.r = "T" end end end, "did not name tank")
-broken(function(d) Plan.TakeOut(d, d.raids[1].id, K("Lead One"), Org.Leads()) end, "no approved raid lead")
+broken(function(d) Plan.TakeOut(d, d.raids[1].id, K("Lead One"), Org.Leads()) end, "no raid lead yet")
+broken(function(d) Plan.Closed(WEEK)[1] = true end, "the night is closed")
+Plan.Closed(WEEK)[1] = nil
+-- a closed night: Propose plans no raid on it (admin, 2026-12-09: the raid opened later than the reset)
+do
+  Plan.Closed(WEEK)[1] = true
+  local d2
+  Plan.Propose(WEEK, "fresh", function(d) d2 = d end)
+  for _, r in ipairs(d2.raids) do check(r.night ~= 1, "nothing on the closed night") end
+  Plan.Closed(WEEK)[1] = nil
+  Plan.DB().drafts[WEEK] = draft
+end
+-- raids in date order: night, the bigger raid first, then the group; moving a raid to another night re-sorts
+do
+  local d = { raids = { { id = "c", night = 5, size = 10, gid = 0, seats = {} }, { id = "a", night = 2, size = 10, gid = 1, seats = {} },
+    { id = "b", night = 2, size = 20, gid = 0, seats = {} }, { id = "z", night = 2, size = 10, gid = 0, seats = {} } } }
+  Plan.SortRaids(d.raids)
+  check(d.raids[1].id == "b" and d.raids[2].id == "z" and d.raids[3].id == "a" and d.raids[4].id == "c", "sorted by date")
+  Plan.SetNight(d, "c", 1, false)
+  check(d.raids[1].id == "c", "re-sorted after a night change")
+end
+-- who the plan leaves out: no raid at all, no seat in a size they asked for; a "no" answer is no seat
+do
+  local cover = Plan.Coverage(draft, built.pool)
+  local seated = {}
+  for _, r in ipairs(draft.raids) do for _, s in ipairs(r.seats) do seated[s.k] = true end end
+  local asked = 0
+  for _, p in ipairs(built.pool) do if #p.sizes > 0 and not seated[p.id] then asked = asked + 1 end end
+  check(#cover.none == asked and asked > 0, "no raid at all: " .. #cover.none .. " of " .. asked)
+  for _, e in ipairs(cover.none) do check(not seated[e.key], e.name .. " has no seat") end
+  local first = draft.raids[1].seats[1].k
+  local before = #cover.none
+  local answers = { [draft.raids[1].id] = { [first] = { a = "no" } } }
+  local c2 = Plan.Coverage(draft, built.pool, answers)
+  check(#c2.none == before + 1, "a 'no' answer leaves them without a raid")
+  local found = false
+  for _, e in ipairs(c2.missing[draft.raids[1].size] or {}) do if e.key == first then found = true end end
+  check(found, "and without a " .. draft.raids[1].size)
+  -- a made-up plan: A has a 10, B has nothing, C asked for a 10 and a 20 and has the 20
+  local pool = { { id = "A", name = "A", sizes = { 10 } }, { id = "B", name = "B", sizes = { 10, 20 } },
+    { id = "C", name = "C", sizes = { 10, 20 } }, { id = "D", name = "D", sizes = {} },
+    { id = "G", name = "G", sizes = { 20 }, guest = true } }
+  local plan = { raids = { { id = "r1", size = 10, seats = { { k = "A", r = "D" } } },
+    { id = "r2", size = 20, seats = { { k = "C", r = "D" } } } }, reasons = { B = { [10] = "no raid on your nights" } } }
+  local c3 = Plan.Coverage(plan, pool)
+  check(#c3.none == 2 and c3.none[1].key == "B" and c3.none[1].why == "no raid on your nights (the 10)", "none = B with why")
+  check(c3.none[2].key == "G" and c3.none[2].guest, "and the guest G, marked")
+  check(#c3.missing[10] == 2 and c3.missing[10][1].key == "B" and c3.missing[10][2].key == "C", "no 10: B and C")
+  check(#c3.missing[20] == 2 and c3.missing[20][1].key == "B" and c3.missing[20][2].key == "G", "no 20: B and G")
+end
 broken(function(d) for _ = 1, 2 do table.remove(d.raids[1].seats) end end, "only 8 of the 9 guild seats")
 broken(function(d)
   local twin = Plan.Copy(d.raids[1]); twin.id = "x"; twin.gid = 1
@@ -168,6 +217,12 @@ check(ev.title == "Barrow Deeps \194\183 group 1" and ev.size == 10 and ev.kind 
 -- the note: what a member on pack 0.8.0 reads
 check(#ev.note <= 500 and ev.note:find("^Lead: Lead One%. Tanks: Lead One, Tank Two%. Healers: Heal One, Heal Two%. Damage: ")
   and ev.note:find("Answers and changes: Raids > Organisation%.$"), "the note: " .. ev.note)
+-- the event only for those seated in it (admin, 2026-12-09); not a plan's event: always shown
+check(Plan.HideEvent(ev), "Cid Officer has no seat: the event is hidden")
+me = "Heal One"
+check(not Plan.HideEvent(ev), "Heal One has a seat: shown")
+me = "Cid Officer"
+check(not Plan.HideEvent({ id = "OTHER" }) and AmazingHub.OrgHideEvent(ev) == true, "other events are shown")
 local pub = Plan.Published(WEEK)
 Plan.Publish(Plan.Copy(pub))
 check(cal.created == 1 and cal.updated == 1 and Plan.Published(WEEK) and select(2, Plan.Published(WEEK)).rev == 2, "a second publish updates the event")

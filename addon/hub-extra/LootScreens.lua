@@ -63,10 +63,11 @@ function LS.Card(n)
     if type(n.floor) ~= "number" or n.floor <= LS.NO_FLOOR then
         cost[#cost + 1] = "Your points may go below zero."
     else
-        cost[#cost + 1] = string.format("You can ask for items while you have more than %d points.", n.floor)
+        cost[#cost + 1] = string.format("Nobody goes below %d points: you need %d for main spec, %d for off spec.", n.floor, n.floor + n.ms, n.floor + n.os)
     end
     if type(n.floorOutside) == "number" and n.floorOutside > LS.NO_FLOOR and n.floorOutside ~= n.floor then
-        cost[#cost + 1] = string.format("Players outside the guild: while they have more than %d points.", n.floorOutside)
+        cost[#cost + 1] = string.format("Players outside the guild: not below %d, so %d for main spec, %d for off spec.",
+            n.floorOutside, n.floorOutside + n.ms, n.floorOutside + n.os)
     end
     if n.attendance > 0 then
         cost[#cost + 1] = string.format("Below %d%% attendance, main spec counts as off spec.", n.attendance)
@@ -202,7 +203,7 @@ end
 -- Loot > Points > settings (a patch of tools/rebrand-hub.py calls it under the hub's own fields).
 function AmazingHub.LootPackFields(content, y, x)
     y = packField(content, "Off spec pays (%):", "osPercent", y, x, 1, "Share of the cost per item")
-    y = packField(content, "Members, below zero:", "floor", y, x, -1, "30 = no more items at -30; 1000 = no limit")
+    y = packField(content, "Members, below zero:", "floor", y, x, -1, "30 = nobody falls below -30; 1000 = no limit")
     y = packField(content, "Outsiders, below zero:", "floorOutside", y, x, -1, "The same for players outside the guild")
     return y
 end
@@ -257,10 +258,18 @@ local function drawSettings(content, y, redraw)
     dd.lootKey = "lootThreshold"
     dd.onSelect = function(_, q) LM:SetLootSetting("lootThreshold", q, "") end
     y = y + FIELD
-    field(content, "Disenchanter:", y, x, cfg.disenchanter or "", 160, false, saved("disenchanter")).lootKey = "disenchanter"
-    y = y + FIELD
-    field(content, "Bank character:", y, x, cfg.bank or "", 160, false, saved("bank")).lootKey = "bank"
-    y = y + FIELD
+    -- a player: picked from the list, or typed and kept in the proper spelling
+    for _, e in ipairs({ { "Disenchanter:", "disenchanter" }, { "Bank character:", "bank" } }) do
+        local keep, names = saved(e[2]), AmazingHub.Names
+        local function save(v)
+            v = strtrim(tostring(v or ""))
+            return keep(v ~= "" and names and names.Resolve(v) or v)
+        end
+        local box = field(content, e[1], y, x, cfg[e[2]] or "", 160, false, save)
+        box.lootKey = e[2]
+        if names then names.Attach(box, save) end
+        y = y + FIELD
+    end
 
     y = title(content, "SPECIAL ITEMS", y)
     y = text(content, "These items are not rolled for: when you open a roll for one, it goes to the bank character or the "
@@ -353,6 +362,9 @@ if LM and LM.BuildLootTable and LM.RefreshRollFrame then
         local out = refresh(self, ...)
         local f = self.lootTable
         if not (f and f:IsShown() and f.packBankBtn) then return out end
+        if AmazingHub.Names and f.ruleText and not (f.ruleText:GetText() or ""):find("You have", 1, true) then   -- one's own points, always in sight
+            f.ruleText:SetText(string.format("%s \194\183 You have %d points", f.ruleText:GetText() or "", AmazingHub.Names.MyPoints()))
+        end
         local loot = LS.NobodyAsked(f)
         f.packBankBtn:SetShown(loot ~= nil and self:IsMasterLooter() and true or false)
         f.awardBtn:SetShown(not f.packBankBtn:IsShown())
@@ -360,6 +372,10 @@ if LM and LM.BuildLootTable and LM.RefreshRollFrame then
             local facts = self:ItemFacts(loot.link, loot.slot)
             f.decision:SetText(LS.Unclaimed(facts and facts.bindType == 2, self:GetBank() or "", self:GetDisenchanter() or ""))
             return out
+        end
+        if self.packRefused then
+            f.status:SetText(self.packRefused)
+            self.packRefused = nil
         end
         loot = self.activeLoot
         if f.chosen and loot and f.selected and f.selected.link == loot.link and P then
@@ -370,6 +386,11 @@ if LM and LM.BuildLootTable and LM.RefreshRollFrame then
                 for _, r in pairs(self.rolls) do others[#others + 1] = r end
                 local has = num(P:Get(key))
                 line = LS.Preview(f.chosen, (AmazingHub.LootRule:PriceFor(row, others, LP.Price(), self:Rule(), has)), has)
+                local no = not loot.delivered and LP.Refusal(f.chosen)
+                if no then
+                    line = no
+                    f.awardBtn:Hide()
+                end
             end
             f.decision:SetText((f.decision:GetText() or "") .. " " .. line)
         end
@@ -377,12 +398,12 @@ if LM and LM.BuildLootTable and LM.RefreshRollFrame then
     end
 end
 
--- The raid's line for somebody at the floor, in words.
+-- The raid's line for somebody who has too few points, in words.
 if LM and LM.BlockedLine then
     local base = LM.BlockedLine
     function LM:BlockedLine(name, f, c, rule, ...)
         if type(f) == "table" and f.k == "points" and type(f.min) == "number" then
-            return string.format("[Loot] %s: not in this roll (%d points; needs more than %d)", name, num(c and c.dkp), f.min - 1)
+            return string.format("[Loot] %s: not in this roll (%d points; needs %d)", name, num(c and c.dkp), f.min)
         end
         return base(self, name, f, c, rule, ...)
     end

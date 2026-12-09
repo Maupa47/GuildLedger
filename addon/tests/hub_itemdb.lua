@@ -164,4 +164,64 @@ eq(shape(I.Rows("nothing like it")), "", "nothing")
 AmazingHub.db.packSeen.drops = { { t = 950, i = 900, n = "Cave", k = "raid", e = 3, b = "Third", c = 77, x = 1, items = { { 1, 4, "Sword of Dawn" }, { 999, 4, "New Blade" } } } }
 check(shape(I.Rows("new blade")) == "#Cave ##Third 999" and I.Sources(1)[1].count == 3, "own drops: new ones added, known ones not counted twice")
 
+------------------------------------------------------------------ what members tell each other
+AmazingHub.db.packSeen = nil
+clock = 1796900000
+timers = {}
+local out, lock, isGuest, onDrop = {}, false, false, nil
+AmazingHub.Guest = { Is = function() return isGuest end }
+AmazingHub.Compat.InChatLockdown = function() return lock end
+AmazingHub.Compat.NewTicker = function() end
+AmazingHub.SyncService = { GUILD_ONLY_DOMAINS = {}, On = function(_, dom) onDrop = dom end,
+  Publish = function(_, dom, act, data) out[#out + 1] = { act = act, data = data }; return "id" end }
+local S = dofile(ADDON .. "/UI/DropShare.lua")
+check(onDrop == "drop" and AmazingHub.SyncService.GUILD_ONLY_DOMAINS.drop, "from the guild only")
+where[1], where[2], where[8] = "Cave", "raid", 900
+fire("ENCOUNTER_END", 3, "Third", 1, 20, 1, { { creatureID = 77 } })
+corpse = { { id = 1, guid = creature(77, "s1") }, { id = 70, guid = creature(77, "s1") } }
+lock = true
+fire("LOOT_OPENED"); eq(#timers, 1, "told later"); timers[1]()
+eq(#out, 0, "never in a lockdown"); eq(#timers, 2, "tried again"); lock = false; timers[2]()
+check(#out == 1 and out[1].act == "seen" and #out[1].data.d[1].it == 1 and out[1].data.d[1].it[1] == 70, "only what the pack does not know")
+local msg = out[1]
+corpse = { { id = 70, guid = creature(77, "s2") } }
+fire("LOOT_OPENED"); timers[3](); eq(#out, 1, "told once")
+corpse = { { id = 71, guid = creature(80, "s3") } }
+fire("LOOT_OPENED"); eq(#timers, 3, "no boss: not told")
+-- another client
+local mineDrops = AmazingHub.db.packSeen
+AmazingHub.db.packSeen = nil; S.version = S.version + 1
+eq(shape(I.Rows("item 70")), "", "not known here")
+S.OnSync({ act = "seen", data = msg.data }, "Ann")
+eq(shape(I.Rows("item 70")), "#Cave ##Third 70", "now it is"); check(AmazingHub.db.packSeen.drops == nil, "apart from what this client saw")
+corpse = { { id = 70, guid = creature(77, "s4") } }
+fire("LOOT_OPENED"); timers[4](); eq(#out, 1, "somebody told it first: nothing sent")
+local function bad(t, what)
+  local g = { i = 900, n = "Cave", k = "raid", e = 3, b = "Third", x = 1, t = clock, it = { 72 } }
+  for k, v in pairs(t) do g[k] = v end
+  S.OnSync({ act = "seen", data = { d = { g } } }, "Bob")
+  check(not S.Heard()["900:3:72"], what)
+end
+bad({ i = "900" }, "an instance that is no number"); bad({ e = 0 }, "no boss"); bad({ k = "city" }, "no raid")
+bad({ t = clock + 9999 }, "from the future"); bad({ b = {} }, "no name"); bad({ it = { 1.5, -1, "x" } }, "no items")
+bad({ n = ("x"):rep(200) }, "a long name"); S.OnSync({ act = "seen", data = { d = "x" } }, "Bob"); S.OnSync({ act = "seen" }, "Bob")
+S.OnSync({ act = "seen", data = { d = { { i = 901, n = "|cffCave", k = "raid", e = 4, b = "F|n", t = clock, it = { 72 } } } } }, "Bob")
+eq(S.Heard()["901:4:72"].n, "cffCave", "no codes in a name")
+local before = 0; for _ in pairs(S.Heard()) do before = before + 1 end
+for n = 1, 10 do
+  local it = {}; for k = 1, 40 do it[k] = 1000 + n * 40 + k end
+  S.OnSync({ act = "seen", data = { d = { { i = 902, n = "Big", k = "raid", e = 5, b = "F", t = clock, it = it } } } }, "Eve")
+end
+local after = 0; for _ in pairs(S.Heard()) do after = after + 1 end
+eq(after - before, 200, "at most 200 from one sender in an hour")
+-- the hourly list
+S.Tick(); local due = S.due; check(due >= clock + 900, "not at once")
+clock = due; S.Tick()
+check(#out == 2 and out[2].act == "list", "a list")
+local n = 0; for _, g in ipairs(out[2].data.d) do n = n + #g.it end
+eq(n, 40, "of 40 items"); check(S.due >= clock + 3600, "then an hour")
+S.due = clock; S.OnSync({ act = "list", data = { d = {} } }, "Ann"); check(S.due > clock, "somebody else's list will do")
+isGuest = true
+S.due = clock; S.Tick(); eq(#out, 2, "a guest sends nothing")
+isGuest = false
 os.exit(0)

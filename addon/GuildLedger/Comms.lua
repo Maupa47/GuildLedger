@@ -41,7 +41,7 @@ function M.SameName(sender, name)
 end
 
 function M.IsSelf(sender)
-    return M.SameName(sender, C.PlayerName())
+    return M.SameName(sender, C.PlayerName()) or M.SameName(sender, C.PlayerFullName())
 end
 
 -- Split s into pieces of at most max bytes without cutting a UTF-8 character.

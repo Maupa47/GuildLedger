@@ -32,10 +32,35 @@ function Clock.Read()
     return nil, nil
 end
 
+-- How many minutes this PC's clock is ahead of the server's: 0 in the same zone, nil when the client cannot tell.
+function Clock.Ahead()
+    local D = C_DateAndTime
+    local localTs = D and D.GetServerTimeLocal and D.GetServerTimeLocal()
+    local utc = GetServerTime and GetServerTime()
+    if type(localTs) ~= "number" or type(utc) ~= "number" then return nil end
+    local l, u = date("*t", utc), date("!*t", utc)
+    if type(l) ~= "table" or type(u) ~= "table" or not (l.yday and u.yday) then return nil end
+    local days = l.yday - u.yday
+    if days > 1 then days = -1 elseif days < -1 then days = 1 end   -- across New Year
+    local mine = days * 1440 + (l.hour - u.hour) * 60 + l.min - u.min
+    local server = math.floor((localTs - utc) / 900 + 0.5) * 15
+    return mine - server
+end
+
+-- " (19:00 to 21:00 your time)" for a span in the server's minutes of the day; "" in the server's zone.
+function Clock.Yours(from, to)
+    local ahead = Clock.Ahead()
+    if not ahead or ahead == 0 then return "" end
+    local function at(m) m = (m + ahead) % 1440; return string.format("%02d:%02d", math.floor(m / 60), m % 60) end
+    return string.format(" (%s to %s your time)", at(from), at(to))
+end
+
 function Clock.Text()
     local t, zone = Clock.Read()
     if not t then return "" end
+    local ahead = Clock.Ahead()
     return "Server time " .. t .. (zone and (" (" .. zone .. ")") or "")
+        .. (ahead and ahead ~= 0 and ", your time " .. date("%H:%M", GetServerTime()) or "")
 end
 
 local function attach(f)

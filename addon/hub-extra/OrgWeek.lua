@@ -2,7 +2,7 @@
 -- Amazing Hub - Raids > Organisation > This week (Amazing Forever Guild Pack; our own file, not upstream)
 -- docs/dev/organisation-instructions.md section 9 "This week" and "Answers", phase O4: my raids with
 -- I'll be there / Can't make it, where I am a backup, why I got no raid, open seats with their backups and
--- Put in (officers and raid leads), and the whole plan to read. This week and, once published, next week.
+-- Put in (officers and raid leads), the whole plan to read (officers; members see their own raids). This week and, once published, next week.
 -- Logic: OrgPlan.lua. Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
@@ -26,8 +26,10 @@ local function dateLabel(days)
 end
 local function timeLabel(cfg)
     local endMin = cfg.slotHour * 60 + cfg.slotMinute + cfg.hours * 60
+    local clock = AmazingHub.ServerClock
     return string.format("%02d:%02d to %02d:%02d server time", cfg.slotHour, cfg.slotMinute,
         math.floor(endMin / 60) % 24, endMin % 60)
+        .. (clock and clock.Yours and clock.Yours(cfg.slotHour * 60 + cfg.slotMinute, endMin) or "")
 end
 Plan.TimeLabel = timeLabel
 
@@ -90,6 +92,7 @@ function AmazingHub:CreateOrgWeek(frame)
         local any = false
         for _, week in ipairs(Plan.WeeksNow()) do
             local plan, doc = Plan.Published(week)
+            if plan then Plan.SortRaids(plan.raids) end
             local first = Org.WeekFirstDay(week)
             if plan then
                 any = true
@@ -189,11 +192,15 @@ function AmazingHub:CreateOrgWeek(frame)
                         end
                     end
                 end
-                -- the whole plan
+                -- the whole plan for officers; a member sees the rosters of their own raids only (admin, 2026-12-09)
                 local guest = AmazingHub.Guest and AmazingHub.Guest.Is()   -- a guest knows only their own raids
-                if not guest then y = y + line("The whole plan", LEFT, y, 740, GOLD, 12) + 4 end
-                local answers = Plan.Answers(week)
+                local shown = {}
                 for _, raid in ipairs(guest and {} or plan.raids) do
+                    if officer or Plan.HasMySeat(raid) then shown[#shown + 1] = raid end
+                end
+                if #shown > 0 then y = y + line(officer and "The whole plan" or "Your raids", LEFT, y, 740, GOLD, 12) + 4 end
+                local answers = Plan.Answers(week)
+                for _, raid in ipairs(shown) do
                     local by = { T = {}, H = {}, D = {} }
                     for _, s in ipairs(raid.seats) do
                         local a = answers[raid.id] and answers[raid.id][s.k]

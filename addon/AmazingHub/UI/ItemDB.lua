@@ -24,13 +24,15 @@ local function lower(s) return type(s) == "string" and s:lower() or "" end
 -- Sources
 ----------------------------------------------------------------------
 -- What this client saw: { [item] = { source, ... } }, made again when a drop was added.
-local own, ownFor, ownCount
+local own, ownFor, ownCount, ownHeard
 local function ownDrops()
     local seen = AmazingHub.db and type(AmazingHub.db.packSeen) == "table" and AmazingHub.db.packSeen.drops
-    if type(seen) ~= "table" then return {} end
+    local S = AmazingHub.DropShare
+    local heard, version = S and S.Heard and S.Heard() or nil, S and S.version
+    if type(seen) ~= "table" then seen = {} end
     local newest = seen[#seen]
-    if own and ownFor == newest and ownCount == #seen then return own end
-    own, ownFor, ownCount = {}, newest, #seen
+    if own and ownFor == newest and ownCount == #seen and ownHeard == version then return own end
+    own, ownFor, ownCount, ownHeard = {}, newest, #seen, version
     for _, d in ipairs(seen) do
         for _, it in ipairs(type(d.items) == "table" and d.items or {}) do
             local list = own[it[1]] or {}
@@ -44,6 +46,17 @@ local function ownDrops()
             found.count = found.count + 1
             found.last = math.max(found.last, d.t or 0)
             found.exact = found.exact or d.x == 1
+        end
+    end
+    -- What other members told (DropShare.lua), where this client did not see it itself.
+    for _, h in pairs(heard or {}) do
+        local list = own[h.item] or {}
+        own[h.item] = list
+        local known
+        for _, s in ipairs(list) do if s.inst == h.i and s.enc == h.e then known = true end end
+        if not known then
+            list[#list + 1] = { inst = h.i, enc = h.e, count = 1, last = h.t, exact = h.x == 1,
+                instName = I.instances[h.i] and I.instances[h.i][1] or h.n, bossName = I.bosses[h.e] and I.bosses[h.e][1] or h.b }
         end
     end
     return own

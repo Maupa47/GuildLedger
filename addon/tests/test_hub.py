@@ -101,9 +101,9 @@ def test_settings_sections_and_world_map():
 def test_ledger_tab_is_built_in():
     toc = (HUB / "AmazingHub.toc").read_text("utf-8")
     assert toc.rstrip().endswith(
-        "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nUI\\WhisperBox.lua\nUI\\NowWidgets.lua\nUI\\StyleProbe.lua\nUI\\StyleForever.lua\nUI\\StyleKit.lua\nUI\\StyleWire.lua\nUI\\CompatGuard.lua\nUI\\CompatLadder.lua\nUI\\CompatLauncher.lua\nUI\\ServerClock.lua\nUI\\OrgSolver.lua\nUI\\Org.lua\nUI\\OrgPool.lua\nUI\\OrgPlan.lua\nUI\\OrgPlanning.lua\nUI\\OrgDraft.lua\nUI\\OrgWeek.lua\nUI\\OrgNight.lua\nUI\\OrgPanel.lua\nUI\\LootPack.lua\nUI\\LootScreens.lua\nUI\\LootAlts.lua\nUI\\Tour.lua\nUI\\Guest.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua\nData\\RecipeLearn.lua\nUI\\RecipeSkill.lua\nUI\\TrainerSeen.lua\nUI\\DropSeen.lua\nData\\ItemSources.lua\nUI\\ItemDB.lua\nUI\\ItemCard.lua")
+        "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nUI\\WhisperBox.lua\nUI\\NowWidgets.lua\nUI\\StyleProbe.lua\nUI\\StyleForever.lua\nUI\\StyleKit.lua\nUI\\StyleWire.lua\nUI\\CompatGuard.lua\nUI\\CompatLadder.lua\nUI\\CompatLauncher.lua\nUI\\ServerClock.lua\nUI\\OrgSolver.lua\nUI\\Org.lua\nUI\\OrgPool.lua\nUI\\OrgPlan.lua\nUI\\OrgPlanning.lua\nUI\\OrgDraft.lua\nUI\\OrgWeek.lua\nUI\\OrgNight.lua\nUI\\OrgPanel.lua\nUI\\LootPack.lua\nUI\\LootScreens.lua\nUI\\LootAlts.lua\nUI\\Tour.lua\nUI\\Guest.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua\nData\\RecipeLearn.lua\nUI\\RecipeSkill.lua\nUI\\TrainerSeen.lua\nUI\\DropSeen.lua\nData\\ItemSources.lua\nUI\\ItemDB.lua\nUI\\ItemCard.lua\nUI\\DropShare.lua\nUI\\RaidFixes.lua\nUI\\Names.lua\nUI\\RaidNews.lua")
     for name in ("PackMigrate.lua", "PackTweaks.lua", "TableSort.lua", "ChatTag.lua", "WishImport.lua", "LedgerPanel.lua", "SettingsPlus.lua", "Windows.lua", "Links.lua", "ClearBox.lua", "Materials.lua", "Joined.lua", "SearchBox.lua", "OrderWhisper.lua", "WhisperBox.lua", "NowWidgets.lua", "StyleProbe.lua", "StyleForever.lua", "StyleKit.lua", "StyleWire.lua", "CompatGuard.lua", "CompatLadder.lua", "CompatLauncher.lua", "ServerClock.lua", "OrgSolver.lua", "Org.lua", "OrgPool.lua", "OrgPlan.lua", "OrgPlanning.lua", "OrgDraft.lua", "OrgWeek.lua", "OrgNight.lua", "OrgPanel.lua", "LootPack.lua", "LootScreens.lua", "LootAlts.lua", "Tour.lua", "Guest.lua",
-                 "ItemCatalog.lua", "RecipeSkill.lua", "TrainerSeen.lua", "DropSeen.lua", "ItemDB.lua", "ItemCard.lua"):
+                 "ItemCatalog.lua", "RecipeSkill.lua", "TrainerSeen.lua", "DropSeen.lua", "ItemDB.lua", "ItemCard.lua", "DropShare.lua", "RaidFixes.lua", "Names.lua", "RaidNews.lua"):
         assert (HUB / "UI" / name).read_bytes() == (ROOT / "addon" / "hub-extra" / name).read_bytes()
 
 
@@ -535,7 +535,29 @@ def test_chat_annotation_defaults_apply_once():
         r[#r + 1] = tostring(c.enabled) .. " " .. tostring(c.level) .. " " .. started
         return table.concat(r, ";")
     end)()""")
-    assert out == "true false true true 1 1;false false 2"
+    assert out == "true false true true 3 1;false false 2"
+
+
+def test_short_alt_tag_on_again_and_from_the_points_alts():
+    """2026-12-10: the short tag is switched on once more (3); [M] and the owner's name from the officers' alt list."""
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        AmazingHub = { UI = { GetFeature = function() end }, L = {},
+          db = { settings = { packChatDefaults = 2 }, chatTweaks = { altShort = false, altTag = false, enabled = false },
+            members = { ["Ann Brook-Realm"] = { name = "Ann Brook" }, ["Ann Alt-Realm"] = { name = "Ann Alt" } },
+            points = { config = { packAlts = { ["Ann Alt"] = "Ann Brook" } } }, altLinks = {} } }
+        AmazingHub.ChatTweaks = { Initialize = function() end }
+        AmazingHub.AltRoster = { ShortTag = function(_, key, links) return nil end }
+    """)
+    lua.execute((HUB / "UI" / "PackTweaks.lua").read_text("utf-8"))
+    out = lua.eval("""(function()
+        local db, AR = AmazingHub.db, AmazingHub.AltRoster
+        AmazingHub.ChatTweaks:Initialize()
+        local c = db.chatTweaks
+        return table.concat({ tostring(c.altShort), tostring(c.altTag), tostring(c.enabled), tostring(db.settings.packChatDefaults),
+          tostring(AR:ShortTag("Ann Brook-Realm")), tostring(AR:ShortTag("Ann Alt-Realm")), tostring(AR:ShortTag("Zed-Realm")) }, " ")
+    end)()""")
+    assert out == "true true false 3 [M] [Ann Brook] nil"
 
 
 def test_shift_click_links_the_tooltip_item_once():
@@ -1205,6 +1227,8 @@ def test_raid_solver_matches_the_prototype_and_keeps_every_hard_rule(tmp_path):
         d = json.loads(f.read_text())
         players = {p["id"]: p for p in d["players"]}
         inp = lua({"players": [{k: v for k, v in p.items() if v is not None} for p in d["players"]], "seed": 7})
+        inp.needLead = True  # the prototype has no raid without a lead
+        inp.classCut = 6     # and wanted six classes in a 10
         plain = S.SolvePlain(inp)
         got = [(r.size, r.gid, r.night, [(s.id, s.role) for s in r.seats.values()]) for r in plain.raids.values()]
         want = [(r["size"], r["gid"], r["night"], [tuple(m) for m in r["members"]]) for r in d["plan"]]
@@ -1268,3 +1292,62 @@ def test_guests_see_only_the_sign_up_and_reach_the_officers():
     """Guest mode: hub-extra/Guest.lua; members keep everything as it was."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_guest.lua"), HUB) == "ok"
+
+
+def test_raid_fixes_secret_tooltips_and_loot_trades():
+    """hub-extra/RaidFixes.lua: no error from a secret spell; the winner is recognised by first name and surname."""
+    assert _run_lua(_luajit(), Path(__file__).with_name("hub_raidfixes.lua"), HUB) == "ok"
+
+
+def test_one_name_for_one_player():
+    """hub-extra/Names.lua: whole names in a raid, one balance per name, typed names resolved."""
+    assert _run_lua(_luajit(), Path(__file__).with_name("hub_names.lua"), HUB) == "ok"
+
+
+def test_the_data_editor():
+    """AmazingHubDev/Fix.lua: the admin's editor changes fields, books points, cancels orders, forgets drops."""
+    assert _run_lua(_luajit(), Path(__file__).with_name("hub_fix.lua"), HUB) == "ok"
+
+
+def test_officers_cancel_any_craft_order(monkeypatch):
+    """rebrand-hub.py patch: an officer may cancel anyone's open order (the admin's data editor uses it)."""
+    monkeypatch.chdir(HUB)
+    assert _run_lua(_luajit(), Path(__file__).with_name("hub_orders_officer.lua"), Path(".")) == "ok"
+
+
+def test_the_raid_news_card():
+    """hub-extra/RaidNews.lua: what is new is shown once; officers hear of absences and guests."""
+    assert _run_lua(_luajit(), Path(__file__).with_name("hub_news.lua"), HUB) == "ok"
+
+
+def test_server_clock_shows_my_time_only_when_it_differs():
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        zone, server = 3600, 3600
+        local real = os.date
+        function date(f, t) if f:sub(1, 1) == "!" then return real(f, t) end return real("!" .. f, t + zone) end
+        function GetServerTime() return 1796900000 end
+        C_DateAndTime = { GetServerTimeLocal = function() return 1796900000 + server end }
+        AmazingHub = { UI = {} }
+    """)
+    lua.execute((HUB / "UI" / "ServerClock.lua").read_text("utf-8"))
+    yours = lambda: lua.eval("AmazingHub.ServerClock.Yours(1200, 1320)")
+    assert yours() == "" and "your time" not in lua.eval("AmazingHub.ServerClock.Text()")
+    lua.execute("zone = 0")
+    assert yours() == " (19:00 to 21:00 your time)" and "your time" in lua.eval("AmazingHub.ServerClock.Text()")
+    lua.execute("zone = 5 * 3600 + 1800; server = -8 * 3600")
+    assert yours() == " (09:30 to 11:30 your time)"
+
+
+def test_letting_go_of_the_mouse_ends_resizing():
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        AmazingHub = { UI = {}, Compat = { RegisterEvent = function() end } }
+        function CreateFrame() return { SetScript = function(_, _, fn) event = fn end } end
+        stopped, settled = 0, 0
+        AmazingHub.RosterFrame = { sizingFrom = { 1, 1 }, StopMovingOrSizing = function() stopped = stopped + 1 end,
+            Settle = function(f) settled = settled + 1; f.sizingFrom = nil end }
+    """)
+    lua.execute((HUB / "UI" / "Windows.lua").read_text("utf-8"))
+    lua.execute("event(nil, 'GLOBAL_MOUSE_UP', 'RightButton'); event(nil, 'GLOBAL_MOUSE_UP', 'LeftButton'); event(nil, 'GLOBAL_MOUSE_UP', 'LeftButton')")
+    assert lua.eval("stopped") == 1 and lua.eval("settled") == 1

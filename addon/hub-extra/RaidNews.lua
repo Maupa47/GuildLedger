@@ -1,0 +1,243 @@
+----------------------------------------------------------------------
+-- Amazing Hub - a card on the screen when something about the raids needs you (Amazing Forever Guild Pack 0.9.4; our
+-- own file, not upstream; admin, 2026-12-09). Also the guild's Discord invitation.
+--   Raiders and guests: a new seat, a changed or lost seat, a seat not answered yet (once per login).
+--   Officers: a seated player who cannot come, a guest waiting to be accepted.
+-- What was shown is remembered per character when the card is clicked, so nothing is missed by logging out. Never in
+-- combat or during the tour; Settings > Chat switches it off. Nothing goes into chat.
+-- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there. Loads after Guest.lua.
+----------------------------------------------------------------------
+local UI, C = AmazingHub.UI, AmazingHub.Colors or {}
+local Compat = AmazingHub.Compat
+local Org, Plan = AmazingHub.Org, AmazingHub.OrgPlan
+local News = {}
+AmazingHub.RaidNews = News
+
+News.LINES = 6
+News.INVITE = "discord.gg/amazing-guild"
+
+local function short(s) return type(s) == "string" and (s:match("^([^-]+)") or s) or "?" end
+local function officer() return AmazingHub:IsOfficer() and true or false end
+function News.On() return not AmazingHub.GetSetting or AmazingHub:GetSetting("packRaidNews") ~= false end
+
+----------------------------------------------------------------------
+-- What is new
+----------------------------------------------------------------------
+local reminded = {}     -- [seat] = already asked for this session
+
+-- This character's memory: { seats = { [raid id] = { x, d, t } }, seen = { [officer line] = true } }.
+local function memory()
+    local db, key = Org.DB(), Org.MyKey()
+    if not (db and key) then return nil end
+    if type(db.news) ~= "table" then db.news = {} end
+    local m = db.news[key]
+    if type(m) ~= "table" then m = {}; db.news[key] = m end
+    if type(m.seats) ~= "table" then m.seats = {} end
+    if type(m.seen) ~= "table" then m.seen = {} end
+    return m
+end
+
+local function dayText(days)
+    local _, m, d = Org.CivilFromDays(days)
+    return string.format("%s %02d.%02d", Org.WeekdayName(days), d, m)
+end
+local function title(raid)
+    return Plan.RaidTitle and Plan.RaidTitle(raid) or Plan.raidName(raid.size)
+end
+
+-- The lines to show, and the state to remember once they were seen. view = the screen the Open button opens.
+function News.Diff()
+    local m = memory()
+    if not m then return {}, nil end
+    local today, lines, view = Org.Today(), {}, "week"
+    local seats, seen, asked = {}, {}, {}
+    for _, w in ipairs(Plan.WeeksNow()) do
+        local first = select(2, Org.WeekKeys(w))
+        for _, s in ipairs(Plan.Mine(w).seats) do
+            local days = first + s.raid.night - 1
+            if days >= today then
+                local id = s.raid.id
+                local text = string.format("%s, %s, as %s", title(s.raid), dayText(days), Org.ROLE_NAMES[s.role] or s.role)
+                seats[id] = { x = s.raid.night .. s.role, d = days, t = text }
+                local old = m.seats[id]
+                if not old then
+                    lines[#lines + 1] = "You have a seat: " .. text .. "." .. (s.answer and "" or " Please answer.")
+                elseif old.x ~= seats[id].x then
+                    lines[#lines + 1] = "Your seat changed: " .. text .. "." .. (s.answer and "" or " Please answer.")
+                elseif not s.answer and not reminded[id] then
+                    lines[#lines + 1] = "Please answer: " .. text .. "."
+                end
+                asked[id] = true
+            end
+        end
+    end
+    local lost = {}
+    for id, old in pairs(m.seats) do
+        if not seats[id] and type(old) == "table" and type(old.d) == "number" and old.d >= today then
+            lost[#lost + 1] = "You no longer have this seat: " .. tostring(old.t) .. "."
+        end
+    end
+    table.sort(lost)
+    for _, t in ipairs(lost) do lines[#lines + 1] = t end
+    if officer() then
+        local mine, more = #lines, {}
+        local function tell(id, text)
+            seen[id] = true
+            if not m.seen[id] then more[#more + 1] = text end
+        end
+        for _, w in ipairs(Plan.WeeksNow()) do
+            local plan = Plan.Published(w)
+            local first = select(2, Org.WeekKeys(w))
+            for _, raid in ipairs(plan and plan.raids or {}) do
+                local days = first + raid.night - 1
+                local answers = days >= today and Plan.Answers(w)[raid.id] or {}
+                for _, s in ipairs(raid.seats) do
+                    local a = answers[s.k]
+                    if a and a.a == "no" and s.k ~= Org.MyKey() then
+                        tell("no|" .. raid.id .. "|" .. s.k, string.format("%s can't make it: %s, %s.", short(s.k), title(raid), dayText(days)))
+                    end
+                end
+            end
+        end
+        local db, ok = Org.DB(), Org.Guests()
+        for key, e in pairs(db.signups) do
+            if type(e) == "table" and e.rec and e.rec.gc and not e.rec.off and not ok[key]
+                and not (AmazingHub.Guest and not AmazingHub.Guest.Stranger(key)) then
+                tell("guest|" .. key, short(key) .. " asks to raid as a guest: accept them in Planning.")
+            end
+        end
+        table.sort(more)
+        for _, t in ipairs(more) do lines[#lines + 1] = t end
+        if mine == 0 and #more > 0 then view = "planning" end
+    end
+    if not officer() then seen = m.seen end   -- the rank may not be known yet
+    return lines, { seats = seats, seen = seen, asked = asked }, view
+end
+
+-- The player has seen it.
+function News.Commit(state)
+    local m = memory()
+    if not (m and state) then return end
+    m.seats, m.seen = state.seats, state.seen
+    for id in pairs(state.asked) do reminded[id] = true end
+end
+function News._Reset() reminded = {} end
+
+----------------------------------------------------------------------
+-- The card
+----------------------------------------------------------------------
+local WHITE = "Interface\\Buttons\\WHITE8x8"
+local W, PAD = 380, 12
+
+local function popup(name, width, height)
+    local f = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
+    f:SetSize(width, height)
+    f:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = UI:Edge(f) })
+    f:SetBackdropColor(C.popup.r, C.popup.g, C.popup.b, 1)
+    UI:StylePopup(f)
+    f:SetFrameStrata("DIALOG")
+    f:SetClampedToScreen(true)
+    f:EnableMouse(true)
+    f:SetMovable(true)
+    f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", f.StartMoving)
+    f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    return f
+end
+
+local card
+local function build()
+    local f = popup("AmazingHubRaidNews", W, 120)
+    f:SetPoint("TOP", 0, -140)
+    local t = UI:CreateText(f, "Raids: this needs your attention", 14, 1, 0.82, 0)
+    t:SetPoint("TOPLEFT", PAD, -PAD)
+    f.body = UI:CreateText(f, "", 12, 1, 1, 1)
+    f.body:SetPoint("TOPLEFT", PAD, -(PAD + 24))
+    f.body:SetWidth(W - 2 * PAD)
+    f.body:SetJustifyH("LEFT")
+    f.body:SetWordWrap(true)
+    f.open = UI:CreateButton(f, "Open", 110, 24)
+    f.open:SetPoint("BOTTOMLEFT", PAD, PAD)
+    f.open:SetScript("OnClick", function()
+        f:Hide()
+        News.Commit(f.state)
+        UI:OpenWindow("raids", "organisation")
+        local view = f.view
+        local function select() local p = AmazingHub.OrgPanelFrame; if p and p.SelectView then p.SelectView(view) end end
+        if Compat.After then Compat.After(0.1, function() AmazingHub:SafeCall(select) end) else select() end
+    end)
+    f.ok = UI:CreateButton(f, "OK", 110, 24)
+    f.ok:SetPoint("BOTTOMRIGHT", -PAD, PAD)
+    f.ok:SetScript("OnClick", function() f:Hide(); News.Commit(f.state) end)
+    return f
+end
+
+-- Shows, updates or hides the card. Returns the number of lines.
+function News.Check()
+    if not News.On() then if card then card:Hide() end return 0 end
+    if type(InCombatLockdown) == "function" and InCombatLockdown() then return 0 end
+    if Compat.IsEncounterInProgress and Compat.IsEncounterInProgress() then return 0 end
+    if AmazingHub.PackTour and AmazingHub.PackTour.running then return 0 end
+    local lines, state, view = News.Diff()
+    if #lines == 0 then
+        if card then card:Hide() end
+        if state then News.Commit(state) end   -- what is gone (a raid that is over) is forgotten
+        return 0
+    end
+    card = card or build()
+    News.card = card
+    local shown = {}
+    for i = 1, math.min(#lines, News.LINES) do shown[i] = lines[i] end
+    if #lines > News.LINES then shown[#shown + 1] = string.format("and %d more.", #lines - News.LINES) end
+    card.state, card.view = state, view
+    card.body:SetText(table.concat(shown, "\n"))
+    card:SetHeight(PAD * 2 + 24 + math.ceil(card.body:GetStringHeight() or 14) + 12 + 24)
+    card:Show()
+    return #lines
+end
+
+----------------------------------------------------------------------
+-- Discord: the invitation, to copy (addons cannot open a browser)
+----------------------------------------------------------------------
+local invite
+function AmazingHub:ShowDiscordInvite()
+    if not invite then
+        local f = popup("AmazingHubDiscordInvite", 340, 92)
+        f:SetPoint("CENTER")
+        table.insert(UISpecialFrames, "AmazingHubDiscordInvite")
+        local close = UI:CreateCloseButton(f)
+        close:SetPoint("TOPRIGHT", -6, -6)
+        close:SetScript("OnClick", function() f:Hide() end)
+        local t = UI:CreateText(f, "Join our Discord", 14, 1, 0.82, 0)
+        t:SetPoint("TOPLEFT", PAD, -PAD)
+        local box = UI:CreateInput(f, 316, 22, { max = 64 })
+        box:SetPoint("TOPLEFT", PAD, -36)
+        box:HookScript("OnTextChanged", function(b) if b:GetText() ~= News.INVITE then b:SetText(News.INVITE); b:HighlightText() end end)
+        box:HookScript("OnEscapePressed", function() f:Hide() end)
+        f.box = box
+        local h = UI:CreateText(f, "Press Ctrl+C, then paste it into your browser.", 11, 0.7, 0.7, 0.7)
+        h:SetPoint("TOPLEFT", PAD, -66)
+        invite = f
+    end
+    invite:Show()
+    invite.box:SetText(News.INVITE)
+    invite.box:SetFocus()
+    invite.box:HighlightText()
+    return invite
+end
+
+----------------------------------------------------------------------
+-- When
+----------------------------------------------------------------------
+if type(CreateFrame) == "function" then
+    local f, started = CreateFrame("Frame"), false
+    if Compat.RegisterEvent then Compat.RegisterEvent(f, "PLAYER_ENTERING_WORLD") else f:RegisterEvent("PLAYER_ENTERING_WORLD") end
+    f:SetScript("OnEvent", function()
+        if started or not (C_Timer and C_Timer.NewTicker) then return end
+        started = true
+        -- the first look 30 s after login: the officers' newest plan has arrived by then
+        C_Timer.After(15, function() C_Timer.NewTicker(15, function() AmazingHub:SafeCall(News.Check) end) end)
+    end)
+end
+
+return News

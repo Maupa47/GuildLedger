@@ -260,6 +260,12 @@ function Plus.BuildMessages(F)
             local a = api()
             if a then call(a.SetMessages, on) end
         end)
+    if AmazingHub.RaidNews then -- 0.9.4: a card on the screen, not chat
+        F:Check("Show a card when something changes for my raids",
+            "A new, changed or lost seat, a seat you have not answered. Officers: who can't make it, and waiting guests.",
+            function() return AmazingHub.RaidNews.On() end,
+            function(on) AmazingHub:SetSetting("packRaidNews", on and true or false) end)
+    end
     if AmazingHub.ItemCard then -- 0.9.4: the item database
         F:Check("Item tooltips say where the item drops",
             "Only for items the guild has seen drop. Follows the setting for the guild's lines on item tooltips.",

@@ -180,7 +180,6 @@ end
 S.PLACES = {
     { "Raid sign-up", "raids", "organisation", "raid signup sign up roster nights availability organisation" },
     { "This week's raids", "raids", "organisation", "raid plan week my raids seat backup" },
-    { "Raid sessions and attendance", "raids", "sessions", "attendance session tracker" },
     { "Loot rules", "loot", "rule", "loot rules dkp points price main spec off spec" },
     { "Points (DKP)", "loot", "accounts", "points dkp standings balance award charge" },
     { "Loot history", "loot", "history", "loot history items won" },
@@ -190,6 +189,8 @@ S.PLACES = {
     { "Guild calendar", "guild", "calendar", "calendar events dates" },
     { "Member list", "roster", nil, "roster members list players" },
     { "Discord link (Ledger)", "ledger", nil, "discord link code ledger" },
+    { "Join our Discord (invitation)", "home", "discord", "discord join invite invitation server voice",
+      function() if AmazingHub.ShowDiscordInvite then AmazingHub:ShowDiscordInvite() end end },
     { "Settings", "settings", nil, "settings options preferences config" },
     -- 0.9.2: the guided tour; its own action instead of a tab
     { "Guided tour (welcome tutorial)", "home", "tour", "tour tutorial welcome guide help intro introduction first steps",

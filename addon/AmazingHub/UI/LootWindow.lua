@@ -1188,6 +1188,12 @@ local function buildHistory(panel)
     eqBtn:SetPoint("LEFT", histBtn, "RIGHT", 6, 0)
     local exportBtn = UI:CreateButton(holder, L["Export"], 90, 22)
     exportBtn:SetPoint("LEFT", eqBtn, "RIGHT", 6, 0)
+    if AmazingHub.LootHidden and AmazingHub.LootHidden("equity") then -- Amazing Hub: the history alone
+        histBtn:Hide()
+        eqBtn:Hide()
+        exportBtn:ClearAllPoints()
+        exportBtn:SetPoint("TOPLEFT", 0, 0)
+    end
     exportBtn:SetScript("OnClick", function() AmazingHub:ShowExportPopup(L["Loot Export"], AmazingHub:ExportLoot()) end)
     local countText = UI:CreateText(holder, "", 11, C.textSoft.r, C.textSoft.g, C.textSoft.b)
     countText:SetPoint("TOPRIGHT", -GAP, -4)

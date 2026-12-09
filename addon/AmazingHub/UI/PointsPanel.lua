@@ -124,6 +124,7 @@ function AmazingHub:BuildLootAccounts(panel)
         row:SetHeight(24)
         nameBox = input(row, 130, false, 48)
         nameBox:SetPoint("LEFT", 0, 0)
+        if AmazingHub.PackNameBox then AmazingHub.PackNameBox(nameBox) end -- Amazing Hub: names to pick
         local nameHint = UI:CreateText(row, L["Who"], 11, C.textSoft.r, C.textSoft.g, C.textSoft.b)
         nameHint:SetPoint("BOTTOMLEFT", nameBox, "TOPLEFT", 0, 2)
         reasonDD = UI:CreateDropdown(row, 200, 22)
@@ -160,6 +161,8 @@ function AmazingHub:BuildLootAccounts(panel)
                 amountBox:SetText(""); noteBox:SetText(""); nameBox:ClearFocus()
             elseif why == "name" then
                 status:SetText("|cffFF4444" .. L["Type who first."] .. "|r")
+            elseif why == "unknown" then -- Amazing Hub
+                status:SetText("|cffFF4444No such player in the raid or the guild: pick a name from the list.|r")
             elseif why == "amount" then
                 status:SetText("|cffFF4444" .. L["Type how many points."] .. "|r")
             end

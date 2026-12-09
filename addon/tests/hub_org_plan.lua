@@ -107,7 +107,7 @@ check(not Pool.Build({ x = su("TD") }, { x = { name = "X", level = 60, class = "
 local n = Pool.Numbers(built, cfg)
 check(n.signed == 3 and n.below == 1 and n.tank == 2 and n.heal == 2 and n.leads == 1, "numbers")
 check(n.first.T == 2 and n.first.H == 1 and n.first.D == 0, "first roles")
-check(n.line == "1 approved lead: enough for one raid.", "leads are the bottleneck: " .. n.line)
+check(n.line == "2 can tank: enough for one 10.", "a lead is no bottleneck: " .. n.line)
 local function poolOf(t, h, leads, dps)
   local pool = {}
   for i = 1, t do pool[#pool + 1] = { roles = { "T", "D" }, sizes = { 10 }, level = 60, lead = i <= leads, offered = i <= leads } end
@@ -115,6 +115,7 @@ local function poolOf(t, h, leads, dps)
   for _ = 1, dps do pool[#pool + 1] = { roles = { "D" }, sizes = { 10, 40 }, level = 60 } end
   return { pool = pool, stale = {}, low = {}, gone = {}, withdrawn = 0 }
 end
+check(Pool.Numbers(poolOf(8, 20, 1, 30), cfg).line:find("1 can lead (0 in reserve)", 1, true), "few leads are said")
 check(Pool.Numbers(poolOf(8, 20, 7, 30), cfg).line == "8 can tank: enough for four 10s.", "tanks short")
 check(Pool.Numbers(poolOf(12, 5, 7, 30), cfg).line == "5 can heal: enough for two 10s.", "healers short")
 check(Pool.Numbers(poolOf(0, 0, 0, 0), cfg).line == "Nobody has signed up yet.", "empty pool")

@@ -57,7 +57,7 @@ function Pool.Build(signups, roster, members, leads, cfg, keys, now, accepted)
         elseif not m and rec.gc and next(roster or {}) then   -- a guest: class and level are in the sign-up
             local entry = { id = key, name = name, cls = rec.gc, roles = rolesOf(rec.r), lead = false, offered = false,
                 sizes = sizesOf(rec.s), max_nights = rec.n, ilvl = 0, level = rec.gl, satout = false, rec = rec,
-                buddyName = rec.b, guest = true, avail = "" }
+                buddyName = rec.b, guest = true, avail = "", signed = O.SignedAt(rec) }
             for i = 1, 7 do entry.avail = entry.avail .. O.StateOn(rec, i, keys[i]) end
             if accepted and accepted[key] then
                 if type(rec.gl) ~= "number" or rec.gl < cfg.minLevel then
@@ -85,9 +85,10 @@ function Pool.Build(signups, roster, members, leads, cfg, keys, now, accepted)
             local mem = members[key]
             out.pool[#out.pool + 1] = {
                 id = key, name = name, cls = m.class or "?", roles = rolesOf(rec.r), lead = (rec.l and leads[key]) and true or false,
-                offered = rec.l and true or false, sizes = sizesOf(rec.s), max_nights = rec.n, avail = w,
+                offered = rec.l and true or false, reserve = rec.e == true and not rec.l, sizes = sizesOf(rec.s), max_nights = rec.n, avail = w,
                 ilvl = (type(mem) == "table" and tonumber(mem.avgIlvl)) or 0, level = m.level, satout = false,
                 buddy = rec.b and nameToKey[rec.b:lower()] or nil, buddyName = rec.b, rec = rec,
+                signed = O.SignedAt(rec),
             }
         end
     end
@@ -108,7 +109,7 @@ end
 -- for four 10s"). Counts only raiders at the seat level; those below are counted apart.
 function Pool.Numbers(built, cfg)
     local n = { signed = 0, stale = #built.stale, low = #built.low, below = 0, first = { T = 0, H = 0, D = 0 },
-        tank = 0, heal = 0, leads = 0, offered = 0, wants = { [10] = 0, [20] = 0, [40] = 0 } }
+        tank = 0, heal = 0, leads = 0, offered = 0, reserve = 0, wants = { [10] = 0, [20] = 0, [40] = 0 } }
     for _, p in ipairs(built.pool) do
         if type(p.level) == "number" and p.level < cfg.seatLevel then
             n.below = n.below + 1
@@ -118,25 +119,28 @@ function Pool.Numbers(built, cfg)
             if f then n.first[f] = n.first[f] + 1 end
             if has(p.roles, "T") then n.tank = n.tank + 1 end
             if has(p.roles, "H") then n.heal = n.heal + 1 end
-            if p.lead then n.leads = n.leads + 1 elseif p.offered then n.offered = n.offered + 1 end
+            if p.lead then n.leads = n.leads + 1 elseif p.offered then n.offered = n.offered + 1
+            elseif p.reserve then n.reserve = n.reserve + 1 end
             for _, s in ipairs(p.sizes) do n.wants[s] = n.wants[s] + 1 end
         end
     end
     -- how many 10s each scarce part could carry; the smallest names the bottleneck
     local byTank = floor(n.tank / math.max(1, cfg.t10min))
     local byHeal = floor(n.heal / math.max(1, cfg.h10))
-    local byLead = n.leads
     local tens = function(k) return k == 1 and "one 10" or (word(k) .. " 10s") end
     if n.signed == 0 then
         n.line = "Nobody has signed up yet."
-    elseif byLead <= byTank and byLead <= byHeal then
-        n.line = string.format("%d approved %s: enough for %s.", n.leads, n.leads == 1 and "lead" or "leads",
-            byLead == 1 and "one raid" or (word(byLead) .. " raids"))
-        if n.offered > 0 then n.line = n.line .. string.format(" %d more offered to lead.", n.offered) end
     elseif byTank <= byHeal then
         n.line = string.format("%d can tank: enough for %s.", n.tank, tens(byTank))
     else
         n.line = string.format("%d can heal: enough for %s.", n.heal, tens(byHeal))
+    end
+    -- a raid can be planned without a lead (admin, 2026-12-09), but somebody has to be found
+    local lead = n.leads + n.reserve
+    if n.signed > 0 and lead < math.min(byTank, byHeal) then
+        n.line = n.line .. string.format(" %s can lead (%d in reserve): other raids are planned without a lead.",
+            lead == 0 and "Nobody" or tostring(lead), n.reserve)
+        if n.offered > 0 then n.line = n.line .. string.format(" %d more offered to lead.", n.offered) end
     end
     return n
 end
@@ -165,7 +169,7 @@ end
 function Pool.Filter(entries, text, leadsOnly)
     local out, want = {}, (text or ""):lower()
     for _, e in ipairs(entries) do
-        if (want == "" or e.name:lower():find(want, 1, true)) and (not leadsOnly or e.offered) then out[#out + 1] = e end
+        if (want == "" or e.name:lower():find(want, 1, true)) and (not leadsOnly or e.offered or e.reserve) then out[#out + 1] = e end
     end
     return out
 end
@@ -181,7 +185,9 @@ function Pool.SolverSettings(cfg)
         minFill = { [10] = cfg.fill10 / 100, [20] = cfg.fill20 / 100, [40] = cfg.fill40 / 100 },
         weights = { want = cfg.w_want, can = cfg.w_can, role = { cfg.w_role1, cfg.w_role2, cfg.w_role3 },
             satout = cfg.w_satout, buddy = cfg.w_buddy, class_missing = cfg.w_class_missing,
-            class_extra = cfg.w_class_extra, scarce = cfg.w_scarce, seat_missing = cfg.w_seat_missing },
+            class_extra = cfg.w_class_extra, scarce = cfg.w_scarce, seat_missing = cfg.w_seat_missing,
+            tank_missing = cfg.w_tank_missing },
+        classCut = cfg.classCut,
         tries = cfg.tries, seatLevel = cfg.seatLevel,
     }
 end

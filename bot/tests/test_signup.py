@@ -214,7 +214,7 @@ def test_decline(env):
     a, links, s, clock = env
     pid = s.add_pending(CAT, "Nobody Known", "MAGE")
     assert s.decline_pending(pid, 9)["status"] == "declined"
-    assert not s.has_record(CAT) and s.characters(CAT) == []
+    assert s.is_guest(CAT) and s.characters(CAT) == []
 
 
 # ------------------------------------------------------------------ state, records, leaving

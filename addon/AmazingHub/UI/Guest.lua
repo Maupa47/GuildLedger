@@ -30,6 +30,7 @@ Guest.OFFICERS_MAX = 5
 Guest.FORWARD_GAP = 60        -- a member passes the same guest on at most once a minute
 Guest.FORWARD_MAX = 10        -- and at most 10 messages per 5 min
 Guest.REPLY_GAP = 60          -- an officer answers the same guest at most once a minute
+Guest.POINTS_MAX = 40         -- guests' points in one message
 Guest.STORE_MAX = 100         -- guests' sign-ups an officer keeps
 
 local CLASSES = { WARRIOR = true, PALADIN = true, HUNTER = true, ROGUE = true, PRIEST = true, SHAMAN = true,
@@ -99,7 +100,7 @@ end
 
 local function stamp(rec)
     local _, class = UnitClass("player")
-    rec.gc, rec.gl, rec.l = class, Org.MyLevel(), nil   -- guests never lead
+    rec.gc, rec.gl, rec.l, rec.e = class, Org.MyLevel(), nil, nil   -- guests never lead
 end
 local save, withdraw = Org.Save, Org.Withdraw
 function Org.Save(fields)
@@ -323,7 +324,7 @@ function Guest.Clean(d)
     local rec = Org.Validate(d.r)
     if not rec or not CLASSES[rec.gc] or not whole(rec.gl, 1, 99) then return nil end
     if rec.at > now() + 600 then return nil end   -- a time in the future would never be replaced
-    rec.l = nil
+    rec.l, rec.e = nil, nil
     local list = {}
     if type(d.n) == "table" then
         for i = 1, math.min(#d.n, 6) do
@@ -499,8 +500,58 @@ function Plan.Publish(plan)
     return doc, why
 end
 
+-- Officers: the points of the guests in the group, into the group, when they changed. One officer speaks: the group's
+-- leader or the loot master. Again for all of them every 5 min, for somebody who reloaded.
+local toldPts, toldAll = {}, -1e9
+function Guest.TellPoints()
+    local P, LM = AmazingHub.Points, AmazingHub.LootMaster
+    if is() or not officer() or not (P and P.Get and Compat.GroupRoster) then return 0 end
+    if not (IsInGroup and IsInGroup()) then toldPts = {}; return 0 end
+    local lead = type(UnitIsGroupLeader) == "function" and UnitIsGroupLeader("player")
+    if not lead and not (LM and LM.IsMasterLooter and LM:IsMasterLooter()) then return 0 end
+    local all = now() - toldAll >= Guest.GROUP_GAP
+    local out, n = {}, 0
+    for key in pairs((Compat.GroupRoster())) do
+        if key:sub(1, 1) ~= "~" and stranger(key) and n < Guest.POINTS_MAX then
+            local pts = P:Get(key)
+            if type(pts) == "number" and (all or toldPts[key] ~= pts) then
+                out[short(key)], toldPts[key], n = pts, pts, n + 1
+            end
+        end
+    end
+    if n == 0 then return 0 end
+    if all then toldAll = now() end
+    Guest.ToGroup({ a = "p", p = out })
+    return n
+end
+if AmazingHub.Points and AmazingHub.Points.ApplyEntry then
+    local apply, soonPts = AmazingHub.Points.ApplyEntry, false
+    function AmazingHub.Points:ApplyEntry(...)
+        local a = apply(self, ...)
+        if not soonPts and Compat.After and officer() then
+            soonPts = true
+            Compat.After(2, function() soonPts = false; AmazingHub:SafeCall(Guest.TellPoints) end)
+        end
+        return a
+    end
+end
+
+-- A guest hears its own points. Only shown, never spent: the officers' clients decide.
+function Guest.OnPoints(d)
+    local db, key, me = Guest.DB(), Org.MyKey(), Compat.PlayerName()
+    if not (db and key and me and type(d.p) == "table") then return false end
+    local pts = d.p[me] or d.p[me:match("^%S+")]   -- an officer's client may know the first name only
+    if not (type(pts) == "number" and pts == pts and math.abs(pts) < 100000) then return false end
+    local i = db.info[key]
+    if type(i) ~= "table" then i = { acc = false }; db.info[key] = i end
+    i.pts, i.t = pts, now()
+    changed()
+    return true
+end
+
 -- Tests only.
 function Guest._Reset()
+    toldPts, toldAll = {}, -1e9
     lastGroup, groupQ, lastWhisper, turn, pausedTill, okQ, okAt, soon = -1e9, nil, -1e9, 0, 0, nil, -1e9, false
     lastQ, peer, replied, pendingReply, pendingForward, forwarded, forwards, open, openN = {}, {}, {}, {}, {}, {}, {}, {}, 0
 end
@@ -510,11 +561,15 @@ function Guest.OnAddonMessage(prefix, msg, channel, sender)
     if type(msg) ~= "string" or type(sender) ~= "string" then return end
     if channel ~= "PARTY" and channel ~= "RAID" and channel ~= "WHISPER" then return end
     local guest = is()
-    if guest and channel ~= "WHISPER" then return end   -- a guest only hears officers' whispers
     local d = Guest.Receive(msg, sender)
     if not d then return end
     if guest then
-        if d.a == "o" then Guest.OnReply(d, sender) end
+        -- from the group only its own points; everything else from officers' whispers
+        if channel ~= "WHISPER" then
+            if d.a == "p" then Guest.OnPoints(d) end
+        elseif d.a == "o" then
+            Guest.OnReply(d, sender)
+        end
     elseif d.a == "s" then
         Guest.OnState(d, sender, channel)
     end
@@ -612,7 +667,10 @@ if type(CreateFrame) == "function" then
         elseif event == "PLAYER_ENTERING_WORLD" then
             if not ticking and C_Timer and C_Timer.NewTicker then
                 ticking = true
-                C_Timer.NewTicker(Guest.TICK, function() AmazingHub:SafeCall(Guest.Tick) end)
+                C_Timer.NewTicker(Guest.TICK, function()
+                    AmazingHub:SafeCall(Guest.Tick)
+                    AmazingHub:SafeCall(Guest.TellPoints)
+                end)
             end
         elseif event == "PLAYER_GUILD_UPDATE" then
             local w = AmazingHub.RosterFrame

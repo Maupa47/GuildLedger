@@ -6,7 +6,7 @@
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local C = AmazingHub.Colors or {}
-local Org = AmazingHub.Org
+local Org, Plan = AmazingHub.Org, AmazingHub.OrgPlan
 
 local function colour(name, r, g, b)
     local c = C[name]
@@ -25,6 +25,7 @@ local DATE_W, DATE_H = 70, 20
 -- that shows the member once the name is one (Pick.Describe). Members are read as the hub's search reads them.
 ----------------------------------------------------------------------
 Pick = { ROWS = 6, ROW_H = 20, W = 260 }
+AmazingHub.OrgPick = Pick   -- Names.lua
 
 local function classColour(file)
     local c = (type(RAID_CLASS_COLORS) == "table" and RAID_CLASS_COLORS[file or ""]) or nil
@@ -72,8 +73,8 @@ function Pick.Describe(fs, name)
     end
 end
 
--- The list under `box`; `onPick(name)` when a name is clicked.
-function Pick.Make(parent, box, onPick)
+-- The list under `box`; `onPick(name)` when a name is clicked. find(q): other names than the guild's.
+function Pick.Make(parent, box, onPick, find)
     local list = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     list:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 0, -2)
     list:SetSize(Pick.W, Pick.ROW_H * Pick.ROWS + 4)
@@ -105,15 +106,15 @@ function Pick.Make(parent, box, onPick)
     end
     local P = { frame = list }
     function P.Fill(q)
-        found = Pick.Find(q)
+        found = (find or Pick.Find)(q)
         if #found == 0 or (#found == 1 and found[1].name:lower() == (q or ""):lower()) then list:Hide(); return end
         for i, b in ipairs(rows) do
             local m = found[i]
             b.name = m and m.name or nil
             if m then
                 local r, g, bl = classColour(m.class)
-                b.text:SetText(string.format("|cff%02x%02x%02x%s|r  |cff8c8c8cL%d%s|r", r * 255, g * 255, bl * 255,
-                    m.name, m.level or 0, m.online and "" or ", offline"))
+                b.text:SetText(string.format("|cff%02x%02x%02x%s|r  |cff8c8c8c%s%s|r", r * 255, g * 255, bl * 255, m.name,
+                    (m.level or 0) > 0 and "L" .. m.level or "", m.online and "" or ", offline"))
             end
             b:SetShown(m ~= nil)
         end
@@ -132,7 +133,7 @@ local function formOf(mine)
     if type(mine) == "table" and not mine.off then
         local d = {}
         for k, v in pairs(mine.d or {}) do d[k] = v end
-        return { r = mine.r, l = mine.l, s = mine.s, n = mine.n, w = mine.w, d = next(d) and d or nil, b = mine.b }
+        return { r = mine.r, l = mine.l, e = mine.e, s = mine.s, n = mine.n, w = mine.w, d = next(d) and d or nil, b = mine.b }
     end
     return { r = "", l = nil, s = 0, n = 2, w = "NNNNNNN", d = nil, b = nil }
 end
@@ -189,11 +190,23 @@ local function buildMine(panel)
     end
     local lead = keep(UI:CreateCheckbox(content, "I can lead a raid (an officer approves it)"))
     lead:SetPoint("TOPLEFT", LEFT + 3 * 116 + 12, -y + 1)
-    lead.checkbox.onChanged = function(_, on) form.l = on and true or nil end
+    lead.checkbox.onChanged = function(_, on)
+        form.l = on and true or nil
+        if on then form.e = nil end
+        refresh()
+    end
     y = y + 28
     local roleHint = keep(text("Click the roles in the order you like them. Tanks and healers name a second role too.",
         11, colour("label", 0.7, 0.7, 0.7)))
-    y = y + 26
+    y = y + 20
+    local reserve = keep(UI:CreateCheckbox(content, "Reserve raid lead: I can lead in an emergency, when nobody else can"))
+    reserve:SetPoint("TOPLEFT", LEFT, -y)
+    reserve.checkbox.onChanged = function(_, on)
+        form.e = on and true or nil
+        if on then form.l = nil end
+        refresh()
+    end
+    y = y + 30
 
     -- Raids.
     section("Raids I want")
@@ -223,7 +236,7 @@ local function buildMine(panel)
     y = y + 30
 
     -- The week.
-    section("My week (server time, raids 20:00 to 22:00)")
+    section("My week (raids " .. (Plan and Plan.TimeLabel and Plan.TimeLabel(Org.Cfg()) or "20:00 to 22:00 server time") .. ")")
     local dayBtns = {}
     -- Two rows (four days, then three): "Wed · Backup only" needs room (admin, 2026-12-04).
     for i = 1, 7 do
@@ -352,6 +365,7 @@ local function buildMine(panel)
             UI:SetSelected(b, at and true or false)
         end
         lead.checkbox:SetChecked(form.l and true or false)
+        reserve.checkbox:SetChecked(form.e and true or false)
         for _, raid in ipairs(Org.RAIDS) do
             raidBoxes[raid.bit].checkbox:SetChecked(math.floor((form.s or 0) / raid.bit) % 2 == 1)
         end

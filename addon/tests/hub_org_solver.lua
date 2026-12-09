@@ -160,4 +160,89 @@ check(steps2 > 30 and key(run:Result()) == a1, "paused solves give the same week
 check(S.Solve({ players = list, seed = 42 }).value >= S.SolvePlain({ players = list }).value, "best of tries is at least the plain solve")
 check(S.pyround(2.5) == 2 and S.pyround(3.5) == 4 and S.pyround(2.6) == 3, "Python's rounding")
 
+-- First come, first served: one damage dealer too many.
+local function firstCase(change)
+  local l = ten()
+  for i, p in ipairs(l) do p.signed = 1000 + i end
+  l[11] = P("Extra", "Mage", { "D" }, nil, { signed = 2000 })
+  change(l)
+  local rr = S.Solve({ players = l, seed = 3, pins = l.pins })
+  check(#rr.raids == 1 and #rr.raids[1].seats == 10, "first come: one full 10")
+  return seatsOf(rr.raids[1]), rr
+end
+local f1, r1 = firstCase(function() end)
+check(not f1.Extra and r1.reasons.Extra, "the last to sign up sits out")
+f1 = firstCase(function(l) l[11].signed = 500; l[8].signed = 3000; l[11].avail = "CNNNNNN" end)
+check(f1.Extra == "D" and not f1.DpsD, "the first to sign up has a seat, the last one none")
+f1 = firstCase(function(l) l[11].satout = true end)
+check(f1.Extra == "D" and not f1.DpsF, "sat out last week goes before the time")
+f1 = firstCase(function(l) for i = 1, 4 do l[i].signed = 9000 end end)
+check(f1.Lead and f1.Tank == "T" and f1.HealA == "H" and f1.HealB == "H" and not f1.Extra, "late tanks, healers and the lead keep their seats")
+f1 = firstCase(function(l) l.pins = { seats = { { id = "Extra", size = 10, gid = 0, role = "D" } } } end)
+check(f1.Extra == "D", "a raider an officer put in stays")
+-- A raid without a lead (admin, 2026-12-09): planned all the same; a reserve lead leads it when there is one; a night
+-- with an approved lead comes first.
+list = ten(); list[1].lead = nil
+r = S.Solve({ players = list }).raids
+check(#r == 1 and #r[1].seats == 10 and r[1].lead == nil, "no lead, still a raid")
+list[6].reserve = true
+check(S.Solve({ players = list }).raids[1].lead == "DpsB", "the reserve leads")
+list[1].lead = true
+check(S.Solve({ players = list }).raids[1].lead == "Lead", "an approved lead goes first")
+list = ten("WCNNNNN"); list[1].avail = "NCNNNNN"; list[2].roles = { "T", "D" }; list[6].reserve = true
+list[#list + 1] = P("Tank3", "Warrior", { "T", "D" }, "WCNNNNN")
+r = S.Solve({ players = list }).raids
+check(#r == 1 and r[1].night == 2 and r[1].lead == "Lead", "the night the lead can come")
+f1, r1 = firstCase(function(l) l[1].lead = nil; l[6].reserve = true; l[6].signed = 9000 end)
+check(f1.DpsB and r1.raids[1].lead == "DpsB", "a late reserve lead keeps the seat when nobody else leads")
+-- Sizes side by side (admin, 2026-12-09): a 40 on one night, two 20s on another, four 10s on a third; and on one
+-- night a 20 and a 10 when that is what the players allow.
+do
+  local CL = { "Warrior", "Priest", "Mage", "Rogue", "Hunter", "Warlock", "Druid", "Paladin", "Shaman" }
+  local function group(tag, n, avail, sizes, tanks, heals)
+    local out = {}
+    for i = 1, n do
+      local roles = i <= tanks and { "T", "D" } or (i <= tanks + heals and { "H", "D" } or { "D" })
+      out[i] = P(tag .. i, CL[i % #CL + 1], roles, avail, { sizes = sizes })
+    end
+    return out
+  end
+  local all = {}
+  for _, g in ipairs({ group("A", 40, "WNNNNNN", { 40 }, 5, 8), group("B", 40, "NWNNNNN", { 20 }, 6, 8),
+    group("C", 40, "NNWNNNN", { 10 }, 8, 8) }) do for _, p in ipairs(g) do all[#all + 1] = p end end
+  local per = {}
+  for _, raid in ipairs(S.Solve({ players = all, seed = 5 }).raids) do
+    per[raid.night .. "/" .. raid.size] = (per[raid.night .. "/" .. raid.size] or 0) + 1
+    check(raid.full, "every raid full: " .. raid.size .. " on " .. raid.night)
+  end
+  check(per["1/40"] == 1 and per["2/20"] == 2 and per["3/10"] == 4, "a 40, two 20s and four 10s")
+  local one = group("D", 30, "WNNNNNN", { 10, 20 }, 6, 6)
+  for _, p in ipairs(one) do p.max_nights = 1 end
+  local sizes = {}
+  for _, raid in ipairs(S.Solve({ players = one, seed = 5 }).raids) do sizes[#sizes + 1] = raid.size .. "@" .. raid.night end
+  table.sort(sizes)
+  check(table.concat(sizes, ",") == "10@1,20@1", "a 20 and a 10 on the same night: " .. table.concat(sizes, ","))
+end
+
+-- Tanks first: two tanks in one 10, none in the other, is worse than one each (an empty tank seat costs more).
+do
+  local W = {}
+  for k, v in pairs(S.WEIGHTS) do W[k] = v end
+  W.tank_missing = 40
+  local l = ten("WNNNNNN")
+  l[2].avail = "NWNNNNN"
+  local r1 = S.Solve({ players = l, weights = W }).raids[1]
+  check(r1.open.T == 1, "one tank seat open")
+  local plain = S.Solve({ players = l }).value
+  check(S.Solve({ players = l, weights = W }).value < plain, "an empty tank seat costs more with tank_missing")
+end
+
+-- Five classes are enough for a 10 (admin, 2026-12-09).
+check(S.Solve({ players = ten(), classCut = 5 }).raids[1].full and S.CLASS_CUT == 5, "the cut is five")
+
+-- The displaced raider is the same whoever asks twice.
+local again = S.Start({ players = list, seed = 42 })
+while not again:Step() do end
+check(key(again:Result()) == key(again:Result()), "the result can be read twice")
+
 print("ok")

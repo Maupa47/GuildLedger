@@ -5,7 +5,7 @@ Pure logic, no Discord: what each forum post should say (`wanted`), and which wr
 thread, messages and hash in `directory_posts`.
 
 Posts:
-- one per linked Discord user: title = the main's name, tag = the main's class, one line per character;
+- one per Discord user with characters (linked, or named in the sign-up: "not verified"): title = the main's name, tag = the main's class, one line per character;
 - "Not linked yet" posts in fixed alphabetical blocks for every other guild character, so all are listed;
 - one help post that explains /whois and right-click → Apps → Characters.
 A user whose characters all left the guild gets "left the guild" for the grace period, then the post goes.
@@ -22,6 +22,7 @@ from typing import Any
 
 from ..store import Archive
 from .common import esc
+from .link import _DDL as LINK_DDL
 
 WRITES_PER_ROUND = 10
 MAX_MESSAGE = 1900          # one Discord message: 2000 characters; a little room
@@ -60,6 +61,8 @@ def char_line(c: dict[str, Any], template: str | None, main: bool = False) -> st
         bits.append(f"{lvl or '?'} {esc(cls)}".strip())
     if c.get("rank_name"):
         bits.append(esc(c["rank_name"]))
+    if c.get("verified") is False:   # named in the sign-up, not linked in game
+        bits.append("not verified")
     if not c.get("in_guild", 1):
         bits.append("left the guild")
     elif c.get("last_seen"):
@@ -117,9 +120,10 @@ class Write:
 HELP_TEXT = ("**Find a character**\n"
              "- `/whois character:` tells who plays a character (start typing, names are suggested).\n"
              "- Right-click a member → **Apps** → **Characters** shows all their characters.\n"
-             "- Each member who linked their characters has a post here, titled with their main.\n"
-             "- Characters nobody linked yet are listed in the **Not linked yet** posts.\n"
-             "Not here yet? Type `/link` and follow the steps.")
+             "- Each member who named or linked their characters has a post here, titled with their main.\n"
+             "- \"Not verified\" means: named in the sign-up, not linked in game yet.\n"
+             "- Characters nobody linked or named yet are listed in the **Not linked yet** posts.\n"
+             "Not here yet? Press **Verify**, or type `/link` and follow the steps.")
 
 
 class Directory:
@@ -131,6 +135,7 @@ class Directory:
         self.a, self.now = archive, now
         self.db = archive.db
         self.db.executescript(_DDL.format(table=self.TABLE))
+        self.db.executescript(LINK_DDL)   # links and claims
 
     # ------------------------------------------------------------------ what the forum should show
 
@@ -138,13 +143,16 @@ class Directory:
         """Every post the forum should have now. `mains` = {user: chosen main guid} (Links.main_of)."""
         mains = mains or {}
         rows = [dict(r) for r in self.db.execute(
-            "SELECT l.discord_user_id AS uid, l.name AS lname, l.linked_at, l.guild, l.guid, m.name, m.level,"
-            " m.class, m.rank_name, m.rank_index, m.last_seen, m.in_guild FROM links l"
+            "SELECT l.discord_user_id AS uid, l.name AS lname, l.linked_at, l.guild, l.guid, l.verified, m.name, m.level,"
+            " m.class, m.rank_name, m.rank_index, m.last_seen, m.in_guild FROM (SELECT discord_user_id, name, linked_at,"
+            " guild, guid, 1 AS verified FROM links UNION ALL SELECT discord_user_id, name, claimed_at, guild, guid, 0"
+            " FROM claims c WHERE NOT EXISTS (SELECT 1 FROM links x WHERE x.guild=c.guild AND x.guid=c.guid)) l"
             " LEFT JOIN members m ON m.guild=l.guild AND m.guid=l.guid ORDER BY l.discord_user_id")]
         by_user: dict[int, list[dict[str, Any]]] = {}
         linked: set[tuple[str, str]] = set()
         for r in rows:
             r["name"] = r["name"] or r["lname"]
+            r["verified"] = bool(r["verified"])
             r["in_guild"] = r["in_guild"] if r["in_guild"] is not None else 0
             by_user.setdefault(r["uid"], []).append(r)
             if r["guid"]:
@@ -159,7 +167,7 @@ class Directory:
                     continue  # gone: the post is removed
             pool = inside or chars
             main = next((c for c in pool if c["guid"] == mains.get(uid)), None) or max(
-                pool, key=lambda c: (c["level"] or 0, -(c["linked_at"] or 0)))
+                pool, key=lambda c: (c["verified"], c["level"] or 0, -(c["linked_at"] or 0)))
             others = sorted((c for c in chars if c is not main),
                             key=lambda c: (-(c["in_guild"] or 0), -(c["level"] or 0), c["name"]))
             header = f"<@{uid}>" + ("" if inside else " - left the guild")

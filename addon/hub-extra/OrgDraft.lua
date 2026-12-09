@@ -46,7 +46,8 @@ function Plan.Propose(week, mode, done, progress)
     local o = Plan.DB()
     local old = o and o.drafts[week]
     local input = Pool.SolverSettings(cfg)
-    input.players = built.pool
+    local closed = Plan.Closed(week)
+    input.players = Plan.WithoutClosed(built.pool, closed)
     input.mode = mode
     input.last = mode == "keep" and Plan.LastForSolver(week) or nil
     input.pins = Plan.SolverPins(old)
@@ -67,7 +68,7 @@ function Plan.Propose(week, mode, done, progress)
                 if draft.pins and draft.pins[raid.id .. "|" .. s.k] then s.pin = true end
             end
         end
-        Plan.FillGuests(draft, built.guests, cfg)
+        Plan.FillGuests(draft, Plan.WithoutClosed(built.guests, closed), cfg)
         if o then o.drafts[week] = draft end
         if done then done(draft) end
     end
@@ -113,6 +114,22 @@ function AmazingHub:CreateOrgDraft(frame)
         b:SetPoint("TOPLEFT", LEFT + (i - 1) * 206, -y)
         b:SetScript("OnClick", function() mode = m[1]; refresh() end)
         modeBtns[m[1]] = b
+    end
+    y = y + 30
+    -- 2026-12-09 (admin): a night can be closed for a week, e.g. the raid opens later than the reset
+    local closedLabel = text("No raids on:", 12)
+    closedLabel:SetWidth(90)
+    local dayBtns = {}
+    for i = 1, 7 do
+        local b = UI:CreateButton(content, "", 84, 22)
+        b:SetPoint("TOPLEFT", LEFT + 94 + (i - 1) * 88, -y + 3)
+        b:SetScript("OnClick", function(self)
+            local c = Plan.Closed(week)
+            c[i] = not c[i] or nil
+            note = c[i] and "No raids on that night. Press Propose again." or "That night is open again."
+            refresh()
+        end)
+        dayBtns[i] = b
     end
     y = y + 30
     local propose = UI:CreateButton(content, "Propose", 130, 24)
@@ -240,6 +257,11 @@ function AmazingHub:CreateOrgDraft(frame)
         if not hasLast and mode == "keep" then mode = "fresh" end
         for k, b in pairs(modeBtns) do UI:SetSelected(b, k == mode) end
         modeBtns.keep:SetEnabled(hasLast)
+        local closed = Plan.Closed(week)
+        for i, b in ipairs(dayBtns) do
+            b.label:SetText(dateLabel(Org.WeekFirstDay(week) + i - 1))
+            UI:SetSelected(b, closed[i] == true)
+        end
         local draft, pub = current(), Plan.Published(week)
         propose.label:SetText(draft and "Propose again (pins kept)" or "Propose")
         propose:SetEnabled(not busy)
@@ -251,6 +273,7 @@ function AmazingHub:CreateOrgDraft(frame)
         local built, cfg = poolFor(week)
         local leads = Org.Leads()
         local plan = draft or pub
+        if plan then Plan.SortRaids(plan.raids) end   -- drafts and plans kept from before 2026-12-10 too
         local yy = cardsTop
         if not plan then
             if not busy then
@@ -286,7 +309,8 @@ function AmazingHub:CreateOrgDraft(frame)
                     aText(dateLabel(Org.WeekFirstDay(week) + raid.night - 1), x, cy, CARD_W)
                 end
                 cy = cy + 22
-                aText("Lead: " .. (raid.lead and Plan.short(raid.lead) or "none"), x, cy, CARD_W, colour("label", 0.7, 0.7, 0.7))
+                aText("Lead: " .. (raid.lead and (Plan.short(raid.lead) .. (not leads[raid.lead] and Plan.IsReserve(raid.lead) and " (reserve)" or ""))
+                    or "|cffff4040none yet|r"), x, cy, CARD_W, colour("label", 0.7, 0.7, 0.7))
                 cy = cy + 16
                 local order = { T = 1, H = 2, D = 3 }
                 local seats = Plan.Copy(raid.seats)
@@ -364,17 +388,35 @@ function AmazingHub:CreateOrgDraft(frame)
                 if col >= perRow then col = 0; rowTop = rowTop + rowH + 12; rowH = 0 end
             end
             yy = rowTop + rowH + 16
-            -- the raiders without a raid, and why
-            local without = {}
-            for key, bySize in pairs(plan.reasons or {}) do
-                for size, why in pairs(bySize) do
-                    without[#without + 1] = string.format("%s, the %d: %s", Plan.short(key), size, why)
+            -- 2026-12-09 (admin): who has no raid at all this week, and who has no 10 or no 20 (looks for a group);
+            -- guests too: the leftovers may form a group together
+            local cover = Plan.Coverage(plan, built.all, (not draft) and Plan.Answers(week) or nil)
+            local function block(fs) yy = yy + math.max(16, (fs.GetStringHeight and fs:GetStringHeight() or 12) + 4) end
+            if #cover.none == 0 then
+                local r, g, b = colour("success", 0.3, 0.9, 0.3)
+                aText("Everyone who signed up has at least one raid this week.", LEFT, yy, 700, r, g, b, 12)
+                yy = yy + 20
+            else
+                local r, g, b = colour("danger", 1, 0.3, 0.3)
+                aText(string.format("No raid at all this week: %d", #cover.none), LEFT, yy, 700, r, g, b, 12)
+                yy = yy + 20
+                for _, e in ipairs(cover.none) do
+                    block(aText(e.name .. (e.guest and " [guest]" or "") .. (e.why ~= "" and (": " .. e.why) or ""), LEFT + 10, yy, 690))
                 end
             end
-            table.sort(without)
-            aText(#without > 0 and "Without a raid" or "Everyone who asked has a raid.", LEFT, yy, 400, 1, 0.82, 0, 12)
-            yy = yy + 20
-            for _, line in ipairs(without) do aText(line, LEFT, yy, 700); yy = yy + 16 end
+            yy = yy + 8
+            for _, size in ipairs({ 10, 20 }) do
+                local list = cover.missing[size] or {}
+                if #list > 0 then
+                    aText(string.format("No %d-man (%s) for %d: they can look for a group", size, Plan.raidName(size), #list), LEFT, yy, 700,
+                        1, 0.82, 0, 12)
+                    yy = yy + 20
+                    local names = {}
+                    for _, e in ipairs(list) do names[#names + 1] = e.name .. (e.guest and " [guest]" or "") .. (e.why ~= "" and (" (" .. e.why .. ")") or "") end
+                    block(aText(table.concat(names, ", "), LEFT + 10, yy, 690))
+                    yy = yy + 6
+                end
+            end
         end
         for i = nT + 1, #texts do texts[i]:Hide() end
         for i = nD + 1, #dds do dds[i]:Hide() end

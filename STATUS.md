@@ -38,14 +38,20 @@ round "Raid evening" RE-1 to RE-20); release steps: OPEN.md 7. The first raid is
 0 drop sources yet; item file 298 KB. The plan's default answers A to G are in use. Checks B0-1 to B6-2 pending. Deploy
 the bot before releasing the companion.**
 
+**0.9.5 (2026-12-10): raids only for those seated (calendar, This week), raids in date order, closed nights, tanks
+first and five classes in a 10, who has no raid in Draft, the short alt tag on again, officers may cancel any craft
+order; the admin's data editor `/amzfix` (developer addon). Checks C10 to C14 in docs/dev/TEST_NOW.md.**
+
 **0.9.0 released 2026-12-05 (CurseForge). 0.9.1 (2026-12-05): the guided tour (`addon/hub-extra/Tour.lua`, Tour.VERSION 2,
 so everyone sees it once more); checks P9-1 to P9-1k.**
 
-**Paused 2026-12-01 by the admin, come back to it after loot and raid organisation:** Sign-up 2 in Discord
-(docs/dev/signup-instructions.md). Done: F0 and F1 (below, not committed when paused, not deployed). Still to
-do: deploy and run F0-1 to F0-5 in `docs/dev/INGAME_TESTS.md`; phases F2 (the conversation, `/setup signup`),
-F3 (roles), F4 (character display), F5 (guides, release). Also open: the admin's answer on Discord server tags
-(Discord's own guild tags cannot be given by a bot; the bot could reward wearing one with a role).
+**Sign-up 2 in Discord (docs/dev/signup-instructions.md): F0 to F5 built (F2 to F5 on 2026-12-08), not deployed, not
+tested.** `community/signup_ui.py` (the conversation), `titles.py` (class and menu roles), `roles.sync_roles` (the one
+place that decides roles), `/setup signup`, characters shown as "not verified". **Off until
+`/setup signup state:on`**, so a deploy changes nothing for members; without the Server Members Intent the bot starts
+anyway. To use it: SERVER.md section 3 and the round "Sign-up
+round 2" (S0 to S20). Also open: the admin's answer on Discord server tags (Discord's own guild tags cannot be given by
+a bot; the bot could reward wearing one with a role).
 
 **Now (2026-12-01):** loot (docs/dev/loot-instructions.md, phases L0 to L6) and raid organisation
 (docs/dev/organisation-instructions.md, phases O0, O2, O1, O3 to O6). Raids open 2026-12-09.
@@ -130,8 +136,7 @@ explained to its owner by private message, or by /link and "Get my link code" wh
 Phase F1 built 2026-12-01: `bot/guildledger_bot/community/signup.py` (claims, the class question with its limits,
 protected ranks, guests, pending entries approved by an officer or by a later member list, a link displacing a
 claim, release after leaving the server), `link.main_of` and `/main` know claimed characters; tests in
-bot/tests/test_signup.py. Nothing uses it in Discord yet (phase F2). Next: deploy F0, the admin repeats C5, C8,
-C10, C11, C12 (F0-1 to F0-5); phase F2, the conversation.
+bot/tests/test_signup.py. F2 to F5: see above.
 
 **Built after 0.7.0, not released, not tested in game (2026-11-26):** the Now page as widgets
 (`addon/hub-extra/NowWidgets.lua`, Settings > Interface > Now page), "Search members", no website link,

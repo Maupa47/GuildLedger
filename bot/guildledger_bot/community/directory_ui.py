@@ -27,7 +27,7 @@ async def directory_round(bot: "LedgerBot") -> int:
 
     def plan():
         mains = {}
-        for uid in bot._links.linked_users():
+        for uid in bot._links.users_with_characters():
             m = bot._links.main_of(uid)
             if m:
                 mains[uid] = m["guid"]

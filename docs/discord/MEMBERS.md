@@ -1,16 +1,29 @@
 # In the guild's Discord: what members do
 
+> Admin: section 1 describes the new sign-up. Post it only after `/setup signup state:on`.
+
 For every member. The admin guide is [SERVER.md](SERVER.md). The sections below can be pasted into Discord.
 
 ## 1. Get in
 
-Press **Verify** in the welcome channel and press the button the message names. You then get the member role and
-a private message from the bot with the next steps. (No private message? It is shown right after the check
-instead. Discord: *Privacy Settings → Direct Messages* lets the server's bot write to you.)
+Press **Verify** in the welcome channel. The bot asks you a few things in a message only you can see:
 
-## 2. Link your WoW character
+1. **A quick check** that you are a person: press the button it names.
+2. **Who are you?** Press **I play in the guild**, or **I am a guest** (guests get the voice channels, and are done).
+3. **Your main character:** type its name, press it in the list, choose its class. Not on the list? You may have joined
+   only today: press **Not on the list** and an officer looks at it.
+4. **Your other characters**, if you like.
+5. **Languages and interests**, if you like. Then **Finish**.
 
-1. Press **Get my link code** in the bot's message, or type `/link`.
+You are in: the voice channels and the Discord guild chat are open, and your nickname becomes your main. Stopped half-way,
+or something to change? Press **Verify** again: it goes on where you were, and later shows your characters.
+
+## 2. Link your character in game
+
+This opens **the rest of the server** (in-game guild chat, forums, guild bank, your rank) and shows that the character
+really is yours.
+
+1. Press **Get my link code** in the bot's message (or **Verify**, then the same button), or type `/link`.
 2. In WoW, on your character:
    - **with the guild's addon pack** (Amazing Forever Guild Pack): type `/gl link CODE` (or paste it in the hub's
      Ledger tab). The code works 30 minutes.
@@ -21,8 +34,7 @@ instead. Discord: *Privacy Settings → Direct Messages* lets the server's bot w
 4. Your other characters on the same WoW account are offered by themselves the next time you log in on them
    (with the addon pack).
 
-Afterwards your server nickname becomes your main character, your guild rank gives your role, and you are offered
-the role menus. Choose your main with `/main character:`.
+Afterwards your guild rank gives your role. Choose your main with **Verify** → **Change main**, or `/main character:`.
 
 ## 3. Pick roles
 
@@ -51,8 +63,14 @@ The loot rules themselves are in the game: `/amazing`, tab **Loot**, **Rules**.
 
 ## Pinned post
 
-> **Welcome!** To see the guild channels: press **Verify** in #welcome, then link your WoW character:
-> press **Get my link code** in the bot's message (or type `/link`), then in WoW type `/gl link CODE`
-> (with the Amazing Forever Guild Pack) or write `!link CODE` in guild chat. Confirm in the bot's message.
-> Your nickname and rank role follow by themselves. Roles: #pick-roles. Find someone: `/whois`, or right-click →
+> **Welcome!** Press **Verify** in #welcome and tell the bot which character you play (or that you are a guest). Voice
+> and the Discord guild chat open at once. For everything else, link your character in game: press **Get my link code**,
+> then in WoW type `/gl link CODE` (with the Amazing Forever Guild Pack) or write `!link CODE` in guild chat, and confirm
+> in the bot's message. Roles: #pick-roles. Find someone: `/whois`, or right-click →
 > Apps → Characters. Who can craft something: `/craft`. What the guild bank holds: `/bank`.
+
+## Post for members who are here already
+
+> **New: tell the bot which characters you play.** Press **Verify** in #welcome once more: it takes a minute and nobody
+> loses anything. You pick your main and your alts, your languages and interests; your nickname becomes your main. If you
+> have not linked your character in game yet, press **Get my link code** there: that gives you your rank here.

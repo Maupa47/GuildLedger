@@ -12,6 +12,7 @@ if type(AmazingHub) == "table" then AmazingHub.OrgSolver = S end   -- tests take
 
 local floor = math.floor
 
+S.CLASS_CUT = 5     -- a 10 wants this many classes (admin, 2026-12-09; the prototype: 6)
 S.DAYS = { "Wed", "Thu", "Fri", "Sat", "Sun", "Mon", "Tue" }
 S.ORDER = { 40, 20, 10 }   -- decision 9
 
@@ -27,10 +28,12 @@ S.WEIGHTS = {
     role = { 4, 2, 0 },   -- first, second, third choice of role
     satout = 8,           -- sat out last week: placed first
     buddy = 5,            -- "I'd like to raid with ..." is in the group
-    class_missing = 20,   -- a new class while a 10 has fewer than six
+    class_missing = 20,   -- a new class while a 10 has fewer than CLASS_CUT classes
     class_extra = 3,      -- a new class above six
     scarce = 6,           -- a possible tank or healer used up as damage while those are short
     seat_missing = 15,    -- an empty tank or healer seat
+    lead_missing = 25,    -- a raid without a lead, in the week's value (not in the prototype: there it was no raid)
+    lead_reserve = 10,    -- a raid led by a reserve lead
 }
 S.MIN_FILL = { [40] = 0.6, [20] = 0.9, [10] = 0.9 }   -- decision 10
 S.TRIES, S.JITTER, S.SEAT_LEVEL = 30, 4, 60
@@ -81,10 +84,11 @@ end
 --       buddy = id, level }. Unknown or bad fields fall back to harmless values.
 local function makePlayer(src)
     local p = {
-        id = src.id, cls = src.cls or "?", roles = {}, lead = src.lead and true or false, sizes = {},
+        id = src.id, cls = src.cls or "?", roles = {}, lead = src.lead and true or false,
+        reserve = src.reserve and not src.lead and true or false, sizes = {},
         max_nights = tonumber(src.max_nights) or 0, avail = {}, ilvl = tonumber(src.ilvl) or 0,
         satout = src.satout and true or false, buddy = src.buddy, level = tonumber(src.level),
-        nights = {}, nightCount = 0, placed = {}, out = {},
+        signed = tonumber(src.signed), nights = {}, nightCount = 0, placed = {}, out = {},
     }
     for _, r in ipairs(src.roles or {}) do
         if (r == "T" or r == "H" or r == "D") and not indexOf(p.roles, r) then p.roles[#p.roles + 1] = r end
@@ -117,7 +121,7 @@ Roster.__index = Roster
 
 local function newRoster(ctx, size, night, gid)
     return setmetatable({ ctx = ctx, size = size, night = night, gid = gid, members = {}, ids = {}, classes = {},
-        nclasses = 0, count = { T = 0, H = 0, D = 0 }, has_lead = false, score = 0 }, Roster)
+        nclasses = 0, count = { T = 0, H = 0, D = 0 }, has_lead = false, has_reserve = false, score = 0 }, Roster)
 end
 
 function Roster:add(p, role, s)
@@ -126,6 +130,7 @@ function Roster:add(p, role, s)
     if not self.classes[p.cls] then self.classes[p.cls] = true; self.nclasses = self.nclasses + 1 end
     self.count[role] = self.count[role] + 1
     self.has_lead = self.has_lead or p.lead
+    self.has_reserve = self.has_reserve or p.reserve
     self.score = self.score + s
 end
 
@@ -154,7 +159,7 @@ function Roster:open_seats()
 end
 
 function Roster:viable()
-    return self.has_lead and #self.members >= self.ctx.minFill[self.size] * self.size - 1e-9
+    return #self.members >= self.ctx.minFill[self.size] * self.size - 1e-9
         and self.count.T >= 1 and self.count.H >= 1
 end
 
@@ -180,7 +185,7 @@ local function seat_score(ctx, p, role, r, scarce)
     if p.satout then s = s + W.satout end
     if not r.classes[p.cls] then
         if r.size == 10 then
-            s = s + ((r.nclasses < 6) and W.class_missing or W.class_extra)
+            s = s + ((r.nclasses < r.ctx.classCut) and W.class_missing or W.class_extra)
         else
             s = s + 1
         end
@@ -231,8 +236,13 @@ local function build_roster(ctx, players, size, night, gid, scarce, keep)
         local leads = {}
         for _, c in ipairs(cands) do if c.lead then leads[#leads + 1] = c end end
         local p, s, role = best({ "T", "H", "D" }, leads)
-        if p == nil then return nil end
-        r:add(p, role, s)
+        if p == nil and not r.has_reserve then   -- a reserve lead; else the raid is planned without one (admin, 2026-12-09)
+            local spare = {}
+            for _, c in ipairs(cands) do if c.reserve then spare[#spare + 1] = c end end
+            p, s, role = best({ "T", "H", "D" }, spare)
+        end
+        if p == nil and ctx.needLead then return nil end   -- the prototype's rule (tests)
+        if p ~= nil then r:add(p, role, s) end
     end
     -- 2. the scarce seats first: tanks to the minimum, then healers
     while r.count.T < t.tmin do
@@ -263,7 +273,10 @@ local function build_roster(ctx, players, size, night, gid, scarce, keep)
         r:add(top, top_role, top_s)
     end
     local o = r:open_seats()
-    r.score = r.score - ctx.W.seat_missing * (o.T + o.H)
+    -- an empty tank seat costs more than a healer's: tanks are the hardest to find (admin, 2026-12-09)
+    r.score = r.score - (ctx.W.tank_missing or ctx.W.seat_missing) * o.T - ctx.W.seat_missing * o.H
+    -- raids with a lead are formed first, then those with a reserve lead
+    if not r.has_lead then r.score = r.score - (r.has_reserve and 10000 or 20000) end
     return r
 end
 
@@ -370,6 +383,7 @@ local function balance(rosters, max_steps)
                         for j = 1, #b.members do
                             local q, rq = b.members[j][1], b.members[j][2]
                             local skip = rp ~= rq or p.lead or q.lead
+                                or (p.reserve and not a.has_lead) or (q.reserve and not b.has_lead)
                                 or (p.buddy ~= nil and a.ids[p.buddy]) or (q.buddy ~= nil and b.ids[q.buddy])
                             if not skip and a.night ~= b.night then
                                 if p.nights[b.night] or q.nights[a.night] then
@@ -383,7 +397,7 @@ local function balance(rosters, max_steps)
                             if not skip then
                                 local ca, nca = classesWithout(a, i, q.cls)
                                 local cb, ncb = classesWithout(b, j, p.cls)
-                                if nca < math.min(6, a.nclasses) or ncb < math.min(6, b.nclasses) then skip = true end
+                                if nca < math.min(a.ctx.classCut, a.nclasses) or ncb < math.min(b.ctx.classCut, b.nclasses) then skip = true end
                                 if not skip then
                                     local na = mean_ilvl(a) + (q.ilvl - p.ilvl) / #a.members
                                     local nb = mean_ilvl(b) + (p.ilvl - q.ilvl) / #b.members
@@ -442,7 +456,10 @@ local function plan_value(ctx, plan)
     for _, size in ipairs(ctx.order) do
         for _, r in ipairs(plan[size] or {}) do
             local o = r:open_seats()
-            v = v - W.seat_missing * (o.T + o.H)
+            v = v - (W.tank_missing or W.seat_missing) * o.T - W.seat_missing * o.H
+            if not r.has_lead then
+                v = v - (r.has_reserve and (W.lead_reserve or S.WEIGHTS.lead_reserve) or (W.lead_missing or S.WEIGHTS.lead_missing))
+            end
             for _, m in ipairs(r.members) do
                 local p, role = m[1], m[2]
                 v = v + ((p.avail[r.night] == "W") and W.want or W.can) + W.role[indexOf(p.roles, role)]
@@ -463,6 +480,7 @@ local function prepare(input)
     local ctx = {
         T = input.templates or S.TEMPLATES, W = input.weights or S.WEIGHTS, minFill = input.minFill or S.MIN_FILL,
         order = input.order or S.ORDER, seatLevel = input.seatLevel or S.SEAT_LEVEL,
+        needLead = input.needLead == true, classCut = tonumber(input.classCut) or S.CLASS_CUT,
         mode = input.mode == "keep" and "keep" or "fresh", balance = input.balance ~= false,
         tries = input.tries or S.TRIES, jitterOf = input.jitter or S.JITTER, rng = S.NewRandom(input.seed or 1),
     }
@@ -577,19 +595,104 @@ local function restore(players, snap)
     end
 end
 
+-- First come, first served (admin, 2026-12-08; not in the prototype, idle for players without `signed`). On the
+-- finished week, somebody without a seat takes the same role's seat from whoever comes after them: those who sat
+-- out last week first (decision 15), then by the time of the sign-up. Never from a lead, a pinned raider or, in
+-- keep groups, a member of last week's group; never when a 10 would fall under six classes.
+local function before(a, b)
+    if not a.signed or not b.signed then return false end
+    if a.satout ~= b.satout then return a.satout end
+    return a.signed < b.signed
+end
+
+local function firstCome(ctx, plan)
+    local fixed = {}
+    local function fix(size, gid, members)
+        for _, m in ipairs(members) do fixed[size .. ":" .. gid .. ":" .. tostring(m[1].id)] = true end
+    end
+    for size, map in pairs(ctx.keep) do
+        for gid, members in pairs(map) do fix(size, gid, members) end
+    end
+    if ctx.mode == "keep" then
+        for size, raids in pairs(ctx.last) do
+            for _, old in ipairs(raids) do fix(size, old.gid, old.members) end
+        end
+    end
+    local line = {}
+    for _, p in ipairs(ctx.players) do if p.signed then line[#line + 1] = p end end
+    table.sort(line, function(a, b)
+        if before(a, b) then return true end
+        if before(b, a) then return false end
+        return tostring(a.id) < tostring(b.id)
+    end)
+    local function swapOne()
+        for _, size in ipairs(ctx.order) do
+            for _, p in ipairs(line) do
+                local roster, at, last
+                for _, r in ipairs(plan[size] or {}) do
+                    if eligible(p, size, r.night, r.gid) then
+                        for k, m in ipairs(r.members) do
+                            local q = m[1]
+                            if before(p, q) and hasRole(p, m[2]) and not q.lead
+                                and not (q.reserve and not r.has_lead)
+                                and not fixed[size .. ":" .. r.gid .. ":" .. tostring(q.id)]
+                                and (last == nil or before(last, q)) then
+                                local _, n = classesWithout(r, k, p.cls)
+                                if size ~= 10 or n >= ctx.classCut or n >= r.nclasses then roster, at, last = r, k, q end
+                            end
+                        end
+                    end
+                end
+                if roster then
+                    local role = roster.members[at][2]
+                    roster.classes, roster.nclasses = classesWithout(roster, at, p.cls)
+                    roster.members[at] = { p, role }
+                    roster.ids[last.id], roster.ids[p.id] = nil, true
+                    roster.has_lead = roster.has_lead or p.lead
+                    roster.has_reserve = roster.has_reserve or p.reserve
+                    dropNight(last, roster.night); last.placed[size] = nil
+                    addNight(p, roster.night); p.placed[size] = { roster.gid, roster.night, role }
+                    return true
+                end
+            end
+        end
+    end
+    local swaps = 0
+    while swaps < 2000 and swapOne() do swaps = swaps + 1 end
+    if swaps == 0 then return false end
+    -- whoever lost a seat may still fit an open one
+    for _, size in ipairs(ctx.order) do
+        for _, p in ipairs(line) do
+            for _, r in ipairs(plan[size] or {}) do
+                if eligible(p, size, r.night, r.gid) then
+                    for _, role in ipairs(p.roles) do
+                        if r:room(role) then
+                            r:add(p, role, 0)
+                            addNight(p, r.night); p.placed[size] = { r.gid, r.night, role }
+                            break
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return true
+end
+
 -- The plan as plain tables: raids, reasons, backups, value.
 local function result(ctx, plan, value)
     local raids, flat = {}, {}
     for _, size in ipairs(ctx.order) do
         for _, r in ipairs(plan[size] or {}) do
             flat[#flat + 1] = r
-            local seats, lead = {}, nil
+            local seats, lead, spare = {}, nil, nil
             for _, m in ipairs(r.members) do
                 seats[#seats + 1] = { id = m[1].id, role = m[2] }
                 if lead == nil and m[1].lead then lead = m[1].id end
+                if spare == nil and m[1].reserve then spare = m[1].id end
             end
             raids[#raids + 1] = { size = size, gid = r.gid, night = r.night, seats = seats, open = r:open_seats(),
-                full = r:complete(), lead = lead, classes = r.nclasses }
+                full = r:complete(), lead = lead or spare, classes = r.nclasses }
         end
     end
     local reasons = {}
@@ -608,11 +711,12 @@ local function result(ctx, plan, value)
         for _, p in ipairs(ctx.players) do
             local a = p.avail[n]
             if (a == "W" or a == "C" or a == "B") and not p.nights[n] then
-                list[#list + 1] = { id = p.id, state = a, roles = p.roles }
+                list[#list + 1] = { id = p.id, state = a, roles = p.roles, signed = p.signed or math.huge }
             end
         end
         table.sort(list, function(x, y)
             if RANK[x.state] ~= RANK[y.state] then return RANK[x.state] > RANK[y.state] end   -- W, C, then B
+            if x.signed ~= y.signed then return x.signed < y.signed end
             return tostring(x.id) < tostring(y.id)
         end)
         backups[n] = list
@@ -659,6 +763,7 @@ function S.Start(input)
     function run:Result()
         if not self.best then return nil end
         restore(self.ctx.players, self.bestSnap)
+        if firstCome(self.ctx, self.best) then self.bestValue = plan_value(self.ctx, self.best) end
         return result(self.ctx, self.best, self.bestValue)
     end
     return run

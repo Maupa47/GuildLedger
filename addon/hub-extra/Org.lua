@@ -27,6 +27,8 @@ Org.DEFAULTS = {
     -- the solver's weights (section 7, decision 22)
     w_want = 10, w_can = 3, w_role1 = 4, w_role2 = 2, w_role3 = 0, w_satout = 8, w_buddy = 5,
     w_class_missing = 20, w_class_extra = 3, w_scarce = 6, w_seat_missing = 15,
+    w_tank_missing = 40,    -- an empty tank seat (admin, 2026-12-09: tanks first)
+    classCut = 5,           -- a 10 wants this many classes
     tries = 30,
     second10 = false, second20 = false, second40 = false,   -- a second night per size (decision 20), off
     showCores = false, showRaiders = false,                 -- the hub's old sub-tabs (ORG_AUDIT item 6)
@@ -39,7 +41,8 @@ Org.CFG_RANGE = {
     t40min = { 1, 40 }, t40max = { 1, 40 }, h40 = { 1, 40 }, fill10 = { 10, 100 }, fill20 = { 10, 100 }, fill40 = { 10, 100 },
     w_want = { -50, 50 }, w_can = { -50, 50 }, w_role1 = { -50, 50 }, w_role2 = { -50, 50 }, w_role3 = { -50, 50 },
     w_satout = { -50, 50 }, w_buddy = { -50, 50 }, w_class_missing = { -50, 50 }, w_class_extra = { -50, 50 },
-    w_scarce = { -50, 50 }, w_seat_missing = { -50, 50 }, tries = { 0, 100 },
+    w_scarce = { -50, 50 }, w_seat_missing = { -50, 50 }, w_tank_missing = { -100, 100 }, classCut = { 1, 9 },
+    tries = { 0, 100 },
 }
 Org.MAX_DATES = 20
 Org.NAME_MAX = 48
@@ -114,7 +117,9 @@ function Org.WeekdayName(days) return WEEKDAYS[(days + 4) % 7 + 1] end   -- 1970
 
 -- Fields this version reads; any other plain field a later version adds is kept as it came (FUTURE_*), so a
 -- sign-up passed on by an older client loses nothing (admin, 2026-12-04: the data must outlive changes).
-local KNOWN = { v = true, at = true, ok = true, r = true, l = true, s = true, n = true, w = true, d = true, b = true, off = true }
+local KNOWN = { v = true, at = true, ok = true, r = true, l = true, s = true, n = true, w = true, d = true, b = true, off = true,
+    e = true,    -- e: reserve lead, for emergencies (admin 2026-12-09)
+    f = true }   -- f: first signed up (first come, first served; admin 2026-12-08)
 Org.FUTURE_MAX, Org.FUTURE_TEXT = 8, 60
 local function keepFuture(rec, out)
     local n = 0
@@ -171,7 +176,9 @@ function Org.Validate(rec)
     if b ~= nil then
         if type(b) ~= "string" or #b < 2 or #b > Org.NAME_MAX or b:find("[%c|]") then return nil, "buddy" end
     end
-    return keepFuture(rec, { v = rec.v, at = rec.at, ok = ok, r = r, l = rec.l, s = rec.s, n = rec.n, w = rec.w, d = d, b = b })
+    local f = whole(rec.f, 1500000000, rec.at) and rec.f or nil   -- an odd one is dropped: `at` counts instead
+    local e = rec.e == true and not rec.l or nil
+    return keepFuture(rec, { v = rec.v, at = rec.at, ok = ok, r = r, l = rec.l, e = e, s = rec.s, n = rec.n, w = rec.w, d = d, b = b, f = f })
 end
 
 -- The dates from `todayDays` on: past ones are dropped (organisation-instructions 8 A).
@@ -476,6 +483,10 @@ function Org.Store(key, rec, src, by)
     return fresh
 end
 
+-- When a sign-up was first made: kept through changes and "still right", new after a withdrawal. Sign-ups made
+-- before this was recorded count from their last save.
+function Org.SignedAt(rec) return rec and not rec.off and (rec.f or rec.at) or nil end
+
 -- What the screen hands over; returns the saved record, or nil and a sentence for the player.
 function Org.Save(fields)
     local db, key = Org.DB(), Org.MyKey()
@@ -487,8 +498,10 @@ function Org.Save(fields)
     end
     local now = serverNow()
     local rec = {
-        v = Org.VERSION, at = now, ok = now, r = fields.r, l = fields.l and true or nil, s = fields.s, n = fields.n,
+        v = Org.VERSION, at = now, ok = now, r = fields.r, l = fields.l and true or nil,
+        e = fields.e and not fields.l or nil, s = fields.s, n = fields.n,
         w = fields.w, d = Org.DropPast(fields.d, Org.Today()), b = fields.b,
+        f = math.min(Org.SignedAt(db.mine[key]) or now, now),
     }
     if type(rec.r) ~= "string" or rec.r == "" then return nil, "Pick at least one role." end
     if #rec.r == 1 and rec.r ~= "D" then return nil, "Tanks and healers name a second role too." end
@@ -1056,11 +1069,12 @@ wire()
 
 -- Sub-tabs the pack hides (read by the patch in UI/RosterFrame.lua when the Raids tab is built; the officers'
 -- settings can show Cores and Raiders again, after a /reload).
-Org.HIDDEN_SUBS = { cores = true, raiders = true, signup = true }
+-- Sessions always (admin, 2026-12-09): the recording behind it goes on, it pays the raid-night points.
+Org.HIDDEN_SUBS = { cores = true, raiders = true, signup = true, sessions = true }
 function AmazingHub.RaidSubsHidden()
     local ok, cfg = pcall(Org.Cfg)
     if not ok then return Org.HIDDEN_SUBS end
-    return { cores = not cfg.showCores, raiders = not cfg.showRaiders, signup = not cfg.showCores }
+    return { cores = not cfg.showCores, raiders = not cfg.showRaiders, signup = not cfg.showCores, sessions = true }
 end
 
 do

@@ -53,15 +53,14 @@ probe (temporary, probably no longer needed).
 
 | Part | What | Notes |
 |---|---|---|
-| Sign-up 2 F2 to F5 | the Discord sign-up conversation, roles, character display, guides | paused by the admin on 2026-12-01 |
+| Sign-up 2 | built, **off until `/setup signup state:on`**; safe to deploy | docs/discord/SERVER.md 3, round S0 to S20 |
 | Tour | the guided tour | built for 0.9.1 (2026-12-05); checks P9-1 to P9-1k |
 
 ## 6. Questions waiting for an answer
 
-- **Loot floor:** today a guild member at -30 or below cannot ask for items, at -29 they can (and may fall to -59).
-  Should -30 instead be a hard limit, so an item that would take someone below -30 cannot be won? (officers)
+The full sheet, open and answered: [QUESTIONS.md](QUESTIONS.md).
+
 - **Discord server tags:** a bot cannot give Discord's own guild tags; it could reward wearing one with a role. Wanted?
-- **Hub first-run wizard:** its texts still mention choosing a loot model and wishlists (upstream's). Change them?
 
 ## 7. Releasing 0.9.4 (contains 0.9.1 to 0.9.3)
 
@@ -79,4 +78,4 @@ with a surname must be written there, the loot popup for a guest, the invite ste
 
 Checks B0-1 to B6-2 (docs/dev/INGAME_TESTS.md). Drop sources are empty until the first raid or dungeon. **Deploy the
 bot before the companion 0.9.4 is released.** Not built: the comparison with a loot addon (B8, optional) and a CI job
-that checks for new game data by itself (ask the admin first). Decision D (members share drops in game): no for now.
+that checks for new game data by itself (ask the admin first). Decision D (members share drops in game): yes, built (DropShare.lua).

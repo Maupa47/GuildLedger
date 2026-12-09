@@ -3597,7 +3597,7 @@ function LootMaster:RefreshRollFrame()
             line:ClearAllPoints()
             line:SetPoint("TOPLEFT", 0, -(y + (i - 1) * 14))
             line:SetWidth(TABLE_LIST_W)
-            line:SetText(string.format("%s \226\134\146 %s", AmazingHub.Compat.GetItemInfo(a.link) or a.link or "?", a.player or "?"))
+            line:SetText(string.format("%s: %s", AmazingHub.Compat.GetItemInfo(a.link) or a.link or "?", a.player or "?"))
             line:Show()
         else
             line:Hide()

@@ -120,7 +120,7 @@ local base = { boss = 10, auto = true, raid = 20, onTime = 0, late = 0, stayed =
 local function with(t) local n = {}; for k, v in pairs(base) do n[k] = v end; for k, v in pairs(t) do n[k] = v end; return n end
 local t = card(base)
 check(has(t, "Every boss: 10 points.") and has(t, "Every raid night: 20 points") and has(t, "Standby: 10") and has(t, "up to 90")
-  and has(t, "Main spec: 30 points. Off spec: 20") and has(t, "more than -30") and has(t, "outside the guild: while they have more than 0"), "the card: " .. t)
+  and has(t, "Main spec: 30 points. Off spec: 20") and has(t, "below -30 points: you need 0 for main spec, -10") and has(t, "not below 0, so 30 for main spec, 20"), "the card: " .. t)
 t = card(with({ cap = 0, os = 15, floor = -1000, auto = false, attendance = 50, special = 2 }))
 check(has(t, "no limit to how many") and has(t, "Off spec: 15") and has(t, "may go below zero") and has(t, "given by an officer")
   and has(t, "Below 50%") and has(t, "2 items go"), "other numbers")
@@ -161,11 +161,18 @@ do
   LM:RefreshRollFrame()
   check(not f.packBankBtn:IsShown() and f.awardBtn:IsShown() and has(f.decision:GetText(), "Anna pays 20 points: 30 now, 10 after."),
     "the preview: " .. tostring(f.decision:GetText()))
+  LM.rolls[AmazingHub:GetPlayerKey("Anna")].rollType = "MS"
+  local get = AmazingHub.Points.Get
+  AmazingHub.Points.Get = function() return -5 end
+  LM:RefreshRollFrame()
+  check(not f.awardBtn:IsShown() and has(f.decision:GetText(), "needs 0 for this item"), "too few points: no Award")
+  AmazingHub.Points.Get = get
   officer = false
   LM:RefreshRollFrame()
+  check(f.awardBtn:IsShown(), "Award is back")
   check(has(f.decision:GetText(), "no points are charged"), "a loot master who is no officer is told")
   officer = true
-  check(LM:BlockedLine("Anna", { k = "points", min = -29 }, { dkp = -30 }) == "[Loot] Anna: not in this roll (-30 points; needs more than -30)", "the floor in words")
+  check(LM:BlockedLine("Anna", { k = "points", min = -10 }, { dkp = -30 }) == "[Loot] Anna: not in this roll (-30 points; needs -10)", "the floor in words")
 end
 
 -- Loot > Items and the item card (docs/dev/database-instructions.md B5), on the real window

@@ -380,15 +380,17 @@ class Links:
     # ------------------------------------------------------------------ queries and unlinking
 
     def unlink(self, user_id: int, name: str | None = None) -> int:
+        """Links and claims (characters named in the sign-up) of one or all characters; how many went."""
         with self.db:
             if name:
-                cur = self.db.execute("DELETE FROM links WHERE discord_user_id=? AND lower(name)=lower(?)",
-                                      (user_id, name))
+                n = sum(self.db.execute(f"DELETE FROM {t} WHERE discord_user_id=? AND lower(name)=lower(?)",
+                                        (user_id, name)).rowcount for t in ("links", "claims"))
             else:
-                cur = self.db.execute("DELETE FROM links WHERE discord_user_id=?", (user_id,))
+                n = sum(self.db.execute(f"DELETE FROM {t} WHERE discord_user_id=?", (user_id,)).rowcount
+                        for t in ("links", "claims"))
                 self.db.execute("UPDATE link_confirms SET status='expired' WHERE discord_user_id=? AND status='open'",
                                 (user_id,))
-        return cur.rowcount
+        return n
 
     def chars(self, user_id: int) -> list[dict[str, Any]]:
         rows = self.db.execute(
@@ -412,10 +414,12 @@ class Links:
         return rows
 
     def lookup(self, name: str) -> list[dict[str, Any]]:
-        """/whois: guild characters called `name` (also ones who left), with the Discord user if linked."""
+        """/whois: guild characters called `name` (also ones who left), with the Discord user who linked it (uid) or only
+        named it in the sign-up (claimed_by)."""
         return [dict(r) for r in self.db.execute(
-            "SELECT m.name, m.level, m.class, m.rank_name, m.in_guild, m.last_seen, l.discord_user_id AS uid"
-            " FROM members m LEFT JOIN links l ON l.guild=m.guild AND l.guid=m.guid WHERE lower(m.name)=lower(?)"
+            "SELECT m.name, m.level, m.class, m.rank_name, m.in_guild, m.last_seen, l.discord_user_id AS uid,"
+            " c.discord_user_id AS claimed_by FROM members m LEFT JOIN links l ON l.guild=m.guild AND l.guid=m.guid"
+            " LEFT JOIN claims c ON c.guild=m.guild AND c.guid=m.guid WHERE lower(m.name)=lower(?)"
             " ORDER BY m.in_guild DESC", (name,))]
 
     def whois(self, name: str) -> list[tuple[int, str]]:
@@ -429,8 +433,12 @@ class Links:
         users = self.db.execute("SELECT COUNT(DISTINCT discord_user_id) FROM links").fetchone()[0]
         unlinked = [r[0] for r in self.db.execute(
             "SELECT name FROM members m WHERE in_guild=1 AND NOT EXISTS"
-            " (SELECT 1 FROM links l WHERE l.guild=m.guild AND l.guid=m.guid) ORDER BY name")]
-        return {"members": total, "linked": linked, "users": users, "unlinked": unlinked}
+            " (SELECT 1 FROM links l WHERE l.guild=m.guild AND l.guid=m.guid) AND NOT EXISTS"
+            " (SELECT 1 FROM claims c WHERE c.guild=m.guild AND c.guid=m.guid) ORDER BY name")]
+        claimed = self.db.execute(
+            "SELECT COUNT(*) FROM members m JOIN claims c ON c.guild=m.guild AND c.guid=m.guid WHERE m.in_guild=1 AND"
+            " NOT EXISTS (SELECT 1 FROM links l WHERE l.guild=m.guild AND l.guid=m.guid)").fetchone()[0]
+        return {"claimed": claimed, "members": total, "linked": linked, "users": users, "unlinked": unlinked}
 
     # ------------------------------------------------------------------ roles (decision 5; off unless configured)
 
@@ -455,6 +463,11 @@ class Links:
 
     def linked_users(self) -> list[int]:
         return [r[0] for r in self.db.execute("SELECT DISTINCT discord_user_id FROM links")]
+
+    def users_with_characters(self) -> list[int]:
+        """Everyone with a linked or a named (claimed) character."""
+        return [r[0] for r in self.db.execute("SELECT discord_user_id FROM links UNION SELECT discord_user_id FROM"
+                                              " claims")]
 
     def main_name(self, user_id: int) -> str | None:
         """Nickname: the main's whole name (decision 2), see main_of."""

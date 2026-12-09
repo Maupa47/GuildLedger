@@ -10,17 +10,17 @@ The exact global reads and writes come from the compiled code (`test_compat.py`)
 ### GuildLedger
 
 - Interface: `16001`
-- Version: `0.9.4`
+- Version: `0.9.5`
 - SavedVariables: `GuildLedgerDB`
 - files loaded: 13 (0 XML)
 
 ### AmazingHub
 
 - Interface: `16001`
-- Version: `0.9.4`
+- Version: `0.9.5`
 - SavedVariables: `AmazingHubDB`
 - OptionalDeps: `GuildLedger, AmazingHubDev`
-- files loaded: 229 (0 XML)
+- files loaded: 233 (0 XML)
 
 ## 2. Globals written
 
@@ -293,7 +293,7 @@ Templates inherited:
 
 - `DEFAULT_CHAT_FRAME`: 7 place(s): GuildLedger/Core.lua:24, GuildLedger/Core.lua:47, GuildLedger/Core.lua:52, GuildLedger/Kudos.lua:21, GuildLedger/Welcome.lua:27, GuildLedger/Welcome.lua:29, GuildLedger/Welcome.lua:31
 - `GameTooltip`: 7 place(s): GuildLedger/Map.lua:275, GuildLedger/Map.lua:276, GuildLedger/Map.lua:277, GuildLedger/Map.lua:278, GuildLedger/Map.lua:279, GuildLedger/Map.lua:280, GuildLedger/Map.lua:282
-- `WorldMapFrame`: 1 place(s): GuildLedger/Compat.lua:399
+- `WorldMapFrame`: 1 place(s): GuildLedger/Compat.lua:407
 
 ### AmazingHub
 
@@ -308,7 +308,7 @@ Templates inherited:
 - `ShowUIPanel`: 2 place(s): AmazingHub/Core/Compat.lua:367, AmazingHub/Core/Compat.lua:368
 - `ToggleWorldMap`: 2 place(s): AmazingHub/Core/Compat.lua:363, AmazingHub/Core/Compat.lua:364
 - `UIDropDownMenu_`: 59 place(s): AmazingHub/UI/Window.lua:147, AmazingHub/UI/Window.lua:149, AmazingHub/UI/Window.lua:156, AmazingHub/UI/GuildFinder.lua:95, AmazingHub/UI/GuildFinder.lua:99, AmazingHub/UI/GuildFinder.lua:101, AmazingHub/UI/GuildFinder.lua:105, AmazingHub/UI/GuildFinder.lua:107 …
-- `UISpecialFrames`: 28 place(s): AmazingHub/UI/Helpers.lua:722, AmazingHub/UI/Helpers.lua:1293, AmazingHub/UI/RaidPlanPanel.lua:35, AmazingHub/UI/Window.lua:715, AmazingHub/UI/CraftFinder.lua:44, AmazingHub/UI/CraftOrdersPanel.lua:774, AmazingHub/UI/RecruitBeacon.lua:68, AmazingHub/UI/GuildFinder.lua:130 …
+- `UISpecialFrames`: 29 place(s): AmazingHub/UI/Helpers.lua:722, AmazingHub/UI/Helpers.lua:1293, AmazingHub/UI/RaidPlanPanel.lua:35, AmazingHub/UI/Window.lua:717, AmazingHub/UI/CraftFinder.lua:44, AmazingHub/UI/CraftOrdersPanel.lua:774, AmazingHub/UI/RecruitBeacon.lua:68, AmazingHub/UI/GuildFinder.lua:130 …
 - `WorldMapFrame`: 5 place(s): AmazingHub/Core/Compat.lua:328, AmazingHub/Core/Compat.lua:335, AmazingHub/Core/Compat.lua:345, AmazingHub/Core/Compat.lua:352, AmazingHub/Core/Compat.lua:361
 
 ## 8. Entry points (the K3 work list)
@@ -334,11 +334,11 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 | kind | guarded on the line | not visibly guarded |
 |---|---|---|
 | chat filter | 0 | 5 |
-| event script | 28 | 53 |
-| frame script | 25 | 1157 |
+| event script | 28 | 54 |
+| frame script | 25 | 1169 |
 | hook body | 1 | 21 |
 | slash | 0 | 1 |
-| timer | 40 | 209 |
+| timer | 44 | 212 |
 
 Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 
@@ -783,23 +783,23 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/UI/RaidPlanPanel.lua:88 (frame script)
 - AmazingHub/UI/RaidPlanPanel.lua:169 (frame script)
 - AmazingHub/UI/RaidPlanPanel.lua:177 (frame script)
-- AmazingHub/UI/Window.lua:220 (frame script)
-- AmazingHub/UI/Window.lua:221 (frame script)
-- AmazingHub/UI/Window.lua:250 (frame script)
-- AmazingHub/UI/Window.lua:258 (frame script)
-- AmazingHub/UI/Window.lua:266 (frame script)
-- AmazingHub/UI/Window.lua:301 (frame script)
-- AmazingHub/UI/Window.lua:308 (frame script)
-- AmazingHub/UI/Window.lua:314 (frame script)
-- AmazingHub/UI/Window.lua:357 (frame script)
-- AmazingHub/UI/Window.lua:358 (frame script)
-- AmazingHub/UI/Window.lua:364 (frame script)
-- AmazingHub/UI/Window.lua:378 (frame script)
-- AmazingHub/UI/Window.lua:398 (frame script)
-- AmazingHub/UI/Window.lua:403 (frame script)
-- AmazingHub/UI/Window.lua:681 (frame script)
-- AmazingHub/UI/Window.lua:685 (timer)
-- AmazingHub/UI/Window.lua:688 (frame script)
+- AmazingHub/UI/Window.lua:222 (frame script)
+- AmazingHub/UI/Window.lua:223 (frame script)
+- AmazingHub/UI/Window.lua:252 (frame script)
+- AmazingHub/UI/Window.lua:260 (frame script)
+- AmazingHub/UI/Window.lua:268 (frame script)
+- AmazingHub/UI/Window.lua:303 (frame script)
+- AmazingHub/UI/Window.lua:310 (frame script)
+- AmazingHub/UI/Window.lua:316 (frame script)
+- AmazingHub/UI/Window.lua:359 (frame script)
+- AmazingHub/UI/Window.lua:360 (frame script)
+- AmazingHub/UI/Window.lua:366 (frame script)
+- AmazingHub/UI/Window.lua:380 (frame script)
+- AmazingHub/UI/Window.lua:400 (frame script)
+- AmazingHub/UI/Window.lua:405 (frame script)
+- AmazingHub/UI/Window.lua:683 (frame script)
+- AmazingHub/UI/Window.lua:687 (timer)
+- AmazingHub/UI/Window.lua:690 (frame script)
 - AmazingHub/UI/Agora.lua:348 (frame script)
 - AmazingHub/UI/Agora.lua:349 (frame script)
 - AmazingHub/UI/Agora.lua:350 (frame script)
@@ -1093,14 +1093,14 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/UI/LootWindow.lua:1109 (frame script)
 - AmazingHub/UI/LootWindow.lua:1113 (frame script)
 - AmazingHub/UI/LootWindow.lua:1128 (frame script)
-- AmazingHub/UI/LootWindow.lua:1191 (frame script)
-- AmazingHub/UI/LootWindow.lua:1203 (event script)
-- AmazingHub/UI/LootWindow.lua:1243 (frame script)
-- AmazingHub/UI/LootWindow.lua:1244 (frame script)
-- AmazingHub/UI/LootWindow.lua:1245 (frame script)
-- AmazingHub/UI/LootWindow.lua:1288 (frame script)
-- AmazingHub/UI/LootWindow.lua:1332 (frame script)
+- AmazingHub/UI/LootWindow.lua:1197 (frame script)
+- AmazingHub/UI/LootWindow.lua:1209 (event script)
+- AmazingHub/UI/LootWindow.lua:1249 (frame script)
+- AmazingHub/UI/LootWindow.lua:1250 (frame script)
+- AmazingHub/UI/LootWindow.lua:1251 (frame script)
+- AmazingHub/UI/LootWindow.lua:1294 (frame script)
 - AmazingHub/UI/LootWindow.lua:1338 (frame script)
+- AmazingHub/UI/LootWindow.lua:1344 (frame script)
 - AmazingHub/UI/GuildBankPanel.lua:99 (hook body)
 - AmazingHub/UI/GuildBankPanel.lua:101 (hook body)
 - AmazingHub/UI/GuildBankPanel.lua:158 (frame script)
@@ -1409,15 +1409,15 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/UI/AuditPanel.lua:610 (frame script)
 - AmazingHub/UI/AuditPanel.lua:838 (frame script)
 - AmazingHub/UI/AuditPanel.lua:859 (frame script)
-- AmazingHub/UI/PointsPanel.lua:167 (frame script)
-- AmazingHub/UI/PointsPanel.lua:168 (frame script)
-- AmazingHub/UI/PointsPanel.lua:176 (frame script)
-- AmazingHub/UI/PointsPanel.lua:184 (frame script)
-- AmazingHub/UI/PointsPanel.lua:192 (frame script)
-- AmazingHub/UI/PointsPanel.lua:549 (frame script)
-- AmazingHub/UI/PointsPanel.lua:565 (frame script)
-- AmazingHub/UI/PointsPanel.lua:576 (frame script)
-- AmazingHub/UI/PointsPanel.lua:593 (frame script)
+- AmazingHub/UI/PointsPanel.lua:170 (frame script)
+- AmazingHub/UI/PointsPanel.lua:171 (frame script)
+- AmazingHub/UI/PointsPanel.lua:179 (frame script)
+- AmazingHub/UI/PointsPanel.lua:187 (frame script)
+- AmazingHub/UI/PointsPanel.lua:195 (frame script)
+- AmazingHub/UI/PointsPanel.lua:552 (frame script)
+- AmazingHub/UI/PointsPanel.lua:568 (frame script)
+- AmazingHub/UI/PointsPanel.lua:579 (frame script)
+- AmazingHub/UI/PointsPanel.lua:596 (frame script)
 - AmazingHub/UI/TradeCouncil.lua:77 (frame script)
 - AmazingHub/UI/TradeCouncil.lua:78 (frame script)
 - AmazingHub/UI/TradeCouncil.lua:89 (frame script)
@@ -1662,16 +1662,16 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/UI/SettingsPlus.lua:230 (frame script)
 - AmazingHub/UI/SettingsPlus.lua:231 (frame script)
 - AmazingHub/UI/SettingsPlus.lua:232 (frame script)
-- AmazingHub/UI/SettingsPlus.lua:361 (frame script)
-- AmazingHub/UI/SettingsPlus.lua:413 (frame script)
-- AmazingHub/UI/SettingsPlus.lua:417 (frame script)
-- AmazingHub/UI/SettingsPlus.lua:418 (frame script)
-- AmazingHub/UI/SettingsPlus.lua:524 (frame script)
-- AmazingHub/UI/SettingsPlus.lua:576 (frame script)
-- AmazingHub/UI/SettingsPlus.lua:616 (frame script)
+- AmazingHub/UI/SettingsPlus.lua:367 (frame script)
+- AmazingHub/UI/SettingsPlus.lua:419 (frame script)
+- AmazingHub/UI/SettingsPlus.lua:423 (frame script)
+- AmazingHub/UI/SettingsPlus.lua:424 (frame script)
+- AmazingHub/UI/SettingsPlus.lua:530 (frame script)
+- AmazingHub/UI/SettingsPlus.lua:582 (frame script)
+- AmazingHub/UI/SettingsPlus.lua:622 (frame script)
 - AmazingHub/UI/Windows.lua:42 (frame script)
-- AmazingHub/UI/Windows.lua:83 (event script)
-- AmazingHub/UI/Windows.lua:84 (timer)
+- AmazingHub/UI/Windows.lua:94 (event script)
+- AmazingHub/UI/Windows.lua:99 (timer)
 - AmazingHub/UI/Links.lua:58 (hook body)
 - AmazingHub/UI/Links.lua:59 (hook body)
 - AmazingHub/UI/Links.lua:65 (event script)
@@ -1680,16 +1680,16 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/UI/Materials.lua:47 (frame script)
 - AmazingHub/UI/Materials.lua:52 (frame script)
 - AmazingHub/UI/Materials.lua:59 (frame script)
-- AmazingHub/UI/SearchBox.lua:307 (frame script)
 - AmazingHub/UI/SearchBox.lua:308 (frame script)
-- AmazingHub/UI/SearchBox.lua:317 (frame script)
-- AmazingHub/UI/SearchBox.lua:379 (frame script)
-- AmazingHub/UI/SearchBox.lua:396 (frame script)
+- AmazingHub/UI/SearchBox.lua:309 (frame script)
+- AmazingHub/UI/SearchBox.lua:318 (frame script)
+- AmazingHub/UI/SearchBox.lua:380 (frame script)
 - AmazingHub/UI/SearchBox.lua:397 (frame script)
 - AmazingHub/UI/SearchBox.lua:398 (frame script)
 - AmazingHub/UI/SearchBox.lua:399 (frame script)
 - AmazingHub/UI/SearchBox.lua:400 (frame script)
-- AmazingHub/UI/SearchBox.lua:402 (timer)
+- AmazingHub/UI/SearchBox.lua:401 (frame script)
+- AmazingHub/UI/SearchBox.lua:403 (timer)
 - AmazingHub/UI/NowWidgets.lua:246 (frame script)
 - AmazingHub/UI/NowWidgets.lua:247 (frame script)
 - AmazingHub/UI/NowWidgets.lua:248 (frame script)
@@ -1724,55 +1724,56 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/UI/CompatGuard.lua:250 (frame script)
 - AmazingHub/UI/CompatGuard.lua:262 (frame script)
 - AmazingHub/UI/CompatGuard.lua:268 (frame script)
-- AmazingHub/UI/ServerClock.lua:54 (frame script)
-- AmazingHub/UI/ServerClock.lua:56 (timer)
-- AmazingHub/UI/ServerClock.lua:58 (timer)
-- AmazingHub/UI/OrgPlanning.lua:84 (frame script)
-- AmazingHub/UI/OrgPlanning.lua:132 (frame script)
-- AmazingHub/UI/OrgPlanning.lua:163 (frame script)
-- AmazingHub/UI/OrgPlanning.lua:176 (frame script)
-- AmazingHub/UI/OrgPlanning.lua:182 (frame script)
-- AmazingHub/UI/OrgPlanning.lua:213 (frame script)
-- AmazingHub/UI/OrgDraft.lua:59 (timer)
-- AmazingHub/UI/OrgDraft.lua:106 (frame script)
-- AmazingHub/UI/OrgDraft.lua:114 (frame script)
-- AmazingHub/UI/OrgDraft.lua:168 (frame script)
-- AmazingHub/UI/OrgDraft.lua:189 (frame script)
-- AmazingHub/UI/OrgDraft.lua:199 (frame script)
-- AmazingHub/UI/OrgDraft.lua:205 (frame script)
-- AmazingHub/UI/OrgDraft.lua:211 (frame script)
-- AmazingHub/UI/OrgWeek.lua:70 (frame script)
+- AmazingHub/UI/ServerClock.lua:79 (frame script)
+- AmazingHub/UI/ServerClock.lua:81 (timer)
+- AmazingHub/UI/ServerClock.lua:83 (timer)
+- AmazingHub/UI/OrgPlanning.lua:86 (frame script)
+- AmazingHub/UI/OrgPlanning.lua:134 (frame script)
+- AmazingHub/UI/OrgPlanning.lua:165 (frame script)
+- AmazingHub/UI/OrgPlanning.lua:178 (frame script)
+- AmazingHub/UI/OrgPlanning.lua:184 (frame script)
+- AmazingHub/UI/OrgPlanning.lua:215 (frame script)
+- AmazingHub/UI/OrgDraft.lua:60 (timer)
+- AmazingHub/UI/OrgDraft.lua:107 (frame script)
+- AmazingHub/UI/OrgDraft.lua:115 (frame script)
+- AmazingHub/UI/OrgDraft.lua:126 (frame script)
+- AmazingHub/UI/OrgDraft.lua:185 (frame script)
+- AmazingHub/UI/OrgDraft.lua:206 (frame script)
+- AmazingHub/UI/OrgDraft.lua:216 (frame script)
+- AmazingHub/UI/OrgDraft.lua:222 (frame script)
+- AmazingHub/UI/OrgDraft.lua:228 (frame script)
+- AmazingHub/UI/OrgWeek.lua:72 (frame script)
 - AmazingHub/UI/OrgNight.lua:262 (frame script)
-- AmazingHub/UI/OrgPanel.lua:100 (frame script)
-- AmazingHub/UI/OrgPanel.lua:184 (frame script)
-- AmazingHub/UI/OrgPanel.lua:233 (frame script)
-- AmazingHub/UI/OrgPanel.lua:257 (frame script)
-- AmazingHub/UI/OrgPanel.lua:288 (frame script)
-- AmazingHub/UI/OrgPanel.lua:293 (frame script)
-- AmazingHub/UI/OrgPanel.lua:295 (timer)
-- AmazingHub/UI/OrgPanel.lua:297 (frame script)
-- AmazingHub/UI/OrgPanel.lua:315 (frame script)
-- AmazingHub/UI/OrgPanel.lua:322 (frame script)
-- AmazingHub/UI/OrgPanel.lua:327 (frame script)
-- AmazingHub/UI/OrgPanel.lua:446 (frame script)
-- AmazingHub/UI/OrgPanel.lua:459 (frame script)
-- AmazingHub/UI/LootScreens.lua:221 (hook body)
-- AmazingHub/UI/LootScreens.lua:223 (hook body)
-- AmazingHub/UI/LootScreens.lua:275 (frame script)
-- AmazingHub/UI/LootScreens.lua:286 (frame script)
-- AmazingHub/UI/LootScreens.lua:339 (frame script)
-- AmazingHub/UI/LootAlts.lua:327 (frame script)
-- AmazingHub/UI/LootAlts.lua:334 (frame script)
-- AmazingHub/UI/LootAlts.lua:356 (frame script)
-- AmazingHub/UI/LootAlts.lua:372 (frame script)
-- AmazingHub/UI/LootAlts.lua:427 (frame script)
-- AmazingHub/UI/LootAlts.lua:464 (frame script)
+- AmazingHub/UI/OrgPanel.lua:101 (frame script)
+- AmazingHub/UI/OrgPanel.lua:185 (frame script)
+- AmazingHub/UI/OrgPanel.lua:246 (frame script)
+- AmazingHub/UI/OrgPanel.lua:270 (frame script)
+- AmazingHub/UI/OrgPanel.lua:301 (frame script)
+- AmazingHub/UI/OrgPanel.lua:306 (frame script)
+- AmazingHub/UI/OrgPanel.lua:308 (timer)
+- AmazingHub/UI/OrgPanel.lua:310 (frame script)
+- AmazingHub/UI/OrgPanel.lua:328 (frame script)
+- AmazingHub/UI/OrgPanel.lua:335 (frame script)
+- AmazingHub/UI/OrgPanel.lua:340 (frame script)
+- AmazingHub/UI/OrgPanel.lua:460 (frame script)
+- AmazingHub/UI/OrgPanel.lua:473 (frame script)
+- AmazingHub/UI/LootScreens.lua:222 (hook body)
+- AmazingHub/UI/LootScreens.lua:224 (hook body)
+- AmazingHub/UI/LootScreens.lua:284 (frame script)
+- AmazingHub/UI/LootScreens.lua:295 (frame script)
+- AmazingHub/UI/LootScreens.lua:348 (frame script)
+- AmazingHub/UI/LootAlts.lua:328 (frame script)
+- AmazingHub/UI/LootAlts.lua:335 (frame script)
+- AmazingHub/UI/LootAlts.lua:357 (frame script)
+- AmazingHub/UI/LootAlts.lua:373 (frame script)
+- AmazingHub/UI/LootAlts.lua:428 (frame script)
+- AmazingHub/UI/LootAlts.lua:465 (frame script)
 - AmazingHub/UI/Tour.lua:304 (frame script)
 - AmazingHub/UI/Tour.lua:308 (frame script)
 - AmazingHub/UI/Tour.lua:601 (frame script)
 - AmazingHub/UI/Tour.lua:612 (frame script)
 - AmazingHub/UI/Tour.lua:624 (timer)
-- AmazingHub/UI/Guest.lua:463 (timer)
+- AmazingHub/UI/Guest.lua:464 (timer)
 - AmazingHub/UI/TrainerSeen.lua:93 (event script)
 - AmazingHub/UI/ItemCard.lua:54 (frame script)
 - AmazingHub/UI/ItemCard.lua:55 (frame script)
@@ -1788,6 +1789,21 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/UI/ItemCard.lua:235 (timer)
 - AmazingHub/UI/ItemCard.lua:242 (frame script)
 - AmazingHub/UI/ItemCard.lua:260 (frame script)
+- AmazingHub/UI/DropShare.lua:87 (timer)
+- AmazingHub/UI/DropShare.lua:101 (timer)
+- AmazingHub/UI/Names.lua:286 (frame script)
+- AmazingHub/UI/Names.lua:287 (frame script)
+- AmazingHub/UI/Names.lua:288 (frame script)
+- AmazingHub/UI/Names.lua:289 (timer)
+- AmazingHub/UI/Names.lua:291 (frame script)
+- AmazingHub/UI/RaidNews.lua:143 (frame script)
+- AmazingHub/UI/RaidNews.lua:144 (frame script)
+- AmazingHub/UI/RaidNews.lua:161 (frame script)
+- AmazingHub/UI/RaidNews.lua:171 (frame script)
+- AmazingHub/UI/RaidNews.lua:210 (frame script)
+- AmazingHub/UI/RaidNews.lua:215 (frame script)
+- AmazingHub/UI/RaidNews.lua:216 (frame script)
+- AmazingHub/UI/RaidNews.lua:235 (event script)
 
 Unsure:
 
@@ -1795,3 +1811,4 @@ Unsure:
 - AmazingHub/UI/RecruitBeacon.lua:53: a frame named by `name`
 - AmazingHub/UI/ManagementPanel.lua:85: a frame named by `name`
 - AmazingHub/UI/ManagementPanel.lua:152: a frame named by `name`
+- AmazingHub/UI/RaidNews.lua:133: a frame named by `name`

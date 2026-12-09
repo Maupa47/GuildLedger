@@ -45,3 +45,10 @@ def test_handler_gets_sender_and_self_flag():
     g.W.fire("CHAT_MSG_ADDON", "OtherAddon", "Zno", "GUILD", "Other One-Forever", "", 0, 0, "O", 0)
     g.W.fire("CHAT_MSG_ADDON", "GuildLedger", "Zwhisper", "WHISPER", "Other One-Forever", "", 0, 0, "O", 0)
     assert list(g.W.got.values()) == ["Other One-Forever|Zhi|false", "Me Myself-Forever|Zme|true"]
+
+
+def test_my_own_message_is_mine_when_the_client_gives_the_first_name_only():
+    g = Game(name="Me")
+    g.L.execute("function UnitFullName() return 'Me', 'Myself' end")
+    assert g.L.eval("W.ns.Comms.IsSelf('Me Myself-Forever')") and g.L.eval("W.ns.Comms.IsSelf('Me-Myself-Forever')")
+    assert not g.L.eval("W.ns.Comms.IsSelf('Meg Myself-Forever')")

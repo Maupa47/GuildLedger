@@ -53,12 +53,16 @@ class LinkButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:link:(?P<act>y
 
 
 async def after_link(bot: "LedgerBot", user_id: int, interaction: dpy.Interaction | None = None) -> None:
-    """Roles and nickname; the first time a user is linked also the role menus and the public line (D1 5)."""
+    """Roles and nickname; the first time a user is linked also the role menus (not for someone who saw them in the
+    sign-up) and the public line (D1 5)."""
+    from .signup_ui import links_won
+    await links_won(bot, user_id)
     await bot.sync_roles(user_id)
     if not await bot._db(bot._links.first_link_done, user_id):
         return
     from .rolemenus_ui import PANEL_TEXT, panel_view
-    if interaction is not None:
+    _, state = await bot._db(bot._signup.get_state, user_id)
+    if interaction is not None and not state.get("fin"):
         try:
             if interaction.guild is not None:  # roles can only be changed on the server
                 view = await panel_view(bot)
@@ -96,9 +100,9 @@ async def may_see_others(bot: "LedgerBot", inter: dpy.Interaction) -> bool:
 async def characters_text(bot: "LedgerBot", target: dpy.abc.User) -> str:
     from .directory import char_line
     from .directory_ui import armory_template
-    rows = await bot._db(bot._links.chars, target.id)
+    rows = [c for c in await bot._db(bot._signup.characters, target.id) if c["guid"]]
     if not rows:
-        return f"{esc(target.display_name)} has no linked characters."
+        return f"{esc(target.display_name)} has no characters here yet."
     main = await bot._db(bot._links.main_name, target.id)
     template = await armory_template(bot)
     rows.sort(key=lambda r: (r["name"] != main, -(r["in_guild"] or 0), -(r["level"] or 0), r["name"]))
@@ -106,6 +110,14 @@ async def characters_text(bot: "LedgerBot", target: dpy.abc.User) -> str:
     thread = await bot._db(bot._directory.thread_of_user, target.id)
     post = f"\nForum post: <#{thread}>" if thread else ""
     return f"Characters of {esc(target.display_name)}:\n" + "\n".join(lines) + post
+
+
+def left_with_nothing(bot: "LedgerBot", user_id: int) -> None:
+    """After /unlink: someone without any character left is a guest (else rule 7 would leave them Verified). Only
+    once a guest role is set up (/setup signup)."""
+    if (bot._settings.get_bool("signup.on", False) and bot._settings.get_int("signup.guest_role", 0)
+            and not bot._signup.has_record(user_id)):
+        bot._signup.set_guest(user_id)
 
 
 def confirm_view(cid: int) -> dpy.ui.View:
@@ -162,14 +174,17 @@ def register(bot: "LedgerBot") -> None:
                 await reply(inter, "Only officers can unlink other users.")
                 return
             n = await bot._db(bot._links.unlink, user.id, None)
-            await reply(inter, f"Removed {n} link(s) of {esc(user.display_name)}.")
+            await reply(inter, f"Removed {n} character(s) of {esc(user.display_name)}.")
+            await bot._db(left_with_nothing, bot, user.id)
             await bot.sync_roles(user.id)
             return
         n = await bot._db(bot._links.unlink, inter.user.id, character)
-        await reply(inter, f"Removed {n} link(s)." if n else "Nothing to remove.")
+        await reply(inter, f"Removed {n} character(s)." if n else "Nothing to remove.")
+        if n:
+            await bot._db(left_with_nothing, bot, inter.user.id)
         await bot.sync_roles(inter.user.id)
 
-    @tree.command(name="chars", description="Characters linked to a Discord user")
+    @tree.command(name="chars", description="Characters of a Discord user")
     async def chars(inter: dpy.Interaction, user: dpy.User | None = None):
         target = user or inter.user
         if target.id != inter.user.id and not await may_see_others(bot, inter):
@@ -193,7 +208,7 @@ def register(bot: "LedgerBot") -> None:
         return [app_commands.Choice(name=n[:100], value=n[:100]) for n in names]
 
     async def my_chars(inter: dpy.Interaction, current: str):
-        rows = await bot._db(bot._links.chars, inter.user.id)
+        rows = [c for c in await bot._db(bot._signup.characters, inter.user.id) if c["guid"]]
         return [app_commands.Choice(name=r["name"][:100], value=r["name"][:100]) for r in rows
                 if current.lower() in r["name"].lower()][:25]
 
@@ -213,13 +228,15 @@ def register(bot: "LedgerBot") -> None:
             if r["uid"]:
                 thread = await bot._db(bot._directory.thread_of_user, r["uid"])
                 line += f" - played by <@{r['uid']}>" + (f" (<#{thread}>)" if thread else "")
+            elif r["claimed_by"]:
+                line += f" - named by <@{r['claimed_by']}> (not verified)"
             else:
                 line += " - not linked to Discord yet"
             out.append(line)
         await reply(inter, "\n".join(out))
 
     @tree.command(name="main", description="Choose your main character (your nickname and forum post follow it)")
-    @app_commands.describe(character="One of YOUR linked characters (only those are suggested); empty = the highest"
+    @app_commands.describe(character="One of YOUR characters (only those are suggested); empty = the highest"
                                      " level counts")
     @app_commands.autocomplete(character=my_chars)
     async def main_cmd(inter: dpy.Interaction, character: str | None = None):
@@ -248,10 +265,10 @@ def register(bot: "LedgerBot") -> None:
             await reply(inter, "Only officers can use this.")
             return
         st = await bot._db(bot._links.status)
-        text = (f"Guild members: {st['members']}, linked: {st['linked']} (by {st['users']} Discord users),"
-                f" not linked: {len(st['unlinked'])}.")
+        text = (f"Guild members: {st['members']}, verified (linked in game): {st['linked']} (by {st['users']}"
+                f" Discord users), named in the sign-up but not verified: {st['claimed']}, neither: {len(st['unlinked'])}.")
         if len(st["unlinked"]) <= 40:
-            await reply(inter, text + ("\nNot linked: " + ", ".join(esc(n) for n in st["unlinked"])
+            await reply(inter, text + ("\nNeither: " + ", ".join(esc(n) for n in st["unlinked"])
                                        if st["unlinked"] else ""))
         else:
             data = io.BytesIO("\n".join(st["unlinked"]).encode("utf-8"))

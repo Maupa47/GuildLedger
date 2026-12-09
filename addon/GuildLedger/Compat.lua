@@ -93,6 +93,14 @@ function C.PlayerName()
     return name
 end
 
+-- With the surname, which UnitName leaves out on Forever; nil when there is none or it is secret.
+function C.PlayerFullName()
+    if not UnitFullName then return nil end
+    local first, surname = UnitFullName("player")
+    if IsSecret(first, surname) or type(first) ~= "string" or type(surname) ~= "string" or surname == "" then return nil end
+    return first .. " " .. surname
+end
+
 function C.Reload()
     if ReloadUI then ReloadUI() end
 end

@@ -12,7 +12,7 @@ import discord as dpy
 from discord import app_commands
 
 from .common import NO_MENTIONS, esc, reply
-from .onboarding_ui import GATE_TEXT, gate_view
+from .onboarding_ui import GATE_TEXT, GATE_TEXT_OLD, gate_view
 from .rolemenus import GROUPS
 from .rolemenus_ui import PANEL_TEXT, panel_view
 
@@ -41,6 +41,16 @@ class WelcomeModal(dpy.ui.Modal, title="Welcome message"):
                                         allowed_mentions=NO_MENTIONS)
 
 
+def signup_line(s: dict) -> str:
+    from .signup import DEFAULT_PROTECTED
+    top = s.get("signup.protected_rank_index", DEFAULT_PROTECTED)
+    guest, channel = s.get("signup.guest_role"), s.get("signup.officer_channel")
+    return (f"**New sign-up:** {'on' if s.get('signup.on') else 'off'}; **guests:** {f'<@&{guest}>' if guest else 'no role set'}; **officers' channel:**"
+            f" {f'<#{channel}>' if channel else 'not set'}; **ranks that need the in-game link:**"
+            f" {'none' if top < 0 else f'index 0 to {top}'}; **class roles:**"
+            f" {'on' if s.get('signup.class_roles') else 'off'}")
+
+
 def register_setup(bot: "LedgerBot") -> None:
     setup = app_commands.Group(name="setup", description="Admins: bot settings (sign-up, roles, directory)",
                                default_permissions=dpy.Permissions(manage_guild=True), guild_only=True)
@@ -49,9 +59,9 @@ def register_setup(bot: "LedgerBot") -> None:
     async def save(key, value):
         await bot._db(S.set, key, value)
 
-    @setup.command(name="gate", description="Post the Verify button (bot check) and choose the role it gives")
+    @setup.command(name="gate", description="Post the Verify button and choose the role it gives")
     @app_commands.describe(channel="Where the Verify button goes (visible to everyone)",
-                           role="The role members get after the check",
+                           role="The role: after the check, or (new sign-up) after naming a character",
                            min_account_age_days="Discord accounts younger than this must ask an officer (0 = off)")
     async def gate(inter: dpy.Interaction, channel: dpy.TextChannel, role: dpy.Role,
                    min_account_age_days: app_commands.Range[int, 0, 365] = 0):
@@ -60,7 +70,8 @@ def register_setup(bot: "LedgerBot") -> None:
             await reply(inter, f"My role must sit above {role.mention} (Server Settings → Roles), or I cannot give it.")
             return
         try:
-            msg = await channel.send(GATE_TEXT, view=gate_view(), allowed_mentions=NO_MENTIONS)
+            on = await bot._db(S.get_bool, "signup.on", False)
+            msg = await channel.send(GATE_TEXT if on else GATE_TEXT_OLD, view=gate_view(), allowed_mentions=NO_MENTIONS)
         except dpy.DiscordException as e:
             await reply(inter, f"I cannot post in {channel.mention}: {e}")
             return
@@ -68,10 +79,77 @@ def register_setup(bot: "LedgerBot") -> None:
         await save("gate.channel", channel.id)
         await save("gate.message", msg.id)
         await save("gate.min_age_days", min_account_age_days)
-        await reply(inter, f"Verify button posted in {channel.mention}; it gives {role.mention}"
+        await reply(inter, f"Verify button posted in {channel.mention}; "
+                    + ("who names a character gets " if on else "it gives ") + role.mention
                     + (f"; accounts younger than {min_account_age_days} days are sent to an officer."
                        if min_account_age_days else ".") + " Try it with a second account before you switch off"
                     " the old bot's panel.")
+
+    @setup.command(name="signup", description="Sign-up: guest role, officers' channel, protected ranks, class roles")
+    @app_commands.describe(state="on: Verify asks for the character; off: Verify gives the role at once, as before",
+                           guest_role="The role of guests (voice channels only)",
+                           officer_channel="Officers' channel for questions from the sign-up (Approve / Decline)",
+                           protected_rank_index="Ranks up to this need the in-game link: 0 = only the guild master,"
+                                                " 1 = default, -1 = none",
+                           class_roles="One coloured role per class, for the main's class")
+    async def signup(inter: dpy.Interaction, state: Literal["on", "off"] | None = None,
+                     guest_role: dpy.Role | None = None,
+                     officer_channel: dpy.TextChannel | None = None,
+                     protected_rank_index: app_commands.Range[int, -1, 9] | None = None,
+                     class_roles: Literal["on", "off"] | None = None):
+        # What is left out stays as it is, so one value can be changed alone.
+        out = []
+        me = inter.guild.me if inter.guild else None
+        verified, _ = await bot._db(bot._links.role_settings, bot.cfg.verified_role_id, bot.cfg.rank_roles)
+        gate_role = await bot._db(S.get_int, "gate.role", 0)
+        if guest_role is not None:
+            if me is not None and guest_role >= me.top_role:
+                await reply(inter, f"My role must sit above {guest_role.mention} (Server Settings → Roles), or I"
+                            " cannot give it.")
+                return
+            if guest_role.id in (gate_role, verified):
+                await reply(inter, f"{guest_role.mention} is already the member or the verified role; guests need"
+                            " their own.")
+                return
+        if officer_channel is not None and me is not None and not officer_channel.permissions_for(me).send_messages:
+            await reply(inter, f"I cannot write in {officer_channel.mention}; give me View Channel and Send Messages"
+                        " there first.")
+            return
+        if guest_role is not None:
+            await save("signup.guest_role", guest_role.id)
+        if officer_channel is not None:
+            await save("signup.officer_channel", officer_channel.id)
+        if protected_rank_index is not None:
+            await save("signup.protected_rank_index", protected_rank_index)
+        if class_roles is not None:
+            await save("signup.class_roles", class_roles == "on")
+        if state == "on":
+            why = []
+            if not bot.intents.members:
+                why.append("switch on **Server Members Intent** (discord.com/developers/applications → the bot → Bot),"
+                           " then restart the bot")
+            if not await bot._db(S.get_int, "gate.role", 0):
+                why.append("set the Verify button: `/setup gate`")
+            if not await bot._db(S.get_int, "signup.guest_role", 0):
+                why.append("set `guest_role`")
+            if not await bot._db(S.get_int, "signup.officer_channel", 0):
+                why.append("set `officer_channel`")
+            if verified and verified == gate_role:
+                why.append("use two different roles in `/setup gate` and `/roles verified`")
+            if why:
+                out.append("**The new sign-up stays off.** First:\n" + "\n".join(f"- {w}" for w in why))
+            else:
+                await save("signup.on", True)
+                out.append("The new sign-up is **on**. Post the Verify button again with `/setup gate` (its text is new)"
+                           " and delete the old message.")
+        elif state == "off":
+            await save("signup.on", False)
+            out.append("The new sign-up is **off**: Verify gives the role at once, as before.")
+        elif verified and verified == gate_role:
+            out.append("**Careful:** the member role (/setup gate) and the verified role (/roles verified) are the"
+                       " same, so naming a character opens everything. Use two roles.")
+        out.append(signup_line(await bot._db(S.all)))
+        await reply(inter, "\n".join(out))
 
     @setup.command(name="welcome", description="Edit the private welcome message new members get")
     async def welcome(inter: dpy.Interaction):
@@ -205,8 +283,9 @@ def register_setup(bot: "LedgerBot") -> None:
             return f"<@&{s[k]}>" if s.get(k) else "not set"
 
         lines = [
-            f"**Bot check:** button in {ch('gate.channel')}, gives {ro('gate.role')},"
+            f"**Sign-up:** button in {ch('gate.channel')}, gives {ro('gate.role')},"
             f" minimum account age {s.get('gate.min_age_days', 0)} days",
+            signup_line(s),
             f"**Welcome:** {'own text' if s.get('welcome.text') else 'default text'}; addon link:"
             f" {esc(s.get('addon.url')) if s.get('addon.url') else 'none'}",
             f"**Nicknames:** {'main character' if s.get('nickname', bot.cfg.set_nickname) else 'left alone'}",

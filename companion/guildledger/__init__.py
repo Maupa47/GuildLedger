@@ -1,3 +1,3 @@
 """GuildLedger companion: reads the addon's SavedVariables, archives, exports and posts/uploads rows."""
 
-__version__ = "0.9.4"
+__version__ = "0.9.5"

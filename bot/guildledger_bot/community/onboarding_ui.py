@@ -1,4 +1,6 @@
-"""Discord side of the sign-up (onboarding.py): Verify button, the check's buttons, the welcome, Get my link code.
+"""Discord side of the bot check (onboarding.py): Verify button, the check's buttons, the welcome, Get my link code.
+With the new sign-up on (/setup signup state) the conversation goes on in signup_ui.py after the check, which then
+gives no role itself; off (the default) the check gives the role, as before.
 
 Every button is persistent through its custom_id (works after a restart). The check's buttons carry only their
 position; the right answer is in the database.
@@ -11,6 +13,7 @@ from typing import TYPE_CHECKING
 
 import discord as dpy
 
+from . import signup_ui
 from .common import NO_MENTIONS, esc
 from .onboarding import welcome_text
 
@@ -19,8 +22,12 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-GATE_TEXT = ("**Welcome!** Press **Verify** to get access to the server. It is a quick check that you are a"
-             " person; after it I send you how to link your WoW character.")
+GATE_TEXT = ("**Welcome!** Press **Verify** to get access to the server. After a quick check that you are a"
+             " person I ask which character you play; guests are welcome too. Press it again at any time to go on.")
+
+GATE_TEXT_OLD = (   # while the new sign-up is off
+    "**Welcome!** Press **Verify** to get access to the server. It is a quick check that you are a"
+    " person; after it I send you how to link your WoW character.")
 
 
 class VerifyButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:gate:start"):
@@ -36,8 +43,18 @@ class VerifyButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:gate:start")
         await interaction.response.defer(ephemeral=True, thinking=True)   # before any database call (5.1)
         role_id = await bot._db(bot._settings.get_int, "gate.role", 0)
         member = interaction.user
-        if role_id and isinstance(member, dpy.Member) and any(r.id == role_id for r in member.roles):
+        has_role = role_id and any(r.id == role_id for r in getattr(member, "roles", []))
+        on = await bot.setting_bool("signup.on", False)
+        if has_role and not on:
             await interaction.followup.send("You are already verified.", ephemeral=True)
+            return
+        if has_role:
+            known = True   # already in: no bot check again, straight to the sign-up or the summary
+        else:
+            known = on and await bot._db(signup_ui.started, bot, member.id)
+        if known:
+            text, view = await signup_ui.screen(bot, member)
+            await interaction.followup.send(text, view=view, ephemeral=True, allowed_mentions=NO_MENTIONS)
             return
         min_age = await bot._db(bot._settings.get_int, "gate.min_age_days", 0)
         created = member.created_at.timestamp() if getattr(member, "created_at", None) else None
@@ -74,15 +91,20 @@ class PickButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:gate:pick:(?P<
             if res.status == "locked":
                 await bot.ops_line(f"Bot check: {interaction.user} locked out after 3 wrong tries.")
             return
-        await interaction.edit_original_response(content="Thanks, checking done. One moment…", view=None)
-        await passed(bot, interaction)
+        if not await bot.setting_bool("signup.on", False):
+            await interaction.edit_original_response(content="Thanks, checking done. One moment…", view=None)
+            await passed(bot, interaction)
+            return
+        await signup_ui.show(interaction, "Thanks, checking done.")   # the sign-up goes on in this message
+        await bot.ops_line(f"✅ Bot check passed: {interaction.user} ({interaction.user.id}).")
 
 
 async def passed(bot: "LedgerBot", interaction: dpy.Interaction) -> None:
+    """The check is done and the new sign-up is off: the role at once, and the welcome."""
     member = interaction.user
     role_id = await bot._db(bot._settings.get_int, "gate.role", 0)
     note = ""
-    if role_id and isinstance(member, dpy.Member) and interaction.guild:
+    if role_id and hasattr(member, "add_roles") and interaction.guild:
         role = interaction.guild.get_role(role_id)
         try:
             if role is None:

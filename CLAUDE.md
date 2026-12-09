@@ -105,6 +105,7 @@ Part 2, the collection system (officers and admin; never public):
 
 Part 3, the Discord community (every Discord member; docs/dev/archive/PLAN_COMMUNITY.md):
 /bot/guildledger_bot/community/   link.py, activity.py, lootcmds.py, roles.py, commands.py, common.py,
+                        signup(.py|_ui.py) (the sign-up conversation), titles.py (class and menu roles),
                         settings.py (/setup values), setup.py, onboarding(.py|_ui.py) (bot check, welcome),
                         rolemenus(.py|_ui.py), directory(.py|_ui.py) (character forum; its forum bookkeeping
                         serves crafts too), crafts(.py|_ui.py) (profession forum, /craft), bank(.py|_ui.py)

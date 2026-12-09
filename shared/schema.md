@@ -162,6 +162,13 @@ receives the bytes, only officers act on `relay`. Every row is sent since O5. `c
 | calendar `event` update (domain `event`, existing; O4) | officers | the plan's events again at their stored revision, with the answer to a request for data, ≤ 1 per 10 min per officer | BULK | 7 events × 1–3 chunks per 10 min per officer |
 | `stats` (O5) | officers and raid leads | on Close the night (≤ one per raid night), and as the answer to a `want stats` (one officer, ≤ 1 per minute) | NORMAL | ~4 chunks for 110 raiders |
 
+**Domain `drop`** (0.9.4, hub-extra/DropShare.lua; admin 2026-12-08): which boss drops what, GUILD only, BULK. Data
+`{ d = { { i, n, k, e, b, x, t, it = { item IDs } } } }` (letters as in `packSeen.drops`), at most 40 items a message.
+`seen`: 5-45 s after a boss's loot was opened, only items neither in the pack nor heard, so usually one client per
+corpse and none once the drop is known. `list`: about once an hour for the whole guild (3600-4500 s after the last one
+heard), up to 40 items not in the pack. At most 20 messages an hour per client; never in a lockdown or a boss fight;
+guests neither send nor keep. Receivers check every field and take at most 200 items an hour from one sender.
+
 Loot L3: the officers' special items are `packItems` (`{ { id, to = "bank"|"de" } }`, at most 40) in the guild pool's
 config, sent with the existing points snapshot (no new message).
 
@@ -176,6 +183,9 @@ accepted guests): like `leads`.
 30 min old; group at most every 5 min for the same state, whispers one a minute to at most 5 officers, then 15 min
 pause. `a = "o"` officer -> WHISPER: `at` of the sign-up, `q`, `acc` accepted, `pts`, `cfg`, `wk` the guest's own raids;
 2-10 s after the `guest`, on Accept and after Publish (at most 20 guests). Hidden whispers go through WhisperQueue.
+`a = "p"` officer -> PARTY/RAID: `p = { [name] = points }` of the guests in the group (at most 40), sent by the group's
+leader or the loot master if an officer, when a balance changed (2 s after an entry, else the 15 s check) and for all
+every 5 min. The only kind a guest takes from the group; it keeps its own number, for display only.
 
 ## 6. Discord link (schema 3, docs/dev/archive/PACK_PLAN.md section 10)
 
@@ -269,8 +279,8 @@ hyphen in lower case, `name` that name as written.
 **`packSeen`** (0.9.4, docs/dev/database-instructions.md), in the hub's guild data: `trainer[<recipe spell>] = skill`,
 `trainerAt`, and `drops`, a ring of 300 `{ t, i (instance ID), n (its name), k ("raid"/"dungeon"), e (encounter ID, 0
 none), b (boss name), c (creature ID, 0 none), x (1: the corpse is that boss's, or a creature's that is no boss; 0:
-estimated from the last kill), items = { { id, quality, name }… } }`. Written by `TrainerSeen.lua` and `DropSeen.lua`,
-never sent in game. Tables: `trainer_seen(guild, spell, skill, seen_at, uploaded)`, `drops(guild, id, ts_utc,
+estimated from the last kill), items = { { id, quality, name }… } }`. Written by `TrainerSeen.lua` and `DropSeen.lua`.
+`heard["<inst>:<enc>:<item>"]` (DropShare.lua, at most 2 000) is what other members told; it is not uploaded. Tables: `trainer_seen(guild, spell, skill, seen_at, uploaded)`, `drops(guild, id, ts_utc,
 instance_id, instance, kind, encounter_id, encounter, npc, item_id, item_name, quality, exact, first_collector,
 uploaded)`, and in the bot `item_sources` (worked out from `loot`, `raids` and `drops`;
 `bot/guildledger_bot/collection/sources.py`).
@@ -289,7 +299,8 @@ D4 (professions) and D5 (bank); the ledger goes to an officers' channel only. Th
 the hub wrote them), so a later pack can read them back whatever it adds (admin, 2026-12-04).
 
 **Sign-up format** (`org.signups[key].rec`, docs/dev/organisation-instructions.md 8 A): `v` (1), `at`, `ok`, `r`
-(roles "THD" in order), `l`, `s` (raids 1/2/4 added), `n`, `w` (7 states from the reset day), `d` (dates), `b`, `off`.
+(roles "THD" in order), `l`, `e` (true: reserve lead), `s` (raids 1/2/4 added), `n`, `w` (7 states from the reset day), `d` (dates), `b`, `off`,
+`f` (first signed up, unix seconds; kept through changes, new after a withdrawal; without it `at` counts).
 Compatibility rules (Org.lua): a reader takes any `v` ≥ 1 by these fields; plain fields it does not know (up to 8,
 numbers, booleans, text ≤ 60) are kept and passed on, so an older client never drops what a newer one added. A new
 meaning for an existing field needs a new field name instead. The account's own sign-ups are also kept in

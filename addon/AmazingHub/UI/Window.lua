@@ -169,6 +169,8 @@ local SITE = "the guild website"
 local FOOTER = {
     { key = "help",     label = "/amazing help",  priority = 80,
       run = function() if SlashCmdList.AMAZINGHUB then SlashCmdList.AMAZINGHUB("help") end end },
+    { key = "discord", label = "Discord", priority = 97, -- Amazing Hub: the invitation (UI/RaidNews.lua)
+      run = function() if AmazingHub.ShowDiscordInvite then AmazingHub:ShowDiscordInvite() end end },
     { key = "blizzard", label = "Classic Guild UI", priority = 95, -- Amazing Hub: always shown
       run = function() if AmazingHub.OpenBlizzardGuildUI then AmazingHub:OpenBlizzardGuildUI() end end },
 }

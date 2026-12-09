@@ -231,4 +231,11 @@ find("Can't make it").scripts.OnClick()
 check(AmazingHub.OrgPlan.MyAnswer(AmazingHub.Org.WeekNum(clock) + 1, AmazingHub.OrgPlan.Published(AmazingHub.Org.WeekNum(clock) + 1).raids[1].id).a == "no",
   "the answer is stored")
 check(findText("^Healers: Heal One %(no%), Heal Two$") or findText("^Healers: Heal Two, Heal One %(no%)$") or findText("Heal One %(no%)"), "the whole plan shows the answer")
+-- a member with no seat: no rosters of other raids (admin, 2026-12-09)
+AmazingHub.Compat.PlayerName = function() return "Nobody Here" end
+all = {}
+panel = obj(nil, "Panel")
+AmazingHub:CreateOrgPanel(panel)
+find("This week").scripts.OnClick()
+check(not findText("^Healers: ") and not findText("^The whole plan") and not findText("^Your raids"), "no other raids' rosters")
 print("ok")

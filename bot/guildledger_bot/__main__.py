@@ -135,12 +135,20 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_report(cfg, args.day)
 
     from .client import LedgerBot
-    bot = LedgerBot(cfg, once=args.cmd == "backfill")
-    try:
-        bot.run(cfg.token, log_handler=None)
-    except KeyboardInterrupt:
-        return 130
-    return 0
+    where = "(discord.com/developers/applications -> the bot -> Bot -> Privileged Gateway Intents)"
+    for members in (True, False):   # the Server Members Intent is only needed for the new sign-up
+        try:
+            LedgerBot(cfg, once=args.cmd == "backfill", members=members).run(cfg.token, log_handler=None)
+            return 0
+        except KeyboardInterrupt:
+            return 130
+        except Exception as e:  # noqa: BLE001 - one case gets a clear line, the rest goes on up
+            if type(e).__name__ != "PrivilegedIntentsRequired":
+                raise
+            if members:
+                log.warning("'Server Members Intent' is off %s: starting without it; the new sign-up needs it", where)
+    log.error("Discord refuses to start the bot: switch on 'Message Content Intent' %s", where)
+    return 3
 
 
 if __name__ == "__main__":

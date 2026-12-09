@@ -23,7 +23,7 @@ from .collection import collectors, ingest
 from .collection.ops import Ops
 from .collection.post import make_loot_poster, make_poster, post_loot_once, post_once
 from .community import (bank_ui, items, commands, common, counters, crafts_ui, directory_ui, onboarding_ui, roles,
-                        rolemenus_ui, setup)
+                        rolemenus_ui, setup, signup_ui, titles)
 from .community.bank import Board
 from .community.crafts import CraftForum
 from .community.directory import Directory
@@ -31,6 +31,8 @@ from .community.link import Links
 from .community.onboarding import Gate
 from .community.rolemenus import RoleMenus
 from .community.settings import Settings
+from .community.signup import Signup
+from .community.titles import TitleRoles
 from .config import BotConfig
 from .store import Archive, Outcome
 
@@ -41,11 +43,12 @@ NO_MENTIONS = dpy.AllowedMentions.none()
 
 
 class LedgerBot(dpy.Client):
-    def __init__(self, cfg: BotConfig, once: bool = False):
+    def __init__(self, cfg: BotConfig, once: bool = False, members: bool = True):
         intents = dpy.Intents.none()
         intents.guilds = True
         intents.guild_messages = True
         intents.message_content = True  # privileged: needed to read the upload messages
+        intents.members = members       # privileged, optional (__main__): who leaves, which roles are unused (sign-up)
         super().__init__(intents=intents, allowed_mentions=NO_MENTIONS)
         self.cfg = cfg
         self.once = once  # "backfill" command: catch up, post, exit
@@ -61,6 +64,8 @@ class LedgerBot(dpy.Client):
         self._collectors: collectors.Registry | None = None
         self._settings: Settings | None = None
         self._gate: Gate | None = None
+        self._signup: Signup | None = None
+        self._titles: TitleRoles | None = None
         self._menus: RoleMenus | None = None
         self._directory: Directory | None = None
         self._crafts: CraftForum | None = None
@@ -74,6 +79,7 @@ class LedgerBot(dpy.Client):
         self._hooks: dict[int, str] = dict(cfg.collectors)  # webhook ID -> collector name (config + registry)
         self.tree = app_commands.CommandTree(self)
         self._roles_at = 0.0
+        self._daily_at: float | None = None
         self._post_task: asyncio.Task | None = None
         self._backfilling = asyncio.Lock()
         self._missed = False  # a live upload arrived during a backfill: run it once more
@@ -98,6 +104,8 @@ class LedgerBot(dpy.Client):
             self._settings = Settings(self._archive)
             self._settings.load_all()
             self._gate = Gate(self._archive)
+            self._signup = Signup(self._archive)
+            self._titles = TitleRoles(self._archive)
             self._menus = RoleMenus(self._archive)
             self._directory = Directory(self._archive)
             self._crafts = CraftForum(self._archive)
@@ -124,7 +132,8 @@ class LedgerBot(dpy.Client):
         items.register_items(self)
         common.defer_all(self.tree)   # every command says "thinking" before its first database call
         self.add_dynamic_items(commands.LinkButton, collectors.PackageButton, onboarding_ui.VerifyButton,
-                               onboarding_ui.PickButton, onboarding_ui.CodeButton, rolemenus_ui.RoleSelect)
+                               onboarding_ui.PickButton, onboarding_ui.CodeButton, rolemenus_ui.RoleSelect,
+                               signup_ui.SignupButton, signup_ui.Menu, signup_ui.PendingButton)
         if not self.once:
             try:
                 if self.cfg.server_id:
@@ -214,8 +223,26 @@ class LedgerBot(dpy.Client):
             await self._db(self._links.mark_notice, nid, delivered)
         if time.monotonic() - self._roles_at > 3600:
             self._roles_at = time.monotonic()
-            for uid in await self._db(self._links.linked_users):
+            for uid in await self._db(self._signup.users_with_record):
                 await self.sync_roles(uid)
+        if self._daily_at is None or time.monotonic() - self._daily_at > 86400:
+            self._daily_at = time.monotonic()
+            on = await self.setting_bool("signup.on", False)
+            if on:
+                await roles.release_left(self)
+            server = self.get_guild(self.cfg.server_id) if on and self.intents.members and self.cfg.server_id else None
+            n = await titles.tidy(self, server) if server is not None else 0
+            if n:
+                log.info("title roles: %d unused role(s) deleted", n)
+
+    async def on_member_join(self, member: dpy.Member) -> None:
+        if member.guild.id == self.cfg.server_id and self._signup is not None:
+            await self.sync_roles(member.id)   # someone who came back gets their roles again
+
+    async def on_raw_member_remove(self, payload: dpy.RawMemberRemoveEvent) -> None:
+        if payload.guild_id == self.cfg.server_id and self._signup is not None:
+            if await self.setting_bool("signup.on", False) and await self._db(self._signup.has_record, payload.user.id):
+                await self._db(self._signup.left_server, payload.user.id)
 
     async def _directory_round(self) -> None:
         """Character forum (D3): every 10 minutes, at most 10 writes."""
@@ -253,8 +280,8 @@ class LedgerBot(dpy.Client):
         except Exception as e:  # noqa: BLE001
             log.info("ops line not sent: %s", e)
 
-    async def sync_roles(self, user_id: int) -> None:
-        await roles.sync_roles(self, user_id)
+    async def sync_roles(self, user_id: int) -> str | None:
+        return await roles.sync_roles(self, user_id)
 
     async def setting(self, key: str, default: Any = None) -> Any:
         if self._settings is None:
@@ -319,6 +346,7 @@ class LedgerBot(dpy.Client):
                          f"; {out.loot_result.summary()}" if out.loot_result and out.loot_result.changed else "")
                 await self.refresh_names()
                 await msg.add_reaction(OK)
+                await signup_ui.after_upload(self)
                 if msg.webhook_id not in self.cfg.collectors:
                     await self._welcome_collector(msg.webhook_id)
             else:

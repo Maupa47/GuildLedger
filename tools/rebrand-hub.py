@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PINNED = "1f9fa9d"  # GuildOS 1.40.0, audited in docs/addon/HUB_AUDIT.md section 10
 PINNED_VERSION = "1.40.0"
-HUB_VERSION = "0.9.4"
+HUB_VERSION = "0.9.5"
 
 # What is not copied (not part of the addon, or replaced by our own files).
 SKIP_DIRS = {".git", ".github", "docs", "specs", "__pycache__"}  # specs: upstream's design notes (1.40)
@@ -171,6 +171,19 @@ PATCHES: list[tuple[str, str, str, str]] = [
      "    if AmazingHub.db.noteCommand.enabled == nil then AmazingHub.db.noteCommand.enabled = true end\n",
      "    if AmazingHub.db.noteCommand.enabled == nil then AmazingHub.db.noteCommand.enabled = false end -- Amazing Hub\n",
      "!note replies start off"),
+    # 2026-12-09 (admin): an officer may cancel anyone's open craft order (the admin's own data editor,
+    # addon/AmazingHubDev/Fix.lua, clears stale orders for everyone). Same message as the author's cancel.
+    ("Modules/CraftOrders.lua",
+     "        if by ~= o.who or not ACTIVE[st] then return nil end\n",
+     "        if (by ~= o.who and not AmazingHub:IsOfficerByName(by)) or not ACTIVE[st] then return nil end -- Amazing Hub\n",
+     "officers may cancel any craft order"),
+    # 2026-12-09 (admin): a planned raid's event only for those seated in it (hub-extra/OrgPlan.lua Plan.HideEvent).
+    ("UI/CalendarPanel.lua",
+     "        for _, e in pairs(CAL():GetEvents()) do\n"
+     "            if not e.canceled then\n",
+     "        for _, e in pairs(CAL():GetEvents()) do\n"
+     "            if not e.canceled and not (AmazingHub.OrgHideEvent and AmazingHub.OrgHideEvent(e)) then -- Amazing Hub\n",
+     "a planned raid's event only for its seats"),
     # --- 3. GuildLedger does these (docs/addon/HUB_AUDIT.md section 4) --------------------------------------------------
     ("Modules/GuildChat.lua",
      "function GuildChat:Initialize()\n",
@@ -400,6 +413,8 @@ PATCHES: list[tuple[str, str, str, str]] = [
     # The way back to the game's own guild window: always in the bottom bar, with a clear name.
     ("UI/Window.lua",
      "    { key = \"blizzard\", label = L[\"Blizzard\"], priority = 50,\n",
+     "    { key = \"discord\", label = \"Discord\", priority = 97, -- Amazing Hub: the invitation (UI/RaidNews.lua)\n"
+     "      run = function() if AmazingHub.ShowDiscordInvite then AmazingHub:ShowDiscordInvite() end end },\n"
      "    { key = \"blizzard\", label = \"Classic Guild UI\", priority = 95, -- Amazing Hub: always shown\n",
      "bottom bar: Classic Guild UI button stays"),
     # No link to a guild website: this pack has none (admin, 2026-11-26).
@@ -1209,6 +1224,34 @@ PATCHES: list[tuple[str, str, str, str]] = [
      "            and not (col.key == \"att\" and AmazingHub.LootHidden and AmazingHub.LootHidden(\"att\")) then spec[#spec + 1] = col end -- Amazing Hub\n",
      "Loot table: attendance only while a minimum is set"),
     ("Modules/LootMaster.lua",
+     "string.format(\"%s \\226\\134\\146 %s\", AmazingHub.Compat.GetItemInfo(a.link)",
+     "string.format(\"%s: %s\", AmazingHub.Compat.GetItemInfo(a.link)",
+     "Loot table: no arrow, the game's font has none"),
+    ("tools/loot-window.lua",
+     "Crown of the Abyssal Wind \\226\\134\\146 ","Crown of the Abyssal Wind: ",
+     "its check of that line"),
+    ("UI/LootWindow.lua",
+     "    exportBtn:SetPoint(\"LEFT\", eqBtn, \"RIGHT\", 6, 0)\n",
+     "    exportBtn:SetPoint(\"LEFT\", eqBtn, \"RIGHT\", 6, 0)\n"
+     "    if AmazingHub.LootHidden and AmazingHub.LootHidden(\"equity\") then -- Amazing Hub: the history alone\n"
+     "        histBtn:Hide()\n"
+     "        eqBtn:Hide()\n"
+     "        exportBtn:ClearAllPoints()\n"
+     "        exportBtn:SetPoint(\"TOPLEFT\", 0, 0)\n"
+     "    end\n",
+     "Loot > History: no Equity page"),
+    ("UI/PointsPanel.lua",
+     "        nameBox:SetPoint(\"LEFT\", 0, 0)\n",
+     "        nameBox:SetPoint(\"LEFT\", 0, 0)\n"
+     "        if AmazingHub.PackNameBox then AmazingHub.PackNameBox(nameBox) end -- Amazing Hub: names to pick\n",
+     "Points: the Who box lists names"),
+    ("UI/PointsPanel.lua",
+     "            elseif why == \"amount\" then\n",
+     "            elseif why == \"unknown\" then -- Amazing Hub\n"
+     "                status:SetText(\"|cffFF4444No such player in the raid or the guild: pick a name from the list.|r\")\n"
+     "            elseif why == \"amount\" then\n",
+     "Points: an unknown name is refused"),
+    ("Modules/LootMaster.lua",
      "    if #chips == 0 then chips[1] = L[\"Not on your lists\"] end\n",
      "    if #chips == 0 and not (AmazingHub.LootHidden and AmazingHub.LootHidden(\"lists\")) then chips[1] = L[\"Not on your lists\"] end -- Amazing Hub\n",
      "Raider's popup: no lists chip"),
@@ -1291,6 +1334,23 @@ PATCHES: list[tuple[str, str, str, str]] = [
      "    F:Buttons({ { \"Start the guided tour\", function() if AmazingHub.PackTour then AmazingHub.PackTour.Restart() end end, w = 190 } })\n"
      "    F:Note(\"The welcome tutorial: a walk through the hub's important places (/amazing tour).\", { gap = 6 })\n",
      "settings: the button starts the guided tour"),
+    # --- 15. First-run wizard: only what this guild has (2026-12-08): no wishlists, no choice of loot system
+    ("UI/Onboarding.lua",
+     '            or L["An all-in-one guild suite: roster, raid attendance, loot, wishlists, attunements, leadership tools and audits — all synced between guildmates who run the addon."])',
+     '            or "The guild\'s window: members, raid sign-up and calendar, loot points, professions and the guild bank, shared between everybody who has the pack.")',
+     'wizard: welcome'),
+    ("UI/Onboarding.lua",
+     '            or L["Open it anytime with /amazing, the minimap button, or a key binding. Click any guildmate to see their full character — gear, professions and attunements."],',
+     '            or "Open it anytime with /amazing, the minimap button, or a key binding. Click any guildmate to see their character: gear and professions.",',
+     'wizard: getting started'),
+    ("UI/Onboarding.lua",
+     '            or L["Amazing Hub shares your gear, professions, attunements, spec and wishlist with guildmates running the addon, so everyone sees the same roster. Officer notes and trials stay officer-only."],',
+     '            or "Amazing Hub shares your gear, professions, spec and raid sign-up with guildmates who have the pack, so everyone sees the same. Officer notes stay officer-only.",',
+     'wizard: privacy'),
+    ("UI/Onboarding.lua",
+     '            or L["As an officer you unlock leadership tools. In Settings > Guild rules, set which guild ranks count as officers. In the Loot window\'s Rule tab, choose how the guild hands out loot: /roll, TMB, Wishlist or DKP."],',
+     '            or "As an officer you plan the raids in Raids > Organisation and hand out loot with points. Read Loot > Rules once: prices, points, and what happens to an item nobody wants.",',
+     'wizard: officers'),
 ]
 
 # Patches whose anchor occurs a known number of times: (file, old, new, why, times).
@@ -1318,7 +1378,8 @@ EXTRAS = [("PackMigrate.lua", "UI"), ("PackTweaks.lua", "UI"), ("TableSort.lua",
           ("OrgDraft.lua", "UI"), ("OrgWeek.lua", "UI"), ("OrgNight.lua", "UI"), ("OrgPanel.lua", "UI"), ("LootPack.lua", "UI"), ("LootScreens.lua", "UI"), ("LootAlts.lua", "UI"), ("Tour.lua", "UI"), ("Guest.lua", "UI"),
           ("Data/ItemCatalog.lua", "Data"), ("ItemCatalog.lua", "UI"),
           ("Data/RecipeLearn.lua", "Data"), ("RecipeSkill.lua", "UI"), ("TrainerSeen.lua", "UI"), ("DropSeen.lua", "UI"),
-          ("Data/ItemSources.lua", "Data"), ("ItemDB.lua", "UI"), ("ItemCard.lua", "UI")]
+          ("Data/ItemSources.lua", "Data"), ("ItemDB.lua", "UI"), ("ItemCard.lua", "UI"),
+          ("DropShare.lua", "UI"), ("RaidFixes.lua", "UI"), ("Names.lua", "UI"), ("RaidNews.lua", "UI")]
 
 # Files that call the chat globals directly get guarded file-locals in front, so no code path sends past the guard.
 # (Replacing the globals themselves would taint Blizzard's chat frame; file-locals touch only this addon.)

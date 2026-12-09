@@ -225,6 +225,7 @@ local function fold(p, alt, owner)
     p.standings[alt] = nil
     return delta
 end
+LA.Fold = fold   -- Names.lua: rows under another spelling
 
 -- A snapshot from an officer's client that does not know the list may hold a row of an alt again: folded, on every
 -- client alike.
