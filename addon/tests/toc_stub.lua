@@ -36,4 +36,6 @@ strlower, strupper, strbyte, strchar, strrep = string.lower, string.upper, strin
 tinsert, tremove, sort = table.insert, table.remove, table.sort
 floor, ceil, abs, min, max, mod = math.floor, math.ceil, math.abs, math.min, math.max, math.fmod
 function wipe(t) for k in pairs(t) do t[k] = nil end return t end
+-- What plain Lua has and the game does not
+os, io, require, package, module, dofile, loadfile, debug, python = nil
 function strtrim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end

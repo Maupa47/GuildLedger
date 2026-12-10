@@ -34,16 +34,16 @@ What the numbers hide:
 
 <!-- hub checks -->
 ```text
-dev only       discipline.lua  without: fail, with: pass
-dev only       groups-panel.lua  without: fail, with: FAIL: Whisper opens a whisper to the leader
-dev only       groups.lua  without: fail, with: pass
-dev only       guild-bank-panel.lua  without: fail, with: pass
-dev only       guild-bank.lua  without: fail, with: pass
-dev only       mod-alerts-ui.lua  without: fail, with: pass
-dev only       mod-alerts.lua  without: fail, with: pass
-dev only       mod-away.lua  without: fail, with: pass
-dev only       mod-flood.lua  without: fail, with: pass
-dev only       newcomer.lua  without: fail, with: pass
+dev only       discipline.lua  without: FAIL: the whisper leaves on the click | with: pass
+dev only       groups-panel.lua  without: FAIL: Whisper opens a whisper to the leader | with: FAIL: Whisper opens a whisper to the leader
+dev only       groups.lua  without: FAIL: and one line in guild chat: nil | with: pass
+dev only       guild-bank-panel.lua  without: FAIL: cleanup opens | with: pass
+dev only       guild-bank.lua  without: tools/guild-bank.lua:811: attempt to index upvalue 'CLr' (a nil value) | with: pass
+dev only       mod-alerts-ui.lua  without: tools/mod-alerts-ui.lua:97: attempt to index local 'M' (a nil value) | with: pass
+dev only       mod-alerts.lua  without: tools/mod-alerts.lua:74: attempt to index local 'M' (a nil value) | with: pass
+dev only       mod-away.lua  without: tools/mod-away.lua:77: attempt to index local 'M' (a nil value) | with: pass
+dev only       mod-flood.lua  without: tools/mod-flood.lua:71: attempt to index local 'M' (a nil value) | with: pass
+dev only       newcomer.lua  without: tools/newcomer.lua:72: attempt to index local 'M' (a nil value) | with: pass
 expected fail  addon-reminder.lua  FAIL: an offline member is not whispered
 expected fail  alliance-link.lua  FAIL: the channel's lines get a filter
 expected fail  alt-sync.lua  FAIL: a broadcast from 1.38.0 or before is a client before #424
@@ -245,6 +245,13 @@ Differs:
 | 5 | about 35 unused GuildOS files | 35 named in HUB_AUDIT (with `AllianceLink`), plus the recruiting group's screens |
 | C4a 3 | `test_hub.py` 70 KB | 78 KB |
 | C4b 1 | about 20 places where our files wrap a hub function | **about 90**: 65 by a plain search (a few wrap our own functions), and some 28 through `wrap()` in `LootPack.lua`. C4b is larger than planned |
+
+## For later phases (found by the review of C0)
+
+- C1: the lint hook's draft (appendix A.4) runs `luacheck` by name; on Windows an installation as `.bat` is not found that
+  way. Run the path `shutil.which` returned.
+- C2: if a raid fix reaches `main` while C2 is open, "`git diff pre-cleanup` shows comment lines only" cannot hold. Compare
+  with `git diff main...HEAD -- addon/AmazingHub` then.
 
 ## The load test and its limit
 

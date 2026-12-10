@@ -26,13 +26,15 @@ def toc_files(addon: str) -> list[Path]:
 def load(*addons: str, without: str = ""):
     """The Lua state and the errors after loading these addons, in this order, as the game would."""
     lua = lupa.LuaRuntime(unpack_returned_tuples=True)
+    run = lua.execute("""
+        local loadfile, traceback = loadfile, debug.traceback  -- the stub takes away what the game does not have
+        return function(path, addon, ns)
+            local chunk, err = loadfile(path)
+            if not chunk then return err end
+            local ok, trace = xpcall(function() chunk(addon, ns) end, function(m) return traceback(tostring(m), 2) end)
+            if not ok then return trace end
+        end""")
     lua.execute(STUB.read_text("utf-8"))
-    run = lua.eval("""function(path, addon, ns)
-        local chunk, err = loadfile(path)
-        if not chunk then return err end
-        local ok, trace = xpcall(function() chunk(addon, ns) end, function(m) return debug.traceback(tostring(m), 2) end)
-        if not ok then return trace end
-    end""")
     errors = []
     for addon in addons:
         ns = lua.table()  # the second value of a file's `...`: one table per addon

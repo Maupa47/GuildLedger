@@ -22,7 +22,7 @@ BLOCK = re.compile(r"(?<=<!-- hub checks -->\n```text\n).*?(?=```\n<!-- /hub che
 
 
 def run(check: Path, dev: bool = False) -> str:
-    """ "pass", or what the check said when it failed. Like test_hub._run_lua, which throws that text away."""
+    """'pass', or what the check said when it failed. Like test_hub._run_lua, which throws that text away."""
     lua = _luajit().LuaRuntime(unpack_returned_tuples=True)
     lua.execute("AmazingHubDevFeatures = true" if dev else "")
     lua.execute("""said = ""; print = function() end; io.write = function() end
@@ -49,7 +49,7 @@ def results() -> list[str]:
         got = run(check)
         if name in DEV_ONLY:
             dev = run(check, dev=True)
-            out.append(f"dev only       {name}  without: {'pass' if got == 'pass' else 'fail'}, with: {dev}")
+            out.append(f"dev only       {name}  without: {got} | with: {dev}")
         elif got == "pass":
             out.append(f"pass           {name}{'  (listed in EXPECTED_FAIL)' if name in EXPECTED_FAIL else ''}")
         else:
@@ -59,16 +59,20 @@ def results() -> list[str]:
 
 def main() -> int:
     doc, now = DOC.read_text("utf-8"), results()
+    if not BLOCK.search(doc):
+        print(f"no block of hub checks in {DOC.relative_to(ROOT).as_posix()}", file=sys.stderr)
+        return 1
     if "--write" in sys.argv:
         new = BLOCK.sub(lambda _: "\n".join(now) + "\n", doc)
         DOC.write_text(new, "utf-8", newline="\n")
         print(f"{len(now)} results written to {DOC.relative_to(ROOT).as_posix()}")
         return 0
-    before = BLOCK.search(doc).group(0).splitlines()
-    for line in sorted(set(before) ^ set(now), key=lambda x: (x[15:].split()[0], x in now)):
+    before = {line for line in BLOCK.search(doc).group(0).splitlines() if line.strip()}
+    differs = before ^ set(now)
+    for line in sorted(differs, key=lambda x: (x[15:], x in now)):  # by the check's name, the old line first
         print("now:   " if line in now else "before:", line)
-    print("same as the baseline" if before == now else "DIFFERENT from the baseline")
-    return before != now
+    print("DIFFERENT from the baseline" if differs else "same as the baseline")
+    return 1 if differs else 0
 
 
 if __name__ == "__main__":
