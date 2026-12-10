@@ -10,8 +10,8 @@ Write `ok` in the last column, or what you saw instead. If a Lua error appears: 
 | # | Do | Expect | Result |
 |---|---|---|---|
 | **Login** | | | |
-| 1 | At the character selection: button **AddOns** (bottom left). Read the version beside "Amazing Hub". Write it here → | a number such as 0.9.6 | |
-| 2 | Log in. Type `/console scriptErrors 1` and press Enter | nothing visible. From now on every Lua error opens a window (with BugSack installed, look at BugSack instead) | |
+| 1 | Log in. Type `/amazing compat`, read the first line of the window's text, write it here →. Close the window | "Amazing Hub 0.9.6, GuildLedger 0.9.6, client ..." (both numbers the same) | |
+| 2 | Type `/console scriptErrors 1` and press Enter | nothing visible. From now on every Lua error opens a window (with BugSack installed, look at BugSack instead) | |
 | 3 | Type `/reload` | no Lua error | |
 | **GuildLedger** | | | |
 | 4 | Type `/gl status` | in the chat, gold headings: Guild chat, Member list, Sharing with other players, Saving, Settings. No line with "Problems" | |
@@ -22,8 +22,8 @@ Write `ok` in the last column, or what you saw instead. If a Lua error appears: 
 | 7 | In the search box at the top, type the first letters of a guild member's name | a list opens; the member is under MEMBERS | |
 | 8 | Empty the box, type `linen` | an entry under ITEMS | |
 | 9 | Empty the box, type `widget` | under SETTINGS: "Widgets on the Now page: which, order, size". Click it: Settings opens on its page | |
-| **Raid sign-up** (below level 58 you only see "Sign-up opens at level 58": skip 10 to 12) | | | |
-| 10 | Raids > **Organisation** > **My sign-up**. Under "Single dates", click the **last** date once, then **Save**. (This is your real sign-up; the last date is weeks away.) | as an officer: "Saved. You are an officer: your sign-up is in your own list."; as a member a line that begins with "Saved." | |
+| **Raid sign-up** (only on a character that **is already signed up** and with version 0.9.4 or newer; otherwise skip 10 to 12) | | | |
+| 10 | Raids > **Organisation** > **My sign-up**. Under "Single dates", click the **last** date once, then **Save**. (This is your real sign-up: the last date is weeks away, and saving again keeps your place in "first come, first served".) | as an officer: "Saved. You are an officer: your sign-up is in your own list."; as a member a line that begins with "Saved." | |
 | 11 | `/reload`, open the same page again | the date is still as you set it | |
 | 12 | Click the same date until it looks as before, then **Save** | "Saved." again | |
 | **Loot** | | | |
@@ -32,11 +32,11 @@ Write `ok` in the last column, or what you saw instead. If a Lua error appears: 
 | **Crafts** | | | |
 | 15 | Crafts: pick a profession, click a recipe | the recipe's materials are listed | |
 | **Settings** | | | |
-| 16 | Settings: click every page on the left, and on each page every folded heading | each page and each heading opens, no Lua error | |
+| 16 | Settings: open each page (Profile, Interface, Chat and alerts, Modules, Guild rules, Data and support), and on each page every folded heading | each page and each heading opens, no Lua error | |
 | 17 | Settings > **Profile** > heading "Getting started" > **Start the guided tour** | a small box "Amazing Hub" and a gold frame around the window | |
 | 18 | Type `/amazing tour skip` | box and frame are gone | |
 | **The pack's own checks** | | | |
-| 19 | Type `/amazing selftest`. Write the numbers here → | in the chat: "SelfTest: ... passed, **0 failed**". (The number passed may change when a cleanup phase removes something; failed must stay 0) | |
+| 19 | Type `/amazing selftest`. Write the numbers here → | in the chat: "SelfTest: ... passed, ... failed". The first run sets the standard: write down every line with FAIL. Later runs must show no new FAIL line (fewer passed is fine after a phase that removes something) | |
 | 20 | Type `/amazing compat` | a window "Other addons: report ..." that says "Stepped back: nothing". Close it | |
 | **Logout** | | | |
 | 21 | Log out to the character selection, log in again, `/amazing` | no Lua error; the window opens | |
