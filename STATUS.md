@@ -38,6 +38,10 @@ round "Raid evening" RE-1 to RE-20); release steps: OPEN.md 7. The first raid is
 0 drop sources yet; item file 298 KB. The plan's default answers A to G are in use. Checks B0-1 to B6-2 pending. Deploy
 the bot before releasing the companion.**
 
+**Cleanup (docs/dev/cleanup-instructions.md), phase C0 built 2026-12-10: the safety net (docs/dev/cleanup-baseline.md,
+the load test, docs/dev/SMOKE_TEST.md). Open: the admin runs SMOKE_TEST.md once on the current CurseForge version. Questions A to C
+run on their defaults: hidden loot models stay, GLMeterProbe goes in C3, the large hub files stay whole. Next: C1.**
+
 **0.9.6 (2026-12-10): officers are guild ranks 0 to 3 (check C15).**
 
 **0.9.5 (2026-12-10): raids only for those seated (calendar, This week), raids in date order, closed nights, tanks

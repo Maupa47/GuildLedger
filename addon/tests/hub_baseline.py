@@ -1,0 +1,75 @@
+"""The hub checks' results by name, compared with docs/dev/cleanup-baseline.md (docs/dev/cleanup-instructions.md 4).
+
+    python addon/tests/hub_baseline.py           compares; lists every difference, exit 1 if there is one
+    python addon/tests/hub_baseline.py --write   writes today's results into the document
+
+test_upstream_checks only fails on a new failure. This also sees a check that starts to pass, one that is skipped or
+gone, and one that now fails for another reason.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from test_hub import DEV_ONLY, EXPECTED_FAIL, HUB, ROOT, _luajit  # noqa: E402
+
+DOC = ROOT / "docs" / "dev" / "cleanup-baseline.md"
+BLOCK = re.compile(r"(?<=<!-- hub checks -->\n```text\n).*?(?=```\n<!-- /hub checks -->)", re.S)
+
+
+def run(check: Path, dev: bool = False) -> str:
+    """ "pass", or what the check said when it failed. Like test_hub._run_lua, which throws that text away."""
+    lua = _luajit().LuaRuntime(unpack_returned_tuples=True)
+    lua.execute("AmazingHubDevFeatures = true" if dev else "")
+    lua.execute("""said = ""; print = function() end; io.write = function() end
+        io.stderr = { write = function(_, ...) for _, s in ipairs({ ... }) do said = said .. tostring(s) end end }
+        os.exit = function(code) error("__EXIT__" .. tostring(code), 0) end""")
+    lua.globals().ADDON = "."
+    try:
+        lua.execute(f"dofile([[{check.as_posix()}]])")
+        return "pass"
+    except Exception as e:  # lupa.LuaError
+        if "__EXIT__0" in str(e) or "__EXIT__true" in str(e):
+            return "pass"
+        return ((lua.globals().said or str(e)).strip().splitlines() or ["?"])[0][:160]
+
+
+def results() -> list[str]:
+    os.chdir(HUB)  # where the checks expect to run
+    out = []
+    for check in sorted(Path("tools").glob("*.lua")):
+        source, name = check.read_bytes(), check.name
+        if b"checks" not in source and b"check(" not in source:
+            out.append(f"not a check    {name}")
+            continue
+        got = run(check)
+        if name in DEV_ONLY:
+            dev = run(check, dev=True)
+            out.append(f"dev only       {name}  without: {'pass' if got == 'pass' else 'fail'}, with: {dev}")
+        elif got == "pass":
+            out.append(f"pass           {name}{'  (listed in EXPECTED_FAIL)' if name in EXPECTED_FAIL else ''}")
+        else:
+            out.append(f"{'expected fail ' if name in EXPECTED_FAIL else 'UNEXPECTED FAIL'} {name}  {got}")
+    return sorted(out)
+
+
+def main() -> int:
+    doc, now = DOC.read_text("utf-8"), results()
+    if "--write" in sys.argv:
+        new = BLOCK.sub(lambda _: "\n".join(now) + "\n", doc)
+        DOC.write_text(new, "utf-8", newline="\n")
+        print(f"{len(now)} results written to {DOC.relative_to(ROOT).as_posix()}")
+        return 0
+    before = BLOCK.search(doc).group(0).splitlines()
+    for line in sorted(set(before) ^ set(now), key=lambda x: (x[15:].split()[0], x in now)):
+        print("now:   " if line in now else "before:", line)
+    print("same as the baseline" if before == now else "DIFFERENT from the baseline")
+    return before != now
+
+
+if __name__ == "__main__":
+    sys.exit(main())
