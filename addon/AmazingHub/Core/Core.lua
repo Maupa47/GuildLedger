@@ -49,7 +49,7 @@ local DB_DEFAULTS = {
         minimap = { hide = false },
         hijackGuildButton = true,  -- guild micro button / "J" opens Amazing Hub (opt-out in General)
         itemTooltip = "always",    -- guild lines on item tooltips: "always", "shift" or "off"
-        officerMaxRank = 1,  -- rank indexes 0..officerMaxRank are officers (GM + rank 1 by default)
+        officerMaxRank = 3,  -- rank indexes 0..officerMaxRank are officers (Amazing Hub: ranks 0 to 3)
         -- Web companion. Off until someone turns it on: the export carries the
         -- whole guild's gear, attunements and attendance, and a guild that does
         -- not use the site should not have that one mistyped command away.

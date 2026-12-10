@@ -18,7 +18,7 @@ AmazingHub.NAMESPACE         = "AmazingHub"
 -- Amazing Hub: true only with the AmazingHubDev addon (never in the CurseForge pack): group posts and
 -- auto-invite, reminder whispers, bulk rank changes, bank cleanup, warning whispers and chat alerts.
 AmazingHub.DEV = AmazingHubDevFeatures == true
-AmazingHub.VERSION           = "0.9.5"  -- kept in sync with AmazingHub.toc by the release workflow
+AmazingHub.VERSION           = "0.9.6"  -- kept in sync with AmazingHub.toc by the release workflow
 AmazingHub.COMM_VERSION      = 1
 
 -- ── SavedVariables ────────────────────────────────────────────────

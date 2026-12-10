@@ -136,6 +136,12 @@ Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
 ```
 
+## Changelog for 0.9.6
+
+```
+- Officers are now guild ranks 0 to 3 (were 0 and 1). An officer can still change this in Settings.
+```
+
 ## Changelog for 0.9.5
 
 ```

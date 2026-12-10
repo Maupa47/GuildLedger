@@ -10,14 +10,14 @@ The exact global reads and writes come from the compiled code (`test_compat.py`)
 ### GuildLedger
 
 - Interface: `16001`
-- Version: `0.9.5`
+- Version: `0.9.6`
 - SavedVariables: `GuildLedgerDB`
 - files loaded: 13 (0 XML)
 
 ### AmazingHub
 
 - Interface: `16001`
-- Version: `0.9.5`
+- Version: `0.9.6`
 - SavedVariables: `AmazingHubDB`
 - OptionalDeps: `GuildLedger, AmazingHubDev`
 - files loaded: 233 (0 XML)
@@ -338,7 +338,7 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 | frame script | 25 | 1169 |
 | hook body | 1 | 21 |
 | slash | 0 | 1 |
-| timer | 44 | 212 |
+| timer | 44 | 213 |
 
 Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 
@@ -1646,6 +1646,7 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/UI/RaidHUD.lua:655 (frame script)
 - AmazingHub/UI/PackTweaks.lua:76 (event script)
 - AmazingHub/UI/PackTweaks.lua:86 (frame script)
+- AmazingHub/UI/PackTweaks.lua:157 (timer)
 - AmazingHub/UI/TableSort.lua:81 (frame script)
 - AmazingHub/UI/WishImport.lua:69 (timer)
 - AmazingHub/UI/WishImport.lua:118 (frame script)

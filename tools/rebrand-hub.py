@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PINNED = "1f9fa9d"  # GuildOS 1.40.0, audited in docs/addon/HUB_AUDIT.md section 10
 PINNED_VERSION = "1.40.0"
-HUB_VERSION = "0.9.5"
+HUB_VERSION = "0.9.6"
 
 # What is not copied (not part of the addon, or replaced by our own files).
 SKIP_DIRS = {".git", ".github", "docs", "specs", "__pycache__"}  # specs: upstream's design notes (1.40)
@@ -184,6 +184,11 @@ PATCHES: list[tuple[str, str, str, str]] = [
      "        for _, e in pairs(CAL():GetEvents()) do\n"
      "            if not e.canceled and not (AmazingHub.OrgHideEvent and AmazingHub.OrgHideEvent(e)) then -- Amazing Hub\n",
      "a planned raid's event only for its seats"),
+    # 2026-12-10 (admin): the guild's officers are ranks 0 to 3 (hub-extra/PackTweaks.lua moves saved data once).
+    ("Core/Core.lua",
+     "        officerMaxRank = 1,  -- rank indexes 0..officerMaxRank are officers (GM + rank 1 by default)\n",
+     "        officerMaxRank = 3,  -- rank indexes 0..officerMaxRank are officers (Amazing Hub: ranks 0 to 3)\n",
+     "officers are ranks 0 to 3"),
     # --- 3. GuildLedger does these (docs/addon/HUB_AUDIT.md section 4) --------------------------------------------------
     ("Modules/GuildChat.lua",
      "function GuildChat:Initialize()\n",

@@ -560,6 +560,43 @@ def test_short_alt_tag_on_again_and_from_the_points_alts():
     assert out == "true true false 3 [M] [Ann Brook] nil"
 
 
+def test_officers_are_ranks_zero_to_three():
+    """2026-12-10: default 3; unset saved data moves to 3 once; the guild master's client sends it once."""
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        timers, sent, rank = {}, {}, 0
+        C_Timer = { After = function(_, fn) timers[#timers + 1] = fn end }
+        function IsInGuild() return true end
+        function GetGuildInfo() return "Amazing", "Rank", rank end
+        AmazingHub = { UI = { GetFeature = function() end }, db = { settings = { officerMaxRank = 1 } } }
+        function AmazingHub:InitModules() return "ran" end
+        function AmazingHub:SetOfficerMaxRank(n) sent[#sent + 1] = n; self.db.settings.officerMaxRank = n; return true end
+    """)
+    lua.execute((HUB / "UI" / "PackTweaks.lua").read_text("utf-8"))
+    out = lua.eval("""(function()
+        local s, r = AmazingHub.db.settings, {}
+        r[#r + 1] = AmazingHub:InitModules()
+        r[#r + 1] = tostring(s.officerMaxRank)
+        for _, fn in ipairs(timers) do fn() end
+        r[#r + 1] = #sent
+        -- stamped 1 by another client before: the guild master sends 3, once
+        AmazingHub.db = { settings = { officerMaxRank = 1, officerMaxRankAt = 5 } }
+        s, timers = AmazingHub.db.settings, {}
+        AmazingHub:InitModules(); for _, fn in ipairs(timers) do fn() end
+        r[#r + 1] = tostring(s.officerMaxRank) .. "/" .. #sent
+        timers = {}; AmazingHub:InitModules(); for _, fn in ipairs(timers) do fn() end
+        r[#r + 1] = #sent
+        -- a member's client changes nothing stamped
+        AmazingHub.db = { settings = { officerMaxRank = 1, officerMaxRankAt = 5 } }
+        rank, timers = 5, {}
+        AmazingHub:InitModules(); for _, fn in ipairs(timers) do fn() end
+        r[#r + 1] = tostring(AmazingHub.db.settings.officerMaxRank) .. "/" .. #sent
+        return table.concat(r, " ")
+    end)()""")
+    assert out == "ran 3 0 3/1 1 1/1"
+    assert "officerMaxRank = 3," in (HUB / "Core" / "Core.lua").read_text("utf-8")
+
+
 def test_shift_click_links_the_tooltip_item_once():
     """H7 (W17): hub-extra/Links.lua links what the tooltip shows unless the row linked it itself."""
     lua = _luajit().LuaRuntime()

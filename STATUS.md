@@ -38,6 +38,8 @@ round "Raid evening" RE-1 to RE-20); release steps: OPEN.md 7. The first raid is
 0 drop sources yet; item file 298 KB. The plan's default answers A to G are in use. Checks B0-1 to B6-2 pending. Deploy
 the bot before releasing the companion.**
 
+**0.9.6 (2026-12-10): officers are guild ranks 0 to 3 (check C15).**
+
 **0.9.5 (2026-12-10): raids only for those seated (calendar, This week), raids in date order, closed nights, tanks
 first and five classes in a 10, who has no raid in Draft, the short alt tag on again, officers may cancel any craft
 order; the admin's data editor `/amzfix` (developer addon). Checks C10 to C14 in docs/dev/TEST_NOW.md.**

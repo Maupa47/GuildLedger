@@ -167,3 +167,6 @@ Expect: the planned raids are not in the month view, not as "next raid" on the d
 
 **C14. Date order and the short alt tag.** Draft and This week: raids run from the earliest night to the latest (left to right, top to bottom). Settings > Chat: "Short tag" is ticked. In guild chat a main shows [M], an alt the main's name in brackets (also for alts only on the Loot > Points > Alts list).
 - Result:
+
+**C15. Officers are ranks 0 to 3.** Log in on the guild master, wait 20 seconds. A rank 2 or 3 player (with 0.9.5) opens the hub: they see Raids > Organisation > Draft and Planning, Loot officer settings. Settings (officer page): the officer ranks show 0 to 3.
+- Result:

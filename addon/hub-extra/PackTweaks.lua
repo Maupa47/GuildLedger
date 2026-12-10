@@ -138,3 +138,37 @@ if AR and type(AR.ShortTag) == "function" and not AR.packShort then
         return nil
     end
 end
+
+----------------------------------------------------------------------
+-- Officers are ranks 0 to 3 (admin, 2026-12-10; the hub's default was 0 and 1). The default is patched in
+-- Core.lua (tools/rebrand-hub.py). A client whose threshold nobody has set yet takes 3 at once; the guild
+-- master's client then sends 3 to the guild, stamped like a change in Settings, once, so clients that had another
+-- value follow. An officer may still change it in Settings afterwards: this runs once per guild's data.
+----------------------------------------------------------------------
+local function officersToThree()
+    local db = AmazingHub.db
+    local s = db and db.settings
+    if not s then return end
+    if not s.packOfficers3 then
+        if s.officerMaxRankAt == nil and (s.officerMaxRank or 1) < 3 then s.officerMaxRank = 3 end
+        s.packOfficers3 = true
+    end
+    if s.packOfficers3Sent or not (C_Timer and C_Timer.After) then return end
+    C_Timer.After(15, function()
+        if s.packOfficers3Sent or not (IsInGuild and IsInGuild()) then return end
+        local _, _, rank = GetGuildInfo("player")
+        if type(issecretvalue) == "function" and issecretvalue(rank) then return end
+        if rank ~= 0 then return end
+        s.packOfficers3Sent = true
+        if (s.officerMaxRank or 1) ~= 3 and AmazingHub.SetOfficerMaxRank then AmazingHub:SetOfficerMaxRank(3) end
+    end)
+end
+AmazingHub.PackOfficersToThree = officersToThree
+if type(AmazingHub.InitModules) == "function" then
+    local initModules = AmazingHub.InitModules
+    function AmazingHub:InitModules(...)
+        local r = { initModules(self, ...) }
+        pcall(officersToThree)
+        return unpack(r)
+    end
+end
