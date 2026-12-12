@@ -76,15 +76,15 @@ def test_run_twice_gives_the_same_bytes_and_keeps_what_was_seen(tmp_path):
     files = {f: f.read_bytes() for f in tmp_path.rglob("*") if f.is_file()}
     bc.run(tmp_path, "1.0", "2026-12-08", tables(), bc.load_seen(tmp_path / "shared/catalog/seen.json"))
     assert {f: f.read_bytes() for f in tmp_path.rglob("*") if f.is_file()} == files
-    lua = (tmp_path / "addon/hub-extra/Data/ItemCatalog.lua").read_text("utf-8")
+    lua = (tmp_path / "addon/AmazingHub/Data/ItemCatalog.lua").read_text("utf-8")
     assert '[77]={"Hidden Helm",4,"",0,"",0},' in lua and '[1]={"Test Sword",3,"one-hand",60,"sword",1},' in lua
-    src = (tmp_path / "addon/hub-extra/Data/ItemSources.lua").read_text("utf-8")
+    src = (tmp_path / "addon/AmazingHub/Data/ItemSources.lua").read_text("utf-8")
     assert '[900]={"Cave","raid"},' in src and '[3]={"Third",900,2},' in src and "[77]={{900,3,2,9,1}}," in src
     # a new build with a renamed item: the note says so, what was seen stays
     bc.run(tmp_path, "1.1", "2026-12-09", tables("Better Sword"), bc.load_seen(tmp_path / "shared/catalog/seen.json"))
     note = (tmp_path / "docs/dev/catalog-changes/1.1.md").read_text("utf-8")
     assert "Test Sword → Better Sword (1)" in note and "before: build 1.0" in note
-    assert "Hidden Helm" in (tmp_path / "addon/hub-extra/Data/ItemCatalog.lua").read_text("utf-8")
+    assert "Hidden Helm" in (tmp_path / "addon/AmazingHub/Data/ItemCatalog.lua").read_text("utf-8")
 
 
 def test_an_export_never_removes_anything():

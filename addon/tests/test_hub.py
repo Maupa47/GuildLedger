@@ -1,4 +1,5 @@
-"""Amazing Hub (addon/AmazingHub, built by tools/rebrand-hub.py from GuildOS): guard, defaults, upstream checks."""
+"""Amazing Hub (addon/AmazingHub, our own code since cleanup C2, based on GuildOS 1.40.0): guard, defaults,
+upstream checks. How it differs from GuildOS: docs/dev/archive/HUB_PATCHES.md."""
 
 from __future__ import annotations
 
@@ -13,7 +14,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 HUB = ROOT / "addon" / "AmazingHub"
-VENDOR = ROOT / "vendor-ref" / "GuildOS"
 
 # GuildOS's own checks (addon/AmazingHub/tools) that fail on purpose in the hub, and why. Anything else failing is a
 # regression. (Baseline at the pinned commit: compat-core and retail-stats fail there too.)
@@ -54,7 +54,7 @@ EXPECTED_FAIL = {
     "whisper-not-found.lua": "whisper to a non-member is blocked",
     "whisper-queue.lua": "whisper to a non-member is blocked",
     # 0.9.0 (admin, 2026-12-04)
-    "crafts-tab.lua": "craft orders have no materials step and no trade (tools/rebrand-hub.py section 12)",
+    "crafts-tab.lua": "craft orders have no materials step and no trade (docs/dev/archive/HUB_PATCHES.md section 12)",
     "roster-columns.lua": "rank is a default column of the member list (section 13)",
 }
 
@@ -102,15 +102,13 @@ def test_ledger_tab_is_built_in():
     toc = (HUB / "AmazingHub.toc").read_text("utf-8")
     assert toc.rstrip().endswith(
         "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nUI\\WhisperBox.lua\nUI\\NowWidgets.lua\nUI\\StyleProbe.lua\nUI\\StyleForever.lua\nUI\\StyleKit.lua\nUI\\StyleWire.lua\nUI\\CompatGuard.lua\nUI\\CompatLadder.lua\nUI\\CompatLauncher.lua\nUI\\ServerClock.lua\nUI\\OrgSolver.lua\nUI\\Org.lua\nUI\\OrgPool.lua\nUI\\OrgPlan.lua\nUI\\OrgPlanning.lua\nUI\\OrgDraft.lua\nUI\\OrgWeek.lua\nUI\\OrgNight.lua\nUI\\OrgPanel.lua\nUI\\LootPack.lua\nUI\\LootScreens.lua\nUI\\LootAlts.lua\nUI\\Tour.lua\nUI\\Guest.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua\nData\\RecipeLearn.lua\nUI\\RecipeSkill.lua\nUI\\TrainerSeen.lua\nUI\\DropSeen.lua\nData\\ItemSources.lua\nUI\\ItemDB.lua\nUI\\ItemCard.lua\nUI\\DropShare.lua\nUI\\RaidFixes.lua\nUI\\Names.lua\nUI\\RaidNews.lua")
-    for name in ("PackMigrate.lua", "PackTweaks.lua", "TableSort.lua", "ChatTag.lua", "WishImport.lua", "LedgerPanel.lua", "SettingsPlus.lua", "Windows.lua", "Links.lua", "ClearBox.lua", "Materials.lua", "Joined.lua", "SearchBox.lua", "OrderWhisper.lua", "WhisperBox.lua", "NowWidgets.lua", "StyleProbe.lua", "StyleForever.lua", "StyleKit.lua", "StyleWire.lua", "CompatGuard.lua", "CompatLadder.lua", "CompatLauncher.lua", "ServerClock.lua", "OrgSolver.lua", "Org.lua", "OrgPool.lua", "OrgPlan.lua", "OrgPlanning.lua", "OrgDraft.lua", "OrgWeek.lua", "OrgNight.lua", "OrgPanel.lua", "LootPack.lua", "LootScreens.lua", "LootAlts.lua", "Tour.lua", "Guest.lua",
-                 "ItemCatalog.lua", "RecipeSkill.lua", "TrainerSeen.lua", "DropSeen.lua", "ItemDB.lua", "ItemCard.lua", "DropShare.lua", "RaidFixes.lua", "Names.lua", "RaidNews.lua"):
-        assert (HUB / "UI" / name).read_bytes() == (ROOT / "addon" / "hub-extra" / name).read_bytes()
 
 
 def test_no_upstream_names_left():
     """In game nothing says GuildOS or Chehul (admin's decision 2026-11-14). The MIT notice stays in LICENSE
-    and the TOC's X-Upstream line (neither is shown in game) and in THIRD_PARTY.md."""
-    old = re.compile(r"guild[ -]?os|chehul|danielcosta|amazing\.me", re.I)
+    and the TOC's X-Upstream line (neither is shown in game) and in THIRD_PARTY.md. The names are the retired
+    script's OLD_NAMES (docs/dev/archive/HUB_PATCHES.md section 2), the two-colour logo included."""
+    old = re.compile(r"guild[ -]?os|guild\|r \|c[0-9a-f]{8}os\|r|chehul|danielcosta|amazing\.me", re.I)
     hits = []
     for f in HUB.rglob("*"):
         if not f.is_file() or f.name == "LICENSE" or f.suffix.lower() in {".tga", ".ttf", ".blp", ".png", ".ogg"}:
@@ -143,7 +141,17 @@ def test_upstream_checks(monkeypatch):
     assert passed >= 100, f"only {passed} upstream checks passed"
 
 
-CHAT_GLOBALS = re.compile(r"(?<![.\w:\"])(SendChatMessage|JoinChannelByName|JoinTemporaryChannel)(?!\w)")
+# The chat guard's file-local shadows (docs/dev/archive/HUB_PATCHES.md section 4). Since cleanup C2 nothing writes
+# them in: these tests are the only thing that keeps the promise "nothing leaves the guild".
+CHAT_GLOBALS = re.compile(
+    r"(?<![.\w:\"])(SendChatMessage|JoinChannelByName|JoinTemporaryChannel|ChatFrame_OpenChat|ChatFrame_SendTell)(?!\w)")
+SHADOW_LINES = {
+    "SendChatMessage": "local SendChatMessage = function(...) return AmazingHub.Compat.GuardedChat(...) end",
+    "JoinChannelByName": "local JoinChannelByName = nil",
+    "JoinTemporaryChannel": "local JoinTemporaryChannel = nil",
+    "ChatFrame_OpenChat": "local ChatFrame_OpenChat = function(...) local f = AmazingHub.PackWhisperOpenChat; if f then return f(...) end end",
+    "ChatFrame_SendTell": "local ChatFrame_SendTell = function(...) local f = AmazingHub.PackWhisperSendTell; if f then return f(...) end end",
+}
 
 
 def _code(path: Path) -> str:
@@ -151,14 +159,19 @@ def _code(path: Path) -> str:
 
 
 def test_every_direct_chat_call_is_shadowed():
+    """A hub file that names one of the five chat functions carries its exact guard line in its first five lines
+    (Core/Compat.lua holds the guard itself; tools/ are upstream's checks, never packed)."""
+    guarded = 0
     for f in HUB.rglob("*.lua"):
         rel = f.relative_to(HUB).as_posix()
         if rel.startswith("tools/") or rel == "Core/Compat.lua":
             continue
         names = {m.group(1) for m in CHAT_GLOBALS.finditer(_code(f))}
-        head = f.read_text("utf-8").split("\n", 6)[:5]
+        head = [l.rstrip("\r") for l in f.read_text("utf-8").split("\n", 6)[:5]]
         for n in names:
-            assert any(l.startswith(f"local {n} =") for l in head), f"{rel} calls {n} without the guard"
+            assert SHADOW_LINES[n] in head, f"{rel} calls {n} without the guard"
+        guarded += bool(names)
+    assert guarded >= 10, f"only {guarded} files guarded: the scan no longer finds the calls"
 
 
 def test_raw_addon_sends_only_in_guarded_places():
@@ -190,18 +203,23 @@ def test_defaults_and_names():
             assert (HUB / line.replace("\\", "/")).is_file(), line
 
 
-@pytest.mark.skipif(not (VENDOR / ".git").exists(), reason="vendor-ref/GuildOS not checked out")
-def test_hub_matches_the_script(tmp_path):
-    """addon/AmazingHub is exactly what tools/rebrand-hub.py builds: nobody edited it by hand."""
-    out = tmp_path / "AmazingHub"
-    subprocess.run([sys.executable, str(ROOT / "tools" / "rebrand-hub.py"), "--out", str(out)], check=True,
-                   capture_output=True)
-    # line endings do not count: a Windows checkout may turn LF into CRLF in either copy
-    norm = lambda b: b.replace(b"\r\n", b"\n")  # noqa: E731
-    built = {p.relative_to(out).as_posix(): norm(p.read_bytes()) for p in out.rglob("*") if p.is_file()}
-    have = {p.relative_to(HUB).as_posix(): norm(p.read_bytes()) for p in HUB.rglob("*") if p.is_file()}
-    assert built.keys() == have.keys()
-    assert [k for k in built if built[k] != have[k]] == []
+def test_one_version_for_the_whole_pack():
+    """The pack has one version number, written in four places (docs/addon/CURSEFORGE.md "Publish a new version")."""
+    def meta(path: Path) -> str:
+        return re.search(r"^## Version:\s*(\S+)\s*$", path.read_text("utf-8"), re.M).group(1)
+
+    def lua(path: Path, rx: str) -> str:
+        return re.search(rx, path.read_text("utf-8"), re.M).group(1)
+
+    gl = ROOT / "addon" / "GuildLedger"
+    found = {
+        "AmazingHub.toc": meta(HUB / "AmazingHub.toc"),
+        "AmazingHub Core/Config.lua": lua(HUB / "Core" / "Config.lua", r'^AmazingHub\.VERSION\s*=\s*"([^"]+)"'),
+        "GuildLedger.toc": meta(gl / "GuildLedger.toc"),
+        "GuildLedger Store.lua": lua(gl / "Store.lua", r'^S\.VERSION\s*=\s*"([^"]+)"'),
+    }
+    assert len(set(found.values())) == 1, found
+    assert re.fullmatch(r"\d+\.\d+\.\d+", found["AmazingHub.toc"]), found
 
 
 def test_classic_style_is_the_default():
@@ -410,8 +428,7 @@ def test_developer_addon_is_linked_locally_but_never_packed():
 
 
 def test_item_catalogue_reaches_the_wishlist_on_forever_only():
-    data = (ROOT / "addon" / "hub-extra" / "Data" / "ItemCatalog.lua").read_text("utf-8")
-    assert (HUB / "Data" / "ItemCatalog.lua").read_text("utf-8") == data
+    data = (HUB / "Data" / "ItemCatalog.lua").read_text("utf-8")
     for game, want in (("FOREVER", True), ("RETAIL", False)):
         lua = _luajit().LuaRuntime()
         lua.execute(f'AmazingHub = {{ Wishlist = {{ catalog = {{ [19019] = {{ name = "from the journal" }} }} }},'
@@ -1082,16 +1099,15 @@ def test_forever_chrome_stock_frame_parchment_emblem_and_folded_bar():
 
 
 def test_generated_art_is_what_the_script_makes(tmp_path):
-    """The .tga files are build output of tools/make-hub-art.py: 32-bit, power-of-two, and in the built hub."""
+    """The .tga files are build output of tools/make-hub-art.py (into addon/AmazingHub/Media): 32-bit, power-of-two."""
     import struct
     for name, size in (("parchment", (512, 512)), ("leather", (512, 128)), ("piece-card", (128, 128)),
                        ("piece-card-hover", (128, 128)), ("piece-card-selected", (128, 128)), ("piece-well", (128, 128)),
                        ("piece-button", (64, 32)), ("piece-button-hover", (64, 32)), ("piece-button-pressed", (64, 32)),
                        ("piece-button-disabled", (64, 32)), ("piece-bar", (128, 32))):
-        src = HUB.parent / "hub-extra" / "Media" / f"{name}.tga"
+        src = HUB / "Media" / f"{name}.tga"
         head = struct.unpack("<BBBHHBHHHHBB", src.read_bytes()[:18])
         assert head[2] == 2 and (head[8], head[9]) == size and head[10] == 32
-        assert (HUB / "Media" / f"{name}.tga").read_bytes() == src.read_bytes()
 
 
 def test_forever_components_states_fallbacks_and_the_kit_page():
