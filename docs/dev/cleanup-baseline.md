@@ -11,6 +11,7 @@ Measured on 2026-12-10 at the tag `pre-cleanup` = commit `7cfb7f8` (pack 0.9.6, 
 - At `pre-cleanup`: **451 passed, 1 warning**, none skipped.
 - With this phase's load test (`addon/tests/test_toc_load.py`, 7 tests): **458 passed, 1 warning**.
 - `test_hub_matches_the_script`: **PASSED** (not skipped; `vendor-ref/GuildOS` is checked out at `1f9fa9d`). CI skips it.
+- CI (GitHub, Linux, Python 3.12) with this phase: **457 passed, 1 skipped, 1 warning** (the skip is that check).
 
 Noise on this PC that is not a failure: "Windows fatal exception: code 0xe24c4a02" (LuaJIT's own way to raise an error,
 printed by pytest's fault handler; gone with `-p no:faulthandler`), and a `PermissionError` for `pytest-current` after the
