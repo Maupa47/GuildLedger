@@ -1,4 +1,4 @@
--- The Forever look on every screen (addon/hub-extra/StyleWire.lua, as built into addon/AmazingHub/UI): the hub's
+-- The Forever look on every screen (addon/AmazingHub/UI/StyleWire.lua): the hub's
 -- factories and paint are faked as upstream's behave, then wrapped. Run by addon/tests/test_hub.py with
 -- ADDON = the AmazingHub folder.
 ADDON = ADDON or "."

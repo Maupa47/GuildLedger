@@ -29,7 +29,7 @@ ALLOWED_WRITES = {
     # the developer addon (admin's install only)
     "AmazingHubDevFeatures", "AmazingHubDevKit", "AmazingHubDevLab", "AmazingHubDevDB", "SLASH_AMAZINGHUBORGBENCH1", "SLASH_AMAZINGHUBDB1",
     "AmazingHubDevFix", "SLASH_AMAZINGHUBFIX1",   # the data editor (AmazingHubDev/Fix.lua)
-    # the game's addon compartment calls the function the TOC names (hub-extra/CompatLauncher.lua)
+    # the game's addon compartment calls the function the TOC names (UI/CompatLauncher.lua)
     "AmazingHub_OnAddonCompartmentClick",
 }
 # Names a careless addon leaves behind as globals: our code must never read them as globals (it would get

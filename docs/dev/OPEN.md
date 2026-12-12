@@ -101,9 +101,14 @@ had open and this file did not list:
 
 Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instructions.md` section 5 item 8).
 
-- C1 (2026-12-12): Lua comments in `addon/GuildLedger`, `addon/hub-extra` (and their copies in
-  `addon/AmazingHub/UI`), `addon/AmazingHubDev` and `addon/AmazingHub/Core/Core.lua` still name the seven
-  instruction files by their old path `docs/dev/<name>-instructions.md` (now in `docs/dev/archive/`), and
-  "CLAUDE.md 5.x" (now `docs/dev/SPEC_GUILDLEDGER.md` 5.x). C1 does not touch the addon; C2 step 7 edits these
-  comments anyway. `tools/rebrand-hub.py` keeps the old paths too (its patch texts end up in the hub; it is
-  archived in C2).
+- C1 (2026-12-12), **closed in C2**: the old `docs/dev/<name>-instructions.md` paths in Lua comments now read
+  `docs/dev/archive/…`. Kept on purpose: "CLAUDE.md 2/5.x" in 12 GuildLedger comments and 2 test docstrings (`CLAUDE.md`
+  says they mean the sections of `docs/dev/SPEC_GUILDLEDGER.md`); the one "CLAUDE.md 8 Phase 6"
+  (`GuildLedger/Compat.lua`) means the build order of `docs/dev/archive/SPEC-2026-11.md`.
+- C2 (2026-12-12): history still names `addon/hub-extra/` and `tools/rebrand-hub.py`: `docs/addon/*_AUDIT.md`,
+  `docs/dev/DECISIONS.md` (never rewritten), `COMPAT_REPORT.md`, `cleanup-baseline.md`. Our hub files are now
+  `addon/AmazingHub/UI/<same name>`; the script is `docs/dev/archive/rebrand-hub.py.txt`. C5 tidies the docs.
+- C2: luacheck finds 43 warnings in our 48 hub files (unused locals and arguments, `self` shadowed in nested
+  functions, one empty `if` branch; no error). Not fixed: a cleanup changes no code. Measured with luacheck 1.2.0
+  from a temporary folder; the admin's PC has no luacheck, so the edit hook falls back to a syntax check, and CI
+  does not run luacheck.

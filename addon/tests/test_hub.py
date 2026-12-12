@@ -505,7 +505,7 @@ def _frame_lua():
 
 
 def test_hub_windows_come_to_the_front_and_reopen_whole():
-    """H1 (W11) and H5 (W15): hub-extra/Windows.lua."""
+    """H1 (W11) and H5 (W15): UI/Windows.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute(_frame_lua())
     lua.execute("""
@@ -626,7 +626,7 @@ def test_officers_are_ranks_zero_to_three():
 
 
 def test_shift_click_links_the_tooltip_item_once():
-    """H7 (W17): hub-extra/Links.lua links what the tooltip shows unless the row linked it itself."""
+    """H7 (W17): UI/Links.lua links what the tooltip shows unless the row linked it itself."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         T, linked, mouse = 10, {}, true
@@ -655,7 +655,7 @@ def test_shift_click_links_the_tooltip_item_once():
 
 
 def test_search_fields_get_a_clear_button():
-    """H3 (W13): hub-extra/ClearBox.lua."""
+    """H3 (W13): UI/ClearBox.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         local function widget()
@@ -707,7 +707,7 @@ def test_search_fields_get_a_clear_button():
 
 
 def test_recipe_materials_show_the_guild_bank_count():
-    """H9 (W19): hub-extra/Materials.lua."""
+    """H9 (W19): UI/Materials.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         local function fs() return { t = "", SetText = function(s, t) s.t = t end, GetText = function(s) return s.t end } end
@@ -740,7 +740,7 @@ def test_recipe_materials_show_the_guild_bank_count():
 
 
 def test_join_dates_from_guildledger_fill_the_member_history_read_only():
-    """H10 (W21): hub-extra/Joined.lua."""
+    """H10 (W21): UI/Joined.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         H = {
@@ -785,7 +785,7 @@ def test_join_dates_from_guildledger_fill_the_member_history_read_only():
 
 
 def test_title_bar_search_groups_its_results():
-    """H2 (W12): hub-extra/SearchBox.lua's query, and the Settings index it reads (SettingsPlus)."""
+    """H2 (W12): UI/SearchBox.lua's query, and the Settings index it reads (SettingsPlus)."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         opened = {}
@@ -875,7 +875,7 @@ def test_whisper_box_drops_the_realm_of_a_member_key_on_forever():
 
 def test_whispers_never_write_into_the_chat_box():
     """0.9.2 (admin, 2026-12-05): a /ginvite typed after a hub whisper was blocked. Text an addon writes into the chat
-    box taints it, so every opener goes to the hub's own whisper box (hub-extra/WhisperBox.lua)."""
+    box taints it, so every opener goes to the hub's own whisper box (UI/WhisperBox.lua)."""
     openers = re.compile(r"(?<![.\w:\"])(ChatFrame_OpenChat|ChatFrame_SendTell)(?!\w)")
     for f in HUB.rglob("*.lua"):
         rel = f.relative_to(HUB).as_posix()
@@ -916,7 +916,7 @@ def test_whispers_never_write_into_the_chat_box():
 
 
 def test_order_to_one_crafter_whispers_them_and_to_anyone_does_not():
-    """Round H-b (2026-11-26): hub-extra/OrderWhisper.lua."""
+    """Round H-b (2026-11-26): UI/OrderWhisper.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         sent = {}
@@ -939,7 +939,7 @@ def test_order_to_one_crafter_whispers_them_and_to_anyone_does_not():
 
 
 def test_opened_recipe_lists_its_recipe_and_what_teaches_it():
-    """Round H-b: hub-extra/Materials.lua's two link lines."""
+    """Round H-b: UI/Materials.lua's two link lines."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         AmazingHub = {
@@ -966,7 +966,7 @@ def test_opened_recipe_lists_its_recipe_and_what_teaches_it():
 
 
 def test_now_page_is_a_grid_of_widgets_the_player_chooses():
-    """0.8.0: hub-extra/NowWidgets.lua. Which widgets show, how many in a row, how tall."""
+    """0.8.0: UI/NowWidgets.lua. Which widgets show, how many in a row, how tall."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         local settings = {}
@@ -1060,7 +1060,7 @@ def test_now_page_builds_places_and_fills_its_widgets():
 
 
 def test_style_probe_lists_each_candidate_once_and_marks_what_is_missing():
-    """Redesign R0 (docs/dev/archive/ui-redesign-instructions.md): hub-extra/StyleProbe.lua."""
+    """Redesign R0 (docs/dev/archive/ui-redesign-instructions.md): UI/StyleProbe.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         local settings, applied = {}, nil
@@ -1104,7 +1104,7 @@ def test_style_probe_lists_each_candidate_once_and_marks_what_is_missing():
 
 
 def test_forever_chrome_stock_frame_parchment_emblem_and_folded_bar():
-    """Redesign R1 (docs/dev/archive/ui-redesign-instructions.md): hub-extra/StyleForever.lua."""
+    """Redesign R1 (docs/dev/archive/ui-redesign-instructions.md): UI/StyleForever.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_chrome.lua"), HUB) == "ok"
 
@@ -1122,13 +1122,13 @@ def test_generated_art_is_what_the_script_makes(tmp_path):
 
 
 def test_forever_components_states_fallbacks_and_the_kit_page():
-    """Redesign R2 (docs/dev/archive/ui-redesign-instructions.md 5): hub-extra/StyleKit.lua, AmazingHubDev/Kit.lua."""
+    """Redesign R2 (docs/dev/archive/ui-redesign-instructions.md 5): UI/StyleKit.lua, AmazingHubDev/Kit.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_kit.lua"), HUB) == "ok"
 
 
 def test_forever_look_reaches_every_screen_through_the_factories():
-    """Redesign R3 to R5 (docs/dev/archive/ui-redesign-instructions.md 6.1): hub-extra/StyleWire.lua."""
+    """Redesign R3 to R5 (docs/dev/archive/ui-redesign-instructions.md 6.1): UI/StyleWire.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_wire.lua"), HUB) == "ok"
 
@@ -1174,19 +1174,19 @@ def test_compat_lab_switches_sets_records_steps_bisects_and_restores():
 
 
 def test_raid_signup_checks_merges_relays_and_receipts():
-    """Raid organisation O2 (docs/dev/archive/organisation-instructions.md): hub-extra/Org.lua."""
+    """Raid organisation O2 (docs/dev/archive/organisation-instructions.md): UI/Org.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_org.lua"), HUB) == "ok"
 
 
 def test_raid_planning_pool_numbers_settings_leads_digest_and_want():
-    """Raid organisation O3: hub-extra/OrgPool.lua and the cfg, leads, digest and want of Org.lua."""
+    """Raid organisation O3: UI/OrgPool.lua and the cfg, leads, digest and want of Org.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_org_plan.lua"), HUB) == "ok"
 
 
 def test_raid_week_draft_rules_publish_answers_backups_and_catch_up():
-    """Raid organisation O4: hub-extra/OrgPlan.lua and OrgDraft.lua's Propose."""
+    """Raid organisation O4: UI/OrgPlan.lua and OrgDraft.lua's Propose."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_org_week.lua"), HUB) == "ok"
 
@@ -1198,13 +1198,13 @@ def test_item_database():
 
 
 def test_one_loot_system_for_the_whole_guild():
-    """Loot L1 (docs/dev/archive/loot-instructions.md): hub-extra/LootPack.lua against the hub's real loot modules."""
+    """Loot L1 (docs/dev/archive/loot-instructions.md): UI/LootPack.lua against the hub's real loot modules."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_loot.lua"), HUB) == "ok"
 
 
 def test_loot_window_hides_what_is_not_the_guilds_rule(tmp_path):
-    """Loot L2: the real Loot window with hub-extra/LootPack.lua, on upstream's own client stub (the part of
+    """Loot L2: the real Loot window with UI/LootPack.lua, on upstream's own client stub (the part of
     tools/loot-window.lua before its checks), as a member and as an officer."""
     lj = _luajit()
     up = (HUB / "tools" / "loot-window.lua").read_text(encoding="utf-8")
@@ -1216,7 +1216,7 @@ def test_loot_window_hides_what_is_not_the_guilds_rule(tmp_path):
 
 
 def test_the_tour_once_per_account_and_on_command():
-    """0.9.0: hub-extra/Tour.lua."""
+    """0.9.0: UI/Tour.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_tour.lua"), HUB) == "ok"
 
@@ -1237,7 +1237,7 @@ def test_raids_tab_has_organisation_first_and_hides_cores_and_raiders():
 
 
 def test_raid_solver_hand_made_cases():
-    """Raid organisation O1 (docs/dev/archive/organisation-instructions.md 7): hub-extra/OrgSolver.lua."""
+    """Raid organisation O1 (docs/dev/archive/organisation-instructions.md 7): UI/OrgSolver.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_org_solver.lua"), HUB) == "ok"
 
@@ -1312,7 +1312,7 @@ def test_raid_solver_matches_the_prototype_and_keeps_every_hard_rule(tmp_path):
 
 
 def test_role_icons_in_front_of_guild_chat_lines():
-    """0.9.0: hub-extra/ChatTag.lua puts the member's roles in front of their guild chat lines."""
+    """0.9.0: UI/ChatTag.lua puts the member's roles in front of their guild chat lines."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         settings = {}
@@ -1353,18 +1353,18 @@ def test_role_icons_in_front_of_guild_chat_lines():
 
 
 def test_guests_see_only_the_sign_up_and_reach_the_officers():
-    """Guest mode: hub-extra/Guest.lua; members keep everything as it was."""
+    """Guest mode: UI/Guest.lua; members keep everything as it was."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_guest.lua"), HUB) == "ok"
 
 
 def test_raid_fixes_secret_tooltips_and_loot_trades():
-    """hub-extra/RaidFixes.lua: no error from a secret spell; the winner is recognised by first name and surname."""
+    """UI/RaidFixes.lua: no error from a secret spell; the winner is recognised by first name and surname."""
     assert _run_lua(_luajit(), Path(__file__).with_name("hub_raidfixes.lua"), HUB) == "ok"
 
 
 def test_one_name_for_one_player():
-    """hub-extra/Names.lua: whole names in a raid, one balance per name, typed names resolved."""
+    """UI/Names.lua: whole names in a raid, one balance per name, typed names resolved."""
     assert _run_lua(_luajit(), Path(__file__).with_name("hub_names.lua"), HUB) == "ok"
 
 
@@ -1374,13 +1374,14 @@ def test_the_data_editor():
 
 
 def test_officers_cancel_any_craft_order(monkeypatch):
-    """rebrand-hub.py patch: an officer may cancel anyone's open order (the admin's data editor uses it)."""
+    """Our patch (docs/dev/archive/HUB_PATCHES.md 2): an officer may cancel anyone's open order (the admin's data
+    editor uses it)."""
     monkeypatch.chdir(HUB)
     assert _run_lua(_luajit(), Path(__file__).with_name("hub_orders_officer.lua"), Path(".")) == "ok"
 
 
 def test_the_raid_news_card():
-    """hub-extra/RaidNews.lua: what is new is shown once; officers hear of absences and guests."""
+    """UI/RaidNews.lua: what is new is shown once; officers hear of absences and guests."""
     assert _run_lua(_luajit(), Path(__file__).with_name("hub_news.lua"), HUB) == "ok"
 
 

@@ -1,4 +1,4 @@
--- The raid news card (addon/hub-extra/RaidNews.lua). Synthetic names only. Run by addon/tests/test_hub.py.
+-- The raid news card (addon/AmazingHub/UI/RaidNews.lua). Synthetic names only. Run by addon/tests/test_hub.py.
 local function check(c, what) if not c then error("FAIL: " .. what, 0) end end
 local seats, officer, setting, db = {}, false, nil, { signups = {} }
 local plan, answers, guests = { raids = {} }, {}, {}

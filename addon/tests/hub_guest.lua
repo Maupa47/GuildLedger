@@ -1,4 +1,4 @@
--- Guests (addon/hub-extra/Guest.lua as built into addon/AmazingHub): who is one, what they see and send, the way to
+-- Guests (addon/AmazingHub/UI/Guest.lua): who is one, what they see and send, the way to
 -- an officer and back, accepting, free seats only. Two clients in turn in one Lua state: `me` says who is playing.
 -- Synthetic names only. Run by addon/tests/test_hub.py.
 ADDON = ADDON or "."

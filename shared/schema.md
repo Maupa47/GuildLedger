@@ -162,7 +162,7 @@ receives the bytes, only officers act on `relay`. Every row is sent since O5. `c
 | calendar `event` update (domain `event`, existing; O4) | officers | the plan's events again at their stored revision, with the answer to a request for data, ≤ 1 per 10 min per officer | BULK | 7 events × 1–3 chunks per 10 min per officer |
 | `stats` (O5) | officers and raid leads | on Close the night (≤ one per raid night), and as the answer to a `want stats` (one officer, ≤ 1 per minute) | NORMAL | ~4 chunks for 110 raiders |
 
-**Domain `drop`** (0.9.4, hub-extra/DropShare.lua; admin 2026-12-08): which boss drops what, GUILD only, BULK. Data
+**Domain `drop`** (0.9.4, UI/DropShare.lua; admin 2026-12-08): which boss drops what, GUILD only, BULK. Data
 `{ d = { { i, n, k, e, b, x, t, it = { item IDs } } } }` (letters as in `packSeen.drops`), at most 40 items a message.
 `seen`: 5-45 s after a boss's loot was opened, only items neither in the pack nor heard, so usually one client per
 corpse and none once the drop is known. `list`: about once an hour for the whole guild (3600-4500 s after the last one
@@ -177,7 +177,7 @@ hearing it in the group, not when another member did; the same state at most onc
 member; BULK, 1-2 chunks. `guestok` (an officer will answer, the others stand down): one per answer. `guests` (the
 accepted guests): like `leads`.
 
-**Guests, own prefix `AmzHubGuest`** (hub-extra/Guest.lua): parts `serial:i:n:body` of at most 220 bytes of body, at most
+**Guests, own prefix `AmzHubGuest`** (UI/Guest.lua): parts `serial:i:n:body` of at most 220 bytes of body, at most
 10 parts, LibSerialize + LibDeflate. `a = "s"` guest -> PARTY/RAID or WHISPER to a remembered officer: `r` sign-up with
 `gc` class and `gl` level, `n` answers, `q` names the state; only with a sign-up, on change or when the last answer is
 30 min old; group at most every 5 min for the same state, whispers one a minute to at most 5 officers, then 15 min

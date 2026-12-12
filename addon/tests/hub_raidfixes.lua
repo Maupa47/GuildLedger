@@ -1,4 +1,4 @@
--- addon/hub-extra/RaidFixes.lua: secret tooltips and loot trades by whole name. Synthetic names only.
+-- addon/AmazingHub/UI/RaidFixes.lua: secret tooltips and loot trades by whole name. Synthetic names only.
 local function check(c, what) if not c then error("FAIL: " .. what, 0) end end
 local SECRET = {}
 local shown, tradeWith, bags, cursor, slots, used = {}, {}, {}, nil, {}, 0

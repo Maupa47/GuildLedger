@@ -75,7 +75,7 @@ def learn_text(r: dict) -> str:
 
 
 def steps(r: dict, cap: int | None = None) -> str:
-    """The recipe's difficulty in words, never past the skill cap (addon/hub-extra/RecipeSkill.lua says the same)."""
+    """The recipe's difficulty in words, never past the skill cap (addon/AmazingHub/UI/RecipeSkill.lua says the same)."""
     cap = cap or meta()["cap"] or 0
     yellow, green, grey = (int(r.get(k) or 0) for k in ("yellow", "green", "grey"))
     if not cap or not (yellow or grey):

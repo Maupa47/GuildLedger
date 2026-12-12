@@ -1,4 +1,4 @@
--- One name for one player (addon/hub-extra/Names.lua) against the hub's real Points and LootMaster; the harness of
+-- One name for one player (addon/AmazingHub/UI/Names.lua) against the hub's real Points and LootMaster; the harness of
 -- hub_loot.lua. Synthetic names only. Run by addon/tests/test_hub.py.
 ADDON = ADDON or "."
 

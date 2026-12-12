@@ -36,6 +36,8 @@ the expected result.
 
 `docs/dev/archive/`: the original `CLAUDE.md` (`SPEC-2026-11.md`), finished plans (`PACK_PLAN.md`,
 `PLAN_COMMUNITY.md`, the `*-instructions.md` of compat, database, guest, loot, organisation, signup, ui-redesign),
-`DONE-2026.md`. Code comments still name some of them by their old `docs/dev/` path.
+`DONE-2026.md`, and from cleanup C2 the retired hub build script (`rebrand-hub.py.txt`) with its record
+`HUB_PATCHES.md` (how the hub differs from GuildOS 1.40.0: still the reference when copying an upstream fix).
+Lua comments name them by their `archive/` path; "CLAUDE.md 5.x" in GuildLedger means `SPEC_GUILDLEDGER.md` 5.x.
 
 Links between `.md` files are relative to the file; keep them working when a file moves.

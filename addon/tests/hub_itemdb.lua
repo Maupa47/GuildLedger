@@ -1,4 +1,4 @@
--- The item database (addon/hub-extra: RecipeSkill, TrainerSeen, DropSeen, ItemDB, ItemCard's text). Synthetic data.
+-- The item database (addon/AmazingHub/UI: RecipeSkill, TrainerSeen, DropSeen, ItemDB, ItemCard's text). Synthetic data.
 ADDON = ADDON or "."
 local function check(cond, what) if not cond then error("FAIL: " .. tostring(what), 0) end end
 local function eq(a, b, what) check(a == b, what .. ": " .. tostring(a) .. " instead of " .. tostring(b)) end

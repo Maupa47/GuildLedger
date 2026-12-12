@@ -25,8 +25,9 @@ bot then holds chat 60 s before posting.
 
 ## Next steps (in order)
 
-1. **Cleanup** ([docs/dev/cleanup-instructions.md](docs/dev/cleanup-instructions.md)): C0 merged (PR #1). C1 (the
-   rulebook for Claude Code) in review. Then C2: the hub becomes our own code. Nothing from C2 to C4 goes to
+1. **Cleanup** ([docs/dev/cleanup-instructions.md](docs/dev/cleanup-instructions.md)): C0 and C1 merged (PR #1,
+   #2). C2 (the hub becomes our own code: `addon/hub-extra` and the build script gone, comments only in the
+   addon) on branch `cleanup/c2-own-hub`, waiting for its in-game check (SMOKE_TEST.md). Then C3. Nothing from C2 to C4 goes to
    CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
    defaults: the hidden loot models stay, GLMeterProbe goes in C3, the large hub files stay whole.
 2. **Bot and companion to the current version:** deploy the bot (`.\tools\deploy.ps1`), then push the tag of the
