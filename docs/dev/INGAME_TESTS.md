@@ -1302,12 +1302,12 @@ Removed: Mythic+, retail's loot council, TBC attunements, retail data. None of t
 
 | # | Do | Expect |
 |---|---|---|
-| G1 | Log in, wait 30 seconds | no Lua error window; the hub's minimap button is there |
-| G2 | `/amazing`, Roster tab, click a member | the roster and the member's sheet open as before; no keystone column, no attunement section (there were none before) |
-| G3 | `/amazing`, Loot tab, sub-tab **Rule** | the rule as before; no **Loot Council** button |
-| G4 | type `/amazing offer` | one line: "Not available on this client." (as before) |
-| G5 | type `/amazing attune` | one line: "Not available on this client." (as before) |
-| G6 | out of combat, type `/amazing probe` | lines starting "Probe: build 1.60.1 …", "Missing: …", then "Saved in AmazingHubDB.probe. Type /reload to write it to disk."; no error |
-| G7 | `/amazing compat` | no new entry compared with the last login on the current version |
+| CG1 | Log in, wait 30 seconds | no Lua error window; the hub's minimap button is there |
+| CG2 | `/amazing`, Roster tab, click a member | the roster and the member's sheet open as before; no keystone column, no attunement section (there were none before) |
+| CG3 | `/amazing`, Loot tab, sub-tab **Rule** | the rule as before; no **Loot Council** button |
+| CG4 | type `/amazing offer` | one line: "Not available on this client." (as before) |
+| CG5 | type `/amazing attune` | one line: "Not available on this client." (as before) |
+| CG6 | out of combat, type `/amazing probe` | lines starting "Probe: build 1.60.1 …", "Missing: …", then "Saved in AmazingHubDB.probe. Type /reload to write it to disk."; no error |
+| CG7 | `/amazing compat` | no new entry compared with the last login on the current version |
 
 Result: (pending)
