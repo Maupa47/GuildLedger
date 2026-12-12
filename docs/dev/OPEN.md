@@ -112,3 +112,13 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   functions, one empty `if` branch; no error). Not fixed: a cleanup changes no code. Measured with luacheck 1.2.0
   from a temporary folder; the admin's PC has no luacheck, so the edit hook falls back to a syntax check, and CI
   does not run luacheck.
+- C3 step 3a (2026-12-12, other game versions): the modules for retail and TBC (`MythicPlus`, `TradeCouncil`,
+  `AttunementTracker`, the retail data files) are gone, but the guarded spots that ask "is this module here?" stay:
+  `Core/Commands.lua` (help lines, `/amazing offer`, `/amazing attune`), `Core/Utils.lua`, `Modules/CommSystem.lua`,
+  `DataCollector.lua`, `ExportImport.lua`, `Readiness.lua`, `CompanionExport.lua`, `UI/AuditPanel.lua`,
+  `FeaturePanels.lua`, `LootWindow.lua`, `MemberDetail.lua`, `OfficerSheet.lua`, `RosterFrame.lua` (keystone column).
+  On Forever the answer was already "no", so nothing changes; removing them means edits in features the guild uses
+  (admin's choice). Also kept: the retail branches in `Core/Compat.lua` (`MythicPlus`, `RequestMythicPlus`), the
+  retail API names in `Core/Probe.lua`, the locale keys, and the `ProfCatalogRetail.lua` line in
+  `.claude/settings.json`'s read block (the admin's to remove with `/permissions`). The checks `retail-professions`
+  and `retail-consumables` keep their names but test Forever and Anniversary only.

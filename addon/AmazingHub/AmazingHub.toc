@@ -57,7 +57,6 @@ Modules\Mesh.lua
 # Data Modules
 Modules\SelfTest.lua
 Modules\DataCollector.lua
-Modules\AttunementTracker.lua
 Modules\CommSystem.lua
 Modules\SyncService.lua
 # Cross-guild federation (rides the shared mesh; fans out via SyncService)
@@ -91,7 +90,6 @@ Modules\RecipeTracker.lua
 Modules\CraftNet.lua
 Modules\CraftOrders.lua
 Data\ProfCatalogForever.lua
-Data\ProfCatalogRetail.lua
 Modules\Professions.lua
 Modules\ProfSync.lua
 Modules\Look.lua
@@ -122,7 +120,6 @@ Modules\CompanionImport.lua
 Modules\SiteLoot.lua
 Modules\RaidPlan.lua
 Modules\Points.lua
-Modules\TradeCouncil.lua
 Modules\LootEquity.lua
 Modules\Digest.lua
 Modules\Backup.lua
@@ -145,10 +142,8 @@ Data\ForeverDungeons.lua
 Modules\DungeonLog.lua
 Modules\Search.lua
 Modules\RaidTools.lua
-Data\ConsumablesRetail.lua
 Modules\ConsumableChecker.lua
 Modules\SpecChecker.lua
-Modules\MythicPlus.lua
 Modules\GuildAnalytics.lua
 Modules\Mentions.lua
 Modules\NoteCommand.lua
@@ -195,7 +190,6 @@ UI\CorePanel.lua
 UI\ManagementPanel.lua
 UI\AuditPanel.lua
 UI\PointsPanel.lua
-UI\TradeCouncil.lua
 UI\LootCouncil.lua
 UI\CommunityPanel.lua
 UI\AlliancePanel.lua

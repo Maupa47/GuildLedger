@@ -198,9 +198,7 @@ pass           retail-core.lua
 pass           retail-gear.lua
 pass           retail-keys.lua
 pass           retail-leftovers.lua
-pass           retail-loot-council.lua
 pass           retail-loot.lua
-pass           retail-mplus.lua
 pass           retail-points.lua
 pass           retail-professions.lua
 pass           retail-raids.lua
@@ -216,7 +214,6 @@ pass           site-source.lua
 pass           stored-names.lua
 pass           style.lua
 pass           tabard.lua
-pass           trade-council-ui.lua
 pass           trial-guild.lua
 pass           trial-panel.lua
 pass           utf8-cut.lua
