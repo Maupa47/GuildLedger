@@ -1,8 +1,9 @@
 # Decisions
 
-What the admin decided, in date order. Newer lines override older ones. `CLAUDE.md` keeps the facts, the rules and
-the repository map and mentions a decision where code depends on it; the finished plans are in
-[archive/](archive/). Add a dated line here whenever the admin decides something.
+What the admin decided, in date order. Newer lines override older ones. `CLAUDE.md` keeps the hard rules and
+the repository map; the measured facts and the GuildLedger specification are in
+[SPEC_GUILDLEDGER.md](SPEC_GUILDLEDGER.md) (until 2026-12-12 they were in `CLAUDE.md`, so "CLAUDE.md 5.7" below means
+that file's section 5.7); the finished plans are in [archive/](archive/). Add a dated line here whenever the admin decides something.
 
 ## Collection system (CLAUDE.md, v1)
 
