@@ -1,4 +1,4 @@
-"""Where items drop (docs/dev/database-instructions.md B3): worked out from what the archive holds. No Discord.
+"""Where items drop (docs/dev/archive/database-instructions.md B3): worked out from what the archive holds. No Discord.
 
 - `drops`: what a collector's client saw in a loot window (exact when the corpse was the boss's own).
 - `loot` + `raids`: for an award nobody saw drop that way, the boss whose kill is the newest at most WINDOW seconds

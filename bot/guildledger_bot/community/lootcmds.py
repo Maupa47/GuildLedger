@@ -1,5 +1,5 @@
 """Slash commands for the loot data (shared/schema.md 7): /dkp and /loot; /wishlist and /wish
-add|remove|export|list only with [loot] wishlists = true (docs/dev/loot-instructions.md L4).
+add|remove|export|list only with [loot] wishlists = true (docs/dev/archive/loot-instructions.md L4).
 
 Everyone may look things up. A wish can be changed for one's own linked characters (/link); officers (Manage
 Roles) for anyone. All answers are ephemeral; database work runs on the bot's worker thread.

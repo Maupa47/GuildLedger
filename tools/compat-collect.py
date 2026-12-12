@@ -1,4 +1,4 @@
-"""After an in-game lab round (docs/dev/compat-instructions.md 10 and 11): read what the round left on disk and
+"""After an in-game lab round (docs/dev/archive/compat-instructions.md 10 and 11): read what the round left on disk and
 write one report per run to docs/dev/compat-runs/<date>-<set>.md.
 
 Reads, for the admin's account: AmazingHubDev.lua (the lab's runs, AmazingHubDevDB.lab), AmazingHub.lua (the hub's

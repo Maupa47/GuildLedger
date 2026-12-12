@@ -1,4 +1,4 @@
-"""Sign-up, second version, phase F1 (docs/dev/signup-instructions.md 7): the logic without Discord.
+"""Sign-up, second version, phase F1 (docs/dev/archive/signup-instructions.md 7): the logic without Discord.
 Synthetic data only."""
 
 import pytest

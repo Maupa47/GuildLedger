@@ -1,6 +1,6 @@
 # Item and recipe database: what was found (B0, 2026-12-08)
 
-For docs/dev/database-instructions.md. Built in 0.9.4; how to update it: docs/dev/DATABASE.md.
+For docs/dev/archive/database-instructions.md. Built in 0.9.4; how to update it: docs/dev/DATABASE.md.
 
 ## The "315-330" in Crafts
 

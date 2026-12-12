@@ -1,4 +1,4 @@
-"""K2 of docs/dev/compat-instructions.md: scan the other addons' code (vendor-ref/addons/<date>) and cross it with ours.
+"""K2 of docs/dev/archive/compat-instructions.md: scan the other addons' code (vendor-ref/addons/<date>) and cross it with ours.
 
 Run through `python tools/compat-scan.py --corpus vendor-ref/addons/<date>`. Standard library only. Whole-file regular
 expressions over comment-stripped Lua (fast enough for hundreds of addons); data files over DATA_LIMIT are skipped and

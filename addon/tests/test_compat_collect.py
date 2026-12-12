@@ -1,4 +1,4 @@
-"""tools/compat-collect.py (docs/dev/compat-instructions.md 10): a lab round's saved files -> one report per run,
+"""tools/compat-collect.py (docs/dev/archive/compat-instructions.md 10): a lab round's saved files -> one report per run,
 with names, GUIDs and quoted text stripped. Synthetic data only."""
 
 import subprocess

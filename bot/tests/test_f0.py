@@ -1,4 +1,4 @@
-"""Sign-up instructions, phase F0 (docs/dev/signup-instructions.md 5): commands answer while a posting round hangs,
+"""Sign-up instructions, phase F0 (docs/dev/archive/signup-instructions.md 5): commands answer while a posting round hangs,
 every command says "thinking" first, a refused link code is explained to its owner, names come from memory.
 Synthetic data only; Discord is faked."""
 

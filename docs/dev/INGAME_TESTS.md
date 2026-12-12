@@ -707,7 +707,7 @@ the widget settings, a widget that leads to them, and the order of the widgets c
 | W17 | "Back to the usual order" | the list and the page are in the first order again |
 
 
-## UI redesign R0: the art probe (docs/dev/ui-redesign-instructions.md, 2026-11-26) — run when ready
+## UI redesign R0: the art probe (docs/dev/archive/ui-redesign-instructions.md, 2026-11-26) — run when ready
 
 Nothing looks different yet. This round only shows which pieces of the game's art exist on the client and what
 they look like, so the redesign is built on art that is really there.
@@ -858,7 +858,7 @@ were black and bled into the line), a number tile covering its neighbour's borde
 
 Result (2026-11-30): A1 to A22 all pass. The redesign is done; adjustments only as they come up.
 
-## Other addons, K0 and K1 (2026-11-30): docs/dev/compat-instructions.md
+## Other addons, K0 and K1 (2026-11-30): docs/dev/archive/compat-instructions.md
 
 No game needed for K1: the checks are tests (`addon/tests/test_compat.py`). K0 needs one thing from the admin.
 

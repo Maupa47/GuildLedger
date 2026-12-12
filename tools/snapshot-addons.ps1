@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   Copies the other addons in the WoW: Forever AddOns folder into vendor-ref\addons\<date>\ (git-ignored), so their
-  code can be read for compatibility (docs/dev/compat-instructions.md, phase K0). Read-only for the game: it only
+  code can be read for compatibility (docs/dev/archive/compat-instructions.md, phase K0). Read-only for the game: it only
   copies out. Leaves out our own folders (GuildLedger, AmazingHub*, GLMeterProbe) and Blizzard_*.
   Also unpacks any .zip in vendor-ref\addons-zips\ next to the copy (addons downloaded by hand, not installed).
   Then writes docs\dev\COMPAT_CORPUS.md (python tools\compat-scan.py --manifest).

@@ -140,7 +140,7 @@ dropped), held during a boss-fight lock or a throttle. Every message ≤ 255 byt
 Receivers: every online GuildLedger client receives every message; handling one is a table lookup (no
 disk, no chat output). New kinds (map, link) must add their row here before code (docs/dev/archive/PACK_PLAN.md rule 9).
 
-## 5b. Amazing Hub sync, domain `org` (raid organisation, docs/dev/organisation-instructions.md 8)
+## 5b. Amazing Hub sync, domain `org` (raid organisation, docs/dev/archive/organisation-instructions.md 8)
 
 These go through the **hub's** channel (prefix `AMAZINGHUB`, `SyncService:Publish`: LibSerialize, LibDeflate,
 230-byte chunks 0.1 s apart through ChatThrottleLib), not through `Comms.lua`. Sizes measured in
@@ -276,7 +276,7 @@ hyphen in lower case, `name` that name as written.
 | `trainer` (0.9.4) | `spell, skill, seen` (`packSeen.trainer[spell]`, `packSeen.trainerAt`): the profession skill at which a trainer teaches a recipe | key `spell`; a newer `seen` with another skill replaces |
 | `drop` (0.9.4) | `id, t, inst, iname, kind ("raid"/"dungeon"), enc, ename, npc, item, name, quality, exact` (`packSeen.drops[i]`, one row per item) | `id = "inst\|enc or npc\|item\|floor(t/300)"`; insert-if-absent, the neighbouring five minutes count as the same |
 
-**`packSeen`** (0.9.4, docs/dev/database-instructions.md), in the hub's guild data: `trainer[<recipe spell>] = skill`,
+**`packSeen`** (0.9.4, docs/dev/archive/database-instructions.md), in the hub's guild data: `trainer[<recipe spell>] = skill`,
 `trainerAt`, and `drops`, a ring of 300 `{ t, i (instance ID), n (its name), k ("raid"/"dungeon"), e (encounter ID, 0
 none), b (boss name), c (creature ID, 0 none), x (1: the corpse is that boss's, or a creature's that is no boss; 0:
 estimated from the last kill), items = { { id, quality, name }… } }`. Written by `TrainerSeen.lua` and `DropSeen.lua`.
@@ -298,7 +298,7 @@ at, by, plan JSON, answers JSON, uploaded)`, `raid_stats(guild, rev, at, by, sta
 D4 (professions) and D5 (bank); the ledger goes to an officers' channel only. The raid records are kept whole (JSON as
 the hub wrote them), so a later pack can read them back whatever it adds (admin, 2026-12-04).
 
-**Sign-up format** (`org.signups[key].rec`, docs/dev/organisation-instructions.md 8 A): `v` (1), `at`, `ok`, `r`
+**Sign-up format** (`org.signups[key].rec`, docs/dev/archive/organisation-instructions.md 8 A): `v` (1), `at`, `ok`, `r`
 (roles "THD" in order), `l`, `e` (true: reserve lead), `s` (raids 1/2/4 added), `n`, `w` (7 states from the reset day), `d` (dates), `b`, `off`,
 `f` (first signed up, unix seconds; kept through changes, new after a withdrawal; without it `at` counts).
 Compatibility rules (Org.lua): a reader takes any `v` ≥ 1 by these fields; plain fields it does not know (up to 8,
@@ -306,7 +306,7 @@ numbers, booleans, text ≤ 60) are kept and passed on, so an older client never
 meaning for an existing field needs a new field name instead. The account's own sign-ups are also kept in
 `AmazingHubDB.orgMine[<guild db key>]` and restored after a reset of the guild's data.
 
-## 9. Addon error reports (0.8.0, 2026-11-30; docs/dev/compat-instructions.md 9.2 and 12)
+## 9. Addon error reports (0.8.0, 2026-11-30; docs/dev/archive/compat-instructions.md 9.2 and 12)
 
 Message `E` (section 5): `E TAB sig TAB feature TAB version TAB addonSet TAB others`. `sig` = 8 hex, the same on every
 client for the same error (a hash of the message with numbers and quoted text taken out, plus the first stack line

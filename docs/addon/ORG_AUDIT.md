@@ -1,6 +1,6 @@
 # Raid organisation: what the hub already gives us (audit, phase O0)
 
-2026-12-01. This is the answer to `docs/dev/organisation-instructions.md` phase O0, checked against the working tree
+2026-12-01. This is the answer to `docs/dev/archive/organisation-instructions.md` phase O0, checked against the working tree
 at `535a4f9`: the hub as generated in `addon/AmazingHub` (GuildOS 1.40.0, `1f9fa9d`), `addon/hub-extra`, and the
 Forever API docs in `vendor-ref/wow-ui-source` (branch `forever`, build 1.60.1.71139). Paths below are relative to
 the repository root. `AmazingHub/...` means `addon/AmazingHub/...`. Nothing was built or run in the game. The sizes
@@ -42,7 +42,7 @@ Short version:
 **The patch** (rebrand-hub.py style; every anchor was counted in the generated file and occurs exactly once):
 
 ```python
-    # --- Raid organisation (docs/dev/organisation-instructions.md, O2) ------------------------------------------
+    # --- Raid organisation (docs/dev/archive/organisation-instructions.md, O2) ------------------------------------------
     ("UI/RosterFrame.lua",
      "    local SUBTABS = {\n"
      "        { key = \"sessions\",  label = L[\"Sessions\"],   panel = sessPanel,    officerOnly = false },\n",

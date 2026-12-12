@@ -51,7 +51,7 @@ order; the admin's data editor `/amzfix` (developer addon). Checks C10 to C14 in
 **0.9.0 released 2026-12-05 (CurseForge). 0.9.1 (2026-12-05): the guided tour (`addon/hub-extra/Tour.lua`, Tour.VERSION 2,
 so everyone sees it once more); checks P9-1 to P9-1k.**
 
-**Sign-up 2 in Discord (docs/dev/signup-instructions.md): F0 to F5 built (F2 to F5 on 2026-12-08), not deployed, not
+**Sign-up 2 in Discord (docs/dev/archive/signup-instructions.md): F0 to F5 built (F2 to F5 on 2026-12-08), not deployed, not
 tested.** `community/signup_ui.py` (the conversation), `titles.py` (class and menu roles), `roles.sync_roles` (the one
 place that decides roles), `/setup signup`, characters shown as "not verified". **Off until
 `/setup signup state:on`**, so a deploy changes nothing for members; without the Server Members Intent the bot starts
@@ -59,8 +59,8 @@ anyway. To use it: SERVER.md section 3 and the round "Sign-up
 round 2" (S0 to S20). Also open: the admin's answer on Discord server tags (Discord's own guild tags cannot be given by
 a bot; the bot could reward wearing one with a role).
 
-**Now (2026-12-01):** loot (docs/dev/loot-instructions.md, phases L0 to L6) and raid organisation
-(docs/dev/organisation-instructions.md, phases O0, O2, O1, O3 to O6). Raids open 2026-12-09.
+**Now (2026-12-01):** loot (docs/dev/archive/loot-instructions.md, phases L0 to L6) and raid organisation
+(docs/dev/archive/organisation-instructions.md, phases O0, O2, O1, O3 to O6). Raids open 2026-12-09.
 L0 and O0 done 2026-12-01: docs/addon/LOOT_AUDIT.md, docs/addon/ORG_AUDIT.md; decisions of both files in
 DECISIONS.md; the solver prototype moved to tools/roster-sim/. Answers recorded in DECISIONS.md (off spec 20, floor -30
 for guild members and 0 for outside players, start at 30, 20 per raid night, sign-up per character). Next: O2,
@@ -130,7 +130,7 @@ materials step and the trade bars, "Ask them" whispers for an enchant; the compa
 in gold. Versions 0.9.0; changelog in docs/addon/CURSEFORGE.md; README updated. Checks P9-1 to P9-9.
 Next: the admin checks P9, commits, tags v0.9.0 and publishes; deploy the bot (the new archive tables).
 
-**Sign-up 2 (docs/dev/signup-instructions.md), phase F0 built 2026-12-01, not deployed:** what the bot's log showed
+**Sign-up 2 (docs/dev/archive/signup-instructions.md), phase F0 built 2026-12-01, not deployed:** what the bot's log showed
 for the community round (names left out): the codes of C5 and C8 arrived and were refused because that character
 was already linked to the tester's other Discord account, and nobody was told; `/linkapprove` (C10) failed with
 "Unknown interaction" (Discord's 3 seconds ran out); every few minutes the character and profession forum rounds
@@ -158,7 +158,7 @@ seen in game yet. The whole redesign is built (containers are our own cut-corner
 selection, sub-tabs, scroll bars, progress bars, bank slots, the shade toward the frame, the guide's layout ideas 1
 to 4). Tested by the admin in one session (2026-11-30): A1 to A22 pass.
 
-**Other addons (docs/dev/compat-instructions.md), 2026-11-30:** K0 snapshot of the admin's installed addons (736 folders, about 400 addons)
+**Other addons (docs/dev/archive/compat-instructions.md), 2026-11-30:** K0 snapshot of the admin's installed addons (736 folders, about 400 addons)
 (git-ignored; manifest docs/dev/COMPAT_CORPUS.md); K1 done: our surface (docs/dev/COMPAT_SURFACE.md,
 `tools/compat-scan.py`), every global read and write checked from the compiled code (`addon/tests/test_compat.py`),
 findings F1 to F9 in docs/dev/COMPAT_REPORT.md. F1 closed by decision D1. K2 done (2026-11-30): 736 folders, 306 projects

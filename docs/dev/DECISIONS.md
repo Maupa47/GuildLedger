@@ -91,7 +91,7 @@ Ask each at the phase named; until answered use the default and say so in `STATU
 | 2026-11-26 | The member list's search field says "Search members" | tools/rebrand-hub.py |
 | 2026-11-26 | No guild website link in the hub's bottom bar | tools/rebrand-hub.py |
 | 2026-11-26 | "Game guild window" is named "Classic Guild UI" | tools/rebrand-hub.py |
-| 2026-11-26 | The hub is restyled to look like a stock Forever window: docs/dev/ui-redesign-instructions.md. Phase R0, the art probe, is built and run | hub-extra/StyleProbe.lua |
+| 2026-11-26 | The hub is restyled to look like a stock Forever window: docs/dev/archive/ui-redesign-instructions.md. Phase R0, the art probe, is built and run | hub-extra/StyleProbe.lua |
 | 2026-11-26 | Redesign D1: centred title and the guild's emblem in a medallion top-left. D3: the pack may ship generated textures (leather as in the mockup, dark parchment). D4: one emblem watermark bottom-right, with a setting. D2 (side tabs) stays open | hub-extra/StyleForever.lua, tools/make-hub-art.py |
 | 2026-11-26 | Now page: the widgets' order can be changed (Up / Down in Settings); a widget "Adjust widgets" leads to those settings; the search finds them under "widget" | hub-extra/NowWidgets.lua, SettingsPlus.lua |
 | 2026-11-26 | Redesign: no stitched seam on the leather footer (may come back later); the resize grip is larger and gold | hub-extra/StyleForever.lua |
@@ -104,51 +104,51 @@ Ask each at the phase named; until answered use the default and say so in `STATU
 | 2026-11-30 | Other addons, D2: the guild-key swap steps back by itself while the native gamepad UI is on or another addon owns the guild key or Blizzard's guild window (ClassicUI Forever, EllesmereUI's Blizzard skins, the hub's upstream) | hub-extra/CompatLadder.lua |
 | 2026-11-30 | Other addons, D3: a feature that steps back does so silently; the footer says "N off", /amazing compat says why, one line the first time the hub opens afterwards | hub-extra/CompatLadder.lua |
 | 2026-11-30 | Other addons, D5: errors are reported to the guild's collectors (the admin's wish): signature, feature, versions, addon-set hash, other addons in the stack; no text, no names; budget in shared/schema.md 5. The hub hands its errors to GuildLedger through one narrow write, GuildLedgerAPI.ReportError | addon/GuildLedger/Beacon.lua, companion/guildledger/beacons.py |
-| 2026-11-30 | Other addons: K3 and K4 built together, as asked; the lab (K5) and the in-game round (K6) wait | docs/dev/compat-instructions.md |
-| 2026-12-01 | Sign-up 2, decision 1: no role per character (Discord allows 250 roles, the guild has about 600 characters); a character belongs to one Discord user in the bot's database, the nickname shows the main | docs/dev/signup-instructions.md 2 |
-| 2026-12-01 | Sign-up 2, decision 2: one class role per class, for the main's class, coloured like the class | docs/dev/signup-instructions.md 4 |
-| 2026-12-01 | Sign-up 2, decision 3: a member who named a character but has not linked in game gets voice channels and the Discord guild chat channel only; after the in-game link (Verified) access is normal | docs/dev/signup-instructions.md 4 |
-| 2026-12-01 | Sign-up 2, decision 4: existing members keep what they have; a reset is talked over with the guild master first | docs/dev/signup-instructions.md 6 rule 7 |
-| 2026-12-01 | Sign-up 2, decision 5: at the character step a second choice "I am a guest": Guest role, voice channels only | docs/dev/signup-instructions.md 3 |
-| 2026-12-01 | Sign-up 2, decision 6: language and interest roles stay; the bot creates and deletes title roles itself, without permissions, at the bottom of the role list | docs/dev/signup-instructions.md 4 |
-| 2026-12-01 | Sign-up 2, defaults until the admin says otherwise: characters all out of the guild past the grace period make a Guest; guild ranks 0 and 1 cannot be named in the sign-up; a character not on the member list goes to the officers for one click | docs/dev/signup-instructions.md 2 |
-| 2026-12-01 | Loot 1: one model for the whole guild, points with a fixed price per item (the hub's `dkp`); no model per raid team | docs/dev/loot-instructions.md 2 |
-| 2026-12-01 | Loot 2: the winner is found by the answer first (main spec before off spec), then the most points, then the roll | docs/dev/loot-instructions.md 2 |
-| 2026-12-01 | Loot 3: numbers to start with, changeable by officers: 10 points per boss kill, paid automatically; 30 points per item; cap 90; new raiders start at 0; no decay | docs/dev/loot-instructions.md 2 |
-| 2026-12-01 | Loot 4: not used and hidden: bidding (open and sealed), EPGP, loot council, Suicide Kings, karma, +1, wishlists, priority lists, soft reserves, TMB, the rule editor, a points pool per raid team | docs/dev/loot-instructions.md 2 |
-| 2026-12-01 | Loot 5: hidden, not deleted: code and saved data stay; only the pack's screens, commands and defaults change | docs/dev/loot-instructions.md 2 |
-| 2026-12-01 | Loot 6: raid leads have an officer rank, so they can award and charge points | docs/dev/loot-instructions.md 2 |
-| 2026-12-01 | Loot 7: points belong to the player, not the character; all of a player's characters share one balance (phase L5) | docs/dev/loot-instructions.md 2 |
-| 2026-12-01 | Loot defaults until the admin says otherwise: the Loot tab and Loot Master on for every player (reverses 2026-11-14 for this module); the loot table opens by itself only for officers | docs/dev/loot-instructions.md 2 |
-| 2026-12-01 | Raids 1: raid sign-up happens in the addon; Discord comes later | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 2: a raider names one to three roles in order; whoever names tank or healer must name a second role | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 3: "I can lead a raid" is a tick an officer approves; every raid needs one approved lead | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 4: a raider picks the raids they want (10, 20, 40) and how many nights a week at most | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 5: availability per weekday: want, can, backup only, no; a single date can override the weekday either way | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 6: raids run 20:00 to 22:00 server time; a group that wants other times agrees itself | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 7: the raid week runs from the weekly reset (Wednesday) to Tuesday; an officer publishes the next week, normally Friday evening; the first week on Monday 2026-12-07 | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 8: seats: 10 = 2 tanks, 2 healers; 20 = 3 to 4 tanks, 4 healers; 40 = 4 to 6 tanks, 8 healers; the rest damage; officers can change them | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 9: the 40 is planned first, then the 20s, then the 10s | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 10: a raid is published only with a minimum of seats filled from the guild: 40: 60 %, 20: 90 %, 10: 90 % (settings) | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 11: seats the guild cannot fill stay open; the raid lead fills them with outside players | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 12: a 10 should have at least six different classes | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 13: two ways to solve a week: fresh, and keep groups | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 14: groups are balanced by gear for now; a stacked first group comes later | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 15: whoever sat out last week is placed first | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 16: a seated raider can say "can't make it"; the lead then sees the backups for that night and role; a sign-up after publishing is a backup for that week | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 17: everyone who asked for a raid and got none sees a reason in plain words | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 18: a raider may name one person they would like to raid with | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 19: confirmations, cancellations and no-shows are counted from the first week | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 20: a second night for an unfinished raid is a switch per raid size, off for now | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 21: everyone sees the Raids tab; signing up needs a character of level 58 or higher | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 22: the solver's weights are settings the officers can change | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Raids defaults until the admin says otherwise: one sign-up per player for one character; seated only at level 60 (sign-up from 58 is for planning); a sign-up counts while confirmed in the last 21 days and the character was seen in the last 14; the class rule applies to 10s only | docs/dev/organisation-instructions.md 2 |
-| 2026-12-01 | Loot A: off spec costs 20 of an item's 30 (pack default `osPercent` 67) | docs/dev/loot-instructions.md 2 |
-| 2026-12-01 | Loot B: a balance may go below zero down to -30 for guild members; outside players (not on the guild roster) down to 0; everybody starts at 30 (`startingPoints` 30) | docs/dev/loot-instructions.md 2 |
-| 2026-12-01 | Loot C: 20 points for attending a raid night, also when no boss dies (`raidAward` 20) | docs/dev/loot-instructions.md 2 |
-| 2026-12-01 | Loot D: a ready-made reason "Standby", 10 points, awarded by an officer's click | docs/dev/loot-instructions.md 2 |
-| 2026-12-01 | Loot E, F, G as proposed: unclaimed bind-on-equip to the bank character, unclaimed bound items to the disenchanter (the master looter clicks); recipes to the bank character, officers hand them out; "main spec" = the role the raider fills in that raid | docs/dev/loot-instructions.md 2 |
-| 2026-12-01 | Raids: a sign-up is per character, not per player (a player may raid with an alt on other nights); seated only at level 60; valid while confirmed in 21 days and seen in 14; class rule for 10s only (default, not contradicted) | docs/dev/organisation-instructions.md 2 |
+| 2026-11-30 | Other addons: K3 and K4 built together, as asked; the lab (K5) and the in-game round (K6) wait | docs/dev/archive/compat-instructions.md |
+| 2026-12-01 | Sign-up 2, decision 1: no role per character (Discord allows 250 roles, the guild has about 600 characters); a character belongs to one Discord user in the bot's database, the nickname shows the main | docs/dev/archive/signup-instructions.md 2 |
+| 2026-12-01 | Sign-up 2, decision 2: one class role per class, for the main's class, coloured like the class | docs/dev/archive/signup-instructions.md 4 |
+| 2026-12-01 | Sign-up 2, decision 3: a member who named a character but has not linked in game gets voice channels and the Discord guild chat channel only; after the in-game link (Verified) access is normal | docs/dev/archive/signup-instructions.md 4 |
+| 2026-12-01 | Sign-up 2, decision 4: existing members keep what they have; a reset is talked over with the guild master first | docs/dev/archive/signup-instructions.md 6 rule 7 |
+| 2026-12-01 | Sign-up 2, decision 5: at the character step a second choice "I am a guest": Guest role, voice channels only | docs/dev/archive/signup-instructions.md 3 |
+| 2026-12-01 | Sign-up 2, decision 6: language and interest roles stay; the bot creates and deletes title roles itself, without permissions, at the bottom of the role list | docs/dev/archive/signup-instructions.md 4 |
+| 2026-12-01 | Sign-up 2, defaults until the admin says otherwise: characters all out of the guild past the grace period make a Guest; guild ranks 0 and 1 cannot be named in the sign-up; a character not on the member list goes to the officers for one click | docs/dev/archive/signup-instructions.md 2 |
+| 2026-12-01 | Loot 1: one model for the whole guild, points with a fixed price per item (the hub's `dkp`); no model per raid team | docs/dev/archive/loot-instructions.md 2 |
+| 2026-12-01 | Loot 2: the winner is found by the answer first (main spec before off spec), then the most points, then the roll | docs/dev/archive/loot-instructions.md 2 |
+| 2026-12-01 | Loot 3: numbers to start with, changeable by officers: 10 points per boss kill, paid automatically; 30 points per item; cap 90; new raiders start at 0; no decay | docs/dev/archive/loot-instructions.md 2 |
+| 2026-12-01 | Loot 4: not used and hidden: bidding (open and sealed), EPGP, loot council, Suicide Kings, karma, +1, wishlists, priority lists, soft reserves, TMB, the rule editor, a points pool per raid team | docs/dev/archive/loot-instructions.md 2 |
+| 2026-12-01 | Loot 5: hidden, not deleted: code and saved data stay; only the pack's screens, commands and defaults change | docs/dev/archive/loot-instructions.md 2 |
+| 2026-12-01 | Loot 6: raid leads have an officer rank, so they can award and charge points | docs/dev/archive/loot-instructions.md 2 |
+| 2026-12-01 | Loot 7: points belong to the player, not the character; all of a player's characters share one balance (phase L5) | docs/dev/archive/loot-instructions.md 2 |
+| 2026-12-01 | Loot defaults until the admin says otherwise: the Loot tab and Loot Master on for every player (reverses 2026-11-14 for this module); the loot table opens by itself only for officers | docs/dev/archive/loot-instructions.md 2 |
+| 2026-12-01 | Raids 1: raid sign-up happens in the addon; Discord comes later | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 2: a raider names one to three roles in order; whoever names tank or healer must name a second role | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 3: "I can lead a raid" is a tick an officer approves; every raid needs one approved lead | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 4: a raider picks the raids they want (10, 20, 40) and how many nights a week at most | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 5: availability per weekday: want, can, backup only, no; a single date can override the weekday either way | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 6: raids run 20:00 to 22:00 server time; a group that wants other times agrees itself | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 7: the raid week runs from the weekly reset (Wednesday) to Tuesday; an officer publishes the next week, normally Friday evening; the first week on Monday 2026-12-07 | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 8: seats: 10 = 2 tanks, 2 healers; 20 = 3 to 4 tanks, 4 healers; 40 = 4 to 6 tanks, 8 healers; the rest damage; officers can change them | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 9: the 40 is planned first, then the 20s, then the 10s | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 10: a raid is published only with a minimum of seats filled from the guild: 40: 60 %, 20: 90 %, 10: 90 % (settings) | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 11: seats the guild cannot fill stay open; the raid lead fills them with outside players | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 12: a 10 should have at least six different classes | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 13: two ways to solve a week: fresh, and keep groups | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 14: groups are balanced by gear for now; a stacked first group comes later | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 15: whoever sat out last week is placed first | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 16: a seated raider can say "can't make it"; the lead then sees the backups for that night and role; a sign-up after publishing is a backup for that week | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 17: everyone who asked for a raid and got none sees a reason in plain words | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 18: a raider may name one person they would like to raid with | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 19: confirmations, cancellations and no-shows are counted from the first week | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 20: a second night for an unfinished raid is a switch per raid size, off for now | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 21: everyone sees the Raids tab; signing up needs a character of level 58 or higher | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 22: the solver's weights are settings the officers can change | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids defaults until the admin says otherwise: one sign-up per player for one character; seated only at level 60 (sign-up from 58 is for planning); a sign-up counts while confirmed in the last 21 days and the character was seen in the last 14; the class rule applies to 10s only | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Loot A: off spec costs 20 of an item's 30 (pack default `osPercent` 67) | docs/dev/archive/loot-instructions.md 2 |
+| 2026-12-01 | Loot B: a balance may go below zero down to -30 for guild members; outside players (not on the guild roster) down to 0; everybody starts at 30 (`startingPoints` 30) | docs/dev/archive/loot-instructions.md 2 |
+| 2026-12-01 | Loot C: 20 points for attending a raid night, also when no boss dies (`raidAward` 20) | docs/dev/archive/loot-instructions.md 2 |
+| 2026-12-01 | Loot D: a ready-made reason "Standby", 10 points, awarded by an officer's click | docs/dev/archive/loot-instructions.md 2 |
+| 2026-12-01 | Loot E, F, G as proposed: unclaimed bind-on-equip to the bank character, unclaimed bound items to the disenchanter (the master looter clicks); recipes to the bank character, officers hand them out; "main spec" = the role the raider fills in that raid | docs/dev/archive/loot-instructions.md 2 |
+| 2026-12-01 | Raids: a sign-up is per character, not per player (a player may raid with an alt on other nights); seated only at level 60; valid while confirmed in 21 days and seen in 14; class rule for 10s only (default, not contradicted) | docs/dev/archive/organisation-instructions.md 2 |
 | 2026-12-01 | Raids: hide Cores, Raiders and the Core Sign-up button; the Raids tab shows Organisation, Sessions, Audit and Raid Tools; sign-ups may travel over the guild addon channel | docs/addon/ORG_AUDIT.md |
 | 2026-12-04 | The raid sign-up data must outlive changes: records kept whole in the archive (companion and bot, `raid_signups`, `raid_plans`, `raid_stats`), unknown fields kept by older clients, own sign-ups mirrored account-wide | shared/schema.md 8 |
 | 2026-12-04 | Before distributing 0.9.0: a tour of the important tabs at first start; the roster without the left panel (rank and class as columns); role icons in guild chat; search with words in any order and every setting; craft orders without the materials step and the trade bars, a note on who brings the materials; "Ask them" whispers for enchants; the compat report's "what to do" on its own line | STATUS.md |
@@ -157,8 +157,8 @@ Ask each at the phase named; until answered use the default and say so in `STATU
 | 2026-12-05 | The tour becomes a guided tutorial the player has to go through: no close button (closing the hub only pauses it), a frame around each feature, the box jumps to the feature, the player clicks the things themselves where that works, texts of a few words. Order: widgets, search (settings, members, items, recipes), Classic Guild UI, Crafts, Settings, Raids last with "sign up" | addon/hub-extra/Tour.lua |
 | 2026-12-08 | Guest mode defaults, taken by Claude until the admin says otherwise: our guild is the one named "Amazing" (players of other guilds are guests too); a guest may type any name as buddy; guests never lead and do not count for the guild's minimum; a guest's sign-up goes stale like a member's; one nobody accepts leaves the list after 14 days; points per character; no guest tour; GuildLedger stays idle in other guilds | docs/addon/GUEST_AUDIT.md |
 | 2026-12-08 | Loot L3 (Claude's reading of Loot C): the raid-night points are paid unless an officer switches "Pay the raid-end awards" off; upstream paid them only once somebody had switched it on | addon/hub-extra/LootScreens.lua |
-| 2026-12-08 | Item database, the plan's defaults A to G, taken by Claude until the admin says otherwise: Crafts shows the skill to learn a recipe; unseen items listed as "Source not seen yet"; the browser is Loot > Items; clients do not share drops in game; no price per item; officers see whether anybody knows a recipe; trainer levels are recorded silently | docs/dev/database-instructions.md 3 |
-| 2026-12-08 | Loot decision 7 confirmed: points belong to the player (account), not to each character; raiding starts Friday 2026-12-11 | docs/dev/loot-instructions.md L5 |
+| 2026-12-08 | Item database, the plan's defaults A to G, taken by Claude until the admin says otherwise: Crafts shows the skill to learn a recipe; unseen items listed as "Source not seen yet"; the browser is Loot > Items; clients do not share drops in game; no price per item; officers see whether anybody knows a recipe; trainer levels are recorded silently | docs/dev/archive/database-instructions.md 3 |
+| 2026-12-08 | Loot decision 7 confirmed: points belong to the player (account), not to each character; raiding starts Friday 2026-12-11 | docs/dev/archive/loot-instructions.md L5 |
 | 2026-12-08 | L5, Claude's reading: an officer confirms each alt once (Loot > Points > Alts) before it shares points, because any member can claim any character as an alt and would then spend that player's points; the confirmed list travels with the points; merging counts the starting points once and keeps the cap of 90; separating an alt starts it at 0 | addon/hub-extra/LootAlts.lua |
 | 2026-12-08 | Question 1: -30 is a hard limit: nobody wins an item that would take them below it (main spec from 0 points, off spec from -10; players outside the guild from 30 and 20) | addon/hub-extra/LootPack.lua |
 | 2026-12-08 | Question 7: members' addons tell each other in game which boss drops what (reverses item database default D) | addon/hub-extra/DropShare.lua, shared/schema.md 5b |

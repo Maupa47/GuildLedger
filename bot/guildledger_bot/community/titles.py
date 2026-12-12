@@ -1,4 +1,4 @@
-"""Title roles (docs/dev/signup-instructions.md 4): class, language and interest roles. They carry no permission.
+"""Title roles (docs/dev/archive/signup-instructions.md 4): class, language and interest roles. They carry no permission.
 
 The bot makes one the first time it is needed (no permissions, no position: Discord puts it at the bottom) and
 deletes one IT made that nobody has held for 7 days. A role an admin made by hand, or gave a permission later, is

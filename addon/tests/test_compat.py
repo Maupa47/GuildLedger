@@ -1,4 +1,4 @@
-"""Other addons (docs/dev/compat-instructions.md, phase K1): the globals the pack reads and writes, exactly.
+"""Other addons (docs/dev/archive/compat-instructions.md, phase K1): the globals the pack reads and writes, exactly.
 
 Every file of both addons is compiled by a real Lua 5.1 (lupa) and its bytecode read: SETGLOBAL is a global write,
 GETGLOBAL a global read, inside functions too, whether or not that code ever runs in a test. That is stricter than

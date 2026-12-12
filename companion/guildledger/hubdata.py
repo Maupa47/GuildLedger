@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS alt_links(
   guild TEXT NOT NULL, alt TEXT NOT NULL, main TEXT, author TEXT, ts INTEGER NOT NULL DEFAULT 0,
   removed INTEGER NOT NULL DEFAULT 0, legacy INTEGER NOT NULL DEFAULT 0, uploaded INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (guild, alt));
--- Raid organisation (0.9.0, docs/dev/organisation-instructions.md 8): each record kept whole as the hub wrote it
+-- Raid organisation (0.9.0, docs/dev/archive/organisation-instructions.md 8): each record kept whole as the hub wrote it
 -- (JSON), so a later format of the addon can read it back.
 CREATE TABLE IF NOT EXISTS raid_signups(
   guild TEXT NOT NULL, member TEXT NOT NULL, name TEXT NOT NULL, at INTEGER NOT NULL, off INTEGER NOT NULL DEFAULT 0,
@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS raid_plans(
 CREATE TABLE IF NOT EXISTS raid_stats(
   guild TEXT NOT NULL PRIMARY KEY, rev INTEGER NOT NULL, at INTEGER NOT NULL, by TEXT, stats TEXT NOT NULL,
   uploaded INTEGER NOT NULL DEFAULT 0);
--- What collectors' clients saw (0.9.4, docs/dev/database-instructions.md B3, B4).
+-- What collectors' clients saw (0.9.4, docs/dev/archive/database-instructions.md B3, B4).
 CREATE TABLE IF NOT EXISTS trainer_seen(
   guild TEXT NOT NULL, spell INTEGER NOT NULL, skill INTEGER NOT NULL, seen_at INTEGER NOT NULL,
   uploaded INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (guild, spell));
