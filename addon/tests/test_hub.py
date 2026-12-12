@@ -104,6 +104,17 @@ def test_ledger_tab_is_built_in():
         "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nUI\\WhisperBox.lua\nUI\\NowWidgets.lua\nUI\\StyleProbe.lua\nUI\\StyleForever.lua\nUI\\StyleKit.lua\nUI\\StyleWire.lua\nUI\\CompatGuard.lua\nUI\\CompatLadder.lua\nUI\\CompatLauncher.lua\nUI\\ServerClock.lua\nUI\\OrgSolver.lua\nUI\\Org.lua\nUI\\OrgPool.lua\nUI\\OrgPlan.lua\nUI\\OrgPlanning.lua\nUI\\OrgDraft.lua\nUI\\OrgWeek.lua\nUI\\OrgNight.lua\nUI\\OrgPanel.lua\nUI\\LootPack.lua\nUI\\LootScreens.lua\nUI\\LootAlts.lua\nUI\\Tour.lua\nUI\\Guest.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua\nData\\RecipeLearn.lua\nUI\\RecipeSkill.lua\nUI\\TrainerSeen.lua\nUI\\DropSeen.lua\nData\\ItemSources.lua\nUI\\ItemDB.lua\nUI\\ItemCard.lua\nUI\\DropShare.lua\nUI\\RaidFixes.lua\nUI\\Names.lua\nUI\\RaidNews.lua")
 
 
+def test_luacheck_lints_exactly_our_own_hub_files():
+    """.luacheckrc lists our own hub files one by one (HUB_OURS; they share UI/ with upstream's panels). The list is
+    the TOC's "our own files" part (UI/ entries, in load order), so a new file of ours is linted too."""
+    toc = (HUB / "AmazingHub.toc").read_text("utf-8").split("# Amazing Forever Guild Pack (our own files)\n", 1)[1]
+    ours = [line[3:-4] for line in toc.splitlines() if line.startswith("UI\\") and line.endswith(".lua")]
+    rc = (ROOT / ".luacheckrc").read_text("utf-8")
+    listed = re.findall(r'"([A-Za-z]+)"', re.search(r"local HUB_OURS = \{(.*?)\}", rc, re.S).group(1))
+    assert len(ours) >= 48 and listed == ours
+    assert '"addon/AmazingHub/UI/" .. name .. ".lua"' in rc
+
+
 def test_no_upstream_names_left():
     """In game nothing says GuildOS or Chehul (admin's decision 2026-11-14). The MIT notice stays in LICENSE
     and the TOC's X-Upstream line (neither is shown in game) and in THIRD_PARTY.md. The names are the retired
