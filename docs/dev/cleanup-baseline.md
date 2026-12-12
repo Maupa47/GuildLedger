@@ -82,7 +82,6 @@ expected fail  window-shell.lua  FAIL: /amazing and /amazing open the window, an
 not a check    roster-import.lua
 not a check    settings-panel-forever.lua
 not a check    window-shell-forever.lua
-pass           achievements-layout.lua
 pass           alliance-bans.lua
 pass           alt-autodetect.lua
 pass           alt-departure.lua
@@ -128,11 +127,9 @@ pass           forever-raid-data.lua
 pass           forever-raid-keys.lua
 pass           forever-skin.lua
 pass           forever-spec.lua
-pass           founding.lua
 pass           game-calendar-compat.lua
 pass           game-calendar.lua
 pass           game-font.lua
-pass           guild-achievements.lua
 pass           guild-block.lua
 pass           guild-rules.lua
 pass           item-tooltip.lua
