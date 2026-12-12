@@ -10,7 +10,7 @@ paths:
 
 # Amazing Hub
 
-**The hub is our own code** (since cleanup C2, 2026-12-12): edit `addon/AmazingHub/` directly, upstream's files
+**The hub is our own code** (decided 2026-12-09, in effect since cleanup C2, 2026-12-12): edit `addon/AmazingHub/` directly, upstream's files
 and ours alike. It is based on GuildOS 1.40.0 (MIT credit: `LICENSE`, `THIRD_PARTY.md`, the TOC's `X-Upstream`
 line). No re-pins to newer GuildOS; a useful upstream fix is copied by hand. What we changed in GuildOS's files,
 and why: `docs/dev/archive/HUB_PATCHES.md` (the retired build script beside it holds the exact texts).

@@ -119,7 +119,7 @@ def test_no_upstream_names_left():
     """In game nothing says GuildOS or Chehul (admin's decision 2026-11-14). The MIT notice stays in LICENSE
     and the TOC's X-Upstream line (neither is shown in game) and in THIRD_PARTY.md. The names are the retired
     script's OLD_NAMES (docs/dev/archive/HUB_PATCHES.md part B), the two-colour logo included."""
-    old = re.compile(r"guild[ -]?os|guild\|r \|c[0-9a-f]{8}os\|r|chehul|danielcosta|amazing\.me", re.I)
+    old = re.compile(r"guild[ -]?os|guild\|r \|c[0-9a-f]{8}os\|r|chehul|danielcosta|amazing\.me|(?<![\w/])/gos\b", re.I)
     hits = []
     for f in HUB.rglob("*"):
         if not f.is_file() or f.name == "LICENSE" or f.suffix.lower() in {".tga", ".ttf", ".blp", ".png", ".ogg"}:
@@ -206,6 +206,22 @@ def test_defaults_and_names():
     toc = (HUB / "AmazingHub.toc").read_text("utf-8")
     assert "## Interface: 16001\n" in toc and "## SavedVariables: AmazingHubDB\n" in toc
     assert "## OptionalDeps: GuildLedger, AmazingHubDev\n" in toc
+    # the whole header as the retired script wrote it (docs/dev/archive/HUB_PATCHES.md part E); only Version moves
+    head = [line for line in toc.split("\n\n", 1)[0].splitlines() if not line.startswith("## Version:")]
+    assert head == [
+        "## Interface: 16001",
+        "## Title: |cffFFD700Amazing Hub|r |cff888888(Amazing Forever Guild Pack)|r",
+        "## Notes: Guild window for the Amazing guild: roster, professions and recipes, calendar, guild members on the map.",
+        "## Author: Maupa",
+        "## SavedVariables: AmazingHubDB",
+        "## DefaultState: enabled",
+        "## IconTexture: Interface\\AddOns\\AmazingHub\\Media\\minimap-logo",
+        "## AddonCompartmentFunc: AmazingHub_OnAddonCompartmentClick",
+        "## OptionalDeps: GuildLedger, AmazingHubDev",
+        "## X-License: MIT",
+        "## X-Category: Guild",
+        "## X-Upstream: GuildOS 1.40.0 (1f9fa9d) https://github.com/danielcosta42/GuildOS",
+    ]
     cmds = (HUB / "Core" / "Commands.lua").read_text("utf-8")
     assert 'SLASH_AMAZINGHUB1 = "/amazing"' in cmds and 'SLASH_AMAZINGHUB2 = "/amazinghub"' in cmds
     # every file the TOC loads exists
