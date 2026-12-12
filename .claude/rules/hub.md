@@ -24,8 +24,8 @@ and why: `docs/dev/archive/HUB_PATCHES.md` (the retired build script beside it h
 `AmazingHub.toc` is the load order: `Libs/`, `Inbox.lua`, `Core/Config.lua`, `Locales/`, the rest of `Core/`,
 then `Modules/` (upstream features) and `UI/` (upstream panels, then ours), with `Data/` files placed just before
 the module or panel that needs them. Our own files are the TOC's last part, under the comment
-`# Amazing Forever Guild Pack (our own files)`; a new one goes there and into `HUB_OURS` in `.luacheckrc` (the lint
-hook checks only our files, not upstream's). A file's place in the TOC sequence must not change during the cleanup
+`# Amazing Forever Guild Pack (our own files)`; a new one goes there and into `HUB_OURS` in `.luacheckrc` (with luacheck
+installed the lint hook checks only our files, not upstream's; without it, it syntax-checks every Lua file). A file's place in the TOC sequence must not change during the cleanup
 until C4b, and then only with a test that loads it in the new order.
 
 ## Must hold

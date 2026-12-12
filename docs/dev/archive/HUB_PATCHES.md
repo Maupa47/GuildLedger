@@ -13,7 +13,7 @@ hub was exactly the script's output) and the hub checks were "same as the baseli
 - 194 patches whose anchor occurs exactly once, 6 whose anchor occurs a known number of times, 54 files patched.
 - 51 files of our own appended to the TOC, plus our `.tga` art in `Media/`.
 
-## 1. What was not copied
+## A. What was not copied
 
 - Folders: `.git`, `.github`, `__pycache__`, `docs`, `specs`, and every dotfile or dot-folder (upstream's repository, not the addon).
 - Files: `CHANGELOG.md`, `CURSEFORGE.md`, `GuildOSM.png`, `README.md`, `RELEASE_NOTES.md`, `chehulnet.lock`.
@@ -21,7 +21,7 @@ hub was exactly the script's output) and the hub checks were "same as the baseli
   checks and their data were kept (run by `addon/tests/test_hub.py`, never packed).
 - Text files (.json, .lua, .toc, .xml) were renamed and patched; everything else copied as is.
 
-## 2. Renames
+## B. Renames
 
 Applied in this order to every text file's content and to file paths (in game nothing says GuildOS or its
 author: admin's decision 2026-11-14).
@@ -55,9 +55,10 @@ In upstream's test scripts (`tools/`) these ran first, so the test character kee
 
 Old names that must not survive outside the credit places (`LICENSE`, the TOC's `X-Upstream` line): `guild[ -]?os\|guild\\|r \\|c[0-9a-f]{8}os\\|r\|chehul\|danielcosta` (case-insensitive). `addon/tests/test_hub.py` `test_no_upstream_names_left` checks this now.
 
-## 3. Patches
+## C. Patches
 
-Section headings are the script's own. "Why" is the script's reason text. The full old and new text of each patch
+Section headings are the script's own, with its numbers: code comments that say "HUB_PATCHES.md section 12"
+mean these patch sections (the parts of this file are lettered). "Why" is the script's reason text. The full old and new text of each patch
 is in `rebrand-hub.py.txt` at the line given.
 
 | # | Section | File | Why | Line |
@@ -272,7 +273,7 @@ Patches per file:
 
 `UI/RosterFrame.lua` 24, `UI/PointsPanel.lua` 14, `UI/LootWindow.lua` 12, `tools/style.lua` 12, `Core/Core.lua` 11, `Core/Compat.lua` 10, `UI/CraftOrdersPanel.lua` 9, `Core/Style.lua` 8, `UI/ProfessionsPanel.lua` 8, `UI/Window.lua` 8, `Core/Commands.lua` 6, `UI/GuildBankPanel.lua` 6, `UI/SettingsPanel.lua` 6, `Modules/ChatTweaks.lua` 4, `Modules/LFGBoard.lua` 4, `Modules/LootMaster.lua` 4, `UI/ManagementPanel.lua` 4, `UI/Onboarding.lua` 4, `Modules/GuildMap.lua` 3, `tools/site-loot.lua` 3, `Libs/LibAmzHubMesh.lua` 2, `UI/CraftFinder.lua` 2, `UI/MemberDetail.lua` 2, `UI/RecipesPanel.lua` 2, `tools/commands-in-ui.lua` 2, `tools/loot-window.lua` 2, `Core/Config.lua` 1, `Core/Probe.lua` 1, `Core/Utils.lua` 1, `Modules/AddonReminder.lua` 1, `Modules/AllianceLink.lua` 1, `Modules/AmzHubNet.lua` 1, `Modules/CommSystem.lua` 1, `Modules/CraftOrders.lua` 1, `Modules/DataCollector.lua` 1, `Modules/Discipline.lua` 1, `Modules/Groups.lua` 1, `Modules/GuildBankCleanup.lua` 1, `Modules/GuildChat.lua` 1, `Modules/GuildManager.lua` 1, `Modules/ModAlerts.lua` 1, `Modules/ModFlood.lua` 1, `Modules/Newcomer.lua` 1, `Modules/NoteCommand.lua` 1, `Modules/RecruitmentSystem.lua` 1, `Modules/RosterColumns.lua` 1, `UI/CalendarPanel.lua` 1, `UI/FeaturePanels.lua` 1, `UI/GroupsPanel.lua` 1, `UI/WarnDialog.lua` 1, `tools/guild-block.lua` 1, `tools/probe.lua` 1, `tools/settings-panel.lua` 1, `tools/whisper-not-found.lua` 1.
 
-## 4. The chat guard's shadows
+## D. The chat guard's shadows
 
 After patching, every hub Lua file outside `tools/` and other than `Core/Compat.lua` (which holds the guard) that
 names one of these chat functions outside a comment (and not right after a `"`) got file-local replacements at
@@ -290,7 +291,7 @@ Pattern: `(?<![.\w:])(SendChatMessage\|JoinChannelByName\|JoinTemporaryChannel\|
 | `ChatFrame_OpenChat` | `local ChatFrame_OpenChat = function(...) local f = AmazingHub.PackWhisperOpenChat; if f then return f(...) end end` |
 | `ChatFrame_SendTell` | `local ChatFrame_SendTell = function(...) local f = AmazingHub.PackWhisperSendTell; if f then return f(...) end end` |
 
-## 5. The TOC header
+## E. The TOC header
 
 The script replaced GuildOS's header block with this one (the file list below it stayed upstream's, then ours):
 
@@ -310,7 +311,7 @@ The script replaced GuildOS's header block with this one (the file list below it
 ## X-Upstream: GuildOS 1.40.0 (1f9fa9d) https://github.com/danielcosta42/GuildOS
 ```
 
-## 6. Our own files
+## F. Our own files
 
 Copied from `addon/hub-extra/` (removed in C2) and appended to the TOC in this order, after upstream's files:
 
@@ -370,7 +371,7 @@ Copied from `addon/hub-extra/` (removed in C2) and appended to the TOC in this o
 
 Art from `tools/make-hub-art.py` went into `Media/` beside upstream's.
 
-## 7. Version
+## G. Version
 
 The script wrote `HUB_VERSION` (last `0.9.6`) into the TOC's `## Version:` and, by a patch, into
 `Core/Config.lua` `AmazingHub.VERSION`. Since C2 these are edited directly; `docs/addon/CURSEFORGE.md` lists them.

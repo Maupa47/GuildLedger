@@ -118,7 +118,7 @@ def test_luacheck_lints_exactly_our_own_hub_files():
 def test_no_upstream_names_left():
     """In game nothing says GuildOS or Chehul (admin's decision 2026-11-14). The MIT notice stays in LICENSE
     and the TOC's X-Upstream line (neither is shown in game) and in THIRD_PARTY.md. The names are the retired
-    script's OLD_NAMES (docs/dev/archive/HUB_PATCHES.md section 2), the two-colour logo included."""
+    script's OLD_NAMES (docs/dev/archive/HUB_PATCHES.md part B), the two-colour logo included."""
     old = re.compile(r"guild[ -]?os|guild\|r \|c[0-9a-f]{8}os\|r|chehul|danielcosta|amazing\.me", re.I)
     hits = []
     for f in HUB.rglob("*"):
@@ -152,7 +152,7 @@ def test_upstream_checks(monkeypatch):
     assert passed >= 100, f"only {passed} upstream checks passed"
 
 
-# The chat guard's file-local shadows (docs/dev/archive/HUB_PATCHES.md section 4). Since cleanup C2 nothing writes
+# The chat guard's file-local shadows (docs/dev/archive/HUB_PATCHES.md part D). Since cleanup C2 nothing writes
 # them in: these tests are the only thing that keeps the promise "nothing leaves the guild".
 CHAT_GLOBALS = re.compile(
     r"(?<![.\w:\"])(SendChatMessage|JoinChannelByName|JoinTemporaryChannel|ChatFrame_OpenChat|ChatFrame_SendTell)(?!\w)")
@@ -1374,7 +1374,7 @@ def test_the_data_editor():
 
 
 def test_officers_cancel_any_craft_order(monkeypatch):
-    """Our patch (docs/dev/archive/HUB_PATCHES.md 2): an officer may cancel anyone's open order (the admin's data
+    """Our patch (docs/dev/archive/HUB_PATCHES.md section 2): an officer may cancel anyone's open order (the admin's data
     editor uses it)."""
     monkeypatch.chdir(HUB)
     assert _run_lua(_luajit(), Path(__file__).with_name("hub_orders_officer.lua"), Path(".")) == "ok"
