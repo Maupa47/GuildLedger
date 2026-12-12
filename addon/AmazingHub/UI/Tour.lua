@@ -17,7 +17,6 @@
 -- Shown once per account (AmazingHubDB.packTour): after the hub's own first-run wizard, or the first time the
 -- window opens after the update. Again any time with /amazing tour, Settings > Profile > Getting started, or the
 -- search ("tour", "tutorial", "welcome"). The tour changes no setting.
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local C = AmazingHub.Colors or {}

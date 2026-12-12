@@ -99,7 +99,7 @@ end
 
 ns.ERRS_MAX = 50
 
--- The black box (docs/dev/compat-instructions.md 9.2): each kind of error once, counted, in GuildLedgerDB.errs.
+-- The black box (docs/dev/archive/compat-instructions.md 9.2): each kind of error once, counted, in GuildLedgerDB.errs.
 -- No chat text and no names: double-quoted text in a message is blanked.
 local function keep(where, msg, stack)
     local db = ns.Store and ns.Store.DB and ns.Store.DB()

@@ -6,7 +6,6 @@
 -- DateAndTimeDocumentation.lua, forever branch. Without the first, GetGameTime (SystemTimeDocumentation.lua)
 -- gives hours and minutes, without the offset.
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local Clock = {}

@@ -12,7 +12,7 @@
 -- Nothing is deleted: "<guild>-" stays in the file, so the copy can be checked. Done once
 -- (AmazingHubDB._packRealmMerged[<guild>-] = time).
 --
--- Called by Core.lua's ResolveGuildDB (tools/rebrand-hub.py patch). Copied in from addon/hub-extra/; edit it there.
+-- Called by Core.lua's ResolveGuildDB (a patch).
 ----------------------------------------------------------------------
 local M = {}
 AmazingHub.PackMigrate = M

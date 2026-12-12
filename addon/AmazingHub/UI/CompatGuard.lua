@@ -1,9 +1,9 @@
 ----------------------------------------------------------------------
--- Amazing Hub - the black box (other addons; docs/dev/compat-instructions.md 9.2, phase K3b)
+-- Amazing Hub - the black box (other addons; docs/dev/archive/compat-instructions.md 9.2, phase K3b)
 -- (Amazing Forever Guild Pack 0.8.0; our own file, not upstream.)
 --
 -- Every error the hub's guards catch (AmazingHub:SafeCall, AmazingHub.GuardFeature, the start-up, the core events
--- and timers: patches in tools/rebrand-hub.py hand them to AmazingHub:RecordError, which calls Note here) is kept,
+-- and timers: our patches there hand them to AmazingHub:RecordError, which calls Note here) is kept,
 -- grouped by signature, in the saved data (AmazingHubDB.compat.errors, at most RING), with:
 --   sig      8 hex: the message with numbers and quoted text taken out, and the first line of the stack that is ours
 --   msg      the message (shortened), stack (ours and the first frames of other addons, shortened)
@@ -17,7 +17,6 @@
 -- the guild's collectors (decision 2026-11-30, shared/schema.md 5, kind E). The breaker (CompatLadder.lua) hears
 -- every record. /amazing compat shows it all in one copy box.
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local G = {}
 AmazingHub.CompatGuard = G

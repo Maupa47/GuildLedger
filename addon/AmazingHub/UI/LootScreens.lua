@@ -1,9 +1,9 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - the loot screens (Amazing Forever Guild Pack 0.9.3; our own file, not upstream)
--- docs/dev/loot-instructions.md phase L3. Loot > Rules: one card in plain words from the numbers in force, the
+-- docs/dev/archive/loot-instructions.md phase L3. Loot > Rules: one card in plain words from the numbers in force, the
 -- player's own points, and for officers the settings and the special items. Loot > Points > settings: the pack's
 -- own numbers. The loot table: what the winner will pay, and what to do with an item nobody asked for.
--- Numbers and rule: LootPack.lua. Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
+-- Numbers and rule: LootPack.lua.
 ----------------------------------------------------------------------
 local LP = AmazingHub.LootPack
 local UI, C = AmazingHub.UI, AmazingHub.Colors
@@ -200,7 +200,7 @@ local function packField(content, label, name, y, x, sign, note)
     return y + FIELD
 end
 
--- Loot > Points > settings (a patch of tools/rebrand-hub.py calls it under the hub's own fields).
+-- Loot > Points > settings (a patch calls it under the hub's own fields).
 function AmazingHub.LootPackFields(content, y, x)
     y = packField(content, "Off spec pays (%):", "osPercent", y, x, 1, "Share of the cost per item")
     y = packField(content, "Members, below zero:", "floor", y, x, -1, "30 = nobody falls below -30; 1000 = no limit")

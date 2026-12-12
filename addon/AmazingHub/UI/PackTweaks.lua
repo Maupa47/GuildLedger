@@ -9,13 +9,12 @@
 -- OFF_BY_DEFAULT; a player's own choice is saved and wins):
 --   trials (raids and loot until 0.8.0)
 -- Keeps the hub quiet in chat unless the player switches messages on (see "Chat messages" below).
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 
 AmazingHub.HIDDEN_FEATURES = { "achievements", "alliance", "recruitment", "web" }
 -- raids is on since 0.9.0 (organisation decision 21: everyone sees the Raids tab and signs up there)
--- loot is on since 0.9.0 (the guild adopted one loot system: hub-extra/LootPack.lua)
+-- loot is on since 0.9.0 (the guild adopted one loot system: UI/LootPack.lua)
 AmazingHub.OFF_BY_DEFAULT = { trials = true }
 
 local function never() return false end
@@ -141,7 +140,7 @@ end
 
 ----------------------------------------------------------------------
 -- Officers are ranks 0 to 3 (admin, 2026-12-10; the hub's default was 0 and 1). The default is patched in
--- Core.lua (tools/rebrand-hub.py). A client whose threshold nobody has set yet takes 3 at once; the guild
+-- Core.lua (a patch). A client whose threshold nobody has set yet takes 3 at once; the guild
 -- master's client then sends 3 to the guild, stamped like a change in Settings, once, so clients that had another
 -- value follow. An officer may still change it in Settings afterwards: this runs once per guild's data.
 ----------------------------------------------------------------------

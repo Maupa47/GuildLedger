@@ -1,11 +1,10 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - where an item dropped (Amazing Forever Guild Pack 0.9.4; our own file, not upstream)
--- docs/dev/database-instructions.md B4. When the player opens loot in a dungeon or raid, the items of uncommon quality or
+-- docs/dev/archive/database-instructions.md B4. When the player opens loot in a dungeon or raid, the items of uncommon quality or
 -- better are kept with the instance and the boss in packSeen.drops (a ring of MAX; shared/schema.md 8). Silent; no player
 -- is named. DropShare.lua tells the guild a boss's drops. A collector's companion uploads it.
 -- The boss: ENCOUNTER_END names the boss's creatures, so a corpse of one of them is that boss's (exact). A chest, or a
 -- corpse the game does not name, goes to the last boss killed at most WINDOW seconds ago (an estimate).
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local D = {}
 AmazingHub.DropSeen = D

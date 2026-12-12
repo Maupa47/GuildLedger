@@ -5,9 +5,8 @@
 -- H3 (PLAN_COMMUNITY W13). Every one-line field with a grey hint text (UI:CreateInput with `placeholder`: the
 -- search fields) shows an "×" at its right end while it holds text; a click empties it, which runs the field's
 -- own OnTextChanged, so the list it filters refreshes as when the text is deleted by hand.
--- The member list has its own Reset button for rank, class, search and sort (tools/rebrand-hub.py, H35).
+-- The member list has its own Reset button for rank, class, search and sort (our patch, H35).
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local Clear = {}

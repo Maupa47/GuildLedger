@@ -48,7 +48,8 @@ function C.Clock()
     return GetTime and GetTime() or 0
 end
 
--- Timer callbacks run guarded (other addons, docs/dev/compat-instructions.md 9.2): an error is recorded, never raised.
+-- Timer callbacks run guarded (other addons, docs/dev/archive/compat-instructions.md 9.2): an error is
+-- recorded, never raised.
 local function guarded(where, fn)
     return function(...)
         if ns.Safe then return ns.Safe(where, fn, ...) end

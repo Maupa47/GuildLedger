@@ -1,12 +1,11 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - raid organisation, the week's plan (Amazing Forever Guild Pack; our own file, not upstream)
--- docs/dev/organisation-instructions.md sections 8 D/H and 9, phase O4: a draft from the solver, edits by hand,
+-- docs/dev/archive/organisation-instructions.md sections 8 D/H and 9, phase O4: a draft from the solver, edits by hand,
 -- the hard rules checked on every change, Publish (the plan to the guild and one calendar event per raid),
 -- the seated raiders' answers, open seats with their backups, and Put in.
 --   A draft lives only on the proposing officer's PC (db.org.drafts[week]). A published plan is an officers'
 --   document like cfg (Org.DocNewer): db.org.plans[week] = { rev, at, by, v = plan }. Answers are the seat
 --   holders' own (domain "org", member action "answer"), kept per week and raid, newest per raider.
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local Org = AmazingHub.Org
 local Plan = {}
@@ -886,7 +885,7 @@ end
 AmazingHub.OrgHideEvent = function(e) local ok, hide = pcall(Plan.HideEvent, e); return ok and hide or false end
 
 -- The upcoming list (next raid, dashboard, digest) leaves those events out; the month view does too
--- (tools/rebrand-hub.py patch of UI/CalendarPanel.lua).
+-- (a patch of UI/CalendarPanel.lua).
 do
     local Cal = AmazingHub.Calendar
     if Cal and type(Cal.GetUpcoming) == "function" and not Cal.packSeatsOnly then

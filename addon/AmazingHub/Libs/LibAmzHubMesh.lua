@@ -1,4 +1,4 @@
--- Amazing Hub guard (tools/rebrand-hub.py): chat leaves only to the guild, group or a guild member.
+-- Amazing Hub guard (addon/tests/test_hub.py checks it): chat leaves only to the guild, group or a guild member.
 local JoinTemporaryChannel = nil
 -- LibAmzHubMesh v4 - shared mesh for the Maupa addon family (PartyLens, AmazingHub,
 -- ProfessionHelper, Lodestar). SHIP THIS FILE IDENTICAL in each addon.

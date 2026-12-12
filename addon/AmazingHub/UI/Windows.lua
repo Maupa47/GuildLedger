@@ -9,7 +9,6 @@
 -- H5 (W15): a main window closed while folded to the bar opens full size again from /amazing, the minimap
 -- button or the key binding (all go through UI:ToggleMain; UI:OpenWindow did this already).
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local W = {}

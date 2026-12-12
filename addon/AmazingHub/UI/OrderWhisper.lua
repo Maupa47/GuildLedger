@@ -9,13 +9,12 @@
 -- player's own click (Forever drops chat lines an addon sends by itself), through Compat.SendWhisper, which lets
 -- whispers reach guild members only.
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local OW = {}
 AmazingHub.PackOrderWhisper = OW
 
 -- 0.9.0 (admin, 2026-12-04): orders without a trade step. The bars on the game's trade and mail windows stay
--- away (UI/CraftOrdersPanel.lua asks this flag, tools/rebrand-hub.py section 12); who brings the materials is a
+-- away (UI/CraftOrdersPanel.lua asks this flag, docs/dev/archive/HUB_PATCHES.md section 12); who brings the materials is a
 -- note on the order.
 AmazingHub.PackNoOrderBars = true
 

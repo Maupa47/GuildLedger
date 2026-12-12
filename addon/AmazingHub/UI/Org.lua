@@ -1,14 +1,13 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - raid organisation, data and sync (Amazing Forever Guild Pack; our own file, not upstream)
--- docs/dev/organisation-instructions.md section 8, phase O2; the hub's side in docs/addon/ORG_AUDIT.md.
+-- docs/dev/archive/organisation-instructions.md section 8, phase O2; the hub's side in docs/addon/ORG_AUDIT.md.
 --   A sign-up is the character's own: it rides in that character's member data as the field `org`
 --   (DataCollector:GetBroadcastData), so nobody can write another member's sign-up. Per character
 --   (admin, 2026-12-01): every character of the account may have its own.
 --   Officers pass sign-ups on (domain "org", action "relay") and confirm what they stored ("seen"),
 --   which the member's screen shows as "Received by <officer>".
 --   Raids > Organisation is the first sub-tab; Cores, Raiders and the Core Sign-up button are hidden
---   (their data stays). The patch that adds the sub-tab is in tools/rebrand-hub.py section 10.
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
+--   (their data stays). The patch that adds the sub-tab: docs/dev/archive/HUB_PATCHES.md section 10.
 ----------------------------------------------------------------------
 local Org = {}
 AmazingHub.Org = Org

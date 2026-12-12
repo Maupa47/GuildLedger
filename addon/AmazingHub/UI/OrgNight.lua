@@ -1,13 +1,12 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - raid organisation, the raid night (Amazing Forever Guild Pack; our own file, not upstream)
--- docs/dev/organisation-instructions.md section 9 "The raid night" and "Counts", phase O5:
+-- docs/dev/archive/organisation-instructions.md section 9 "The raid night" and "Counts", phase O5:
 --   Invite: the hub's own raid stepper (UI:CreateRaidStepper, CompanionImport's RaidStart) with a roster made
 --   from the plan: invite who is online and not in the group, convert to a raid, arrange the groups; one step
 --   per click, only for the group's leader or an assistant (ORG_AUDIT item 7).
 --   Who is missing; Close the night (who was in the lead's group counts as came); the counts per raider
 --   (officers' document "stats"); Add a second night behind its switch per raid size (decision 20).
 -- The view "Raid night" in Raids > Organisation, for officers (raid leads have an officer rank).
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local Org, Plan = AmazingHub.Org, AmazingHub.OrgPlan
 local Night = {}

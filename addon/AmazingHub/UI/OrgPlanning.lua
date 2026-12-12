@@ -1,9 +1,8 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - Raids > Organisation > Planning, first half (Amazing Forever Guild Pack; our own file)
--- docs/dev/organisation-instructions.md section 9 "Planning", phase O3: the week to plan, the pool in numbers
+-- docs/dev/archive/organisation-instructions.md section 9 "Planning", phase O3: the week to plan, the pool in numbers
 -- and its bottleneck, nights against roles, the officers' settings, and the list of sign-ups with approving
 -- leads. Propose, the draft and Publish follow in O4. Officers only. Data: Org.lua; numbers: OrgPool.lua.
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local C = AmazingHub.Colors or {}

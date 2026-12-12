@@ -1,11 +1,10 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - raid organisation, the solver (Amazing Forever Guild Pack; our own file, not upstream)
--- docs/dev/organisation-instructions.md section 7, phase O1. A port of tools/roster-sim/solver.py, function by
+-- docs/dev/archive/organisation-instructions.md section 7, phase O1. A port of tools/roster-sim/solver.py, function by
 -- function and with its names; where the two differ, the prototype is right. Not ported: the weight `stay` and
 -- `old_gids` (kept groups replaced them). New here: the level reason, pinning a raider to a raid and role or
 -- out of one, and running the tries one at a time (OrgSolver.Start / run:Step) so the window stays usable.
 -- Pure: plain tables in, plain tables out; no game call, no frame, no saved data, no global but the module.
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local S = {}
 if type(AmazingHub) == "table" then AmazingHub.OrgSolver = S end   -- tests take the file's return value

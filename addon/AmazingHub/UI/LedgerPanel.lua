@@ -2,7 +2,7 @@
 -- Amazing Hub - Ledger tab (Amazing Forever Guild Pack, Phase 10; our own file, not upstream)
 -- Shows GuildLedger's status (the same lines as /gl status), the Discord link box and a newer version
 -- seen in the guild, through the global GuildLedgerAPI. The world-map options are in Settings (SettingsPlus.lua). Without GuildLedger the tab says so and
--- nothing errors. Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
+-- nothing errors.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local C = AmazingHub.Colors

@@ -1,12 +1,11 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - points per player (Amazing Forever Guild Pack 0.9.4; our own file, not upstream)
--- docs/dev/loot-instructions.md phase L5. A player's characters share one balance, kept on one of them (the owner).
+-- docs/dev/archive/loot-instructions.md phase L5. A player's characters share one balance, kept on one of them (the owner).
 --   Who shares with whom is the officers' list in the guild pool's config (packAlts: { [alt's name] = owner's name }),
 --   so it travels in the same snapshot as the balances and every client reads the same. It does not follow the hub's
 --   alt links by itself: a member may claim any character as an alt, and would then spend that player's points. The
 --   links are only what an officer is offered to confirm (Loot > Points > Alts).
 --   Names, not keys: on Forever a key holds the client's own realm.
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local LP, P = AmazingHub.LootPack, AmazingHub.Points
 local LA = {}
@@ -318,7 +317,7 @@ end
 ----------------------------------------------------------------------
 -- Screens
 ----------------------------------------------------------------------
--- The standings row of a player with several characters (a patch of tools/rebrand-hub.py): "Anna +2", names on hover.
+-- The standings row of a player with several characters (a patch, docs/dev/archive/HUB_PATCHES.md): "Anna +2", names on hover.
 function AmazingHub.LootPointsRow(row, s)
     row.packNames = s.packAlts
     if s.packAlts then row.cells.name:SetText(s.name .. " |cff9d9d9d+" .. #s.packAlts .. "|r") end
@@ -459,7 +458,7 @@ function LA.Open()
     frame:Show()
 end
 
--- Loot > Points, officers: the button, with how many wait (a patch of tools/rebrand-hub.py).
+-- Loot > Points, officers: the button, with how many wait (a patch, docs/dev/archive/HUB_PATCHES.md).
 function AmazingHub.LootAltsButton(parent)
     local b = UI:CreateButton(parent, "Alts", 110, 20)
     b:SetScript("OnClick", LA.Open)

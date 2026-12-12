@@ -1,5 +1,5 @@
 ----------------------------------------------------------------------
--- Amazing Hub - self-repair (other addons; docs/dev/compat-instructions.md 9.3, phase K4)
+-- Amazing Hub - self-repair (other addons; docs/dev/archive/compat-instructions.md 9.3, phase K4)
 -- (Amazing Forever Guild Pack 0.8.0; our own file, not upstream.)
 --
 -- The features that touch what other addons also touch each have a ladder of steps (normal first). A feature
@@ -16,7 +16,6 @@
 -- which and why, and the first time the player opens the hub afterwards one line says so.
 -- Never: disable or change another addon, retry in a loop, hide a step-back from /amazing compat.
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local L = {}
 AmazingHub.Ladder = L

@@ -1,5 +1,5 @@
 -- Beacon: members tell the guild's collectors that an addon error happened (admin's wish, 2026-11-30; decision D5;
--- docs/dev/compat-instructions.md 12; message kind E, budget in shared/schema.md 5, storage in section 9).
+-- docs/dev/archive/compat-instructions.md 12; message kind E, budget in shared/schema.md 5, storage in section 9).
 --
 -- What goes out, and only this: the error's signature (8 hex, the same on every client for the same error), the
 -- feature (a short word such as "Minimap" or "GL.timer"), the pack version, a hash of the loaded addon list, and up

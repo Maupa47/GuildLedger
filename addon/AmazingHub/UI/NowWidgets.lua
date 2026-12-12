@@ -11,7 +11,6 @@
 -- stay upstream's: AmazingHub:CreateDashboardPanel builds and fills them, this file only places them (it
 -- replaces the grid's Layout). Two widgets are new: craft orders and the guild bank.
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local C = AmazingHub.Colors

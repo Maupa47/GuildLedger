@@ -14,7 +14,6 @@
 -- Shift + click puts the item's link into chat instead; a recipe that makes no item links the recipe.
 -- `/amazing search text` and upstream's search window stay; Search:Query keeps its shape.
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local L = AmazingHub.L

@@ -57,7 +57,7 @@ local DB_DEFAULTS = {
         modules = {
             raidTracker = true,
             lootTracker = true,
-            lootMaster = true,         -- Amazing Hub: on since 0.9.0, the guild's loot system (hub-extra/LootPack.lua)
+            lootMaster = true,         -- Amazing Hub: on since 0.9.0, the guild's loot system (UI/LootPack.lua)
             consumableChecker = false, -- Amazing Hub: posts results in chat; officers switch it on
             recruitment = false,       -- Amazing Hub: welcome lines / auto-invite; officers switch it on
             trialTracker = true,
@@ -135,7 +135,7 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
         refreshHairlines()
     end
 end)
-do -- Amazing Hub: the core events run guarded (other addons, hub-extra/CompatGuard.lua)
+do -- Amazing Hub: the core events run guarded (other addons, UI/CompatGuard.lua)
     local raw = eventFrame.GetScript and eventFrame:GetScript("OnEvent")
     if raw then eventFrame:SetScript("OnEvent", function(...) AmazingHub:SafeCall(raw, ...) end) end
 end
@@ -896,7 +896,7 @@ end
 -- Returns (ok, errOrResult). Use for event handlers and panel refreshes.
 function AmazingHub:SafeCall(fn, ...)
     if type(fn) ~= "function" then return false end
-    local ok, err, stack -- Amazing Hub: with the stack of what failed (hub-extra/CompatGuard.lua)
+    local ok, err, stack -- Amazing Hub: with the stack of what failed (UI/CompatGuard.lua)
     if select("#", ...) == 0 then
         ok, err = xpcall(fn, AmazingHub.WithStack)
     else
@@ -911,8 +911,8 @@ function AmazingHub:SafeCall(fn, ...)
     return ok, err
 end
 
--- Amazing Hub (other addons, docs/dev/compat-instructions.md 9.2): the error handler that keeps the stack, a guard
--- that names its feature (and asks the self-repair ladder, hub-extra/CompatLadder.lua, whether the feature runs), a
+-- Amazing Hub (other addons, docs/dev/archive/compat-instructions.md 9.2): the error handler that keeps the stack, a guard
+-- that names its feature (and asks the self-repair ladder, UI/CompatLadder.lua, whether the feature runs), a
 -- guard for chat filters (they must return their values), and one hook on HandleModifiedItemClick for every feature.
 function AmazingHub.WithStack(e)
     local Compat = AmazingHub.Compat

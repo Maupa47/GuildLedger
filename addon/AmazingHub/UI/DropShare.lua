@@ -4,7 +4,6 @@
 -- boss's items nobody has told yet, after a random wait (whoever is first; the others then have nothing to add), and
 -- about once an hour one client's list of what is not in the pack, for who was offline. No player is named. What is heard
 -- is kept in packSeen.heard, apart from what this client saw itself, and is never uploaded.
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local S = {}
 AmazingHub.DropShare = S

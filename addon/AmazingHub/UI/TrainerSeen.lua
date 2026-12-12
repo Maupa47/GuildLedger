@@ -1,11 +1,10 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - what a profession trainer's window says (Amazing Forever Guild Pack 0.9.4; our own file, not upstream)
--- docs/dev/database-instructions.md B1 item 5, decision G. The game files do not hold the skill at which a trainer
+-- docs/dev/archive/database-instructions.md B1 item 5, decision G. The game files do not hold the skill at which a trainer
 -- teaches a recipe, so while the player has a profession trainer open, the list is read once and kept in
 -- packSeen.trainer[<recipe spell>] = skill. Silent; nothing is sent in game. The companion uploads it
 -- (shared/schema.md 8). The trainer's own filters are not touched: hidden lines are simply not read.
 -- The functions are those of Blizzard's own trainer window on Forever (Blizzard_TrainerUI).
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local T = {}
 AmazingHub.TrainerSeen = T

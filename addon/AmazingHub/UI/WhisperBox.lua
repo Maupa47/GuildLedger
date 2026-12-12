@@ -9,10 +9,9 @@
 -- So the hub never touches the chat box: AmazingHub:OpenWhisper opens this small box of the hub's own instead.
 -- The player writes (or keeps) the text and presses Enter or Send; the whisper leaves from that key press or click
 -- through Compat.SendWhisper (guild members only). Answers arrive in chat as usual; R replies there.
--- tools/rebrand-hub.py puts file-locals in front of every hub file that called ChatFrame_OpenChat or
+-- File-locals in front of every hub file that calls ChatFrame_OpenChat or
 -- ChatFrame_SendTell, which bring those calls here (AmazingHub.PackWhisperOpenChat / PackWhisperSendTell).
 -- Someone outside the guild cannot be whispered by the hub: the box shows the line to type in chat instead.
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local W = {}
 AmazingHub.PackWhisper = W
@@ -127,7 +126,7 @@ function AmazingHub:OpenWhisper(name, text)
     return W.Open(name, text)
 end
 
--- What the file-locals call in place of the game's functions (tools/rebrand-hub.py, SHADOW).
+-- What the file-locals call in place of the game's functions (the guard lines, addon/tests/test_hub.py SHADOW_LINES).
 function AmazingHub.PackWhisperOpenChat(line)
     if type(line) ~= "string" then return end
     local target, rest = line:match("^/[wW]%s+(%S+)%s?(.*)$")

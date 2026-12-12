@@ -214,7 +214,7 @@ UI\GroupsPanel.lua
 UI\RaidHUD.lua
 UI\Features.lua
 
-# Amazing Forever Guild Pack (addon/hub-extra)
+# Amazing Forever Guild Pack (our own files)
 UI\PackMigrate.lua
 UI\PackTweaks.lua
 UI\TableSort.lua

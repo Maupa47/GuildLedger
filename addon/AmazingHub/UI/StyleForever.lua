@@ -1,6 +1,6 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - the Forever look, phase R1: the window's chrome
--- (Amazing Forever Guild Pack 0.8.0; our own file, not upstream. docs/dev/ui-redesign-instructions.md.)
+-- (Amazing Forever Guild Pack 0.8.0; our own file, not upstream. docs/dev/archive/ui-redesign-instructions.md.)
 --
 -- In the Classic ("forever") style the main window gets what a stock WoW: Forever window has:
 --   * the game's metal frame in stock proportion, through Blizzard's own nine-slice layouts
@@ -14,11 +14,10 @@
 -- parchment and no leather by name. Every element shows its own patch of a texture (a random offset), so
 -- two never show the same grain.
 --
--- Upstream's window is built by UI/Window.lua; three small patches there (tools/rebrand-hub.py) ask this
+-- Upstream's window is built by UI/Window.lua; three small patches there ask this
 -- file for the frame's insets and expose the wordmark. Everything else is added after the window is built.
 -- In the Modern style, or on a client without the art, nothing here runs and the window is upstream's.
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local Style = AmazingHub.Style

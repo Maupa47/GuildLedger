@@ -1,6 +1,6 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - the Forever look, phase R2: the components
--- (Amazing Forever Guild Pack 0.8.0; our own file, not upstream. docs/dev/ui-redesign-instructions.md 5.)
+-- (Amazing Forever Guild Pack 0.8.0; our own file, not upstream. docs/dev/archive/ui-redesign-instructions.md 5.)
 --
 -- One of each: the well, the card, the header bar, the two dividers, the secondary button, the segmented
 -- toggle, the row marks, the number chip, the status bar, the search field, the item slot.
@@ -16,7 +16,6 @@
 -- install only) shows them all in every state; once that page holds up beside the stock windows, phase R3
 -- puts them on the Roster through the hub's own factories (UI/Helpers.lua).
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local SF = AmazingHub.StyleForever
 if not SF then return end
