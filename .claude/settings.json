@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(python -m pytest *)",
+      "Bash(luacheck *)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git mv *)",
+      "Bash(python tools/compat-scan.py --self)"
+    ],
+    "deny": [
+      "Read(./shared/catalog/**)",
+      "Read(./addon/hub-extra/Data/**)",
+      "Read(./addon/AmazingHub/Data/ItemCatalog.lua)",
+      "Read(./addon/AmazingHub/Data/ItemSources.lua)",
+      "Read(./addon/AmazingHub/Data/RecipeLearn.lua)",
+      "Read(./addon/AmazingHub/Data/ProfCatalogForever.lua)",
+      "Read(./addon/AmazingHub/Data/ProfCatalogRetail.lua)",
+      "Read(./addon/AmazingHub/Libs/**)",
+      "Read(./addon/**/Media/**)",
+      "Read(./addon/AmazingHub/Locales/deDE.lua)",
+      "Read(./addon/AmazingHub/Locales/esES.lua)",
+      "Read(./addon/AmazingHub/Locales/frFR.lua)",
+      "Read(./addon/AmazingHub/Locales/itIT.lua)",
+      "Read(./addon/AmazingHub/Locales/koKR.lua)",
+      "Read(./addon/AmazingHub/Locales/ptBR.lua)",
+      "Read(./addon/AmazingHub/Locales/ruRU.lua)",
+      "Read(./addon/AmazingHub/Locales/zhCN.lua)",
+      "Read(./addon/AmazingHub/Locales/zhTW.lua)",
+      "Read(./docs/dev/COMPAT_CORPUS.md)",
+      "Read(./docs/dev/archive/**)",
+      "Read(./dist/**)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/lint_lua.py\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}
