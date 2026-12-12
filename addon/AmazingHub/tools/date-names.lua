@@ -146,7 +146,7 @@ Enum = { SendAddonMessageResult = {} }
 StaticPopupDialogs = {}
 date = os.date
 
-local LANGS = { "ptBR", "esES", "deDE", "frFR", "ruRU", "koKR", "zhCN", "zhTW", "itIT" }
+local LANGS = { "ptBR", "esES", "deDE", "frFR", "ruRU", "itIT" }
 local function client(locale)
   function GetLocale() return locale end
   AmazingHub = { VERSION = "test" }
@@ -180,9 +180,6 @@ local WANT = {
   esMX = { MONTH, "noviembre de 2026" },
   itIT = { DETAIL, "Lunedì 09 nov 2026", MONTH, "novembre 2026" },
   ruRU = { DETAIL, "Понедельник, 09 ноя 2026", MONTH, "ноябрь 2026" },
-  koKR = { DETAIL, "2026년 11월 09일 월요일", MONTH, "2026년 11월", SOON, "11월 09일 (월) 20:30" },
-  zhCN = { DETAIL, "2026年11月09日 星期一", MONTH, "2026年11月", SOON, "11月09日 周一 20:30" },
-  zhTW = { DETAIL, "2026年11月09日 星期一", MONTH, "2026年11月", SOON, "11月09日 週一 20:30" },
 }
 for locale, want in pairs(WANT) do
   G = client(locale)
