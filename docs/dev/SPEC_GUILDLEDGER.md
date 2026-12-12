@@ -76,7 +76,7 @@ The layout as of schema 2. Today's schema number and every key: `shared/schema.m
 ```lua
 GuildLedgerDB = {
   schema = 2,                -- 1 -> 2 (2026-11-13): chat key rb, opts.collector; nothing else changed
-  meta = { addon = "0.1.0", writer = "<character name>", saved = 1731330000 },
+  meta = { addon = "<version>", writer = "<character name>", saved = 1731330000 },
   guilds = {
     ["<clubId>"] = {
       name = "Guild Name",

@@ -81,7 +81,8 @@ More: `README.md` (overview, settings files). What runs now and what is next: `S
 - Generated: `shared/catalog/*.json`, `addon/*/Data/*.lua` (`docs/dev/DATABASE.md` says how to update them).
 - Translations `addon/AmazingHub/Locales/*.lua`: search for the key; only `enUS.lua` is edited for a new text.
 - `addon/AmazingHub/Libs/`, `Media/`, `docs/dev/COMPAT_*.md`, `docs/dev/INGAME_TESTS.md`, `docs/dev/archive/`.
-- Some of these are blocked in `.claude/settings.json`; the admin can lift a block with `/permissions`.
+- Some of these are blocked in `.claude/settings.json`. A block also stops the search tool and edits there; do
+  not work around it. Ask the admin, who can lift it with `/permissions`.
 
 ## Working style
 
