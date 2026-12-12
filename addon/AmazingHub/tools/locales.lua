@@ -1,8 +1,8 @@
--- Every one of the game's eleven languages, complete and safe to format (issues #104, #186), read
+-- Every language the hub is translated into, complete and safe to format (issues #104, #186), read
 -- straight from the code and the Locales files.
 --
--- TBC Anniversary and WoW: Forever run in enUS, deDE, esES, esMX, frFR, ptBR, ruRU, koKR, zhCN and
--- zhTW, by the product config's supported_locales; retail adds itIT (#186). English is the key itself;
+-- The hub keeps enUS, deDE, esES, esMX, frFR, ptBR, ruRU and itIT (decision 2 of 2026-12-09); koKR,
+-- zhCN and zhTW clients read English, the key itself (checked at the end).
 -- esMX reads esES's file. For each other language this loads its file the way the client does
 -- (GetLocale answering that language) and checks, for every string the code asks for:
 --   * there is a translation, so a string added in English fails here until it is translated;
@@ -94,7 +94,7 @@ end
 local function strings(locale)
   AmazingHub = { L = {} }
   function GetLocale() return locale end
-  for _, f in ipairs({ "ptBR", "esES", "deDE", "frFR", "ruRU", "koKR", "zhCN", "zhTW", "itIT" }) do
+  for _, f in ipairs({ "ptBR", "esES", "deDE", "frFR", "ruRU", "itIT" }) do
     local path = ADDON .. "/Locales/" .. f .. ".lua"
     if read(path) then dofile(path) end
   end
@@ -128,7 +128,7 @@ local function sameShape(key, val)
 end
 
 -- A key written twice in one file: the later silently wins, and the earlier is dead.
-for _, f in ipairs({ "enUS", "ptBR", "esES", "deDE", "frFR", "ruRU", "koKR", "zhCN", "zhTW", "itIT" }) do
+for _, f in ipairs({ "enUS", "ptBR", "esES", "deDE", "frFR", "ruRU", "itIT" }) do
   local seen, dups = {}, {}
   for key in ("\n" .. (read(ADDON .. "/Locales/" .. f .. ".lua") or "")):gmatch('\nL%["(.-)"%] =') do
     if seen[key] then dups[#dups + 1] = key end
@@ -137,7 +137,7 @@ for _, f in ipairs({ "enUS", "ptBR", "esES", "deDE", "frFR", "ruRU", "koKR", "zh
   check(#dups == 0, f .. ": no key written twice (" .. table.concat(dups, ", ") .. ")")
 end
 
-local GAME = { "deDE", "esES", "esMX", "frFR", "ptBR", "ruRU", "koKR", "zhCN", "zhTW", "itIT" }
+local GAME = { "deDE", "esES", "esMX", "frFR", "ptBR", "ruRU", "itIT" }
 for _, locale in ipairs(GAME) do
   local L = strings(locale)
   local missing, broken = 0, {}
@@ -166,12 +166,27 @@ check(next(mx) ~= nil and es["Data collected."] ~= nil and mx["Data collected."]
 
 -- ── The TOC loads every file ───────────────────────────────────────────
 local toc = read(ADDON .. "/AmazingHub.toc") or ""
-for _, f in ipairs({ "Locale", "enUS", "ptBR", "esES", "deDE", "frFR", "ruRU", "koKR", "zhCN", "zhTW", "itIT" }) do
+for _, f in ipairs({ "Locale", "enUS", "ptBR", "esES", "deDE", "frFR", "ruRU", "itIT" }) do
   check(toc:find("Locales[\\/]" .. f .. "%.lua"), "the TOC loads Locales/" .. f .. ".lua")
+end
+
+-- A language whose file was removed (koKR, zhCN, zhTW on 2026-12-12): loaded as the TOC loads the
+-- files, every string reads as English, also one the kept files translate ("Roster"), without an error.
+for _, locale in ipairs({ "koKR", "zhCN", "zhTW" }) do
+  check(next(strings(locale)) == nil, locale .. ": no translation is loaded")
+  AmazingHub = {}
+  function GetLocale() return locale end
+  local ok = true
+  for f in toc:gmatch("Locales[\\/]([%w]+)%.lua") do
+    ok = pcall(dofile, ADDON .. "/Locales/" .. f .. ".lua") and ok
+  end
+  check(ok and AmazingHub.L["Roster"] == "Roster", locale .. ": a string is its English key")
+  check(not read(ADDON .. "/Locales/" .. locale .. ".lua"), locale .. ": its file is gone")
+  check(not toc:find("Locales[\\/]" .. locale .. "%.lua"), locale .. ": the TOC does not load it")
 end
 
 if #fails > 0 then
   for _, f in ipairs(fails) do io.stderr:write("FAIL: " .. f .. "\n") end
   os.exit(1)
 end
-print(("locales: %d checks passed, %d strings in every one of the game's eleven languages"):format(checks, nUsed))
+print(("locales: %d checks passed, %d strings in every language the hub ships"):format(checks, nUsed))
