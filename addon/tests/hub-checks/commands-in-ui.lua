@@ -80,8 +80,9 @@ local IN_UI = {
   -- The Master Loot window's own button (issue #294).
   ["lm undo"] = { { "Modules/LootMaster.lua", "LootMaster:UndoLastAward()" } },
   -- Retail's loot council (issue #185): an Offer button by each tradeable item and on my own loot
-  -- history rows, and the council's own button in the Loot window (#367).
-  offer       = { { "UI/TradeCouncil.lua", "AmazingHub.TradeCouncil:Offer(" }, { "UI/LootWindow.lua", "AmazingHub.TradeCouncil:Offer(link)" },
+  -- history rows, and the council's own button in the Loot window (#367). The council's window went in
+  -- cleanup C3 (other game versions); the Loot window's guarded buttons are left.
+  offer       = { { "UI/LootWindow.lua", "AmazingHub.TradeCouncil:Offer(link)" },
                   { "UI/LootWindow.lua", "AmazingHub:ShowTradeCouncil()" } },
   web         = { { "UI/WebPanel.lua", "AmazingHub:ShowWebString()" }, { "UI/WebPanel.lua", "co:SetEnabled(" } },
   roster      = { { "UI/WebPanel.lua", 'L["Bring roster"]' } },

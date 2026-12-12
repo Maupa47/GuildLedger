@@ -384,10 +384,9 @@ local function lootTab(UI)
     "and the rule as players will read it, in the rule's order")
 
   -- Retail's loot council by trade (issue #185) has its one button on the Rule tab since #367, on the
-  -- terms Settings' quick button had: its module exists (retail only: Modules/TradeCouncil.lua returns
-  -- early anywhere else) and AmazingHub runs the guild's loot. Every member's, as it was.
+  -- terms Settings' quick button had: its module exists (retail only; the module went in cleanup C3, the
+  -- Loot window's guarded button stays) and AmazingHub runs the guild's loot. Every member's, as it was.
   do
-    dofile(ADDON .. "/Modules/TradeCouncil.lua")
     check(AmazingHub.TradeCouncil == nil and #buttons(rule, "Loot Council") == 0 and rule.content.councilButton == nil,
       "no loot council on this client, and no button for it on the Rule tab")
     local opened = 0
