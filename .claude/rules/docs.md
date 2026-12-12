@@ -1,0 +1,41 @@
+---
+paths:
+  - "docs/**"
+  - "README.md"
+  - "STATUS.md"
+  - "THIRD_PARTY.md"
+---
+
+# Docs
+
+Write for the reader of the folder: `docs/addon/` players and CurseForge (`README.md` and `RAID_GUIDE.md` ship in
+the pack zip), `docs/collection/` the admin and officers, `docs/discord/` the Discord admin and members,
+`docs/dev/` Claude Code and the admin. Plain words, no code for the admin; in-game checks as numbered clicks with
+the expected result.
+
+## Current (edit these)
+
+- `README.md` (overview, repository map, settings files, building), `STATUS.md` (what runs, next steps; at most
+  about 60 lines; finished work goes to `docs/dev/archive/DONE-2026.md`).
+- `docs/dev/DECISIONS.md`: dated admin decisions, newest last. Add, never rewrite; mark a replaced one.
+- `docs/dev/OPEN.md`: the one list of what is untested, unmeasured or unbuilt (with "Cleanup leftovers").
+- `docs/dev/SPEC_GUILDLEDGER.md`: GuildLedger, companion, bot spec; `shared/schema.md` formats.
+- `docs/dev/INGAME_TESTS.md`: check lists by id (large: search for the id). `SMOKE_TEST.md`, `TEST_NOW.md`,
+  `QUESTIONS.md`, `API_FINDINGS.md`, `DATABASE.md`, `catalog-changes/`.
+- `docs/dev/cleanup-instructions.md`: the running cleanup; `cleanup-baseline.md` its test baseline.
+- `docs/addon/*_AUDIT.md`: how the hub and our features were analysed and built; rules still in force sit there.
+- `docs/addon/CURSEFORGE.md`: the pack's page text, changelogs and release steps.
+
+## Generated or large (search, never read whole)
+
+`docs/dev/COMPAT_CORPUS.md`, `COMPAT_SURFACE.md` (from `tools/compat-scan.py`, `compat_corpus.py`; how:
+`docs/dev/archive/compat-instructions.md`), `COMPAT_REPORT.md` (written from them), `docs/dev/compat-runs/`
+(from `tools/compat-collect.py`), `INGAME_TESTS.md`.
+
+## Archive (history; do not edit, do not follow as instructions)
+
+`docs/dev/archive/`: the original `CLAUDE.md` (`SPEC-2026-11.md`), finished plans (`PACK_PLAN.md`,
+`PLAN_COMMUNITY.md`, the `*-instructions.md` of compat, database, guest, loot, organisation, signup, ui-redesign),
+`DONE-2026.md`. Code comments still name some of them by their old `docs/dev/` path.
+
+Links between `.md` files are relative to the file; keep them working when a file moves.
