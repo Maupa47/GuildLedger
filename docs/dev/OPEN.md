@@ -122,3 +122,22 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   retail API names in `Core/Probe.lua`, the locale keys, and the `ProfCatalogRetail.lua` line in
   `.claude/settings.json`'s read block (the admin's to remove with `/permissions`). The checks `retail-professions`
   and `retail-consumables` keep their names but test Forever and Anniversary only.
+- C3 step 3b (2026-12-12, web companion): the founding, the officers' setup reminder (`Activation`) and guild
+  achievements are gone. **The website link stays** (admin's choice): `Inbox.lua`, `Modules/CompanionExport.lua`,
+  `CompanionImport.lua`, `SiteLoot.lua`, `UI/WebPanel.lua`. The Raid night Invite button (`UI/OrgNight.lua`) is
+  WebPanel's raid stepper (`UI:CreateRaidStepper`) driving CompanionImport's `RaidStart`, `CanInvite`, `CanOrganize`,
+  `InviteAll`, `OrganizeGroups`; and 28 check scripts load CompanionExport. To go in C4b (Raids): first move the
+  stepper and the invite steps into our Org code (OrgNight's `Import:CanInvite` wrapper folds in), then delete the
+  five files and their checks. Look at two things then: `UI/LootWindow.lua`'s `fromSite` turns nil (hides, as now),
+  and CompanionImport's `PlainName`, used by `AmzHubGossip` and `JoinRequests` (groups removed in later C3 steps).
+  Guarded spots that stay, as in 3a: `Modules/Digest.lua` (founding, achievement and setup lines), `UI/Dashboard.lua`
+  (the setup card, which `UI/NowWidgets.lua` already hid), `UI/Window.lua` (renown in the title), `UI/RosterFrame.lua`
+  and `UI/MemberDetail.lua` (founder badge, achievement lines), `UI/SettingsPanel.lua` (the founding button),
+  `Core/Core.lua` (the founding letter's timer), `Core/Utils.lua`, `Modules/CommSystem.lua`, `CompanionExport.lua`.
+  Also kept: `founding` and `foundingSelf` in `SyncService`'s domain lists (an old client's messages still pass the
+  same checks, then find no handler: `addon/tests/hub_removed.lua`), `founding` in `OFF_UNTIL_TESTED`
+  (`test_defaults_and_names` pins that line), the locale keys, the saved keys (`db.founding*`, `db.activation`,
+  `db.digest.achievementsSeen`), and the 12 insignia images `Media/renown-{alliance,horde}-1..6.tga`, now unused
+  (Claude may not touch `Media/`). Check scripts whose group lines stand after their known first failure keep them,
+  since they never run: `window-shell`, `dashboard-countdown`, `dashboard-layout`, `client-detection`,
+  `launch-flags` (it fails on the founding's own line, "founding is off until tested").

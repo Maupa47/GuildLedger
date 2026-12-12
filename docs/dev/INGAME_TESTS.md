@@ -1311,3 +1311,24 @@ Removed: Mythic+, retail's loot council, TBC attunements, retail data. None of t
 | CG7 | `/amazing compat` | no new entry compared with the last login on the current version |
 
 Result: (pending)
+
+## Cleanup C3 step 3b: the website's features removed (2026-12-12)
+
+On the build from branch `cleanup/c3-3b-web-companion` (install it with `tools/install.ps1`), one officer character.
+Removed: the guild founding (off by default, never tested), the officers' "set up your guild" reminder and guild
+achievements (both needed the GuildOS website). The website link itself stays until cleanup C4b, because the Raid
+night Invite button is built from it: CW5 and CW6 check that button.
+
+| # | Do | Expect |
+|---|---|---|
+| CW1 | Log in, wait 30 seconds | no Lua error window; the hub's minimap button is there |
+| CW2 | `/amazing`, **Guild** tab | it opens on **Calendar**; no **Achievements** sub-tab (there was none before either) |
+| CW3 | `/amazing`, **Settings**, **Modules**, the list "In the background" | no **Founding** checkbox; the other boxes as before |
+| CW4 | (officer) type `/amazing digest` | the window "Since your last login" opens; no line "Set up Amazing Hub for your guild: … steps done" |
+| CW5 | Raids > Organisation > **Raid night** | as O5-1: each published raid with its button "Start raid" / "Invite (n)" |
+| CW6 | not in a group, click that button | as O5-2: the seated members who are online get an invite; chat says "Invited n, already here m." |
+| CW7 | `/amazing errors` | nothing new since login |
+| CW8 | `/amazing compat` | no new entry compared with the last login on the current version |
+| CW9 | (if possible) a second character on CurseForge 0.9.6: `/amazing`, Settings, Modules, tick **Founding**, `/reload`; stay online together for 2 minutes; then on the new build `/amazing errors` | nothing new (the old client's founding messages are ignored) |
+
+Result: (pending)
