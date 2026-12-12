@@ -4,7 +4,7 @@
 
   Amazing-Forever-Guild-Pack-<v>.zip   for CurseForge and every player (docs\addon\CURSEFORGE.md):
       GuildLedger\  (Lua, TOC, README.md, LICENSE.txt)
-      AmazingHub\   (without its test scripts in tools\; THIRD_PARTY.md)
+      AmazingHub\   (as in the repository; THIRD_PARTY.md)
       No programs, no settings, no data.
 
   GuildLedger-collector-<v>.zip        for an officer who collects (companion\COLLECTOR.md); for setting one up by hand:
@@ -54,8 +54,7 @@ Copy-Item (Join-Path $root "LICENSE") (Join-Path $addonDst "LICENSE.txt")
 
 $hubDst = Join-Path $stage "AmazingHub"
 New-Item -ItemType Directory -Force $hubDst | Out-Null
-Get-ChildItem (Join-Path $root "addon\AmazingHub") | Where-Object { $_.Name -ne "tools" } |
-    Copy-Item -Destination $hubDst -Recurse
+Get-ChildItem (Join-Path $root "addon\AmazingHub") | Copy-Item -Destination $hubDst -Recurse
 Copy-Item (Join-Path $root "THIRD_PARTY.md") (Join-Path $hubDst "THIRD_PARTY.md")
 
 # --- player package (CurseForge) ---------------------------------------------------------------------------

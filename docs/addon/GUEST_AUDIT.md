@@ -69,7 +69,7 @@ SyncService.lua:191, Core.lua:819) and `UnitIsInMyGuild` against Blizzard's Unit
 Read-only. Everything below is from static reading; nothing was run in game or under lupa.
 There is no lupa harness that boots the whole hub. The tests in `addon/tests/hub_*.lua` load single files with
 `IsInGuild() return true` stubbed (e.g. `addon/tests/hub_org.lua:18`, `hub_tour.lua:51`). Upstream's
-`addon/AmazingHub/tools/startup-isolation.lua` boots Core/Compat/FeatureRegistry only. A "no guild" boot test
+`addon/tests/hub-checks/startup-isolation.lua` boots Core/Compat/FeatureRegistry only. A "no guild" boot test
 is still owed (G1).
 
 API check (vendor-ref/wow-ui-source, forever): `IsInGuild` (PlayerScriptDocumentation.lua:1324),

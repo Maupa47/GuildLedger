@@ -1,7 +1,7 @@
 -- Officers may cancel anyone's open craft order (our patch of 2026-12-09, used by the admin's
 -- data editor). Runs GuildOS's own craft-orders harness first, then: a guild with Dee as officer.
 -- Synthetic names only. Run by addon/tests/test_hub.py.
-dofile(ADDON .. "/tools/craft-orders.lua")
+dofile(ADDON .. "/../tests/hub-checks/craft-orders.lua")
 local function check(c, what) if not c then error("FAIL: " .. what, 0) end end
 local O = AmazingHub.CraftOrders
 local K = O.KeyOf

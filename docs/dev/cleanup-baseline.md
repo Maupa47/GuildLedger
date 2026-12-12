@@ -39,12 +39,12 @@ dev only       discipline.lua  without: FAIL: the whisper leaves on the click | 
 dev only       groups-panel.lua  without: FAIL: Whisper opens a whisper to the leader | with: FAIL: Whisper opens a whisper to the leader
 dev only       groups.lua  without: FAIL: and one line in guild chat: nil | with: pass
 dev only       guild-bank-panel.lua  without: FAIL: cleanup opens | with: pass
-dev only       guild-bank.lua  without: tools/guild-bank.lua:811: attempt to index upvalue 'CLr' (a nil value) | with: pass
-dev only       mod-alerts-ui.lua  without: tools/mod-alerts-ui.lua:97: attempt to index local 'M' (a nil value) | with: pass
-dev only       mod-alerts.lua  without: tools/mod-alerts.lua:74: attempt to index local 'M' (a nil value) | with: pass
-dev only       mod-away.lua  without: tools/mod-away.lua:77: attempt to index local 'M' (a nil value) | with: pass
-dev only       mod-flood.lua  without: tools/mod-flood.lua:71: attempt to index local 'M' (a nil value) | with: pass
-dev only       newcomer.lua  without: tools/newcomer.lua:72: attempt to index local 'M' (a nil value) | with: pass
+dev only       guild-bank.lua  without: hub-checks/guild-bank.lua:811: attempt to index upvalue 'CLr' (a nil value) | with: pass
+dev only       mod-alerts-ui.lua  without: hub-checks/mod-alerts-ui.lua:97: attempt to index local 'M' (a nil value) | with: pass
+dev only       mod-alerts.lua  without: hub-checks/mod-alerts.lua:74: attempt to index local 'M' (a nil value) | with: pass
+dev only       mod-away.lua  without: hub-checks/mod-away.lua:77: attempt to index local 'M' (a nil value) | with: pass
+dev only       mod-flood.lua  without: hub-checks/mod-flood.lua:71: attempt to index local 'M' (a nil value) | with: pass
+dev only       newcomer.lua  without: hub-checks/newcomer.lua:72: attempt to index local 'M' (a nil value) | with: pass
 expected fail  addon-reminder.lua  FAIL: an offline member is not whispered
 expected fail  alliance-link.lua  FAIL: the channel's lines get a filter
 expected fail  alt-sync.lua  FAIL: a broadcast from 1.38.0 or before is a client before #424
@@ -71,7 +71,7 @@ expected fail  retail-namesakes.lua  FAIL: the whisper goes to Zed-Gallywix, nev
 expected fail  retail-stats.lua  FAIL: retail's sheet: HP, the primary stat, stamina and the four ratings in percent (HP=500000 AGI=9000 STA=40000 Crit=30.0% Haste=15.5% Mastery=30.2% Vers=6.0%
 expected fail  roster-columns.lua  FAIL: nothing stored reads as the old eight, Member aside
 expected fail  roster-table.lua  FAIL: the default header is the old eight: name,level,class,rank,avgIlvl,lastSeen,professions,zone,race
-expected fail  secret-values.lua  tools/secret-values.lua:179: no handler registered
+expected fail  secret-values.lua  hub-checks/secret-values.lua:179: no handler registered
 expected fail  settings-panel.lua  FAIL: Settings still has the "Show welcome again" button
 expected fail  site-night.lua  FAIL: hidden: Cy is told it, alone, and once
 expected fail  startup-isolation.lua  FAIL: the member stage and the officer stage each keep their own record
