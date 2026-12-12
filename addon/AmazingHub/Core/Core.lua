@@ -280,7 +280,6 @@ end
 ----------------------------------------------------------------------
 local MODULE_START = {
     { "DataCollector" },
-    { "AttunementTracker" },
     { "SyncService" },
     { "Alliance", ui = "alliance" },
     { "AllianceSync" },
@@ -317,8 +316,6 @@ local MODULE_START = {
     -- The night's plan from the site, shown out of combat (issue #296).
     { "RaidPlan" },
     { "Points", feature = "points", ui = "dkp" },
-    -- Retail only (issue #185): the loot council by trade; the module does not exist elsewhere.
-    { "TradeCouncil" },
     { "Digest" },
     { "Bulletin" },
     -- The guild bank (issue #380): where the client has one.
@@ -340,8 +337,6 @@ local MODULE_START = {
     { "DungeonLog", feature = "journal" },
     { "ConsumableChecker", feature = "consumableChecker" },
     { "SpecChecker" },
-    -- Retail only (issue #187): my keystone, rating and vault, carried by the member broadcast.
-    { "MythicPlus" },
     { "GuildAnalytics" },
     { "Mentions" },
     { "NoteCommand" },
