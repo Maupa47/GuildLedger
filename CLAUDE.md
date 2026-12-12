@@ -52,10 +52,13 @@ More: `README.md` (overview, settings files). What runs now and what is next: `S
 2. **Secret Values:** check (`issecretvalue`, `Compat.IsSecret`) and return. Never compare, concatenate,
    `tostring`, index with or store a possibly secret value.
 3. **Never replace a Blizzard global** (taint). File-locals only.
-4. **Nothing leaves the guild.** Chat goes out only through the hub's guard (`Core/Compat.lua`: `GuardedChat`,
-   `AllowedOutbound`, and the file-local shadows of `SendChatMessage`, `JoinChannelByName`, `JoinTemporaryChannel`,
-   `ChatFrame_OpenChat`, `ChatFrame_SendTell`). Addon messages only with the prefixes, channels and budgets in
-   `shared/schema.md` section 5; a new message kind needs a budget row first.
+4. **Nothing leaves the guild and its group, except to guests.** Chat goes out only through the hub's guard
+   (`Core/Compat.lua`: `GuardedChat`, `AllowedOutbound` = guild, officer, party, raid, instance, and whispers to
+   guild members; plus the file-local shadows of `SendChatMessage`, `JoinChannelByName`, `JoinTemporaryChannel`,
+   `ChatFrame_OpenChat`, `ChatFrame_SendTell`). The one exception is guest mode (`addon/hub-extra/Guest.lua`,
+   prefix `AmzHubGuest`): players of other guilds sign up for raids and see their points, through hidden addon
+   messages in the group and hidden whispers between a guest and our officers. Addon messages only with the
+   prefixes, channels and budgets in `shared/schema.md` section 5; a new message kind needs a budget row first.
 5. **Developer-only tools stay behind the dev gate** (`AmazingHubDevFeatures`, `AmazingHub.DEV`). Nothing acts on
    the player's behalf by default. Silent by default: no chat line the player did not ask for.
 6. **Old and new clients share one guild.** Never change saved keys, `schema` numbers, message prefixes or formats,

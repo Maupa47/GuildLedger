@@ -33,7 +33,9 @@ until C4b, and then only with a test that loads it in the new order.
 
 ## Must hold
 
-- **The chat guard**: `Core/Compat.lua` `GuardedChat` and `AllowedOutbound`, and the file-local shadows of
+- **The chat guard**: `Core/Compat.lua` `GuardedChat` and `AllowedOutbound` (guild, officer and group channels,
+  whispers to guild members only; guests of other guilds are reached only by guest mode's hidden addon messages,
+  `Guest.lua`, prefix `AmzHubGuest`, `shared/schema.md` 5), and the file-local shadows of
   `SendChatMessage`, `JoinChannelByName`, `JoinTemporaryChannel`, `ChatFrame_OpenChat`, `ChatFrame_SendTell` in the
   first lines of every file that names them. Tests: `test_every_direct_chat_call_is_shadowed`,
   `test_raw_addon_sends_only_in_guarded_places` in `addon/tests/test_hub.py`.
