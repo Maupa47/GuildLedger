@@ -99,6 +99,13 @@ def test_settings_sections_and_world_map():
     assert _run_lua(lj, Path(__file__).with_name("hub_settings.lua"), HUB) == "ok"
 
 
+def test_messages_of_removed_features_are_dropped():
+    """Cleanup C3 step 3 item 4: a message of a removed feature, sent by a client of the last release, is dropped
+    without an error, nothing saved and nothing sent back (hub_removed.lua; C3 step 3b: the founding)."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_removed.lua"), HUB) == "ok"
+
+
 def test_ledger_tab_is_built_in():
     toc = (HUB / "AmazingHub.toc").read_text("utf-8")
     assert toc.rstrip().endswith(
