@@ -1298,7 +1298,7 @@ Result: (pending)
 ## Cleanup C3 step 3a: the other game versions' modules removed (2026-12-12)
 
 On the build from branch `cleanup/c3-3a-game-versions` (install it with `tools/install.ps1`), one officer character.
-Removed: Mythic+, retail's loot council, TBC attunements, retail data. None of them ran on Forever.
+Removed: Mythic+, retail's loot council, TBC attunements, retail data. None of them was used on Forever.
 
 | # | Do | Expect |
 |---|---|---|

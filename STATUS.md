@@ -29,7 +29,7 @@ bot then holds chat 60 s before posting.
    to #3; the hub is our own code). C3 (remove dead weight, one pull request per step, each from `main`): step 1
    (Korean and Chinese translations removed; those clients read English) merged (PR #4). Step 2 (GuildOS's check
    scripts moved to `addon/tests/hub-checks`) merged (PR #5). Step 3a (the modules for other game versions removed:
-   Mythic+, retail loot council, TBC attunements, retail data; none ran on Forever) on `cleanup/c3-3a-game-versions`,
+   Mythic+, retail loot council, TBC attunements, retail data; none was used on Forever) on `cleanup/c3-3a-game-versions`,
    not pushed yet. Next: step 3b (web companion), then alliance, recruiting network, replaced by GuildLedger,
    presence mesh. Nothing from C2 to C4 goes to CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
    defaults: the hidden loot models stay, GLMeterProbe goes in C3, the large hub files stay whole.
