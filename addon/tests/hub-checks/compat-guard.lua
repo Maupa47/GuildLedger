@@ -8,7 +8,7 @@
 -- is a hit too.
 --
 --   lua5.1 tools/compat-guard.lua            (from the repository root; CI runs it in the lint job)
-local ROOT = ROOT or "."
+local ROOT = ROOT or ADDON or "."
 local EXEMPT = { ["Core/Compat.lua"] = true, ["Core/Probe.lua"] = true, ["Modules/AmzHubNet.lua"] = true }
 
 -- Old globals: flagged wherever the bare name appears (a call, an existence check, `"x" .. Name(...)`,

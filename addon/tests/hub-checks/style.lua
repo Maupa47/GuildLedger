@@ -23,7 +23,7 @@ end
 -- The atlas elements the Forever client draws with its -c60 art (build 1.60.1.70245); " *" marks the
 -- ones TBC Anniversary does not have.
 local ATLAS, ONLY = {}, {}
-for line in io.lines(ADDON .. "/tools/data/forever-atlas-elements.txt") do
+for line in io.lines(ADDON .. "/../tests/hub-checks/data/forever-atlas-elements.txt") do
   if line ~= "" and not line:find("^#") then
     local name, mark = line:match("^(.-)( %*)$")
     name = (name or line):lower()

@@ -210,7 +210,7 @@ function kit.client(opts)
   C_Texture = nil
   if forever then
     local atlases = {}
-    for line in io.lines(ADDON .. "/tools/data/forever-atlas-elements.txt") do
+    for line in io.lines(ADDON .. "/../tests/hub-checks/data/forever-atlas-elements.txt") do
       if line ~= "" and not line:find("^#") then atlases[(line:gsub(" %*$", "")):lower()] = true end
     end
     C_Texture = { GetAtlasInfo = function(n) return atlases[tostring(n):lower()] and { width = 32, height = 32 } or nil end }

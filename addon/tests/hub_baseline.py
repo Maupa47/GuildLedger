@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from test_hub import DEV_ONLY, EXPECTED_FAIL, HUB, ROOT, _luajit  # noqa: E402
+from test_hub import CHECKS, DEV_ONLY, EXPECTED_FAIL, HUB, ROOT, _luajit  # noqa: E402
 
 DOC = ROOT / "docs" / "dev" / "cleanup-baseline.md"
 BLOCK = re.compile(r"(?<=<!-- hub checks -->\n```text\n).*?(?=```\n<!-- /hub checks -->)", re.S)
@@ -28,7 +28,7 @@ def run(check: Path, dev: bool = False) -> str:
     lua.execute("""said = ""; print = function() end; io.write = function() end
         io.stderr = { write = function(_, ...) for _, s in ipairs({ ... }) do said = said .. tostring(s) end end }
         os.exit = function(code) error("__EXIT__" .. tostring(code), 0) end""")
-    lua.globals().ADDON = "."
+    lua.globals().ADDON = HUB.as_posix()
     try:
         lua.execute(f"dofile([[{check.as_posix()}]])")
         return "pass"
@@ -39,10 +39,10 @@ def run(check: Path, dev: bool = False) -> str:
 
 
 def results() -> list[str]:
-    os.chdir(HUB)  # where the checks expect to run
+    os.chdir(CHECKS.parent)  # short chunk names (hub-checks/x.lua:12) in what a check says
     out = []
-    for check in sorted(Path("tools").glob("*.lua")):
-        source, name = check.read_bytes(), check.name
+    for check in sorted(Path(CHECKS.name).glob("*.lua")):
+        source, name = check.read_bytes().replace(b"hub-checks", b""), check.name  # the folder's name is no sign
         if b"checks" not in source and b"check(" not in source:
             out.append(f"not a check    {name}")
             continue

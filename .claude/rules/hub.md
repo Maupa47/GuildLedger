@@ -49,7 +49,7 @@ until C4b, and then only with a test that loads it in the new order.
 ## Tests
 
 `python -m pytest addon/tests -q`. `test_upstream_checks` runs GuildOS's own scripts in
-`addon/AmazingHub/tools/` (not shipped); `EXPECTED_FAIL` and `DEV_ONLY` say which fail on purpose. The baseline of
+`addon/tests/hub-checks/` (with their fixtures); `EXPECTED_FAIL` and `DEV_ONLY` say which fail on purpose. The baseline of
 those sets is `docs/dev/cleanup-baseline.md`; a check that starts to pass or fail on its own is a behaviour change.
 
 Reading: search `Locales/*.lua` for a key (edit only `enUS.lua`); never open `Libs/`, `Media/` or `Data/` whole.

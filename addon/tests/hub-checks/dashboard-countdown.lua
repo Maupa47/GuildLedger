@@ -8,7 +8,7 @@
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
 DASHBOARD_KIT = true
-local kit = dofile(ADDON .. "/tools/dashboard-layout.lua")
+local kit = dofile(ADDON .. "/../tests/hub-checks/dashboard-layout.lua")
 DASHBOARD_KIT = nil
 local check = kit.check
 

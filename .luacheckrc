@@ -22,7 +22,7 @@ end
 include_files = include
 exclude_files = { "vendor-ref/**", "addon/AmazingHub/Libs/**", "addon/AmazingHub/Locales/**",
                   "addon/AmazingHub/Core/**", "addon/AmazingHub/Modules/**", "addon/AmazingHub/Data/**",
-                  "addon/AmazingHub/tools/**", "addon/AmazingHub/Inbox.lua" }
+                  "addon/AmazingHub/Inbox.lua" }
 
 -- Globals the addons may write.
 globals = { "GuildLedgerDB", "GuildLedgerAPI", "SlashCmdList", "SLASH_GUILDLEDGER1", "SLASH_GUILDLEDGER2" }

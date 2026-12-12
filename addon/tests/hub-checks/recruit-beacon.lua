@@ -24,8 +24,8 @@ local function check(cond, what)
 end
 
 local function slurp(path) return io.open(ADDON .. "/" .. path, "rb"):read("*a") end
-local RECRUIT = slurp("tools/recruit-fixture.txt")
-local GUILD_AD = slurp("tools/guild-ad-fixture.txt")
+local RECRUIT = slurp("../tests/hub-checks/recruit-fixture.txt")
+local GUILD_AD = slurp("../tests/hub-checks/guild-ad-fixture.txt")
 
 local HOUR, DAY = 3600, 86400
 local NOW = 1793750400 + 20 * DAY

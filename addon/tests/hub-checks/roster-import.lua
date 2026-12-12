@@ -11,7 +11,7 @@
 -- (packages/goscomp/test/make-roster.ts in amazinghub-web); regenerate it there if
 -- the format changes.
 ADDON = ADDON or "."
-local DEFAULT_FIXTURE = "tools/roster-fixture.txt"
+local DEFAULT_FIXTURE = "../tests/hub-checks/roster-fixture.txt"
 package.path = ADDON .. "/?.lua;" .. package.path
 
 local rosterFile = (arg and arg[1]) or (ADDON .. "/" .. DEFAULT_FIXTURE)

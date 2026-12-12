@@ -109,9 +109,7 @@ def _files():
     out = []
     for folder in (GL, HUB, ROOT / "addon" / "AmazingHubDev"):
         for f in sorted(folder.rglob("*.lua")):
-            rel = f.relative_to(folder.parent).as_posix()
-            if "/tools/" not in rel:
-                out.append((rel, f))
+            out.append((f.relative_to(folder.parent).as_posix(), f))
     return out
 
 

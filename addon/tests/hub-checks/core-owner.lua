@@ -25,7 +25,7 @@ local function check(cond, what)
   end
 end
 
-local FIXTURE = io.open(ADDON .. "/tools/cores-fixture.txt", "rb"):read("*a")
+local FIXTURE = io.open(ADDON .. "/../tests/hub-checks/cores-fixture.txt", "rb"):read("*a")
 local DAY = 86400
 
 local printed, sent, handlers = {}, {}, {}

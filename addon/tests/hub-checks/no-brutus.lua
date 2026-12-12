@@ -25,7 +25,7 @@ local function read(rel)
   return s
 end
 local function excepted(rel)
-  return rel == "CHANGELOG.md" or rel == "tools/no-brutus.lua" or rel:find("^Libs/")
+  return rel == "CHANGELOG.md" or rel:find("^Libs/")
       or rel:find("^docs/superpowers/specs/") or rel:find("^docs/superpowers/plans/")
 end
 

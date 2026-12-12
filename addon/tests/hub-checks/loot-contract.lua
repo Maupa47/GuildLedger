@@ -166,7 +166,7 @@ local LINK = "|cffa335ee|Hitem:28770::::::::70:::::|h[Nathrezim Mindblade]|h|r"
 local ITEM = 28770
 
 -- ── The site's rules, as the site wrote them ────────────────────────
-local text = assert(io.open(ADDON .. "/tools/data/loot-rule-models.json", "rb")):read("*a")
+local text = assert(io.open(ADDON .. "/../tests/hub-checks/data/loot-rule-models.json", "rb")):read("*a")
 local fixtures = AmazingHub.JsonDecode(text)
 check(type(fixtures) == "table" and type(fixtures.models) == "table", "the fixtures read")
 -- One rule's own JSON, cut from the file: what goes inside the roster's string.

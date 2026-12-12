@@ -22,12 +22,12 @@ local function check(cond, what)
   end
 end
 
-local FIXTURE = io.open(ADDON .. "/tools/guild-fixture.txt", "rb"):read("*a")
+local FIXTURE = io.open(ADDON .. "/../tests/hub-checks/guild-fixture.txt", "rb"):read("*a")
 -- The recruiting strings (specs/071), made by the site's own encoders: a GOSGILD1 with a recruitAd, and the
 -- public GOSRECR1 list for Forever and for retail. See tools/recruit-beacon.lua.
-local GUILD_AD = io.open(ADDON .. "/tools/guild-ad-fixture.txt", "rb"):read("*a")
-local RECRUIT = io.open(ADDON .. "/tools/recruit-fixture.txt", "rb"):read("*a")
-local RECRUIT_RETAIL = io.open(ADDON .. "/tools/recruit-retail-fixture.txt", "rb"):read("*a")
+local GUILD_AD = io.open(ADDON .. "/../tests/hub-checks/guild-ad-fixture.txt", "rb"):read("*a")
+local RECRUIT = io.open(ADDON .. "/../tests/hub-checks/recruit-fixture.txt", "rb"):read("*a")
+local RECRUIT_RETAIL = io.open(ADDON .. "/../tests/hub-checks/recruit-retail-fixture.txt", "rb"):read("*a")
 
 local DAY = 86400
 local LAUNCH = 1793750400

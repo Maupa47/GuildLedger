@@ -1,6 +1,6 @@
 -- H8 (PLAN_COMMUNITY W18): "Link your other characters?" is asked once, Link holds across reloads with no
 -- officer online, and "Not now" is remembered. Runs the hub's real Core, Compat, Utils, CommSystem,
--- AltAutoDetect and AltSync, set up like upstream's tools/alt-autodetect.lua; synthetic names only.
+-- AltAutoDetect and AltSync, set up like upstream's hub-checks/alt-autodetect.lua; synthetic names only.
 ADDON = ADDON or "."
 
 local function check(cond, what)

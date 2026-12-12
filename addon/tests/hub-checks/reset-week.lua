@@ -177,7 +177,7 @@ local function parity(region)
   local out = {}
   local write = io.write
   io.write = function(s) out[#out + 1] = s end
-  dofile(ADDON .. "/tools/attendance-parity.lua")
+  dofile(ADDON .. "/../tests/hub-checks/attendance-parity.lua")
   io.write = write
   local json, got = table.concat(out), {}
   for _, who in ipairs({ "Quarta", "Segunda", "Terca" }) do

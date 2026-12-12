@@ -36,8 +36,7 @@ local function luaFiles()
                      or ('find "' .. ADDON .. '" -name "*.lua"'))
   for line in p:lines() do
     local rel = line:gsub("\\", "/"):gsub("^.-/AmazingHub/", ""):gsub("^%./", "")
-    if not (rel:find("^Locales/") or rel:find("^tools/") or rel:find("^Libs/") or rel:find("/Locales/")
-            or rel:find("/tools/") or rel:find("/Libs/")) then
+    if not (rel:find("^Locales/") or rel:find("^Libs/") or rel:find("/Locales/") or rel:find("/Libs/")) then
       list[#list + 1] = line
     end
   end

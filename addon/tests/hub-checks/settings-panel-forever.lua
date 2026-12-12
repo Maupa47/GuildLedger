@@ -4,4 +4,4 @@
 --   luajit -e 'ADDON="."' tools/settings-panel-forever.lua
 ADDON = ADDON or "."
 STYLE = "forever"
-dofile(ADDON .. "/tools/settings-panel.lua")
+dofile(ADDON .. "/../tests/hub-checks/settings-panel.lua")

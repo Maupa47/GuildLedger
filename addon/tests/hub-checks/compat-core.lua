@@ -658,7 +658,7 @@ check(found and found.buffs.flask and found.buffs.flask.id == 28521,
 
 -- ── 8. The guard CI runs ────────────────────────────────────────────────
 COMPAT_GUARD_LIBRARY = true
-local G = dofile(ADDON .. "/tools/compat-guard.lua")
+local G = dofile(ADDON .. "/../tests/hub-checks/compat-guard.lua")
 COMPAT_GUARD_LIBRARY = nil
 local hits = G.run(ADDON)
 check(#hits == 0, "no version-sensitive call is left outside Core/Compat.lua: " .. table.concat(hits, "; "))
@@ -739,7 +739,7 @@ local function exitCode(a, _, c)
   return c or (a and 0 or 1)
 end
 local function cli(root)
-  local cmd = string.format('"%s" -e "ROOT=[[%s]]" "%s" >%s 2>&1', interp, root, ADDON .. "/tools/compat-guard.lua",
+  local cmd = string.format('"%s" -e "ROOT=[[%s]]" "%s" >%s 2>&1', interp, root, ADDON .. "/../tests/hub-checks/compat-guard.lua",
                             windows and "NUL" or "/dev/null")
   if windows then cmd = '"' .. cmd .. '"' end
   return exitCode(os.execute(cmd))

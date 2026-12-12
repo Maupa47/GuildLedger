@@ -270,7 +270,7 @@ check(AmazingHub:NoteWhisper("Bruno Melo") == false and #AmazingHub.State.errors
 
 -- ── 8. Every addon whisper of AmazingHub's own notes its target first ──────
 COMPAT_GUARD_LIBRARY = true
-local G = dofile(ADDON .. "/tools/compat-guard.lua")
+local G = dofile(ADDON .. "/../tests/hub-checks/compat-guard.lua")
 COMPAT_GUARD_LIBRARY = nil
 local VENDORED = { ["Modules/AmzHubNet.lua"] = true }   -- shipped verbatim from the upstream project
 local NOTE_REACH = 3                                    -- lines above a send its NoteWhisper may stand on

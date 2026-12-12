@@ -1,5 +1,5 @@
 -- Loot L2 (docs/dev/archive/loot-instructions.md): the Loot window with UI/LootPack.lua, as a member and as an
--- officer. Appended by addon/tests/test_hub.py to the client stub of upstream's tools/loot-window.lua (its part
+-- officer. Appended by addon/tests/test_hub.py to the client stub of upstream's hub-checks/loot-window.lua (its part
 -- before "local function lootTab"), so the real UI files run on the real modules.
 
 local UI = load("amazinghub")

@@ -14,8 +14,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 HUB = ROOT / "addon" / "AmazingHub"
+CHECKS = Path(__file__).resolve().parent / "hub-checks"  # GuildOS's own checks and fixtures, never packed
 
-# GuildOS's own checks (addon/AmazingHub/tools) that fail on purpose in the hub, and why. Anything else failing is a
+# GuildOS's own checks (addon/tests/hub-checks) that fail on purpose in the hub, and why. Anything else failing is a
 # regression. (Baseline at the pinned commit: compat-core and retail-stats fail there too.)
 EXPECTED_FAIL = {
     "groups-panel.lua": "whispers open the hub's own whisper box, not the chat box (0.9.2, /ginvite taint)",
@@ -132,17 +133,17 @@ def test_no_upstream_names_left():
 
 def test_upstream_checks(monkeypatch):
     lj = _luajit()
-    monkeypatch.chdir(HUB)
+    monkeypatch.chdir(CHECKS.parent)  # short chunk names (hub-checks/x.lua:12) in what a check says
     failed, passed = {}, 0
-    for f in sorted(glob.glob("tools/*.lua")):
-        src = open(f, "rb").read()
+    for f in sorted(glob.glob("hub-checks/*.lua")):
+        src = open(f, "rb").read().replace(b"hub-checks", b"")  # the folder's name is not a sign of a check
         if b"checks" not in src and b"check(" not in src:
             continue
         name = os.path.basename(f)
-        res = _run_lua(lj, Path(f), Path("."))
+        res = _run_lua(lj, Path(f), HUB)
         if name in DEV_ONLY:
             assert res != "ok", f"{name} passes without the developer addon: its gate is gone"
-            res = _run_lua(lj, Path(f), Path("."), dev=True)
+            res = _run_lua(lj, Path(f), HUB, dev=True)
         if res == "ok":
             passed += 1
         else:
@@ -171,11 +172,11 @@ def _code(path: Path) -> str:
 
 def test_every_direct_chat_call_is_shadowed():
     """A hub file that names one of the five chat functions carries its exact guard line in its first five lines
-    (Core/Compat.lua holds the guard itself; tools/ are upstream's checks, never packed)."""
+    (Core/Compat.lua holds the guard itself)."""
     guarded = 0
     for f in HUB.rglob("*.lua"):
         rel = f.relative_to(HUB).as_posix()
-        if rel.startswith("tools/") or rel == "Core/Compat.lua":
+        if rel == "Core/Compat.lua":
             continue
         names = {m.group(1) for m in CHAT_GLOBALS.finditer(_code(f))}
         head = [l.rstrip("\r") for l in f.read_text("utf-8").split("\n", 6)[:5]]
@@ -190,7 +191,7 @@ def test_raw_addon_sends_only_in_guarded_places():
                "Libs/LibSerialize.lua", "Core/Probe.lua"}
     for f in HUB.rglob("*.lua"):
         rel = f.relative_to(HUB).as_posix()
-        if rel.startswith("tools/") or rel in allowed:
+        if rel in allowed:
             continue
         code = _code(f)
         assert "C_ChatInfo.SendAddonMessage" not in code and "SendCommMessage" not in code, rel
@@ -449,8 +450,7 @@ def test_developer_addon_is_linked_locally_but_never_packed():
     pack = (ROOT / "tools" / "package-collector.ps1").read_text("utf-8")
     assert "AmazingHubDev" not in pack and 'Join-Path $root "addon\\AmazingHub")' in pack
     assert "Get-ChildItem -Path $repoAddons -Directory" in (ROOT / "tools" / "install.ps1").read_text("utf-8")
-    gated = [f for f in HUB.rglob("*.lua") if not f.relative_to(HUB).as_posix().startswith("tools/")
-             and "AmazingHubDevFeatures" in f.read_text("utf-8")]
+    gated = [f for f in HUB.rglob("*.lua") if "AmazingHubDevFeatures" in f.read_text("utf-8")]
     assert len(gated) >= 12, [g.name for g in gated]
 
 
@@ -895,8 +895,6 @@ def test_whispers_never_write_into_the_chat_box():
     openers = re.compile(r"(?<![.\w:\"])(ChatFrame_OpenChat|ChatFrame_SendTell)(?!\w)")
     for f in HUB.rglob("*.lua"):
         rel = f.relative_to(HUB).as_posix()
-        if rel.startswith("tools/"):
-            continue
         head = f.read_text("utf-8").split("\n", 6)[:5]
         for n in {m.group(1) for m in openers.finditer(_code(f))}:
             assert any(l.startswith(f"local {n} = function(...) local f = AmazingHub.PackWhisper") for l in head), \
@@ -1153,7 +1151,7 @@ def test_every_hub_file_compiles():
     """A patch can push a long upstream function over Lua's limits (200 locals): every file must still compile."""
     lua = _luajit().LuaRuntime()
     compile_ = lua.eval("function(s, n) local fn, err = loadstring(s, n); return err end")
-    files = [f for f in HUB.rglob("*.lua") if not f.relative_to(HUB).as_posix().startswith("tools/")]
+    files = list(HUB.rglob("*.lua"))
     files += list((HUB.parent / "AmazingHubDev").glob("*.lua"))
     assert len(files) > 150
     for f in files:
@@ -1167,7 +1165,7 @@ def test_no_global_functions_with_generic_names():
     found = []
     for f in list(HUB.rglob("*.lua")) + list((HUB.parent / "GuildLedger").glob("*.lua")):
         rel = f.relative_to(HUB.parent).as_posix()
-        if "/tools/" in rel or "/Libs/" in rel:
+        if "/Libs/" in rel:
             continue
         text = f.read_text("utf-8")
         for name in rx.findall(text):
@@ -1221,9 +1219,9 @@ def test_one_loot_system_for_the_whole_guild():
 
 def test_loot_window_hides_what_is_not_the_guilds_rule(tmp_path):
     """Loot L2: the real Loot window with UI/LootPack.lua, on upstream's own client stub (the part of
-    tools/loot-window.lua before its checks), as a member and as an officer."""
+    hub-checks/loot-window.lua before its checks), as a member and as an officer."""
     lj = _luajit()
-    up = (HUB / "tools" / "loot-window.lua").read_text(encoding="utf-8")
+    up = (CHECKS / "loot-window.lua").read_text(encoding="utf-8")
     cut = up.index("local function lootTab(UI)")
     script = tmp_path / "loot-ui.lua"
     script.write_text(up[:cut] + "\n" + Path(__file__).with_name("hub_loot_ui.lua").read_text(encoding="utf-8"),

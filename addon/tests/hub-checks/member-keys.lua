@@ -128,9 +128,9 @@ check(K(nil) == nil and K("") == nil and K(nil, "Firemaw") == nil, "no name give
 
 -- ── 2. The Anniversary roster fixture ───────────────────────────────────
 dofile(ADDON .. "/Libs/LibDeflate.lua")   -- the JSON decoder is Core/Utils.lua's (issue #182)
-local fixture = assert(io.open(ADDON .. "/tools/roster-fixture.txt", "rb")):read("*a")
+local fixture = assert(io.open(ADDON .. "/../tests/hub-checks/roster-fixture.txt", "rb")):read("*a")
 local roster, why = AmazingHub.CompanionImport:Parse(fixture)
-check(roster and #roster.members > 0, "tools/roster-fixture.txt decodes through the real CompanionImport: " .. tostring(why))
+check(roster and #roster.members > 0, "roster-fixture.txt decodes through the real CompanionImport: " .. tostring(why))
 for _, m in ipairs(roster.members) do
   local short, suffix = m.key:match("^([^-]+)") or m.key, m.key:match("-(.+)$")
   check(K(short, suffix) == rule053(short, suffix), "fixture member " .. m.key .. " keys as 0.53.0 did")

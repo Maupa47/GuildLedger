@@ -169,7 +169,7 @@ dofile(ADDON .. "/Core/Utils.lua")
 -- client's atlases: its tabs, checkboxes and primary button wear the game's art.
 if STYLE == "forever" then
   local atlases = {}
-  for line in io.lines(ADDON .. "/tools/data/forever-atlas-elements.txt") do
+  for line in io.lines(ADDON .. "/../tests/hub-checks/data/forever-atlas-elements.txt") do
     if not line:find("^#") then atlases[(line:gsub(" %*$", "")):lower()] = true end
   end
   C_Texture = { GetAtlasInfo = function(n) return atlases[tostring(n):lower()] and { width = 32, height = 32 } or nil end }

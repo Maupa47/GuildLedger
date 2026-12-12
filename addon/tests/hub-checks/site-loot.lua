@@ -65,8 +65,8 @@ local Import = AmazingHub.CompanionImport
 local LD = LibStub("LibDeflate")
 
 local function slurp(path) local f = assert(io.open(ADDON .. "/" .. path, "rb")); local s = f:read("*a"); f:close(); return s end
-local FIXTURE = slurp("tools/roster-v6-fixture.txt")
-local V5 = slurp("tools/roster-fixture.txt")
+local FIXTURE = slurp("../tests/hub-checks/roster-v6-fixture.txt")
+local V5 = slurp("../tests/hub-checks/roster-fixture.txt")
 
 -- A GOSROST1 built the way the site builds one, from a JSON text.
 local function wire(json) return "GOSROST1:" .. LD:EncodeForPrint(LD:CompressDeflate(json)) end

@@ -78,7 +78,7 @@ check(RT:GetTotalSessions("") == 1 and RT:GetTotal25ManSessions("") == 0 and #RT
 RETAIL = true
 local write = io.write
 io.write = function() end
-dofile(ADDON .. "/tools/attendance-parity.lua")
+dofile(ADDON .. "/../tests/hub-checks/attendance-parity.lua")
 io.write = write
 checks = checks + 1
 
