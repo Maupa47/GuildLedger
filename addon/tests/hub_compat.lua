@@ -1,5 +1,6 @@
--- Other addons, K3/K4 (docs/dev/compat-instructions.md 9): the guards in the real Core/Core.lua and Core/Compat.lua
--- (patched by tools/rebrand-hub.py), the black box (UI/CompatGuard.lua), the self-repair ladder
+-- Other addons, K3/K4 (docs/dev/archive/compat-instructions.md 9): the guards in the real Core/Core.lua and
+-- Core/Compat.lua
+-- (our patches, docs/dev/archive/HUB_PATCHES.md), the black box (UI/CompatGuard.lua), the self-repair ladder
 -- (UI/CompatLadder.lua) and the launcher (UI/CompatLauncher.lua), on a stubbed client.
 -- Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."

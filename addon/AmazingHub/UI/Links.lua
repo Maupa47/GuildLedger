@@ -9,7 +9,6 @@
 -- anything during that click, the item the game's tooltip shows (Compat.TooltipItem) goes the same way.
 -- Recipes: Shift + click in Crafts and in the title bar's search links the recipe itself (Links.RecipeLink).
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local Links = {}
 AmazingHub.PackLinks = Links

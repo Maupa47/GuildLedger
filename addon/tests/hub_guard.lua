@@ -1,4 +1,5 @@
--- Amazing Hub's outbound guard (tools/rebrand-hub.py patches), against the real Core/Core.lua and Core/Compat.lua
+-- Amazing Hub's outbound guard (our patches, HUB_PATCHES.md section 1), against the real Core/Core.lua and
+-- Core/Compat.lua
 -- under a stubbed client. Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
 -- Raises on the first failed check.
 ADDON = ADDON or "."

@@ -1,4 +1,4 @@
--- Amazing Hub developer features: time the raid solver in the game (docs/dev/organisation-instructions.md O1).
+-- Amazing Hub developer features: time the raid solver in the game (docs/dev/archive/organisation-instructions.md O1).
 -- /amzorg [players] [tries]: makes up a guild (default 60 raiders, as tools/roster-sim/sim.py does, roughly),
 -- runs the plain solve and the tries one per frame through OrgSolver.Start, and prints the time of each frame's
 -- work: the longest must stay under 50 ms. Nothing is saved or sent. Developer addon only, never packed.

@@ -1,4 +1,4 @@
--- Raid organisation O1 (addon/hub-extra/OrgSolver.lua as built into addon/AmazingHub/UI): hand-made cases with
+-- Raid organisation O1 (addon/AmazingHub/UI/OrgSolver.lua): hand-made cases with
 -- the expected plan spelled out. Synthetic names only. Run by addon/tests/test_hub.py with ADDON = the hub folder.
 ADDON = ADDON or "."
 

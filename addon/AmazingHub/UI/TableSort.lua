@@ -1,10 +1,9 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - click a column heading to sort by it, click again to flip ascending / descending
 -- (Amazing Forever Guild Pack 0.5.4; our own file, not upstream). Used by the DKP standings and both Professions
--- tables (tools/rebrand-hub.py patches them); the Roster sorts this way already. Until a heading is clicked a table
+-- tables (patches there); the Roster sorts this way already. Until a heading is clicked a table
 -- keeps its own order. The choice is remembered per table (settings.tableSort).
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local T = {}
 AmazingHub.TableSort = T

@@ -1,10 +1,9 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - the item database: the screens (Amazing Forever Guild Pack 0.9.4; our own file, not upstream)
--- docs/dev/database-instructions.md B5. One card for an item (opened from the search, Loot > Items, Loot > History, the
+-- docs/dev/archive/database-instructions.md B5. One card for an item (opened from the search, Loot > Items, Loot > History, the
 -- bank's list and the loot table), the Loot > Items browser, the tooltip line "Drops: raid · boss" (a setting, on by
 -- default), and for officers the loot table's word on a recipe: who knows it already. Facts: ItemDB.lua.
 -- No wishlist, no reserve, no price: not part of the guild's loot rules (LootPack.lua).
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local I = AmazingHub.ItemDB
 local UI, C = AmazingHub.UI, AmazingHub.Colors
@@ -125,7 +124,7 @@ function K.Show(id)
 end
 
 ----------------------------------------------------------------------
--- Loot > Items (tools/rebrand-hub.py puts the sub-tab into UI/LootWindow.lua)
+-- Loot > Items (a patch puts the sub-tab into UI/LootWindow.lua)
 ----------------------------------------------------------------------
 local ROW_H = 20
 

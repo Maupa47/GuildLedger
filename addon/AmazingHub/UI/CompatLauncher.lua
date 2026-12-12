@@ -1,15 +1,14 @@
 ----------------------------------------------------------------------
--- Amazing Hub - other ways to open the hub (other addons; docs/dev/compat-instructions.md 9.1, finding F6)
+-- Amazing Hub - other ways to open the hub (other addons; docs/dev/archive/compat-instructions.md 9.1, finding F6)
 -- (Amazing Forever Guild Pack 0.8.0; our own file, not upstream.)
 --
 -- Minimap addons hide, move or re-parent the minimap, and our button goes with it (COMPAT_REPORT part 3). Two ways
 -- in that do not depend on the minimap:
 --   * a LibDataBroker launcher, registered only when another addon already loaded LibDataBroker-1.1 (we do not ship
 --     it): panel and button-collector addons (Titan-style bars, info panels) list it;
---   * the game's addon compartment: the TOC names AmazingHub_OnAddonCompartmentClick (tools/rebrand-hub.py
---     TOC_HEADER), as Forever addons such as Adventure Guide Forever do.
+--   * the game's addon compartment: the TOC names AmazingHub_OnAddonCompartmentClick (AmazingHub.toc
+--     header), as Forever addons such as Adventure Guide Forever do.
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local Launcher = {}
 AmazingHub.Launcher = Launcher

@@ -1,4 +1,4 @@
--- The tour (addon/hub-extra/Tour.lua): a guided first look the player has to go through. Its steps and their
+-- The tour (addon/AmazingHub/UI/Tour.lua): a guided first look the player has to go through. Its steps and their
 -- order, the gold frame on the step's feature and the box jumping beside it, the steps the player does
 -- themselves (search, tabs, My sign-up), no close button the first time, pause and resume with the window,
 -- the way out of a stuck step, once per account, /amazing tour and /amazing tour skip. Fake frames.

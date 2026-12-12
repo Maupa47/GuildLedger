@@ -33,16 +33,15 @@ collector upload.
 | Path | Part | Contents |
 |---|---|---|
 | `addon/GuildLedger/` | 1 | the GuildLedger addon (Lua) |
-| `addon/AmazingHub/` | 1 | Amazing Hub, **generated** by `tools/rebrand-hub.py` from GuildOS: never edit by hand |
-| `addon/hub-extra/` | 1 | the hub's own files (Ledger tab, pack settings, chat tag, …), copied in by the script |
+| `addon/AmazingHub/` | 1 | Amazing Hub, our own code based on GuildOS 1.40.0 (how it differs: `docs/dev/archive/HUB_PATCHES.md`); our own files (Ledger tab, pack settings, chat tag, raids, …) are the TOC's last part |
 | `addon/tests/` | 1 | addon tests (run the real Lua against a stub game client) |
 | `companion/` | 2 | the collector program (Python, stdlib only), its starters and `config.example.toml` |
 | `bot/guildledger_bot/collection/` | 2 | the bot's collection side: uploads, archive merge, log posts, collectors, monitoring, backups, loot |
 | `bot/guildledger_bot/community/` | 3 | the bot's community side: sign-up, link, `/setup`, roles and role menus, character forum, lookups |
 | `bot/` | 2+3 | `__main__.py`, `client.py`, `config.py`, `store.py` (shared), `config.example.toml`, server files in `bot/deploy/` |
 | `shared/schema.md` | all | data formats and ID/merge rules shared by addon, companion and bot |
-| `tools/` | — | `install.ps1` (link addons into the game), `package-collector.ps1` (build both zips), `deploy.ps1` (update the server), `rebrand-hub.py` |
-| `docs/addon/` | 1 | player README (shipped in the zip), CurseForge text and publishing, how the hub is built (`HUB_AUDIT.md`) |
+| `tools/` | — | `install.ps1` (link addons into the game), `package-collector.ps1` (build both zips), `deploy.ps1` (update the server), `build-catalog.py` (item database), `make-hub-art.py` (the hub's textures) |
+| `docs/addon/` | 1 | player README (shipped in the zip), CurseForge text and publishing, how the hub was audited and why it differs from GuildOS (`HUB_AUDIT.md`; every change: `docs/dev/archive/HUB_PATCHES.md`) |
 | `docs/collection/` | 2 | admin guide (the officer guide `COLLECTOR.md` is in `companion/`, it ships in every package) |
 | `docs/discord/` | 3 | the server admin guide (`SERVER.md`) and the members' guide (`MEMBERS.md`) |
 | `docs/dev/` | — | development notes: measured game behaviour, in-game test checklists, every admin decision (`DECISIONS.md`), finished plans (`archive/`) |
@@ -65,7 +64,6 @@ the real files are git-ignored because they hold secrets.
 ```
 pip install pytest lupa discord.py
 python -m pytest addon/tests companion/tests bot/tests tools/tests
-python tools/rebrand-hub.py                                   # after changing addon/hub-extra or the script
 powershell -ExecutionPolicy Bypass -File .\tools\package-collector.ps1   # dist\ zips
 ```
 

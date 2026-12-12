@@ -4,7 +4,6 @@
 --   code that looks them up in a table, which raises. Here a secret answer is no answer.
 --   Loot trades: UnitName gives the first name (the surname apart, or not at all), awards carry the whole
 --   name, so upstream never recognised the winner in the trade window.
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local Compat = AmazingHub.Compat
 local LM = AmazingHub.LootMaster

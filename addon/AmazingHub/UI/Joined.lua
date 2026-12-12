@@ -9,7 +9,6 @@
 -- to other officers. Never replaced: an exact date (the game's own line) and a day read from the member's note.
 -- Never before the end of the member's previous stay. Visibility is the history's: officers only (decision 6).
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local J = {}
 AmazingHub.PackJoined = J

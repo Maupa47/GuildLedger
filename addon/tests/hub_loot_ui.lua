@@ -1,4 +1,4 @@
--- Loot L2 (docs/dev/loot-instructions.md): the Loot window with hub-extra/LootPack.lua, as a member and as an
+-- Loot L2 (docs/dev/archive/loot-instructions.md): the Loot window with UI/LootPack.lua, as a member and as an
 -- officer. Appended by addon/tests/test_hub.py to the client stub of upstream's tools/loot-window.lua (its part
 -- before "local function lootTab"), so the real UI files run on the real modules.
 
@@ -175,7 +175,7 @@ do
   check(LM:BlockedLine("Anna", { k = "points", min = -10 }, { dkp = -30 }) == "[Loot] Anna: not in this roll (-30 points; needs -10)", "the floor in words")
 end
 
--- Loot > Items and the item card (docs/dev/database-instructions.md B5), on the real window
+-- Loot > Items and the item card (docs/dev/archive/database-instructions.md B5), on the real window
 do
   officer = false
   local game = AmazingHub.Client.game

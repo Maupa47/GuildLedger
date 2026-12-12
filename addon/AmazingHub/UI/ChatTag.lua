@@ -4,12 +4,11 @@
 -- Mainchar)". Here a player picks what the others see in the brackets for their own lines: their own short text
 -- ("Floy"), nothing at all, or the usual alt tag (the default).
 -- The choice travels with the player's data that the hub already sends to the guild (DataCollector
--- GetBroadcastData: fields chatTag and chatTagOff; tools/rebrand-hub.py adds them), and each reader's
+-- GetBroadcastData: fields chatTag and chatTagOff; a patch adds them, docs/dev/archive/HUB_PATCHES.md), and each reader's
 -- ChatTweaks uses it in place of the alt tag. A reader with an older hub keeps seeing the alt tag.
 -- Text off the network is cleaned again before it reaches a chat line: no "|" codes, no brackets, at most
 -- 16 characters.
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local T = {}
 AmazingHub.ChatTag = T

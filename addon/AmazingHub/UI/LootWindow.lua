@@ -1270,7 +1270,7 @@ function AmazingHub:CreateLootWindow(container, _mainFrame)
         { key = "history",  label = L["History"] },
         { key = "items",    label = "Items", absent = not AmazingHub.BuildLootItems }, -- Amazing Hub
     }
-    -- Amazing Hub: sub-tabs the pack hides, and its names for them (hub-extra/LootPack.lua)
+    -- Amazing Hub: sub-tabs the pack hides, and its names for them (UI/LootPack.lua)
     for _, s in ipairs(SUBS) do
         if AmazingHub.LootHidden and AmazingHub.LootHidden("sub:" .. s.key) then s.absent = true end
         local own = AmazingHub.LootSubLabel and AmazingHub.LootSubLabel(s.key)

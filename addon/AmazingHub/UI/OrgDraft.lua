@@ -1,10 +1,9 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - Raids > Organisation > Draft (Amazing Forever Guild Pack; our own file, not upstream)
--- docs/dev/organisation-instructions.md section 9 "Planning", phase O4: Propose (fresh or keep groups), the
+-- docs/dev/archive/organisation-instructions.md section 9 "Planning", phase O4: Propose (fresh or keep groups), the
 -- draft as raid cards, every seat a menu (pin, take out, move, swap), Add, a raid's night and its pin, what
 -- breaks a rule marked and named, the raiders without a raid and why, Publish after one confirmation.
 -- Officers only. Logic: OrgPlan.lua; the solver: OrgSolver.lua.
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local C = AmazingHub.Colors or {}

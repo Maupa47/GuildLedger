@@ -1,4 +1,4 @@
--- One loot system (docs/dev/loot-instructions.md L1): addon/hub-extra/LootPack.lua against the real Core,
+-- One loot system (docs/dev/archive/loot-instructions.md L1): addon/AmazingHub/UI/LootPack.lua against the real Core,
 -- CoreManager, Points, LootRule and LootMaster of the hub (the harness of upstream's tools/loot-points.lua).
 -- Synthetic names only. Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
@@ -186,7 +186,7 @@ officer = true
 LM:OnLootOpened(); LM:RollFromBagClick(0, 1)
 check(opened == 1 and bagRolls == 1, "an officer: as before")
 
--- 8. Points per player (L5, hub-extra/LootAlts.lua)
+-- 8. Points per player (L5, UI/LootAlts.lua)
 do
   local LA = dofile(ADDON .. "/UI/LootAlts.lua")
   for name, ok in pairs(LP.wrapped) do check(ok, "wrapped: " .. name) end

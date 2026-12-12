@@ -1,6 +1,6 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - the Forever look, phases R3 to R5: the components on every screen
--- (Amazing Forever Guild Pack 0.8.0; our own file, not upstream. docs/dev/ui-redesign-instructions.md 6.1.)
+-- (Amazing Forever Guild Pack 0.8.0; our own file, not upstream. docs/dev/archive/ui-redesign-instructions.md 6.1.)
 --
 -- Every screen of the hub is built from the same factories (UI/Helpers.lua) and the same paint
 -- (Core/Style.lua). This file wraps those, so in the Classic style every screen gets, without a patch
@@ -19,10 +19,9 @@
 -- failure leaves upstream's flat paint, never an error. In the Modern style nothing here does anything.
 --
 -- Table rows are painted by hand in each screen (guide, section 2). The member list's rows come here
--- through a patch on its PaintRow (tools/rebrand-hub.py): bands, a hover band, one selection band, no
+-- through a patch on its PaintRow: bands, a hover band, one selection band, no
 -- lines. The other tables keep their own rows for now.
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local Style = AmazingHub.Style

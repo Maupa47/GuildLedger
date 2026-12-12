@@ -1,4 +1,4 @@
--- Amazing Hub guard (tools/rebrand-hub.py): chat leaves only to the guild, group or a guild member.
+-- Amazing Hub guard (addon/tests/test_hub.py checks it): chat leaves only to the guild, group or a guild member.
 local ChatFrame_OpenChat = function(...) local f = AmazingHub.PackWhisperOpenChat; if f then return f(...) end end
 ----------------------------------------------------------------------
 -- Amazing Hub - Recruitment Beacon UI

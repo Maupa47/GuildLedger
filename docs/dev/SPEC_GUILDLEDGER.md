@@ -162,7 +162,7 @@ indented line, no abbreviations or codes; timing only with debug on.
 - **Silent by default** (2026-11-13): nothing in chat unless the player types a `/gl` command; errors are
   counted for `/gl status` and printed only with `/gl debug on`. Later unasked lines go through `ns.Notice`
   (shown only with `/gl messages on`, opts.messages; 2026-11-15). Amazing Hub gates its own chat lines the same
-  way (addon/hub-extra/PackTweaks.lua, setting chatMessages). Reports of what is sent and received (relay rounds,
+  way (addon/AmazingHub/UI/PackTweaks.lua, setting chatMessages). Reports of what is sent and received (relay rounds,
   history found) go through `ns.Info`, shown only in developer mode (`/gl dev on`, opts.dev, or debug; 2026-11-17).
   Exception wanted by the admin (2026-11-18): the login greeting with the guild's message of the day
   (`Welcome.lua`, on by default, `/gl welcome off`).

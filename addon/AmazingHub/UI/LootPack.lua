@@ -1,12 +1,11 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - one loot system for the guild (Amazing Forever Guild Pack; our own file, not upstream)
--- docs/dev/loot-instructions.md phase L1; the hub's side in docs/addon/LOOT_AUDIT.md.
+-- docs/dev/archive/loot-instructions.md phase L1; the hub's side in docs/addon/LOOT_AUDIT.md.
 --   Points with a fixed price per item (the hub's "dkp") on every client, whatever a player saved: the system,
 --   the guild's or a raid team's rule, the night's rule, wishlists and priority lists are bypassed by wrapping
 --   the functions that read them, never by rewriting saved values. Without this file the hub is upstream again.
 --   Every charge and award goes to the guild's points pool (a raid team's own pool is never chosen).
 --   The numbers officers may change travel in the guild pool's config with the points snapshot.
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local LP = {}
 AmazingHub.LootPack = LP
@@ -370,9 +369,9 @@ LP.wrapped.init = wrap(CM, "Initialize", function(base)
 end)
 
 ----------------------------------------------------------------------
--- L2: hide what does not belong (docs/dev/loot-instructions.md L2, docs/addon/LOOT_AUDIT.md section 1).
+-- L2: hide what does not belong (docs/dev/archive/loot-instructions.md L2, docs/addon/LOOT_AUDIT.md section 1).
 -- Hidden, not deleted: the code and the saved data stay; only screens, commands and lookups change.
--- AmazingHub.LootHidden(key) is asked by the patches of tools/rebrand-hub.py section 11.
+-- AmazingHub.LootHidden(key) is asked by the patches of docs/dev/archive/HUB_PATCHES.md section 11.
 ----------------------------------------------------------------------
 LP.HIDDEN = {
     ["sub:lists"] = true,                           -- Loot > Lists: wishlists, priorities, soft reserves

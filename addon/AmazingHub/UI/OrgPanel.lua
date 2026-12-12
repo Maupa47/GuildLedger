@@ -1,8 +1,7 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - Raids > Organisation, the screens (Amazing Forever Guild Pack; our own file, not upstream)
--- docs/dev/organisation-instructions.md section 9. Phase O2: "My sign-up" (this character's raid sign-up).
+-- docs/dev/archive/organisation-instructions.md section 9. Phase O2: "My sign-up" (this character's raid sign-up).
 -- "This week" and "Planning" follow in O3/O4. Data and sync: Org.lua.
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local C = AmazingHub.Colors or {}

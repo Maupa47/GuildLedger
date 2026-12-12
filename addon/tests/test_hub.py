@@ -1,4 +1,5 @@
-"""Amazing Hub (addon/AmazingHub, built by tools/rebrand-hub.py from GuildOS): guard, defaults, upstream checks."""
+"""Amazing Hub (addon/AmazingHub, our own code since cleanup C2, based on GuildOS 1.40.0): guard, defaults,
+upstream checks. How it differs from GuildOS: docs/dev/archive/HUB_PATCHES.md."""
 
 from __future__ import annotations
 
@@ -13,7 +14,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 HUB = ROOT / "addon" / "AmazingHub"
-VENDOR = ROOT / "vendor-ref" / "GuildOS"
 
 # GuildOS's own checks (addon/AmazingHub/tools) that fail on purpose in the hub, and why. Anything else failing is a
 # regression. (Baseline at the pinned commit: compat-core and retail-stats fail there too.)
@@ -54,7 +54,7 @@ EXPECTED_FAIL = {
     "whisper-not-found.lua": "whisper to a non-member is blocked",
     "whisper-queue.lua": "whisper to a non-member is blocked",
     # 0.9.0 (admin, 2026-12-04)
-    "crafts-tab.lua": "craft orders have no materials step and no trade (tools/rebrand-hub.py section 12)",
+    "crafts-tab.lua": "craft orders have no materials step and no trade (docs/dev/archive/HUB_PATCHES.md section 12)",
     "roster-columns.lua": "rank is a default column of the member list (section 13)",
 }
 
@@ -102,15 +102,24 @@ def test_ledger_tab_is_built_in():
     toc = (HUB / "AmazingHub.toc").read_text("utf-8")
     assert toc.rstrip().endswith(
         "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nUI\\WhisperBox.lua\nUI\\NowWidgets.lua\nUI\\StyleProbe.lua\nUI\\StyleForever.lua\nUI\\StyleKit.lua\nUI\\StyleWire.lua\nUI\\CompatGuard.lua\nUI\\CompatLadder.lua\nUI\\CompatLauncher.lua\nUI\\ServerClock.lua\nUI\\OrgSolver.lua\nUI\\Org.lua\nUI\\OrgPool.lua\nUI\\OrgPlan.lua\nUI\\OrgPlanning.lua\nUI\\OrgDraft.lua\nUI\\OrgWeek.lua\nUI\\OrgNight.lua\nUI\\OrgPanel.lua\nUI\\LootPack.lua\nUI\\LootScreens.lua\nUI\\LootAlts.lua\nUI\\Tour.lua\nUI\\Guest.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua\nData\\RecipeLearn.lua\nUI\\RecipeSkill.lua\nUI\\TrainerSeen.lua\nUI\\DropSeen.lua\nData\\ItemSources.lua\nUI\\ItemDB.lua\nUI\\ItemCard.lua\nUI\\DropShare.lua\nUI\\RaidFixes.lua\nUI\\Names.lua\nUI\\RaidNews.lua")
-    for name in ("PackMigrate.lua", "PackTweaks.lua", "TableSort.lua", "ChatTag.lua", "WishImport.lua", "LedgerPanel.lua", "SettingsPlus.lua", "Windows.lua", "Links.lua", "ClearBox.lua", "Materials.lua", "Joined.lua", "SearchBox.lua", "OrderWhisper.lua", "WhisperBox.lua", "NowWidgets.lua", "StyleProbe.lua", "StyleForever.lua", "StyleKit.lua", "StyleWire.lua", "CompatGuard.lua", "CompatLadder.lua", "CompatLauncher.lua", "ServerClock.lua", "OrgSolver.lua", "Org.lua", "OrgPool.lua", "OrgPlan.lua", "OrgPlanning.lua", "OrgDraft.lua", "OrgWeek.lua", "OrgNight.lua", "OrgPanel.lua", "LootPack.lua", "LootScreens.lua", "LootAlts.lua", "Tour.lua", "Guest.lua",
-                 "ItemCatalog.lua", "RecipeSkill.lua", "TrainerSeen.lua", "DropSeen.lua", "ItemDB.lua", "ItemCard.lua", "DropShare.lua", "RaidFixes.lua", "Names.lua", "RaidNews.lua"):
-        assert (HUB / "UI" / name).read_bytes() == (ROOT / "addon" / "hub-extra" / name).read_bytes()
+
+
+def test_luacheck_lints_exactly_our_own_hub_files():
+    """.luacheckrc lists our own hub files one by one (HUB_OURS; they share UI/ with upstream's panels). The list is
+    the TOC's "our own files" part (UI/ entries, in load order), so a new file of ours is linted too."""
+    toc = (HUB / "AmazingHub.toc").read_text("utf-8").split("# Amazing Forever Guild Pack (our own files)\n", 1)[1]
+    ours = [line[3:-4] for line in toc.splitlines() if line.startswith("UI\\") and line.endswith(".lua")]
+    rc = (ROOT / ".luacheckrc").read_text("utf-8")
+    listed = re.findall(r'"([A-Za-z]+)"', re.search(r"local HUB_OURS = \{(.*?)\}", rc, re.S).group(1))
+    assert len(ours) >= 48 and listed == ours
+    assert '"addon/AmazingHub/UI/" .. name .. ".lua"' in rc
 
 
 def test_no_upstream_names_left():
     """In game nothing says GuildOS or Chehul (admin's decision 2026-11-14). The MIT notice stays in LICENSE
-    and the TOC's X-Upstream line (neither is shown in game) and in THIRD_PARTY.md."""
-    old = re.compile(r"guild[ -]?os|chehul|danielcosta|amazing\.me", re.I)
+    and the TOC's X-Upstream line (neither is shown in game) and in THIRD_PARTY.md. The names are the retired
+    script's OLD_NAMES (docs/dev/archive/HUB_PATCHES.md part B), the two-colour logo included."""
+    old = re.compile(r"guild[ -]?os|guild\|r \|c[0-9a-f]{8}os\|r|chehul|danielcosta|amazing\.me|(?<![\w/])/gos\b", re.I)
     hits = []
     for f in HUB.rglob("*"):
         if not f.is_file() or f.name == "LICENSE" or f.suffix.lower() in {".tga", ".ttf", ".blp", ".png", ".ogg"}:
@@ -143,7 +152,17 @@ def test_upstream_checks(monkeypatch):
     assert passed >= 100, f"only {passed} upstream checks passed"
 
 
-CHAT_GLOBALS = re.compile(r"(?<![.\w:\"])(SendChatMessage|JoinChannelByName|JoinTemporaryChannel)(?!\w)")
+# The chat guard's file-local shadows (docs/dev/archive/HUB_PATCHES.md part D). Since cleanup C2 nothing writes
+# them in: these tests are the only thing that keeps the promise "nothing leaves the guild".
+CHAT_GLOBALS = re.compile(
+    r"(?<![.\w:\"])(SendChatMessage|JoinChannelByName|JoinTemporaryChannel|ChatFrame_OpenChat|ChatFrame_SendTell)(?!\w)")
+SHADOW_LINES = {
+    "SendChatMessage": "local SendChatMessage = function(...) return AmazingHub.Compat.GuardedChat(...) end",
+    "JoinChannelByName": "local JoinChannelByName = nil",
+    "JoinTemporaryChannel": "local JoinTemporaryChannel = nil",
+    "ChatFrame_OpenChat": "local ChatFrame_OpenChat = function(...) local f = AmazingHub.PackWhisperOpenChat; if f then return f(...) end end",
+    "ChatFrame_SendTell": "local ChatFrame_SendTell = function(...) local f = AmazingHub.PackWhisperSendTell; if f then return f(...) end end",
+}
 
 
 def _code(path: Path) -> str:
@@ -151,14 +170,19 @@ def _code(path: Path) -> str:
 
 
 def test_every_direct_chat_call_is_shadowed():
+    """A hub file that names one of the five chat functions carries its exact guard line in its first five lines
+    (Core/Compat.lua holds the guard itself; tools/ are upstream's checks, never packed)."""
+    guarded = 0
     for f in HUB.rglob("*.lua"):
         rel = f.relative_to(HUB).as_posix()
         if rel.startswith("tools/") or rel == "Core/Compat.lua":
             continue
         names = {m.group(1) for m in CHAT_GLOBALS.finditer(_code(f))}
-        head = f.read_text("utf-8").split("\n", 6)[:5]
+        head = [l.rstrip("\r") for l in f.read_text("utf-8").split("\n", 6)[:5]]
         for n in names:
-            assert any(l.startswith(f"local {n} =") for l in head), f"{rel} calls {n} without the guard"
+            assert SHADOW_LINES[n] in head, f"{rel} calls {n} without the guard"
+        guarded += bool(names)
+    assert guarded >= 10, f"only {guarded} files guarded: the scan no longer finds the calls"
 
 
 def test_raw_addon_sends_only_in_guarded_places():
@@ -182,6 +206,22 @@ def test_defaults_and_names():
     toc = (HUB / "AmazingHub.toc").read_text("utf-8")
     assert "## Interface: 16001\n" in toc and "## SavedVariables: AmazingHubDB\n" in toc
     assert "## OptionalDeps: GuildLedger, AmazingHubDev\n" in toc
+    # the whole header as the retired script wrote it (docs/dev/archive/HUB_PATCHES.md part E); only Version moves
+    head = [line for line in toc.split("\n\n", 1)[0].splitlines() if not line.startswith("## Version:")]
+    assert head == [
+        "## Interface: 16001",
+        "## Title: |cffFFD700Amazing Hub|r |cff888888(Amazing Forever Guild Pack)|r",
+        "## Notes: Guild window for the Amazing guild: roster, professions and recipes, calendar, guild members on the map.",
+        "## Author: Maupa",
+        "## SavedVariables: AmazingHubDB",
+        "## DefaultState: enabled",
+        "## IconTexture: Interface\\AddOns\\AmazingHub\\Media\\minimap-logo",
+        "## AddonCompartmentFunc: AmazingHub_OnAddonCompartmentClick",
+        "## OptionalDeps: GuildLedger, AmazingHubDev",
+        "## X-License: MIT",
+        "## X-Category: Guild",
+        "## X-Upstream: GuildOS 1.40.0 (1f9fa9d) https://github.com/danielcosta42/GuildOS",
+    ]
     cmds = (HUB / "Core" / "Commands.lua").read_text("utf-8")
     assert 'SLASH_AMAZINGHUB1 = "/amazing"' in cmds and 'SLASH_AMAZINGHUB2 = "/amazinghub"' in cmds
     # every file the TOC loads exists
@@ -190,18 +230,23 @@ def test_defaults_and_names():
             assert (HUB / line.replace("\\", "/")).is_file(), line
 
 
-@pytest.mark.skipif(not (VENDOR / ".git").exists(), reason="vendor-ref/GuildOS not checked out")
-def test_hub_matches_the_script(tmp_path):
-    """addon/AmazingHub is exactly what tools/rebrand-hub.py builds: nobody edited it by hand."""
-    out = tmp_path / "AmazingHub"
-    subprocess.run([sys.executable, str(ROOT / "tools" / "rebrand-hub.py"), "--out", str(out)], check=True,
-                   capture_output=True)
-    # line endings do not count: a Windows checkout may turn LF into CRLF in either copy
-    norm = lambda b: b.replace(b"\r\n", b"\n")  # noqa: E731
-    built = {p.relative_to(out).as_posix(): norm(p.read_bytes()) for p in out.rglob("*") if p.is_file()}
-    have = {p.relative_to(HUB).as_posix(): norm(p.read_bytes()) for p in HUB.rglob("*") if p.is_file()}
-    assert built.keys() == have.keys()
-    assert [k for k in built if built[k] != have[k]] == []
+def test_one_version_for_the_whole_pack():
+    """The pack has one version number, written in four places (docs/addon/CURSEFORGE.md "Publish a new version")."""
+    def meta(path: Path) -> str:
+        return re.search(r"^## Version:\s*(\S+)\s*$", path.read_text("utf-8"), re.M).group(1)
+
+    def lua(path: Path, rx: str) -> str:
+        return re.search(rx, path.read_text("utf-8"), re.M).group(1)
+
+    gl = ROOT / "addon" / "GuildLedger"
+    found = {
+        "AmazingHub.toc": meta(HUB / "AmazingHub.toc"),
+        "AmazingHub Core/Config.lua": lua(HUB / "Core" / "Config.lua", r'^AmazingHub\.VERSION\s*=\s*"([^"]+)"'),
+        "GuildLedger.toc": meta(gl / "GuildLedger.toc"),
+        "GuildLedger Store.lua": lua(gl / "Store.lua", r'^S\.VERSION\s*=\s*"([^"]+)"'),
+    }
+    assert len(set(found.values())) == 1, found
+    assert re.fullmatch(r"\d+\.\d+\.\d+", found["AmazingHub.toc"]), found
 
 
 def test_classic_style_is_the_default():
@@ -410,8 +455,7 @@ def test_developer_addon_is_linked_locally_but_never_packed():
 
 
 def test_item_catalogue_reaches_the_wishlist_on_forever_only():
-    data = (ROOT / "addon" / "hub-extra" / "Data" / "ItemCatalog.lua").read_text("utf-8")
-    assert (HUB / "Data" / "ItemCatalog.lua").read_text("utf-8") == data
+    data = (HUB / "Data" / "ItemCatalog.lua").read_text("utf-8")
     for game, want in (("FOREVER", True), ("RETAIL", False)):
         lua = _luajit().LuaRuntime()
         lua.execute(f'AmazingHub = {{ Wishlist = {{ catalog = {{ [19019] = {{ name = "from the journal" }} }} }},'
@@ -477,7 +521,7 @@ def _frame_lua():
 
 
 def test_hub_windows_come_to_the_front_and_reopen_whole():
-    """H1 (W11) and H5 (W15): hub-extra/Windows.lua."""
+    """H1 (W11) and H5 (W15): UI/Windows.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute(_frame_lua())
     lua.execute("""
@@ -598,7 +642,7 @@ def test_officers_are_ranks_zero_to_three():
 
 
 def test_shift_click_links_the_tooltip_item_once():
-    """H7 (W17): hub-extra/Links.lua links what the tooltip shows unless the row linked it itself."""
+    """H7 (W17): UI/Links.lua links what the tooltip shows unless the row linked it itself."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         T, linked, mouse = 10, {}, true
@@ -627,7 +671,7 @@ def test_shift_click_links_the_tooltip_item_once():
 
 
 def test_search_fields_get_a_clear_button():
-    """H3 (W13): hub-extra/ClearBox.lua."""
+    """H3 (W13): UI/ClearBox.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         local function widget()
@@ -679,7 +723,7 @@ def test_search_fields_get_a_clear_button():
 
 
 def test_recipe_materials_show_the_guild_bank_count():
-    """H9 (W19): hub-extra/Materials.lua."""
+    """H9 (W19): UI/Materials.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         local function fs() return { t = "", SetText = function(s, t) s.t = t end, GetText = function(s) return s.t end } end
@@ -712,7 +756,7 @@ def test_recipe_materials_show_the_guild_bank_count():
 
 
 def test_join_dates_from_guildledger_fill_the_member_history_read_only():
-    """H10 (W21): hub-extra/Joined.lua."""
+    """H10 (W21): UI/Joined.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         H = {
@@ -757,7 +801,7 @@ def test_join_dates_from_guildledger_fill_the_member_history_read_only():
 
 
 def test_title_bar_search_groups_its_results():
-    """H2 (W12): hub-extra/SearchBox.lua's query, and the Settings index it reads (SettingsPlus)."""
+    """H2 (W12): UI/SearchBox.lua's query, and the Settings index it reads (SettingsPlus)."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         opened = {}
@@ -847,7 +891,7 @@ def test_whisper_box_drops_the_realm_of_a_member_key_on_forever():
 
 def test_whispers_never_write_into_the_chat_box():
     """0.9.2 (admin, 2026-12-05): a /ginvite typed after a hub whisper was blocked. Text an addon writes into the chat
-    box taints it, so every opener goes to the hub's own whisper box (hub-extra/WhisperBox.lua)."""
+    box taints it, so every opener goes to the hub's own whisper box (UI/WhisperBox.lua)."""
     openers = re.compile(r"(?<![.\w:\"])(ChatFrame_OpenChat|ChatFrame_SendTell)(?!\w)")
     for f in HUB.rglob("*.lua"):
         rel = f.relative_to(HUB).as_posix()
@@ -888,7 +932,7 @@ def test_whispers_never_write_into_the_chat_box():
 
 
 def test_order_to_one_crafter_whispers_them_and_to_anyone_does_not():
-    """Round H-b (2026-11-26): hub-extra/OrderWhisper.lua."""
+    """Round H-b (2026-11-26): UI/OrderWhisper.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         sent = {}
@@ -911,7 +955,7 @@ def test_order_to_one_crafter_whispers_them_and_to_anyone_does_not():
 
 
 def test_opened_recipe_lists_its_recipe_and_what_teaches_it():
-    """Round H-b: hub-extra/Materials.lua's two link lines."""
+    """Round H-b: UI/Materials.lua's two link lines."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         AmazingHub = {
@@ -938,7 +982,7 @@ def test_opened_recipe_lists_its_recipe_and_what_teaches_it():
 
 
 def test_now_page_is_a_grid_of_widgets_the_player_chooses():
-    """0.8.0: hub-extra/NowWidgets.lua. Which widgets show, how many in a row, how tall."""
+    """0.8.0: UI/NowWidgets.lua. Which widgets show, how many in a row, how tall."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         local settings = {}
@@ -1032,7 +1076,7 @@ def test_now_page_builds_places_and_fills_its_widgets():
 
 
 def test_style_probe_lists_each_candidate_once_and_marks_what_is_missing():
-    """Redesign R0 (docs/dev/archive/ui-redesign-instructions.md): hub-extra/StyleProbe.lua."""
+    """Redesign R0 (docs/dev/archive/ui-redesign-instructions.md): UI/StyleProbe.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         local settings, applied = {}, nil
@@ -1076,32 +1120,31 @@ def test_style_probe_lists_each_candidate_once_and_marks_what_is_missing():
 
 
 def test_forever_chrome_stock_frame_parchment_emblem_and_folded_bar():
-    """Redesign R1 (docs/dev/archive/ui-redesign-instructions.md): hub-extra/StyleForever.lua."""
+    """Redesign R1 (docs/dev/archive/ui-redesign-instructions.md): UI/StyleForever.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_chrome.lua"), HUB) == "ok"
 
 
 def test_generated_art_is_what_the_script_makes(tmp_path):
-    """The .tga files are build output of tools/make-hub-art.py: 32-bit, power-of-two, and in the built hub."""
+    """The .tga files are build output of tools/make-hub-art.py (into addon/AmazingHub/Media): 32-bit, power-of-two."""
     import struct
     for name, size in (("parchment", (512, 512)), ("leather", (512, 128)), ("piece-card", (128, 128)),
                        ("piece-card-hover", (128, 128)), ("piece-card-selected", (128, 128)), ("piece-well", (128, 128)),
                        ("piece-button", (64, 32)), ("piece-button-hover", (64, 32)), ("piece-button-pressed", (64, 32)),
                        ("piece-button-disabled", (64, 32)), ("piece-bar", (128, 32))):
-        src = HUB.parent / "hub-extra" / "Media" / f"{name}.tga"
+        src = HUB / "Media" / f"{name}.tga"
         head = struct.unpack("<BBBHHBHHHHBB", src.read_bytes()[:18])
         assert head[2] == 2 and (head[8], head[9]) == size and head[10] == 32
-        assert (HUB / "Media" / f"{name}.tga").read_bytes() == src.read_bytes()
 
 
 def test_forever_components_states_fallbacks_and_the_kit_page():
-    """Redesign R2 (docs/dev/archive/ui-redesign-instructions.md 5): hub-extra/StyleKit.lua, AmazingHubDev/Kit.lua."""
+    """Redesign R2 (docs/dev/archive/ui-redesign-instructions.md 5): UI/StyleKit.lua, AmazingHubDev/Kit.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_kit.lua"), HUB) == "ok"
 
 
 def test_forever_look_reaches_every_screen_through_the_factories():
-    """Redesign R3 to R5 (docs/dev/archive/ui-redesign-instructions.md 6.1): hub-extra/StyleWire.lua."""
+    """Redesign R3 to R5 (docs/dev/archive/ui-redesign-instructions.md 6.1): UI/StyleWire.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_wire.lua"), HUB) == "ok"
 
@@ -1147,19 +1190,19 @@ def test_compat_lab_switches_sets_records_steps_bisects_and_restores():
 
 
 def test_raid_signup_checks_merges_relays_and_receipts():
-    """Raid organisation O2 (docs/dev/archive/organisation-instructions.md): hub-extra/Org.lua."""
+    """Raid organisation O2 (docs/dev/archive/organisation-instructions.md): UI/Org.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_org.lua"), HUB) == "ok"
 
 
 def test_raid_planning_pool_numbers_settings_leads_digest_and_want():
-    """Raid organisation O3: hub-extra/OrgPool.lua and the cfg, leads, digest and want of Org.lua."""
+    """Raid organisation O3: UI/OrgPool.lua and the cfg, leads, digest and want of Org.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_org_plan.lua"), HUB) == "ok"
 
 
 def test_raid_week_draft_rules_publish_answers_backups_and_catch_up():
-    """Raid organisation O4: hub-extra/OrgPlan.lua and OrgDraft.lua's Propose."""
+    """Raid organisation O4: UI/OrgPlan.lua and OrgDraft.lua's Propose."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_org_week.lua"), HUB) == "ok"
 
@@ -1171,13 +1214,13 @@ def test_item_database():
 
 
 def test_one_loot_system_for_the_whole_guild():
-    """Loot L1 (docs/dev/archive/loot-instructions.md): hub-extra/LootPack.lua against the hub's real loot modules."""
+    """Loot L1 (docs/dev/archive/loot-instructions.md): UI/LootPack.lua against the hub's real loot modules."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_loot.lua"), HUB) == "ok"
 
 
 def test_loot_window_hides_what_is_not_the_guilds_rule(tmp_path):
-    """Loot L2: the real Loot window with hub-extra/LootPack.lua, on upstream's own client stub (the part of
+    """Loot L2: the real Loot window with UI/LootPack.lua, on upstream's own client stub (the part of
     tools/loot-window.lua before its checks), as a member and as an officer."""
     lj = _luajit()
     up = (HUB / "tools" / "loot-window.lua").read_text(encoding="utf-8")
@@ -1189,7 +1232,7 @@ def test_loot_window_hides_what_is_not_the_guilds_rule(tmp_path):
 
 
 def test_the_tour_once_per_account_and_on_command():
-    """0.9.0: hub-extra/Tour.lua."""
+    """0.9.0: UI/Tour.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_tour.lua"), HUB) == "ok"
 
@@ -1210,7 +1253,7 @@ def test_raids_tab_has_organisation_first_and_hides_cores_and_raiders():
 
 
 def test_raid_solver_hand_made_cases():
-    """Raid organisation O1 (docs/dev/archive/organisation-instructions.md 7): hub-extra/OrgSolver.lua."""
+    """Raid organisation O1 (docs/dev/archive/organisation-instructions.md 7): UI/OrgSolver.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_org_solver.lua"), HUB) == "ok"
 
@@ -1285,7 +1328,7 @@ def test_raid_solver_matches_the_prototype_and_keeps_every_hard_rule(tmp_path):
 
 
 def test_role_icons_in_front_of_guild_chat_lines():
-    """0.9.0: hub-extra/ChatTag.lua puts the member's roles in front of their guild chat lines."""
+    """0.9.0: UI/ChatTag.lua puts the member's roles in front of their guild chat lines."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         settings = {}
@@ -1326,18 +1369,18 @@ def test_role_icons_in_front_of_guild_chat_lines():
 
 
 def test_guests_see_only_the_sign_up_and_reach_the_officers():
-    """Guest mode: hub-extra/Guest.lua; members keep everything as it was."""
+    """Guest mode: UI/Guest.lua; members keep everything as it was."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_guest.lua"), HUB) == "ok"
 
 
 def test_raid_fixes_secret_tooltips_and_loot_trades():
-    """hub-extra/RaidFixes.lua: no error from a secret spell; the winner is recognised by first name and surname."""
+    """UI/RaidFixes.lua: no error from a secret spell; the winner is recognised by first name and surname."""
     assert _run_lua(_luajit(), Path(__file__).with_name("hub_raidfixes.lua"), HUB) == "ok"
 
 
 def test_one_name_for_one_player():
-    """hub-extra/Names.lua: whole names in a raid, one balance per name, typed names resolved."""
+    """UI/Names.lua: whole names in a raid, one balance per name, typed names resolved."""
     assert _run_lua(_luajit(), Path(__file__).with_name("hub_names.lua"), HUB) == "ok"
 
 
@@ -1347,13 +1390,14 @@ def test_the_data_editor():
 
 
 def test_officers_cancel_any_craft_order(monkeypatch):
-    """rebrand-hub.py patch: an officer may cancel anyone's open order (the admin's data editor uses it)."""
+    """Our patch (docs/dev/archive/HUB_PATCHES.md section 2): an officer may cancel anyone's open order (the admin's data
+    editor uses it)."""
     monkeypatch.chdir(HUB)
     assert _run_lua(_luajit(), Path(__file__).with_name("hub_orders_officer.lua"), Path(".")) == "ok"
 
 
 def test_the_raid_news_card():
-    """hub-extra/RaidNews.lua: what is new is shown once; officers hear of absences and guests."""
+    """UI/RaidNews.lua: what is new is shown once; officers hear of absences and guests."""
     assert _run_lua(_luajit(), Path(__file__).with_name("hub_news.lua"), HUB) == "ok"
 
 

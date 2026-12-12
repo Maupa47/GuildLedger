@@ -5,7 +5,7 @@
 --   Officers: a seated player who cannot come, a guest waiting to be accepted.
 -- What was shown is remembered per character when the card is clicked, so nothing is missed by logging out. Never in
 -- combat or during the tour; Settings > Chat switches it off. Nothing goes into chat.
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there. Loads after Guest.lua.
+-- Loads after Guest.lua.
 ----------------------------------------------------------------------
 local UI, C = AmazingHub.UI, AmazingHub.Colors or {}
 local Compat = AmazingHub.Compat

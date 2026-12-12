@@ -1,4 +1,4 @@
--- /amzdb: what the game tells the item database (docs/dev/database-instructions.md B0, checks B0-1 to B0-6 in
+-- /amzdb: what the game tells the item database (docs/dev/archive/database-instructions.md B0, checks B0-1 to B0-6 in
 -- docs/dev/INGAME_TESTS.md). Prints to the player's own chat window only.
 local function secret(v) return type(issecretvalue) == "function" and issecretvalue(v) or false end
 local function show(v) return secret(v) and "SECRET" or tostring(v) end

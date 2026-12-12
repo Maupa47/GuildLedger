@@ -1,4 +1,4 @@
--- Raids > Organisation, "My sign-up" (addon/hub-extra/OrgPanel.lua): built on fake frames, clicked through,
+-- Raids > Organisation, "My sign-up" (addon/AmazingHub/UI/OrgPanel.lua): built on fake frames, clicked through,
 -- saved. Synthetic names only. Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 

@@ -2352,7 +2352,7 @@ function Compat.AllowedOutbound(channel, target)
     if GUILD_ONLY[channel] then return true end
     return channel == "WHISPER" and Compat.InOurGuild(target)
 end
--- Stands in for the global SendChatMessage in every file that called it directly (rebrand-hub.py SHADOW).
+-- Stands in for the global SendChatMessage in every file that called it directly (the guard lines, addon/tests/test_hub.py SHADOW_LINES).
 function Compat.GuardedChat(text, chatType, language, target)
     if not Compat.AllowedOutbound(chatType, target) then return end
     local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage

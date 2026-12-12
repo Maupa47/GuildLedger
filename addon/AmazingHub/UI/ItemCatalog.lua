@@ -8,7 +8,6 @@
 -- to the catalogue's name). Forever has no Encounter Journal, so there is no boss or raid for an item.
 -- On other clients the table is dropped unread. The global goes away either way.
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local cat = AmazingHubItemCatalog
 AmazingHubItemCatalog = nil

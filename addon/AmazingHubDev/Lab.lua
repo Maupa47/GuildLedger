@@ -1,4 +1,4 @@
--- Amazing Hub developer features: the compatibility lab (docs/dev/compat-instructions.md 10, phase K5).
+-- Amazing Hub developer features: the compatibility lab (docs/dev/archive/compat-instructions.md 10, phase K5).
 -- One in-game session, one addon set per reload, a file Claude Code can read afterwards
 -- (tools/compat-collect.py). Never in the CurseForge pack; only on the admin's own install.
 --

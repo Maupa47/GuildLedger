@@ -5,7 +5,7 @@
 --   balance is the whole name's, and rows under another spelling are added to it (admin, 2026-12-09: the same name
 --   is the same player).
 --   Boxes that want a name list the group, the guild and the guests, and keep the proper spelling.
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there. Loads after Guest.lua.
+-- Loads after Guest.lua.
 ----------------------------------------------------------------------
 local Compat = AmazingHub.Compat
 local Org, LP, P, LM = AmazingHub.Org, AmazingHub.LootPack, AmazingHub.Points, AmazingHub.LootMaster
@@ -291,7 +291,7 @@ function Names.Attach(box, onPick)
     box:HookScript("OnHide", list.Close)
 end
 
--- Loot > Points, officers: the Who box (a patch of tools/rebrand-hub.py).
+-- Loot > Points, officers: the Who box (a patch, docs/dev/archive/HUB_PATCHES.md).
 function AmazingHub.PackNameBox(box) AmazingHub:SafeCall(Names.Attach, box) end
 
 if LM and LM.BuildLootTable then

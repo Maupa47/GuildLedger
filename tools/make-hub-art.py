@@ -1,6 +1,6 @@
 """Textures for Amazing Hub's Forever look that the game has no art for (docs/dev/archive/ui-redesign-instructions.md 6.3).
 
-Writes into addon/hub-extra/Media/ (copied into the hub by tools/rebrand-hub.py):
+Writes into addon/AmazingHub/Media/, beside the hub's own art:
     parchment.tga   512 x 512   dark parchment: the page under the tabs, wells and cards (tinted by the addon)
     leather.tga     512 x 128   dark leather: title strips, tabs, header bars, the footer
     piece-*.tga                 containers with corners cut at 45 degrees, clear outside the cut, a thin bronze
@@ -28,7 +28,7 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "addon" / "hub-extra" / "Media"
+OUT = ROOT / "addon" / "AmazingHub" / "Media"
 
 
 def smooth(t: float) -> float:

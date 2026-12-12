@@ -412,18 +412,18 @@ GuildLedger:
 
 ## Publish a new version
 
-1. **Version number** — raise it in three places, all the same (e.g. `0.5.2`):
+1. **Version number** — raise it in four places, all the same (e.g. `0.5.2`); a test fails if they differ:
    - `addon/GuildLedger/GuildLedger.toc` → `## Version:`
    - `addon/GuildLedger/Store.lua` → `S.VERSION`
-   - `tools/rebrand-hub.py` → `HUB_VERSION`
-2. **Rebuild the hub:** `python tools/rebrand-hub.py`
-3. **Run the tests:** `python -m pytest addon/tests`, then the same for `companion/tests`, `bot/tests` and `tools/tests`
+   - `addon/AmazingHub/AmazingHub.toc` → `## Version:`
+   - `addon/AmazingHub/Core/Config.lua` → `AmazingHub.VERSION`
+2. **Run the tests:** `python -m pytest addon/tests`, then the same for `companion/tests`, `bot/tests` and `tools/tests`
    (all must pass).
-4. **Build the packages:** `powershell -ExecutionPolicy Bypass -File .\tools\package-collector.ps1`
+3. **Build the packages:** `powershell -ExecutionPolicy Bypass -File .\tools\package-collector.ps1`
    → `dist\Amazing-Forever-Guild-Pack-<version>.zip` (and the collector zip, which is **never** uploaded).
-5. **Upload:** CurseForge → your project → *Files* → *Upload File* → choose the Pack zip.
+4. **Upload:** CurseForge → your project → *Files* → *Upload File* → choose the Pack zip.
    - Game version: WoW: Forever 1.60.1 (interface 16001)
    - Release type: *Release* (or *Beta* for a test round)
    - Changelog: the lines for this version (as above)
-6. CurseForge checks every file; the pack contains only Lua, TOC, XML, fonts, textures and text, so there is
+5. CurseForge checks every file; the pack contains only Lua, TOC, XML, fonts, textures and text, so there is
    nothing for its scan to flag. Approval usually takes a few hours.

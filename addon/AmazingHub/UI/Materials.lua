@@ -7,7 +7,6 @@
 -- (GuildBank:CountOf; the Bank tab fills whenever a member with the hub opens the bank). Nothing when the hub
 -- has never seen the bank, or the bank holds none.
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local M = {}
 AmazingHub.PackMaterials = M
@@ -32,7 +31,7 @@ end
 -- Under the crafters (round H-b, 2026-11-26): "Recipe: [the recipe]" and "Learned from: [the plans, pattern,
 -- formula ... that teaches it]", each linked into chat by Shift + click and shown as a tooltip on hover.
 -- The recipe's link: Compat.SpellLink (a recipe is a spell); what teaches it: the catalogue's recipe item
--- (ProfDirectory row `recipeItem`, handed over by the Crafts panel, tools/rebrand-hub.py).
+-- (ProfDirectory row `recipeItem`, handed over by the Crafts panel, a patch).
 ----------------------------------------------------------------------
 local LINE_Y = { -110, -128 }   -- under the crafters column's "+N more" line (CraftOrdersPanel: WHO_LINES = 3)
 

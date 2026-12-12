@@ -1,4 +1,4 @@
--- The Now page as widgets (addon/hub-extra/NowWidgets.lua, as built into addon/AmazingHub/UI): the page is
+-- The Now page as widgets (addon/AmazingHub/UI/NowWidgets.lua): the page is
 -- built on fake frames, with a fake of upstream's cards (UI/Dashboard.lua) and of the data it reads.
 -- Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."

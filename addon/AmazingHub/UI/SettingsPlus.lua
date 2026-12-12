@@ -15,7 +15,6 @@
 -- (settings.openSections, by title). Rows of a closed section are hidden through the rows' own `shown`, so
 -- upstream's Layout moves everything below up.
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local C = AmazingHub.Colors
@@ -310,7 +309,7 @@ end
 
 ----------------------------------------------------------------------
 -- Member list (0.7.0, H4): a column sort mixes online and offline members unless this is on
--- (tools/rebrand-hub.py patches UI/RosterFrame.lua's sort to read the setting).
+-- (a patch makes UI/RosterFrame.lua's sort to read the setting).
 ----------------------------------------------------------------------
 function Plus.BuildRoster(F)
     F:Section("Member list")

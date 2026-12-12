@@ -2,13 +2,12 @@
 -- Amazing Hub - wishlist import from Discord (Amazing Forever Guild Pack 0.5.4; our own file, not upstream)
 -- The GuildLedger bot's `/wish export` gives one line (shared/schema.md section 7):
 --   GLW1:<character>:<itemID>[o],<itemID>[o],...      o = off spec, oldest first
--- The wishlist window gets an "Import from Discord" button in its title bar (tools/rebrand-hub.py); the line is
+-- The wishlist window gets an "Import from Discord" button in its title bar (a patch); the line is
 -- pasted into a box.
 -- Each item not yet on the player's own list is added the way the window's "+ Add" does (Wishlist:AddToWishlist,
 -- which also sends the list to the guild). Items the client has not cached yet are asked again a few times.
 -- A line for another character is refused.
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local C = AmazingHub.Colors

@@ -1,7 +1,7 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - /amazing style probe
 -- (Amazing Forever Guild Pack 0.8.0; our own file, not upstream. Redesign phase R0,
--- docs/dev/ui-redesign-instructions.md section 6.4.)
+-- docs/dev/archive/ui-redesign-instructions.md section 6.4.)
 --
 -- Every piece of game art the redesign may use, each at its own size with its name and pixel size, the
 -- ones this client lacks marked. The names were read from Blizzard's UI source (branch forever, build
@@ -9,7 +9,6 @@
 -- would be stretched from are also shown stretched (SetTextureSliceMargins), to see whether their corners
 -- survive. The result is kept in the saved settings (styleProbe) so it can be read after a /reload.
 --
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local Style = AmazingHub.Style
 if not Style then return end

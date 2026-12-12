@@ -4,7 +4,7 @@
 
   Amazing-Forever-Guild-Pack-<v>.zip   for CurseForge and every player (docs\addon\CURSEFORGE.md):
       GuildLedger\  (Lua, TOC, README.md, LICENSE.txt)
-      AmazingHub\   (built by tools\rebrand-hub.py, without its test scripts; THIRD_PARTY.md)
+      AmazingHub\   (without its test scripts in tools\; THIRD_PARTY.md)
       No programs, no settings, no data.
 
   GuildLedger-collector-<v>.zip        for an officer who collects (companion\COLLECTOR.md); for setting one up by hand:

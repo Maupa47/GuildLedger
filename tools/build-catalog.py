@@ -10,9 +10,9 @@ Two kinds of fact (docs/dev/archive/database-instructions.md 4): `files`, replac
 guild saw itself (shared/catalog/seen.json: drops, trainer levels, items the files hide), which no run ever removes.
 
 Writes:
-    addon/hub-extra/Data/ItemCatalog.lua   equippable items, uncommon or better, Forever only
-    addon/hub-extra/Data/RecipeLearn.lua   skill to learn a recipe, where the hub's own recipe data has none
-    addon/hub-extra/Data/ItemSources.lua   where the guild saw items drop
+    addon/AmazingHub/Data/ItemCatalog.lua  equippable items, uncommon or better, Forever only
+    addon/AmazingHub/Data/RecipeLearn.lua  skill to learn a recipe, where the hub's own recipe data has none
+    addon/AmazingHub/Data/ItemSources.lua  where the guild saw items drop
     shared/catalog/items.json              the same items, for the bot
     shared/catalog/recipes.json            profession recipes: skill numbers, materials, item made
     shared/catalog/names.json              every item's English name by ID, for the bot (bank, materials)
@@ -315,7 +315,7 @@ def run(root: Path, build: str, date: str, t: dict, seen: dict) -> dict:
     recipes, instances = build_recipes(t, seen), build_instances(t)
     up = root / "addon" / "AmazingHub" / "Data" / "ProfCatalogForever.lua"
     unknown = upstream_unknown(up.read_text("utf-8")) if up.is_file() else set()
-    data, cat = root / "addon" / "hub-extra" / "Data", root / "shared" / "catalog"
+    data, cat = root / "addon" / "AmazingHub" / "Data", root / "shared" / "catalog"
     meta = {"build": build, "made": date, "cap": SKILL_CAP, "source": "wago.tools exports of Blizzard game data"}
     js = lambda d: json.dumps({**meta, **d}, ensure_ascii=False, separators=(",", ":"))  # noqa: E731
     out = {data / "ItemCatalog.lua": (render_lua(items, build, date), MAX_LUA_BYTES),

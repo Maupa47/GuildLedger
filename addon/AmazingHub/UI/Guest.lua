@@ -1,6 +1,6 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - guests (Amazing Forever Guild Pack 0.9.3; our own file, not upstream)
--- docs/dev/guest-instructions.md, docs/addon/GUEST_AUDIT.md. A player with the pack who is not in our guild (no
+-- docs/dev/archive/guest-instructions.md, docs/addon/GUEST_AUDIT.md. A player with the pack who is not in our guild (no
 -- guild, or another one) is a guest: the hub shows the raid sign-up, their raids and the loot rules, nothing else;
 -- J stays the game's; nothing goes to the guild they may be in.
 --
@@ -11,7 +11,7 @@
 -- Own prefix, never the hub's: what strangers send can reach nothing but the handlers below. A guest's message
 -- is only ever about its sender; a key on the guild's roster is refused. A guest's sign-up carries class and
 -- level (gc, gl) in the record, which every older client and the archive keep, so it is also the guest's mark.
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there. Loads last of the raid files.
+-- Loads last of the raid files.
 ----------------------------------------------------------------------
 local Org, Plan, UI = AmazingHub.Org, AmazingHub.OrgPlan, AmazingHub.UI
 local Compat = AmazingHub.Compat

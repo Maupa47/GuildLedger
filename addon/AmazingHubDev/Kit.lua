@@ -1,7 +1,7 @@
--- Amazing Hub developer features: /amazing style kit (docs/dev/ui-redesign-instructions.md 6.4, phase R2).
+-- Amazing Hub developer features: /amazing style kit (docs/dev/archive/ui-redesign-instructions.md 6.4, phase R2).
 -- Every component of the Forever look once, in every state, at real size, on the window's own paper, each
 -- labelled: one screenshot checks the whole kit. This addon loads before Amazing Hub, so the page is built
--- when the command runs (addon/hub-extra/StyleProbe.lua calls AmazingHubDevKit). Never in the CurseForge pack.
+-- when the command runs (addon/AmazingHub/UI/StyleProbe.lua calls AmazingHubDevKit). Never in the CurseForge pack.
 
 local frame
 

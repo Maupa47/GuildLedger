@@ -1,4 +1,4 @@
--- The Forever look's window chrome (addon/hub-extra/StyleForever.lua, as built into addon/AmazingHub/UI) on a fake
+-- The Forever look's window chrome (addon/AmazingHub/UI/StyleForever.lua) on a fake
 -- of the window UI/Window.lua builds. Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 

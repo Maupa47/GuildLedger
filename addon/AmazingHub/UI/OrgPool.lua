@@ -1,8 +1,7 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - raid organisation, the pool and the planning numbers (Amazing Forever Guild Pack; our own file)
--- docs/dev/organisation-instructions.md sections 3 and 9 (Planning), phase O3. Pure: the caller hands in the
+-- docs/dev/archive/organisation-instructions.md sections 3 and 9 (Planning), phase O3. Pure: the caller hands in the
 -- sign-ups, the roster, the approved leads, the settings and the week's dates; nothing here calls the game.
--- Copied in by tools/rebrand-hub.py from addon/hub-extra/; edit it there.
 ----------------------------------------------------------------------
 local Pool = {}
 if type(AmazingHub) == "table" then AmazingHub.OrgPool = Pool end

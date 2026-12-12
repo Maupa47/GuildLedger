@@ -1,4 +1,4 @@
--- Raid organisation O4 (addon/hub-extra/OrgPlan.lua and OrgDraft.lua's Propose, as built into addon/AmazingHub):
+-- Raid organisation O4 (addon/AmazingHub/UI/OrgPlan.lua and OrgDraft.lua's Propose):
 -- a draft from the solver, hand edits and the rule check, Publish and the calendar events, answers, backups,
 -- Put in, keep groups, the catch-up of plans. Synthetic names only. Run by addon/tests/test_hub.py.
 ADDON = ADDON or "."

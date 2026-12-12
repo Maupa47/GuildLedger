@@ -1,4 +1,4 @@
--- Raid organisation O3 (addon/hub-extra/Org.lua and OrgPool.lua as built into addon/AmazingHub/UI): the pool,
+-- Raid organisation O3 (addon/AmazingHub/UI/Org.lua and OrgPool.lua): the pool,
 -- the planning numbers, the officers' settings and leads, and the digest and want. Synthetic names only.
 -- Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."

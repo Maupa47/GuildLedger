@@ -17,10 +17,9 @@ was seen.
    Only a game patch and no new export: leave out `--seen` and the file. What earlier exports held is kept.
 3. **Read** the newest file in `docs/dev/catalog-changes/`: new, gone and renamed items. Many gone at once means the
    download went wrong: do not release it.
-4. **Rebuild and test:**
+4. **Test** (step 2 already wrote the hub's data files in `addon/AmazingHub/Data/`):
 
    ```powershell
-   python tools/rebrand-hub.py
    git add addon shared
    python tools/compat-scan.py --self
    python -m pytest -q addon/tests

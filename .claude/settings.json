@@ -13,7 +13,6 @@
     ],
     "deny": [
       "Read(./shared/catalog/**)",
-      "Read(./addon/hub-extra/Data/**)",
       "Read(./addon/AmazingHub/Data/ItemCatalog.lua)",
       "Read(./addon/AmazingHub/Data/ItemSources.lua)",
       "Read(./addon/AmazingHub/Data/RecipeLearn.lua)",
