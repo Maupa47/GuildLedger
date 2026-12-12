@@ -32,6 +32,7 @@ Needs other players; the admin alone has checked what one account can.
 | Is an item handed over directly or only by trade? | loot | L6 check 8 |
 | Are `SetRaidSubgroup` / `SwapRaidSubgroup` protected? | the "arrange groups" step of the invite stepper | O5-2 |
 | Does a 0.8.0 client show our calendar events with their note? | members who did not update | O4-12 |
+| What does result 9 of `SendAddonMessage` mean, and when does it come? `/amazing errors` shows "Addon message on GUILD was not sent (result 9)" (0.9.5 ×10; 0.9.6 ×3, last 2026-12-12, seen in CW7, already there before cleanup C3 step 3b) and on WHISPER (0.9.0 ×4); `SPEC_GUILDLEDGER.md` 2 names only 0, 3, 8 and 11 | the hub's addon messages: such a message is dropped, not retried, and the reason recorded once per session (`Core/Compat.lua` `onResult`), so ×3 means three sessions, not three messages | note what you were doing when the count goes up (raid, zone change, many members online) |
 
 ## 3. Discord, the bot and the collectors (after deploying)
 
