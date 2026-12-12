@@ -1,12 +1,12 @@
 -- The guild's block into the game (issue #215; amazinghub-web #259), run against the real Core, Compat,
--- Utils, CompanionExport, CompanionImport, Founding, Milestones and Digest under a stubbed client,
+-- Utils, CompanionExport, CompanionImport, Milestones and Digest under a stubbed client,
 -- with a GOSGILD1 the site's own encoder made: hub-checks/guild-fixture.txt, from
 -- packages/goscomp/test/make-guild.ts in amazinghub-web. Regenerate it there if the format changes.
 --
 -- What this holds: a block is read only for this guild, under a week old, with the companion on, and
 -- is shown and never run; the digest says five lines at most, each once, with no colour or link, and
--- with nothing from the site it stays as it was; an event the site tells is not told twice; the
--- site's founding is kept by the same order as the GM's, and only the GM's client tells the guild.
+-- with nothing from the site it stays as it was; an event the site tells is not told twice.
+-- (The founding's checks went with Modules/Founding.lua in cleanup C3 step 3b.)
 --
 --   luajit -e 'ADDON="."' ../tests/hub-checks/guild-block.lua
 --
@@ -75,7 +75,6 @@ dofile(ADDON .. "/Libs/LibDeflate.lua")
 dofile(ADDON .. "/Modules/CompanionExport.lua")
 dofile(ADDON .. "/Modules/CompanionImport.lua")
 dofile(ADDON .. "/Modules/GuildFinder.lua")
-dofile(ADDON .. "/Modules/Founding.lua")
 dofile(ADDON .. "/Modules/Milestones.lua")
 dofile(ADDON .. "/Modules/Digest.lua")
 function AmazingHub:IsOfficer() return myRank <= 1 end
@@ -85,13 +84,12 @@ AmazingHub.SyncService = {
   Publish = function(_, domain, act, data) published[#published + 1] = { domain = domain, act = act, data = data } end,
 }
 
-local Import, Digest, Founding, Milestones = AmazingHub.CompanionImport, AmazingHub.Digest, AmazingHub.Founding, AmazingHub.Milestones
+local Import, Digest, Milestones = AmazingHub.CompanionImport, AmazingHub.Digest, AmazingHub.Milestones
 
 local function fresh()
   AmazingHub.db = { settings = { companion = true }, members = {}, firstSeen = {}, digest = { lastSeen = LAUNCH } }
   Digest:Initialize()
   Milestones:Initialize()
-  Founding:Initialize()
   published, NOW, myRank, GUILD = {}, LAUNCH + 20 * DAY, 0, "Ashen Vow"
   AmazingHubInbox = { FIXTURE }
 end
@@ -237,50 +235,6 @@ check(not has(both, "Mira reached level 60!"), "a ding the site tells is not tol
 check(has(both, "Tess reached level 60!"), "one it does not tell is")
 AmazingHubInbox = nil
 check(has(Digest:Build(LAUNCH), "Mira reached level 60!"), "and with no block it is told")
-
--- ── The founding ────────────────────────────────────────────────────────
-fresh()
-AmazingHub.db.founding = { foundedAt = LAUNCH, source = "declared", recordedAt = LAUNCH, windowDays = 14, manual = {}, revision = 1 }
-Founding:FromSite()
-local f = AmazingHub.db.founding
-check(f.foundedAt == LAUNCH + DAY and f.source == "site" and f.revision == 5, "a newer founding from the site is kept")
-check(f.manual[mira] and f.manual[mira].reason == "the guild website", "with who was added by hand, and no reason from the site")
-check(#published == 1 and published[1].domain == "founding" and published[1].act == "set", "the GM's client tells the guild")
-
-fresh()
-AmazingHub.db.founding = { foundedAt = LAUNCH, source = "declared", recordedAt = LAUNCH, windowDays = 14, revision = 1,
-                        manual = { [mira] = { by = "Me", reason = "Founded it with us", at = LAUNCH } } }
-Founding:FromSite()
-check(AmazingHub.db.founding.manual[mira].reason == "Founded it with us", "a reason held here stays")
-
-fresh()
-myRank = 1
-AmazingHub.db.founding = { foundedAt = LAUNCH, source = "declared", recordedAt = LAUNCH, windowDays = 14, manual = {}, revision = 1 }
-Founding:FromSite()
-check(AmazingHub.db.founding.revision == 5, "an officer's client keeps it too")
-check(#published == 0, "and says nothing: the founding travels only from the GM")
-
-fresh()
-AmazingHub.db.founding = { foundedAt = LAUNCH + 2 * DAY, source = "declared", recordedAt = LAUNCH + 19 * DAY + 60, windowDays = 14, manual = {}, revision = 1 }
-Founding:FromSite()
-check(AmazingHub.db.founding.foundedAt == LAUNCH + 2 * DAY, "a newer record here stands, whatever the revision")
-check(#published == 0, "and nothing is told")
-
-fresh()
-AmazingHub.db.founding = { foundedAt = LAUNCH + DAY, source = "site", recordedAt = LAUNCH + 19 * DAY, windowDays = 14, manual = {}, revision = 5 }
-Founding:FromSite()
-check(#published == 0, "the same record is nothing to tell: no echo between site and game")
-
-fresh()
-Founding:FromSite()
-check(AmazingHub.db.founding and AmazingHub.db.founding.revision == 5, "a client with none takes it")
-
--- An event the site tells, Founding does not say again; with no block it does.
-fresh()
-AmazingHub.db.founding = { foundedAt = LAUNCH, recordedAt = LAUNCH, windowDays = 14, manual = {}, revision = 1 }
-local since, at = LAUNCH + 14 * DAY, LAUNCH + 16 * DAY
-check(table.concat(Founding:GetDigestLines(since, at), "\n"):find("Founding window closed", 1, true), "the closing, with nothing from the site")
-check(not table.concat(Founding:GetDigestLines(since, at, { ["founding.closed"] = true }), "\n"):find("closed", 1, true), "not when the site tells it")
 
 -- ── The first look at a guild is nobody's arrival (issue #170) ─────────────
 fresh()

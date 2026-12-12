@@ -1339,6 +1339,9 @@ do
   dofile(ADDON .. "/UI/CommunityPanel.lua")
   -- The Guild tab's Journal and Achievements sub-tabs draw with the real panels (#367).
   dofile(ADDON .. "/UI/JournalPanel.lua")
+  -- Cleanup C3 step 3b (2026-12-12): UI/AchievementsPanel.lua is gone. This script stops at an earlier, known
+  -- failure (EXPECTED_FAIL in addon/tests/test_hub.py), so what follows never runs; whoever fixes that failure
+  -- removes the Achievements parts below too (docs/dev/OPEN.md, Cleanup leftovers).
   dofile(ADDON .. "/UI/AchievementsPanel.lua")
   AmazingHub.RosterFrame, AmazingHub.db.settings.window = nil, nil
   local win = UI:GetMainWindow()

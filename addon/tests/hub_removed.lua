@@ -1,0 +1,106 @@
+-- Messages of features the cleanup removed (docs/dev/cleanup-instructions.md, C3 step 3, item 4), run against the
+-- real Core/Core.lua, Core/Compat.lua, Core/Utils.lua and Modules/SyncService.lua on a WoW: Forever stub client.
+--
+-- A client of the last release can still send them. What this holds: each one is dropped without an error,
+-- nothing is saved and nothing is sent back, while a domain that still has a handler is delivered on the same path.
+--
+-- C3 step 3b (2026-12-12): Modules/Founding.lua published `founding` (acts set and suggest; officers, over GUILD)
+-- and `foundingSelf` (act join; any member, over GUILD). Neither asked for an acknowledgement.
+--
+-- Run by addon/tests/test_hub.py (test_messages_of_removed_features_are_dropped). Exits 1 on the first failed check.
+ADDON = ADDON or "."
+
+local checks = 0
+local function check(cond, what)
+  checks = checks + 1
+  if not cond then
+    io.stderr:write("FAIL: " .. what .. "\n")
+    os.exit(1)
+  end
+end
+
+local NOW = 1794139200
+local sent, store, errors = {}, {}, {}
+
+DEFAULT_CHAT_FRAME = { AddMessage = function() end }
+function CreateFrame()
+  local f = {}
+  function f:RegisterEvent() end
+  function f:SetScript() end
+  return f
+end
+function hooksecurefunc() end
+function GetBuildInfo() return "1.60.1", "70205", "", 16001 end
+WOW_PROJECT_BURNING_CRUSADE_CLASSIC, WOW_PROJECT_ID = 5, 99
+function UnitFullName() return "Chaupa", "Costa" end
+C_PlayerInfo = { ShouldDisplaySurname = function() return true end }
+function UnitClass() return "Shaman", "SHAMAN" end
+function GetRealmName() return "Normal" end
+function GetNormalizedRealmName() return "Normal" end
+function GetServerTime() return NOW end
+function GetTime() return 1 end
+time = os.time
+function IsInGuild() return true end
+C_Timer = { After = function() end, NewTicker = function() end }
+Enum = { SendAddonMessageResult = {} }
+local registry = {}
+LibStub = setmetatable({ NewLibrary = function(_, n) registry[n] = registry[n] or {}; return registry[n] end,
+  GetLibrary = function(_, n) return registry[n] end },
+  { __call = function(_, n) registry[n] = registry[n] or {}; return registry[n] end })
+-- The wire's serializer, as journal.lua stands it in: a message is its table, kept by number.
+LibStub("AmazingHub-LibSerialize").Serialize = function(_, t) store[#store + 1] = t; return tostring(#store) end
+LibStub("AmazingHub-LibSerialize").Deserialize = function(_, s) return store[tonumber(s)] ~= nil, store[tonumber(s)] end
+
+AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), VERSION = "test" }
+dofile(ADDON .. "/Core/Core.lua")
+dofile(ADDON .. "/Core/Compat.lua")
+dofile(ADDON .. "/Core/Utils.lua")
+dofile(ADDON .. "/Modules/SyncService.lua")
+local G = AmazingHub
+G.CommSystem = { SendMessage = function(_, _, payload) sent[#sent + 1] = store[tonumber(payload)] end }
+G.db = { members = {}, settings = {}, profile = {} }
+G.RecordError = function(_, msg) errors[#errors + 1] = tostring(msg) end
+local officer = true
+G.IsOfficerByName = function() return officer end
+G.SyncService:Initialize()
+local S = G.SyncService
+
+local function keys(t)
+  local out = {}
+  for k in pairs(t) do out[#out + 1] = tostring(k) end
+  table.sort(out)
+  return table.concat(out, ",")
+end
+
+local seq = 0
+local function receive(sender, dom, act, data, rev)
+  seq = seq + 1
+  local raw = LibStub("AmazingHub-LibSerialize"):Serialize({ v = 2, id = "OLD" .. seq, dom = dom, act = act, data = data,
+    rev = rev, pv = 1, src = "local" })
+  return pcall(S.OnEnvelope, S, sender, raw, "GUILD")
+end
+
+-- ── The path is live: a domain with a handler gets its message ─────────────
+local got
+S:On("cleanupcontrol", function(env) got = env.act end)
+check(receive("Mira Thornwood", "cleanupcontrol", "ping", {}) and got == "ping", "a domain with a handler is delivered")
+S.handlers.cleanupcontrol = nil
+
+-- ── The founding (C3 step 3b) ───────────────────────────────────────────────
+check(S.handlers.founding == nil and S.handlers.foundingSelf == nil, "nothing listens for the founding any more")
+local before, sentBefore = keys(G.db), #sent
+local founding = { foundedAt = NOW - 30 * 86400, source = "declared", recordedAt = NOW - 29 * 86400, windowDays = 14,
+  manual = {}, revision = 3 }
+check(receive("Old Officer", "founding", "set", { founding = founding }, 3), "an officer's founding (set) raises no error")
+check(receive("Old Officer", "founding", "suggest", { foundedAt = NOW - 31 * 86400 }), "an officer's suggestion raises no error")
+check(receive("Old Member", "foundingSelf", "join", { joinedAt = NOW - 28 * 86400, src = "roster" }),
+  "a member's join date raises no error")
+officer = false
+check(receive("Old Member", "founding", "set", { founding = founding }, 4), "a member's founding (refused) raises no error")
+officer = true
+check(#errors == 0, "no error was recorded: " .. table.concat(errors, " | "))
+check(keys(G.db) == before, "nothing was saved: " .. keys(G.db))
+check(G.db.founding == nil and G.db.foundingJoins == nil and G.db.foundingSuggested == nil, "no founding in the saved data")
+check(#sent == sentBefore, "and nothing was sent back")
+
+print(("removed messages: %d checks passed"):format(checks))

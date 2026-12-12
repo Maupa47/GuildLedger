@@ -32,6 +32,7 @@ Needs other players; the admin alone has checked what one account can.
 | Is an item handed over directly or only by trade? | loot | L6 check 8 |
 | Are `SetRaidSubgroup` / `SwapRaidSubgroup` protected? | the "arrange groups" step of the invite stepper | O5-2 |
 | Does a 0.8.0 client show our calendar events with their note? | members who did not update | O4-12 |
+| What does result 9 of `SendAddonMessage` mean, and when does it come? `/amazing errors` shows "Addon message on GUILD was not sent (result 9)" (0.9.5 ×10; 0.9.6 ×3, last 2026-12-12, seen in CW7, already there before cleanup C3 step 3b) and on WHISPER (0.9.0 ×4); `SPEC_GUILDLEDGER.md` 2 names only 0, 3, 8 and 11 | the hub's addon messages: such a message is dropped, not retried, and the reason recorded once per session (`Core/Compat.lua` `onResult`), so ×3 means three sessions, not three messages | note what you were doing when the count goes up (raid, zone change, many members online) |
 
 ## 3. Discord, the bot and the collectors (after deploying)
 
@@ -122,3 +123,22 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   retail API names in `Core/Probe.lua`, the locale keys, and the `ProfCatalogRetail.lua` line in
   `.claude/settings.json`'s read block (the admin's to remove with `/permissions`). The checks `retail-professions`
   and `retail-consumables` keep their names but test Forever and Anniversary only.
+- C3 step 3b (2026-12-12, web companion): the founding, the officers' setup reminder (`Activation`) and guild
+  achievements are gone. **The website link stays** (admin's choice): `Inbox.lua`, `Modules/CompanionExport.lua`,
+  `CompanionImport.lua`, `SiteLoot.lua`, `UI/WebPanel.lua`. The Raid night Invite button (`UI/OrgNight.lua`) is
+  WebPanel's raid stepper (`UI:CreateRaidStepper`) driving CompanionImport's `RaidStart`, `CanInvite`, `CanOrganize`,
+  `InviteAll`, `OrganizeGroups`; and 28 check scripts load CompanionExport. To go in C4b (Raids): first move the
+  stepper and the invite steps into our Org code (OrgNight's `Import:CanInvite` wrapper folds in), then delete the
+  five files and their checks. Look at two things then: `UI/LootWindow.lua`'s `fromSite` turns nil (hides, as now),
+  and CompanionImport's `PlainName`, used by `AmzHubGossip` and `JoinRequests` (groups removed in later C3 steps).
+  Guarded spots that stay, as in 3a: `Modules/Digest.lua` (founding, achievement and setup lines), `UI/Dashboard.lua`
+  (the setup card, which `UI/NowWidgets.lua` already hid), `UI/Window.lua` (renown in the title), `UI/RosterFrame.lua`
+  and `UI/MemberDetail.lua` (founder badge, achievement lines), `UI/SettingsPanel.lua` (the founding button),
+  `Core/Core.lua` (the founding letter's timer), `Core/Utils.lua`, `Modules/CommSystem.lua`, `CompanionExport.lua`.
+  Also kept: `founding` and `foundingSelf` in `SyncService`'s domain lists (an old client's messages still pass the
+  same checks, then find no handler: `addon/tests/hub_removed.lua`), `founding` in `OFF_UNTIL_TESTED`
+  (`test_defaults_and_names` pins that line), the locale keys, the saved keys (`db.founding*`, `db.activation`,
+  `db.digest.achievementsSeen`), and the 12 insignia images `Media/renown-{alliance,horde}-1..6.tga`, now unused
+  (Claude may not touch `Media/`). Check scripts whose group lines stand after their known first failure keep them,
+  since they never run: `window-shell`, `dashboard-countdown`, `dashboard-layout`, `client-detection`,
+  `launch-flags` (it fails on the founding's own line, "founding is off until tested").

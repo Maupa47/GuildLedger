@@ -1,7 +1,6 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - pack settings (Amazing Forever Guild Pack; our own file, not upstream)
 -- Hides tabs the pack does not use, from the window, the minimap menu and the Settings list:
---   achievements  - comes only from the upstream project's website
 --   alliance      - cross-guild federation (talks beyond our guild)
 --   recruitment   - realm-wide recruiting network
 --   web           - the upstream project's web companion
@@ -12,7 +11,7 @@
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 
-AmazingHub.HIDDEN_FEATURES = { "achievements", "alliance", "recruitment", "web" }
+AmazingHub.HIDDEN_FEATURES = { "alliance", "recruitment", "web" }
 -- raids is on since 0.9.0 (organisation decision 21: everyone sees the Raids tab and signs up there)
 -- loot is on since 0.9.0 (the guild adopted one loot system: UI/LootPack.lua)
 AmazingHub.OFF_BY_DEFAULT = { trials = true }

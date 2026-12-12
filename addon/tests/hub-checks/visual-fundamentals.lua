@@ -21,7 +21,7 @@ local function check(cond, what)
 end
 
 local FILES = {
-  "UI/CommunityPanel.lua", "UI/CalendarPanel.lua", "UI/JournalPanel.lua", "UI/AchievementsPanel.lua",
+  "UI/CommunityPanel.lua", "UI/CalendarPanel.lua", "UI/JournalPanel.lua",
   "Modules/Bulletin.lua", "Modules/Polls.lua", "Modules/CallToArms.lua",
   "UI/FeaturePanels.lua", "Modules/RecruitScanner.lua", "Modules/RecruitmentSystem.lua", "UI/RecruitBeacon.lua",
   "UI/LootWindow.lua", "Modules/LootMaster.lua", "UI/PointsPanel.lua", "UI/CorePanel.lua", "UI/AuditPanel.lua",
