@@ -5,7 +5,7 @@
 -- WoW: Forever is in the Classic family but has none of the TBC content, and
 -- no WOW_PROJECT_ID of its own yet. This proves AmazingHub.Client recognises TBC
 -- Anniversary only by its project id and its interface together, reports each
--- capability from the API behind it, and that attunements, the raid cooldown
+-- capability from the API behind it, and that the raid cooldown
 -- HUD toggle and the wishlist raid catalogue exist only there, and the
 -- consumable check there and on retail (issue #187), without touching the
 -- player's own toggles.
@@ -202,23 +202,18 @@ AmazingHub.db = {
 }
 for _, case in ipairs(CLIENTS) do
   client(case.c)
-  AmazingHub.AttunementTracker, AmazingHub.ConsumableChecker, AmazingHub.Wishlist = nil, nil, nil
+  -- The attunement tracker and retail's consumable list went in cleanup C3 (other game versions).
+  AmazingHub.ConsumableChecker, AmazingHub.Wishlist = nil, nil
   AmazingHub.State.startup.failed = {}
-  dofile(ADDON .. "/Modules/AttunementTracker.lua")
-  AmazingHub.ConsumableCatalog = nil
-  dofile(ADDON .. "/Data/ConsumablesRetail.lua")
   dofile(ADDON .. "/Modules/ConsumableChecker.lua")
   dofile(ADDON .. "/Modules/WishlistSystem.lua")
   dofile(ADDON .. "/Modules/RaidTools.lua")
-  local on = case.tbc and " exists on " or " does not exist on "
-  -- Consumables: TBC's table on Anniversary, Midnight's on retail (issue #187); none on Forever.
+  -- Consumables: TBC's table on Anniversary, retail's checker without its list since cleanup C3; none on Forever.
   local cons = case.tbc or case.retail == true
-  check((AmazingHub.AttunementTracker ~= nil) == case.tbc, "the attunement tracker" .. on .. case.label)
   check((AmazingHub.ConsumableChecker ~= nil) == cons,
     "the consumable checker" .. (cons and " exists on " or " does not exist on ") .. case.label)
-  check(AmazingHub:StartModule({ "AttunementTracker" }) == case.tbc
-    and AmazingHub:StartModule({ "ConsumableChecker", feature = "consumableChecker" }) == cons,
-    "the attunement and consumable modules start only where they exist (" .. case.label .. ")")
+  check(AmazingHub:StartModule({ "ConsumableChecker", feature = "consumableChecker" }) == cons,
+    "the consumable module starts only where it exists (" .. case.label .. ")")
   check(next(AmazingHub.State.startup.failed) == nil, "nothing is recorded as failed to start on " .. case.label)
   -- The wishlist is everywhere; retail's items come from its Encounter Journal (issue #185).
   check(AmazingHub.Wishlist ~= nil, "the wishlist exists on " .. case.label)
