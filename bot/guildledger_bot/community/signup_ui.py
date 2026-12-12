@@ -1,4 +1,4 @@
-"""The sign-up conversation in Discord (docs/dev/signup-instructions.md 3, phase F2). Logic: signup.py.
+"""The sign-up conversation in Discord (docs/dev/archive/signup-instructions.md 3, phase F2). Logic: signup.py.
 
 One private message that edits itself. Where a person stands is in the database (signup_state), so a button works
 after a restart and Verify always continues where they stopped. Buttons and menus have fixed custom_ids. A button

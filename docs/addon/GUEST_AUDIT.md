@@ -1,6 +1,6 @@
 # Guest mode audit (G0, 2026-12-06)
 
-Plan: `docs/dev/guest-instructions.md`. Decisions: `docs/dev/DECISIONS.md` (2026-12-05, "Guest mode").
+Plan: `docs/dev/archive/guest-instructions.md`. Decisions: `docs/dev/DECISIONS.md` (2026-12-05, "Guest mode").
 Read from the code only; nothing run in game. Part A: the hub and GuildLedger outside the guild. Part B: sign-ups,
 transport, solver, loot, archive. Key claims were checked again against the code (CommSystem.lua:558,
 SyncService.lua:191, Core.lua:819) and `UnitIsInMyGuild` against Blizzard's UnitDocumentation.lua.

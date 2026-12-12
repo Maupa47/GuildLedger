@@ -6,7 +6,7 @@ Forever ships no Encounter Journal tables (JournalInstance/JournalEncounter/Jour
 every Forever build, checked 2026-11-24), so there is no "which boss drops what" here: the hub learns that from
 loot players see. Raids that are not open yet are encrypted in the exports; run this again after they open.
 
-Two kinds of fact (docs/dev/database-instructions.md 4): `files`, replaced whole at every run, and `seen`, what the
+Two kinds of fact (docs/dev/archive/database-instructions.md 4): `files`, replaced whole at every run, and `seen`, what the
 guild saw itself (shared/catalog/seen.json: drops, trainer levels, items the files hide), which no run ever removes.
 
 Writes:

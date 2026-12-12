@@ -1,4 +1,4 @@
-"""/item and /catalog (docs/dev/database-instructions.md B3, B6): the item database in Discord."""
+"""/item and /catalog (docs/dev/archive/database-instructions.md B3, B6): the item database in Discord."""
 
 from __future__ import annotations
 

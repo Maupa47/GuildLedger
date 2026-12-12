@@ -1,4 +1,4 @@
-"""Where the pack touches what other addons also touch (docs/dev/compat-instructions.md, phases K0 to K2).
+"""Where the pack touches what other addons also touch (docs/dev/archive/compat-instructions.md, phases K0 to K2).
 
     python tools/compat-scan.py --self              writes docs/dev/COMPAT_SURFACE.md (our own surface, K1)
     python tools/compat-scan.py --self --check      exit 1 when sections 2 to 6 of that file are out of date

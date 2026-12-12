@@ -47,7 +47,8 @@ collector upload.
 | `docs/discord/` | 3 | the server admin guide (`SERVER.md`) and the members' guide (`MEMBERS.md`) |
 | `docs/dev/` | — | development notes: measured game behaviour, in-game test checklists, every admin decision (`DECISIONS.md`), finished plans (`archive/`) |
 | `STATUS.md` | — | what runs right now and what is next |
-| `CLAUDE.md` | — | full specification and rules (for Claude Code) |
+| `CLAUDE.md`, `.claude/` | — | rules for Claude Code: a short overview, topic rules by path, settings, the Lua check hook |
+| `docs/dev/SPEC_GUILDLEDGER.md` | 1+2 | specification of GuildLedger, the companion and the bot (measured game facts) |
 
 ## Settings files
 
@@ -70,6 +71,14 @@ powershell -ExecutionPolicy Bypass -File .\tools\package-collector.ps1   # dist\
 
 All test data is synthetic. Never commit `config.toml`, databases, logs or real chat.
 Publishing on CurseForge: [docs/addon/CURSEFORGE.md](docs/addon/CURSEFORGE.md).
+
+### Working on it from another machine
+
+- `git clone https://github.com/Maupa47/GuildLedger.git`, then the two lines above (no game, Discord or secrets
+  needed for the tests).
+- **Not in git (secrets):** `bot\config.toml` and `companion\config.toml`. Copy them over yourself (never via git or
+  chat) to deploy or collect; also your SSH key for the server.
+- Never run `deploy.ps1 -FirstTime` again (setup refuses to replace the archive).
 
 ## Licence
 

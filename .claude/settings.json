@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(python -m pytest *)",
+      "Bash(luacheck *)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git mv *)",
+      "Bash(python tools/compat-scan.py --self)"
+    ],
+    "deny": [
+      "Read(./shared/catalog/**)",
+      "Read(./addon/hub-extra/Data/**)",
+      "Read(./addon/AmazingHub/Data/ItemCatalog.lua)",
+      "Read(./addon/AmazingHub/Data/ItemSources.lua)",
+      "Read(./addon/AmazingHub/Data/RecipeLearn.lua)",
+      "Read(./addon/AmazingHub/Data/ProfCatalogForever.lua)",
+      "Read(./addon/AmazingHub/Data/ProfCatalogRetail.lua)",
+      "Read(./addon/**/Media/**)",
+      "Read(./docs/dev/COMPAT_CORPUS.md)",
+      "Read(./dist/**)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/lint_lua.py\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

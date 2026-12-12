@@ -1,4 +1,4 @@
-"""Discord roles and nickname of members (docs/dev/signup-instructions.md F3): /roles and sync_roles."""
+"""Discord roles and nickname of members (docs/dev/archive/signup-instructions.md F3): /roles and sync_roles."""
 
 from __future__ import annotations
 

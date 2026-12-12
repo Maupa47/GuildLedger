@@ -4,7 +4,7 @@
 `tools/rebrand-hub.py` generates. Every `file:line` below is in `addon/AmazingHub/` unless it names another
 folder. Outside the patched hunks (section 6) the files match `vendor-ref/GuildOS-140` with the names changed.
 Lines in `Core/Core.lua` sit a few lines lower than upstream's because of the patches. This audit answers L0
-items 1 to 6 of `docs/dev/loot-instructions.md` and checks its section 3.
+items 1 to 6 of `docs/dev/archive/loot-instructions.md` and checks its section 3.
 
 Legend for "how to reach":
 - **M**: a method on a global table, looked up at call time (`AmazingHub:X()`, `LootMaster:X()`,

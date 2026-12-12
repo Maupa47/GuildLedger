@@ -1032,7 +1032,7 @@ def test_now_page_builds_places_and_fills_its_widgets():
 
 
 def test_style_probe_lists_each_candidate_once_and_marks_what_is_missing():
-    """Redesign R0 (docs/dev/ui-redesign-instructions.md): hub-extra/StyleProbe.lua."""
+    """Redesign R0 (docs/dev/archive/ui-redesign-instructions.md): hub-extra/StyleProbe.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         local settings, applied = {}, nil
@@ -1076,7 +1076,7 @@ def test_style_probe_lists_each_candidate_once_and_marks_what_is_missing():
 
 
 def test_forever_chrome_stock_frame_parchment_emblem_and_folded_bar():
-    """Redesign R1 (docs/dev/ui-redesign-instructions.md): hub-extra/StyleForever.lua."""
+    """Redesign R1 (docs/dev/archive/ui-redesign-instructions.md): hub-extra/StyleForever.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_chrome.lua"), HUB) == "ok"
 
@@ -1095,13 +1095,13 @@ def test_generated_art_is_what_the_script_makes(tmp_path):
 
 
 def test_forever_components_states_fallbacks_and_the_kit_page():
-    """Redesign R2 (docs/dev/ui-redesign-instructions.md 5): hub-extra/StyleKit.lua, AmazingHubDev/Kit.lua."""
+    """Redesign R2 (docs/dev/archive/ui-redesign-instructions.md 5): hub-extra/StyleKit.lua, AmazingHubDev/Kit.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_kit.lua"), HUB) == "ok"
 
 
 def test_forever_look_reaches_every_screen_through_the_factories():
-    """Redesign R3 to R5 (docs/dev/ui-redesign-instructions.md 6.1): hub-extra/StyleWire.lua."""
+    """Redesign R3 to R5 (docs/dev/archive/ui-redesign-instructions.md 6.1): hub-extra/StyleWire.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_wire.lua"), HUB) == "ok"
 
@@ -1135,19 +1135,19 @@ def test_no_global_functions_with_generic_names():
 
 
 def test_other_addons_guards_black_box_self_repair_and_launcher():
-    """K3/K4 (docs/dev/compat-instructions.md 9): Core guards, CompatGuard, CompatLadder, CompatLauncher."""
+    """K3/K4 (docs/dev/archive/compat-instructions.md 9): Core guards, CompatGuard, CompatLadder, CompatLauncher."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_compat.lua"), HUB) == "ok"
 
 
 def test_compat_lab_switches_sets_records_steps_bisects_and_restores():
-    """K5 (docs/dev/compat-instructions.md 10): addon/AmazingHubDev/Lab.lua on a fake addon list."""
+    """K5 (docs/dev/archive/compat-instructions.md 10): addon/AmazingHubDev/Lab.lua on a fake addon list."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_lab.lua"), HUB) == "ok"
 
 
 def test_raid_signup_checks_merges_relays_and_receipts():
-    """Raid organisation O2 (docs/dev/organisation-instructions.md): hub-extra/Org.lua."""
+    """Raid organisation O2 (docs/dev/archive/organisation-instructions.md): hub-extra/Org.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_org.lua"), HUB) == "ok"
 
@@ -1165,13 +1165,13 @@ def test_raid_week_draft_rules_publish_answers_backups_and_catch_up():
 
 
 def test_item_database():
-    """docs/dev/database-instructions.md B1, B4, B5: recipe skill, trainer, drops, the card's text, the browser's rows."""
+    """docs/dev/archive/database-instructions.md B1, B4, B5: recipe skill, trainer, drops, the card's text, the browser's rows."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_itemdb.lua"), HUB) == "ok"
 
 
 def test_one_loot_system_for_the_whole_guild():
-    """Loot L1 (docs/dev/loot-instructions.md): hub-extra/LootPack.lua against the hub's real loot modules."""
+    """Loot L1 (docs/dev/archive/loot-instructions.md): hub-extra/LootPack.lua against the hub's real loot modules."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_loot.lua"), HUB) == "ok"
 
@@ -1210,7 +1210,7 @@ def test_raids_tab_has_organisation_first_and_hides_cores_and_raiders():
 
 
 def test_raid_solver_hand_made_cases():
-    """Raid organisation O1 (docs/dev/organisation-instructions.md 7): hub-extra/OrgSolver.lua."""
+    """Raid organisation O1 (docs/dev/archive/organisation-instructions.md 7): hub-extra/OrgSolver.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_org_solver.lua"), HUB) == "ok"
 

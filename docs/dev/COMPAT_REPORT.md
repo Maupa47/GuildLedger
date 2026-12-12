@@ -1,6 +1,6 @@
 # Compatibility report
 
-What touches what between the pack and other addons, most severe first (docs/dev/compat-instructions.md). Part 1 is
+What touches what between the pack and other addons, most severe first (docs/dev/archive/compat-instructions.md). Part 1 is
 our own code (phase K1, 2026-11-30); part 2, the corpus crossed with it, comes with phase K2.
 
 Tools: `tools/compat-scan.py --self` (our surface: [COMPAT_SURFACE.md](COMPAT_SURFACE.md)),

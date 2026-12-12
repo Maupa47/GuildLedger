@@ -79,3 +79,31 @@ with a surname must be written there, the loot popup for a guest, the invite ste
 Checks B0-1 to B6-2 (docs/dev/INGAME_TESTS.md). Drop sources are empty until the first raid or dungeon. **Deploy the
 bot before the companion 0.9.4 is released.** Not built: the comparison with a loot addon (B8, optional) and a CI job
 that checks for new game data by itself (ask the admin first). Decision D (members share drops in game): yes, built (DropShare.lua).
+
+## 10. Carried over from STATUS.md (2026-12-12)
+
+The version notes and the old "Next steps" of `STATUS.md` moved to `docs/dev/archive/DONE-2026.md`; what they still
+had open and this file did not list:
+
+| What | Checks or where |
+|---|---|
+| 0.9.2: hub whispers open the hub's own box, member picker "I would like to raid with", tour fixes | P10-1 to P10-10 (INGAME_TESTS.md) |
+| 0.9.5: closed nights, who is left out, data editor `/amzfix`, raids only for those seated, date order, short alt tag | C10 to C14 in `docs/dev/TEST_NOW.md` (not the community round's C10 to C14) |
+| 0.9.6: officers are ranks 0 to 3 | C15 in `docs/dev/TEST_NOW.md` |
+| Community round, the rest | C0 to C18 (INGAME_TESTS.md, "Community round 0.7.0"); section 3 lists C9, C13 to C18 |
+| Other addons in game | K-1 to K-7 |
+| Bot on the server is 0.9.0, the GitHub release is v0.9.0: deploy the bot (`tools/deploy.ps1`), then push the tag of the current version so the officers' companions update | `docs/collection/ADMIN.md` |
+| Officers: `/collector invite` for the two officers (the bot needs *Manage Webhooks* in `#gl-ingest`) | ADMIN.md section 3 |
+| Monitoring: `#gl-ops` webhook (`[ops] webhook` is empty) | ADMIN.md section 5 |
+| Damage meter probe: run `/glmeter` (M1 to M6) or delete it (cleanup question B: deleted in C3) | `addon/GLMeterProbe` |
+
+## Cleanup leftovers
+
+Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instructions.md` section 5 item 8).
+
+- C1 (2026-12-12): Lua comments in `addon/GuildLedger`, `addon/hub-extra` (and their copies in
+  `addon/AmazingHub/UI`), `addon/AmazingHubDev` and `addon/AmazingHub/Core/Core.lua` still name the seven
+  instruction files by their old path `docs/dev/<name>-instructions.md` (now in `docs/dev/archive/`), and
+  "CLAUDE.md 5.x" (now `docs/dev/SPEC_GUILDLEDGER.md` 5.x). C1 does not touch the addon; C2 step 7 edits these
+  comments anyway. `tools/rebrand-hub.py` keeps the old paths too (its patch texts end up in the hub; it is
+  archived in C2).

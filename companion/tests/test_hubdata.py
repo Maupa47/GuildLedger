@@ -83,7 +83,7 @@ def test_import_twice_adds_nothing_and_newer_data_replaces(tmp_path):
 
 
 def org_lua(at=T0 + 10, rev=1, answers=True, extra_field=False):
-    """The raid organisation part of an AmazingHub.lua (docs/dev/organisation-instructions.md 8)."""
+    """The raid organisation part of an AmazingHub.lua (docs/dev/archive/organisation-instructions.md 8)."""
     future = ', ["zz"] = "a later field"' if extra_field else ""
     ans = ('["answers"] = { [1094] = { ["1094-10-0"] = { ["Alia Testwood-Forever"] = { ["a"] = "yes", ["t"] = %d } } } },'
            % (T0 + 20)) if answers else ""

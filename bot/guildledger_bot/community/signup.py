@@ -1,4 +1,4 @@
-"""Sign-up, second version (docs/dev/signup-instructions.md, phase F1): naming characters inside the sign-up.
+"""Sign-up, second version (docs/dev/archive/signup-instructions.md, phase F1): naming characters inside the sign-up.
 Pure database logic, no Discord (the conversation is signup_ui.py, the roles roles.py).
 
 A member names their main (and alts) from the bot's member list and answers a question only the player is likely

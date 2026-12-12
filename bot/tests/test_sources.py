@@ -1,4 +1,4 @@
-"""Where items drop (docs/dev/database-instructions.md B3, B4, B6): the time rule, seen drops, the export, /item.
+"""Where items drop (docs/dev/archive/database-instructions.md B3, B4, B6): the time rule, seen drops, the export, /item.
 Synthetic data only."""
 
 import json

@@ -1,4 +1,4 @@
-"""Textures for Amazing Hub's Forever look that the game has no art for (docs/dev/ui-redesign-instructions.md 6.3).
+"""Textures for Amazing Hub's Forever look that the game has no art for (docs/dev/archive/ui-redesign-instructions.md 6.3).
 
 Writes into addon/hub-extra/Media/ (copied into the hub by tools/rebrand-hub.py):
     parchment.tga   512 x 512   dark parchment: the page under the tabs, wells and cards (tinted by the addon)
