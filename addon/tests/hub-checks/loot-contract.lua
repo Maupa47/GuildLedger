@@ -2,7 +2,7 @@
 -- Core/Compat.lua, Core/Utils.lua, Core/Data.lua, Modules/CoreManager.lua, Modules/RaidTracker.lua,
 -- Modules/Points.lua, Modules/LootRule.lua, Modules/LootMaster.lua, Modules/CompanionImport.lua and
 -- Modules/RaidPlan.lua, with the rules the site's fourteen ready-made models emit at their default
--- answers (tools/data/loot-rule-models.json, written from apps/web/lib/loot-rule-models.ts):
+-- answers (hub-checks/data/loot-rule-models.json, written from apps/web/lib/loot-rule-models.ts):
 --   * every model reads whole and a small roll ends in the order the model documents: since issue #337
 --     the rare systems too (SR+, karma, Suicide Kings, zero-sum, a summed score), each with the effects
 --     its model documents, and since issue #336 the council, which votes. A rule that asks for a piece
@@ -15,7 +15,7 @@
 --     that raid over the core's and the guild's, frozen for the night, refused whole when this
 --     client cannot read it, with one line in the plan window that says so.
 --
---   luajit -e 'ADDON="."' tools/loot-contract.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/loot-contract.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -415,7 +415,7 @@ check(P:Counter("srplus", K("Ana")) == 40 and P:Counter("srplus", K("Bo")) == 10
 
 -- council (issue #336): nobody rolls; the candidates are listed by the answer, the wishlist, fewer
 -- items received and attendance in steps of ten, the officers (ranks 0 and 1) vote, and two votes
--- propose who the master looter confirms. tools/loot-council.lua has the vote in full.
+-- propose who the master looter confirms. hub-checks/loot-council.lua has the vote in full.
 plays("council")
 check(LR:Council() and LR:Council().quorum == 2 and LR:Council().ranks[2] == 1 and LM.activeLoot == nil, "council: the rule names its council")
 guild = { { "Lead-Realm", 0 }, { "Ana-Realm", 1 }, { "Bo-Realm", 1 }, { "Cy-Realm", 4 }, { "Dee-Realm", 4 } }

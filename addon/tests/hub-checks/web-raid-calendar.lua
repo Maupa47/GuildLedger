@@ -8,7 +8,7 @@
 -- unanswered raid lands, the site's answers travel with the event to every client, cleaned on the
 -- way in, and that they are what the event counts.
 --
---   luajit -e 'ADDON="."' tools/web-raid-calendar.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/web-raid-calendar.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

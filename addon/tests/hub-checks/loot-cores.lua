@@ -13,7 +13,7 @@
 --   * the answers' editor changes a core's rule and leaves the guild's alone;
 --   * the core's Config tab and the editor's window draw.
 --
---   luajit -e 'ADDON="."' tools/loot-cores.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/loot-cores.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -9,7 +9,7 @@
 -- "Prefix: part" titles share their prefix's row, the rest are a row each, every row dated by its
 -- newest. The titles are the guild's real ones.
 --
---   luajit -e 'ADDON="."' tools/achievements-layout.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/achievements-layout.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -7,7 +7,7 @@
 -- or another instance is a new one; an alt never inherits a run; a secret or unknown encounter
 -- changes nothing; nothing of it exists outside WoW: Forever.
 --
---   luajit -e 'ADDON="."' tools/dungeon-log.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/dungeon-log.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

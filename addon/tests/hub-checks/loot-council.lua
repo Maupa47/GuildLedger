@@ -14,7 +14,7 @@
 --   * the rule's note flag, the rule editor's Council section, "Loot council" in the picker, and the
 --     window on both sides.
 --
---   luajit -e 'ADDON="."' tools/loot-council.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/loot-council.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

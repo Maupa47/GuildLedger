@@ -8,7 +8,7 @@
 -- id beside the name, that the allied card and the alliance chat show it by the id, and that a row
 -- from a sender without the id, or with one this client cannot name, keeps the sender's name.
 --
---   luajit -e 'ADDON="."' tools/retail-alliance-spec.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-alliance-spec.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

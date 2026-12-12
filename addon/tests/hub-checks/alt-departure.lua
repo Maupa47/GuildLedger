@@ -9,7 +9,7 @@
 -- asked about once it is through; a main leaving asks each officer once, and "Set A as main" holds for
 -- everybody; nothing during the login's settle, in a chat lockdown, for a member without alts or an alt.
 --
---   luajit -e 'ADDON="."' tools/alt-departure.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/alt-departure.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

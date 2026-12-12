@@ -5,9 +5,9 @@
 -- in the game, and a night counts by its difficulty. Every reader of a lockout has to agree: the
 -- overall count (or someone who ran both shows 200%), the progression count, and the recent nights
 -- the raids panel filters and the missed streak walks. Then the parity fixture's retail mode, which
--- checks the site's retail numbers to the digit (tools/attendance-parity.lua with RETAIL set).
+-- checks the site's retail numbers to the digit (hub-checks/attendance-parity.lua with RETAIL set).
 --
---   luajit -e 'ADDON="."' tools/retail-attendance.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-attendance.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

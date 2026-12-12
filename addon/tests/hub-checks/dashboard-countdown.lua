@@ -1,9 +1,9 @@
 -- The countdown on the Now cards with no client to try it on (issue #232), run against the real
--- UI/Dashboard.lua and the Helpers it draws with, on tools/dashboard-layout.lua's stub client (#377):
+-- UI/Dashboard.lua and the Helpers it draws with, on hub-checks/dashboard-layout.lua's stub client (#377):
 -- when it works, the slices of the guild; when it fails, in the module or in the drawing, the card it
 -- replaced, with the rest of the cards drawn and the error in /amazing errors.
 --
---   luajit -e 'ADDON="."' tools/dashboard-countdown.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/dashboard-countdown.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

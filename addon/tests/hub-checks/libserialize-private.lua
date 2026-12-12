@@ -7,7 +7,7 @@
 -- by zero: every 0 failed to serialize, and no Amazing Hub message left any client with DBM on.
 -- Here a "newer" LibSerialize that raises on 0 is loaded first, the way DBM's is in game.
 --
---   luajit -e 'ADDON="."' tools/libserialize-private.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/libserialize-private.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

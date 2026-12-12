@@ -6,7 +6,7 @@
 -- line among the officers (the first claim wins, never twice on one client); low only logs; nothing is
 -- read in a chat lockdown; the list is the officers', newest stamp wins; Warn hands the line to #403.
 --
---   luajit -e 'ADDON="."' tools/mod-alerts.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/mod-alerts.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

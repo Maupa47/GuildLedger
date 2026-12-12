@@ -7,10 +7,10 @@
 -- (CommSystem on every incoming addon message), and LootMaster and the wishlist fell
 -- back to "" in some places and "Unknown" in others, which splits one member across
 -- two keys. This proves the one rule in AmazingHub:GetPlayerKey, that Anniversary keys
--- (tools/roster-fixture.txt included) keep 0.53.0's exact bytes, and that each of those
+-- (hub-checks/roster-fixture.txt included) keep 0.53.0's exact bytes, and that each of those
 -- sites now gives the rule's key, with a realm and without one.
 --
---   luajit -e 'ADDON="."' tools/member-keys.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/member-keys.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

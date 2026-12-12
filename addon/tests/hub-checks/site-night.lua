@@ -16,7 +16,7 @@
 --   * a night of two places is the same raid's sheet in either (R19);
 --   * hidden priorities (R21): no line of the raid's chat names a prio place, the loot master reads it locally.
 --
---   luajit -e 'ADDON="."' tools/site-night.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/site-night.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -2,7 +2,7 @@
 -- the guild's lines go on an item tooltip always, only with Shift held, or
 -- never, and a link clicked in chat counts as asked for.
 --
---   luajit -e 'ADDON="."' tools/item-tooltip.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/item-tooltip.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

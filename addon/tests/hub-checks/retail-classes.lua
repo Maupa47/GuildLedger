@@ -7,7 +7,7 @@
 -- coloured; Forever keeps its nine. Raid Tools' buffs and cooldowns are Midnight's on retail,
 -- named by the client from the spell.
 --
---   luajit -e 'ADDON="."' tools/retail-classes.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-classes.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

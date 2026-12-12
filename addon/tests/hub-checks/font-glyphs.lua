@@ -8,7 +8,7 @@
 -- and fails on any of them. Modules/AmzHubNet.lua is shared verbatim with other addons and keeps the
 -- client's font; Libs are third-party.
 --
---   luajit -e 'ADDON="."' tools/font-glyphs.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/font-glyphs.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

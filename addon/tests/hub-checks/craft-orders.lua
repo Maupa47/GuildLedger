@@ -7,7 +7,7 @@
 -- cleaned and clamped; a login's question is answered once; a finished trade and a sent mail move
 -- the order on; the materials are put in whole stacks and one split.
 --
---   luajit -e 'ADDON="."' tools/craft-orders.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/craft-orders.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

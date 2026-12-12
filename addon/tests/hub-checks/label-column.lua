@@ -4,7 +4,7 @@
 -- aident :" in French ran over its button. The column now starts after the widest label, and never
 -- before where it always was.
 --
---   luajit -e 'ADDON="."' tools/label-column.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/label-column.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

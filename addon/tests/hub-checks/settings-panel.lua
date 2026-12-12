@@ -9,7 +9,7 @@
 --   * Guild rules read by a member, changed by an officer;
 --   * every setting the old panel had is on a page, and what moved out of Settings is gone from it.
 --
---   luajit -e 'ADDON="."' tools/settings-panel.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/settings-panel.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -165,7 +165,7 @@ dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Data.lua")
 dofile(ADDON .. "/Core/Style.lua")
 dofile(ADDON .. "/Core/Utils.lua")
--- tools/settings-panel-forever.lua runs this whole harness again under the Forever style, with the
+-- hub-checks/settings-panel-forever.lua runs this whole harness again under the Forever style, with the
 -- client's atlases: its tabs, checkboxes and primary button wear the game's art.
 if STYLE == "forever" then
   local atlases = {}

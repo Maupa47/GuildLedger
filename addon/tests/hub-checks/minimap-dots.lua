@@ -1,7 +1,7 @@
 -- Turning off the guildmates-in-your-zone dots on the minimap (issue #271), run against the real
 -- Modules/GuildMap.lua. Until now they could not be turned off at all.
 --
---   luajit -e 'ADDON="."' tools/minimap-dots.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/minimap-dots.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

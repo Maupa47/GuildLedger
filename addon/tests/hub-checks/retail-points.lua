@@ -4,12 +4,12 @@
 --
 -- Retail has no Master Loot, but a guild still keeps points: boss-kill EP, manual awards, decay,
 -- standings and their export load there as on Forever, every guildmate keyed and named by their own
--- realm. Charging for an item happens when an award by trade is recorded (tools/retail-loot-council.lua),
+-- realm. Charging for an item happens when an award by trade is recorded (hub-checks/retail-loot-council.lua),
 -- never from Master Loot. The guild's loot system decides who may award an offered item, so on retail
 -- an officer's choice reaches every member (`guildcfg`/`lootsys`, newest stamp wins); Forever keeps the
 -- setting each client's own, as before. TMB is Classic only and is not offered on retail.
 --
---   luajit -e 'ADDON="."' tools/retail-points.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-points.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

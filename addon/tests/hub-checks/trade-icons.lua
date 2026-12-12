@@ -7,7 +7,7 @@
 -- LookingForGroup and "{rt8}" as text in Trade. The copy for those channels leaves the codes
 -- out. Anniversary flags no channel, and keeps every icon.
 --
---   luajit -e 'ADDON="."' tools/trade-icons.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/trade-icons.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

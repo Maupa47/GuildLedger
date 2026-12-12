@@ -8,7 +8,7 @@
 --   * LocalDate writes each language's names and layout, and English exactly as date() did;
 --   * every translated layout handed to LocalDate holds only conversions date() takes everywhere.
 --
---   luajit -e 'ADDON="."' tools/date-names.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/date-names.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

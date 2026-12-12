@@ -8,7 +8,7 @@
 -- these is an officer already, over GUILD, so the receiver now asks for both: an officer, as RX
 -- and AL always did, and the GUILD channel, since IsOfficerByName drops the realm.
 --
---   luajit -e 'ADDON="."' tools/comm-trust.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/comm-trust.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

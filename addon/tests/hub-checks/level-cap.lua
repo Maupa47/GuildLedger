@@ -4,7 +4,7 @@
 -- Forever stops at 60. Every "top level" check said 70, so a Forever guild of 60s had no
 -- raid-ready members on the dashboard, no ding, and a top level bracket nobody reached.
 --
---   luajit -e 'ADDON="."' tools/level-cap.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/level-cap.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

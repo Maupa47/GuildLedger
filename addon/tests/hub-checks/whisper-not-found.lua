@@ -14,7 +14,7 @@
 -- any addon whisper that does not note its target first, so a new one cannot let the line through either.
 -- Chat whispers a player sends (SendChatMessage) are not ours to hide: the line is their answer.
 --
---   luajit -e 'ADDON="."' tools/whisper-not-found.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/whisper-not-found.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

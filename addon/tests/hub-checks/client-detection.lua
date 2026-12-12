@@ -14,7 +14,7 @@
 -- attunement section, the /amazing help lines, the Settings consumable test and
 -- the command messages are one condition each and are checked in the game.
 --
---   luajit -e 'ADDON="."' tools/client-detection.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/client-detection.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

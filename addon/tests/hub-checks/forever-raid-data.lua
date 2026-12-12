@@ -6,7 +6,7 @@
 -- catalogue leaves empty on purpose; and the default roles were TBC's tank and healer first,
 -- where the site's Forever roles put damage first.
 --
---   luajit -e 'ADDON="."' tools/forever-raid-data.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/forever-raid-data.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

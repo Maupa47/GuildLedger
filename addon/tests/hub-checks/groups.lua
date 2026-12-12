@@ -5,7 +5,7 @@
 -- the leader alone, and only from a guildmate; the spot closes when the player joins, and with none
 -- left the listing comes down; and each client's catalogue has ids that cross the wire.
 --
---   luajit -e 'ADDON="."' tools/groups.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/groups.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -7,7 +7,7 @@
 -- guild's yet would otherwise send over it. Below them, the kinds of event the ranks under the
 -- officers create (issue #308).
 --
---   luajit -e 'ADDON="."' tools/officer-ranks-ui.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/officer-ranks-ui.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -135,7 +135,7 @@ check(AmazingHub.db.settings.officerMaxRank == 1 and #published == 0 and #printe
   "a client that is no longer an officer changes nothing and claims nothing")
 
 -- ── 3. The kinds the ranks below the officers create (issue #308) ─────────
--- Calendar's own rules are tools/event-kinds.lua's; here, that the boxes say the guild's choice and send it.
+-- Calendar's own rules are hub-checks/event-kinds.lua's; here, that the boxes say the guild's choice and send it.
 local chose, memberKinds
 AmazingHub.Calendar = {
   KINDS = { "RAID", "DUNGEON", "PVP", "FARM", "SOCIAL", "OTHER" },

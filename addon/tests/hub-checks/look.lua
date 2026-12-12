@@ -2,7 +2,7 @@
 -- record, told to the guild once per change. Runs the real Core/Core.lua, Core/Compat.lua,
 -- Core/Utils.lua and Modules/Look.lua under a stubbed Forever client and barber's chair.
 --
---   luajit -e 'ADDON="."' tools/look.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/look.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

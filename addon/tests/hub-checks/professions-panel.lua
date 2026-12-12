@@ -3,7 +3,7 @@
 -- stub: every method it does not model is a no-op, so the run catches what the panel calls on
 -- nil, formats wrongly or never reaches, not how it looks. The look is checked in game.
 --
---   luajit -e 'ADDON="."' tools/professions-panel.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/professions-panel.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

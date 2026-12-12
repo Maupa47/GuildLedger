@@ -8,7 +8,7 @@
 -- is checked (types, sizes, the id's alphabet); that it leaves the calendar when the site stops sending it inside the
 -- window, and only then; that a block without the field changes nothing; and that it travels to the other clients.
 --
---   luajit -e 'ADDON="."' tools/site-events.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/site-events.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

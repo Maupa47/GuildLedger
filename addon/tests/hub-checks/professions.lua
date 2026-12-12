@@ -2,7 +2,7 @@
 -- Core/Utils.lua, Modules/Professions.lua, Modules/ProfSync.lua and DataCollector's hooks, under a
 -- stubbed Forever client, a fixture catalog and a fake SyncService bus.
 --
---   luajit -e 'ADDON="."' tools/professions.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/professions.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -59,7 +59,7 @@ end
 function GetServerTime() return NOW end
 function time() return NOW end
 -- Each read is a minute after the last, so no roster update here is held as part of a burst
--- (AmazingHub:Coalesce, issue #324; tools/coalesce.lua tests the holding).
+-- (AmazingHub:Coalesce, issue #324; hub-checks/coalesce.lua tests the holding).
 local clock = 0
 function GetTime() clock = clock + 60; return clock end
 function IsInGuild() return true end

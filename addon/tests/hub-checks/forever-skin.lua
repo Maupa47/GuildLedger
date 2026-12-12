@@ -8,7 +8,7 @@
 -- ApplyFont enforces the type rules. It also checks the fonts and textures
 -- the skin ships are really in Media/.
 --
---   luajit -e 'ADDON="."' tools/forever-skin.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/forever-skin.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

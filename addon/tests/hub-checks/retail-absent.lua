@@ -6,14 +6,14 @@
 -- reserves (softres.it runs Classic raids only) and the look read in the barber's chair, which the site
 -- takes from the Armory on retail. This proves each one is absent on retail; that a slash verb reaching
 -- one says so instead of raising or saying nothing; that the site's modules and verbs are there since
--- issue #182, the loot history and its equity since issue #183 (tools/retail-loot.lua), and points and
--- the wishlist since issue #185 (tools/retail-points.lua, tools/retail-wishlist.lua); and that a boss
+-- issue #182, the loot history and its equity since issue #183 (hub-checks/retail-loot.lua), and points and
+-- the wishlist since issue #185 (hub-checks/retail-points.lua, hub-checks/retail-wishlist.lua); and that a boss
 -- whose name Midnight keeps secret neither raises nor is printed.
 --
 -- ponytail: the interface gates (the core's loot rules, the Settings quick buttons and officer tests,
 -- the roster's wishlist button, the export chooser) are one module check each and are checked in game.
 --
---   luajit -e 'ADDON="."' tools/retail-absent.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-absent.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

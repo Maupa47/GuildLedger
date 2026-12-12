@@ -5,7 +5,7 @@
 -- older does not fold the same pair, and its broadcast carries the other half every five minutes:
 -- taken back, merged again, announced again.
 --
---   luajit -e 'ADDON="."' tools/raid-merge-loop.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/raid-merge-loop.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

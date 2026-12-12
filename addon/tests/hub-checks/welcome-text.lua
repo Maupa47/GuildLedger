@@ -6,7 +6,7 @@
 -- own codes ("Welcome! | have fun") with a Lua error nobody saw: the welcome simply never came.
 -- Saving now says why a text cannot be sent, and a send that fails says so instead of vanishing.
 --
---   luajit -e 'ADDON="."' tools/welcome-text.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/welcome-text.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

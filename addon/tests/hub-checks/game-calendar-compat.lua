@@ -7,7 +7,7 @@
 -- where the addon looks. Creating is a guild event with sign-up, never an announcement (WoW: Forever
 -- has none, measured 2026-11-06). Nothing here is offered on TBC Anniversary or retail.
 --
---   luajit -e 'ADDON="."' tools/game-calendar-compat.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/game-calendar-compat.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

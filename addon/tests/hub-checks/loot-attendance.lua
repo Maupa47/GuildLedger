@@ -7,7 +7,7 @@
 -- not the core where the raider has the most raids. A core none of whose nights count (a 10 on Forever,
 -- or a core on its first raid) has no figure to judge by, and the raider keeps the old one.
 --
---   luajit -e 'ADDON="."' tools/loot-attendance.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/loot-attendance.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

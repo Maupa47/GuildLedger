@@ -1,6 +1,6 @@
 -- A pug is a guest of the night, not a member of the core (issue #340; amazinghub-web specs/085), run
 -- against the real Core, Compat, Utils, CoreManager, CompanionExport, CompanionImport and RaidTracker
--- under a stubbed client, with the site's fixture (tools/cores-fixture.txt).
+-- under a stubbed client, with the site's fixture (hub-checks/cores-fixture.txt).
 --
 --   * in a linked guild, "add" on a Discord core makes a guest; anywhere else, a member, as always;
 --   * whoever was on a Discord core with no record from the Discord becomes a guest who stays: nobody
@@ -9,7 +9,7 @@
 --   * a night's guests leave when the raid session ends, but those marked to stay;
 --   * guests travel between officers as changes, never removing another officer's.
 --
---   luajit -e 'ADDON="."' tools/core-guests.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/core-guests.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

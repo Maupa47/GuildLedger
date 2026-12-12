@@ -13,7 +13,7 @@
 -- kick line takes a key out), and waits a minute after login for the guild's settings; a trial whose
 -- member left is marked and counted nowhere.
 --
---   luajit -e 'ADDON="."' tools/trial-guild.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/trial-guild.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -169,7 +169,7 @@ local function join(name) fire("CHAT_MSG_SYSTEM", name .. " has joined the guild
 local function left(name) fire("CHAT_MSG_SYSTEM", name .. " has left the guild.") end
 local function kicked(name, by) fire("CHAT_MSG_SYSTEM", name .. " has been kicked out of the guild by " .. by .. ".") end
 -- Each roster here is its own burst: the clock stands still, and AmazingHub:Coalesce would hold every
--- update after the first (issue #324; tools/coalesce.lua tests the holding).
+-- update after the first (issue #324; hub-checks/coalesce.lua tests the holding).
 local function rosterUpdate()
   AmazingHub.State.coalesce.at.roster = nil
   fire("GUILD_ROSTER_UPDATE")

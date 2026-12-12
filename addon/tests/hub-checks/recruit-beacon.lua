@@ -1,7 +1,7 @@
 -- The full ad on the network (specs/071-o-recrutamento in amazinghub-web, Task B3), run against the real
 -- Core, Compat, Utils, LibDeflate, CompanionExport, CompanionImport, GuildFinder, RecruitBeacon and
--- AmzHubGossip, with the site's own strings: tools/recruit-fixture.txt (a GOSRECR1) and
--- tools/guild-ad-fixture.txt (a GOSGILD1 with a recruitAd), from tools/ in the web repo's encoders.
+-- AmzHubGossip, with the site's own strings: hub-checks/recruit-fixture.txt (a GOSRECR1) and
+-- hub-checks/guild-ad-fixture.txt (a GOSGILD1 with a recruitAd), from hub-checks/ in the web repo's encoders.
 --
 -- The rules: a CR3 lands as a normalized ad and its validity is cut to 72 hours ahead; a CR3 that is
 -- expired, or a CR2 that is, deletes nothing; a version from the future is refused; the seal comes
@@ -9,7 +9,7 @@
 -- break or a Han character reaches the screen inert, one line and cut by character; one sender cannot
 -- fill the cache; the officer's own ad is the site's, and old clients still get a CR2.
 --
---   luajit -e 'ADDON="."' tools/recruit-beacon.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/recruit-beacon.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

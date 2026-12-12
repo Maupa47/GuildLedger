@@ -10,7 +10,7 @@
 -- counts from the current one, and a date from the first look at the guild makes none; the /g line goes
 -- out once a day per person however many officers claim it.
 --
---   luajit -e 'ADDON="."' tools/birthdays.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/birthdays.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

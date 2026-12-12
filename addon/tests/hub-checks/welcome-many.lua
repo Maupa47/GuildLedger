@@ -7,7 +7,7 @@
 -- sent last while there is another; the Forever popup shows the line its click posts; and a client
 -- from before #419 still reads and writes the first one, `welcomeMessage`.
 --
---   luajit -e 'ADDON="."' tools/welcome-many.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/welcome-many.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

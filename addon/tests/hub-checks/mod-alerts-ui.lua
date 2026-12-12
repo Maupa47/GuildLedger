@@ -3,7 +3,7 @@
 -- draw the alerts and the rules, reuse their rows across repaints, draw nothing off screen, and their
 -- buttons reach the module (Warn hands the line to #403).
 --
---   luajit -e 'ADDON="."' tools/mod-alerts-ui.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/mod-alerts-ui.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -7,7 +7,7 @@
 -- can play (the site's lists), the class's own lit by default; the pick travels with the sign-up,
 -- and the officer who stores it keeps it only if the class can play it.
 --
---   luajit -e 'ADDON="."' tools/signup-role.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/signup-role.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

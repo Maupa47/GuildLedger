@@ -13,7 +13,7 @@
 --   * Back after N days offline: one line to the officer, once a return, with the threshold.
 --   * Nicknames: synced between officers (later wins, officers only), in the chat prefix.
 --
---   luajit -e 'ADDON="."' tools/note-dates.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/note-dates.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

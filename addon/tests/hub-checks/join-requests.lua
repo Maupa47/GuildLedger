@@ -14,7 +14,7 @@
 -- came from the site) and only from a click, text off the network is inert, one line and cut by
 -- character, and joinRequests is an optional field of the export that can fail alone.
 --
---   luajit -e 'ADDON="."' tools/join-requests.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/join-requests.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -143,7 +143,7 @@ AmazingHub.BanList = { IsBanned = function(_, name) return banned[name] end }
 local JR, Gossip, RB, Import, Companion = AmazingHub.JoinRequests, AmazingHub.AmzHubGossip, AmazingHub.RecruitBeacon,
   AmazingHub.CompanionImport, AmazingHub.Companion
 -- The module's invite, on a client that lets an addon invite. None that runs it does today (#256): its
--- button is hidden there (tools/guild-finder.lua), and what it would say instead is checked below.
+-- button is hidden there (hub-checks/guild-finder.lua), and what it would say instead is checked below.
 local sayInvite = AmazingHub.Compat.GuildInvite
 AmazingHub.Compat.GuildInvite = function(name) GuildInvite(name); return true end
 local S = AmazingHub.State.gossip

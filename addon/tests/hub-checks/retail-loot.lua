@@ -13,7 +13,7 @@
 -- readers come back with it: equity, the loot and equity exports, `/amazing equity`, the digest. Forever
 -- records nothing from that event, and its master-loot path and its grace are what they were.
 --
---   luajit -e 'ADDON="."' tools/retail-loot.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-loot.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -304,7 +304,7 @@ local digest = table.concat(AmazingHub.Digest:Build(NOW - 3600), "\n")
 check(digest:find("11 item(s) looted", 1, true), "the digest says how many items were looted: " .. digest)
 
 -- The verbs: equity answers; the loot master and soft reserves still say they are not here (points and
--- the wishlist are retail's since issue #185: tools/retail-points.lua, tools/retail-wishlist.lua).
+-- the wishlist are retail's since issue #185: hub-checks/retail-points.lua, hub-checks/retail-wishlist.lua).
 dofile(ADDON .. "/Core/Commands.lua")
 AmazingHub.ShowExportPopup = function() end
 local NOT_HERE = "Not available on this client."

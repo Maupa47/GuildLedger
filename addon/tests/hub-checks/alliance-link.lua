@@ -20,7 +20,7 @@
 --     nobody online; the guilds are learned from the channel, the mesh and the proofs; the relay
 --     asks back a newer holder and keeps a copy that came before the roster (issue #431).
 --
---   luajit -e 'ADDON="."' tools/alliance-link.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/alliance-link.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

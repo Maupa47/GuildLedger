@@ -8,7 +8,7 @@
 -- requests are keyed by their sender and closed only by an officer or their author; organizing
 -- runs only where the rank withdraws without limit, and puts a real tab in order.
 --
---   luajit -e 'ADDON="."' tools/guild-bank.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/guild-bank.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

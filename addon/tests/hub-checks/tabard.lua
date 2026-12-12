@@ -2,7 +2,7 @@
 -- Core/Compat.lua, with the values the retail client gave in game on 2026-10-29 (Forever's API is the
 -- same): GetGuildLogoInfo's colours as bytes and the emblem's style, GetGuildTabardFiles' six files.
 --
---   luajit -e 'ADDON="."' tools/tabard.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/tabard.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

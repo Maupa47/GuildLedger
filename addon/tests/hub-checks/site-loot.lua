@@ -1,6 +1,6 @@
 -- The raid's soft reserves, priorities and wishlists from the site (GOSROST1 v6, amazinghub-web #556; this
 -- repo's #385), run through the real CompanionImport under a stubbed client with the site's own fixture
--- (tools/roster-v6-fixture.txt, the output of its scripts/roster-v6-fixture.mts).
+-- (hub-checks/roster-v6-fixture.txt, the output of its scripts/roster-v6-fixture.mts).
 --
 --   * the fixture parses into the addon's own shapes, in `roster.loot`, with the hidden priorities' marker
 --     and the night's two places;
@@ -11,7 +11,7 @@
 --     bad name alone (minor 2), and never throws or lets a NaN into a saved table;
 --   * a v5 roster imports exactly as it did.
 --
---   luajit -e 'ADDON="."' tools/site-loot.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/site-loot.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

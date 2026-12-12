@@ -1,12 +1,12 @@
 -- The Discord's cores into the game (issue #135; amazinghub-web specs/041), run against the real
 -- Core, Compat, Utils, CoreManager, CompanionExport and CompanionImport under a stubbed client,
--- with a GOSCORE1 the site's own encoder made: tools/cores-fixture.txt, from
+-- with a GOSCORE1 the site's own encoder made: hub-checks/cores-fixture.txt, from
 -- packages/goscomp/test/make-cores.ts in amazinghub-web. Regenerate it there if the format changes.
 --
 -- The Discord owns who is on a core: whoever came from it is added and, once they leave it,
 -- removed; whoever an officer put on a core here is never touched by the import.
 --
---   luajit -e 'ADDON="."' tools/core-import.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/core-import.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -85,7 +85,7 @@ local function load(game)
   return AmazingHub.CoreManager
 end
 -- A core an officer made in game, as before the guild was linked: a linked guild creates none (#339,
--- tools/core-owner.lua), and these checks are about the import, not about who may create.
+-- hub-checks/core-owner.lua), and these checks are about the import, not about who may create.
 local function make(name)
   local link = AmazingHub.db.coreLink
   AmazingHub.db.coreLink = nil
@@ -148,7 +148,7 @@ for _, game in ipairs({ "anniversary", "forever" }) do
   local open = CM:OpenSlots("Nucleo Alfa")
   check(open.total == math.max(0, CM:GetRaidSize("Nucleo Alfa") - titulars), G("the open slots are the size less the titulars"))
   check(open.tank == math.max(0, CM:RaidTargets(CM:GetRaidSize("Nucleo Alfa")).tank - comp.roleCounts.tank), G("and per role, its target less who plays it"))
-  -- A pug is a guest of the night now (#340, tools/core-guests.lua): kept, apart from the members.
+  -- A pug is a guest of the night now (#340, hub-checks/core-guests.lua): kept, apart from the members.
   local carla = (AmazingHub.db.cores["Nucleo Alfa"].guests or {})[K("Carla")]
   check(alfa[K("Carla")] == nil and carla and carla.stay == true and carla.name == "Carla",
     G("whoever an officer put here stays, as a guest who stays"))

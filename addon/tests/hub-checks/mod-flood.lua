@@ -6,7 +6,7 @@
 -- among officers; the game's own links count as neither links nor capitals; nothing is read in a chat
 -- lockdown; the limits are the officers', newest stamp wins.
 --
---   luajit -e 'ADDON="."' tools/mod-flood.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/mod-flood.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

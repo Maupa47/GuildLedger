@@ -5,7 +5,7 @@
 -- chips were drawn below the rail. The grid takes a third column instead, so it stays five rows tall
 -- and every chip stays on the rail.
 --
---   luajit -e 'ADDON="."' tools/retail-rail.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-rail.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -8,7 +8,7 @@
 -- has none (absent, not null). The member sheet shows them, the vault only for this week, and the
 -- roster offers a column for them on retail alone. Forever reads none of it.
 --
---   luajit -e 'ADDON="."' tools/retail-mplus.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-mplus.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

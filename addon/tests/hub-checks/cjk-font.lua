@@ -6,7 +6,7 @@
 -- "Use the game's font" setting. There the client's font is now the only one; elsewhere nothing
 -- changes, the setting included.
 --
---   luajit -e 'ADDON="."' tools/cjk-font.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/cjk-font.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

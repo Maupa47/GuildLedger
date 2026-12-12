@@ -1,12 +1,12 @@
 -- The Iniciar raide button on screen (issue #400; the site's #603, spec 115): the owner's prompt, the Now tab's next
 -- raid and the Web tab, run against the real UI/WebPanel.lua, UI/Agora.lua, Helpers and CompanionImport on
--- tools/dashboard-layout.lua's stub frames (a method the stub does not know raises) under a WoW: Forever client.
+-- hub-checks/dashboard-layout.lua's stub frames (a method the stub does not know raises) under a WoW: Forever client.
 -- One label and one gate in all three: the step's label, greyed with the reason under it while it cannot run, never
 -- hidden in the prompt; "Raid ready" closes the prompt and is a state elsewhere; the Now tab shows the button only
 -- while a raid of the site is in its window and this player may lead its invites; the Web tab's Invite and Groups
 -- are the one button now.
 --
---   luajit -e 'ADDON="."' tools/raid-start-ui.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/raid-start-ui.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

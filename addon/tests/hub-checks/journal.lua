@@ -6,7 +6,7 @@
 -- entries never land; each one is kept once; thirty days and a thousand entries are the limit;
 -- the level milestones are the ones the guild website reads; and the opt-out travels with the broadcast.
 --
---   luajit -e 'ADDON="."' tools/journal.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/journal.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -3,7 +3,7 @@
 -- StaticPopup any more (its shared frames, tainted by an addon's dialog, block WoW: Forever's gamepad
 -- UI), and that a dialog still accepts, cancels, times out and hands its edit box over as one did.
 --
---   luajit -e 'ADDON="."' tools/dialog.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/dialog.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

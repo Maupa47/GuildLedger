@@ -10,7 +10,7 @@
 --   * EPGP: priority is EP / (GP + base), under the minimum EP comes last, an item's GP follows its slot
 --     and item level or the guild's own price, decay takes both sides, and the roll's end reads priority.
 --
---   luajit -e 'ADDON="."' tools/loot-points.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/loot-points.lua
 --
 -- Exits 1 on the first failed check.
 -- Exits 1 on the first failed check.

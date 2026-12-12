@@ -20,7 +20,7 @@
 --   * the core sign-up: one card a core with where the player stands always in sight (Cancel request
 --     shown with no hover), when it raids and who leads it, its loot rule in one line;
 --
---   luajit -e 'ADDON="."' tools/loot-window.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/loot-window.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

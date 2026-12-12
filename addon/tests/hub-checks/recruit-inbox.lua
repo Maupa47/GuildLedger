@@ -6,7 +6,7 @@
 -- it (only a reply after that waits), its Clear button empties it, and a reply older than two
 -- weeks is dropped.
 --
---   luajit -e 'ADDON="."' tools/recruit-inbox.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/recruit-inbox.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

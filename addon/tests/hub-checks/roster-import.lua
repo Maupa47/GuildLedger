@@ -1,11 +1,11 @@
 -- Feeds a real GOSROST1 string, produced by the website, through the real
 -- CompanionImport under stubbed WoW APIs.
 --
--- Same reason as tools/companion-payload.lua: the two halves of this format
+-- Same reason as hub-checks/companion-payload.lua: the two halves of this format
 -- live in different repositories, so the only way to know they agree is to run
 -- both. That round trip caught GOSCOMP1 missing its colon.
 --
---   lua5.1 -e 'ADDON="."' tools/roster-import.lua tools/roster-fixture.txt
+--   lua5.1 -e 'ADDON="."' ../tests/hub-checks/roster-import.lua ../tests/hub-checks/roster-fixture.txt
 --
 -- The fixture came out of the website's own encoder
 -- (packages/goscomp/test/make-roster.ts in amazinghub-web); regenerate it there if

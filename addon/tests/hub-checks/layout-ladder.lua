@@ -6,7 +6,7 @@
 -- inside and at the hysteresis, in both directions, plus the jumps a fast
 -- drag makes across several bands at once.
 --
---   luajit -e 'ADDON="."' tools/layout-ladder.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/layout-ladder.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

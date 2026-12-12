@@ -3,7 +3,7 @@
 -- starts. The list is in the code, so one release turns it on for everybody who never chose — and
 -- since #289 the journal and the founding are on: off, the site never heard of a founding.
 --
---   luajit -e 'ADDON="."' tools/launch-flags.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/launch-flags.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

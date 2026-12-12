@@ -1,9 +1,9 @@
 -- The interface's way into chat-only commands (issue #142), run against the real Core/Core.lua,
 -- Core/Compat.lua, Core/Data.lua, Core/Commands.lua, Modules/Mentions.lua and UI/FeaturePanels.lua
 -- on a stubbed UI: each new button in Settings does what its command does, through the same
--- function, and the commands still do it. tools/commands-in-ui.lua checks every command has a way in.
+-- function, and the commands still do it. hub-checks/commands-in-ui.lua checks every command has a way in.
 --
---   luajit -e 'ADDON="."' tools/commands-ui-click.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/commands-ui-click.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

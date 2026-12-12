@@ -10,7 +10,7 @@
 -- on connected realms never merge and nobody files a list under someone else's name. An item counts as
 -- delivered when the history has it as mine: personal loot, or an award recorded by trade.
 --
---   luajit -e 'ADDON="."' tools/retail-wishlist.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-wishlist.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

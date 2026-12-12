@@ -3,7 +3,7 @@
 -- Modules/AmzHubGossip.lua, Modules/GuildFinder.lua, Modules/RecruitBeacon.lua and Modules/JoinRequests.lua,
 -- resolved by the real ResolveGuildDB and booted by the real AmazingHub:InitModules, on a fake bus under
 -- AceComm and a fake clock. What the companion leaves (the site's list, the guild's block) stands in for
--- CompanionImport; tools/recruit-beacon.lua reads the same thing out of the site's own strings.
+-- CompanionImport; hub-checks/recruit-beacon.lua reads the same thing out of the site's own strings.
 --
 -- What only shows when they run together:
 --   * A guild keeps its own ad: an officer's CR3 over GUILD lands on every member, nobody asks for it
@@ -18,7 +18,7 @@
 --     the sender spell the name, the whole name and never a prefix.
 --   * NaN and inf off the network pass no check and reach no saved table.
 --
---   luajit -e 'ADDON="."' tools/recruit-network.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/recruit-network.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -7,7 +7,7 @@
 --   * a new core's points start from the guild's settings, not from nothing;
 --   * the Loot Tracker switch, off, records nothing.
 --
---   luajit -e 'ADDON="."' tools/loot-undo.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/loot-undo.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

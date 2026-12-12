@@ -1,14 +1,14 @@
 -- What the guild earned and its setup, in the game (issues #216, #217; amazinghub-web #245, #244), run
 -- against the real Core, Compat, Utils, CompanionExport, CompanionImport, Achievements, Activation and
 -- Digest under a stubbed client. The block is built here through LibDeflate as the site writes it:
--- tools/guild-block.lua reads the site's own string.
+-- hub-checks/guild-block.lua reads the site's own string.
 --
 -- What this holds: the addon judges no rule and shows what the block says; with no block the tab has
 -- nothing and the digest stays as it was; the setup card is for the GM and officers, reads two steps by
 -- itself and three from the site, hides for 30 days for who clicked, reminds every 3 days at most, and
 -- celebrates once. Only on Forever.
 --
---   luajit -e 'ADDON="."' tools/guild-achievements.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/guild-achievements.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -11,7 +11,7 @@
 -- list lifts the row it shows and nothing else, that every caller hands the ban list the whole name
 -- it has, and that Forever keeps the name alone.
 --
---   luajit -e 'ADDON="."' tools/retail-namesakes.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-namesakes.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -7,7 +7,7 @@
 -- them: a popup, a chat line only (popups off, or in an instance or combat), or not at all for
 -- a type they muted.
 --
---   luajit -e 'ADDON="."' tools/call-to-arms.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/call-to-arms.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

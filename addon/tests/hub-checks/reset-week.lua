@@ -8,9 +8,9 @@
 -- region's, that a client that does not say is the Americas, that lockouts and attendance follow it,
 -- that the raids panel groups its sessions by the same helper, and that the self-test compares the
 -- table with the client's own count of the seconds to the reset. the guild website keeps the same table
--- (packages/wow/src/reset.ts); tools/attendance-parity.lua checks the two to the digit.
+-- (packages/wow/src/reset.ts); hub-checks/attendance-parity.lua checks the two to the digit.
 --
---   luajit -e 'ADDON="."' tools/reset-week.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/reset-week.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

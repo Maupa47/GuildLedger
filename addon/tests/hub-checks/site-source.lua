@@ -13,7 +13,7 @@
 --   * the companion's stamp older than three days or missing (R18), a raid this client cannot stamp (R20),
 --     no site data, or somebody else's: nothing changes.
 --
---   luajit -e 'ADDON="."' tools/site-source.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/site-source.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

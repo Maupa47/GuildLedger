@@ -7,7 +7,7 @@
 -- ones count, never the 10s, known by the size the game gives on the way in, so the raids of
 -- 9 December work with no list of ids. Anniversary is unchanged.
 --
---   luajit -e 'ADDON="."' tools/forever-progression.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/forever-progression.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -6,7 +6,7 @@
 -- keeps { timer, click, heard, at } in AmazingHubDB.probeChannel. The channel always ends: after a verdict,
 -- after an error, after a join that never came. Nothing is ever said in a chat anybody else reads.
 --
---   luajit -e 'ADDON="."' tools/probe-channel.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/probe-channel.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

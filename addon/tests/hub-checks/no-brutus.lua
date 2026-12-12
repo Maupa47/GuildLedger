@@ -7,7 +7,7 @@
 -- It also checks the two renames a typo would break silently: the key binding's method and the
 -- Loot Master's addon-message prefix.
 --
---   luajit -e 'ADDON="."' tools/no-brutus.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/no-brutus.lua
 --
 -- Exits 1 on any failed check.
 ADDON = ADDON or "."

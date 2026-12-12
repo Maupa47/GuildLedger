@@ -5,7 +5,7 @@
 -- "n-" .. name, which a name with a surname breaks; Forever's own UI builds the exact filter as
 -- WHO_TAG_EXACT .. C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator(name).
 --
---   luajit -e 'ADDON="."' tools/who-name.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/who-name.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

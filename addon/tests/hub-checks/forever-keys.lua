@@ -8,7 +8,7 @@
 -- The roster keyed a member with this client's realm and a broadcast with the sender's, so a
 -- guildmate's data never met their roster line: "Player does not have Amazing Hub installed".
 --
---   luajit -e 'ADDON="."' tools/forever-keys.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/forever-keys.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

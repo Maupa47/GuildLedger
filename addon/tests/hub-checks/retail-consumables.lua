@@ -4,14 +4,14 @@
 -- one beside it.
 --
 -- Retail had no consumable check: the TBC table was all there was. It comes with Midnight's flask,
--- food and augment rune by spell id (tools/consumable_catalog.py, from the client's own data) and my
+-- food and augment rune by spell id (hub-checks/consumable_catalog.py, from the client's own data) and my
 -- own weapon's oil. Midnight keeps auras secret in combat and in instances, so the check reads out of
 -- combat (the ready check, before the pull), and whatever it could not read is unknown, never missing:
 -- no "missing" line, no penalty. A snapshot the pull takes in combat answers with the reading from the
 -- ready check. This proves all of it, that the score and the site count an unknown snapshot alike,
 -- that Forever still has no check, and that Anniversary's TBC verdict is the one it always was.
 --
---   luajit -e 'ADDON="."' tools/retail-consumables.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-consumables.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

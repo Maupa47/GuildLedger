@@ -2,7 +2,7 @@
 -- Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Modules/ModAlerts.lua and Modules/ModFlood.lua under a
 -- stubbed client whose server keeps the guild's chat (WoW: Forever, retail).
 --
---   luajit -e 'ADDON="."' tools/mod-away.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/mod-away.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

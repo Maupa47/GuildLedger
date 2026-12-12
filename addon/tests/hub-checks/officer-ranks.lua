@@ -8,7 +8,7 @@
 -- every client keeps the newest one an officer sent over GUILD. RX, AL, RR and the officer
 -- SyncService domains also ask for GUILD now, as the seven types of #78 do.
 --
---   luajit -e 'ADDON="."' tools/officer-ranks.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/officer-ranks.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -5,7 +5,7 @@
 --   * text that is not JSON answers nil at once. It used to stand still on a character it did not
 --     expect inside a list or an object, and the game froze with it.
 --
---   luajit -e 'ADDON="."' tools/json-decode.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/json-decode.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

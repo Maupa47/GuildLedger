@@ -6,7 +6,7 @@
 -- old or empty one wiped everybody's on every sync request, and an unlink came back with an old table.
 -- Now each alt is an entry with its own revision and a tombstone on unlink, and "AL" only merges.
 --
---   luajit -e 'ADDON="."' tools/alt-sync.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/alt-sync.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -1,9 +1,9 @@
 -- The Crafts tab (issue #389) built and driven like a user on WoW: Forever: the catalog (the
 -- Professions panel) beside the order queue, the queue a drawer in a narrow window, its cards
 -- acting on the orders, an item opened from anywhere, and the count on the window's tab. Same
--- permissive frame stub as tools/professions-panel.lua.
+-- permissive frame stub as hub-checks/professions-panel.lua.
 --
---   luajit -e 'ADDON="."' tools/crafts-tab.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/crafts-tab.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -316,7 +316,7 @@ AmazingHub:PaintCraftsBadge()
 check(tab.label.text == "Crafts" and laid == 2, "and says nothing once nothing does")
 
 -- ── The online mark ─────────────────────────────────────────────────────
--- A drawn dot: a "●" character drew as a box (the font has no such glyph; tools/font-glyphs.lua).
+-- A drawn dot: a "●" character drew as a box (the font has no such glyph; hub-checks/font-glyphs.lua).
 AmazingHub.RosterFrame = nil
 for _, o in pairs(AmazingHub.db.craftOrders) do o.st = "open" end
 AmazingHub:ShowCraftFor(2840)

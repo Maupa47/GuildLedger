@@ -6,7 +6,7 @@
 -- the list; a column this reader cannot use is skipped but kept; and anything stored that is not a
 -- list of keys reads as the default.
 --
---   luajit -e 'ADDON="."' tools/roster-columns.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/roster-columns.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

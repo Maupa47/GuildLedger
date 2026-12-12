@@ -5,7 +5,7 @@
 -- tab as it is and organized; needs and requests take a typed item; the bar under the game's bank
 -- docks and offers organizing only where the rank may.
 --
---   luajit -e 'ADDON="."' tools/guild-bank-panel.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/guild-bank-panel.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

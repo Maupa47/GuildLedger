@@ -7,7 +7,7 @@
 -- #269: Guild Roster Manager's tag, "Justice[Floyd]" on an alt and "Justice[M]" on a main with
 -- alts, as an option next to the "(alt of Floyd)" the addon already writes.
 --
---   luajit -e 'ADDON="."' tools/officer-call-alt-tag.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/officer-call-alt-tag.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

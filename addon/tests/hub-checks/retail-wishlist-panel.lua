@@ -6,7 +6,7 @@
 -- guild. This proves it fills on retail from the game's own db.lootPrios (a prio star on a guildmate who has
 -- one), and that the same panel on TBC Anniversary still reads them through LootMaster.
 --
---   luajit -e 'ADDON="."' tools/retail-wishlist-panel.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-wishlist-panel.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

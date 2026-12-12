@@ -7,7 +7,7 @@
 -- with "type /amazing rules" within the game's 255 bytes; a warning's template names a rule with {rule}; the
 -- companion export carries `rules`.
 --
---   luajit -e 'ADDON="."' tools/guild-rules.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/guild-rules.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -2,7 +2,7 @@
 -- Modules/GuildAnalytics.lua on stubbed frames: the Levels tab would hold one bar, so it steps
 -- aside, the others close up, and a panel on Levels goes back to Class.
 --
---   luajit -e 'ADDON="."' tools/analytics-tabs.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/analytics-tabs.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

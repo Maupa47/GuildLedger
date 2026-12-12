@@ -3,7 +3,7 @@
 -- one is read and cut again, my task shows when I target its boss out of combat and never without a
 -- task, in combat or twice, and the raid leader says a boss's note in raid chat in lines that fit.
 --
---   luajit -e 'ADDON="."' tools/raid-plan.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/raid-plan.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

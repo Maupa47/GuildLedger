@@ -7,7 +7,7 @@
 -- verbatim with other addons; it cannot call into AmazingHub). A file the TOC lists that is not on disk
 -- is a hit too.
 --
---   lua5.1 tools/compat-guard.lua            (from the repository root; CI runs it in the lint job)
+--   lua5.1 ../tests/hub-checks/compat-guard.lua   (from addon/AmazingHub; upstream's CI ran it in the lint job)
 local ROOT = ROOT or ADDON or "."
 local EXEMPT = { ["Core/Compat.lua"] = true, ["Core/Probe.lua"] = true, ["Modules/AmzHubNet.lua"] = true }
 

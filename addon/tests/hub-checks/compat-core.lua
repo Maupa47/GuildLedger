@@ -1,7 +1,7 @@
 -- Version-sensitive calls go through Core/Compat.lua (issue #10), run against the real
 -- Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Modules/DataCollector.lua, Modules/SpecChecker.lua,
 -- Modules/CommSystem.lua, Modules/LootMaster.lua, Modules/ConsumableChecker.lua,
--- Modules/CompanionExport.lua and tools/compat-guard.lua, under a stubbed TBC Anniversary client.
+-- Modules/CompanionExport.lua and hub-checks/compat-guard.lua, under a stubbed TBC Anniversary client.
 --
 -- The loop that matters on beta day one (the roster, your own character, sync with the other
 -- officers) called these APIs directly. One missing talent or profession function stopped
@@ -17,7 +17,7 @@
 -- argument, the caller's own tooltips being the only ones answered, and a miss that is the client
 -- being itself staying out of the start-up list while a real one does not.
 --
---   luajit -e 'ADDON="."' tools/compat-core.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/compat-core.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

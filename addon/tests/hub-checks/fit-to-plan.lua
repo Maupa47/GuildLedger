@@ -2,7 +2,7 @@
 -- Modules/CompanionImport.lua on WoW: Forever: who is outside the plan, that the bench and the leader
 -- never are, that only the raid leader may take people out, and that the removal goes through Compat.
 --
---   luajit -e 'ADDON="."' tools/fit-to-plan.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/fit-to-plan.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

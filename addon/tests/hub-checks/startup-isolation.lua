@@ -8,7 +8,7 @@
 -- tooltip scripts do not raise, that /amazing errors can always name what
 -- failed, and that the login line appears only when something went wrong.
 --
---   luajit -e 'ADDON="."' tools/startup-isolation.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/startup-isolation.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

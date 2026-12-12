@@ -7,7 +7,7 @@
 -- still; nothing else says anything. On WoW: Forever an addon's GuildSetMOTD is forbidden (seen in
 -- game), so saving the message of the day opens the game's guild panel instead.
 --
---   luajit -e 'ADDON="."' tools/version-notice.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/version-notice.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

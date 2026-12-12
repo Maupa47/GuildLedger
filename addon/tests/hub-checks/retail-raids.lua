@@ -7,7 +7,7 @@
 -- are not tracked at all. This proves that, the label the progression figures carry, and that the
 -- session says its difficulty when it starts; and that Forever keeps tracking every raid by size.
 --
---   luajit -e 'ADDON="."' tools/retail-raids.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-raids.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

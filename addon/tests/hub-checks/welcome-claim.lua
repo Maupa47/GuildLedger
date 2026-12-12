@@ -7,7 +7,7 @@
 -- guild, and CommSystem wrote into a table a member never had: a Lua error on every member
 -- running Amazing Hub, each time an officer welcomed somebody.
 --
---   luajit -e 'ADDON="."' tools/welcome-claim.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/welcome-claim.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

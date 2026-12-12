@@ -12,7 +12,7 @@
 -- website's `test/parity.test.ts` reads the file, feeds the nights to `standings()`
 -- and asserts the answers match to the digit.
 --
---   luajit -e 'ADDON="."' tools/attendance-parity.lua > .../apps/web/test/fixtures/attendance-parity.json
+--   luajit -e 'ADDON="."' ../tests/hub-checks/attendance-parity.lua > .../apps/web/test/fixtures/attendance-parity.json
 --
 -- Regenerate whenever either side's rule changes. A diff here is the two halves
 -- disagreeing, which is exactly what it is for.
@@ -20,7 +20,7 @@
 -- WoW: Forever counts by the raid's size, not its id (issue #90). With FOREVER set it prints
 -- the Forever fixture instead, the same nights moved into raids nobody listed:
 --
---   luajit -e 'ADDON="." FOREVER=true' tools/attendance-parity.lua > .../apps/web/test/fixtures/attendance-parity-forever.json
+--   luajit -e 'ADDON="." FOREVER=true' ../tests/hub-checks/attendance-parity.lua > .../apps/web/test/fixtures/attendance-parity-forever.json
 --
 -- Retail counts by difficulty, and Normal and Heroic in one week are two lockouts (issue #182).
 -- With RETAIL set it prints the retail fixture: the same nights as the site's parity test moves
@@ -28,14 +28,14 @@
 -- place, and Karazhan, the 10, at none. Same lockouts, same chances, so it checks that the answers
 -- are TBC's to the digit, and then the retail rules on nights of their own:
 --
---   luajit -e 'ADDON="." RETAIL=true' tools/attendance-parity.lua > .../apps/web/test/fixtures/attendance-parity-retail.json
+--   luajit -e 'ADDON="." RETAIL=true' ../tests/hub-checks/attendance-parity.lua > .../apps/web/test/fixtures/attendance-parity-retail.json
 --
 -- The lockout week is the region's, from its weekly reset (amazinghub-web#199): the fixtures above are the
 -- Americas', Tuesday 15:00 UTC. With REGION set to "eu" it prints the same nights counted from
 -- Europe's, Wednesday 04:00 UTC, where Core 3's Tuesday night is the last of its week, not the first
 -- of the next:
 --
---   luajit -e 'ADDON="." REGION="eu"' tools/attendance-parity.lua > .../apps/web/test/fixtures/attendance-parity-eu.json
+--   luajit -e 'ADDON="." REGION="eu"' ../tests/hub-checks/attendance-parity.lua > .../apps/web/test/fixtures/attendance-parity-eu.json
 ADDON = ADDON or "."
 REGION = REGION or "us"
 package.path = ADDON .. "/?.lua;" .. package.path

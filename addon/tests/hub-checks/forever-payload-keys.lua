@@ -8,7 +8,7 @@
 -- raiders and core rosters. Every receive path now localizes such keys. Anniversary keys, where
 -- a realm is part of who somebody is, pass through untouched.
 --
---   luajit -e 'ADDON="."' tools/forever-payload-keys.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/forever-payload-keys.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

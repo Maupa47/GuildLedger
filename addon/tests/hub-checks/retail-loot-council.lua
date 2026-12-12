@@ -15,7 +15,7 @@
 -- client's own duration strings. Only a guildmate's message over RAID is read, a link only when it is
 -- one item link; a secret one is never touched; a lockdown holds what is sent until it lifts.
 --
---   luajit -e 'ADDON="."' tools/retail-loot-council.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-loot-council.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

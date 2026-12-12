@@ -19,7 +19,7 @@
 -- same run every time, down to the number of checks, and a count held to a bound (the flood below) is
 -- one number, not whatever the table layout made of it this time.
 --
---   luajit -e 'ADDON="."' tools/gossip.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/gossip.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -275,7 +275,7 @@ local function client(name, o)
   source(env, "Modules/AmzHubGossip.lua")
   source(env, "Modules/RecruitBeacon.lua")
   env.AmazingHub.db = {}
-  -- The rules of the gossip are checked a second after a message; the queue's pace is tools/whisper-queue.lua's,
+  -- The rules of the gossip are checked a second after a message; the queue's pace is hub-checks/whisper-queue.lua's,
   -- and the fifty clients below run at the real one.
   if not o.realPace then
     local Q = env.AmazingHub.WhisperQueue

@@ -10,7 +10,7 @@
 -- entry. Each section says so when it is empty; gold is only the chips' rule; a redraw makes no new
 -- frames; and the scroll child stays well under the 15000px the client draws.
 --
---   luajit -e 'ADDON="."' tools/journal-layout.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/journal-layout.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

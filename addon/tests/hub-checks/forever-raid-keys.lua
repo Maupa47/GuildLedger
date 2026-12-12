@@ -5,7 +5,7 @@
 -- Hyjal Summit. A Forever night stamped with TBC's "hyjal" would be matched to nothing, or to the
 -- wrong raid; one with no key at all is matched by the site from the instance's name.
 --
---   luajit -e 'ADDON="."' tools/forever-raid-keys.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/forever-raid-keys.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

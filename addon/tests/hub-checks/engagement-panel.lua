@@ -5,7 +5,7 @@
 -- grew to thousands of frames, until `{ content:GetChildren() }` blew the Lua stack on every report.
 -- The rows are reused now, and nothing is drawn while the tab is off screen.
 --
---   luajit -e 'ADDON="."' tools/engagement-panel.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/engagement-panel.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

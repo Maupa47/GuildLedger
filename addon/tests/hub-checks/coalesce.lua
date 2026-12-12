@@ -10,7 +10,7 @@
 --   * /amazing sync asks with NOW, everything else with ALL;
 --   * AmazingHub.Perf counts, times, sorts and resets, and says what the game's profiler says.
 --
---   luajit -e 'ADDON="."' tools/coalesce.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/coalesce.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

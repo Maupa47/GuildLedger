@@ -9,7 +9,7 @@
 -- spec sets the role a member starts in, melee or ranged by the spec, and that Forever and
 -- Anniversary keep their lists and their class roles.
 --
---   luajit -e 'ADDON="."' tools/retail-core.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-core.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

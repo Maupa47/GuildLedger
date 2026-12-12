@@ -7,7 +7,7 @@
 -- addon's calendar shows. "No longer on the website" is inferred from the companion's inbox, which also
 -- drops raids past its cap of ten and its four weeks: neither may read as cancelled.
 --
---   luajit -e 'ADDON="."' tools/game-calendar.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/game-calendar.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

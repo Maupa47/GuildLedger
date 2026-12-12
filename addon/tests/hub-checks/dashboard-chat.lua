@@ -1,12 +1,12 @@
 -- The Now cards' guild chat (issue #126), run against the real UI/Dashboard.lua and the Helpers it
--- draws with, on tools/dashboard-layout.lua's stub client (#377).
+-- draws with, on hub-checks/dashboard-layout.lua's stub client (#377).
 --
 -- The big card under the others was "Guild activity", which repeated the Activity column beside
 -- it and stood mostly empty. It is the guild's chat now: the feed Guild > Chat shows, with its
 -- channel tabs and its box, and the arrow opens Guild > Chat. Since #377 it is one of the equal
 -- cards of the grid, lit under the mouse as the others are.
 --
---   luajit -e 'ADDON="."' tools/dashboard-chat.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/dashboard-chat.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -22,7 +22,7 @@ panel:SetSize(640, 516)
 local refresh = AmazingHub:CreateDashboardPanel(panel)
 check(pcall(refresh) and pcall(refresh), "the Now cards draw, twice")
 
--- The feed itself, channel tabs included, is Guild > Chat's, tested in tools/window-shell.lua: here
+-- The feed itself, channel tabs included, is Guild > Chat's, tested in hub-checks/window-shell.lua: here
 -- only how the card uses it.
 local card, titles = nil, {}
 for _, c in ipairs(panel.dash.cards) do

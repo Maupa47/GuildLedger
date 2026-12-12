@@ -10,7 +10,7 @@
 --     their |r, textures, |n and newlines, and the spaces at either end of a fragment;
 -- and that the TOC loads every file.
 --
---   luajit -e 'ADDON="."' tools/locales.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/locales.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

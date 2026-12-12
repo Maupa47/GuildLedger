@@ -3,7 +3,7 @@
 -- WoW: Forever (the whole name with its surname, UnitName gives the first name only), TBC Anniversary and
 -- retail (Name-Realm).
 --
---   luajit -e 'ADDON="."' tools/raid-owner.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/raid-owner.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

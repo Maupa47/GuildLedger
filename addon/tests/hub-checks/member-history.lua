@@ -10,7 +10,7 @@
 -- at an invite, a join and a whisper; the log gains rejoins, level ups, note changes and returns from
 -- inactivity; the log and the former members export with English headers.
 --
---   luajit -e 'ADDON="."' tools/member-history.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/member-history.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -13,7 +13,7 @@
 --     Disenchant button is as it was;
 --   * the officer's exceptions go through LootRule, and the editor draws.
 --
---   luajit -e 'ADDON="."' tools/loot-exceptions.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/loot-exceptions.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

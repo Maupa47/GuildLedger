@@ -4,7 +4,7 @@
 -- them and a Hangul or Han one three, so a cut fell in the middle of a letter and drew garbage.
 -- That is four of the game's ten languages, and the names their players carry.
 --
---   luajit -e 'ADDON="."' tools/utf8-cut.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/utf8-cut.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

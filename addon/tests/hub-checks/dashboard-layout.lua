@@ -11,10 +11,10 @@
 -- carries what it did: the answer to the next event, readiness or the raids countdown, the pulse,
 -- recruitment, loot, the chat, and the guild's setup over the grid while it is due.
 --
--- tools/dashboard-chat.lua, dashboard-countdown.lua and dashboard-recruit.lua load this file with
+-- hub-checks/dashboard-chat.lua, dashboard-countdown.lua and dashboard-recruit.lua load this file with
 -- DASHBOARD_KIT set, for its stub client alone.
 --
---   luajit -e 'ADDON="."' tools/dashboard-layout.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/dashboard-layout.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -137,7 +137,7 @@ function M:GetRegions()
 end
 for _, name in ipairs({ "SetShadowOffset", "SetShadowColor", "SetHorizTile", "SetVertTile", "SetTexCoord",
                         "SetJustifyV", "SetClipsChildren", "UnregisterEvent",
-                        -- A popup's (tools/raid-start-ui.lua: the raid owner's prompt)
+                        -- A popup's (hub-checks/raid-start-ui.lua: the raid owner's prompt)
                         "SetFrameStrata", "SetMovable", "RegisterForDrag", "StartMoving", "StopMovingOrSizing",
                         "Raise" }) do
   M[name] = function() end
@@ -234,7 +234,7 @@ function kit.client(opts)
   UI.OpenWindow = function(_, tab, sub, filter) kit.opened = { tab, sub, filter } end
   dofile(ADDON .. "/UI/Agora.lua")
   dofile(ADDON .. "/UI/Dashboard.lua")
-  -- The chat card's feed is UI/CommunityPanel.lua's, tested with Guild > Chat (tools/window-shell.lua).
+  -- The chat card's feed is UI/CommunityPanel.lua's, tested with Guild > Chat (hub-checks/window-shell.lua).
   kit.feeds, kit.feedRefreshed = {}, 0
   function AmazingHub:CreateGuildChatFeed(parent)
     kit.feeds[#kit.feeds + 1] = parent

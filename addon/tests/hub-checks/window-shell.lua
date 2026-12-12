@@ -13,7 +13,7 @@
 -- loading states, refreshes on its ticker and on roster events, and every row
 -- opens its screen with its filter.
 --
---   luajit -e 'ADDON="."' tools/window-shell.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/window-shell.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -224,7 +224,7 @@ end
 local NOW = 1757800000
 function GetServerTime() return NOW end
 -- Each read is a minute after the last, so no roster update here is held as part of a burst
--- (AmazingHub:Coalesce, issue #324; tools/coalesce.lua tests the holding).
+-- (AmazingHub:Coalesce, issue #324; hub-checks/coalesce.lua tests the holding).
 local clock = 0
 function GetTime() clock = clock + 60; return clock end
 time = function(t) if t then return os.time(t) end return NOW end
@@ -273,7 +273,7 @@ AmazingHub.SelfTest = { Register = function(_, name, fn) selftests[name] = fn en
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Data.lua")
 dofile(ADDON .. "/Core/Style.lua")
--- tools/window-shell-forever.lua runs this whole harness again under the Forever style (#122).
+-- hub-checks/window-shell-forever.lua runs this whole harness again under the Forever style (#122).
 if STYLE == "forever" then
   local atlases = {}
   for line in io.lines(ADDON .. "/../tests/hub-checks/data/forever-atlas-elements.txt") do
@@ -1133,7 +1133,7 @@ local nowTicker = liveTicker(1)
 check(nowTicker ~= nil, "its clock ticks every second while on screen")
 now:SetSize(976, 520)
 flush()
--- The column and the cards as the approved sketch (#377); tools/dashboard-layout.lua checks the
+-- The column and the cards as the approved sketch (#377); hub-checks/dashboard-layout.lua checks the
 -- grid itself. The tab scrolls: its child stops the scroll bar's gutter short.
 -- Every Now tab builds its cards with it (each window this harness opened did): count from here.
 local nowW, dashBuilds = 976 - UI.SCROLL_GUTTER, built.CreateDashboardPanel
@@ -1382,7 +1382,7 @@ do
   check(cal.selectedKey == 20260115, "opening the calendar without a day leaves the selection alone")
 
   -- The event editor (#308): only the kinds this rank creates, and a dungeon from the game's list.
-  -- Calendar's own rules are tools/event-kinds.lua's.
+  -- Calendar's own rules are hub-checks/event-kinds.lua's.
   local Cal = AmazingHub.Calendar
   Cal.KINDS, Cal.REPEATS = { "RAID", "DUNGEON", "PVP", "FARM", "SOCIAL", "OTHER" }, { "none" }
   Cal.SizesFor = function(k, sizes) return k == "DUNGEON" and { 5 } or sizes end

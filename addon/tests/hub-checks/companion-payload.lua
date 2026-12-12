@@ -8,14 +8,14 @@
 -- test. The first run of this caught the addon emitting `GOSCOMP1` where the
 -- decoder wanted `GOSCOMP1:`.
 --
---   lua5.1 -e 'ADDON="."' tools/companion-payload.lua > /tmp/addon-v2.txt
+--   lua5.1 -e 'ADDON="."' ../tests/hub-checks/companion-payload.lua > /tmp/addon-v2.txt
 --
 -- Regenerate the fixture whenever the payload changes shape, and expect the
 -- web test to need updating with it — that is the point.
 --
 -- With PACK set it prints the character's own pack instead (the site's specs/070):
 --
---   lua5.1 -e 'ADDON="."; PACK=true' tools/companion-payload.lua > /tmp/addon-pack.txt
+--   lua5.1 -e 'ADDON="."; PACK=true' ../tests/hub-checks/companion-payload.lua > /tmp/addon-pack.txt
 ADDON = ADDON or "."
 package.path = ADDON .. "/?.lua;" .. package.path
 
@@ -344,9 +344,9 @@ AmazingHub.db.raidTracker.sessions[NIGHT].size = nil
 AmazingHub.Client.isAnniversary = true
 
 -- v10 (issue #182) is retail's: the region, the guild's home realm and each session's difficulty
--- (tools/retail-site.lua). The other games send what they sent at v9: no region, no difficulty.
+-- (hub-checks/retail-site.lua). The other games send what they sent at v9: no region, no difficulty.
 assert(anniversary.v >= 13, "the payload that carries joinRequests is v13")
--- v13 (amazinghub#245): what the guild holds of the people who asked to join; absent without any (tools/join-requests.lua
+-- v13 (amazinghub#245): what the guild holds of the people who asked to join; absent without any (hub-checks/join-requests.lua
 -- runs the rest of it), and a bug in it is left out of the export alone.
 assert(anniversary.joinRequests == nil, "no joinRequests without the module, and none without requests")
 AmazingHub.JoinRequests = { ForExport = function() return { { id = "abc123DEF4", character = "Marta Vilar", at = NOW, status = "open" } } end }
@@ -452,7 +452,7 @@ do
   for key in pairs(by) do assert(noMain(by, json, key), "a link that links nobody sends no main for " .. key) end
   AmazingHub.db.altLinks = nil
 end
--- v12 (issue #205) starts the WoW: Forever guild feed: no journal outside Forever (tools/journal.lua).
+-- v12 (issue #205) starts the WoW: Forever guild feed: no journal outside Forever (hub-checks/journal.lua).
 assert(anniversary.journal == nil, "no journal on TBC Anniversary")
 
 -- v11 (issue #203): the site reads "not listed" as "left the guild" only from a whole roster.

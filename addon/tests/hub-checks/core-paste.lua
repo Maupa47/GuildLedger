@@ -1,7 +1,7 @@
 -- The guild's cores by a pasted code (issue #347; amazinghub-web specs/085): a GOSCORE1 copied from the
 -- site goes into the same box as a raid's GOSROST1 and is imported exactly as the inbox's is, run
 -- against the real Core, Compat, Utils, CoreManager, CompanionExport and CompanionImport under a
--- stubbed client, with the site's own fixture (tools/cores-fixture.txt).
+-- stubbed client, with the site's own fixture (hub-checks/cores-fixture.txt).
 --
 --   * pasted = inbox: the same package lands the same way, one code path;
 --   * every refusal says why: the companion off, not an officer, a damaged code, another guild,
@@ -9,7 +9,7 @@
 --   * newest wins by the package's `at`;
 --   * whoever pasted sends the lists to the officers online at once.
 --
---   luajit -e 'ADDON="."' tools/core-paste.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/core-paste.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

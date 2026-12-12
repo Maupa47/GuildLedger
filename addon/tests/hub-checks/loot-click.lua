@@ -7,7 +7,7 @@
 -- wishlist lines. On Forever those print for the loot master only, the countdown is not
 -- scheduled (the raiders' popup counts down), and ending the roll by its button still announces.
 --
---   luajit -e 'ADDON="."' tools/loot-click.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/loot-click.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

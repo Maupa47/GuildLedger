@@ -8,7 +8,7 @@
 -- kind, and a client before this never hears it: it goes on taking every kind, as it did. A Dungeon event
 -- picks its dungeon from the game's list, the guild website's own.
 --
---   luajit -e 'ADDON="."' tools/event-kinds.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/event-kinds.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

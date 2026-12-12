@@ -10,7 +10,7 @@
 -- was where the module is there. (Retail has its own consumable check since issue #187, and its
 -- consumables column with it.)
 --
---   luajit -e 'ADDON="."' tools/retail-leftovers.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-leftovers.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

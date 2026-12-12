@@ -13,8 +13,8 @@
 --     apps/web/lib/core-receipt.ts `cleanReceipt` / `isName`, and must be kept in step with it. What
 --     it leaves out goes to /amazing errors.
 --
---   luajit -e 'ADDON="."' tools/core-receipt.lua
---   RECEIPTS_OUT=/path/receipts.txt luajit -e 'ADDON="."' tools/core-receipt.lua   -- also writes each
+--   luajit -e 'ADDON="."' ../tests/hub-checks/core-receipt.lua
+--   RECEIPTS_OUT=/path/receipts.txt luajit -e 'ADDON="."' ../tests/hub-checks/core-receipt.lua   -- also writes each
 --     receipt as "label<TAB>json", to run once through the site's real cleanReceipt
 --
 -- Exits 1 on the first failed check.

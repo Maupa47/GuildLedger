@@ -1,7 +1,7 @@
 -- Guild Analytics' "Max level only" filter (issue #137), run against the real
 -- Modules/GuildAnalytics.lua. The cap is the game's (AmazingHub.Client.maxLevel).
 --
---   luajit -e 'ADDON="."' tools/analytics-filter.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/analytics-filter.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

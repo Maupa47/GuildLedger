@@ -1,6 +1,6 @@
 -- The guild's block into the game (issue #215; amazinghub-web #259), run against the real Core, Compat,
 -- Utils, CompanionExport, CompanionImport, Founding, Milestones and Digest under a stubbed client,
--- with a GOSGILD1 the site's own encoder made: tools/guild-fixture.txt, from
+-- with a GOSGILD1 the site's own encoder made: hub-checks/guild-fixture.txt, from
 -- packages/goscomp/test/make-guild.ts in amazinghub-web. Regenerate it there if the format changes.
 --
 -- What this holds: a block is read only for this guild, under a week old, with the companion on, and
@@ -8,7 +8,7 @@
 -- with nothing from the site it stays as it was; an event the site tells is not told twice; the
 -- site's founding is kept by the same order as the GM's, and only the GM's client tells the guild.
 --
---   luajit -e 'ADDON="."' tools/guild-block.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/guild-block.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -24,7 +24,7 @@ end
 
 local FIXTURE = io.open(ADDON .. "/../tests/hub-checks/guild-fixture.txt", "rb"):read("*a")
 -- The recruiting strings (specs/071), made by the site's own encoders: a GOSGILD1 with a recruitAd, and the
--- public GOSRECR1 list for Forever and for retail. See tools/recruit-beacon.lua.
+-- public GOSRECR1 list for Forever and for retail. See hub-checks/recruit-beacon.lua.
 local GUILD_AD = io.open(ADDON .. "/../tests/hub-checks/guild-ad-fixture.txt", "rb"):read("*a")
 local RECRUIT = io.open(ADDON .. "/../tests/hub-checks/recruit-fixture.txt", "rb"):read("*a")
 local RECRUIT_RETAIL = io.open(ADDON .. "/../tests/hub-checks/recruit-retail-fixture.txt", "rb"):read("*a")

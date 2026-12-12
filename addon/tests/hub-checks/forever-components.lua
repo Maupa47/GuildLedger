@@ -10,7 +10,7 @@
 -- toggle's resting colour, a checkbox's onChanged), that no
 -- button glows and that text is never outlined.
 --
---   luajit -e 'ADDON="."' tools/forever-components.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/forever-components.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

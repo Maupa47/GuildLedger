@@ -11,7 +11,7 @@
 -- by name and realm, a planned raid matches a night only on the same difficulty, and a package of
 -- cores is this guild's by its home realm.
 --
---   luajit -e 'ADDON="."' tools/retail-site.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-site.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

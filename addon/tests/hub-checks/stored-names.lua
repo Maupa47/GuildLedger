@@ -7,7 +7,7 @@
 -- seeded before the French existed read "Purge inactive" for good. Both are now shown through
 -- L, and every screen that showed them raw is checked here.
 --
---   luajit -e 'ADDON="."' tools/stored-names.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/stored-names.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

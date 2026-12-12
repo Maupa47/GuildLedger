@@ -7,7 +7,7 @@
 -- offered again at every login; accepting it as an officer was refused by LinkAlt and still
 -- printed "Linked", and a member's accept made a loop and was wiped by the next officer list.
 --
---   luajit -e 'ADDON="."' tools/alt-autodetect.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/alt-autodetect.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -17,7 +17,7 @@
 --   * the card: a main with three alts names the three in class colour with the online ones marked,
 --     officers see the sheet and the notes, members do not, and a hover never reads the roster.
 --
---   luajit -e 'ADDON="."' tools/officer-sheet.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/officer-sheet.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

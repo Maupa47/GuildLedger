@@ -9,7 +9,7 @@
 -- ("Chaupa Costa": UnitName gives the first name only) whose inbox holds encoded GOSROST1 blocks, with a clock and
 -- timers the test moves by hand.
 --
---   luajit -e 'ADDON="."' tools/raid-prompt.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/raid-prompt.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

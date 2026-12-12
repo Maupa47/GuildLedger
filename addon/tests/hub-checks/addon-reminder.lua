@@ -11,7 +11,7 @@
 -- has AmazingHub but no Discord, filtered by what they lack, and the whisper says the matching text; without
 -- it, the list is the AmazingHub one, as before.
 --
---   luajit -e 'ADDON="."' tools/addon-reminder.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/addon-reminder.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

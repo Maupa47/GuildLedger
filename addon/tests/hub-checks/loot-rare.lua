@@ -12,7 +12,7 @@
 --   * "Suicide Kings" and "Karma" as loot systems of the picker;
 --   * the points window and the rule editor draw them.
 --
---   luajit -e 'ADDON="."' tools/loot-rare.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/loot-rare.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

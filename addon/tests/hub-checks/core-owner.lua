@@ -1,6 +1,6 @@
 -- Who owns the guild's cores (issue #339; amazinghub-web specs/085), run against the real Core, Compat,
 -- Utils, CoreManager, CompanionExport and CompanionImport under a stubbed client, with the site's
--- fixture (tools/cores-fixture.txt).
+-- fixture (hub-checks/cores-fixture.txt).
 --
 --   * a guild that imported a GOSCORE1 with cores is linked: the game creates no core (the panel, the
 --     raid's tag, a sign-up, another officer's roster), only the import does; a guild that never did
@@ -11,7 +11,7 @@
 --   * an empty package, or the last Discord core given back, gives creating back; 30 days with no
 --     package tell the officer once and offer to create in game again.
 --
---   luajit -e 'ADDON="."' tools/core-owner.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/core-owner.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

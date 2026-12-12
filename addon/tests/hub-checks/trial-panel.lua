@@ -3,9 +3,9 @@
 --
 -- The officer sets the guild's trial length and its switch for new members here, and a trial whose
 -- time is up reads "ready to review", first in the list, with approve and deny, whatever word an older
--- client stored. tools/trial-guild.lua covers the rules; this covers the panel that drives them.
+-- client stored. hub-checks/trial-guild.lua covers the rules; this covers the panel that drives them.
 --
---   luajit -e 'ADDON="."' tools/trial-panel.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/trial-panel.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

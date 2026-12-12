@@ -9,7 +9,7 @@
 -- (cloak and wrist enchants are gone; issue #177), and an item
 -- level's colour band would be stale every season, so it is neutral there. Forever keeps its rules.
 --
---   luajit -e 'ADDON="."' tools/retail-gear.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-gear.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

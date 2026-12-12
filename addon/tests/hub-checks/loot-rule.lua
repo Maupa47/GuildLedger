@@ -9,7 +9,7 @@
 --   * a rule this client cannot read whole is refused, and the loot system's stays in force;
 --   * the guild's own rule, once an officer saves one, is the one in force.
 --
---   luajit -e 'ADDON="."' tools/loot-rule.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/loot-rule.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

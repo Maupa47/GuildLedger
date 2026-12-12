@@ -7,7 +7,7 @@
 -- the TraitNode table of build 1.60.1.70009: if the reading of the layout is wrong, it is
 -- wrong here.
 --
---   luajit -e 'ADDON="."' tools/forever-spec.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/forever-spec.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

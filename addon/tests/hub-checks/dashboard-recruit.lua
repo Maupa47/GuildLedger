@@ -1,11 +1,11 @@
 -- The Now cards' recruitment card with the module switched off (issue #84), run against the real
--- UI/Dashboard.lua and the Helpers it draws with, on tools/dashboard-layout.lua's stub client (#377).
+-- UI/Dashboard.lua and the Helpers it draws with, on hub-checks/dashboard-layout.lua's stub client (#377).
 --
 -- With Recruitment off in Settings, the card still said "Guild is recruiting" and offered a
 -- green "Helping" button (or the officer's "Broadcast now") for popups that would never come.
 -- Since #377 both are ghost links, and "Helping" is the selected one.
 --
---   luajit -e 'ADDON="."' tools/dashboard-recruit.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/dashboard-recruit.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

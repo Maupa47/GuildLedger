@@ -10,9 +10,9 @@
 --   * a group with the elenco's pool earns and is charged in the elenco's pool, and tells the other
 --     officers so; one with its own pool, as always; a snapshot or queue of the group's own pool from a
 --     client without the tree leaves the elenco's alone; a cycle keeps each core's own pool.
---     (The pool an item is given and undone in: tools/loot-cores.lua.)
+--     (The pool an item is given and undone in: hub-checks/loot-cores.lua.)
 --
---   luajit -e 'ADDON="."' tools/core-tree.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/core-tree.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

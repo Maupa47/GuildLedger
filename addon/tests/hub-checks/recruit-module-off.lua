@@ -7,7 +7,7 @@
 -- relayed; the popups stay off. And an officer whose rank arrived late, already running the
 -- member's popups, does not get the officer's on top of them.
 --
---   luajit -e 'ADDON="."' tools/recruit-module-off.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/recruit-module-off.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

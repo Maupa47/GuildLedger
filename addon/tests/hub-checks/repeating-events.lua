@@ -7,7 +7,7 @@
 -- same series in reach the same events instead of two copies. The calendar holds the next four weeks
 -- and an officer's client fills the rest in as days pass.
 --
---   luajit -e 'ADDON="."' tools/repeating-events.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/repeating-events.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

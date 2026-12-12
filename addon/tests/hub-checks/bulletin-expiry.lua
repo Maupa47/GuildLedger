@@ -10,7 +10,7 @@
 -- not been told about, once; with the digest off, or on the first login, a chat line does, and a
 -- notice that arrives after the login is told in the chat.
 --
---   luajit -e 'ADDON="."' tools/bulletin-expiry.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/bulletin-expiry.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

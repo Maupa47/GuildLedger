@@ -9,7 +9,7 @@
 -- that the start-up passes leave two connected-realm namesakes alone; that the alliance bridge
 -- hashes the whole key; and that Forever and Anniversary keep their rules.
 --
---   luajit -e 'ADDON="."' tools/retail-keys.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-keys.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -6,7 +6,7 @@
 -- The Roster tab, the Now tab, the footer and the member card are redesigned next and are not listed
 -- yet; add a file here once its screen is converted.
 --
---   luajit -e 'ADDON="."' tools/visual-fundamentals.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/visual-fundamentals.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

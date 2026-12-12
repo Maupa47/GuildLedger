@@ -4,7 +4,7 @@
 -- CoreManager knew TBC's 10 and 25 only, and its setter turned anything but 10 into 25: a
 -- WoW: Forever guild, whose raids are 10 and 20 with Onyxia at 40, could plan for neither.
 --
---   luajit -e 'ADDON="."' tools/core-sizes.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/core-sizes.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

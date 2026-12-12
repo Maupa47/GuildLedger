@@ -8,7 +8,7 @@
 -- old CR2 ad still shows (heard, never verified), and nothing off the network can open a colour
 -- code, run onto a second line or be cut in the middle of a character.
 --
---   luajit -e 'ADDON="."' tools/guild-finder.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/guild-finder.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -549,7 +549,7 @@ AmazingHub.Client.classes = gameClasses
 
 -- ── The request form (Task B4), over the REAL JoinRequests ──────────────────────────────────────────
 -- A stand-in once hid a form that did nothing for a guild heard only by CR2; the module is the real one.
--- The officer's list below is drawn over a stand-in: its rules are tools/join-requests.lua's.
+-- The officer's list below is drawn over a stand-in: its rules are hub-checks/join-requests.lua's.
 function GetTime() return 1 end
 function time() return NOW end   -- AmazingHub:TimeAgo reads the clock
 function UnitLevel() return 12 end

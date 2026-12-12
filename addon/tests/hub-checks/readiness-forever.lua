@@ -6,7 +6,7 @@
 -- missing enchant warn and still count. CASES is the table the guild website's readiness test runs too
 -- (apps/web, amazinghub-web #253): change one, change both.
 --
---   luajit -e 'ADDON="."' tools/readiness-forever.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/readiness-forever.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

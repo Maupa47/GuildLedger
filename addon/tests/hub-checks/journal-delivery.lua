@@ -17,7 +17,7 @@
 -- keeps telling the guild its own week while it is online, so an officer who was not there for it,
 -- or for whom it was lost, gets it without waiting for another login.
 --
---   luajit -e 'ADDON="."' tools/journal-delivery.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/journal-delivery.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

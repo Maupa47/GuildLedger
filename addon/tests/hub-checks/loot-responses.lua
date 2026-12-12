@@ -17,7 +17,7 @@
 --   * the loot master types in the answer of a raider with no addon;
 --   * the officer's changes to the answers go through LootRule, and the windows draw.
 --
---   luajit -e 'ADDON="."' tools/loot-responses.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/loot-responses.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -9,7 +9,7 @@
 -- handled; that no member note is ever stored; that the summary says what the
 -- record holds; and that the event list keeps up with the addon's source.
 --
---   luajit -e 'ADDON="."' tools/probe.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/probe.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

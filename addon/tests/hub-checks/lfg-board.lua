@@ -5,7 +5,7 @@
 -- from the board reaches guild chat unless the box is off or the client holds chat; and nothing but
 -- that click ever speaks there.
 --
---   luajit -e 'ADDON="."' tools/lfg-board.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/lfg-board.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

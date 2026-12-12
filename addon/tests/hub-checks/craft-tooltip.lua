@@ -3,7 +3,7 @@
 -- the online crafters, or when nobody is online the offline ones seen most recently; the rest as
 -- one count.
 --
---   luajit -e 'ADDON="."' tools/craft-tooltip.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/craft-tooltip.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

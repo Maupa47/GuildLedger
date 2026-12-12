@@ -7,7 +7,7 @@
 -- follows the core whose roster covers the group; the active core is what is used when none does,
 -- and an officer's pick inside the raid is final for it.
 --
---   luajit -e 'ADDON="."' tools/core-detect.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/core-detect.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

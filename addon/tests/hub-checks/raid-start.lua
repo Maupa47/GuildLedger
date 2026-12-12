@@ -3,7 +3,7 @@
 -- is at that moment. Run against the real Utils, Compat and CompanionImport under a stubbed WoW: Forever client
 -- ("Chaupa Costa": UnitName gives the first name only), with a stubbed group, guild roster, combat and secrets.
 --
---   luajit -e 'ADDON="."' tools/raid-start.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/raid-start.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -17,7 +17,7 @@ local function check(cond, what)
   end
 end
 
--- ── A secret value, as tools/secret-values.lua makes one: every use of it raises ─────────────
+-- ── A secret value, as hub-checks/secret-values.lua makes one: every use of it raises ─────────────
 local SECRET_MT = {}
 local function refuse() error("secret value used", 2) end
 for _, k in ipairs({ "__index", "__newindex", "__concat", "__call", "__eq", "__lt", "__le", "__add", "__sub",

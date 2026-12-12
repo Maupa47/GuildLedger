@@ -7,7 +7,7 @@
 -- joined inside the 14 days, and nobody after; nothing is written outside the guild's own db; the
 -- letter comes at most three times, a day apart, and never before the launch.
 --
---   luajit -e 'ADDON="."' tools/founding.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/founding.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

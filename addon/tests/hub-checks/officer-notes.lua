@@ -6,7 +6,7 @@
 -- a key no sheet reads. And Forever's popup keeps its edit box at `EditBox` /
 -- `GetEditBox()`, where `editBox` is nil, so the raider-note popup saved nothing.
 --
---   luajit -e 'ADDON="."' tools/officer-notes.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/officer-notes.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

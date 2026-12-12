@@ -8,7 +8,7 @@
 -- the key a ban is filed under (the realm on retail, the name alone elsewhere, #184), shown to officers
 -- only as an alert on a join, a whisper, a tooltip and before a manual invite, and never in IsBanned.
 --
---   luajit -e 'ADDON="."' tools/alliance-bans.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/alliance-bans.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

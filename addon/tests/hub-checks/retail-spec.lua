@@ -8,7 +8,7 @@
 -- (issue #184) that an inspect also brings the item level of a guildmate without the addon, never
 -- over newer data their own addon sent, and that my spec change is sent at once.
 --
---   luajit -e 'ADDON="."' tools/retail-spec.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-spec.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

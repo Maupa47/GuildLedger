@@ -5,7 +5,7 @@
 -- they hold the same rules: a keyword is one word, a level is within the game's cap, a class
 -- is one the game has (the command used to store typos), a channel is listed once.
 --
---   luajit -e 'ADDON="."' tools/command-settings.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/command-settings.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

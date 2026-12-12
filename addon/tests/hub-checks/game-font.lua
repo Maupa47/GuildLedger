@@ -4,7 +4,7 @@
 -- to change that. AmazingHubDB.font = "game" (account-wide) makes ApplyFont use the client's own
 -- font (STANDARD_TEXT_FONT), at the same sizes. Off, nothing changes.
 --
---   luajit -e 'ADDON="."' tools/game-font.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/game-font.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

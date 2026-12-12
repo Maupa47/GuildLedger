@@ -7,7 +7,7 @@
 -- newcomer; a running trial counts when the guild says so; 0 days turns it off; the end is worked out,
 -- never stored; the setting is the officers', newest stamp wins.
 --
---   luajit -e 'ADDON="."' tools/newcomer.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/newcomer.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

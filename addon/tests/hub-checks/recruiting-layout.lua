@@ -7,7 +7,7 @@
 -- place, shut by default. Every control still writes the setting it always wrote. In both interface
 -- styles.
 --
---   luajit -e 'ADDON="."' tools/recruiting-layout.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/recruiting-layout.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -7,7 +7,7 @@
 -- collects those, read through Compat and never a secret one, never asks for spirit, and that
 -- Forever keeps its seven.
 --
---   luajit -e 'ADDON="."' tools/retail-stats.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/retail-stats.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

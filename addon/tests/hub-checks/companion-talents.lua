@@ -5,9 +5,9 @@
 -- A character is more than its item ids: an "of the Monkey" cloak has its stats in the suffix, and
 -- the tree is what the character does with them. Talents go by the game's own talent id
 -- (definitionID) and rank; the suffix is the link's field after the four gems, sign kept. Both are
--- absent when unknown. tools/companion-payload.lua checks how they reach the payload.
+-- absent when unknown. hub-checks/companion-payload.lua checks how they reach the payload.
 --
---   luajit -e 'ADDON="."' tools/companion-talents.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/companion-talents.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

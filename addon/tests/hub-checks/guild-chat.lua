@@ -4,7 +4,7 @@
 -- Every line of /g, the player's own included, lands in the guild's own log, the last 200
 -- across sessions; a line the client keeps secret is skipped; Enter sends to /g.
 --
---   luajit -e 'ADDON="."' tools/guild-chat.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/guild-chat.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

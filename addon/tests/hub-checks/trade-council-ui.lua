@@ -8,7 +8,7 @@
 -- place and attendance, with an Award button only for who may award. Every button calls the module,
 -- and a new offer from the raid opens the window on it.
 --
---   luajit -e 'ADDON="."' tools/trade-council-ui.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/trade-council-ui.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

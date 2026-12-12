@@ -5,7 +5,7 @@
 -- activity; publishing lists me or my group; a card's role button asks for a spot; the queue's
 -- buttons invite and decline; and a repaint reuses its rows instead of creating them again.
 --
---   luajit -e 'ADDON="."' tools/groups-panel.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/groups-panel.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

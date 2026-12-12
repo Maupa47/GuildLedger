@@ -6,7 +6,7 @@
 -- join) and the scanner's whispers (1.5s apart) never went out. There the welcome waits in a
 -- popup for the officer's click, and the whispers go out one per click. Anniversary is as it was.
 --
---   luajit -e 'ADDON="."' tools/chat-click.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/chat-click.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

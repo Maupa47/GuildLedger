@@ -10,7 +10,7 @@
 -- sanitizer, and that the right person is told why: the member who typed a
 -- !note their character cannot apply, or the officer whose client tried.
 --
---   luajit -e 'ADDON="."' tools/public-note.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/public-note.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

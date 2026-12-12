@@ -5,7 +5,7 @@
 -- its edges: the exact fit, one pixel over, the gaps, the room "»n" takes, and
 -- an active tab that has to push others out to stay visible.
 --
---   luajit -e 'ADDON="."' tools/layout-tabs.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/layout-tabs.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -8,7 +8,7 @@
 -- named in any language (saved earlier, typed, or sent by an officer on an English client) posts
 -- to this client's channel of that kind.
 --
---   luajit -e 'ADDON="."' tools/recruit-channels.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/recruit-channels.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -2,9 +2,9 @@
 -- row, but the mouse over the row shows all of it wrapped in the tooltip, and a click opens the row
 -- to the whole note, wrapped, pushing the rows below down. The notice's tooltip carries the note too.
 -- The note shown is the one Modules/JoinRequests.lua kept (already clean, GuildFinder.Text).
--- Same permissive frame stub as tools/crafts-tab.lua; the module is a stand-in.
+-- Same permissive frame stub as hub-checks/crafts-tab.lua; the module is a stand-in.
 --
---   luajit -e 'ADDON="."' tools/join-requests-ui.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/join-requests-ui.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

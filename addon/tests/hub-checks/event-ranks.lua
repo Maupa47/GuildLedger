@@ -6,7 +6,7 @@
 -- officer threshold, and a creator who is not an officer writes only their own events. A dungeon is a
 -- party of five, which the raid sizes never offered.
 --
---   luajit -e 'ADDON="."' tools/event-ranks.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/event-ranks.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

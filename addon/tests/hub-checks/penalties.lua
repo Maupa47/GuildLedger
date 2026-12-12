@@ -6,7 +6,7 @@
 -- them off. The guild now has its own weights, which raids outside a core use and a core
 -- without its own inherits.
 --
---   luajit -e 'ADDON="."' tools/penalties.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/penalties.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

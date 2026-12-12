@@ -2,14 +2,14 @@
 -- docs/superpowers/specs/2026-10-18-roster-columns-design.md), run against the real Core/Core.lua,
 -- Core/Compat.lua, Core/Data.lua, Core/Style.lua, Core/Utils.lua, UI/Helpers.lua, UI/Layout.lua,
 -- Modules/RosterColumns.lua, Modules/GearAudit.lua and UI/RosterFrame.lua under a stub frame API.
--- tools/roster-columns.lua tests the stored choice on its own.
+-- hub-checks/roster-columns.lua tests the stored choice on its own.
 --
 -- The default table is the one there always was. The Columns panel and a right click on the header
 -- turn a column on, off and move it; the table follows at once and every column sorts, an empty
 -- cell last. A column the reader may not see is not offered, and a narrow window drops the
 -- rightmost first.
 --
---   luajit -e 'ADDON="."' tools/roster-table.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/roster-table.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

@@ -2,7 +2,7 @@
 -- Core/Commands.lua matches and fails when one is neither found in the interface code below nor
 -- named, with a reason, as chat-only. A new command has to say where its button is.
 --
---   luajit -e 'ADDON="."' tools/commands-in-ui.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/commands-in-ui.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

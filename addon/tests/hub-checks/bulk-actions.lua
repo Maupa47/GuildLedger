@@ -8,7 +8,7 @@
 -- the roster then shows goes to the Roster Log once, beside the game's own message; WoW: Forever, or a
 -- click the game blocked, prints the line to type.
 --
---   luajit -e 'ADDON="."' tools/bulk-actions.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/bulk-actions.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

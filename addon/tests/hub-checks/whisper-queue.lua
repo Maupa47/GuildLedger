@@ -9,7 +9,7 @@
 -- the realm bus takes an item only when every whisper the mesh will send for it is paid; and an hour of the
 -- load the issue measured (the realm relay, the gossip, sync answers) never draws the error from the server.
 --
---   luajit -e 'ADDON="."' tools/whisper-queue.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/whisper-queue.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

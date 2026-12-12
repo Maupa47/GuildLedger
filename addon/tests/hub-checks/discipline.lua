@@ -5,7 +5,7 @@
 -- one warning settle on the newer change, and on a tie on the revoked one; the term and the ladder are
 -- the guild's, newest stamp wins; the export is what the site's door takes.
 --
---   luajit -e 'ADDON="."' tools/discipline.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/discipline.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

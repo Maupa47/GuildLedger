@@ -7,7 +7,7 @@
 -- beta officer had 55 posts recorded and a screen of zeros. The viewer's own numbers now
 -- come from its own client.
 --
---   luajit -e 'ADDON="."' tools/recruit-engagement.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/recruit-engagement.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

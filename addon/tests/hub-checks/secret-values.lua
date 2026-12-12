@@ -14,7 +14,7 @@
 -- anyway, so an unguarded `author:match(...)` or `strlower(name)` fails exactly where the client's
 -- would.
 --
---   luajit -e 'ADDON="."' tools/secret-values.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/secret-values.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

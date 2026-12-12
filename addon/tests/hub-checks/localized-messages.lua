@@ -7,7 +7,7 @@
 -- not exist: "invalid capture index" on every system message, a player going offline included.
 -- A language may also put the arguments in another order, so they are read back by their number.
 --
---   luajit -e 'ADDON="."' tools/localized-messages.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/localized-messages.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

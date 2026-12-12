@@ -6,7 +6,7 @@
 -- "forever", the WoW: Forever client's own -c60 art, offered only where the client has it. The
 -- account's choice is read at load; a style the client cannot draw falls back to amazinghub, said once.
 --
---   luajit -e 'ADDON="."' tools/style.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/style.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."

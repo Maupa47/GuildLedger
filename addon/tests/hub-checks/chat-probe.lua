@@ -7,7 +7,7 @@
 -- probe measures a line from the command against a line from a timer by whether the game
 -- echoes each one back, next to the client's own addon restriction states.
 --
---   luajit -e 'ADDON="."' tools/chat-probe.lua
+--   luajit -e 'ADDON="."' ../tests/hub-checks/chat-probe.lua
 --
 -- Exits 1 on the first failed check.
 ADDON = ADDON or "."
