@@ -2,7 +2,7 @@
 -- straight from the code and the Locales files.
 --
 -- The hub keeps enUS, deDE, esES, esMX, frFR, ptBR, ruRU and itIT (decision 2 of 2026-12-09); koKR,
--- zhCN and zhTW clients read English, the key itself (checked at the end). English is the key itself;
+-- zhCN and zhTW clients read English, the key itself (checked at the end).
 -- esMX reads esES's file. For each other language this loads its file the way the client does
 -- (GetLocale answering that language) and checks, for every string the code asks for:
 --   * there is a translation, so a string added in English fails here until it is translated;
@@ -164,26 +164,29 @@ local es, mx = strings("esES"), strings("esMX")
 check(next(mx) ~= nil and es["Data collected."] ~= nil and mx["Data collected."] == es["Data collected."],
   "esMX reads the Spanish file")
 
--- A language whose file was removed (koKR, zhCN, zhTW on 2026-12-12) has nothing of its own, and
--- every string reads as its English key, without an error.
-for _, locale in ipairs({ "koKR", "zhCN", "zhTW" }) do
-  check(next(strings(locale)) == nil, locale .. ": no translation is loaded")
-  AmazingHub = {}
-  function GetLocale() return locale end
-  dofile(ADDON .. "/Locales/Locale.lua")
-  local ok = pcall(dofile, ADDON .. "/Locales/enUS.lua")
-  check(ok and AmazingHub.L["Roster"] == "Roster", locale .. ": a string is its English key")
-  check(not read(ADDON .. "/Locales/" .. locale .. ".lua"), locale .. ": its file is gone")
-end
-
 -- ── The TOC loads every file ───────────────────────────────────────────
 local toc = read(ADDON .. "/AmazingHub.toc") or ""
 for _, f in ipairs({ "Locale", "enUS", "ptBR", "esES", "deDE", "frFR", "ruRU", "itIT" }) do
   check(toc:find("Locales[\\/]" .. f .. "%.lua"), "the TOC loads Locales/" .. f .. ".lua")
 end
 
+-- A language whose file was removed (koKR, zhCN, zhTW on 2026-12-12): loaded as the TOC loads the
+-- files, every string reads as English, also one the kept files translate ("Roster"), without an error.
+for _, locale in ipairs({ "koKR", "zhCN", "zhTW" }) do
+  check(next(strings(locale)) == nil, locale .. ": no translation is loaded")
+  AmazingHub = {}
+  function GetLocale() return locale end
+  local ok = true
+  for f in toc:gmatch("Locales[\\/]([%w]+)%.lua") do
+    ok = pcall(dofile, ADDON .. "/Locales/" .. f .. ".lua") and ok
+  end
+  check(ok and AmazingHub.L["Roster"] == "Roster", locale .. ": a string is its English key")
+  check(not read(ADDON .. "/Locales/" .. locale .. ".lua"), locale .. ": its file is gone")
+  check(not toc:find("Locales[\\/]" .. locale .. "%.lua"), locale .. ": the TOC does not load it")
+end
+
 if #fails > 0 then
   for _, f in ipairs(fails) do io.stderr:write("FAIL: " .. f .. "\n") end
   os.exit(1)
 end
-print(("locales: %d checks passed, %d strings in every one of the game's eleven languages"):format(checks, nUsed))
+print(("locales: %d checks passed, %d strings in every language the hub ships"):format(checks, nUsed))
