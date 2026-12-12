@@ -29,7 +29,7 @@ bot then holds chat 60 s before posting.
    to #3; the hub is our own code). C3 (remove dead weight, one pull request per step, each from `main`): step 1
    (Korean and Chinese translations removed; those clients read English) merged (PR #4). Step 2 (GuildOS's check
    scripts moved from the addon to `addon/tests/hub-checks`; nothing shipped changes) on `cleanup/c3-2-hub-checks`,
-   pull request open. Next: step 3 (module groups). Nothing from C2 to C4 goes to CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
+   built, not pushed yet. Next: step 3 (module groups). Nothing from C2 to C4 goes to CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
    defaults: the hidden loot models stay, GLMeterProbe goes in C3, the large hub files stay whole.
 2. **Bot and companion to the current version:** deploy the bot (`.\tools\deploy.ps1`), then push the tag of the
    current version so the officers' companions update (never before the bot is deployed).
