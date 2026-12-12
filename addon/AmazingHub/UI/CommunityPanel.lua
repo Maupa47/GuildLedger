@@ -814,11 +814,10 @@ end
 -- Guild Hub assembly (sub-tab bar mirrors the Audit panel)
 ----------------------------------------------------------------------
 -- `feature`: offered only while that feature may open here (UI:IsFeatureAllowed: present on this
--- client, switched on, started), and built the first time it opens. The Journal and Achievements
--- tabs became the last two (issue #367); both are WoW: Forever's. Achievements leads the bar and is
--- where Guild opens wherever it is offered (#373); elsewhere Guild opens on Calendar.
+-- client, switched on, started), and built the first time it opens. The Journal tab became the last
+-- one (issue #367); it is WoW: Forever's. (Achievements, the website's, led the bar where it was offered
+-- (#373); it was removed in cleanup C3 step 3b.)
 local HUB_SUBTABS = {
-    { key = "achievements", label = L["Achievements"], feature = "achievements" },
     { key = "calendar", label = L["Calendar"] },
     { key = "activity", label = L["Activity"] },
     { key = "bulletin", label = L["Bulletin"] },
@@ -838,9 +837,9 @@ local function hubOffers(key, failed)
     return false
 end
 
--- Where Guild opens: Achievements where this client has it and it started, else Calendar (#373).
-local function hubDefault(failed)
-    return hubOffers("achievements", failed) and "achievements" or "calendar"
+-- Where Guild opens: Calendar (#373).
+local function hubDefault()
+    return "calendar"
 end
 
 function AmazingHub:CreateGuildHub(parent, _mainFrame)
@@ -860,11 +859,10 @@ function AmazingHub:CreateGuildHub(parent, _mainFrame)
         rules = BuildGuildRulesSub,
         chat = function(p) return AmazingHub:CreateGuildChatFeed(p, GAP) end,
         journal = function(p) return AmazingHub:CreateJournalPanel(p) end,
-        achievements = function(p) return AmazingHub:CreateAchievementsPanel(p) end,
     }
     local failed = {}
-    -- The six built with the tab raise as they did, into the tab's own start-up guard. Journal and
-    -- Achievements are built the first time they open: one that errors is recorded, with its stack, and
+    -- The ones built with the tab raise as they did, into the tab's own start-up guard. Journal is
+    -- built the first time it opens: if it errors that is recorded, with its stack, and it is
     -- refused for the session rather than left half built (issue #367).
     local function build(key)
         local info = parent.subPanels[key]

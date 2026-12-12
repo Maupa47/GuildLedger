@@ -98,7 +98,7 @@ AmazingHub.Logger.debug = true
 AmazingHub:Print("debug line")
 check(chat[4] == "debug line", "with /amazing debug on, everything shows")
 AmazingHub.Logger.debug = false
-for _, id in ipairs({ "achievements", "alliance", "recruitment", "web" }) do
+for _, id in ipairs({ "alliance", "recruitment", "web" }) do
   check(hiddenDefs[id].condition and hiddenDefs[id].condition() == false, id .. " tab is hidden")
 end
 check(hiddenDefs.journal.condition == nil, "the journal tab stays")

@@ -56,11 +56,11 @@ UI:RegisterFeature({
     build = function(c, win) return AmazingHub:CreateCraftsTab(c, win) end,
 })
 
--- Journal and Achievements are its last two sub-tabs on WoW: Forever (issue #367), each where its
--- feature is present and switched on.
+-- Journal is its last sub-tab on WoW: Forever (issue #367), where its feature is present and switched on.
+-- (Achievements, the website's, was removed in cleanup C3 step 3b.)
 UI:RegisterFeature({
     id = "guild", label = L["Guild"], order = 50,
-    subs = { "achievements", "calendar", "activity", "bulletin", "cta", "polls", "chat", "journal" },
+    subs = { "calendar", "activity", "bulletin", "cta", "polls", "chat", "journal" },
     build = function(c, win) AmazingHub:CreateGuildHub(c, win) end,
 })
 
@@ -86,13 +86,6 @@ UI:RegisterFeature({
 UI:RegisterFeature({
     id = "journal", label = L["Journal"], order = 55, tab = false, opens = { "guild", "journal" },
     tbc = false, retail = false, restart = true,
-})
-
--- WoW: Forever only (issue #216): what the guild earned, as the guild website says it. The Guild tab's
--- Achievements sub-tab since issue #367.
-UI:RegisterFeature({
-    id = "achievements", label = L["Achievements"], order = 56, tab = false, opens = { "guild", "achievements" },
-    tbc = false, retail = false,
 })
 
 UI:RegisterFeature({
@@ -155,5 +148,3 @@ background("raidHUD",           L["Raid CD Tracker"],    L["Floating tracker for
 background("trialTracker",      L["Trial Tracker"],      L["Track trial member progress (officer)"], true)
 background("officerNotes",      L["Officer Notes"],      L["Private notes on guild members (officer)"], true)
 background("commSystem",        L["Comm System"],        L["Sync member data between addon users"])
--- WoW: Forever only: on by default since issue #289 (was off until tested, #232).
-background("founding",          L["Founding"],           L["The guild's founding and its founding members"], nil, false, false)
