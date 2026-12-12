@@ -91,6 +91,9 @@ setup({ STEPS = {}, ShouldShow = function() error("no such thing on this client"
 check(shown(THE_REST), "a failure leaves the cards as they were")
 check(#AmazingHub.State.errors == 1, "and /amazing errors has it")
 
+-- Cleanup C3 step 3b (2026-12-12): UI/AchievementsPanel.lua is gone. This script stops at an earlier, known
+-- failure (EXPECTED_FAIL in addon/tests/test_hub.py), so what follows never runs; whoever fixes that failure
+-- removes the Achievements parts below too (docs/dev/OPEN.md, Cleanup leftovers).
 -- ── The Achievements tab (issue #216): it draws, with something and with nothing ──
 dofile(ADDON .. "/UI/AchievementsPanel.lua")
 AmazingHub.State.errors = {}

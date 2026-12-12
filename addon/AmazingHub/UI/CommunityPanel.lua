@@ -890,9 +890,9 @@ function AmazingHub:CreateGuildHub(parent, _mainFrame)
     -- A sub-tab not offered (switched off, or not on this client) falls back to the calendar, deep
     -- links included.
     local function selectSub(key, filter)
-        if not hubOffers(key, failed) then key = hubDefault(failed) end
+        if not hubOffers(key, failed) then key = hubDefault() end
         build(key)
-        if failed[key] then key = hubDefault(failed); build(key) end   -- its builder just errored
+        if failed[key] then key = hubDefault(); build(key) end   -- its builder just errored
         parent.activeSub = key
         for k, info in pairs(parent.subPanels) do info.panel:SetShown(k == key) end
         for k, btn in pairs(subTabBtns) do btn:SetActive(k == key) end
@@ -943,7 +943,7 @@ function AmazingHub:CreateGuildHub(parent, _mainFrame)
 
     parent:SetScript("OnShow", function()
         layoutTabs()
-        selectSub(parent.activeSub or hubDefault(failed))
+        selectSub(parent.activeSub or hubDefault())
     end)
     UI:MakeResponsive(parent, function(_, w)
         bar:SetWidth(math.max(TAB_MIN_W, w - 20))

@@ -274,7 +274,7 @@ for _, case in ipairs(CLIENTS) do
   -- The Journal and the Achievements: the Guild tab's sub-tabs, WoW: Forever's only (issue #367). Their
   -- switches are listed only there, and Trials, Recruitment's officer sub-tab, everywhere.
   local forever = not case.tbc and not case.retail
-  for _, id in ipairs({ "journal", "achievements" }) do
+  for _, id in ipairs({ "journal" }) do   -- "achievements" went in cleanup C3 step 3b
     local d = UI:GetFeature(id)
     check(not d.tab and d.opens[1] == "guild" and listed(id) == forever and UI:IsFeatureAllowed(d) == forever,
       id .. (forever and " is the Guild tab's sub-tab on " or " is absent on ") .. case.label)

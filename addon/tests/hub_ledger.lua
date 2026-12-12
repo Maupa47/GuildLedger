@@ -64,7 +64,7 @@ local boxesMade = {}
 function CreateFrame(kind) local f = frame(); f.kind = kind; boxesMade[#boxesMade + 1] = f; return f end
 
 -- PackTweaks: the hidden tabs
-local hiddenDefs = { achievements = {}, alliance = {}, recruitment = {}, web = {}, journal = {} }
+local hiddenDefs = { alliance = {}, recruitment = {}, web = {}, journal = {} }
 function UI:GetFeature(id) return hiddenDefs[id] end
 local chat, clock, hubSettings = {}, 100, {}
 function AmazingHub:Print(msg) chat[#chat + 1] = msg end
