@@ -1330,5 +1330,7 @@ night Invite button is built from it: CW5 and CW6 check that button.
 | CW7 | `/amazing errors` | nothing new since login |
 | CW8 | `/amazing compat` | no new entry compared with the last login on the current version |
 | CW9 | (if possible) a second character on CurseForge 0.9.6: `/amazing`, Settings, Modules, tick **Founding**, `/reload`; stay online together for 2 minutes; then on the new build `/amazing errors` | nothing new (the old client's founding messages are ignored) |
+| CW10 | `/amazing`, **Now** tab | the cards as before; no "SET UP AMAZING HUB FOR YOUR GUILD" card (there was none before either); no error |
+| CW11 | `/amazing`, Roster tab: hover a member's row, then click it | the tooltip and the member's sheet as before, no founder badge (nobody had one); no error |
 
 Result: (pending)
