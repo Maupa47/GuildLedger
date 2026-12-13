@@ -343,8 +343,6 @@ local MODULE_START = {
     { "ProfSync" },
     -- WoW: Forever only (issue #37): the look, read in the barber's chair.
     { "Look" },
-    -- Leaves the channel of a /amazing probe channel that a /reload cut short, a moment after login.
-    { "Probe" },
     -- Raider roster (officer-curated, everyone stores/views it).
     { "RaiderRoster" },
     { "AltRoster" },

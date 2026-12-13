@@ -21,7 +21,6 @@ CHECKS = Path(__file__).resolve().parent / "hub-checks"  # GuildOS's own checks 
 EXPECTED_FAIL = {
     "groups-panel.lua": "whispers open the hub's own whisper box, not the chat box (0.9.2, /ginvite taint)",
     "settings-panel.lua": "the Getting started button starts the guided tour instead of the old intro (0.9.2)",
-    "probe-channel.lua": "addon messages to a channel are blocked",
     "client-detection.lua": "web is off until tested",
     "launch-flags.lua": "founding is off until tested",
     "dashboard-countdown.lua": "recruitment card hidden (module off)",
