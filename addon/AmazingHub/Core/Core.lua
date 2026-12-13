@@ -19,7 +19,6 @@ local L = AmazingHub.L
 AmazingHub.State = {
     comm        = { lastBroadcast = 0, pendingMessages = {} },
     lootMaster  = {},
-    recruitment = {},
     raid        = {},
     consumables = {},
     raidCD      = { state = {}, members = {} },
@@ -175,8 +174,8 @@ function AmazingHub:ResolveGuildDB()
         dbKey = guildDBKey(guildName)
         guilded = true
     else
-        -- Guildless: boot against a per-realm fallback DB so the mesh, recruitment
-        -- finder, minimap and commands still work. Guild-scoped data just stays
+        -- Guildless: boot against a per-realm fallback DB so the mesh, minimap
+        -- and commands still work. Guild-scoped data just stays
         -- empty, and the player switches to the real guild DB once they join one.
         dbKey = "_noguild-" .. realmName
         guilded = false
@@ -245,7 +244,7 @@ end
 
 function AmazingHub:OnLogin()
     -- Boots whether or not we're in a guild: ResolveGuildDB falls back to a
-    -- guildless DB so the mesh + recruitment finder + minimap still work.
+    -- guildless DB so the mesh + minimap still work.
     -- A false return only means "in a guild but the name isn't ready yet".
     if not self:ResolveGuildDB() then
         local attempts = 0
@@ -338,7 +337,6 @@ local MODULE_START = {
     { "GuildMap" },
     { "PugInspector" },
     { "RecipeTracker", ui = "recipes" },
-    { "CraftNet" },
     -- Craft orders (issue #389): ask the guild's crafters to make an item, deliver by trade or mail.
     { "CraftOrders", ui = "recipes" },
     -- WoW: Forever only (issue #31); on Anniversary the module does not exist and is skipped.
@@ -346,22 +344,8 @@ local MODULE_START = {
     { "ProfSync" },
     -- WoW: Forever only (issue #37): the look, read in the barber's chair.
     { "Look" },
-    { "RecruitBeacon" },
-    -- WoW: Forever and retail: the whisper gossip. After RecruitBeacon, whose handler feeds it.
-    { "AmzHubGossip" },
-    -- WoW: Forever and retail: the request to join a guild, from both sides. After the gossip, whose prefix it rides.
-    { "JoinRequests" },
-    -- WoW: Forever and retail: lights the minimap button on the first guild a character with no guild hears.
-    { "GuildFinder" },
     -- Leaves the channel of a /amazing probe channel that a /reload cut short, a moment after login.
     { "Probe" },
-    { "RecruitScanner" },
-    -- Recruitment participation runs for EVERY player (the officer-only
-    -- Initialize in OFFICER_START handles just the auto-post/welcome flow).
-    { "Recruitment", feature = "recruitment", method = "InitParticipation" },
-    -- Recruitment engagement stats: every client tracks its own activity and
-    -- self-reports; officers aggregate for the Leadership dashboard.
-    { "RecruitEngagement" },
     -- Raider roster (officer-curated, everyone stores/views it).
     { "RaiderRoster" },
     { "AltRoster" },
@@ -379,15 +363,12 @@ local MODULE_START = {
 
 -- Officer-only modules, started once guild info is available.
 local OFFICER_START = {
-    { "Recruitment", feature = "recruitment" },
     { "OfficerNotes", feature = "officerNotes" },
     { "TrialTracker", feature = "trialTracker", ui = "trials", after = "CheckReady" },
     -- What the Discord's cores changed at login, to the other officers (#135).
     { "CoreManager", method = "SendDiscordChanges" },
     -- A linked guild with no package from the site for 30 days hears it once (#339).
     { "CoreManager", method = "TellQuietLink" },
-    -- The requests from the site: read at the start with no rank known, they reached no officer's notice.
-    { "JoinRequests", method = "Refresh" },
     -- Repeating events: the next weeks of every series, filled in by an officer's client (#267).
     { "Calendar", method = "TopUpSeries" },
 }
@@ -786,15 +767,10 @@ end
 ----------------------------------------------------------------------
 -- Toggle the Amazing Hub window
 ----------------------------------------------------------------------
--- What a character with no guild looks at to find one: the guild finder on WoW: Forever and retail,
--- the old inbox on Anniversary, and the inbox again if the finder cannot be built (specs/071).
+-- A character with no guild: the guild finder went with the recruiting network (cleanup C3 step 3d), so
+-- the click says why nothing opens. Guest mode (UI/Guest.lua) replaces this for a guest.
 function AmazingHub:OpenGuildFinder()
-    if self.GuildFinder and self.GuildFinder:Available() and self.ShowGuildFinder then
-        local ok, err = pcall(self.ShowGuildFinder, self)
-        if ok then return end
-        self:RecordError("GuildFinder: " .. tostring(err))
-    end
-    if self.ShowRecruitInbox then self:ShowRecruitInbox() end
+    self:Print(L["|cff888888Not in a guild \226\128\148 addon inactive.|r"])
 end
 
 function AmazingHub:ToggleRoster()
@@ -803,8 +779,7 @@ function AmazingHub:ToggleRoster()
         return
     end
     if not IsInGuild() then
-        -- Guildless: the roster is guild data — open the recruitment finder,
-        -- which is exactly what a guildless player is here for.
+        -- Guildless: the roster is guild data, so there is nothing to show.
         self:OpenGuildFinder()
         return
     end

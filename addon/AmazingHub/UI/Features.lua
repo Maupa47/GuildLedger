@@ -88,15 +88,9 @@ UI:RegisterFeature({
     tbc = false, retail = false, restart = true,
 })
 
--- An officer's view has sub-tabs; Trials only for officers, while its feature is on (issue #367).
-UI:RegisterFeature({
-    id = "recruitment", label = L["Recruitment"], order = 70,
-    subs = { "recruiting", "scanner", "trials" },
-    build = function(c, win) AmazingHub:CreateRecruitmentPanel(c, win) end,
-})
-
--- The Recruitment tab's Trials sub-tab since issue #367: its switch stays in Settings, and
--- /amazing open trials opens it.
+-- The Recruitment tab's Trials sub-tab since issue #367. The Recruitment tab went with the recruiting network
+-- (cleanup C3 step 3d), and it was hidden before that: Trials has no host, so it opens nowhere
+-- (UI:IsFeatureAllowed) until it gets a new one (docs/dev/OPEN.md, Cleanup leftovers). Its switch stays in Settings.
 UI:RegisterFeature({
     id = "trials", label = L["Trials"], order = 80, tab = false, opens = { "recruitment", "trials" },
     officerOnly = true,

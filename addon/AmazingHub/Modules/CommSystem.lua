@@ -22,16 +22,18 @@ CommSystem.MSG_TYPES = {
     RAID_DATA = "RD",    -- Raid attendance + session sync (officer only)
     RAID_DELETE = "RX",  -- Delete a raid session (officer only; sender verified)
     NOTES_ALL = "OA",    -- Bulk officer notes sync (officer only)
-    WELCOME_INTENT = "WI",-- Officer declares intent to welcome a member (race coordination)
-    WELCOME_CLAIM = "WC",-- Welcome message sent (suppresses remaining timers)
+    -- WI, WC, RI and RE: the recruiting network's welcome race, ad and engagement (removed in cleanup C3 step 3d).
+    -- Kept as names only, so no new message takes a code a client of an older release still sends; nothing
+    -- handles them, and a message of one of them is ignored.
+    WELCOME_INTENT = "WI",
+    WELCOME_CLAIM = "WC",
     SYNC_V2   = "SV",    -- SyncService v2 versioned envelope (points/events/bank/polls)
-    RECRUIT_INFO = "RI", -- Recruitment status broadcast (officer → all members)
+    RECRUIT_INFO = "RI",
     LFG       = "LG",    -- member self-declared LFG availability (sender bound)
     -- NOT "LP": that code is the wishlist's loot prio, matched by its literal further down.
     LFG_GROUP = "GF",    -- a group being formed (sender bound; GUILD only; issue #341)
     LFG_JOIN  = "GJ",    -- a request for a spot and its answer (WHISPER only; issue #341)
-    RECRUIT_STATS = "RE",-- self-reported recruitment engagement (sender bound; officers aggregate).
-                         -- NOT "RS": that code is already RESPONSE above; "RE" is the free code.
+    RECRUIT_STATS = "RE",
     MAP_POS   = "MP",    -- live guild-map position (sender bound; GUILD-only; clamped)
 }
 
@@ -74,12 +76,6 @@ function CommSystem:Initialize()
                 if AmazingHub.RaidTracker then
                     C_Timer.After(10, function()
                         AmazingHub.RaidTracker:BroadcastRaidData()
-                    end)
-                end
-                -- Keep members' copy of the recruitment ad fresh while enabled.
-                if AmazingHub.Recruitment and AmazingHub.db.recruitment and AmazingHub.db.recruitment.enabled then
-                    C_Timer.After(13, function()
-                        AmazingHub.Recruitment:BroadcastStatus(true)
                     end)
                 end
                 -- And the guild's officer threshold, for a client that missed the change (issue #81),
@@ -477,47 +473,12 @@ function CommSystem:OnMessageReceived(msg, channel, sender)
         if AmazingHub.SyncService then
             AmazingHub.SyncService:OnEnvelope(sender, data, channel)
         end
-    elseif msgType == CommSystem.MSG_TYPES.WELCOME_INTENT then
-        -- Another officer is also considering welcoming this member; record their intent. The
-        -- welcome race is the officers', over GUILD: anybody else could win the tie-break with a
-        -- low-sorting name, or suppress a welcome with a claim (issue #78).
-        if AmazingHub.Recruitment and data and data ~= "" and channel == "GUILD" and AmazingHub:IsOfficerByName(sender) then
-            AmazingHub.Recruitment._welcomeIntents = AmazingHub.Recruitment._welcomeIntents or {}
-            AmazingHub.Recruitment._welcomeIntents[data] = AmazingHub.Recruitment._welcomeIntents[data] or {}
-            AmazingHub.Recruitment._welcomeIntents[data][sender] = true
-        end
-    elseif msgType == CommSystem.MSG_TYPES.WELCOME_CLAIM then
-        -- Another officer already sent the welcome — suppress ours. Every client gets this, and
-        -- only an officer's Recruitment:Initialize creates the table (issue #77).
-        if AmazingHub.Recruitment and data and data ~= "" and channel == "GUILD" and AmazingHub:IsOfficerByName(sender) then
-            AmazingHub.Recruitment._welcomedRecently = AmazingHub.Recruitment._welcomedRecently or {}
-            AmazingHub.Recruitment._welcomedRecently[data] = true
-            AmazingHub.Recruitment._welcomedRecently[data .. "_sent"] = true
-            AmazingHub.Recruitment:OnWelcomeClaim(data, sender)
-        end
-    elseif msgType == CommSystem.MSG_TYPES.RECRUIT_INFO then
-        -- Direct officer broadcast OR a member relay. Trust is bound to the
-        -- envelope (sender + channel) in Recruitment:ApplyIncoming: it must
-        -- arrive over GUILD, name a current officer as author, and be sent by a
-        -- current guildmate. Passing channel is what kills the whisper-injection.
-        local ok, info = LibSerialize:Deserialize(data)
-        if ok and AmazingHub.Recruitment then
-            AmazingHub.Recruitment:ApplyIncoming(info, sender, channel)
-        end
-    elseif msgType == CommSystem.MSG_TYPES.RECRUIT_STATS then
-        -- Self-reported engagement stats. Identity is the envelope sender and it
-        -- must arrive over GUILD; HandleStats keys the entry by that sender and
-        -- clamps every number, so a member can only file under their own name and
-        -- a hostile packet cannot break the officer UI.
-        if AmazingHub.RecruitEngagement then
-            AmazingHub.RecruitEngagement:HandleStats(sender, data, channel)
-        end
     elseif msgType == CommSystem.MSG_TYPES.MAP_POS then
         -- Live guild-map position. Identity is the envelope sender and it must
         -- arrive over GUILD; HandlePosition keys the entry by that sender and
         -- clamps every number, so a peer can only ever place its OWN pin and a
         -- hostile packet cannot break the map UI. channel is threaded exactly
-        -- like RECRUIT_STATS so the GUILD-only rule can be enforced.
+        -- through so the GUILD-only rule can be enforced.
         if AmazingHub.GuildMap then
             AmazingHub.GuildMap:HandlePosition(sender, data, channel)
         end
@@ -669,14 +630,6 @@ function CommSystem:_Answer()
             end)
         end
 
-        -- Share the guild recruitment config so alts/late-loggers reliably get
-        -- it: officers push their own, members relay the cached copy.
-        if AmazingHub.Recruitment then
-            C_Timer.After(2.5, function()
-                AmazingHub.Recruitment:RespondToSync()
-            end)
-        end
-
         -- Officers answer with the curated raider roster (login backfill).
         if AmazingHub:IsOfficer() and AmazingHub.RaiderRoster then
             C_Timer.After(3, function()
@@ -698,14 +651,6 @@ function CommSystem:_Answer()
         if AmazingHub.Groups and AmazingHub.Groups:Mine() then
             C_Timer.After(4, function()
                 AmazingHub.Groups:Rebroadcast()
-            end)
-        end
-
-        -- Every member answers with its own recruitment engagement self-report,
-        -- so an officer logging in converges on a fresh picture of who is active.
-        if AmazingHub.RecruitEngagement then
-            C_Timer.After(4, function()
-                AmazingHub.RecruitEngagement:BroadcastStats()
             end)
         end
 

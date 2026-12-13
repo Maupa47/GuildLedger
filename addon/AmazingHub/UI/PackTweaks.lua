@@ -1,7 +1,6 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - pack settings (Amazing Forever Guild Pack; our own file, not upstream)
 -- Hides tabs the pack does not use, from the window, the minimap menu and the Settings list:
---   recruitment  - realm-wide recruiting network
 --   web           - the upstream project's web companion
 -- Tabs that are off until a player ticks them in Settings -> MODULES (Core.lua's IsFeatureEnabled reads
 -- OFF_BY_DEFAULT; a player's own choice is saved and wins):
@@ -10,7 +9,7 @@
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 
-AmazingHub.HIDDEN_FEATURES = { "recruitment", "web" }
+AmazingHub.HIDDEN_FEATURES = { "web" }   -- recruitment went in cleanup C3 step 3d
 -- raids is on since 0.9.0 (organisation decision 21: everyone sees the Raids tab and signs up there)
 -- loot is on since 0.9.0 (the guild adopted one loot system: UI/LootPack.lua)
 AmazingHub.OFF_BY_DEFAULT = { trials = true }

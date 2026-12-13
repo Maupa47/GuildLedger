@@ -1,8 +1,7 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - Craft Finder
--- Realm-wide "who can craft this?" popup. Guild crafters are known locally
--- (RecipeTracker); realm/out-of-guild crafters trickle in over the Maupa mesh
--- via AmazingHub.CraftNet as each peer answers for itself.
+-- "Who can craft this?" popup. Guild crafters are known locally (RecipeTracker).
+-- The realm-wide search (CraftNet) went with the recruiting network (cleanup C3 step 3d).
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local C  = AmazingHub.Colors
@@ -229,27 +228,8 @@ local function BuildFinder()
             end
         end
 
-        -- Realm-wide: answers arrive over time.
-        if AmazingHub.CraftNet then
-            AmazingHub.CraftNet:Query(itemId, function(short, label)
-                if not f.query or f.query.itemId ~= itemId then return end  -- stale
-                if f.query.seen[short] then return end
-                f.query.seen[short] = true
-                AddResult(short, label and L[label], L["Realm"], nil)
-                SetStatus()
-            end)
-            -- Close the "querying" state after the realm TTL so the status settles.
-            if C_Timer and C_Timer.After then
-                C_Timer.After((AmazingHub.CraftNet.TTL or 45) + 1, function()
-                    if f.query and f.query.itemId == itemId then
-                        f.query.done = true
-                        SetStatus()
-                    end
-                end)
-            end
-        else
-            f.query.done = true
-        end
+        -- The realm-wide search (CraftNet) went with the recruiting network (cleanup C3 step 3d).
+        f.query.done = true
         SetStatus()
     end
 

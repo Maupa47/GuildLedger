@@ -20,9 +20,9 @@ W.NAMES = {
     "AmazingHubColumnsPanel", "AmazingHubCompanionImportPopup", "AmazingHubConsPopup", "AmazingHubCoreSignupFrame",
     "AmazingHubCouncilFrame", "AmazingHubCraftFinder", "AmazingHubCraftOrderDialog", "AmazingHubDetailFrame", "AmazingHubDigestFrame", "AmazingHubEventEditor",
     "AmazingHubExportChooser", "AmazingHubExportPopup", "AmazingHubGroupComposer", "AmazingHubGuildBankCleanup",
-    "AmazingHubGuildFinder", "AmazingHubJoinForm", "AmazingHubJoinRequests", "AmazingHubLootCouncilFrame",
+    "AmazingHubLootCouncilFrame",
     "AmazingHubOfficerSheet", "AmazingHubPollsFrame", "AmazingHubPrioModal", "AmazingHubPugInspector",
-    "AmazingHubRaidPromptFrame", "AmazingHubRecruitPopup", "AmazingHubRecruitScannerFrame", "AmazingHubRestoreFrame",
+    "AmazingHubRaidPromptFrame", "AmazingHubRestoreFrame",
     "AmazingHubSRImportPopup", "AmazingHubSearchFrame", "AmazingHubWarnDialog", "AmazingHubWishImportPopup",
     "AmazingHubWishlistFrame",
 }
