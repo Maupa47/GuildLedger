@@ -99,7 +99,7 @@ function AmazingHub:CreateRecipesPanel(parent, _mainFrame)
     local searchBox = UI:CreateInput(topBar, 220, 24, { max = 50, placeholder = L["Search recipes..."] })
     searchBox:SetPoint("TOPRIGHT", 0, 0)
 
-    -- Realm-wide crafter finder (guild + mesh) — opens the CraftFinder popup.
+    -- Crafter finder (the guild's crafters; its realm-wide search went in cleanup C3 step 3d) — opens the CraftFinder popup.
     local realmBtn = UI:CreateButton(topBar, L["Find a Crafter"], 120, 24)
     realmBtn:SetPoint("RIGHT", searchBox, "LEFT", -8, 0)
     realmBtn:SetScript("OnClick", function() AmazingHub:ShowCraftFinder() end)

@@ -174,7 +174,7 @@ function AmazingHub:ResolveGuildDB()
         dbKey = guildDBKey(guildName)
         guilded = true
     else
-        -- Guildless: boot against a per-realm fallback DB so the mesh, minimap
+        -- Guildless: boot against a per-realm fallback DB so the minimap
         -- and commands still work. Guild-scoped data just stays
         -- empty, and the player switches to the real guild DB once they join one.
         dbKey = "_noguild-" .. realmName
@@ -244,7 +244,7 @@ end
 
 function AmazingHub:OnLogin()
     -- Boots whether or not we're in a guild: ResolveGuildDB falls back to a
-    -- guildless DB so the mesh + minimap still work.
+    -- guildless DB so the minimap still works.
     -- A false return only means "in a guild but the name isn't ready yet".
     if not self:ResolveGuildDB() then
         local attempts = 0

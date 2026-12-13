@@ -214,4 +214,5 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   channel probe used them); left for C4. `whisper-not-found` keeps its fake `AmzHubMesh` and `AmzHubNet` and its
   `VENDORED` entry for `Modules/AmzHubNet.lua`: it is EXPECTED_FAIL, and the fakes run before its known failure, so
   trimming them could change it. The empty strip where Audit > Sync's mesh line stood stays (the list's place is
-  fixed; moving it is layout, not cleanup). The probe checks 61 events (`UPDATE_MOUSEOVER_UNIT` went).
+  fixed; moving it is layout, not cleanup). The probe checks 61 events (`UPDATE_MOUSEOVER_UNIT` went); its API list
+  still names `UnitIsGhost`, which only the mesh read (harmless: it only reports whether the client has it).

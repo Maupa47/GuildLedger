@@ -605,7 +605,7 @@ local function BuildSyncSub(panel)
         ------------------------------------------------------------------
         -- Alliance diagnostics. A cross-guild sync with no instrumentation
         -- cannot be debugged in the field, so the counters and the per-guild
-        -- freshness live here, next to the mesh health line.
+        -- freshness live here.
         ------------------------------------------------------------------
         local ally, async = AmazingHub.Alliance, AmazingHub.AllianceSync
         if ally and async and ally:Get() then
