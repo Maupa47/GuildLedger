@@ -1346,7 +1346,7 @@ alliance chat: CA3 and CA4 check it.
 |---|---|---|
 | CA1 | **Before updating**, on the current CurseForge version: `/amazing`, **Guild** tab, **Calendar**, click **New event** | no "Share with the alliance" box (this character's guild is in no alliance) |
 | CA2 | Log in on the new build, wait 30 seconds | no Lua error window; the hub's minimap button is there |
-| CA3 | `/amazing`, **Guild** tab, **Chat**; you write two lines in guild chat (`/g`) within a minute, then somebody else writes one | your two lines sit under your name in one card; the other person's line starts a new card; as before |
+| CA3 | write two lines in guild chat (`/g`) within a minute, then let somebody else write one; then open `/amazing`, **Guild** tab, **Chat** (close and reopen it if it was open: it reads the server's guild chat history when drawn) | your two lines sit under your name in one card; the other person's line starts a new card; as before. This is the only run of the copied grouping: no automatic test draws the real feed |
 | CA4 | `/amazing`, **Now** tab, the **Guild chat** card | the same lines, grouped the same way; no error |
 | CA5 | (officer) type `/amazing help`; then type `/amazing ally` | the list as before, without the three `/amazing ally …` lines; `/amazing ally` does nothing and shows no error |
 | CA6 | have somebody whisper you, and watch a line in the General channel | both show in chat as before |
