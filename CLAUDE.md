@@ -20,7 +20,7 @@ words; details after.
 |---|---|
 | `addon/GuildLedger/` | the GuildLedger addon (Lua 5.1) |
 | `addon/AmazingHub/` | the hub, our own code (based on GuildOS 1.40.0): edit it directly. Our own files are the TOC's last part (`UI/`, `Data/`); how it differs from GuildOS: `docs/dev/archive/HUB_PATCHES.md` |
-| `addon/AmazingHubDev/`, `addon/GLMeterProbe/` | admin-only developer addon; temporary meter probe |
+| `addon/AmazingHubDev/` | admin-only developer addon |
 | `addon/tests/` | pytest + lupa: the real Lua against a stub client (`wowstub.lua`, `game.py`); hub checks |
 | `companion/guildledger/` | the companion (Python, standard library only) |
 | `bot/guildledger_bot/` | the bot: `collection/` (uploads, archive, log posts) and `community/` (Discord features) |
