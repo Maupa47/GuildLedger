@@ -44,7 +44,6 @@ EXPECTED_FAIL = {
     "compat-core.lua": "fails upstream too (needs a luajit CLI)",
     "retail-stats.lua": "fails upstream too",
     # 1.40.0 (HUB_AUDIT section 10)
-    "alliance-link.lua": "the alliance link never starts (A1)",
     "alt-sync.lua": "our own versions decide who is a legacy alt client (LEGACY_ALT_MAX 0.6.99)",
     "dashboard-layout.lua": "recruitment card hidden (module off)",
     "recruiting-layout.lua": "recruitment module off by default",
@@ -101,9 +100,17 @@ def test_settings_sections_and_world_map():
 
 def test_messages_of_removed_features_are_dropped():
     """Cleanup C3 step 3 item 4: a message of a removed feature, sent by a client of the last release, is dropped
-    without an error, nothing saved and nothing sent back (hub_removed.lua; C3 step 3b: the founding)."""
+    without an error, nothing saved and nothing sent back (hub_removed.lua; C3 step 3b: the founding; 3c: the
+    alliance, its four sync kinds and its mesh prefix)."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_removed.lua"), HUB) == "ok"
+
+
+def test_guild_chat_feed_groups_lines():
+    """The guild chat feed's grouping, copied from the removed AllianceChat into UI/CommunityPanel.lua (C3 step 3c),
+    holds the four cases of its old self-test (hub_chatfeed.lua)."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_chatfeed.lua"), HUB) == "ok"
 
 
 def test_ledger_tab_is_built_in():

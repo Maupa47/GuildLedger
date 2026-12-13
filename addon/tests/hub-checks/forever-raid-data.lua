@@ -119,7 +119,7 @@ end
 local panel = code("UI/CalendarPanel.lua")
 check(panel:find("local SIZES%s*=%s*AmazingHub%.Client%.raidSizes"), "the calendar's size button cycles through the game's sizes")
 -- No 25 left as a size anywhere in the calendar's code: every one is the game's default now.
-for _, path in ipairs({ "UI/CalendarPanel.lua", "Modules/Calendar.lua", "UI/AlliancePanel.lua" }) do
+for _, path in ipairs({ "UI/CalendarPanel.lua", "Modules/Calendar.lua" }) do
   check(not code(path):find("%f[%d]25%f[%D]"), path .. " holds no 25 of its own: sizes come from the game")
 end
 check(read("UI/CorePanel.lua"):find('if #comp.buffStatus > 0 then%s+y = MakeSectionHeader%(rightContent, L%["Raid Buffs"%]'),

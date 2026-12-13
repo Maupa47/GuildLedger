@@ -40,7 +40,6 @@ local TAB_DESC = {
     guild        = L["Calendar, activity, bulletin and polls"],
     groups       = L["Groups being formed and who is looking"],
     journal      = L["The guild's journal"],
-    alliance     = L["Pacts with other guilds"],
     recruitment  = L["Recruiting, the scanner and auto-invite"],
     trials       = L["Trial members and their progress"],
     management   = L["Ranks, inactivity, bans and the audit log"],

@@ -1,15 +1,15 @@
 -- The "No player named" line of AmazingHub's own addon whispers (issue #326), run against the real Core/Core.lua,
--- Core/Compat.lua, Core/Utils.lua, Modules/CommSystem.lua, Modules/AllianceSync.lua, Modules/Alliance.lua and
--- Modules/CraftNet.lua under a stubbed WoW: Forever client, on a fake mesh and a fake clock.
+-- Core/Compat.lua, Core/Utils.lua, Modules/CommSystem.lua and Modules/CraftNet.lua under a stubbed WoW: Forever
+-- client, on a fake mesh and a fake clock.
 --
 -- An addon whisper to somebody who logged off a moment ago makes the client print ERR_CHAT_PLAYER_NOT_FOUND_S, once
 -- per part of the message, in every chat frame. The vendored mesh hides the line only for the names it whispers
--- itself, and the bridge's heartbeat (AllianceSync:Tick, every 120 s, to any peer heard in the last 600 s) and the
--- login probe (ProbeStaleGuilds, blind) whispered through Mesh:Whisper noting nothing: on Forever a player saw the
--- yellow line spam the chat. The rules: the heartbeat, the probe, CraftNet's answer and a targeted CommSystem message
--- each hide that line for their target, whichever way the game spells the name back (case, hyphen or space, a realm
--- on the end); every part of a long message is hidden, however long the parts take; anybody else's line, any other
--- line and a line once the window is over still show; a secret line is left alone unread; a client with no chat
+-- itself, and the alliance bridge's heartbeat and login probe whispered through Mesh:Whisper noting nothing: on
+-- Forever a player saw the yellow line spam the chat (the alliance went in cleanup C3 step 3c, and its checks with
+-- it). The rules: CraftNet's answer and a targeted CommSystem message each hide that line for their target,
+-- whichever way the game spells the name back (case, hyphen or space, a realm on the end); every part of a long
+-- message is hidden, however long the parts take; anybody else's line, any other line and a line once the window is
+-- over still show; a secret line is left alone unread; a client with no chat
 -- filter is no error. And a scan of every Lua file the TOC loads (Libs and the vendored AmzHubNet.lua aside) fails on
 -- any addon whisper that does not note its target first, so a new one cannot let the line through either.
 -- Chat whispers a player sends (SendChatMessage) are not ours to hide: the line is their answer.
@@ -163,51 +163,22 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/Modules/CommSystem.lua")
-dofile(ADDON .. "/Modules/AllianceSync.lua")
-dofile(ADDON .. "/Modules/Alliance.lua")
 dofile(ADDON .. "/Modules/CraftNet.lua")
 check(not AmazingHub.Client.isAnniversary and not AmazingHub.Client.isRetail and AmazingHub.Client.has.surnames,
       "the stub is WoW: Forever, with surnames")
 
-local A, AS = AmazingHub.Alliance, AmazingHub.AllianceSync
-AmazingHub.Mesh = { GetPeerGuild = function(_, short) return short == "Bruno Melo" and "Outra Guilda" or nil end }
-A.AmBridge = function() return true end   -- the election is not what this is about
-AmazingHub.db = {
-  members = {},
-  alliance = { tag = "BR", guilds = {
-    ["Minha Guilda"]    = { ambassadors = { "Chaupa Costa" } },
-    ["Outra Guilda"]    = { ambassadors = { "Bruno Melo" } },
-    -- Silent for over an hour and invisible: the probe whispers its ambassadors blind, as the pact spells them.
-    ["Terceira Guilda"] = { ambassadors = { "Dora-Rosa", "Eva Lima-Azralon" } },
-  } },
-}
-echo["Dora-Rosa"], echo["Eva Lima-Azralon"] = "Dora Rosa", "Eva Lima"
+AmazingHub.db = { members = {} }
 
--- ── 1. The bridge's heartbeat: a peer presence still lists, gone since ──
-check(A:PeerTarget("Outra Guilda") == "Bruno Melo", "presence still names a peer heard 590 s ago")
-AS:Tick()
-check(#whispers == 1 and whispers[1].target == "Bruno Melo", "the heartbeat whispers that peer")
-run(1)
-check(#chat == 0, "and the line the game answers is hidden: the heartbeat noted its target")
-check(#(filters.CHAT_MSG_SYSTEM or {}) == 1, "by one filter on the system chat")
-run(130)
-AS:Tick()
-run(1)
-check(#whispers == 2 and #chat == 0, "and so is the next tick's, 120 s on")
-
--- ── 2. The login probe, blind, to the pact's own spelling ───────────────
-AS:ProbeStaleGuilds()
-check(#whispers == 4 and AS.stats.probes == 2, "the probe whispers the silent guild's two ambassadors")
-run(1)
-check(#chat == 0, "and both lines are hidden, a hyphen for a space and a realm on the end included")
+-- (1 and 2, the alliance bridge's heartbeat and its login probe, went with the alliance in cleanup C3 step 3c.)
 
 -- ── 3. CraftNet answers an asker who has just logged off ────────────────
 AmazingHub.RecipeTracker = { LocalCrafts = function() return "Alchemy" end }
 echo["Fábio Reis-Azralon"] = "Fábio Reis"
 AmazingHub.CraftNet:OnMessage("CC1|Q|1234|q1", "Fábio Reis-Azralon", "YELL")
-check(#whispers == 5 and whispers[5].target == "Fábio Reis-Azralon", "CraftNet whispers its answer to the asker")
+check(#whispers == 1 and whispers[1].target == "Fábio Reis-Azralon", "CraftNet whispers its answer to the asker")
 run(1)
-check(#chat == 0, "and that line is hidden too")
+check(#chat == 0, "and that line is hidden too: CraftNet noted its target")
+check(#(filters.CHAT_MSG_SYSTEM or {}) == 1, "by one filter on the system chat")
 
 -- Text that does not compress, so it leaves in as many parts as its length says.
 math.randomseed(326)

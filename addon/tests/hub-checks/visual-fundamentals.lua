@@ -26,7 +26,7 @@ local FILES = {
   "UI/FeaturePanels.lua", "Modules/RecruitScanner.lua", "Modules/RecruitmentSystem.lua", "UI/RecruitBeacon.lua",
   "UI/LootWindow.lua", "Modules/LootMaster.lua", "UI/PointsPanel.lua", "UI/CorePanel.lua", "UI/AuditPanel.lua",
   "UI/RaiderPanel.lua", "UI/RaidToolsPanel.lua", "UI/LootCouncil.lua",
-  "UI/GroupsPanel.lua", "UI/AlliancePanel.lua", "UI/ManagementPanel.lua", "UI/WebPanel.lua",
+  "UI/GroupsPanel.lua", "UI/ManagementPanel.lua", "UI/WebPanel.lua",
   "UI/RaidPlanPanel.lua", "UI/ProfessionsPanel.lua", "UI/RecipesPanel.lua", "UI/CraftFinder.lua",
   "UI/ModAlerts.lua", "UI/RemindPanel.lua",
 }

@@ -580,6 +580,49 @@ end
 local CLASS_TEX = "Interface\\WorldStateFrame\\Icons-Classes"
 local feeds = 0   -- each feed's scroll frame needs its own global name
 
+-- The two below came word for word from Modules/AllianceChat.lua (AllianceChat.GROUP_WINDOW and
+-- AllianceChat.GroupLog) when the alliance was removed (cleanup C3 step 3c, 2026-12-13); the feed was
+-- their only user left. Checked by addon/tests/hub_chatfeed.lua.
+
+-- Seconds within which further lines from the same speaker fold into the
+-- block above instead of repeating the header.
+local GROUP_WINDOW = 300
+
+-- Pure. Fold a flat log into render blocks. A block is one speaker talking
+-- without interruption inside the window; a system line always stands alone
+-- and always breaks the run, because "X entered the alliance" appearing under
+-- somebody's name would read as if they said it.
+local function groupLog(log, window)
+    local out = {}
+    if type(log) ~= "table" then
+        return out
+    end
+    window = tonumber(window) or GROUP_WINDOW
+    local last
+
+    for _, e in ipairs(log) do
+        if e.sys then
+            out[#out + 1] = { sys = e.sys, t = e.t, lines = { e.m or "" } }
+            last = nil
+        else
+            local sameRun = last
+                and last.name == e.n
+                and last.guild == e.g
+                and ((tonumber(e.t) or 0) - (tonumber(last.lastT) or 0)) <= window
+            if sameRun then
+                last.lines[#last.lines + 1] = e.m or ""
+                last.lastT = e.t
+            else
+                last = {
+                    name = e.n, guild = e.g, t = e.t, lastT = e.t, lines = { e.m or "" },
+                }
+                out[#out + 1] = last
+            end
+        end
+    end
+    return out
+end
+
 -- A channel is { id, name, kind }; nil, and the Guild tab, mean /g.
 local function idOf(stream)
     return (stream and stream.kind ~= "guild") and stream.id or nil
@@ -737,7 +780,7 @@ function AmazingHub:CreateGuildChatFeed(panel, top)
         local log = GC:Entries(current)
         local classOf = {}
         for _, e in ipairs(log) do classOf[e.n] = e.c or classOf[e.n] end
-        local groups = AmazingHub.AllianceChat.GroupLog(log, AmazingHub.AllianceChat.GROUP_WINDOW)
+        local groups = groupLog(log, GROUP_WINDOW)
         local today = date("%Y%m%d", GetServerTime())
         local width = math.max(content:GetWidth() - 12, 200)
         local y = 0

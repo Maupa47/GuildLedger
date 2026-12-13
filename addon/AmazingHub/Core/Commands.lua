@@ -115,9 +115,6 @@ local function printHelp()
         helpLine("/amazing note <name> <text>",    L["Add an officer note"])
         if AmazingHub.Wishlist then helpLine("/amazing wish", L["Open the loot wishlist"]) end
         helpLine("/amazing scout",                 L["Scan for unguilded recruits"])
-        helpLine("/amazing ally create <tag> <name>", L["Found an alliance with other guilds"])
-        helpLine("/amazing ally invite <officer>",    L["Invite a guild into the alliance"])
-        helpLine("/amazing ally leave",               L["Leave the alliance"])
     end
 end
 
