@@ -1381,4 +1381,4 @@ guild finder, join requests, the realm-wide crafter search, and the gossip that 
 | CR11 | (if possible) a second character on CurseForge 0.9.6 in the guild, online together for at least 5 minutes (its gossip sends every 3 minutes, and it sends its recruitment numbers when the new build asks for a sync at login); change a raid sign-up on one, look on the other; then `/amazing errors` on the new build | the sign-up shows on both; roster and loot points as before; nothing new in errors |
 | CR12 | (optional, any character with no guild, for example a new level 1) click the minimap button | one chat line "Not in a guild — addon inactive."; nothing opens, no error |
 
-Result: (pending)
+Result: all passed (admin, 2026-12-13, on the 3d build installed with `install.ps1 -Copy`)
