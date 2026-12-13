@@ -148,7 +148,6 @@ pass           loot-undo.lua
 pass           loot-window.lua
 pass           member-history.lua
 pass           member-keys.lua
-pass           minimap-dots.lua
 pass           no-brutus.lua  (listed in EXPECTED_FAIL)
 pass           note-dates.lua
 pass           officer-call-alt-tag.lua
