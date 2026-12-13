@@ -10,6 +10,10 @@
 -- C3 step 3c (2026-12-13): the alliance published `alliance` (act snap: a bridge's copy of an allied guild's data,
 -- over GUILD), `allyboard` (post, remove), `allyhide` (add) and `allylink` (set; ask and have by any member), and
 -- spoke to allied guilds by whisper on the mesh's prefix `AmzHubAlly` (Libs/LibAmzHubMesh.lua).
+-- C3 step 3d (2026-12-13): the recruiting network sent the CommSystem codes WI and WC (the officers' welcome race),
+-- RI (the recruitment ad) and RE (each member's engagement stats), all over GUILD, and spoke on the mesh's prefixes
+-- `AmzHubRecruit` (beacon, gossip, join requests) and `AmzHubCraft` (the realm-wide crafter search). It used no
+-- SyncService domain.
 --
 -- Run by addon/tests/test_hub.py (test_messages_of_removed_features_are_dropped). Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -145,5 +149,39 @@ for _, dist in ipairs({ "WHISPER", "GUILD" }) do
   check(pcall(M._onReceive, "AmzHubAlly", "EVT|signup|1", dist, "Old Ally"), "an allied whisper (" .. dist .. ") raises no error")
 end
 check(#errors == 0 and keys(G.db) == before and #sent == sentBefore, "and changes nothing")
+
+-- ── The recruiting network (C3 step 3d) ────────────────────────────────────
+-- Its four CommSystem codes, through the real Modules/CommSystem.lua: the message is read as far as its type, which
+-- nothing handles any more, and goes no further.
+LibStub("LibDeflate").DecodeForWoWAddonChannel = function(_, s) return s end
+LibStub("LibDeflate").DecompressDeflate = function(_, s) return s end
+G.CommSystem = nil
+dofile(ADDON .. "/Modules/CommSystem.lua")
+local CS = G.CommSystem
+CS.pendingMessages = CS.pendingMessages or {}
+local commSent = 0
+CS.SendMessage = function() commSent = commSent + 1 end
+CS.Broadcast = function() commSent = commSent + 1 end
+before = keys(G.db)
+for code, name in pairs({ WI = "WELCOME_INTENT", WC = "WELCOME_CLAIM", RI = "RECRUIT_INFO", RE = "RECRUIT_STATS" }) do
+  check(CS.MSG_TYPES[name] == code, code .. " stays reserved under its name")
+  for _, who in ipairs({ "Old Officer", "Old Member" }) do
+    G.State.comm.recvKind = nil
+    check(pcall(CS.OnMessageReceived, CS, "S:" .. code .. ":Xayide Kholin", "GUILD", who), code .. " from " .. who .. " raises no error")
+    check(G.State.comm.recvKind == code, code .. " was read as far as its type")
+  end
+end
+check(G.Recruitment == nil and G.RecruitEngagement == nil, "nothing of the recruiting network was started")
+check(#errors == 0 and keys(G.db) == before and commSent == 0, "and nothing was recorded, saved or sent back")
+
+-- Its two mesh prefixes: nothing registers them, so the game does not hand them to this client; should one arrive
+-- anyway, the mesh drops a prefix that has no handler.
+for prefix, payload in pairs({ AmzHubRecruit = "CRB|ad1|3|Outra Guilda|1", AmzHubCraft = "CC1|Q|1234|q1" }) do
+  check(M.handlers[prefix] == nil, "nothing registers " .. prefix)
+  for _, dist in ipairs({ "WHISPER", "GUILD", "PARTY", "YELL" }) do
+    check(pcall(M._onReceive, prefix, payload, dist, "Old Recruiter"), prefix .. " (" .. dist .. ") raises no error")
+  end
+end
+check(#errors == 0 and keys(G.db) == before and #sent == sentBefore and commSent == 0, "and changes nothing")
 
 print(("removed messages: %d checks passed"):format(checks))
