@@ -1271,10 +1271,7 @@ function AmazingHub:CreateRosterPanel(parent, host)
                         lastSync = addonData.lastSync or 0,
                         lastOnline = (not isOnline and AmazingHub.GuildManager and AmazingHub.GuildManager.LastOnlineTime
                             and AmazingHub.GuildManager:LastOnlineTime(i)) or 0, -- Amazing Hub
-                        -- Prefer the live version a member is broadcasting on the mesh
-                        -- (realm-wide, fresher than the last guild sync) over the stored
-                        -- one, so an update shows up before CommSystem re-syncs.
-                        addonVersion = (AmazingHub.Mesh and AmazingHub.Mesh:GetPeerVersion(displayName)) or addonData.addonVersion,
+                        addonVersion = addonData.addonVersion,
                         hasAddonData = (addonData.lastUpdate ~= nil and addonData.lastUpdate ~= 0),
                         cols = {},
                     }

@@ -201,3 +201,18 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   `GetMapName` (and, with GuildChat's logging off, `Compat.WatchGuildChat`, `IsGuildClub`, `SendGuildStream` are
   reached only from GuildChat); left for C4. The probe still checks 62 events: the map's two zone events are
   registered elsewhere too.
+- C3 step 3f (2026-12-13, presence mesh): `Libs/LibAmzHubMesh.lua`, `Modules/AmzHubNet.lua`, `AmzHubNetWire.lua`,
+  `Mesh.lua`, `Libs/AceComm-3.0.lua`, `Libs/CallbackHandler-1.0.lua`, `/amazing probe channel` (its part of
+  `Core/Probe.lua`, `Probe:Initialize` and the start-list entry, the route and help line) and the check `probe-channel`
+  are gone, with `WhisperQueue:Realm` and its realm bucket, the roster's and member detail's mesh reads, and Audit > Sync's
+  mesh line (admin's go, DECISIONS 2026-12-13). The version compare lives on in `Modules/CommSystem.lua` (copied word
+  for word); `UI/RosterFrame.lua` holds a third copy of the same function: one shared helper is for C4. Of what 3d kept
+  for this step: `WhisperQueue:Realm` went; `Compat.ConnectedRealms` stays, called by nothing. Kept on purpose: the
+  saved keys (`meshPeers`, `alertDismissed`, `probeChannel`, `probeChannelOpen`), the locale keys ("Maupa mesh: …", the
+  probe channel's texts), and the TOC comment above `Modules/GuildChat.lua` ("rides the shared mesh", wrong now; it
+  goes with GuildChat's move in C4). Now called by nothing: `Compat.JoinChannel`, `ChannelId`, `LeaveChannel` (only the
+  channel probe used them); left for C4. `whisper-not-found` keeps its fake `AmzHubMesh` and `AmzHubNet` and its
+  `VENDORED` entry for `Modules/AmzHubNet.lua`: it is EXPECTED_FAIL, and the fakes run before its known failure, so
+  trimming them could change it. The empty strip where Audit > Sync's mesh line stood stays (the list's place is
+  fixed; moving it is layout, not cleanup). The probe checks 61 events (`UPDATE_MOUSEOVER_UNIT` went); its API list
+  still names `UnitIsGhost`, which only the mesh read (harmless: it only reports whether the client has it).

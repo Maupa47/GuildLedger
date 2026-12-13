@@ -109,8 +109,8 @@ check(#rawDates('x = AmazingHub:LocalDate("%a %H:%M", t); y = update("%a")') == 
 check(#rawDates('-- date("%a") in a comment\nx = date("%H", t) .. ("%a"):upper()') == 0,
   "a comment, and a string after the call closed, are not the call's")
 
--- Every file the TOC loads, outside Libs. AmzHubNet is shared verbatim with other addons (issue #280).
-local EXEMPT = { ["Modules/AmzHubNet.lua"] = true }
+-- Every file the TOC loads, outside Libs.
+local EXEMPT = {}
 local toc = assert(read(ADDON .. "/AmazingHub.toc"), "no AmazingHub.toc")
 local scanned, found = 0, {}
 for tocLine in toc:gmatch("[^\r\n]+") do

@@ -6,7 +6,7 @@
 -- too fast. So nothing here asks how many whispers a module may send: what goes out leaves at a pace the
 -- server takes, the most important first.
 --
---   * A bucket of parts. A part is one message on the wire: AceComm splits a payload over 255 bytes into
+--   * A bucket of parts. A part is one message on the wire: a payload over 255 bytes goes in (as AceComm cut it)
 --     parts of 254, so one 2 KB ad is nine whispers to the server, and it pays nine. BURST parts may leave
 --     back to back after a quiet spell; then one every INTERVAL seconds, 15 a minute, half what drew the
 --     error. The bucket may go into debt by one big item: it then waits until the debt is paid.
@@ -17,11 +17,7 @@
 --     first and is never dropped; "normal" (sync) after it, dropped only to make room for a "high"; "low"
 --     (gossip, a relayed ad) last, dropped past LOW_TTL or when the queue is full, because the next round
 --     sends it again anyway.
---   * The realm bus. Libs/LibAmzHubMesh.lua is shared by the Maupa family and is not changed here: where
---     YELL is dead (Forever) it sends every realm item by whisper to REALM_FANOUT names. What AmazingHub
---     hands it goes through :Realm, which lets an item in only when this bucket and a slower one of its
---     own (REALM_PER_MINUTE parts) can pay for all those whispers; what it refuses, the next relay tick
---     offers again. The mesh's own traffic (its peer exchange, its relay, AmzHubNet's hello) stays outside.
+--   (The mesh's realm bus and its :Realm went with the presence mesh, cleanup C3 step 3f, 2026-12-13.)
 --
 -- Elsewhere (Anniversary, retail) nothing waits: the queue is off and a whisper goes as it always went.
 --
@@ -30,7 +26,6 @@
 --   WhisperQueue:SendNow(target, text)               a chat whisper from the player's own click
 --   WhisperQueue:PushAddon(prefix, payload, target, prio, send)  an addon whisper, `send()` doing the sending
 --   WhisperQueue:PushAddonGroup(prefix, payloads, target, prio, send)  one message's parts, all or none
---   WhisperQueue:Realm(prefix, payload, key)         an item for the mesh's realm bus; whether it went in
 --   WhisperQueue:Release()                           from a click: what waits for one goes now
 ----------------------------------------------------------------------
 local Q = {}
@@ -44,9 +39,6 @@ Q.BURST            = 4     -- parts that may leave back to back after a quiet sp
 Q.RECOVER_SECONDS  = 60    -- seconds without the error before the interval halves back
 Q.QUEUE_MAX        = 60    -- items waiting at most ("high" ones are never refused)
 Q.LOW_TTL          = 90    -- seconds a "low" item may wait before it is stale
-Q.REALM_PER_MINUTE = 6     -- parts a minute the realm bus's whispers may take, as the issue measured
-Q.REALM_BURST      = 6
-Q.ENVELOPE         = 90    -- bytes the mesh's relay envelope adds to a realm item (RL1|id|hops|origin|prefix|)
 Q.enabled          = nil   -- nil: on where the game is WoW: Forever; true/false forces it (tests)
 
 local RANK = { high = 1, normal = 2, low = 3 }
@@ -54,12 +46,11 @@ local RANK = { high = 1, normal = 2, low = 3 }
 local S = {
     items    = {},     -- waiting, by rank and then by age
     tokens   = Q.BURST,
-    realm    = Q.REALM_BURST,
-    at       = nil,    -- when the buckets were last filled
+    at       = nil,    -- when the bucket was last filled
     interval = Q.INTERVAL,
     stepAt   = 0,      -- when the interval last changed
     armed    = false,  -- a timer is set to pump
-    stats    = { sent = 0, queued = 0, dropped = 0, throttled = 0, realmIn = 0, realmSkipped = 0 },
+    stats    = { sent = 0, queued = 0, dropped = 0, throttled = 0 },
 }
 Q._state = S
 
@@ -90,7 +81,6 @@ local function Fill(t)
     local dt = t - S.at
     if dt > 0 then
         S.tokens = math.min(Q.BURST, S.tokens + dt / S.interval)
-        S.realm = math.min(Q.REALM_BURST, S.realm + dt * Q.REALM_PER_MINUTE / 60)
     end
     S.at = t
 end
@@ -276,8 +266,8 @@ function Q:SendNow(target, text)
     return ok
 end
 
--- An addon whisper of `payload` on `prefix` to `target`: `send()` sends it (through the mesh, AceComm or
--- Compat) and returns false when nothing went. Returns as :Push.
+-- An addon whisper of `payload` on `prefix` to `target`: `send()` sends it (through Compat)
+-- and returns false when nothing went. Returns as :Push.
 function Q:PushAddon(prefix, payload, target, prio, send)
     if type(send) ~= "function" or type(payload) ~= "string" then return false end
     return Enqueue({ { send = send, cost = Q.Parts(payload), prio = prio, prefix = prefix, target = target } })
@@ -297,29 +287,6 @@ function Q:PushAddonGroup(prefix, payloads, target, prio, send)
     return Enqueue(items)
 end
 
--- An item for the mesh's realm bus (AmzHubMesh:Realm). Where YELL lives the mesh paces it itself and it
--- goes straight in. Where it is dead the mesh whispers it to REALM_FANOUT names at its next flush, and it
--- goes in only when nothing of ours waits and both buckets can pay for every one of those whispers.
--- Returns whether it went in.
-function Q:Realm(prefix, payload, key)
-    local mesh = _G.AmzHubMesh
-    if not (mesh and mesh.Realm) or type(payload) ~= "string" then return false end
-    if not (Active() and mesh.dead and mesh.dead.YELL) then
-        mesh:Realm(prefix, payload, key)
-        return true
-    end
-    Fill(now())
-    if Waiting() or S.tokens < 1 or S.realm < 1 then
-        S.stats.realmSkipped = S.stats.realmSkipped + 1
-        return false
-    end
-    local cost = (tonumber(mesh.REALM_FANOUT) or 3) * Q.Parts(#payload + Q.ENVELOPE)
-    S.tokens, S.realm = S.tokens - cost, S.realm - cost
-    S.stats.realmIn = S.stats.realmIn + 1
-    mesh:Realm(prefix, payload, key)
-    return true
-end
-
 -- From the player's click: what waits sends now, chat lines included.
 function Q:Release()
     if Active() then Pump(false) end
@@ -333,7 +300,6 @@ function Q:OnThrottle()
     S.interval = math.min(Q.MAX_INTERVAL, S.interval * 2)
     S.stepAt = t
     S.tokens = math.min(S.tokens, 0)
-    S.realm = math.min(S.realm, 0)
     S.stats.throttled = S.stats.throttled + 1
     Arm()
 end

@@ -56,7 +56,6 @@ expected fail  dashboard-recruit.lua  FAIL: module on: a member who never chose 
 expected fail  guild-chat.lua  FAIL: a line of /g is kept: who said it, their class, what and when
 expected fail  launch-flags.lua  FAIL: and so is the founding
 expected fail  lfg-board.lua  FAIL: the box starts ticked
-expected fail  probe-channel.lua  FAIL: the first message goes through the channel inside the command, with the key press behind it
 expected fail  retail-stats.lua  FAIL: retail's sheet: HP, the primary stat, stamina and the four ratings in percent (HP=500000 AGI=9000 STA=40000 Crit=30.0% Haste=15.5% Mastery=30.2% Vers=6.0%
 expected fail  roster-columns.lua  FAIL: nothing stored reads as the old eight, Member aside
 expected fail  roster-table.lua  FAIL: the default header is the old eight: name,level,class,rank,avgIlvl,lastSeen,professions,zone,race

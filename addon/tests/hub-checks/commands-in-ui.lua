@@ -135,8 +135,6 @@ local CHAT_ONLY = {
   autoinvite = "the same (C3 step 3d)", ai = "autoinvite's alias",
   scout = "the same (C3 step 3d)", recruitscan = "scout's alias",
   beacon = "the same (C3 step 3d)", recruitbeacon = "beacon's alias",
-  -- Its button in Audit > Sync stood under the recruitment's lines, which went with the gossip (C3 step 3d).
-  ["probe channel"] = "the channel probe for the presence mesh, printed (its button went with the recruitment lines)",
 }
 
 -- The verbs the router matches: `msg == "x"` and `msg:match("^x")`. Any other way of telling one

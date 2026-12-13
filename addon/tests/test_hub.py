@@ -21,7 +21,6 @@ CHECKS = Path(__file__).resolve().parent / "hub-checks"  # GuildOS's own checks 
 EXPECTED_FAIL = {
     "groups-panel.lua": "whispers open the hub's own whisper box, not the chat box (0.9.2, /ginvite taint)",
     "settings-panel.lua": "the Getting started button starts the guided tour instead of the old intro (0.9.2)",
-    "probe-channel.lua": "addon messages to a channel are blocked",
     "client-detection.lua": "web is off until tested",
     "launch-flags.lua": "founding is off until tested",
     "dashboard-countdown.lua": "recruitment card hidden (module off)",
@@ -91,7 +90,8 @@ def test_messages_of_removed_features_are_dropped():
     """Cleanup C3 step 3 item 4: a message of a removed feature, sent by a client of the last release, is dropped
     without an error, nothing saved and nothing sent back (hub_removed.lua; C3 step 3b: the founding; 3c: the
     alliance, its four sync kinds and its mesh prefix; 3d: the recruiting network, its four CommSystem codes and
-    its two mesh prefixes; 3e: the hub's own guild map, its CommSystem code MP)."""
+    its two mesh prefixes; 3e: the hub's own guild map, its CommSystem code MP; 3f: the presence mesh, whose
+    prefixes no file names any more and the hub's addon-message listeners drop)."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_removed.lua"), HUB) == "ok"
 
@@ -191,7 +191,7 @@ def test_every_direct_chat_call_is_shadowed():
 
 
 def test_raw_addon_sends_only_in_guarded_places():
-    allowed = {"Core/Compat.lua", "Libs/LibAmzHubMesh.lua", "Libs/ChatThrottleLib.lua", "Libs/AceComm-3.0.lua",
+    allowed = {"Core/Compat.lua", "Libs/ChatThrottleLib.lua",
                "Libs/LibSerialize.lua", "Core/Probe.lua"}
     for f in HUB.rglob("*.lua"):
         rel = f.relative_to(HUB).as_posix()
@@ -207,7 +207,6 @@ def test_defaults_and_names():
     for k in ("consumableChecker", "recruitment"):
         assert re.search(rf"\n\s+{k} = false,", core), k
     assert re.search(r"\n\s+lootMaster = true,", core), "Loot Master on since 0.9.0 (loot-instructions L1)"
-    assert 'M.PREFIX_ROOT = "AmzHub"' in (HUB / "Libs" / "LibAmzHubMesh.lua").read_text("utf-8")
     toc = (HUB / "AmazingHub.toc").read_text("utf-8")
     assert "## Interface: 16001\n" in toc and "## SavedVariables: AmazingHubDB\n" in toc
     assert "## OptionalDeps: GuildLedger, AmazingHubDev\n" in toc

@@ -5,8 +5,7 @@
 -- has to draw in both, and neither has every geometric shape or dingbat: Plex has no "●" (a box
 -- beside each online crafter, issue #389), the client's font no "✓" (a box on a delivered wishlist
 -- item). A mark like that is a texture (|T...|t or a WHITE8x8 square), never a character. This reads every Lua file the TOC loads, comments left out,
--- and fails on any of them. Modules/AmzHubNet.lua is shared verbatim with other addons and keeps the
--- client's font; Libs are third-party.
+-- and fails on any of them. Libs are third-party.
 --
 --   luajit -e 'ADDON="."' ../tests/hub-checks/font-glyphs.lua
 --
@@ -23,7 +22,7 @@ local MISSING = {
   "●", "○", "◉", "◦", "▪", "▫", "■", "□", "▲", "△", "▼", "▽", "▶", "▸", "►", "◀", "◂", "◄", "◆", "◇", "♦",
   "✓", "✔", "✗", "✘", "✕", "✖", "❌", "★", "☆", "⚠", "☑", "☐", "☒", "♥", "♠", "♣",
 }
-local EXEMPT = { ["Modules/AmzHubNet.lua"] = true }
+local EXEMPT = {}
 
 local function read(path)
   local f = io.open(path, "rb")

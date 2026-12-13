@@ -84,7 +84,6 @@ local function printHelp()
     helpLine("/amazing perf [reset]", L["Where Amazing Hub spends its time since login, or zero the counters"])
     helpLine("/amazing probe",    L["Record this client's facts for support"])
     helpLine("/amazing probe chat", L["Post two test lines in guild chat to see whether an addon may post on its own"])
-    helpLine("/amazing probe channel", L["Join a temporary channel to see whether an addon message may go through one"])
     helpLine("/amazing style preview", L["Show the Forever style's pieces side by side"])
     helpLine("/amazing debug",    L["Toggle debug output"])
 
@@ -408,9 +407,6 @@ local function handleCommand(msg)
     elseif msg == "probe chat" then
         -- Whether chat from a timer gets through, measured (issue #75).
         if AmazingHub.Probe then AmazingHub.Probe:RunChat() end
-    elseif msg == "probe channel" then
-        -- Whether an addon message may go through a created channel, measured (specs/071-o-recrutamento).
-        if AmazingHub.Probe then AmazingHub.Probe:RunChannel() end
     elseif msg == "reset" then
         AmazingHub:EraseGuildData()
     elseif msg:match("^recruit") then

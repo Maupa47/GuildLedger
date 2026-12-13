@@ -519,11 +519,6 @@ local function BuildSyncSub(panel)
     local summary = UI:CreateText(panel, "", 11, C.text.r, C.text.g, C.text.b)
     summary:SetPoint("TOPLEFT", 0, -4)
 
-    -- Maupa mesh observability: realm-wide, cross-addon presence beyond the
-    -- guild-only sync above. Makes the otherwise-invisible mesh auditable.
-    local meshLine = UI:CreateText(panel, "", 11, C.textSoft.r, C.textSoft.g, C.textSoft.b)
-    meshLine:SetPoint("TOPLEFT", 0, -22)
-
     local refresh  -- forward declaration so the Sync button can refresh post-sync
 
     local exportBtn = UI:CreateButton(panel, L["Export Roster"], 110, 20)
@@ -570,12 +565,6 @@ local function BuildSyncSub(panel)
         local rows, withAddon, outdated = AmazingHub.CommSystem:GetSyncHealth()
         summary:SetText(string.format(L["%d/%d have Amazing Hub  |  %d outdated"], withAddon, #rows, outdated))
 
-        if AmazingHub.Mesh then
-            meshLine:SetText(string.format(
-                L["Maupa mesh: %s  |  %d peers  |  %d on Amazing Hub"],
-                AmazingHub.Mesh:HealthLine(), AmazingHub.Mesh:PeerCount(), AmazingHub.Mesh:PeerCount("gos")))
-        end
-
         local yOff = 0
 
         ------------------------------------------------------------------
@@ -616,7 +605,7 @@ local function BuildSyncSub(panel)
         ------------------------------------------------------------------
         -- Alliance diagnostics. A cross-guild sync with no instrumentation
         -- cannot be debugged in the field, so the counters and the per-guild
-        -- freshness live here, next to the mesh health line.
+        -- freshness live here.
         ------------------------------------------------------------------
         local ally, async = AmazingHub.Alliance, AmazingHub.AllianceSync
         if ally and async and ally:Get() then
@@ -718,14 +707,6 @@ local function BuildSyncSub(panel)
             empty:SetPoint("TOPLEFT", 8, -(yOff + 4))
         end
         content:SetHeight(math.max(1, yOff))
-    end
-
-    -- Live-update the mesh line as HELLOs arrive (throttled in AmazingHub.Mesh),
-    -- but only while this sub-panel is actually visible.
-    if AmazingHub.Mesh then
-        AmazingHub.Mesh:OnRefresh(function()
-            if panel:IsShown() then refresh() end
-        end)
     end
 
     return refresh

@@ -366,8 +366,7 @@ end
 -- first (AmazingHub:NoteWhisper), and the line for a name noted within WHISPER_TRIED_SECONDS is hidden. Each line hidden
 -- renews the name's window: a long message leaves in many parts, and each part to somebody gone prints its own line
 -- for as long as the parts take to go. Anybody else's line passes.
--- The vendored mesh hides the lines of the whispers it picks itself, not ours: its WhisperTried is local, Mesh:Whisper
--- notes nothing, and its filter is only in once its directory started, which on Anniversary it never does.
+-- (The vendored mesh, which hid only the lines of its own whispers, went in cleanup C3 step 3f, 2026-12-13.)
 -- Session state, in AmazingHub.State.whispers; made on first use, after Core.lua made AmazingHub.State.
 ----------------------------------------------------------------------
 local WHISPER_TRIED_SECONDS = 30 -- seconds the line of a name we whispered stays hidden, renewed by each line hidden

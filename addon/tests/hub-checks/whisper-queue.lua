@@ -3,11 +3,9 @@
 -- client whispering past its limit with ERR_GENERIC_THROTTLE, as WoW: Forever does.
 --
 -- The rules: off WoW: Forever nothing waits; on it a burst of BURST parts goes, then one part every INTERVAL;
--- a payload pays its AceComm parts; "high" goes first and is never dropped, "low" makes room and goes stale;
+-- a payload pays its wire parts; "high" goes first and is never dropped, "low" makes room and goes stale;
 -- the error doubles the interval and empties the bucket, and each quiet RECOVER_SECONDS halves it back; a chat
--- line waits for a click where the game wants one, and a click's own whisper goes at once and is paid for;
--- the realm bus takes an item only when every whisper the mesh will send for it is paid; and an hour of the
--- load the issue measured (the realm relay, the gossip, sync answers) never draws the error from the server.
+-- line waits for a click where the game wants one, and a click's own whisper goes at once and is paid for.
 --
 --   luajit -e 'ADDON="."' ../tests/hub-checks/whisper-queue.lua
 --
@@ -126,11 +124,10 @@ check(onError ~= nil, "the queue listens for the game's error")
 -- A fresh queue, at its defaults, with nothing sent yet.
 local function reset()
   local S = Q._state
-  S.items, S.tokens, S.realm, S.at, S.interval, S.stepAt, S.armed = {}, Q.BURST, Q.REALM_BURST, nil, Q.INTERVAL, 0, false
+  S.items, S.tokens, S.at, S.interval, S.stepAt, S.armed = {}, Q.BURST, nil, Q.INTERVAL, 0, false
   for k in pairs(S.stats) do S.stats[k] = 0 end
   timers, server.log, server.errors, server.limit, chatSent = {}, {}, 0, nil, {}
   Q.enabled = nil
-  AmzHubMesh = nil
 end
 
 -- An addon whisper that reaches the fake server, part by part, and remembers what it was.
@@ -162,11 +159,11 @@ check(#server.log == 40 and Q:Pending() == 0, "and everything goes in the end")
 for i = 1, 40 do check(sent[i] == "pace" .. i, "in the order it came") end
 check(worstMinute() <= Q.BURST + 60 / Q.INTERVAL, "the worst minute stays under the limit, saw " .. worstMinute())
 
--- A payload pays its AceComm parts: a 2 KB ad is nine whispers, and what follows it waits for them.
+-- A payload pays its wire parts (255 bytes each, as AceComm cut them): a 2 KB ad is nine whispers, and what follows it waits for them.
 reset()
 sent = {}
 local big = ("x"):rep(2048)
-check(Q.Parts(big) == 9 and Q.Parts(("x"):rep(255)) == 1 and Q.Parts(("x"):rep(256)) == 2, "parts as AceComm cuts them")
+check(Q.Parts(big) == 9 and Q.Parts(("x"):rep(255)) == 1 and Q.Parts(("x"):rep(256)) == 2, "parts of 255 bytes, then 254")
 addon(big, "low")
 addon("after", "low")
 check(#sent == 1, "the ad went, the next one waits for its parts")
@@ -259,66 +256,8 @@ check(Q._state.tokens < 0, "and is paid for")
 addon("behind", "normal")
 check(Q:Pending() == 1, "so what comes after it waits longer")
 
--- ── 6. The realm bus ────────────────────────────────────────────────────
-reset()
-local realm = {}
-AmzHubMesh = {
-  dead = {}, REALM_FANOUT = 3,
-  Realm = function(_, prefix, payload, key)
-    realm[#realm + 1] = key
-    -- the mesh whispers it to REALM_FANOUT names at its flush, once YELL is dead
-    if AmzHubMesh.dead.YELL then at(clock + 5, function() for _ = 1, 3 do wire(parts(payload)) end end) end
-  end,
-}
-check(Q:Realm("AmzHubRecruit", "CR2|a", "k1") and Q:Realm("AmzHubRecruit", "CR2|b", "k2"), "where YELL lives it goes straight in")
-check(#realm == 2, "both")
-AmzHubMesh.dead.YELL = "InvalidChatType"
-realm = {}
-check(Q:Realm("AmzHubRecruit", ("a"):rep(200), "k1") == true, "where YELL is dead the first one goes in")
-check(Q:Realm("AmzHubRecruit", ("b"):rep(200), "k2") == false, "the next must wait for the room its whispers take")
-run(60)
-check(Q:Realm("AmzHubRecruit", ("b"):rep(200), "k2") == true, "a minute later it goes")
-run(60)
-for i = 1, 10 do addon("w" .. i, "low") end
-check(Q:Pending() > 0, "with our own whispers waiting")
-check(Q:Realm("AmzHubRecruit", "c", "k3") == false, "the realm bus waits behind them")
-check(Q:Stats().realmSkipped >= 2, "and what it refused is counted")
-
--- ── 7. An evening of the issue's load ───────────────────────────────────
--- RecruitBeacon:RelayTick offers four ads every 30 s, the gossip whispers a round's ten parts every two minutes
--- (a 2 KB ad among them), and a guild mate's sync answers come by whisper. The server takes 30 a minute.
-reset()
-server.limit = 30
-AmzHubMesh = {
-  dead = { YELL = "InvalidChatType" }, REALM_FANOUT = 3,
-  Realm = function(_, _, payload) at(clock + 10, function() for _ = 1, 3 do wire(parts(payload)) end end) end,
-}
-local offered, taken = 0, 0
-for t = 0, 3600, 30 do
-  at(t, function()
-    for i = 1, 4 do
-      offered = offered + 1
-      if Q:Realm("AmzHubRecruit", ("ad"):rep(110) .. i, "ad" .. i) then taken = taken + 1 end
-    end
-  end)
-end
-for t = 0, 3600, 120 do
-  at(t + 7, function()
-    addon(("CR3"):rep(680), "low", "Peer A")
-    for i = 1, 4 do addon("CRG|" .. i, "low", "Peer B") end
-    addon("CRD|digest", "low", "Peer C")
-  end)
-end
-for t = 0, 3600, 300 do
-  at(t + 50, function() for i = 1, 6 do addon("S:sync" .. i, "normal", "Guild Mate") end end)
-end
-run(3700)
-print(("  an evening: %d refused, worst minute %d, realm ads %d of %d, %d dropped stale"):format(
-  server.errors, worstMinute(), taken, offered, Q:Stats().dropped))
-check(server.errors == 0, "an hour of it never draws the error, saw " .. server.errors)
-check(worstMinute() <= 20, "the worst minute stays well under the server's 30, saw " .. worstMinute())
-check(taken > 0 and taken < offered, ("the realm bus still carries ads, %d of %d offered"):format(taken, offered))
-check(Q:Stats().sent > 0 and Q:Pending() == 0, "and everything of ours that was not stale went")
+-- (6. The realm bus and 7. an evening of the recruiting network's ads went with the presence mesh, cleanup C3
+-- step 3f, 2026-12-13.)
 
 -- ── 8. One message cut in chunks is one unit ────────────────────────────
 -- CommSystem cuts a whisper over 250 bytes into chunks that are each a whisper: the queue takes them all or

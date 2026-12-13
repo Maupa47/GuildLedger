@@ -3,13 +3,12 @@
 -- Scans every Lua file the TOC loads (outside Libs) and exits 1, naming each file:line, when one
 -- of them reaches a listed API by name (it reads names, not expressions). Comments and string literals are blanked first, so a
 -- name in a comment or an error message is not a call. Exempt: Core/Compat.lua (where the calls
--- belong), Core/Probe.lua (it records which of these APIs exist) and Modules/AmzHubNet.lua (shared
--- verbatim with other addons; it cannot call into AmazingHub). A file the TOC lists that is not on disk
+-- belong) and Core/Probe.lua (it records which of these APIs exist). A file the TOC lists that is not on disk
 -- is a hit too.
 --
 --   lua5.1 ../tests/hub-checks/compat-guard.lua   (from addon/AmazingHub; upstream's CI ran it in the lint job)
 local ROOT = ROOT or ADDON or "."
-local EXEMPT = { ["Core/Compat.lua"] = true, ["Core/Probe.lua"] = true, ["Modules/AmzHubNet.lua"] = true }
+local EXEMPT = { ["Core/Compat.lua"] = true, ["Core/Probe.lua"] = true }
 
 -- Old globals: flagged wherever the bare name appears (a call, an existence check, `"x" .. Name(...)`,
 -- `_G.Name`), unless it is a field or method of something else (`Compat.GetItemInfo`, `tip:GetSpellInfo`).
