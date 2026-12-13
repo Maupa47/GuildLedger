@@ -37,7 +37,7 @@ bot then holds chat 60 s before posting.
    welcome, auto-invite, scanner, beacon, guild finder, join requests, the realm-wide crafter search and the gossip; Trials
    stays unreachable, as before, until C4 gives it a home; in-game checks CR1 to CR14 passed) merged (PR #9). Step 3e
    (the hub's own guild map removed, GuildLedger draws the guild on the world map; the hub's guild chat module stays,
-   the Guild > Chat tab uses it) on `cleanup/c3-3e-guildledger`: built, waiting for in-game checks CM1 to CM8. Next:
+   the Guild > Chat tab uses it) on `cleanup/c3-3e-guildledger`: built, waiting for in-game checks CM1 to CM9. Next:
    presence mesh. Nothing from C2 to C4 goes to CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
    defaults: the hidden loot models stay, GLMeterProbe goes in C3, the large hub files stay whole.
 2. **Bot and companion to the current version:** deploy the bot (`.\tools\deploy.ps1`), then push the tag of the
