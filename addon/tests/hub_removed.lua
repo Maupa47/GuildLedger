@@ -1,6 +1,6 @@
 -- Messages of features the cleanup removed (docs/dev/cleanup-instructions.md, C3 step 3, item 4), run against the
--- real Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Modules/SyncService.lua and Libs/LibAmzHubMesh.lua on a
--- WoW: Forever stub client.
+-- real Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Modules/SyncService.lua, Modules/CommSystem.lua and
+-- Modules/LootMaster.lua on a WoW: Forever stub client.
 --
 -- A client of the last release can still send them. What this holds: each one is dropped without an error,
 -- nothing is saved and nothing is sent back, while a domain that still has a handler is delivered on the same path.
@@ -9,7 +9,7 @@
 -- and `foundingSelf` (act join; any member, over GUILD). Neither asked for an acknowledgement.
 -- C3 step 3c (2026-12-13): the alliance published `alliance` (act snap: a bridge's copy of an allied guild's data,
 -- over GUILD), `allyboard` (post, remove), `allyhide` (add) and `allylink` (set; ask and have by any member), and
--- spoke to allied guilds by whisper on the mesh's prefix `AmzHubAlly` (Libs/LibAmzHubMesh.lua).
+-- spoke to allied guilds by whisper on the mesh's prefix `AmzHubAlly`.
 -- C3 step 3d (2026-12-13): the recruiting network sent the CommSystem codes WI and WC (the officers' welcome race),
 -- RI (the recruitment ad) and RE (each member's engagement stats), all over GUILD, and spoke on the mesh's prefixes
 -- `AmzHubRecruit` (beacon, gossip, join requests) and `AmzHubCraft` (the realm-wide crafter search). It used no
@@ -17,6 +17,10 @@
 -- C3 step 3e (2026-12-13): the hub's own guild map (Modules/GuildMap.lua) had the CommSystem code MP for a member's
 -- position, over GUILD. Every release of the pack had its sending and reading switched off (GuildLedger shares
 -- positions), so none should arrive; should one, it is ignored too.
+-- C3 step 3f (2026-12-13): the presence mesh (Libs/LibAmzHubMesh.lua, Modules/AmzHubNet.lua, AmzHubNetWire.lua,
+-- Mesh.lua) said hello on AmzHubNet over GUILD and to the group, and answered pings on AmzHubPing; its other prefixes
+-- (AmzHubAlert, AmzHubTrace, AmzHubPeers, AmzHubRelay, AmzHubProbe) never left a client of ours. Nothing registers them
+-- now, and the hub's addon-message listeners take only their own prefix.
 --
 -- Run by addon/tests/test_hub.py (test_messages_of_removed_features_are_dropped). Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -50,7 +54,6 @@ function GetRealmName() return "Normal" end
 function GetNormalizedRealmName() return "Normal" end
 function GetServerTime() return NOW end
 function GetTime() return 1 end
-time = os.time
 function IsInGuild() return true end
 C_Timer = { After = function() end, NewTicker = function() end }
 Enum = { SendAddonMessageResult = {} }
@@ -143,15 +146,7 @@ for _, k in ipairs({ "alliance", "allianceData", "allianceBoard", "alliancePrefs
 end
 check(#sent == sentBefore, "and nothing was sent back")
 
--- The allied guilds' own whispers, on the mesh's prefix: nothing registers it any more, so the game does not hand it
--- to this client; and should a message arrive anyway, the mesh drops a prefix that has no handler.
-dofile(ADDON .. "/Libs/LibAmzHubMesh.lua")
-local M = AmzHubMesh
-check(M and M.handlers and M.handlers.AmzHubAlly == nil, "nothing registers the alliance's prefix AmzHubAlly")
-for _, dist in ipairs({ "WHISPER", "GUILD" }) do
-  check(pcall(M._onReceive, "AmzHubAlly", "EVT|signup|1", dist, "Old Ally"), "an allied whisper (" .. dist .. ") raises no error")
-end
-check(#errors == 0 and keys(G.db) == before and #sent == sentBefore, "and changes nothing")
+-- The allied guilds' own whispers rode the mesh's prefix AmzHubAlly: with the presence mesh below (C3 step 3f).
 
 -- ── The recruiting network (C3 step 3d) ────────────────────────────────────
 -- Its four CommSystem codes, through the real Modules/CommSystem.lua: the message is read as far as its type, which
@@ -176,16 +171,7 @@ for code, name in pairs({ WI = "WELCOME_INTENT", WC = "WELCOME_CLAIM", RI = "REC
 end
 check(G.Recruitment == nil and G.RecruitEngagement == nil, "nothing of the recruiting network was started")
 check(#errors == 0 and keys(G.db) == before and commSent == 0, "and nothing was recorded, saved or sent back")
-
--- Its two mesh prefixes: nothing registers them, so the game does not hand them to this client; should one arrive
--- anyway, the mesh drops a prefix that has no handler.
-for prefix, payload in pairs({ AmzHubRecruit = "CRB|ad1|3|Outra Guilda|1", AmzHubCraft = "CC1|Q|1234|q1" }) do
-  check(M.handlers[prefix] == nil, "nothing registers " .. prefix)
-  for _, dist in ipairs({ "WHISPER", "GUILD", "PARTY", "YELL" }) do
-    check(pcall(M._onReceive, prefix, payload, dist, "Old Recruiter"), prefix .. " (" .. dist .. ") raises no error")
-  end
-end
-check(#errors == 0 and keys(G.db) == before and #sent == sentBefore and commSent == 0, "and changes nothing")
+-- Its two mesh prefixes, AmzHubRecruit and AmzHubCraft: with the presence mesh below (C3 step 3f).
 
 
 -- ── The hub's own guild map (C3 step 3e) ────────────────────────────────────
@@ -198,6 +184,70 @@ for _, dist in ipairs({ "GUILD", "WHISPER", "PARTY" }) do
   check(G.State.comm.recvKind == "MP", "MP (" .. dist .. ") was read as far as its type")
 end
 check(G.GuildMap == nil and G.db.mapPeers == nil and G.db.guildMapPrefs == nil, "no guild map was started or saved")
+check(#errors == 0 and keys(G.db) == before and #sent == sentBefore and commSent == 0, "and changes nothing")
+
+-- ── The presence mesh (C3 step 3f) ──────────────────────────────────────────
+-- An old client's mesh says hello on AmzHubNet over GUILD and to its group every three minutes, whispers it to a new
+-- groupmate of our guild, and answers a guildmate's ping on AmzHubPing. The alliance (AmzHubAlly, step 3c) and the
+-- recruiting network (AmzHubRecruit, AmzHubCraft, step 3d) rode the same mesh.
+local MESH = { AmzHubNet = "CHN1|H|gos|SHAMAN|60|mv=10,gosv=0.9.6|1453:0", AmzHubPing = "PONG|7",
+  AmzHubAlert = "A1|x1|hello", AmzHubTrace = "T1|x1", AmzHubPeers = "PX1|q|Ann Lee", AmzHubRelay = "RL1|x1|2|Ann Lee|AmzHubCraft|q",
+  AmzHubProbe = "P1", AmzHubAlly = "EVT|signup|1", AmzHubRecruit = "CRB|ad1|3|Outra Guilda|1", AmzHubCraft = "CC1|Q|1234|q1" }
+
+-- 1. Nothing the hub loads names one of these prefixes or the mesh's globals, so nothing registers them and the game
+--    does not hand them to this client.
+local tocFile = assert(io.open(ADDON .. "/AmazingHub.toc", "rb"))
+local toc = tocFile:read("*a")
+tocFile:close()
+local scanned = 0
+for line in toc:gmatch("[^\r\n]+") do
+  if not line:find("^#") and line:find("%.lua$") then
+    local f = assert(io.open(ADDON .. "/" .. (line:gsub("\\", "/")), "rb"), line)
+    local code = f:read("*a")
+    f:close()
+    scanned = scanned + 1
+    for prefix in pairs(MESH) do
+      check(not code:find('"' .. prefix .. '"', 1, true), line .. " names the mesh prefix " .. prefix)
+    end
+    check(not code:find("AmzHubMesh", 1, true) and not code:find("AmzHubNet", 1, true), line .. " names the mesh")
+  end
+end
+check(scanned > 100, "the scan read the TOC's files (" .. scanned .. ")")
+
+-- 2. Should one arrive anyway (another addon of the player's could register the name), the hub's addon-message
+--    listeners take only their own prefix: the guild sync's (the real Modules/CommSystem.lua, as the game calls it),
+--    the loot master's and guest mode's.
+local listener
+function CreateFrame()
+  local f = {}
+  function f:RegisterEvent() end
+  function f:SetScript(_, fn) listener = fn end
+  return f
+end
+G.Perf = { Start = function() end, Stop = function() end }
+CS:Initialize()
+check(type(listener) == "function", "the guild sync's listener was found")
+G.State.comm.recvKind = nil
+check(pcall(listener, nil, "CHAT_MSG_ADDON", G.PREFIX, "S:MP:1453", "GUILD", "Old Member") and G.State.comm.recvKind == "MP",
+  "and it reads a message on the hub's own prefix " .. tostring(G.PREFIX))
+before = keys(G.db)
+for prefix, payload in pairs(MESH) do
+  for _, dist in ipairs({ "GUILD", "PARTY", "RAID", "WHISPER" }) do
+    G.State.comm.recvKind = "none"
+    check(pcall(listener, nil, "CHAT_MSG_ADDON", prefix, payload, dist, "Old Member"), prefix .. " (" .. dist .. ") raises no error")
+    check(G.State.comm.recvKind == "none", prefix .. " (" .. dist .. ") is not read by the guild sync")
+  end
+end
+dofile(ADDON .. "/Modules/LootMaster.lua")
+local LM = G.LootMaster
+check(LM.PREFIX == "AmazingHubLM", "the loot master keeps its own prefix")
+for prefix, payload in pairs(MESH) do
+  for _, dist in ipairs({ "RAID", "PARTY", "WHISPER" }) do
+    check(pcall(LM.OnAddonMessage, LM, prefix, payload, dist, "Old Member"), prefix .. " (" .. dist .. ") to the loot master raises no error")
+  end
+end
+-- Guest mode's listener (UI/Guest.lua Guest.OnAddonMessage) returns on its first line for any prefix but AmzHubGuest;
+-- it needs the whole raid organiser to load, so its own checks cover it.
 check(#errors == 0 and keys(G.db) == before and #sent == sentBefore and commSent == 0, "and changes nothing")
 
 print(("removed messages: %d checks passed"):format(checks))

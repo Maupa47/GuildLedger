@@ -20,7 +20,6 @@ Libs\LibSerialize.lua
 Libs\LibDeflate.lua
 Libs\ChatThrottleLib.lua
 Libs\AceComm-3.0.lua
-Libs\LibAmzHubMesh.lua
 
 # The companion's drop box. Loaded before anything reads it; the companion
 # overwrites this file in place and a /reload picks it up.
@@ -47,12 +46,6 @@ Core\Utils.lua
 Core\WhisperQueue.lua
 Core\Commands.lua
 Core\Probe.lua
-
-# Cross-addon presence mesh (shared singleton; identical file in each Maupa addon)
-Modules\AmzHubNet.lua
-Modules\AmzHubNetWire.lua
-# AmazingHub-side mesh facade (NOT shared — AmazingHub-specific logic)
-Modules\Mesh.lua
 
 # Data Modules
 Modules\SelfTest.lua
