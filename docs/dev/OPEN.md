@@ -49,8 +49,8 @@ Needs other players; the admin alone has checked what one account can.
 
 ## 4. Older rounds still marked pending
 
-Hub round U3 (GuildOS 1.40.0); UI redesign R2 and R3 to R5; other addons K3/K4 (with the lab); the damage meter
-probe (temporary, probably no longer needed).
+Hub round U3 (GuildOS 1.40.0); UI redesign R2 and R3 to R5; other addons K3/K4 (with the lab). The damage meter
+probe was deleted unrun in cleanup C3 step 4; its question is in section 2.
 
 ## 5. Still to build
 
