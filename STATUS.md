@@ -32,8 +32,9 @@ bot then holds chat 60 s before posting.
    Mythic+, retail loot council, TBC attunements, retail data; none was used on Forever) merged (PR #6). Step 3b
    (the website's features removed: founding, the officers' setup reminder, guild achievements; the website link
    itself stays until C4b, because the Raid night Invite button is built from it; in-game checks CW1 to CW11
-   passed) merged (PR #7). Step 3c (the alliance with other guilds) on `cleanup/c3-3c-alliance`: list shown, the admin
-   said go (DECISIONS 2026-12-13); the deletion is next. Next: recruiting network, replaced by GuildLedger, presence mesh. Nothing from C2 to C4 goes to CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
+   passed) merged (PR #7). Step 3c (the alliance with other guilds removed; the guild chat feed keeps its grouping, copied
+   into its own file) on `cleanup/c3-3c-alliance`: tests pass, in-game checks CA2 to CA10 open (CA1 passed). Next:
+   recruiting network, replaced by GuildLedger, presence mesh. Nothing from C2 to C4 goes to CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
    defaults: the hidden loot models stay, GLMeterProbe goes in C3, the large hub files stay whole.
 2. **Bot and companion to the current version:** deploy the bot (`.\tools\deploy.ps1`), then push the tag of the
    current version so the officers' companions update (never before the bot is deployed).

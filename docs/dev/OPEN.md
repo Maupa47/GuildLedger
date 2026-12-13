@@ -142,3 +142,22 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   (Claude may not touch `Media/`). Check scripts whose group lines stand after their known first failure keep them,
   since they never run: `window-shell`, `dashboard-countdown`, `dashboard-layout`, `client-detection`,
   `launch-flags` (it fails on the founding's own line, "founding is off until tested").
+- C3 step 3c (2026-12-13, alliance): `Modules/Alliance.lua`, `AllianceSync.lua`, `AllianceChat.lua`, `AllianceLink.lua`
+  and `UI/AlliancePanel.lua` are gone. The guild chat feed's grouping (`groupLog`, `GROUP_WINDOW`) was copied word for
+  word into `UI/CommunityPanel.lua` (admin's choice; `addon/tests/hub_chatfeed.lua`). Guarded spots that stay, as in
+  3a and 3b (nothing changes: no guild of ours was ever in an alliance, CA1): `Core/Commands.lua` (the `/amazing ally`
+  line, admin's choice, and the allied crafters in `/amazing craft`), `Core/Utils.lua` (the `ally:` key),
+  `Modules/Calendar.lua` (allied events, cross-guild sign-ups and their conflict lines; `_ReceiveSignup` is reached
+  only through the alliance's `EVT` op, which nothing registers now), `Digest.lua`, `GuildChat.lua`, `LFGBoard.lua`,
+  `Mesh.lua` (the caps' guild and tag), `PugInspector.lua`, `UI/AuditPanel.lua`, `CalendarPanel.lua` (the "Share with
+  the alliance" box), `CommunityPanel.lua` (an allied guild's tag on a chat line), `CraftFinder.lua`, `GroupsPanel.lua`
+  (the scope button), and a comment in `UI/Window.lua`. Also kept: `alliance`, `allyboard`, `allyhide`, `allylink`
+  in `SyncService`'s domain lists (an old client's messages find no handler: `addon/tests/hub_removed.lua`, which also
+  holds the mesh prefix `AmzHubAlly`, now registered by nothing), `alliance` in `OFF_UNTIL_TESTED`
+  (`test_defaults_and_names` pins that line), the locale keys, and the saved keys (`db.alliance`, `allianceData`,
+  `allianceBoard`, `alliancePrefs`, `allianceChatLog`, `allianceHidden`, `allianceLink`, `allianceLinkLearned`,
+  `allianceLinkBlocked`, `guildChatAllyLog`, the groups board's `allianceScope`). Not this group: the website's shared
+  bans (`Modules/BanList.lua`, the Management screen, `alliance-bans.lua`) stay with the website link (3b). The probe
+  no longer checks `CHANNEL_UI_UPDATE` and `CHAT_MSG_CHANNEL`, which only the alliance registered (63 events).
+  `window-shell` keeps its alliance lines after its known first failure, and `whisper-not-found` its scan line that
+  counts `Modules/Alliance.lua`'s whispers (line 290), since they never run.
