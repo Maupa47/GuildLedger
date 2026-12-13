@@ -1355,4 +1355,4 @@ alliance chat: CA3 and CA4 check it.
 | CA9 | `/amazing errors`; then `/amazing compat` | nothing new since login; no new entry compared with the last login on the current version |
 | CA10 | (if possible) a second character on CurseForge 0.9.6, online together for 2 minutes: change a raid sign-up on one, look on the other; then `/amazing errors` on the new build | the sign-up shows on both; roster and loot points as before; nothing new in errors |
 
-Result: CA1 passed (admin, 2026-12-13, before the deletion); CA2 to CA10 (pending)
+Result: all passed (admin, 2026-12-13; CA1 on the installed 3b build, before the deletion; CA8 on the new build: "Missing: 43 of 294 APIs, 1 of 63 events", CRAFT_SHOW as before)
