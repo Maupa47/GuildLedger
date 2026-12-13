@@ -50,9 +50,9 @@ WOW_PROJECT_ID"). On Forever these hide themselves through the feature registry;
 
 ## 6. Libraries, globals, saved data
 
-- Libraries (each keeps its licence file): LibStub, CallbackHandler-1.0, LibSerialize, LibDeflate, ChatThrottleLib,
-  AceComm-3.0. LibChehulMesh is removed with the mesh. (Cleanup C3 step 3f, 2026-12-13, removed the mesh, renamed
-  LibAmzHubMesh, and with it AceComm-3.0 and CallbackHandler-1.0, which only the mesh used.)
+- Libraries (each keeps its licence file): LibStub, LibSerialize, LibDeflate, ChatThrottleLib. Cleanup C3 step 3f
+  (2026-12-13) removed the mesh (LibChehulMesh, renamed LibAmzHubMesh) and with it CallbackHandler-1.0 and
+  AceComm-3.0, which only the mesh used.
 - Globals: `GuildOS` (the addon table), `GuildOSDB`, `GuildOSInbox`, `SLASH_GUILDOS1/2` (`/guildos`, `/gos`),
   `BINDING_HEADER_GUILDOS`, `BINDING_NAME_GUILDOS_TOGGLE`, plus the mesh's `ChehulMesh` / `ChehulNet`.
 - SavedVariables: `GuildOSDB` (account-wide).

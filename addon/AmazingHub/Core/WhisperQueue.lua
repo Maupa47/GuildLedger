@@ -6,7 +6,7 @@
 -- too fast. So nothing here asks how many whispers a module may send: what goes out leaves at a pace the
 -- server takes, the most important first.
 --
---   * A bucket of parts. A part is one message on the wire: AceComm splits a payload over 255 bytes into
+--   * A bucket of parts. A part is one message on the wire: a payload over 255 bytes goes in (as AceComm cut it)
 --     parts of 254, so one 2 KB ad is nine whispers to the server, and it pays nine. BURST parts may leave
 --     back to back after a quiet spell; then one every INTERVAL seconds, 15 a minute, half what drew the
 --     error. The bucket may go into debt by one big item: it then waits until the debt is paid.

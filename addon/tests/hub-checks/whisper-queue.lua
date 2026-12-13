@@ -3,7 +3,7 @@
 -- client whispering past its limit with ERR_GENERIC_THROTTLE, as WoW: Forever does.
 --
 -- The rules: off WoW: Forever nothing waits; on it a burst of BURST parts goes, then one part every INTERVAL;
--- a payload pays its AceComm parts; "high" goes first and is never dropped, "low" makes room and goes stale;
+-- a payload pays its wire parts; "high" goes first and is never dropped, "low" makes room and goes stale;
 -- the error doubles the interval and empties the bucket, and each quiet RECOVER_SECONDS halves it back; a chat
 -- line waits for a click where the game wants one, and a click's own whisper goes at once and is paid for.
 --
@@ -159,11 +159,11 @@ check(#server.log == 40 and Q:Pending() == 0, "and everything goes in the end")
 for i = 1, 40 do check(sent[i] == "pace" .. i, "in the order it came") end
 check(worstMinute() <= Q.BURST + 60 / Q.INTERVAL, "the worst minute stays under the limit, saw " .. worstMinute())
 
--- A payload pays its AceComm parts: a 2 KB ad is nine whispers, and what follows it waits for them.
+-- A payload pays its wire parts (255 bytes each, as AceComm cut them): a 2 KB ad is nine whispers, and what follows it waits for them.
 reset()
 sent = {}
 local big = ("x"):rep(2048)
-check(Q.Parts(big) == 9 and Q.Parts(("x"):rep(255)) == 1 and Q.Parts(("x"):rep(256)) == 2, "parts as AceComm cuts them")
+check(Q.Parts(big) == 9 and Q.Parts(("x"):rep(255)) == 1 and Q.Parts(("x"):rep(256)) == 2, "parts of 255 bytes, then 254")
 addon(big, "low")
 addon("after", "low")
 check(#sent == 1, "the ad went, the next one waits for its parts")

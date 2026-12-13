@@ -260,7 +260,8 @@ by the hub already (`Core/Compat.lua:1686`). Treat as present but not documented
     `InOurGuild(target)`.
   - Used by `GuardedChat` (:2356-2360), `SendAddonMessage` (:2363-2364), `SendAddonMessageNow` (:2372-2373),
     `SendChatMessage` (:1492), chat whisper (:1502), and separately the mesh guard
-    (Libs/LibAmzHubMesh.lua:~410-420, patch tools/rebrand-hub.py:126-139) and WhisperBox (UI/WhisperBox.lua:45-47).
+    (Libs/LibAmzHubMesh.lua:~410-420, patch tools/rebrand-hub.py:126-139; the mesh went in cleanup C3 step 3f) and
+    WhisperBox (UI/WhisperBox.lua:45-47).
 - So **PARTY and RAID addon messages are already allowed outbound**. What blocks the group route is higher up:
   - `SyncService:Publish` returns nil when not in a guild (Modules/SyncService.lua:191) and only sends on GUILD
     or WHISPER (`opts.target`), never PARTY/RAID (:239-240; `CommSystem:SendRaw` defaults to GUILD,
