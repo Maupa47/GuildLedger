@@ -1382,3 +1382,21 @@ guild finder, join requests, the realm-wide crafter search, and the gossip that 
 | CR12 | (optional, any character with no guild, for example a new level 1) click the minimap button | one chat line "Not in a guild — addon inactive."; nothing opens, no error |
 
 Result: all passed (admin, 2026-12-13, on the 3d build installed with `install.ps1 -Copy`)
+
+## Cleanup C3 step 3e: the hub's own guild map removed (2026-12-13)
+
+On the build from branch `cleanup/c3-3e-guildledger` (install it with `tools/install.ps1 -Copy`, then restart the game),
+one character in the guild with GuildLedger enabled. Removed: the hub's own guild map (its list window, its pins and the
+zone dots under the minimap); it was switched off in the pack, because GuildLedger draws the guild on the world map.
+Kept: the map command and buttons (they open the world map), the Guild > Chat tab and the Now page's chat card.
+
+| # | Do | Expect |
+|---|---|---|
+| CM1 | Log in on the new build, wait 30 seconds | no Lua error window; the hub's minimap button is there; no dots under the minimap (there were none before either) |
+| CM2 | out of combat, type `/amazing probe` | lines starting "Probe: build 1.60.1 …", "Missing: …", then "Saved in AmazingHubDB.probe. …"; no error (still 62 events) |
+| CM3 | type `/amazing map`; close the map; type `/amazing guildmap` | each time the world map opens, with GuildLedger's guild members on it as before; no hub list window, no error |
+| CM4 | right-click the hub's minimap button, click **Guild Map** | the world map opens, as in CM3 |
+| CM5 | `/amazing`, **Settings**, **Interface** page: look under "In the game"; then scroll to the **World map** section at the bottom and click **Open world map** | "Show minimap button" is there as before, with no "Show guildmates in your zone on the minimap" box below it (there was none before either); the world map opens |
+| CM6 | `/amazing`, **Guild** tab, **Chat** sub-tab; type a short line in the box and press Enter | the guild's chat history shows as before; your line goes to guild chat and shows in the tab |
+| CM7 | `/amazing`, **Now** page: look at the **Guild chat** card | it shows the latest guild chat lines as before |
+| CM8 | `/amazing errors`; then `/amazing compat` | nothing new since login; no new entry compared with the last login on the current version |

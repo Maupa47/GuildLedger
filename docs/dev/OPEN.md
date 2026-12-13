@@ -186,3 +186,18 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   orders; only its realm-wide search went), `Modules/TrialTracker.lua`, `UI/Joined.lua`, GuildLedger's `/gl welcome`. The
   probe no longer checks `WHO_LIST_UPDATE`, which only the scanner registered (62 events). `roster-table` and
   `window-shell` keep their recruitment lines after their known first failures, since they never run.
+- C3 step 3e (2026-12-13, replaced by GuildLedger): `Modules/GuildMap.lua` and `UI/GuildMap.lua` are gone, with their
+  check `minimap-dots`, the minimap's setup call for the zone dots, the switched-off Settings box for them, and
+  CommSystem's `MP` handler and login send. **`Modules/GuildChat.lua` stays** (admin's choice, DECISIONS 2026-12-13):
+  only its logging of /g is off (GuildLedger keeps the chat); `UI/CommunityPanel.lua` `CreateGuildChatFeed` (Guild >
+  Chat and the Now page's chat card) uses the rest unguarded. In C4 it moves with the chat feed; its alliance parts
+  (`AlliedLog`, `AddAllied`, `Merge`, the guarded `AllianceLink` call in `Send`) and its switched-off logging
+  (`Initialize` after `do return end`, `_OnMessage`, `db.guildChatLog`) can go then, together with the checks
+  `guild-chat`, `secret-values` and `window-shell` that load it, and the TOC comment above it ("Cross-guild
+  federation"). Kept on purpose: `/amazing map`, the minimap menu's Guild Map and Settings' Open world map (they run
+  `UI/LedgerPanel.lua`'s `ToggleGuildMap`, which opens the world map), the CommSystem name `MAP_POS` (code `MP`,
+  reserved; nothing handles it: `addon/tests/hub_removed.lua`), the locale keys, and the saved keys (`guildMapPrefs`,
+  `mapPeers`). Now called by nothing: `Compat.GetShownMapID`, `SetShownMapID`, `GetWorldMapCanvas`, `GetWorldMapFrame`,
+  `GetMapName` (and, with GuildChat's logging off, `Compat.WatchGuildChat`, `IsGuildClub`, `SendGuildStream` are
+  reached only from GuildChat); left for C4. The probe still checks 62 events: the map's two zone events are
+  registered elsewhere too.

@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-12. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
+Last updated: 2026-12-13. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
 Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OPEN.md). Finished work:
 [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md).
 
@@ -35,8 +35,10 @@ bot then holds chat 60 s before posting.
    passed) merged (PR #7). Step 3c (the alliance with other guilds removed; the guild chat feed keeps its grouping, copied
    into its own file; in-game checks CA1 to CA10 passed) merged (PR #8). Step 3d (the recruiting network removed: posts,
    welcome, auto-invite, scanner, beacon, guild finder, join requests, the realm-wide crafter search and the gossip; Trials
-   stays unreachable, as before, until C4 gives it a home) on `cleanup/c3-3d-recruiting`: in-game checks CR1 to CR14
-   passed, pull request open. Next: replaced by GuildLedger, presence mesh. Nothing from C2 to C4 goes to CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
+   stays unreachable, as before, until C4 gives it a home; in-game checks CR1 to CR14 passed) merged (PR #9). Step 3e
+   (the hub's own guild map removed, GuildLedger draws the guild on the world map; the hub's guild chat module stays,
+   the Guild > Chat tab uses it) on `cleanup/c3-3e-guildledger`: built, waiting for in-game checks CM1 to CM8. Next:
+   presence mesh. Nothing from C2 to C4 goes to CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
    defaults: the hidden loot models stay, GLMeterProbe goes in C3, the large hub files stay whole.
 2. **Bot and companion to the current version:** deploy the bot (`.\tools\deploy.ps1`), then push the tag of the
    current version so the officers' companions update (never before the bot is deployed).
