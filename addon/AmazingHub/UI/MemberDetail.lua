@@ -298,11 +298,6 @@ function PopulateDetail(frame, data)
     local raceStr = (data.race and data.race ~= "") and data.race or L["Unknown"]
     local infoLine = string.format(L["Level %d %s %s  |  %s"],
         data.level or 0, raceStr, data.classDisplay or data.class or "?", data.rank or "?")
-    -- Cross-addon presence: append which sibling Maupa addons this player is
-    -- currently broadcasting on the mesh (e.g. "· PartyLens"). Empty if none.
-    if AmazingHub.Mesh then
-        infoLine = infoLine .. AmazingHub.Mesh:PresenceSuffix(data.name)
-    end
     if founder then
         infoLine = infoLine .. "  |  " .. string.format(L["Founding member · joined %s"], date("!%Y-%m-%d", founder.joinedAt))
     end
