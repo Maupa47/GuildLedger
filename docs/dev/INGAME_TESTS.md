@@ -1401,3 +1401,5 @@ Kept: the map command and buttons (they open the world map), the Guild > Chat ta
 | CM7 | `/amazing`, **Guild** tab, **Chat** sub-tab; type a short line in the box and press Enter | the guild's chat history shows as before; your line goes to guild chat and shows in the tab |
 | CM8 | `/amazing`, **Now** page: look at the **Guild chat** card | it shows the latest guild chat lines as before |
 | CM9 | `/amazing errors`; then `/amazing compat` | nothing new since login; no new entry compared with the last login on the current version |
+
+Result: all passed (admin, 2026-12-13, on the 3e build installed with `install.ps1 -Copy`). CM9: `/amazing errors` showed only the two known kinds, "Addon message on GUILD was not sent (result 9)" ×8 and "ADDON_ACTION_FORBIDDEN: AmazingHub tried UNKNOWN()" ×5, in a raid; both are open in OPEN.md section 2 and were there before this step.
