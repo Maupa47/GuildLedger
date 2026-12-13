@@ -15,11 +15,9 @@
 
 # Libraries
 Libs\LibStub.lua
-Libs\CallbackHandler-1.0.lua
 Libs\LibSerialize.lua
 Libs\LibDeflate.lua
 Libs\ChatThrottleLib.lua
-Libs\AceComm-3.0.lua
 
 # The companion's drop box. Loaded before anything reads it; the companion
 # overwrites this file in place and a /reload picks it up.

@@ -40,7 +40,6 @@ SOFTWARE.
 | Component | Files | Licence |
 |---|---|---|
 | LibStub | `addon/AmazingHub/Libs/LibStub.lua` | public domain (header) |
-| CallbackHandler-1.0, AceComm-3.0 (Ace3 project) | `Libs/` | Ace3 licence (BSD-style) |
 | ChatThrottleLib | `Libs/ChatThrottleLib.lua` | public domain (header) |
 | LibSerialize, © 2020 Ross Nichols | `Libs/LibSerialize.lua` | MIT (header) |
 | LibDeflate, © 2018-2021 Haoqian He | `Libs/LibDeflate.lua` | zlib (header) |

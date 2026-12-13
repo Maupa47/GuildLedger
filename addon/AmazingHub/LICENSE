@@ -27,7 +27,6 @@ SOFTWARE.
 This addon includes the following third-party libraries, each under their own license:
 
 - **LibStub** — Public Domain (Kaelten, Cladhaire, ckknight, Mikk, Ammo, Nevcairiel, joshborke)
-- **CallbackHandler-1.0** — Licensed under the terms of its respective WoWAce library license
 - **LibSerialize** — MIT License (Copyright 2020 Ross Nichols)
 - **LibDeflate** — zlib License (Copyright 2018-2021 Haoqian He)
 - **ChatThrottleLib** — Licensed under the terms of its respective WoWAce library license (Mikk)

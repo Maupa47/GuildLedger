@@ -192,7 +192,7 @@ def test_every_direct_chat_call_is_shadowed():
 
 
 def test_raw_addon_sends_only_in_guarded_places():
-    allowed = {"Core/Compat.lua", "Libs/ChatThrottleLib.lua", "Libs/AceComm-3.0.lua",
+    allowed = {"Core/Compat.lua", "Libs/ChatThrottleLib.lua",
                "Libs/LibSerialize.lua", "Core/Probe.lua"}
     for f in HUB.rglob("*.lua"):
         rel = f.relative_to(HUB).as_posix()

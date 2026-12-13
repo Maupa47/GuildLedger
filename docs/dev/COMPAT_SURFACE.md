@@ -20,7 +20,7 @@ The exact global reads and writes come from the compiled code (`test_compat.py`)
 - Version: `0.9.6`
 - SavedVariables: `AmazingHubDB`
 - OptionalDeps: `GuildLedger, AmazingHubDev`
-- files loaded: 197 (0 XML)
+- files loaded: 195 (0 XML)
 
 ## 2. Globals written
 
@@ -60,7 +60,6 @@ Templates inherited:
 
 Named frames (`…` = a name built at run time from this start):
 
-- `AceComm30Frame`
 - `AmazingHubAnalyticsFrame`
 - `AmazingHubAnalyticsScroll`
 - `AmazingHubAttendanceScroll`
@@ -197,9 +196,7 @@ Templates inherited:
 
 ### AmazingHub
 
-- `AceComm-3.0` minor 14, shared
 - `AmazingHub-LibSerialize` minor 5, private
-- `CallbackHandler-1.0` minor 8, shared
 - `ChatThrottleLib` minor 31, shared (global)
 - `LibDeflate` minor 3, shared
 - `LibStub` minor 2, shared (global)
@@ -260,7 +257,7 @@ Templates inherited:
 ### AmazingHub
 
 - `CommunitiesFrame`: 3 place(s): AmazingHub/Core/Core.lua:647, AmazingHub/Core/Core.lua:663, AmazingHub/Core/Core.lua:754
-- `DEFAULT_CHAT_FRAME`: 3 place(s): AmazingHub/Libs/AceComm-3.0.lua:161, AmazingHub/Core/Core.lua:813, AmazingHub/UI/WhisperBox.lua:68
+- `DEFAULT_CHAT_FRAME`: 2 place(s): AmazingHub/Core/Core.lua:813, AmazingHub/UI/WhisperBox.lua:68
 - `GameTooltip`: 197 place(s): AmazingHub/Core/Core.lua:733, AmazingHub/Core/Core.lua:734, AmazingHub/Core/Core.lua:735, AmazingHub/Core/Core.lua:737, AmazingHub/Core/Probe.lua:267, AmazingHub/Modules/BanList.lua:603, AmazingHub/Modules/WishlistSystem.lua:556, AmazingHub/Modules/SoftResSystem.lua:351 …
 - `GuildBankFrame`: 2 place(s): AmazingHub/UI/GuildBankPanel.lua:1469, AmazingHub/UI/GuildBankPanel.lua:1590
 - `GuildFrame`: 3 place(s): AmazingHub/Core/Core.lua:646, AmazingHub/Core/Core.lua:662, AmazingHub/Core/Core.lua:751
