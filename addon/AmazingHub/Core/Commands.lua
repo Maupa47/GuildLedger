@@ -111,10 +111,8 @@ local function printHelp()
         helpLine("/amazing record <name>",         L["A member's disciplinary record"])
         helpLine("/amazing warn <name> [reason]",  L["Warn a member, with one click"])
         helpLine("/amazing record term <days>",    L["How long a warning counts"])
-        helpLine("/amazing autoinvite",            L["Auto-invite settings"])
         helpLine("/amazing note <name> <text>",    L["Add an officer note"])
         if AmazingHub.Wishlist then helpLine("/amazing wish", L["Open the loot wishlist"]) end
-        helpLine("/amazing scout",                 L["Scan for unguilded recruits"])
     end
 end
 
@@ -326,7 +324,7 @@ local function handleCommand(msg)
                 end
                 AmazingHub:Print(string.format(L["Crafters for %s in guild: %s"], itemName, table.concat(names, ", ")))
             else
-                AmazingHub:Print(string.format(L["No guild crafter for %s - asking the realm..."], itemName))
+                AmazingHub:Print(itemName .. ": " .. L["Nobody in the guild crafts this"])
             end
             -- Alliance: straight from the synced directory, offline crafters included.
             if AmazingHub.Alliance and AmazingHub.Alliance:Get() then
@@ -339,14 +337,6 @@ local function handleCommand(msg)
                     end
                 end
             end
-            -- Realm-wide: answers trickle in over the mesh (out-of-guild reach).
-            if AmazingHub.CraftNet then
-                AmazingHub.CraftNet:Query(itemId, function(short, label)
-                    if seen[short] then return end
-                    seen[short] = true
-                    AmazingHub:Print("   " .. string.format(L["%s can craft %s (%s)"], short, itemName, L[label or "?"]))
-                end)
-            end
         end
     elseif msg == "scout" or msg == "recruitscan" then
         -- Officer: /who-scan unguilded candidates, mass-whisper a template.
@@ -355,8 +345,8 @@ local function handleCommand(msg)
         -- Officer: compose/toggle the guild recruitment beacon.
         if AmazingHub.ShowRecruitBeacon then AmazingHub:ShowRecruitBeacon() end
     elseif msg == "lfg" or msg == "recruiting" then
-        -- Anyone: browse guilds recruiting nearby. With no guild, on Forever and retail, that is the
-        -- guild finder; otherwise the inbox of what was heard over the mesh.
+        -- Anyone: the recruiting network's inbox and guild finder went in cleanup C3 step 3d; with no
+        -- guild the click says so, in a guild nothing opens. Kept as a guarded no-op like ally and attune.
         if IsInGuild() then
             if AmazingHub.ShowRecruitInbox then AmazingHub:ShowRecruitInbox() end
         else

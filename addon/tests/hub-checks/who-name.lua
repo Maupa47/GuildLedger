@@ -77,9 +77,5 @@ local src = f:read("*a")
 f:close()
 check(src:find("Compat.SendWho%(AmazingHub.Compat.WhoExact%(") ~= nil and not src:find('SendWho%("n%-" %.%.'),
       "the roster's Who builds its filter with WhoExact")
-f = assert(io.open(ADDON .. "/Modules/RecruitmentSystem.lua", "rb"))
-src = f:read("*a")
-f:close()
-check(src:find("SendWho%(AmazingHub.Compat.WhoExact%(sender%)%)") ~= nil, "and so does the auto-invite's /who")
 
 print(("who-name: %d checks passed"):format(checks))

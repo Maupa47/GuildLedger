@@ -162,3 +162,27 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   no longer checks `CHANNEL_UI_UPDATE` and `CHAT_MSG_CHANNEL`, which only the alliance registered (63 events).
   `window-shell` keeps its alliance lines after its known first failure, and `whisper-not-found` its scan line that
   counts `Modules/Alliance.lua`'s whispers (line 290), since they never run.
+- C3 step 3d (2026-12-13, recruiting network): `Modules/RecruitmentSystem.lua`, `RecruitEngagement.lua`, `CraftNet.lua`,
+  `AmzHubGossip.lua`, `GuildFinder.lua`, `RecruitBeacon.lua`, `JoinRequests.lua`, `RecruitScanner.lua`, `UI/RecruitBeacon.lua`,
+  `UI/GuildFinder.lua`, `UI/JoinRequests.lua` and the Recruitment tab's screen in `UI/RosterFrame.lua` are gone, with the
+  unused Engagement sub-panel (`UI/ManagementPanel.lua`), the recruitment lines and channel-probe button in Raids > Audit >
+  Sync, the minimap's join requests and ring alert, and the website import's `RecruitDirectory`, `OwnRecruitAd`,
+  `SiteJoinRequests`. Left on purpose (admin's choices, DECISIONS 2026-12-13): **Trials has no host**: its screen
+  (`AmazingHub:CreateTrialsPanel`, `UI/FeaturePanels.lua`), its registry entry `trials` (`UI/Features.lua`) and its
+  Settings checkbox stay, but it opens nowhere, as before; give it a home in C4 (Leadership or Roster). The Now page's
+  **Recruitment card** (`UI/Dashboard.lua` `fillRecruit`, `UI/NowWidgets.lua` `recruit`) stays until C4: removing it
+  shifts the card numbers (`test_hub.py` pins the order). Guarded spots that stay: `Core/Commands.lua` (`/amazing
+  recruit`, `autoinvite`, `scout`, `beacon`, `lfg`: they do nothing), `UI/Dashboard.lua` (the card's guarded calls),
+  `UI/Guest.lua` (its wrapper of `OpenGuildFinder`, which now prints "Not in a guild"). Kept for the presence-mesh step:
+  `Core/Probe.lua`'s `/amazing probe channel` (its button went with the recruitment lines), `WhisperQueue:Realm`,
+  `Compat.ConnectedRealms`, `Libs/LibAmzHubMesh.lua`'s `FAMILY` list (it names `AmzHubRecruit` and `AmzHubCraft`, now
+  registered by nothing). Also kept: the CommSystem names `WELCOME_INTENT`, `WELCOME_CLAIM`, `RECRUIT_INFO`,
+  `RECRUIT_STATS` (codes `WI`, `WC`, `RI`, `RE`, reserved; nothing handles them: `addon/tests/hub_removed.lua` and
+  `comm-trust.lua`), `recruitment` in `OFF_UNTIL_TESTED` and `modules.recruitment = false` (pinned by
+  `test_defaults_and_names`), `Core.lua`'s clearing of `guildRecruitment` on the guildless db, the locale keys, and the
+  saved keys (per guild: `recruitment`, `guildRecruitment`, `recruitParticipate`, `recruitRelay`, `recruitAds`,
+  `recruitBeacon`, `joinRequests`, `myRecruitStats`, `recruitStats`, `recruitScanner`; account-wide: `guildFinder`,
+  `recruitOutbox`, `recruitOutboxWire`, `recruitAudit`). Not this group: `UI/CraftFinder.lua` (Find a Crafter and craft
+  orders; only its realm-wide search went), `Modules/TrialTracker.lua`, `UI/Joined.lua`, GuildLedger's `/gl welcome`. The
+  probe no longer checks `WHO_LIST_UPDATE`, which only the scanner registered (62 events). `roster-table` and
+  `window-shell` keep their recruitment lines after their known first failures, since they never run.

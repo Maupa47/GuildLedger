@@ -53,8 +53,6 @@ local IN_UI = {
                   { "UI/CraftFinder.lua", "AmazingHub:ShowCraftOrderDialog(" } },
   craft       = { { "UI/RecipesPanel.lua", "AmazingHub:ShowCraftFinder()" },
                   { "UI/ProfessionsPanel.lua", "AmazingHub:ShowCraftFinder()" } },
-  scout       = { { "UI/RosterFrame.lua", "AmazingHub.RecruitScanner:BuildInto(" } },
-  beacon      = { { "UI/RosterFrame.lua", 'L["Edit Beacon"]' } },
   map         = { { "UI/Minimap.lua", "AmazingHub:ToggleGuildMap()" } },
   pug         = { { "UI/Minimap.lua", "AmazingHub:TogglePugInspector()" } },
   minimap     = { { "UI/SettingsPanel.lua", 'L["Show minimap button"]' } },
@@ -64,12 +62,9 @@ local IN_UI = {
   style       = { { "UI/StylePreview.lua", "self:Apply(id)" }, { "UI/SettingsPanel.lua", "AmazingHub.Style:ShowPreview()" } },
   probe       = { { "UI/SettingsPanel.lua", "AmazingHub.Probe:Run()" } },
   ["probe chat"] = { { "UI/SettingsPanel.lua", "AmazingHub.Probe:RunChat()" } },
-  ["probe channel"] = { { "UI/AuditPanel.lua", "AmazingHub.Probe:RunChannel()" } },
   perf        = { { "UI/AuditPanel.lua", "AmazingHub.Perf:Print()" } },
   ["perf reset"] = { { "UI/AuditPanel.lua", "AmazingHub.Perf:Reset()" } },
   reset       = { { "UI/SettingsPanel.lua", "AmazingHub:EraseGuildData()" } },
-  recruit     = { { "UI/RosterFrame.lua", 'L["Invite players who whisper the keyword"]' } },
-  autoinvite  = { { "UI/RosterFrame.lua", 'L["Invite players who whisper the keyword"]' } },
   -- The Raid HUD is TBC's; on retail the readiness tab is the way in (issue #187).
   cons        = { { "UI/RaidHUD.lua", "AmazingHub.ConsumableChecker:CheckRaid()" },
                   { "UI/AuditPanel.lua", "AmazingHub:ShowConsumablePopup()" } },
@@ -118,8 +113,8 @@ local IN_UI = {
 }
 local ALIAS = {
   points = { "dkp" }, equity = { "lootequity" }, bulletin = { "board" }, polls = { "poll" },
-  calendar = { "cal", "events" }, analytics = { "stats" }, find = { "search" }, scout = { "recruitscan" },
-  beacon = { "recruitbeacon" }, map = { "guildmap" }, recruit = { "recruiting" }, autoinvite = { "ai" },
+  calendar = { "cal", "events" }, analytics = { "stats" }, find = { "search" },
+  map = { "guildmap" },
   cons = { "consumables" }, lm = { "lootmaster" }, web = { "companion" }, exportatt = { "exportattendance" },
   attune = { "attunements" }, signup = { "unsignup" }, ban = { "tempban", "unban", "banlist" },
   birthday = { "aniversario" },
@@ -127,7 +122,7 @@ local ALIAS = {
 -- Chat-only, and why.
 local CHAT_ONLY = {
   help = "prints the list of commands", commands = "help's alias",
-  lfg = "opens by itself for a player with no guild",
+  lfg = "says 'Not in a guild' to a player with no guild; does nothing in one (C3 step 3d)", recruiting = "lfg's alias",
   resscan = "debug: the resistance scan, printed",
   altlimit = "an audit printed in chat, as GRM's /grm altlimit (issue #424)",
   lab = "developer addon only: the compatibility lab (AmazingHubDev/Lab.lua)",
@@ -135,6 +130,13 @@ local CHAT_ONLY = {
   -- The alliance went in cleanup C3 step 3c (admin's choice, 2026-12-13): the router's guarded line stays and does
   -- nothing, as offer and attune since 3a; its window and help lines are gone.
   ally = "does nothing since the alliance was removed (C3 step 3c)", alliance = "ally's alias",
+  -- The recruiting network went in cleanup C3 step 3d (admin's go, 2026-12-13): the same, for its commands.
+  recruit = "does nothing since the recruiting network was removed (C3 step 3d)",
+  autoinvite = "the same (C3 step 3d)", ai = "autoinvite's alias",
+  scout = "the same (C3 step 3d)", recruitscan = "scout's alias",
+  beacon = "the same (C3 step 3d)", recruitbeacon = "beacon's alias",
+  -- Its button in Audit > Sync stood under the recruitment's lines, which went with the gossip (C3 step 3d).
+  ["probe channel"] = "the channel probe for the presence mesh, printed (its button went with the recruitment lines)",
 }
 
 -- The verbs the router matches: `msg == "x"` and `msg:match("^x")`. Any other way of telling one

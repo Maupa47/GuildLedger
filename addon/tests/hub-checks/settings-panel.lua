@@ -349,11 +349,11 @@ check(boxes >= 3 and fits, "at 380px every box and its Save button fit the page 
 parent.subPanels.rules.form:Layout(900)
 RANKS[3] = "Veteran"
 
--- A sub-tab goes with its host (issue #367): Trials is nowhere while Recruitment is off.
-AmazingHub:SetFeatureEnabled("recruitment", false)
-check(not UI:IsFeatureAllowed(UI:GetFeature("trials")), "with Recruitment off, Trials is not offered either")
-AmazingHub:SetFeatureEnabled("recruitment", true)
-check(UI:IsFeatureAllowed(UI:GetFeature("trials")), "and it comes back with Recruitment")
+-- A sub-tab goes with its host (issue #367). Trials' host, the Recruitment tab, went with the recruiting network
+-- (cleanup C3 step 3d): with no host Trials is nowhere, even switched on, as it was while Recruitment was hidden.
+AmazingHub:SetFeatureEnabled("trials", true)
+check(UI:GetFeature("recruitment") == nil and not UI:IsFeatureAllowed(UI:GetFeature("trials")),
+  "with no Recruitment tab, Trials is not offered, even switched on")
 
 -- ── 7. Every setting is on a page; what moved out is gone ───────────────
 local everything = newFrame("Frame", UIParent)

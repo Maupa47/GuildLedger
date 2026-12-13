@@ -32,9 +32,8 @@ local function GetMinimapCfg()
     return cachedCfg
 end
 
--- The ring's colour: gold, brighter under the cursor; green while a guild is waiting to be looked at.
+-- The ring's colour: gold, brighter under the cursor.
 local function RingColor(hover)
-    if AmazingHub.minimapAlert then return C.ok.r, C.ok.g, C.ok.b, 1 end
     return C.gold.r, C.gold.g, C.gold.b, hover and 1 or RING_ALPHA
 end
 
@@ -69,20 +68,6 @@ local function MinimapMenu_Init(_, level)
     info.isTitle = true; info.notCheckable = true
     info.text = "|cffFFD700Amazing|r |cffD4AC0DHub|r"
     UIDropDownMenu_AddButton(info, level)
-
-    -- An officer with people waiting: the list is one click away (the mock's tab 3).
-    local requests = AmazingHub.JoinRequests
-    local waiting = 0
-    if requests and AmazingHub.ShowJoinRequests and IsInGuild() and AmazingHub:IsOfficer() then
-        local ok, n = pcall(requests.OpenCount, requests)
-        waiting = ok and n or 0
-    end
-    if waiting > 0 then
-        info = UIDropDownMenu_CreateInfo(); info.notCheckable = true
-        info.text = string.format(L["Join requests (%d)"], waiting)
-        info.func = function() AmazingHub:ShowJoinRequests(); CloseDropDownMenus() end
-        UIDropDownMenu_AddButton(info, level)
-    end
 
     -- Craft orders waiting for me (issue #389): the inbox, one click away.
     local orders = AmazingHub.CraftOrders
@@ -195,11 +180,6 @@ function AmazingHub:CreateMinimapButton()
         if ok and (pending or 0) > 0 then
             GameTooltip:AddLine(string.format(L["Craft orders waiting for you: %d (right-click)"], pending), C.ok.r, C.ok.g, C.ok.b)
         end
-        if AmazingHub.minimapAlert and IsInGuild() then
-            GameTooltip:AddLine(L["Somebody asked to join the guild: right-click for the list"], C.ok.r, C.ok.g, C.ok.b)
-        elseif AmazingHub.minimapAlert then
-            GameTooltip:AddLine(L["A guild is recruiting nearby: left-click to look"], C.ok.r, C.ok.g, C.ok.b)
-        end
         GameTooltip:Show()
     end)
     btn:SetScript("OnLeave", function()
@@ -222,13 +202,6 @@ function AmazingHub:CreateMinimapButton()
     if AmazingHub.SetupGuildMapPresence then AmazingHub:SetupGuildMapPresence() end
 
     return btn
-end
-
--- Light the ring (or put it out): the guild finder uses it to say a guild was heard (specs/071).
-function AmazingHub:SetMinimapAlert(on)
-    self.minimapAlert = on and true or false
-    local btn = self.minimapButton
-    if btn and btn.ring then btn.ring:SetVertexColor(RingColor(false)) end
 end
 
 -- Show/hide toggle (used by the slash command and settings).

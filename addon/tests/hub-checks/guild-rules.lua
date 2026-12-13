@@ -1,10 +1,10 @@
 -- The guild's rules in the game (issue #407), run against the real Core/Core.lua, Core/Compat.lua,
--- Core/Utils.lua, Modules/CommSystem.lua, Modules/RecruitmentSystem.lua, Modules/Discipline.lua and
+-- Core/Utils.lua, Modules/CommSystem.lua, Modules/Discipline.lua and
 -- Modules/GuildRules.lua under a stubbed client.
 --
 -- Officers write a numbered list, capped in count and bytes, cleaned of the game's codes; every member
--- keeps the newest (stamp); /amazing rules shows it, or says the guild has not written any; the welcome may end
--- with "type /amazing rules" within the game's 255 bytes; a warning's template names a rule with {rule}; the
+-- keeps the newest (stamp); /amazing rules shows it, or says the guild has not written any (the welcome that
+-- could end with "type /amazing rules" went in cleanup C3 step 3d); a warning's template names a rule with {rule}; the
 -- companion export carries `rules`.
 --
 --   luajit -e 'ADDON="."' ../tests/hub-checks/guild-rules.lua
@@ -55,10 +55,9 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/Modules/CommSystem.lua")
-dofile(ADDON .. "/Modules/RecruitmentSystem.lua")
 dofile(ADDON .. "/Modules/Discipline.lua")
 dofile(ADDON .. "/Modules/GuildRules.lua")
-local R, D, GR = AmazingHub.Recruitment, AmazingHub.Discipline, AmazingHub.GuildRules
+local D, GR = AmazingHub.Discipline, AmazingHub.GuildRules
 
 local officer = true
 function AmazingHub:IsOfficer() return officer end
@@ -69,7 +68,7 @@ AmazingHub.SyncService = {
   On = function() end,
   Publish = function(_, dom, act, data, opts) sent[#sent + 1] = { dom = dom, act = act, data = data, opts = opts } end,
 }
-AmazingHub.db = { settings = {}, recruitment = { welcomeMessage = "Welcome to Ordem!" } }
+AmazingHub.db = { settings = {} }
 GR:Initialize()
 
 -- ── Cleaning and limits ─────────────────────────────────────────────────
@@ -144,17 +143,6 @@ check(D.Fill("{name}, you broke {rule}.", { name = "Thrall", rule = ref }) == "T
 check(D.Fill("{name}, you broke {rule}.", { name = "Thrall" }) == "Thrall, you broke the guild's rules.",
       "no rule named: the guild's rules")
 check(#D.Fill(string.rep("x", 250) .. " {rule}", { rule = ref }) <= 255, "still cut at 255 bytes")
-
--- ── The welcome ─────────────────────────────────────────────────────────
-local tail = " Type /amazing rules to read the guild's rules."
-check(R:WelcomeMessage() == "Welcome to Ordem!", "off by default: the welcome as today")
-AmazingHub.db.recruitment.welcomeRules = true
-check(R:WelcomeMessage() == "Welcome to Ordem!" .. tail, "on, with rules: the invitation at the end")
-check(R.ChatTextProblem(R:WelcomeMessage()) == nil, "and the game takes it")
-local long = string.rep("w", 255 - #tail + 1)
-check(R.WelcomeWithRules(long, true, true) == long, "too long for 255 bytes: the welcome alone")
-check(#R.WelcomeWithRules(string.rep("w", 255 - #tail), true, true) == 255, "exactly 255 goes")
-check(R.WelcomeWithRules("Hi", true, false) == "Hi" and R.WelcomeWithRules("", true, true) == "", "no rules, or no welcome: unchanged")
 
 -- ── The companion export ────────────────────────────────────────────────
 local ex = GR:ForExport()

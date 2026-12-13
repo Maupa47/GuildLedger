@@ -64,7 +64,7 @@ local boxesMade = {}
 function CreateFrame(kind) local f = frame(); f.kind = kind; boxesMade[#boxesMade + 1] = f; return f end
 
 -- PackTweaks: the hidden tabs
-local hiddenDefs = { recruitment = {}, web = {}, journal = {} }
+local hiddenDefs = { web = {}, journal = {} }   -- recruitment's tab went in cleanup C3 step 3d
 function UI:GetFeature(id) return hiddenDefs[id] end
 local chat, clock, hubSettings = {}, 100, {}
 function AmazingHub:Print(msg) chat[#chat + 1] = msg end
@@ -98,7 +98,7 @@ AmazingHub.Logger.debug = true
 AmazingHub:Print("debug line")
 check(chat[4] == "debug line", "with /amazing debug on, everything shows")
 AmazingHub.Logger.debug = false
-for _, id in ipairs({ "recruitment", "web" }) do
+for _, id in ipairs({ "web" }) do
   check(hiddenDefs[id].condition and hiddenDefs[id].condition() == false, id .. " tab is hidden")
 end
 check(hiddenDefs.journal.condition == nil, "the journal tab stays")

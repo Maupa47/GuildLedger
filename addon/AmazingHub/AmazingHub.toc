@@ -72,8 +72,6 @@ Modules\ModAlerts.lua
 Modules\ModFlood.lua
 Modules\Newcomer.lua
 Modules\GuildRules.lua
-Modules\RecruitmentSystem.lua
-Modules\RecruitEngagement.lua
 Modules\WishlistSystem.lua
 Modules\SoftResSystem.lua
 Modules\CoreManager.lua
@@ -83,18 +81,12 @@ Modules\LootRule.lua
 Modules\LootMaster.lua
 Modules\LootCouncil.lua
 Modules\RecipeTracker.lua
-Modules\CraftNet.lua
 Modules\CraftOrders.lua
 Data\ProfCatalogForever.lua
 Modules\Professions.lua
 Modules\ProfSync.lua
 Modules\Look.lua
 Modules\ProfDirectory.lua
-Modules\AmzHubGossip.lua
-Modules\GuildFinder.lua
-Modules\RecruitBeacon.lua
-Modules\JoinRequests.lua
-Modules\RecruitScanner.lua
 Modules\OfficerNotes.lua
 Modules\RaiderRoster.lua
 Modules\AltRoster.lua
@@ -162,9 +154,6 @@ UI\RecipesPanel.lua
 UI\ProfessionsPanel.lua
 UI\CraftFinder.lua
 UI\CraftOrdersPanel.lua
-UI\RecruitBeacon.lua
-UI\GuildFinder.lua
-UI\JoinRequests.lua
 UI\CalendarPanel.lua
 UI\FeaturePanels.lua
 UI\SettingsPanel.lua

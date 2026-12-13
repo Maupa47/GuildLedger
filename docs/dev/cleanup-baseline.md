@@ -47,26 +47,16 @@ dev only       mod-flood.lua  without: hub-checks/mod-flood.lua:71: attempt to i
 dev only       newcomer.lua  without: hub-checks/newcomer.lua:72: attempt to index local 'M' (a nil value) | with: pass
 expected fail  addon-reminder.lua  FAIL: an offline member is not whispered
 expected fail  alt-sync.lua  FAIL: a broadcast from 1.38.0 or before is a client before #424
-expected fail  chat-click.lua  FAIL: Forever: the first whisper goes out in the click
 expected fail  client-detection.lua  FAIL: web is listed and allowed on TBC Anniversary
-expected fail  command-settings.lua  FAIL: and says who has them
 expected fail  compat-core.lua  FAIL: a whisper to one officer keeps its target
 expected fail  crafts-tab.lua  FAIL: taken, while Bob brings the materials: Whisper, or Give back
 expected fail  dashboard-countdown.lua  FAIL: and the rest of the cards
 expected fail  dashboard-layout.lua  FAIL: amazinghub: the guild's ad, its colour codes taken out (member text)
 expected fail  dashboard-recruit.lua  FAIL: module on: a member who never chose sees the ad and is offered to help; helping is opt-in (#150)
-expected fail  engagement-panel.lua  FAIL: the Engagement tab registers its repaint
-expected fail  gossip.lua  FAIL: a whisper that came back is a yes
 expected fail  guild-chat.lua  FAIL: a line of /g is kept: who said it, their class, what and when
-expected fail  guild-finder.lua  FAIL: and the whisper opens addressed to them
 expected fail  launch-flags.lua  FAIL: and so is the founding
 expected fail  lfg-board.lua  FAIL: the box starts ticked
 expected fail  probe-channel.lua  FAIL: the first message goes through the channel inside the command, with the key press behind it
-expected fail  recruit-channels.lua  FAIL: the English names saved before post to the French channels of that kind
-expected fail  recruit-module-off.lua  FAIL: the stub is a member with the module on
-expected fail  recruit-network.lua  FAIL: somebody outside the guild still gets it
-expected fail  recruiting-layout.lua  FAIL: Enable switches recruiting on (db.recruitment.enabled)
-expected fail  retail-namesakes.lua  FAIL: the whisper goes to Zed-Gallywix, never to this realm's banned Zed, and greets him by name
 expected fail  retail-stats.lua  FAIL: retail's sheet: HP, the primary stat, stamina and the four ratings in percent (HP=500000 AGI=9000 STA=40000 Crit=30.0% Haste=15.5% Mastery=30.2% Vers=6.0%
 expected fail  roster-columns.lua  FAIL: nothing stored reads as the old eight, Member aside
 expected fail  roster-table.lua  FAIL: the default header is the old eight: name,level,class,rank,avgIlvl,lastSeen,professions,zone,race
@@ -74,7 +64,6 @@ expected fail  secret-values.lua  hub-checks/secret-values.lua:179: no handler r
 expected fail  settings-panel.lua  FAIL: Settings still has the "Show welcome again" button
 expected fail  site-night.lua  FAIL: hidden: Cy is told it, alone, and once
 expected fail  startup-isolation.lua  FAIL: the member stage and the officer stage each keep their own record
-expected fail  trade-icons.lua  FAIL: both channels get the post
 expected fail  whisper-not-found.lua  FAIL: CommSystem whispers a guildmate, chunk by chunk
 expected fail  whisper-queue.lua  FAIL: a chat line too
 expected fail  window-shell.lua  FAIL: /amazing and /amazing open the window, and no other command does (#120)
@@ -95,6 +84,7 @@ pass           chat-probe.lua
 pass           cjk-font.lua
 pass           coalesce.lua
 pass           comm-trust.lua
+pass           command-settings.lua
 pass           commands-in-ui.lua
 pass           commands-ui-click.lua
 pass           companion-payload.lua
@@ -132,8 +122,6 @@ pass           game-font.lua
 pass           guild-block.lua
 pass           guild-rules.lua
 pass           item-tooltip.lua
-pass           join-requests-ui.lua
-pass           join-requests.lua
 pass           journal-delivery.lua
 pass           journal-layout.lua
 pass           journal.lua
@@ -180,9 +168,6 @@ pass           raid-prompt.lua
 pass           raid-start-ui.lua
 pass           raid-start.lua
 pass           readiness-forever.lua
-pass           recruit-beacon.lua
-pass           recruit-engagement.lua
-pass           recruit-inbox.lua
 pass           repeating-events.lua
 pass           reset-week.lua
 pass           retail-absent.lua
@@ -194,6 +179,7 @@ pass           retail-gear.lua
 pass           retail-keys.lua
 pass           retail-leftovers.lua
 pass           retail-loot.lua
+pass           retail-namesakes.lua
 pass           retail-points.lua
 pass           retail-professions.lua
 pass           retail-raids.lua
@@ -215,9 +201,6 @@ pass           utf8-cut.lua
 pass           version-notice.lua
 pass           visual-fundamentals.lua
 pass           web-raid-calendar.lua
-pass           welcome-claim.lua
-pass           welcome-many.lua
-pass           welcome-text.lua
 pass           who-name.lua
 ```
 <!-- /hub checks -->

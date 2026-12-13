@@ -122,7 +122,7 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
 for _, m in ipairs({ "DataCollector", "SpecChecker", "LootRule", "LootMaster", "Mentions", "NoteCommand", "RosterLog",
-                     "RecruitScanner", "BanList", "RecruitmentSystem", "RaidTracker", "SoftResSystem", "GuildChat" }) do
+                     "BanList", "RaidTracker", "SoftResSystem", "GuildChat" }) do
   dofile(ADDON .. "/Modules/" .. m .. ".lua")
 end
 local Compat = AmazingHub.Compat
@@ -187,8 +187,6 @@ end
 AmazingHub.db = {
   mentions = { enabled = true, guild = true, officer = true, ownName = true, watchWords = { "raid" }, sound = false, log = {} },
   noteCommand = { enabled = true },
-  recruitScanner = { inbox = {} },
-  recruitment = { autoInvite = { enabled = true, keyword = "inv" } },
   rosterLog = { entries = {} },
   banList = { entries = {} },
   members = {},
@@ -235,13 +233,6 @@ AmazingHub.RosterLog.Add = function(_, evt) logged = evt end
 check(fires(roster, nil, "CHAT_MSG_SYSTEM", "Bob has joined the guild.") and logged and logged.action == "join",
       "RosterLog: a readable system line is still logged")
 
-AmazingHub.RecruitScanner._contactCd = { Bob = true }
-local scanner = handlerOf(function() AmazingHub.RecruitScanner:_RegisterEvents() end)
-check(fires(scanner, nil, "CHAT_MSG_WHISPER", "hi", secret()), "RecruitScanner: a secret whisperer does not raise")
-check(#AmazingHub.db.recruitScanner.inbox == 0, "RecruitScanner: and nothing unreadable lands in the inbox")
-check(fires(scanner, nil, "CHAT_MSG_WHISPER", "hi there", "Bob-Forever"), "RecruitScanner: a readable whisper is handled")
-check(#AmazingHub.db.recruitScanner.inbox == 1, "RecruitScanner: and lands in the inbox as before")
-
 local ban = handlerOf(function() AmazingHub.BanList:_SetupDetection() end)
 AmazingHub.BanList._ready = true
 check(fires(ban, nil, "CHAT_MSG_SYSTEM", secret()), "BanList: a secret join line does not raise")
@@ -271,25 +262,8 @@ check(hooks.OnTooltipSetUnit and fires(hooks.OnTooltipSetUnit, tt) and tt.lines 
 tt = tooltip("Bob", "raid1")
 check(fires(hooks.OnTooltipSetUnit, tt) and tt.lines == 1, "BanList: a banned player's readable tooltip is still flagged")
 
-local welcome = handlerOf(function() AmazingHub.Recruitment:RegisterWelcomeEvent() end)
-AmazingHub.Recruitment._rosterReady = true
-check(fires(welcome, nil, "CHAT_MSG_SYSTEM", secret()), "Recruitment welcome: a secret system line does not raise")
-local joined
-AmazingHub.RecruitEngagement = { RecordJoin = function(_, who) joined = who end }
-AmazingHub.db.recruitment.welcomeEnabled = false
-check(fires(welcome, nil, "CHAT_MSG_SYSTEM", "Bob has joined the guild.") and joined == "Bob",
-      "Recruitment welcome: a readable join is still credited")
-local autoInvite = handlerOf(function() AmazingHub.Recruitment:RegisterAutoInviteEvent() end)
-check(fires(autoInvite, nil, "CHAT_MSG_WHISPER", secret(), secret()), "Recruitment auto-invite: a secret whisper does not raise")
-local invited
--- Read as on Anniversary, the one client that lets an addon invite (#256): the point here is the secret.
-local mayInvite = AmazingHub.Compat.AddonMayInvite
-AmazingHub.Compat.AddonMayInvite = function() return true end
-AmazingHub.Recruitment._MatchKeyword = function() return true end
-AmazingHub.Recruitment._HandleKeywordWhisper = function(_, who) invited = who end
-check(fires(autoInvite, nil, "CHAT_MSG_WHISPER", "inv pls", "Bob-Forever") and invited == "Bob",
-      "Recruitment auto-invite: a readable whisper still invites")
-AmazingHub.Compat.AddonMayInvite = mayInvite
+-- The recruitment's welcome and auto-invite, and the scanner's whisper inbox, went with the recruiting network
+-- (cleanup C3 step 3d).
 
 local LootMaster = AmazingHub.LootMaster
 LootMaster.listeningForRolls, LootMaster.activeLoot = true, { itemId = 1 }

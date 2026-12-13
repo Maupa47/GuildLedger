@@ -46,17 +46,11 @@ CN:Register("gos",
         end
     end)
 
--- What the backoffice's DIAG (AmzHubNet v11, issue #276) is told about Amazing Hub: the gossip, and the whisper
--- spelling its self-test kept (false: no echo came back), plus the last channel probe's verdict.
+-- What the backoffice's DIAG (AmzHubNet v11, issue #276) is told about Amazing Hub: the version and the last
+-- channel probe's verdict (the gossip's numbers went with it in cleanup C3 step 3d).
 if CN.RegisterDiag then
     CN:RegisterDiag("gos", function()
         local parts = { "v=" .. tostring(AmazingHub and AmazingHub.VERSION or "?") }
-        local gossip = AmazingHub and AmazingHub.AmzHubGossip
-        if gossip and gossip.Stats then
-            local s = gossip:Stats()
-            parts[#parts + 1] = string.format("wsp=%s;rounds=%d;adsIn=%d;adsOut=%d;drop=%d;gpeers=%d",
-                tostring(s.whisper), s.rounds or 0, s.adsIn or 0, s.adsOut or 0, s.dropped or 0, s.peers or 0)
-        end
         local ch = type(AmazingHubDB) == "table" and AmazingHubDB.probeChannel
         if type(ch) == "table" then
             parts[#parts + 1] = "chTimer=" .. tostring(ch.timer) .. ";chClick=" .. tostring(ch.click)

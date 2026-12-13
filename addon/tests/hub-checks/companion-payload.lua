@@ -345,17 +345,10 @@ AmazingHub.Client.isAnniversary = true
 
 -- v10 (issue #182) is retail's: the region, the guild's home realm and each session's difficulty
 -- (hub-checks/retail-site.lua). The other games send what they sent at v9: no region, no difficulty.
-assert(anniversary.v >= 13, "the payload that carries joinRequests is v13")
--- v13 (amazinghub#245): what the guild holds of the people who asked to join; absent without any (hub-checks/join-requests.lua
--- runs the rest of it), and a bug in it is left out of the export alone.
-assert(anniversary.joinRequests == nil, "no joinRequests without the module, and none without requests")
+assert(anniversary.v >= 13, "the payload is v13 or later")
+-- v13's joinRequests went with the recruiting network (cleanup C3 step 3d): never in the export.
 AmazingHub.JoinRequests = { ForExport = function() return { { id = "abc123DEF4", character = "Marta Vilar", at = NOW, status = "open" } } end }
-assert(AmazingHub.Companion:BuildPayload().joinRequests[1].id == "abc123DEF4", "joinRequests rides the export")
-AmazingHub.JoinRequests = { ForExport = function() error("boom") end }
-AmazingHub.RecordError = function() end
-local survived = AmazingHub.Companion:BuildPayload()
-AmazingHub.RecordError = nil
-assert(survived.joinRequests == nil and survived.members and survived.v == 17, "a failing joinRequests is left out and the rest goes")
+assert(anniversary.joinRequests == nil and AmazingHub.Companion:BuildPayload().joinRequests == nil, "no joinRequests in the export")
 AmazingHub.JoinRequests = nil
 
 -- v14 (issue #251, the site's #392): a linked alt carries `main`, its main's key exactly as altLinks holds it, the

@@ -1356,3 +1356,29 @@ alliance chat: CA3 and CA4 check it.
 | CA10 | (if possible) a second character on CurseForge 0.9.6, online together for 2 minutes: change a raid sign-up on one, look on the other; then `/amazing errors` on the new build | the sign-up shows on both; roster and loot points as before; nothing new in errors |
 
 Result: all passed (admin, 2026-12-13; CA1 on the installed 3b build, before the deletion; CA8 on the new build: "Missing: 43 of 294 APIs, 1 of 63 events", CRAFT_SHOW as before)
+
+## Cleanup C3 step 3d: the recruiting network removed (2026-12-13)
+
+On the build from branch `cleanup/c3-3d-recruiting` (install it with `tools/install.ps1 -Copy`), one officer character.
+Removed: the recruiting network (recruitment posts and welcome, auto-invite, the /who scanner, the realm-wide beacon and
+guild finder, join requests, the realm-wide crafter search, and the gossip that sent a hidden beacon to the guild every
+3 minutes); its tab was hidden and off in the pack. Kept: Find a Crafter and craft orders, trial members, the Joined column.
+
+| # | Do | Expect |
+|---|---|---|
+| CR1 | Log in on the new build, wait 30 seconds | no Lua error window; the hub's minimap button is there |
+| CR2 | Hover the minimap button; then right-click it | the tooltip and the menu as before; no error |
+| CR3 | (officer) type `/amazing help`; then type `/amazing recruit`, `/amazing scout` and `/amazing autoinvite` | the list as before, without the `/amazing autoinvite` and `/amazing scout` lines; the three commands do nothing and show no error |
+| CR4 | type `/amazing craft ` and shift-click an item a guild member can make, then Enter; then the same with an item nobody in the guild makes | "Crafters for … in guild: …" as before; for the second: "[item]: Nobody in the guild crafts this" (no "asking the realm") |
+| CR5 | `/amazing`, **Crafts** tab, the **Find a Crafter** button, search an item a guild member makes | the guild's crafters listed; the line under them says "N crafter(s) found" and never "querying the realm"; the craft-order button works as before |
+| CR6 | `/amazing`, **Raids** tab, **Audit**, **Sync** | the sync list and the two buttons "Print to chat" and "Zero the counters" as before; no "Recruitment" section and no "Probe channel" button |
+| CR7 | `/amazing`, **Now** tab | the cards as before; no error |
+| CR8 | `/amazing`, **Settings** > **Modules** | no Recruitment checkbox (it was hidden before too); the Trials checkbox is there as before |
+| CR13 | `/amazing`, **Roster** tab; right-click a member who is not a trial; then type a name in the invite field and click **Invite** | the list as before; the menu has "Mark as Trial" (officer); the invite goes out as before |
+| CR14 | (officer) `/amazing`, **Leadership** tab; click each sub-tab in turn | each opens as before, no error; there is no Engagement sub-tab (there was none before either) |
+| CR9 | out of combat, type `/amazing probe` | lines starting "Probe: build 1.60.1 …", "Missing: …", then "Saved in AmazingHubDB.probe. …"; no error (the probe now checks 62 events) |
+| CR10 | `/amazing errors`; then `/amazing compat` | nothing new since login; no new entry compared with the last login on the current version |
+| CR11 | (if possible) a second character on CurseForge 0.9.6 in the guild, online together for at least 5 minutes (its gossip sends every 3 minutes, and it sends its recruitment numbers when the new build asks for a sync at login); change a raid sign-up on one, look on the other; then `/amazing errors` on the new build | the sign-up shows on both; roster and loot points as before; nothing new in errors |
+| CR12 | (optional, any character with no guild, for example a new level 1) click the minimap button | one chat line "Not in a guild — addon inactive."; nothing opens, no error |
+
+Result: all passed (admin, 2026-12-13, on the 3d build installed with `install.ps1 -Copy`)

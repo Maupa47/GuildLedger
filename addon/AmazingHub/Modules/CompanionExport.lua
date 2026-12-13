@@ -1072,10 +1072,8 @@ function Companion:BuildPayload()
     payload.guildConfig = not AmazingHub.Client.isAnniversary and not retail and AmazingHub.Readiness
         and AmazingHub.Readiness:MinIlvlKnown()
         and { readyMinIlvl = AmazingHub.Readiness:GetMinIlvl(), readyMinIlvlAt = AmazingHub.db.settings.readyMinIlvlAt } or nil
-    -- v13 (specs/071, amazinghub#245): who asked to join and what was decided. Optional: a bug in it must
-    -- never keep the roster, the raids and the loot from going up.
-    payload.joinRequests = AmazingHub.JoinRequests
-        and optional("joinRequests", AmazingHub.JoinRequests.ForExport, AmazingHub.JoinRequests) or nil
+    -- v13's `joinRequests` (specs/071) went with the recruiting network (cleanup C3 step 3d): always absent,
+    -- as it was for a guild nobody had asked to join.
     -- v15 (#295): points, wishlists, priorities, reserves and TMB lists. Never in the pack.
     payload.lootBook = lootBook()
     payload.officerRanks = officerRanks()
@@ -1235,8 +1233,5 @@ local writer = CreateFrame("Frame")
 writer:RegisterEvent("PLAYER_LOGOUT")
 writer:SetScript("OnEvent", function()
     if not AmazingHubDB then return end
-    -- The queue of a character with no guild: its own string, for the companion to take to the site.
-    -- Its own pcall, and first: nothing about it may keep the export from being written.
-    if AmazingHub.JoinRequests and AmazingHub.JoinRequests.WriteWire then pcall(AmazingHub.JoinRequests.WriteWire, AmazingHub.JoinRequests) end
     if Companion:IsEnabled() then writeExport() else writePack() end
 end)

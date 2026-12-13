@@ -182,58 +182,8 @@ end
 check(tipHook and tooltipLines("Bob", "Gallywix") == 1, "Bob-Gallywix's tooltip says he is banned")
 check(tooltipLines("Bob", nil) == 0, "this realm's Bob's tooltip does not")
 
--- Every caller hands over the whole name it has: the keyword whisper, the popup's click, the /who scan.
-StaticPopupDialogs = {}
-dofile(ADDON .. "/Modules/RecruitEngagement.lua")
-dofile(ADDON .. "/Modules/RecruitmentSystem.lua")
-dofile(ADDON .. "/Modules/RecruitScanner.lua")
-local R = AmazingHub.Recruitment
-AmazingHub.db.recruitment = { autoInvite = { cooldownSec = 60 } }
-R._OnInviteCooldown = function() return false end
-local invited = {}
-R._DoInvite = function(_, name, full) invited[#invited + 1] = full or name end
-R._InviteNow = function(_, name, full) invited[#invited + 1] = full or name end
-R:_HandleKeywordWhisper("Zed", "Zed-Gallywix")
-check(#invited == 0, "a keyword whisper from Zed-Gallywix, banned, invites nobody")
-R:_HandleKeywordWhisper("Zed", "Zed")
-check(#invited == 1 and invited[1] == "Zed", "this realm's Zed, who shares the name, is invited")
-local S = AmazingHub.RecruitScanner
-local banned = function(n) return B:IsBanned(n) end
-check(not S:_CandidateOK({ name = "Zed", full = "Zed-Gallywix" }, {}, banned)
-  and S:_CandidateOK({ name = "Zed", full = "Zed" }, {}, banned),
-  "the /who scan leaves out the banned Zed, by the realm /who gives, and keeps this realm's")
-
--- The /who scan from its result to the whisper and the reply: this realm's Zed is banned, and /who
--- names a connected realm's Zed with his realm (the reviewer's case).
-B:RemoveKey("zed-gallywix")
-B:Add("Zed", "this realm's")
-local WHO = { { fullName = "Zed", level = 80, filename = "MAGE" }, { fullName = "Zed-Gallywix", level = 80, filename = "MAGE" } }
-C_FriendList = { GetNumWhoResults = function() return #WHO end, GetWhoInfo = function(i) return WHO[i] end }
-AmazingHub.db.recruitScanner = { template = "hi [player]", batchMax = 10, cooldownSec = 1800, inbox = {} }
-S._contactCd = {}
-S:_OnWhoResult()
-local res = S:GetResults()
-check(#res == 1 and res[1].name == "Zed" and S:Addr(res[1]) == "Zed-Gallywix",
-  "the scan keeps Zed-Gallywix, under his whole name, and leaves this realm's banned Zed out")
-local whispered = {}
-SendChatMessage = function(msg, kind, _, target) whispered[#whispered + 1] = { msg = msg, kind = kind, target = target } end
-S:WhisperSelected({ S:Addr(res[1]) })
-check(#whispered == 1 and whispered[1].target == "Zed-Gallywix" and whispered[1].msg == "hi Zed",
-  "the whisper goes to Zed-Gallywix, never to this realm's banned Zed, and greets him by name")
-check(S._contactCd["Zed-Gallywix"] and not S._contactCd["Zed-Azralon"], "and his cooldown is his own")
-S:WhisperSelected({ "Zed" })
-check(#whispered == 1, "a bare Zed handed to the whisper is this realm's, banned, and is not whispered")
-S:_RegisterEvents()
-local onWhisper = handlers[#handlers]
-onWhisper(nil, "CHAT_MSG_WHISPER", "no thanks", "Zed")
-check(#AmazingHub.db.recruitScanner.inbox == 0, "a whisper from this realm's Zed is not his reply")
-onWhisper(nil, "CHAT_MSG_WHISPER", "sure", "Zed-Gallywix")
-check(#AmazingHub.db.recruitScanner.inbox == 1, "Zed-Gallywix's is")
--- The panel's checkbox selects by the same whole name the whisper sends to (not driven here: a
--- frame-built panel; read from the source).
-local scannerSrc = io.open(ADDON .. "/Modules/RecruitScanner.lua", "rb"):read("*a")
-check(scannerSrc:find("local who = RecruitScanner:Addr(cand)", 1, true) ~= nil,
-  "the scan panel's checkbox selects a candidate by RecruitScanner:Addr")
+-- The keyword whisper's auto-invite and the /who scan's whispers, which handed the ban list the whole name too,
+-- went with the recruiting network in cleanup C3 step 3d.
 
 -- ── 2. Retail: the group inspector ─────────────────────────────────────
 local PI = AmazingHub.PugInspector

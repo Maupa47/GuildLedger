@@ -20,24 +20,14 @@ CHECKS = Path(__file__).resolve().parent / "hub-checks"  # GuildOS's own checks 
 # regression. (Baseline at the pinned commit: compat-core and retail-stats fail there too.)
 EXPECTED_FAIL = {
     "groups-panel.lua": "whispers open the hub's own whisper box, not the chat box (0.9.2, /ginvite taint)",
-    "guild-finder.lua": "whispers open the hub's own whisper box, not the chat box (0.9.2, /ginvite taint)",
     "settings-panel.lua": "the Getting started button starts the guided tour instead of the old intro (0.9.2)",
-    "chat-click.lua": "whisper to a non-member (recruiting) is blocked",
-    "retail-namesakes.lua": "whisper to a non-member is blocked",
-    "recruit-network.lua": "messages to non-members are blocked",
-    "gossip.lua": "the mesh's public channel is blocked",
     "probe-channel.lua": "addon messages to a channel are blocked",
-    "trade-icons.lua": "posting to trade channels is blocked",
     "client-detection.lua": "web is off until tested",
     "launch-flags.lua": "founding is off until tested",
-    "command-settings.lua": "recruitment module off by default",
     "dashboard-countdown.lua": "recruitment card hidden (module off)",
     "dashboard-recruit.lua": "recruitment module off by default",
-    "recruit-channels.lua": "recruitment module off by default",
-    "recruit-module-off.lua": "recruitment module off by default",
     "startup-isolation.lua": "recruitment module off: its officer stage never starts",
     "guild-chat.lua": "GuildLedger keeps the guild chat",
-    "engagement-panel.lua": "Leadership's Engagement sub-tab is removed (recruiting and addon invites blocked on Forever)",
     "secret-values.lua": "stops at GuildChat:Initialize (off); passes with it on",
     "window-shell.lua": "slash commands renamed to /amazing, /amazinghub",
     "no-brutus.lua": "needs `git ls-files` of the folder (fails until committed)",
@@ -46,7 +36,6 @@ EXPECTED_FAIL = {
     # 1.40.0 (HUB_AUDIT section 10)
     "alt-sync.lua": "our own versions decide who is a legacy alt client (LEGACY_ALT_MAX 0.6.99)",
     "dashboard-layout.lua": "recruitment card hidden (module off)",
-    "recruiting-layout.lua": "recruitment module off by default",
     "roster-table.lua": "Trials is off (it belongs to recruitment)",
     "lfg-board.lua": "group lines in guild chat start off (decision 7)",
     "addon-reminder.lua": "whisper to a non-member is blocked",
@@ -101,7 +90,8 @@ def test_settings_sections_and_world_map():
 def test_messages_of_removed_features_are_dropped():
     """Cleanup C3 step 3 item 4: a message of a removed feature, sent by a client of the last release, is dropped
     without an error, nothing saved and nothing sent back (hub_removed.lua; C3 step 3b: the founding; 3c: the
-    alliance, its four sync kinds and its mesh prefix)."""
+    alliance, its four sync kinds and its mesh prefix; 3d: the recruiting network, its four CommSystem codes and
+    its two mesh prefixes)."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_removed.lua"), HUB) == "ok"
 
