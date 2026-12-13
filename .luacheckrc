@@ -14,7 +14,7 @@ local HUB_OURS = {
     "ItemCard", "DropShare", "RaidFixes", "Names", "RaidNews",
 }
 -- Lua files only: a folder pattern alone ("companion/**") would make luacheck read every file in it.
-local include = { "addon/GuildLedger/**/*.lua", "addon/AmazingHubDev/**/*.lua", "addon/GLMeterProbe/**/*.lua",
+local include = { "addon/GuildLedger/**/*.lua", "addon/AmazingHubDev/**/*.lua",
                   "addon/tests/**/*.lua", "companion/**/*.lua" }
 for _, name in ipairs(HUB_OURS) do
     include[#include + 1] = "addon/AmazingHub/UI/" .. name .. ".lua"

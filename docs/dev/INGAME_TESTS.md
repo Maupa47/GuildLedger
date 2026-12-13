@@ -409,7 +409,8 @@ the `GLMeterProbe` link in the AddOns folder).
 | M5 | kill a dungeon or raid **boss** | an extra line "boss end: …" |
 | M6 | `/reload` (writes the file) and tell Claude | Claude reads `GLMeterProbe.lua` from your SavedVariables folder itself |
 
-Result: (pending)
+Result: not run. The probe was deleted in cleanup C3 step 4 (2026-12-14, admin's go); the last commit that holds it
+is `b7545a2`: `git checkout b7545a2 -- addon/GLMeterProbe` brings it back. The question stays open (OPEN.md section 2).
 
 ## Loot outside the game (bot + companion, 2026-11-18) — run when ready
 
@@ -1430,3 +1431,18 @@ CM9's ("result 9" ×8, "tried UNKNOWN()" ×5): the mesh sent on GUILD every thre
 a change in either count is worth telling Claude.
 
 Result: CN1 to CN9 all passed (admin, 2026-12-14, on the 3f build installed with `install.ps1 -Copy`). The optional two-client test and the raid comparison with CM9 were not reported; they stay open until the next raid.
+
+## Cleanup C3 step 4: the damage meter probe removed (2026-12-14)
+
+On the build from branch `cleanup/c3-4-meter-probe`. Removed: the folder `GLMeterProbe` (a temporary test addon that was
+never run; it was never in the CurseForge pack). Nothing in the hub or GuildLedger changed.
+
+| # | Do | Expect |
+|---|---|---|
+| CP1 | Close the game. In Windows Explorer open `D:\World of Warcraft\_forever_\Interface\AddOns` and delete the folder `GLMeterProbe` (`tools/install.ps1` only copies folders the repository still has, so it never removes this one). Optional: in `D:\World of Warcraft\_forever_\WTF\Account\<your account>\SavedVariables` delete `GLMeterProbe.lua` and `GLMeterProbe.lua.bak` if they are there | the folder is gone |
+| CP2 | In PowerShell in the repository folder run `.\tools\install.ps1 -Copy`, start the game; on the character screen click **AddOns** | the list has no GLMeterProbe; AmazingHub, AmazingHubDev and GuildLedger are there |
+| CP3 | Log in, type `/glmeter` | the game's own unknown-command answer; no "GLMeterProbe:" line |
+| CP4 | out of combat type `/amazing probe`; then `/amazing`, click through the tabs; then `/amazing errors` | "Missing: … of 61 events." as in CN3; every tab opens; nothing new in errors since login |
+
+Result: CP1 to CP4 all passed (admin, 2026-12-14); the whole SMOKE_TEST round passed on the same build (C3's closing
+round). The two-client test (current CurseForge version and new build online together) was not reported; it stays open.

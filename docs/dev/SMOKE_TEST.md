@@ -69,4 +69,4 @@ Errors recorded: 5 kinds
 
 | Date | Version | What failed (row, what you saw) |
 |---|---|---|
-| | | |
+| 2026-12-14 | branch `cleanup/c3-4-meter-probe` (after C3 step 4, the closing round of C3) | nothing: everything passed (admin) |

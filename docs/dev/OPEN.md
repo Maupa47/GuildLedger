@@ -33,6 +33,7 @@ Needs other players; the admin alone has checked what one account can.
 | Are `SetRaidSubgroup` / `SwapRaidSubgroup` protected? | the "arrange groups" step of the invite stepper | O5-2 |
 | Does a 0.8.0 client show our calendar events with their note? | members who did not update | O4-12 |
 | What does result 9 of `SendAddonMessage` mean, and when does it come? `/amazing errors` shows "Addon message on GUILD was not sent (result 9)" (0.9.5 ×10; 0.9.6 ×3, last 2026-12-12, seen in CW7, already there before cleanup C3 step 3b; again in a raid on 2026-12-13 on the 3e build, ×8, last 15:58, CM9) and on WHISPER (0.9.0 ×4); `SPEC_GUILDLEDGER.md` 2 names only 0, 3, 8 and 11 | the hub's addon messages: such a message is dropped, not retried, and the reason recorded once per session (`Core/Compat.lua` `onResult`), so ×3 means three sessions, not three messages | note what you were doing when the count goes up (raid, zone change, many members online) |
+| What does the game's own damage meter (`C_DamageMeter`) give an addon after a fight: are other players' names and amounts readable or secret, and does `ENCOUNTER_END` give the boss? Never measured: the probe `GLMeterProbe` (checks M1 to M6) was deleted unrun in cleanup C3 step 4 (2026-12-14). Until it is measured nothing may use `C_DamageMeter` (CLAUDE.md hard rule 1) | a guild damage meter for Discord (feature request 2026-11-17) | restore the probe with `git checkout b7545a2 -- addon/GLMeterProbe`, install it, run M1 to M6 (INGAME_TESTS.md, "Damage meter probe") |
 | What did the game forbid in "ADDON_ACTION_FORBIDDEN: AmazingHub tried UNKNOWN()"? Seen once on 2026-12-13 on the 3b build (main after PR #7, with the alliance still in it), in a raid group, shown right after "… has joined the raid group". Again on 2026-12-13 on the 3e build (alliance, recruiting network and the hub's map gone), in a raid, ×5, last 16:06 (CM9), next to "result 9" ×8: so none of the removed groups caused it. The game names no function ("UNKNOWN()" is its own text; `Core/Probe.lua` records the event's two values as they come). Earlier only "tried Invite()" (0.9.0 ×1) | a protected action the game blamed on the hub (or taint the hub spread to Blizzard's raid code); the action did not happen | note whether it comes again, when (someone joining, in combat, a ready check, the Raid night button) and on which build; `/amazing errors` shows its count and version |
 
 ## 3. Discord, the bot and the collectors (after deploying)
@@ -48,8 +49,8 @@ Needs other players; the admin alone has checked what one account can.
 
 ## 4. Older rounds still marked pending
 
-Hub round U3 (GuildOS 1.40.0); UI redesign R2 and R3 to R5; other addons K3/K4 (with the lab); the damage meter
-probe (temporary, probably no longer needed).
+Hub round U3 (GuildOS 1.40.0); UI redesign R2 and R3 to R5; other addons K3/K4 (with the lab). The damage meter
+probe was deleted unrun in cleanup C3 step 4; its question is in section 2.
 
 ## 5. Still to build
 
@@ -97,7 +98,6 @@ had open and this file did not list:
 | Bot on the server is 0.9.0, the GitHub release is v0.9.0: deploy the bot (`tools/deploy.ps1`), then push the tag of the current version so the officers' companions update | `docs/collection/ADMIN.md` |
 | Officers: `/collector invite` for the two officers (the bot needs *Manage Webhooks* in `#gl-ingest`) | ADMIN.md section 3 |
 | Monitoring: `#gl-ops` webhook (`[ops] webhook` is empty) | ADMIN.md section 5 |
-| Damage meter probe: run `/glmeter` (M1 to M6) or delete it (cleanup question B: deleted in C3) | `addon/GLMeterProbe` |
 
 ## Cleanup leftovers
 
