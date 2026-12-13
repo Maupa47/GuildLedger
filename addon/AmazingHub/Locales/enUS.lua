@@ -12,7 +12,6 @@ local _ = L
 -- Core/Commands.lua
 L["Banned "] = "Banned "
 L["Unbanned "] = "Unbanned "
-L["No guild crafter for %s."] = "No guild crafter for %s."
 L["Temp-banned "] = "Temp-banned "
 L[" days)"] = " days)"
 L["Usage: /amazing ban <name> [reason]"] = "Usage: /amazing ban <name> [reason]"

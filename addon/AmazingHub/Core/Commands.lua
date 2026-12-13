@@ -324,7 +324,7 @@ local function handleCommand(msg)
                 end
                 AmazingHub:Print(string.format(L["Crafters for %s in guild: %s"], itemName, table.concat(names, ", ")))
             else
-                AmazingHub:Print(string.format(L["No guild crafter for %s."], itemName))
+                AmazingHub:Print(itemName .. ": " .. L["Nobody in the guild crafts this"])
             end
             -- Alliance: straight from the synced directory, offline crafters included.
             if AmazingHub.Alliance and AmazingHub.Alliance:Get() then

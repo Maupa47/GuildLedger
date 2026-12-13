@@ -7,8 +7,6 @@
 -- are for everybody to read) and reads them with /amazing rules or on Guild > Rules.
 --
 -- Where else they show:
---   * the welcome in guild chat (RecruitmentSystem) may end with "type /amazing rules", an officer's choice,
---     only when it fits the game's 255 bytes and only when the guild has rules;
 --   * a warning's template may name one, {rule} (its number and title, Discipline.Fill);
 --   * the companion export (GOSCOMP1) carries them for the site and the Discord bot: `rules`.
 --
