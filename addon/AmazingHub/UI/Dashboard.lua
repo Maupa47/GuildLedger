@@ -154,7 +154,7 @@ function AmazingHub:CreateDashboardPanel(panel)
     local cNext     = makeCard(L["NEXT EVENT"],      "guild",       "calendar")
     local cReady    = makeCard(L["YOUR READINESS"],  "raids")
     local cPulse    = makeCard(L["GUILD PULSE"],     "roster")
-    local cRecruit  = makeCard(L["RECRUITMENT"],     "recruitment")
+    local cRecruit  = makeCard(L["RECRUITMENT"])   -- no arrow: its tab went in cleanup C3 step 3d
     local cLoot     = makeCard(L["YOUR LOOT"],       "loot",        "history")
     -- The guild's chat (#126), where "Guild activity" repeated the Activity column beside it.
     local cChat     = makeCard(L["GUILD CHAT"],      "guild",       "chat", true)
