@@ -1,11 +1,15 @@
 -- Messages of features the cleanup removed (docs/dev/cleanup-instructions.md, C3 step 3, item 4), run against the
--- real Core/Core.lua, Core/Compat.lua, Core/Utils.lua and Modules/SyncService.lua on a WoW: Forever stub client.
+-- real Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Modules/SyncService.lua and Libs/LibAmzHubMesh.lua on a
+-- WoW: Forever stub client.
 --
 -- A client of the last release can still send them. What this holds: each one is dropped without an error,
 -- nothing is saved and nothing is sent back, while a domain that still has a handler is delivered on the same path.
 --
 -- C3 step 3b (2026-12-12): Modules/Founding.lua published `founding` (acts set and suggest; officers, over GUILD)
 -- and `foundingSelf` (act join; any member, over GUILD). Neither asked for an acknowledgement.
+-- C3 step 3c (2026-12-13): the alliance published `alliance` (act snap: a bridge's copy of an allied guild's data,
+-- over GUILD), `allyboard` (post, remove), `allyhide` (add) and `allylink` (set; ask and have by any member), and
+-- spoke to allied guilds by whisper on the mesh's prefix `AmzHubAlly` (Libs/LibAmzHubMesh.lua).
 --
 -- Run by addon/tests/test_hub.py (test_messages_of_removed_features_are_dropped). Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -102,5 +106,44 @@ check(#errors == 0, "no error was recorded: " .. table.concat(errors, " | "))
 check(keys(G.db) == before, "nothing was saved: " .. keys(G.db))
 check(G.db.founding == nil and G.db.foundingJoins == nil and G.db.foundingSuggested == nil, "no founding in the saved data")
 check(#sent == sentBefore, "and nothing was sent back")
+
+-- ── The alliance (C3 step 3c) ───────────────────────────────────────────────
+for _, dom in ipairs({ "alliance", "allyboard", "allyhide", "allylink" }) do
+  check(S.handlers[dom] == nil, "nothing listens for " .. dom .. " any more")
+end
+before, sentBefore = keys(G.db), #sent
+local snap = { guild = "Outra Guilda", domain = "roster", rev = NOW - 60,
+  data = { { n = "Ann Lee", c = "MAGE", l = 60 }, { n = "Bob Ray", c = "PRIEST", l = 58 } } }
+local post = { id = "6AF0A3C00001", text = "Raid on Friday", by = "Old Officer", ts = NOW - 30 }
+check(receive("Old Officer", "alliance", "snap", snap), "a bridge's copy of an allied guild (alliance snap) raises no error")
+check(receive("Old Officer", "allyboard", "post", { post = post }), "an ambassador's board post raises no error")
+check(receive("Old Officer", "allyboard", "remove", { id = post.id }), "taking it down raises no error")
+check(receive("Old Officer", "allyhide", "add", { n = "Spam Bot", m = "cheap gold" }), "a hidden chat line raises no error")
+check(receive("Old Officer", "allylink", "set", { line = "AMZ-BR-7Q2K", rev = NOW, by = "Old Officer" }, NOW),
+  "an officer's alliance code (allylink set) raises no error")
+officer = false
+check(receive("Old Member", "allylink", "ask", { rev = 0 }), "a member asking for the code raises no error")
+check(receive("Old Member", "allylink", "have", { line = "AMZ-BR-7Q2K", rev = NOW, by = "Old Officer" }),
+  "a member relaying it raises no error")
+check(receive("Old Member", "alliance", "snap", snap), "a member's snapshot raises no error")
+check(receive("Old Member", "allyboard", "post", { post = post }), "a member's board post (refused) raises no error")
+officer = true
+check(#errors == 0, "no error was recorded: " .. table.concat(errors, " | "))
+check(keys(G.db) == before, "nothing was saved: " .. keys(G.db))
+for _, k in ipairs({ "alliance", "allianceData", "allianceBoard", "alliancePrefs", "allianceChatLog", "allianceHidden",
+                     "allianceLink", "allianceLinkLearned", "allianceLinkBlocked" }) do
+  check(G.db[k] == nil, "no " .. k .. " in the saved data")
+end
+check(#sent == sentBefore, "and nothing was sent back")
+
+-- The allied guilds' own whispers, on the mesh's prefix: nothing registers it any more, so the game does not hand it
+-- to this client; and should a message arrive anyway, the mesh drops a prefix that has no handler.
+dofile(ADDON .. "/Libs/LibAmzHubMesh.lua")
+local M = AmzHubMesh
+check(M and M.handlers and M.handlers.AmzHubAlly == nil, "nothing registers the alliance's prefix AmzHubAlly")
+for _, dist in ipairs({ "WHISPER", "GUILD" }) do
+  check(pcall(M._onReceive, "AmzHubAlly", "EVT|signup|1", dist, "Old Ally"), "an allied whisper (" .. dist .. ") raises no error")
+end
+check(#errors == 0 and keys(G.db) == before and #sent == sentBefore, "and changes nothing")
 
 print(("removed messages: %d checks passed"):format(checks))

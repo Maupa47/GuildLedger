@@ -46,7 +46,6 @@ dev only       mod-away.lua  without: hub-checks/mod-away.lua:77: attempt to ind
 dev only       mod-flood.lua  without: hub-checks/mod-flood.lua:71: attempt to index local 'M' (a nil value) | with: pass
 dev only       newcomer.lua  without: hub-checks/newcomer.lua:72: attempt to index local 'M' (a nil value) | with: pass
 expected fail  addon-reminder.lua  FAIL: an offline member is not whispered
-expected fail  alliance-link.lua  FAIL: the channel's lines get a filter
 expected fail  alt-sync.lua  FAIL: a broadcast from 1.38.0 or before is a client before #424
 expected fail  chat-click.lua  FAIL: Forever: the first whisper goes out in the click
 expected fail  client-detection.lua  FAIL: web is listed and allowed on TBC Anniversary
@@ -187,7 +186,6 @@ pass           recruit-inbox.lua
 pass           repeating-events.lua
 pass           reset-week.lua
 pass           retail-absent.lua
-pass           retail-alliance-spec.lua
 pass           retail-attendance.lua
 pass           retail-classes.lua
 pass           retail-consumables.lua

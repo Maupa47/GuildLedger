@@ -33,6 +33,7 @@ Needs other players; the admin alone has checked what one account can.
 | Are `SetRaidSubgroup` / `SwapRaidSubgroup` protected? | the "arrange groups" step of the invite stepper | O5-2 |
 | Does a 0.8.0 client show our calendar events with their note? | members who did not update | O4-12 |
 | What does result 9 of `SendAddonMessage` mean, and when does it come? `/amazing errors` shows "Addon message on GUILD was not sent (result 9)" (0.9.5 ×10; 0.9.6 ×3, last 2026-12-12, seen in CW7, already there before cleanup C3 step 3b) and on WHISPER (0.9.0 ×4); `SPEC_GUILDLEDGER.md` 2 names only 0, 3, 8 and 11 | the hub's addon messages: such a message is dropped, not retried, and the reason recorded once per session (`Core/Compat.lua` `onResult`), so ×3 means three sessions, not three messages | note what you were doing when the count goes up (raid, zone change, many members online) |
+| What did the game forbid in "ADDON_ACTION_FORBIDDEN: AmazingHub tried UNKNOWN()"? Seen once on 2026-12-13 on the 3b build (main after PR #7, with the alliance still in it), in a raid group, shown right after "… has joined the raid group". The game names no function ("UNKNOWN()" is its own text; `Core/Probe.lua` records the event's two values as they come). Earlier only "tried Invite()" (0.9.0 ×1) | a protected action the game blamed on the hub (or taint the hub spread to Blizzard's raid code); the action did not happen | note whether it comes again, when (someone joining, in combat, a ready check, the Raid night button) and on which build; `/amazing errors` shows its count and version |
 
 ## 3. Discord, the bot and the collectors (after deploying)
 
@@ -142,3 +143,22 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   (Claude may not touch `Media/`). Check scripts whose group lines stand after their known first failure keep them,
   since they never run: `window-shell`, `dashboard-countdown`, `dashboard-layout`, `client-detection`,
   `launch-flags` (it fails on the founding's own line, "founding is off until tested").
+- C3 step 3c (2026-12-13, alliance): `Modules/Alliance.lua`, `AllianceSync.lua`, `AllianceChat.lua`, `AllianceLink.lua`
+  and `UI/AlliancePanel.lua` are gone. The guild chat feed's grouping (`groupLog`, `GROUP_WINDOW`) was copied word for
+  word into `UI/CommunityPanel.lua` (admin's choice; `addon/tests/hub_chatfeed.lua`). Guarded spots that stay, as in
+  3a and 3b (nothing changes: no guild of ours was ever in an alliance, CA1): `Core/Commands.lua` (the `/amazing ally`
+  line, admin's choice, and the allied crafters in `/amazing craft`), `Core/Utils.lua` (the `ally:` key),
+  `Modules/Calendar.lua` (allied events, cross-guild sign-ups and their conflict lines; `_ReceiveSignup` is reached
+  only through the alliance's `EVT` op, which nothing registers now), `Digest.lua`, `GuildChat.lua`, `LFGBoard.lua`,
+  `Mesh.lua` (the caps' guild and tag), `PugInspector.lua`, `UI/AuditPanel.lua`, `CalendarPanel.lua` (the "Share with
+  the alliance" box), `CommunityPanel.lua` (an allied guild's tag on a chat line), `CraftFinder.lua`, `GroupsPanel.lua`
+  (the scope button), and a comment in `UI/Window.lua`. Also kept: `alliance`, `allyboard`, `allyhide`, `allylink`
+  in `SyncService`'s domain lists (an old client's messages find no handler: `addon/tests/hub_removed.lua`, which also
+  holds the mesh prefix `AmzHubAlly`, now registered by nothing), `alliance` in `OFF_UNTIL_TESTED`
+  (`test_defaults_and_names` pins that line), the locale keys, and the saved keys (`db.alliance`, `allianceData`,
+  `allianceBoard`, `alliancePrefs`, `allianceChatLog`, `allianceHidden`, `allianceLink`, `allianceLinkLearned`,
+  `allianceLinkBlocked`, `guildChatAllyLog`, the groups board's `allianceScope`). Not this group: the website's shared
+  bans (`Modules/BanList.lua`, the Management screen, `alliance-bans.lua`) stay with the website link (3b). The probe
+  no longer checks `CHANNEL_UI_UPDATE` and `CHAT_MSG_CHANNEL`, which only the alliance registered (63 events).
+  `window-shell` keeps its alliance lines after its known first failure, and `whisper-not-found` its scan line that
+  counts `Modules/Alliance.lua`'s whispers (line 290), since they never run.

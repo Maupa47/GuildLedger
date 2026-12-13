@@ -47,7 +47,6 @@ for path, raw in pairs({
   ["UI/CraftFinder.lua"]  = { "AddResult(c.playerName, c.profName,", "local label = c.prof or \"?\"",
                               "AddResult(short, label, L[\"Realm\"]" },
   ["Modules/RecipeTracker.lua"] = { "status, c.profName, cc.r", "#recipes, profName))" },
-  ["UI/AlliancePanel.lua"] = { "p.n or \"?\", p.r" },                  -- an ally member's card
   ["Core/Commands.lua"]    = { "itemName, c.prof or \"?\")", "itemName, label or \"?\"))" },
 }) do
   local src = read(path)

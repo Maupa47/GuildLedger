@@ -88,14 +88,6 @@ UI:RegisterFeature({
     tbc = false, retail = false, restart = true,
 })
 
-UI:RegisterFeature({
-    id = "alliance", label = L["Alliance"], order = 60,
-    condition = function()
-        return (AmazingHub.Alliance and AmazingHub.Alliance:Get() ~= nil) or AmazingHub:IsOfficer()
-    end,
-    build = function(c, win) AmazingHub:CreateAlliancePanel(c, win) end,
-})
-
 -- An officer's view has sub-tabs; Trials only for officers, while its feature is on (issue #367).
 UI:RegisterFeature({
     id = "recruitment", label = L["Recruitment"], order = 70,

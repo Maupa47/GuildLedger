@@ -281,11 +281,6 @@ end
 local MODULE_START = {
     { "DataCollector" },
     { "SyncService" },
-    { "Alliance", ui = "alliance" },
-    { "AllianceSync" },
-    { "AllianceChat" },
-    -- The alliance set in the guild info, its hidden channel and the allied /g (issues #344, #348).
-    { "AllianceLink" },
     { "GuildChat" },
     { "RosterLog" },
     -- Each member's passages and rank changes, kept past the log's 90 days (issue #425).

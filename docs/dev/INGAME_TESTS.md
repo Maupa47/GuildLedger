@@ -1334,3 +1334,25 @@ night Invite button is built from it: CW5 and CW6 check that button.
 | CW11 | `/amazing`, Roster tab: hover a member's row, then click it | the tooltip and the member's sheet as before, no founder badge (nobody had one); no error |
 
 Result: (pending)
+
+## Cleanup C3 step 3c: the alliance with other guilds removed (2026-12-13)
+
+On the build from branch `cleanup/c3-3c-alliance` (install it with `tools/install.ps1`), one officer character.
+Removed: the alliance (pacts with other guilds, its hidden channel, its board and its tab; hidden and off in the pack,
+and no guild of ours was ever in one). The guild chat feed groups its lines with a function that came from the
+alliance chat: CA3 and CA4 check it.
+
+| # | Do | Expect |
+|---|---|---|
+| CA1 | **Before updating**, on the current CurseForge version: `/amazing`, **Guild** tab, **Calendar**, click **New event** | no "Share with the alliance" box (this character's guild is in no alliance) |
+| CA2 | Log in on the new build, wait 30 seconds | no Lua error window; the hub's minimap button is there |
+| CA3 | write two lines in guild chat (`/g`) within a minute, then let somebody else write one; then open `/amazing`, **Guild** tab, **Chat** (close and reopen it if it was open: it reads the server's guild chat history when drawn) | your two lines sit under your name in one card; the other person's line starts a new card; as before. This is the only run of the copied grouping: no automatic test draws the real feed |
+| CA4 | `/amazing`, **Now** tab, the **Guild chat** card | the same lines, grouped the same way; no error |
+| CA5 | (officer) type `/amazing help`; then type `/amazing ally` | the list as before, without the three `/amazing ally …` lines; `/amazing ally` does nothing and shows no error |
+| CA6 | have somebody whisper you, and watch a line in the General channel | both show in chat as before |
+| CA7 | type `/amazing craft ` and shift-click an item a guild member can make, then Enter | "Crafters for … in guild: …" as before |
+| CA8 | out of combat, type `/amazing probe` | lines starting "Probe: build 1.60.1 …", "Missing: …", then "Saved in AmazingHubDB.probe. …"; no error (the probe now checks 63 events) |
+| CA9 | `/amazing errors`; then `/amazing compat` | nothing new since login; no new entry compared with the last login on the current version |
+| CA10 | (if possible) a second character on CurseForge 0.9.6, online together for 2 minutes: change a raid sign-up on one, look on the other; then `/amazing errors` on the new build | the sign-up shows on both; roster and loot points as before; nothing new in errors |
+
+Result: all passed (admin, 2026-12-13; CA1 on the installed 3b build, before the deletion; CA8 on the new build: "Missing: 43 of 294 APIs, 1 of 63 events", CRAFT_SHOW as before)

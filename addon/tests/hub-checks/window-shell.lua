@@ -331,7 +331,7 @@ for _, n in ipairs({ "CreateRosterPanel",
   "CreateRecipesPanel", "CreateWebPanel", "CreateSettingsPanel", "CreateDashboardPanel" }) do
   builder(n)
 end
-for _, n in ipairs({ "CreateRaidHubPanel", "CreateGuildHub", "CreateAlliancePanel", "CreateRecruitmentPanel",
+for _, n in ipairs({ "CreateRaidHubPanel", "CreateGuildHub", "CreateRecruitmentPanel",
   "CreateManagementPanel", "CreateLootWindow" }) do
   builder(n, true)
 end

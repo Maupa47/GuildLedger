@@ -25,7 +25,7 @@ end
 
 -- Where each command is in the interface: { file, the code that is that way in (a call, a button's
 -- label, a builder) }, every pair required; never a word a comment could hold. Aliases are listed
--- with their verb. A subcommand (`ally request`, `mentions add`) is reached from its verb's place.
+-- with their verb. A subcommand (`mentions add`) is reached from its verb's place.
 local IN_UI = {
   open        = { { "UI/Window.lua", "SetActiveTab" } },
   scan        = { { "UI/SettingsPanel.lua", "AmazingHub:CollectMyDataNow()" } },
@@ -114,7 +114,6 @@ local IN_UI = {
   avail       = { { "UI/CommunityPanel.lua", "AmazingHub.LFGBoard:Show()" } },
   -- The Bank tab (issue #380); its sort and stop are the bar under the game's bank.
   bank        = { { "UI/Features.lua", 'id = "bank"' }, { "UI/GuildBankPanel.lua", "B:StartSort(B:OrganizableTabs())" } },
-  ally        = { { "UI/AlliancePanel.lua", "ALLY():Create(" }, { "UI/AlliancePanel.lua", "ALLY():RequestJoin(" } },
   compat      = { { "UI/SettingsPlus.lua", "AmazingHub.CompatGuard.Show()" } },
 }
 local ALIAS = {
@@ -123,7 +122,7 @@ local ALIAS = {
   beacon = { "recruitbeacon" }, map = { "guildmap" }, recruit = { "recruiting" }, autoinvite = { "ai" },
   cons = { "consumables" }, lm = { "lootmaster" }, web = { "companion" }, exportatt = { "exportattendance" },
   attune = { "attunements" }, signup = { "unsignup" }, ban = { "tempban", "unban", "banlist" },
-  ally = { "alliance" }, birthday = { "aniversario" },
+  birthday = { "aniversario" },
 }
 -- Chat-only, and why.
 local CHAT_ONLY = {
@@ -133,6 +132,9 @@ local CHAT_ONLY = {
   altlimit = "an audit printed in chat, as GRM's /grm altlimit (issue #424)",
   lab = "developer addon only: the compatibility lab (AmazingHubDev/Lab.lua)",
   ["attune debug"] = "debug", ["attunements debug"] = "debug", ["attune dumpquests"] = "debug: a quest-id dump",
+  -- The alliance went in cleanup C3 step 3c (admin's choice, 2026-12-13): the router's guarded line stays and does
+  -- nothing, as offer and attune since 3a; its window and help lines are gone.
+  ally = "does nothing since the alliance was removed (C3 step 3c)", alliance = "ally's alias",
 }
 
 -- The verbs the router matches: `msg == "x"` and `msg:match("^x")`. Any other way of telling one
