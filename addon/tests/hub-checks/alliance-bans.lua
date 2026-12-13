@@ -278,14 +278,11 @@ officer = false
 check(not B:HoldInvite("Gul", invite), "a member's invite is never held")
 officer = true
 
--- Every manual guild invite asks first; the auto-invite does not.
+-- Every manual guild invite asks first (/amazing recruit invite, a join request's Invite and the auto-invite went
+-- with the recruiting network in cleanup C3 step 3d).
 local function src(rel) return assert(io.open(ADDON .. "/" .. rel, "rb")):read("*a") end
-check(src("Modules/RecruitmentSystem.lua"):find("BL:HoldInvite(target, invite)", 1, true), "/amazing recruit invite asks")
-check(src("Modules/JoinRequests.lua"):find("BL:HoldInvite(name, function() JR:Invite(id, true) end)", 1, true), "a join request's Invite asks")
 check(src("UI/RosterFrame.lua"):find("BL:HoldInvite(target, send)", 1, true), "the roster's invite field asks")
 check(src("Core/Utils.lua"):find("BL:HoldInvite(name, send)", 1, true), "Alt+Click asks")
-local auto = src("Modules/RecruitmentSystem.lua"):match("function Recruitment:_InviteNow(.-)\nend\n")
-check(auto and not auto:find("HoldInvite", 1, true), "the auto-invite is never held")
 local banSrc = src("Modules/BanList.lua")
 local isBanned = banSrc:match("function BanList:IsBanned(.-)\nend\n")
 check(isBanned and not isBanned:find("Alliance", 1, true), "IsBanned does not look at the alliance")

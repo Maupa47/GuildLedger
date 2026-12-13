@@ -45,7 +45,6 @@ local function load(game)
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Modules/GuildAnalytics.lua")
   dofile(ADDON .. "/Modules/Milestones.lua")
-  dofile(ADDON .. "/Modules/RecruitScanner.lua")
   AmazingHub.db = { milestones = { events = {} } }
   return AmazingHub
 end
@@ -66,9 +65,6 @@ for game, cap in pairs({ anniversary = 70, forever = 60 }) do
   check(ev and ev.type == "ding" and ev.detail == tostring(cap), game .. ": reaching the cap is a ding")
   B.Milestones:Check("B-Realm", { name = "B", level = cap - 1 }, cap - 2, nil, true)
   check(#B.db.milestones.events == 1, game .. ": a level under the cap is not")
-
-  -- The recruit scan stops at the cap.
-  check(B.RecruitScanner.DEFAULTS.maxLevel == cap, game .. ": the scan's default top level is the cap")
 end
 
 print(("level-cap: %d checks passed"):format(checks))

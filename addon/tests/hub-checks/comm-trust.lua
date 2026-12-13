@@ -1,5 +1,5 @@
 -- Who may send what (issue #78), run against the real Core/Core.lua, Core/Compat.lua,
--- Core/Utils.lua, Modules/CommSystem.lua and Modules/RecruitmentSystem.lua.
+-- Core/Utils.lua and Modules/CommSystem.lua.
 --
 -- Officer-authored messages were believed from anybody who could reach the addon prefix: a
 -- welcome claim or intent (suppress a new member's welcome, win the tie-break), the loot
@@ -65,8 +65,7 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/Modules/CommSystem.lua")
-dofile(ADDON .. "/Modules/RecruitmentSystem.lua")
-local CS, R = AmazingHub.CommSystem, AmazingHub.Recruitment
+local CS = AmazingHub.CommSystem
 CS.pendingMessages = CS.pendingMessages or {}
 check(AmazingHub:IsOfficer() and AmazingHub:IsOfficerByName(OFFICER) and not AmazingHub:IsOfficerByName(MEMBER),
   "the stub guild has one officer sender, one member sender, and this client is an officer")
@@ -125,21 +124,23 @@ check(got.LP == 1, "an officer's name with the realm attached still counts")
 receive("LP", "payload", "Preaseance Other")
 check(got.LP == 1, "a member who shares only the officer's first name does not")
 
--- ── 2. The welcome race ─────────────────────────────────────────────────
-receive("WC", "New Guy", MEMBER)
-check(not (R._welcomedRecently and R._welcomedRecently["New Guy"]), "a claim from a member suppresses nobody's welcome")
-receive("WI", "New Guy", MEMBER)
-check(not (R._welcomeIntents and R._welcomeIntents["New Guy"]), "an intent from a member takes no part in the tie-break")
-receive("WC", "New Guy", OFFICER, "WHISPER")
-receive("WI", "New Guy", OFFICER, "WHISPER")
-receive("WC", "New Guy", OFFICER, "INSTANCE_CHAT")
-receive("WI", "New Guy", OFFICER, "INSTANCE_CHAT")
-check(not (R._welcomedRecently and R._welcomedRecently["New Guy"]) and not (R._welcomeIntents and R._welcomeIntents["New Guy"]),
-  "an officer's name over a whisper or a battleground is not the guild's welcome race either")
-receive("WI", "New Guy", OFFICER)
-receive("WC", "New Guy", OFFICER)
-check(R._welcomeIntents["New Guy"][OFFICER] and R._welcomedRecently["New Guy"] and R._welcomedRecently["New Guy_sent"],
-  "an officer's intent and claim over GUILD are recorded")
+-- ── 2. The welcome race, gone ───────────────────────────────────────────
+-- The welcome race (WI, WC), the recruitment ad (RI) and the engagement stats (RE) went with the recruiting
+-- network (cleanup C3 step 3d). A client of an older release still sends them: each is ignored without an error,
+-- from an officer or a member, and nothing comes back.
+check(CS.MSG_TYPES.WELCOME_INTENT == "WI" and CS.MSG_TYPES.WELCOME_CLAIM == "WC" and CS.MSG_TYPES.RECRUIT_INFO == "RI"
+  and CS.MSG_TYPES.RECRUIT_STATS == "RE", "the four codes stay reserved")
+local sentBefore = 0
+local realSend = CS.SendMessage
+CS.SendMessage = function(...) sentBefore = sentBefore + 1 end
+for _, t in ipairs({ "WI", "WC", "RI", "RE" }) do
+  for _, who in ipairs({ OFFICER, MEMBER }) do
+    check(pcall(receive, t, "New Guy", who), t .. " from an old client raises no error")
+  end
+end
+CS.SendMessage = realSend
+check(sentBefore == 0 and AmazingHub.Recruitment == nil and AmazingHub.RecruitEngagement == nil,
+  "and nothing is sent back or started")
 
 -- ── 3. A sole officer's sync (issue #312) ───────────────────────────────
 -- The guild master is the only officer and a member broadcasts over GUILD: the member's data is

@@ -1,12 +1,12 @@
 -- The "No player named" line of AmazingHub's own addon whispers (issue #326), run against the real Core/Core.lua,
--- Core/Compat.lua, Core/Utils.lua, Modules/CommSystem.lua and Modules/CraftNet.lua under a stubbed WoW: Forever
+-- Core/Compat.lua, Core/Utils.lua and Modules/CommSystem.lua under a stubbed WoW: Forever
 -- client, on a fake mesh and a fake clock.
 --
 -- An addon whisper to somebody who logged off a moment ago makes the client print ERR_CHAT_PLAYER_NOT_FOUND_S, once
 -- per part of the message, in every chat frame. The vendored mesh hides the line only for the names it whispers
 -- itself, and the alliance bridge's heartbeat and login probe whispered through Mesh:Whisper noting nothing: on
 -- Forever a player saw the yellow line spam the chat (the alliance went in cleanup C3 step 3c, and its checks with
--- it). The rules: CraftNet's answer and a targeted CommSystem message each hide that line for their target,
+-- it; CraftNet's answer went with the recruiting network in C3 step 3d). The rules: a targeted CommSystem message hides that line for its target,
 -- whichever way the game spells the name back (case, hyphen or space, a realm on the end); every part of a long
 -- message is hidden, however long the parts take; anybody else's line, any other line and a line once the window is
 -- over still show; a secret line is left alone unread; a client with no chat
@@ -163,7 +163,6 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/Modules/CommSystem.lua")
-dofile(ADDON .. "/Modules/CraftNet.lua")
 check(not AmazingHub.Client.isAnniversary and not AmazingHub.Client.isRetail and AmazingHub.Client.has.surnames,
       "the stub is WoW: Forever, with surnames")
 
@@ -171,14 +170,7 @@ AmazingHub.db = { members = {} }
 
 -- (1 and 2, the alliance bridge's heartbeat and its login probe, went with the alliance in cleanup C3 step 3c.)
 
--- ── 3. CraftNet answers an asker who has just logged off ────────────────
-AmazingHub.RecipeTracker = { LocalCrafts = function() return "Alchemy" end }
-echo["Fábio Reis-Azralon"] = "Fábio Reis"
-AmazingHub.CraftNet:OnMessage("CC1|Q|1234|q1", "Fábio Reis-Azralon", "YELL")
-check(#whispers == 1 and whispers[1].target == "Fábio Reis-Azralon", "CraftNet whispers its answer to the asker")
-run(1)
-check(#chat == 0, "and that line is hidden too: CraftNet noted its target")
-check(#(filters.CHAT_MSG_SYSTEM or {}) == 1, "by one filter on the system chat")
+-- (3, CraftNet's answer to an asker who has just logged off, went with the recruiting network in C3 step 3d.)
 
 -- Text that does not compress, so it leaves in as many parts as its length says.
 math.randomseed(326)
@@ -287,8 +279,6 @@ for _, rel in ipairs(G.files(ADDON)) do
   end
 end
 check(#misses == 0, "every addon whisper notes its target first (AmazingHub:NoteWhisper): " .. table.concat(misses, ", "))
-check((perFile["Modules/Alliance.lua"] or 0) >= 1 and (perFile["Modules/CraftNet.lua"] or 0) >= 1
-  and (perFile["Modules/CommSystem.lua"] or 0) >= 1 and (perFile["Modules/AmzHubGossip.lua"] or 0) >= 2,
-  "and the scan sees the whispers it guards: the alliance, CraftNet, CommSystem and the gossip")
+check((perFile["Modules/CommSystem.lua"] or 0) >= 1, "and the scan sees the whispers it guards: CommSystem's")
 
 print(("whisper-not-found: %d checks passed"):format(checks))

@@ -2,9 +2,9 @@
 -- modules that list classes, under a stubbed retail client and a stubbed WoW: Forever one.
 --
 -- Retail has the nine classic classes and four more: Death Knight, Demon Hunter, Monk and Evoker.
--- Every list of classes the addon offers (raid composition, recruitment, the beacon, roles and
--- colours) comes from AmazingHub.Client.classes, so a retail guild's Evoker is counted, recruited and
--- coloured; Forever keeps its nine. Raid Tools' buffs and cooldowns are Midnight's on retail,
+-- Every list of classes the addon offers (raid composition, roles and colours; recruitment and the
+-- beacon went in cleanup C3 step 3d) comes from AmazingHub.Client.classes, so a retail guild's Evoker is
+-- counted and coloured; Forever keeps its nine. Raid Tools' buffs and cooldowns are Midnight's on retail,
 -- named by the client from the spell.
 --
 --   luajit -e 'ADDON="."' ../tests/hub-checks/retail-classes.lua
@@ -47,8 +47,6 @@ local function load(retail)
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Data.lua")
   dofile(ADDON .. "/Modules/RaidTools.lua")
-  dofile(ADDON .. "/Modules/RecruitBeacon.lua")
-  dofile(ADDON .. "/Modules/RecruitmentSystem.lua")
   dofile(ADDON .. "/Modules/CoreManager.lua")
 end
 
@@ -63,8 +61,6 @@ load(true)
 check(AmazingHub.Client.isRetail, "the stub is retail")
 for _, list in ipairs({
   { AmazingHub.RaidTools.CLASS_ORDER, "Raid Tools' composition" },
-  { AmazingHub.RecruitBeacon.CLASS_TOKENS, "the recruit beacon" },
-  { AmazingHub.Recruitment.CLASSES, "recruitment" },
 }) do
   check(#list[1] == 13, list[2] .. " lists thirteen classes on retail")
   for _, c in ipairs(NEW) do check(has(list[1], c), list[2] .. " lists " .. c .. " on retail") end
@@ -99,9 +95,8 @@ check(covered(RT.COOLDOWNS, { DEATHKNIGHT = 1 })["Rebirth"] == true, "a Death Kn
 -- ── WoW: Forever keeps its nine ─────────────────────────────────────
 load(false)
 check(not AmazingHub.Client.isRetail, "the stub is Forever")
-check(#AmazingHub.RaidTools.CLASS_ORDER == 9 and #AmazingHub.RecruitBeacon.CLASS_TOKENS == 9 and #AmazingHub.Recruitment.CLASSES == 9,
-  "Forever lists nine classes")
-check(not has(AmazingHub.Recruitment.CLASSES, "MONK"), "no Monk on Forever")
+check(#AmazingHub.RaidTools.CLASS_ORDER == 9, "Forever lists nine classes")
+check(not has(AmazingHub.RaidTools.CLASS_ORDER, "MONK"), "no Monk on Forever")
 check(not AmazingHub.CoreManager.CLASS_ROLES.HUNTER.mdps, "a Forever Hunter is ranged")
 check(table.concat(AmazingHub.CoreManager:RaidSizes(), ",") == "10,20,40", "a Forever core is 10, 20 or 40")
 check(covered(AmazingHub.RaidTools.BUFFS, { PRIEST = 1 })["Spirit"] == true, "Forever keeps its own buff list")
