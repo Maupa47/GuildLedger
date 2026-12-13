@@ -334,7 +334,6 @@ local MODULE_START = {
     { "LFGBoard" },
     -- The groups being formed (issue #341). After the board, whose listings and cooldown line it shares.
     { "Groups" },
-    { "GuildMap" },
     { "PugInspector" },
     { "RecipeTracker", ui = "recipes" },
     -- Craft orders (issue #389): ask the guild's crafters to make an item, deliver by trade or mail.

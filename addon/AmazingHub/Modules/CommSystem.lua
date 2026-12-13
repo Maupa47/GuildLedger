@@ -34,7 +34,9 @@ CommSystem.MSG_TYPES = {
     LFG_GROUP = "GF",    -- a group being formed (sender bound; GUILD only; issue #341)
     LFG_JOIN  = "GJ",    -- a request for a spot and its answer (WHISPER only; issue #341)
     RECRUIT_STATS = "RE",
-    MAP_POS   = "MP",    -- live guild-map position (sender bound; GUILD-only; clamped)
+    -- MP: the hub's own guild map's positions (removed in cleanup C3 step 3e; GuildLedger shares positions). Kept
+    -- as a name only, like WI to RE above; a message of it is ignored.
+    MAP_POS   = "MP",
 }
 
 -- Throttle settings
@@ -473,15 +475,6 @@ function CommSystem:OnMessageReceived(msg, channel, sender)
         if AmazingHub.SyncService then
             AmazingHub.SyncService:OnEnvelope(sender, data, channel)
         end
-    elseif msgType == CommSystem.MSG_TYPES.MAP_POS then
-        -- Live guild-map position. Identity is the envelope sender and it must
-        -- arrive over GUILD; HandlePosition keys the entry by that sender and
-        -- clamps every number, so a peer can only ever place its OWN pin and a
-        -- hostile packet cannot break the map UI. channel is threaded exactly
-        -- through so the GUILD-only rule can be enforced.
-        if AmazingHub.GuildMap then
-            AmazingHub.GuildMap:HandlePosition(sender, data, channel)
-        end
     end
 end
 
@@ -651,15 +644,6 @@ function CommSystem:_Answer()
         if AmazingHub.Groups and AmazingHub.Groups:Mine() then
             C_Timer.After(4, function()
                 AmazingHub.Groups:Rebroadcast()
-            end)
-        end
-
-        -- Every member answers with its own current map position (forced past
-        -- the throttle), so a guildmate logging in converges on where everyone
-        -- is instead of waiting for each peer's next zone change.
-        if AmazingHub.GuildMap then
-            C_Timer.After(4.5, function()
-                AmazingHub.GuildMap:Broadcast(true)
             end)
         end
 
