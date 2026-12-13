@@ -353,7 +353,7 @@ local function handleCommand(msg)
             AmazingHub:OpenGuildFinder()
         end
     elseif msg == "map" or msg == "guildmap" then
-        -- Anyone: open the live guild map (world map pins + list overlay).
+        -- Anyone: open the world map, where GuildLedger draws the guild (UI/LedgerPanel.lua).
         if AmazingHub.ToggleGuildMap then AmazingHub:ToggleGuildMap() end
     elseif msg == "pug" then
         -- Anyone: classify the current party/raid against what AmazingHub knows.

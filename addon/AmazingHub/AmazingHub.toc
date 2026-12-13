@@ -136,7 +136,6 @@ Modules\LevelQuery.lua
 Modules\LFGBoard.lua
 Data\GroupActivities.lua
 Modules\Groups.lua
-Modules\GuildMap.lua
 Modules\PugInspector.lua
 
 # UI
@@ -175,7 +174,6 @@ UI\PointsPanel.lua
 UI\LootCouncil.lua
 UI\CommunityPanel.lua
 UI\RaidToolsPanel.lua
-UI\GuildMap.lua
 UI\Minimap.lua
 UI\PugInspector.lua
 UI\Onboarding.lua

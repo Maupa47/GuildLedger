@@ -197,10 +197,6 @@ function AmazingHub:CreateMinimapButton()
 
     self.minimapButton = btn
 
-    -- Wire the live guild map presence layer (minimap zone dots + refresh hook)
-    -- now that the minimap definitely exists. Safe to call once.
-    if AmazingHub.SetupGuildMapPresence then AmazingHub:SetupGuildMapPresence() end
-
     return btn
 end
 

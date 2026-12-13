@@ -149,7 +149,7 @@ Not done: physically deleting the dead section 2 files; `.pkgmeta`; hiding the d
 | Alliance | `Modules/Alliance.lua`, `AllianceSync.lua`, `AllianceChat.lua`, `UI/AlliancePanel.lua` | tab hidden, off |
 | Recruiting network | `Modules/RecruitBeacon.lua`, `GuildFinder.lua`, `JoinRequests.lua`, `CraftNet.lua`, `RecruitScanner.lua`, `RecruitmentSystem.lua`, `RecruitEngagement.lua` + their UI files | tab hidden, off, sends blocked |
 | Web companion | `Inbox.lua`, `Modules/CompanionExport.lua`, `CompanionImport.lua`, `Activation.lua`, `Founding.lua`, `Achievements.lua`, `UI/WebPanel.lua`, `UI/Founding.lua`, `UI/AchievementsPanel.lua` | tabs hidden, off |
-| Replaced by GuildLedger | `Modules/GuildChat.lua`, `Modules/GuildMap.lua`, `UI/GuildMap.lua` | off |
+| Replaced by GuildLedger | `Modules/GuildChat.lua`, `Modules/GuildMap.lua`, `UI/GuildMap.lua` | off; cleanup C3 step 3e (2026-12-13) removed the map; GuildChat stays: only its logging is off, the Guild > Chat tab and the Now chat card use the rest |
 | Other game versions | `Modules/MythicPlus.lua`, `TradeCouncil.lua`, `UI/TradeCouncil.lua`, `AttunementTracker.lua`, `Data/ConsumablesRetail.lua`, `Data/ProfCatalogRetail.lua` | hidden by the hub itself on Forever |
 | Posts in chat (usable) | `CallToArms`, `LFGBoard`, `LootMaster`, `ConsumableChecker`, `RaidPlan`, `NoteCommand`, `ChatTweaks` | off until an officer turns them on |
 

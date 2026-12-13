@@ -32,8 +32,8 @@ Needs other players; the admin alone has checked what one account can.
 | Is an item handed over directly or only by trade? | loot | L6 check 8 |
 | Are `SetRaidSubgroup` / `SwapRaidSubgroup` protected? | the "arrange groups" step of the invite stepper | O5-2 |
 | Does a 0.8.0 client show our calendar events with their note? | members who did not update | O4-12 |
-| What does result 9 of `SendAddonMessage` mean, and when does it come? `/amazing errors` shows "Addon message on GUILD was not sent (result 9)" (0.9.5 ×10; 0.9.6 ×3, last 2026-12-12, seen in CW7, already there before cleanup C3 step 3b) and on WHISPER (0.9.0 ×4); `SPEC_GUILDLEDGER.md` 2 names only 0, 3, 8 and 11 | the hub's addon messages: such a message is dropped, not retried, and the reason recorded once per session (`Core/Compat.lua` `onResult`), so ×3 means three sessions, not three messages | note what you were doing when the count goes up (raid, zone change, many members online) |
-| What did the game forbid in "ADDON_ACTION_FORBIDDEN: AmazingHub tried UNKNOWN()"? Seen once on 2026-12-13 on the 3b build (main after PR #7, with the alliance still in it), in a raid group, shown right after "… has joined the raid group". The game names no function ("UNKNOWN()" is its own text; `Core/Probe.lua` records the event's two values as they come). Earlier only "tried Invite()" (0.9.0 ×1) | a protected action the game blamed on the hub (or taint the hub spread to Blizzard's raid code); the action did not happen | note whether it comes again, when (someone joining, in combat, a ready check, the Raid night button) and on which build; `/amazing errors` shows its count and version |
+| What does result 9 of `SendAddonMessage` mean, and when does it come? `/amazing errors` shows "Addon message on GUILD was not sent (result 9)" (0.9.5 ×10; 0.9.6 ×3, last 2026-12-12, seen in CW7, already there before cleanup C3 step 3b; again in a raid on 2026-12-13 on the 3e build, ×8, last 15:58, CM9) and on WHISPER (0.9.0 ×4); `SPEC_GUILDLEDGER.md` 2 names only 0, 3, 8 and 11 | the hub's addon messages: such a message is dropped, not retried, and the reason recorded once per session (`Core/Compat.lua` `onResult`), so ×3 means three sessions, not three messages | note what you were doing when the count goes up (raid, zone change, many members online) |
+| What did the game forbid in "ADDON_ACTION_FORBIDDEN: AmazingHub tried UNKNOWN()"? Seen once on 2026-12-13 on the 3b build (main after PR #7, with the alliance still in it), in a raid group, shown right after "… has joined the raid group". Again on 2026-12-13 on the 3e build (alliance, recruiting network and the hub's map gone), in a raid, ×5, last 16:06 (CM9), next to "result 9" ×8: so none of the removed groups caused it. The game names no function ("UNKNOWN()" is its own text; `Core/Probe.lua` records the event's two values as they come). Earlier only "tried Invite()" (0.9.0 ×1) | a protected action the game blamed on the hub (or taint the hub spread to Blizzard's raid code); the action did not happen | note whether it comes again, when (someone joining, in combat, a ready check, the Raid night button) and on which build; `/amazing errors` shows its count and version |
 
 ## 3. Discord, the bot and the collectors (after deploying)
 
@@ -186,3 +186,18 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   orders; only its realm-wide search went), `Modules/TrialTracker.lua`, `UI/Joined.lua`, GuildLedger's `/gl welcome`. The
   probe no longer checks `WHO_LIST_UPDATE`, which only the scanner registered (62 events). `roster-table` and
   `window-shell` keep their recruitment lines after their known first failures, since they never run.
+- C3 step 3e (2026-12-13, replaced by GuildLedger): `Modules/GuildMap.lua` and `UI/GuildMap.lua` are gone, with their
+  check `minimap-dots`, the minimap's setup call for the zone dots, the switched-off Settings box for them, and
+  CommSystem's `MP` handler and login send. **`Modules/GuildChat.lua` stays** (admin's choice, DECISIONS 2026-12-13):
+  only its logging of /g is off (GuildLedger keeps the chat); `UI/CommunityPanel.lua` `CreateGuildChatFeed` (Guild >
+  Chat and the Now page's chat card) uses the rest unguarded. In C4 it moves with the chat feed; its alliance parts
+  (`AlliedLog`, `AddAllied`, `Merge`, the guarded `AllianceLink` call in `Send`) and its switched-off logging
+  (`Initialize` after `do return end`, `_OnMessage`, `db.guildChatLog`) can go then, together with the checks
+  `guild-chat`, `secret-values` and `window-shell` that load it, and the TOC comment above it ("Cross-guild
+  federation"). Kept on purpose: `/amazing map`, the minimap menu's Guild Map and Settings' Open world map (they run
+  `UI/LedgerPanel.lua`'s `ToggleGuildMap`, which opens the world map), the CommSystem name `MAP_POS` (code `MP`,
+  reserved; nothing handles it: `addon/tests/hub_removed.lua`), the locale keys, and the saved keys (`guildMapPrefs`,
+  `mapPeers`). Now called by nothing: `Compat.GetShownMapID`, `SetShownMapID`, `GetWorldMapCanvas`, `GetWorldMapFrame`,
+  `GetMapName` (and, with GuildChat's logging off, `Compat.WatchGuildChat`, `IsGuildClub`, `SendGuildStream` are
+  reached only from GuildChat); left for C4. The probe still checks 62 events: the map's two zone events are
+  registered elsewhere too.

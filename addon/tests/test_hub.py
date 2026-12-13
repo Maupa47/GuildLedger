@@ -91,7 +91,7 @@ def test_messages_of_removed_features_are_dropped():
     """Cleanup C3 step 3 item 4: a message of a removed feature, sent by a client of the last release, is dropped
     without an error, nothing saved and nothing sent back (hub_removed.lua; C3 step 3b: the founding; 3c: the
     alliance, its four sync kinds and its mesh prefix; 3d: the recruiting network, its four CommSystem codes and
-    its two mesh prefixes)."""
+    its two mesh prefixes; 3e: the hub's own guild map, its CommSystem code MP)."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_removed.lua"), HUB) == "ok"
 

@@ -1382,3 +1382,24 @@ guild finder, join requests, the realm-wide crafter search, and the gossip that 
 | CR12 | (optional, any character with no guild, for example a new level 1) click the minimap button | one chat line "Not in a guild — addon inactive."; nothing opens, no error |
 
 Result: all passed (admin, 2026-12-13, on the 3d build installed with `install.ps1 -Copy`)
+
+## Cleanup C3 step 3e: the hub's own guild map removed (2026-12-13)
+
+On the build from branch `cleanup/c3-3e-guildledger` (install it with `tools/install.ps1 -Copy`, then restart the game),
+one character in the guild with GuildLedger enabled. Removed: the hub's own guild map (its list window, its pins and the
+zone dots under the minimap); it was switched off in the pack, because GuildLedger draws the guild on the world map.
+Kept: the map command and buttons (they open the world map), the Guild > Chat tab and the Now page's chat card.
+
+| # | Do | Expect |
+|---|---|---|
+| CM1 | Before starting the game: in Windows Explorer open `D:\World of Warcraft\_forever_\Interface\AddOns\AmazingHub\UI` (after `.\tools\install.ps1 -Copy`) | there is no file `GuildMap.lua` (the 3d build had one; if it is there, the new build is not installed) |
+| CM2 | Log in on the new build, wait 30 seconds | no Lua error window; the hub's minimap button is there; no dots under the minimap (there were none before either) |
+| CM3 | out of combat, type `/amazing probe` | lines starting "Probe: build 1.60.1 …", "Missing: …", then "Saved in AmazingHubDB.probe. …"; no error (still 62 events) |
+| CM4 | type `/amazing map`; close the map; type `/amazing guildmap` | each time the world map opens, with GuildLedger's guild members on it as before; no hub list window, no error |
+| CM5 | right-click the hub's minimap button, click **Guild Map** | the world map opens, as in CM4 |
+| CM6 | `/amazing`, **Settings**, **Interface** page: look under "In the game"; then scroll to the **World map** section at the bottom and click **Open world map** | "Show minimap button" is there as before, with no "Show guildmates in your zone on the minimap" box below it (there was none before either); the world map opens |
+| CM7 | `/amazing`, **Guild** tab, **Chat** sub-tab; type a short line in the box and press Enter | the guild's chat history shows as before; your line goes to guild chat and shows in the tab |
+| CM8 | `/amazing`, **Now** page: look at the **Guild chat** card | it shows the latest guild chat lines as before |
+| CM9 | `/amazing errors`; then `/amazing compat` | nothing new since login; no new entry compared with the last login on the current version |
+
+Result: all passed (admin, 2026-12-13, on the 3e build installed with `install.ps1 -Copy`). CM9: `/amazing errors` showed only the two known kinds, "Addon message on GUILD was not sent (result 9)" ×8 and "ADDON_ACTION_FORBIDDEN: AmazingHub tried UNKNOWN()" ×5, in a raid; both are open in OPEN.md section 2 and were there before this step.

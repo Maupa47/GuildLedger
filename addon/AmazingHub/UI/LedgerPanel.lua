@@ -48,7 +48,7 @@ end
 
 AmazingHub.Ledger = { API = api }
 
--- The hub's own guild map is off (GuildLedger shares positions): its map command opens the world map,
+-- The hub's own guild map is gone (cleanup C3 step 3e; GuildLedger shares positions): its map command opens the world map,
 -- where GuildLedger draws the guild members.
 function AmazingHub:ToggleGuildMap()
     if AmazingHub.Compat and AmazingHub.Compat.OpenWorldMap then AmazingHub.Compat.OpenWorldMap() end

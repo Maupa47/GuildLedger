@@ -454,12 +454,6 @@ PAGES.interface = function(F)
     F:Check(L["Show minimap button"], nil,
         function() return AmazingHub.IsMinimapShown and AmazingHub:IsMinimapShown() end,
         function(checked) if AmazingHub.SetMinimapShown then AmazingHub:SetMinimapShown(checked) end end)
-    -- The guildmates-in-your-zone dots under the minimap (#271).
-    if false and AmazingHub.GuildMap then -- Amazing Hub: the hub's map is off, so are its minimap dots
-        F:Check(L["Show guildmates in your zone on the minimap"], nil,
-            function() return AmazingHub.GuildMap:IsMinimapDots() end,
-            function(checked) AmazingHub.GuildMap:SetMinimapDots(checked) end)
-    end
     F:Check(L["Guild button opens Amazing Hub"], L["Off: the game's guild button opens the game's own guild window."],
         function() return AmazingHub:IsGuildButtonHijacked() end,
         function(checked) AmazingHub:SetSetting("hijackGuildButton", checked) end)
