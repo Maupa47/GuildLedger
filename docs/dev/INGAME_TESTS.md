@@ -1443,3 +1443,6 @@ never run; it was never in the CurseForge pack). Nothing in the hub or GuildLedg
 | CP2 | In PowerShell in the repository folder run `.\tools\install.ps1 -Copy`, start the game; on the character screen click **AddOns** | the list has no GLMeterProbe; AmazingHub, AmazingHubDev and GuildLedger are there |
 | CP3 | Log in, type `/glmeter` | the game's own unknown-command answer; no "GLMeterProbe:" line |
 | CP4 | out of combat type `/amazing probe`; then `/amazing`, click through the tabs; then `/amazing errors` | "Missing: … of 61 events." as in CN3; every tab opens; nothing new in errors since login |
+
+Result: CP1 to CP4 all passed (admin, 2026-12-14); the whole SMOKE_TEST round passed on the same build (C3's closing
+round). The two-client test (current CurseForge version and new build online together) was not reported; it stays open.

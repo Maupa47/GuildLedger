@@ -41,7 +41,8 @@ bot then holds chat 60 s before posting.
    hidden "hello, I run Amazing Hub" every hub sent the guild, its two helper libraries and `/amazing probe channel`; the
    update notice and Audit > Sync's outdated count keep their version check; in-game checks CN1 to CN9 passed) merged
    (PR #11). Step 4 (the temporary damage meter probe GLMeterProbe deleted, never run; the damage meter question stays
-   open in OPEN.md) on `cleanup/c3-4-meter-probe`: waits for in-game checks CP1 to CP4. Next: the C3 docs (step 5). Nothing from C2 to C4 goes to CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
+   open in OPEN.md) on `cleanup/c3-4-meter-probe`: in-game checks CP1 to CP4 and the whole SMOKE_TEST round passed, pull request
+   open. Next: the C3 docs (step 5). Nothing from C2 to C4 goes to CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
    defaults: the hidden loot models stay, GLMeterProbe goes in C3 (done in step 4, the admin confirmed), the large hub files stay whole.
 2. **Bot and companion to the current version:** deploy the bot (`.\tools\deploy.ps1`), then push the tag of the
    current version so the officers' companions update (never before the bot is deployed).
