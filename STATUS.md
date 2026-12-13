@@ -39,8 +39,8 @@ bot then holds chat 60 s before posting.
    (the hub's own guild map removed, GuildLedger draws the guild on the world map; the hub's guild chat module stays,
    the Guild > Chat tab uses it; in-game checks CM1 to CM9 passed) merged (PR #10). Step 3f (the presence mesh removed: the
    hidden "hello, I run Amazing Hub" every hub sent the guild, its two helper libraries and `/amazing probe channel`; the
-   update notice and Audit > Sync's outdated count keep their version check) on `cleanup/c3-3f-presence-mesh`: built,
-   waiting for in-game checks CN1 to CN9. Next: GLMeterProbe (C3 step 4), then the C3 docs (step 5). Nothing from C2 to C4 goes to CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
+   update notice and Audit > Sync's outdated count keep their version check) on `cleanup/c3-3f-presence-mesh`: in-game
+   checks CN1 to CN9 passed, pull request open. Next: GLMeterProbe (C3 step 4), then the C3 docs (step 5). Nothing from C2 to C4 goes to CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
    defaults: the hidden loot models stay, GLMeterProbe goes in C3, the large hub files stay whole.
 2. **Bot and companion to the current version:** deploy the bot (`.\tools\deploy.ps1`), then push the tag of the
    current version so the officers' companions update (never before the bot is deployed).

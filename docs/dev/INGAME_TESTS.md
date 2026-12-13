@@ -1428,3 +1428,5 @@ at the same time for five minutes. Neither shows a Lua error; each one's roster 
 character's Raids > Audit > Sync still counts the new one. After the next raid evening, compare `/amazing errors` with
 CM9's ("result 9" ×8, "tried UNKNOWN()" ×5): the mesh sent on GUILD every three minutes and watched the mouse-over, so
 a change in either count is worth telling Claude.
+
+Result: CN1 to CN9 all passed (admin, 2026-12-14, on the 3f build installed with `install.ps1 -Copy`). The optional two-client test and the raid comparison with CM9 were not reported; they stay open until the next raid.
