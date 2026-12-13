@@ -51,7 +51,8 @@ WOW_PROJECT_ID"). On Forever these hide themselves through the feature registry;
 ## 6. Libraries, globals, saved data
 
 - Libraries (each keeps its licence file): LibStub, CallbackHandler-1.0, LibSerialize, LibDeflate, ChatThrottleLib,
-  AceComm-3.0. LibChehulMesh is removed with the mesh.
+  AceComm-3.0. LibChehulMesh is removed with the mesh. (Cleanup C3 step 3f, 2026-12-13, removed the mesh, renamed
+  LibAmzHubMesh, and with it AceComm-3.0 and CallbackHandler-1.0, which only the mesh used.)
 - Globals: `GuildOS` (the addon table), `GuildOSDB`, `GuildOSInbox`, `SLASH_GUILDOS1/2` (`/guildos`, `/gos`),
   `BINDING_HEADER_GUILDOS`, `BINDING_NAME_GUILDOS_TOGGLE`, plus the mesh's `ChehulMesh` / `ChehulNet`.
 - SavedVariables: `GuildOSDB` (account-wide).
@@ -145,7 +146,7 @@ Not done: physically deleting the dead section 2 files; `.pkgmeta`; hiding the d
 
 | Group | Files | State |
 |---|---|---|
-| Presence mesh | `Libs/LibAmzHubMesh.lua`, `Modules/AmzHubNet.lua`, `AmzHubNetWire.lua`, `Mesh.lua`, `AmzHubGossip.lua` | loaded, every send outside the guild blocked |
+| Presence mesh | `Libs/LibAmzHubMesh.lua`, `Modules/AmzHubNet.lua`, `AmzHubNetWire.lua`, `Mesh.lua`, `AmzHubGossip.lua` | removed in cleanup C3 step 3f (2026-12-13), with AceComm-3.0, CallbackHandler-1.0 and `/amazing probe channel` (`AmzHubGossip.lua` went with recruiting in 3d) |
 | Alliance | `Modules/Alliance.lua`, `AllianceSync.lua`, `AllianceChat.lua`, `UI/AlliancePanel.lua` | tab hidden, off |
 | Recruiting network | `Modules/RecruitBeacon.lua`, `GuildFinder.lua`, `JoinRequests.lua`, `CraftNet.lua`, `RecruitScanner.lua`, `RecruitmentSystem.lua`, `RecruitEngagement.lua` + their UI files | tab hidden, off, sends blocked |
 | Web companion | `Inbox.lua`, `Modules/CompanionExport.lua`, `CompanionImport.lua`, `Activation.lua`, `Founding.lua`, `Achievements.lua`, `UI/WebPanel.lua`, `UI/Founding.lua`, `UI/AchievementsPanel.lua` | tabs hidden, off |

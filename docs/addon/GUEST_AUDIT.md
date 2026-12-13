@@ -286,7 +286,8 @@ by the hub already (`Core/Compat.lua:1686`). Treat as present but not documented
   `AddonWhisperAllowed` is true for WHISPER to a name in a small set filled by hub-extra (officers seen in the
   group, capped, saved per guest). Do **not** widen `AllowedOutbound` itself: it also guards chat whispers
   (`GuardedChat`, Compat.lua:1502) and the WhisperBox.
-- The mesh guard (Libs/LibAmzHubMesh.lua) stays as it is; the org route does not use the mesh.
+- The mesh guard (Libs/LibAmzHubMesh.lua) stays as it is; the org route does not use the mesh. (The mesh itself was
+  removed in cleanup C3 step 3f, 2026-12-13.)
 
 #### (b) Member: send and receive org on PARTY/RAID
 - Outbound: allowed already; needs the same `opts.channel` in Publish.

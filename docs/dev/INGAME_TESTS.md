@@ -1403,3 +1403,28 @@ Kept: the map command and buttons (they open the world map), the Guild > Chat ta
 | CM9 | `/amazing errors`; then `/amazing compat` | nothing new since login; no new entry compared with the last login on the current version |
 
 Result: all passed (admin, 2026-12-13, on the 3e build installed with `install.ps1 -Copy`). CM9: `/amazing errors` showed only the two known kinds, "Addon message on GUILD was not sent (result 9)" ×8 and "ADDON_ACTION_FORBIDDEN: AmazingHub tried UNKNOWN()" ×5, in a raid; both are open in OPEN.md section 2 and were there before this step.
+
+## Cleanup C3 step 3f: the presence mesh removed (2026-12-13)
+
+On the build from branch `cleanup/c3-3f-presence-mesh` (install it with `tools/install.ps1 -Copy`, then restart the game),
+one character in the guild. Removed: the hidden "hello, I run Amazing Hub" every hub sent the guild and its group every
+three minutes (the presence mesh), its two helper libraries, and `/amazing probe channel`. Kept: the update notice and
+Raids > Audit > Sync's outdated count (they now use their own copy of the version check), the roster's Version column.
+
+| # | Do | Expect |
+|---|---|---|
+| CN1 | Before starting the game: in Windows Explorer open `D:\World of Warcraft\_forever_\Interface\AddOns\AmazingHub\Libs` (after `.\tools\install.ps1 -Copy`) | four files: `ChatThrottleLib.lua`, `LibDeflate.lua`, `LibSerialize.lua`, `LibStub.lua`; no `LibAmzHubMesh.lua`, `AceComm-3.0.lua` or `CallbackHandler-1.0.lua` (if they are there, the new build is not installed) |
+| CN2 | Log in on the new build, wait 30 seconds | no Lua error window; the hub's minimap button is there |
+| CN3 | out of combat, type `/amazing probe` | lines starting "Probe: build 1.60.1 …", then "Missing: … of 61 events." (it said 62 before), then "Saved in AmazingHubDB.probe. …"; no error |
+| CN4 | `/amazing`, **Raids** tab, **Audit** sub-tab, **Sync** | the line "N/M have Amazing Hub \| K outdated" at the top and the member list below it, as before; no grey "Maupa mesh: …" line under it (an empty strip stays there); no error. This is the screen that would break if the version check had not been copied |
+| CN5 | on the same screen click **Sync now**, wait 3 seconds | the list refreshes; no error |
+| CN6 | `/amazing`, **Roster**: look at the **Version** column; then click a guildmate's name to open the member detail | the column shows guildmates' hub versions as before (an outdated one in red); the detail's top line shows level, race, class and rank as before |
+| CN7 | type `/amazing probe channel` | "Unknown command. Type /amazing help for the list." and the roster opens; nothing joins a channel (no "Joined channel" line) |
+| CN8 | type `/amazing help` | the probe lines list `/amazing probe` and `/amazing probe chat`; no `/amazing probe channel` |
+| CN9 | `/amazing errors`; then `/amazing compat` | nothing new since login; no new entry compared with the last login on the current version |
+
+If possible, also: one character on the current CurseForge version (0.9.6) and one on the new build online in the guild
+at the same time for five minutes. Neither shows a Lua error; each one's roster shows the other's version; the 0.9.6
+character's Raids > Audit > Sync still counts the new one. After the next raid evening, compare `/amazing errors` with
+CM9's ("result 9" ×8, "tried UNKNOWN()" ×5): the mesh sent on GUILD every three minutes and watched the mouse-over, so
+a change in either count is worth telling Claude.
