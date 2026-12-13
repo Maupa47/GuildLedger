@@ -724,6 +724,22 @@ function CommSystem:HandlePing(sender)
     self:SendMessage(self.MSG_TYPES.PONG, AmazingHub.VERSION, sender)
 end
 
+-- Numeric semver-ish compare: -1 if a<b, 0 if equal, 1 if a>b.
+-- Copied word for word from Modules/Mesh.lua when cleanup C3 step 3f removed the presence mesh (2026-12-13):
+-- the update notice below and GetSyncHealth's outdated count used it. UI/RosterFrame.lua holds the same function.
+local function CompareVersions(a, b)
+    local function parts(v)
+        local maj, min, pat = strsplit(".", v or "0")
+        return tonumber(maj) or 0, tonumber(min) or 0, tonumber(pat) or 0
+    end
+    local a1, a2, a3 = parts(a)
+    local b1, b2, b3 = parts(b)
+    if a1 ~= b1 then return a1 < b1 and -1 or 1 end
+    if a2 ~= b2 then return a2 < b2 and -1 or 1 end
+    if a3 ~= b3 then return a3 < b3 and -1 or 1 end
+    return 0
+end
+
 ----------------------------------------------------------------------
 -- A newer Amazing Hub in the guild (#377)
 ----------------------------------------------------------------------
@@ -739,10 +755,9 @@ CommSystem.NOTICE_WAIT, CommSystem.NOTICE_MAX = 10, 3
 local PLAIN = "^%d%d?%d?%.%d%d?%d?%.%d%d?%d?$"
 function CommSystem:HandleVersionCheck(_sender, ver)
     if type(ver) == "string" and ver:match(PLAIN) and not self:_AfterLegacyAlt(ver) then self:_HeardLegacy() end
-    local cur, M = AmazingHub.VERSION, AmazingHub.Mesh
-    if not (M and M.CompareVersions) then return end
+    local cur = AmazingHub.VERSION
     if type(ver) ~= "string" or not ver:match(PLAIN) or type(cur) ~= "string" or not cur:match(PLAIN) then return end
-    if M.CompareVersions(ver, self.newestSeen or cur) <= 0 then return end
+    if CompareVersions(ver, self.newestSeen or cur) <= 0 then return end
     self.newestSeen = ver
     if self.noticeDue or (self.noticesSaid or 0) >= self.NOTICE_MAX then return end
     self.noticeDue = true
@@ -905,7 +920,7 @@ function CommSystem:GetSyncHealth()
             local d = AmazingHub.db.members[key]
             local has = (d and d.lastUpdate and d.lastUpdate > 0) and true or false
             local ver = d and d.addonVersion or nil
-            local isOld = (has and ver and AmazingHub.Mesh.CompareVersions(ver, cur) < 0) and true or false
+            local isOld = (has and ver and CompareVersions(ver, cur) < 0) and true or false
             if has then withAddon = withAddon + 1 end
             if isOld then outdated = outdated + 1 end
             rows[#rows + 1] = {
