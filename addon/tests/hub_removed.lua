@@ -14,6 +14,9 @@
 -- RI (the recruitment ad) and RE (each member's engagement stats), all over GUILD, and spoke on the mesh's prefixes
 -- `AmzHubRecruit` (beacon, gossip, join requests) and `AmzHubCraft` (the realm-wide crafter search). It used no
 -- SyncService domain.
+-- C3 step 3e (2026-12-13): the hub's own guild map (Modules/GuildMap.lua) had the CommSystem code MP for a member's
+-- position, over GUILD. Every release of the pack had its sending and reading switched off (GuildLedger shares
+-- positions), so none should arrive; should one, it is ignored too.
 --
 -- Run by addon/tests/test_hub.py (test_messages_of_removed_features_are_dropped). Exits 1 on the first failed check.
 ADDON = ADDON or "."
@@ -182,6 +185,19 @@ for prefix, payload in pairs({ AmzHubRecruit = "CRB|ad1|3|Outra Guilda|1", AmzHu
     check(pcall(M._onReceive, prefix, payload, dist, "Old Recruiter"), prefix .. " (" .. dist .. ") raises no error")
   end
 end
+check(#errors == 0 and keys(G.db) == before and #sent == sentBefore and commSent == 0, "and changes nothing")
+
+
+-- ── The hub's own guild map (C3 step 3e) ────────────────────────────────────
+-- Its CommSystem code, through the same real Modules/CommSystem.lua: read as far as its type, and no further.
+before = keys(G.db)
+check(CS.MSG_TYPES.MAP_POS == "MP", "MP stays reserved under its name")
+for _, dist in ipairs({ "GUILD", "WHISPER", "PARTY" }) do
+  G.State.comm.recvKind = nil
+  check(pcall(CS.OnMessageReceived, CS, "S:MP:1453", dist, "Old Member"), "MP (" .. dist .. ") raises no error")
+  check(G.State.comm.recvKind == "MP", "MP (" .. dist .. ") was read as far as its type")
+end
+check(G.GuildMap == nil and G.db.mapPeers == nil and G.db.guildMapPrefs == nil, "no guild map was started or saved")
 check(#errors == 0 and keys(G.db) == before and #sent == sentBefore and commSent == 0, "and changes nothing")
 
 print(("removed messages: %d checks passed"):format(checks))
