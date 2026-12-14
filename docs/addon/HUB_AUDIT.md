@@ -6,7 +6,7 @@
 Verdicts below are from file headers and greps; Phase 9 confirms each by reading the code before changing it.
 
 > The sections below are history: each describes the hub on its date. What cleanup C3 deleted (2026-12-12 to
-> 2026-12-14), and what it kept on purpose: [Removed in cleanup C3](#removed-in-cleanup-c3) (after section 9).
+> 2026-12-14), and what it kept on purpose: [Removed in cleanup C3](#removed-in-cleanup-c3) (at the end of section 9).
 
 ## 1. What it has that we want (keep)
 
