@@ -8,9 +8,10 @@
 -- made by a click). The game's own dialogs keep their higher layer and still open above.
 -- H5 (W15): a main window closed while folded to the bar opens full size again from /amazing, the minimap
 -- button or the key binding (all go through UI:ToggleMain; UI:OpenWindow did this already).
+-- Called by the functions themselves (cleanup C4b, Pack): UI:StylePopup (UI/Helpers.lua) ends with W.Front;
+-- UI:ToggleMain (UI/Window.lua) brings the window forward, unfolds it, and ends with W.Scan.
 --
 ----------------------------------------------------------------------
-local UI = AmazingHub.UI
 local W = {}
 AmazingHub.PackWindows = W
 
@@ -59,31 +60,6 @@ function W.Release()
     f:StopMovingOrSizing()
     f:Settle()
     return true
-end
-
-local style = UI.StylePopup
-if style then
-    function UI:StylePopup(frame, ...)
-        local out = style(self, frame, ...)
-        W.Front(frame)
-        return out
-    end
-end
-
-local toggle = UI.ToggleMain
-if toggle then
-    function UI:ToggleMain(...)
-        local f = self.GetMainWindow and self:GetMainWindow()
-        local opening = f and not f:IsShown()
-        local out = toggle(self, ...)
-        if opening and f:IsShown() then
-            W.Front(f)
-            local g = AmazingHub.db and AmazingHub.db.settings and AmazingHub.db.settings.window
-            if ((g and g.collapsed) or f.band == "bar") and f.ToggleCollapsed then f:ToggleCollapsed() end
-        end
-        W.Scan()
-        return out
-    end
 end
 
 if type(CreateFrame) == "function" and AmazingHub.Compat and AmazingHub.Compat.RegisterEvent then

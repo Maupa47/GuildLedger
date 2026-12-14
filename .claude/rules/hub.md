@@ -45,6 +45,9 @@ cleanup C4b): never wrap `UI:GetMainWindow` again. Four old wrappers remain unti
 after a widget builder, the paint, the palette or the window's layout: that function ends with
 `Style:After("<its name>", ...)` (`Core/Style.lua`), which runs `Wire.After[<its name>]` in `UI/Style/StyleWire.lua`,
 the look's one entry file; never wrap one of them again (the `UI:CreateInput` wrappers wait for Search's step).
+Pack wraps nothing (cleanup C4b step 3): a function that needs a pack step calls it by name, guarded by
+`if AmazingHub.<Name> then` (the original hub's checks load files without Pack); the list is in
+`Features/Pack/README.md`, and `test_pack_wraps_no_function_of_another_file` keeps it so.
 
 ## Must hold
 

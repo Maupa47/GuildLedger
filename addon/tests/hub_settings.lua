@@ -104,14 +104,20 @@ function Form:Layout()
     end
   end
   self.content:SetHeight(y)
+  for _, h in ipairs(self.__amzHeads or {}) do if h.btn then h.btn:SetShown(h.fs:IsShown()) end end
   return y
 end
+-- As upstream's since cleanup C4b (Pack): sections and switches recorded by the Form itself
 function Form:Section(title, shown)
+  local first = #self.rows + 1
   if #self.rows > 0 then self:Row(UI:CreateSeparator(self.content), { h = 1, shown = shown }) end
   local fs = self.content:CreateFontString()
   fs:SetText(title)
   fs.section = true
-  return self:Row(fs, { shown = shown })
+  self:Row(fs, { shown = shown })
+  self.__amzHeads = self.__amzHeads or {}
+  self.__amzHeads[#self.__amzHeads + 1] = { title = title, first = first, row = #self.rows, fs = fs }
+  return fs
 end
 function Form:Note(text, opts)
   opts = opts or {}
@@ -124,6 +130,8 @@ function Form:Check(label, desc, get, set, opts)
   self:Sync(function() f.checkbox:SetChecked(get() and true or false) end)
   self:Row(f, { h = 18, shown = opts.shown })
   if desc then self:Note(desc, { shown = opts.shown }) end
+  self.__amzChecks = self.__amzChecks or {}
+  self.__amzChecks[#self.__amzChecks + 1] = { label = label, obj = f, row = #self.rows }
   return f
 end
 function Form:Buttons(list, opts)
@@ -150,6 +158,7 @@ function AmazingHub:RefreshSettingsPanel(content, key)
   if not PAGES[key] then key = "profile" end
   local s = key .. shape
   local F = content.__settingsForm
+  local fresh = false
   if not F or content.__settingsShape ~= s then
     if F then
       for _, k in ipairs({ content:GetChildren() }) do k:Hide() end
@@ -159,8 +168,10 @@ function AmazingHub:RefreshSettingsPanel(content, key)
     F = setmetatable({ content = content, rows = {}, syncs = {} }, Form)
     PAGES[key](F)
     content.__settingsForm, content.__settingsShape = F, s
+    fresh = true
   end
   F:Refresh()
+  if fresh and AmazingHub.SettingsPlus then AmazingHub.SettingsPlus.Extend(F, key) end
   return F
 end
 
@@ -195,7 +206,7 @@ end
 -- ── Without GuildLedger ───────────────────────────────────────────────────
 GuildLedgerAPI = nil
 local F = AmazingHub:RefreshSettingsPanel(content, "profile")
-check(builds == 2, "the first page is built twice, so its headings are known: " .. builds)
+check(builds == 1, "the first page is built once: the Form records its headings itself (cleanup C4b): " .. builds)
 check(shown("-  You") and shown("+  Getting started"), "the first section starts open, the next closed")
 check(shown("A profile switch") and not shown("Replay the intro"), "a closed section's rows are hidden")
 check(not shown("Collector (officers)"), "no collector section without GuildLedger")
@@ -205,7 +216,7 @@ check(settings.openSections["Getting started"] == true and shown("-  Getting sta
 clickArea(shown("-  You")).scripts.OnClick()
 check(not shown("A profile switch") and shown("+  You"), "and closes one")
 local again = AmazingHub:RefreshSettingsPanel(content, "profile")
-check(again == F and builds == 2, "a refresh of the same page builds nothing new")
+check(again == F and builds == 1, "a refresh of the same page builds nothing new")
 check(#F.__amzHeads == 2, "our rows are added once per Form")
 
 AmazingHub:RefreshSettingsPanel(content, "interface")

@@ -205,6 +205,8 @@ local function absentHere(msg)
 end
 
 local function handleCommand(msg)
+    -- Amazing Hub: a typed command is the player acting, so its answer shows (Features/Pack/PackTweaks.lua)
+    if AmazingHub.UserActed then AmazingHub.UserActed() end
     msg = strtrim(msg or "")
     if absentHere(msg) then
         AmazingHub:Print(L["Not available on this client."])

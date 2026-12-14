@@ -71,32 +71,9 @@ end
 -- Fold-out sections
 ----------------------------------------------------------------------
 
--- Remember where each section starts: wraps the Form's Section once (all pages share one Form class).
-local function recordSections(F)
-    local Form = getmetatable(F)
-    Form = Form and (Form.__index or Form)
-    if type(Form) ~= "table" or type(Form.Section) ~= "function" or Form.__amzSections then return false end
-    local section = Form.Section
-    Form.Section = function(self, title, shown)
-        local first = #self.rows + 1
-        local fs = section(self, title, shown)
-        self.__amzHeads = self.__amzHeads or {}
-        self.__amzHeads[#self.__amzHeads + 1] = { title = title, first = first, row = #self.rows, fs = fs }
-        return fs
-    end
-    -- and every switch with its label, for the title bar's search (0.7.0, SearchBox.lua)
-    local check = Form.Check
-    if type(check) == "function" then
-        Form.Check = function(self, label, ...)
-            local f = check(self, label, ...)
-            self.__amzChecks = self.__amzChecks or {}
-            self.__amzChecks[#self.__amzChecks + 1] = { label = label, obj = f, row = #self.rows }
-            return f
-        end
-    end
-    Form.__amzSections = true
-    return true
-end
+-- Where each section starts (F.__amzHeads: title, first row, heading row, heading) and every switch with its label
+-- (F.__amzChecks, for the title bar's search, 0.7.0, SearchBox.lua): the Form records both itself
+-- (UI/SettingsPanel.lua, Form:Section and Form:Check), and Form:Layout shows each heading's click area with it.
 
 ----------------------------------------------------------------------
 -- What Settings holds, for the title bar's search (0.7.0, SearchBox.lua): every page, and on each page built
@@ -235,13 +212,7 @@ function Plus.Fold(F)
         end)
         h.btn, h.headShown = btn, headRow and headRow.shown
     end
-    -- the click areas follow their headings (a heading may itself be hidden by upstream)
-    local layout = F.Layout
-    F.Layout = function(self, ...)
-        local y = layout(self, ...)
-        for _, h in ipairs(heads) do h.btn:SetShown(h.fs:IsShown()) end
-        return y
-    end
+    -- the click areas follow their headings (a heading may itself be hidden by upstream): Form:Layout
 end
 
 ----------------------------------------------------------------------
@@ -697,36 +668,23 @@ function Plus.BuildCompat(F)
 end
 
 ----------------------------------------------------------------------
--- Hook into upstream's Settings pages
+-- Upstream's Settings pages call this on each fresh Form (UI/SettingsPanel.lua, RefreshSettingsPanel, after its
+-- first Refresh); `page` is the page's key as that function settled it (old keys mapped, anything else "profile").
 ----------------------------------------------------------------------
 
 local EXTRA = { chat = Plus.BuildMessages, profile = Plus.BuildCollector,
     interface = function(F) Plus.BuildNow(F); Plus.BuildLook(F); Plus.BuildRoster(F); Plus.BuildMap(F) end,
     data = Plus.BuildCompat }
--- upstream's page keys, and the old ones it still accepts (UI/SettingsPanel.lua OLD_KEYS); anything else is "profile"
-local KNOWN = { profile = true, interface = true, chat = true, modules = true, rules = true, data = true }
-local OLD_KEYS = { general = "profile", raid = "rules", officer = "rules", about = "data" }
 
-local original = AmazingHub.RefreshSettingsPanel
-function AmazingHub:RefreshSettingsPanel(content, key, ...)
-    local F = original(self, content, key, ...)
-    if type(F) ~= "table" or type(F.rows) ~= "table" then return F end
-    if recordSections(F) then -- first page ever: build it again so its headings are recorded too
-        content.__settingsShape = nil
-        F = original(self, content, key, ...)
+function Plus.Extend(F, page)
+    if type(F) ~= "table" or type(F.rows) ~= "table" then return end
+    local build = EXTRA[page]
+    if build then
+        local ok, err = pcall(build, F)
+        if not ok and AmazingHub.Debug then AmazingHub:Debug("Settings " .. tostring(page) .. ": " .. tostring(err)) end
     end
-    if content.__amzForm ~= F then -- a fresh Form: add ours, then fold
-        content.__amzForm = F
-        local page = OLD_KEYS[key] or key
-        local build = EXTRA[page] or (EXTRA[page] == nil and not KNOWN[page] and EXTRA.profile) -- upstream's fallback
-        if build then
-            local ok, err = pcall(build, F)
-            if not ok and AmazingHub.Debug then AmazingHub:Debug("Settings " .. tostring(page) .. ": " .. tostring(err)) end
-        end
-        local ok, err = pcall(Plus.Fold, F)
-        if not ok and AmazingHub.Debug then AmazingHub:Debug("Settings sections: " .. tostring(err)) end
-        pcall(Plus.Record, page, F)
-        F:Refresh()
-    end
-    return F
+    local ok, err = pcall(Plus.Fold, F)
+    if not ok and AmazingHub.Debug then AmazingHub:Debug("Settings sections: " .. tostring(err)) end
+    pcall(Plus.Record, page, F)
+    F:Refresh()
 end

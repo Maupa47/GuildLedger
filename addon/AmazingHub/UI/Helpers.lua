@@ -172,6 +172,8 @@ function Helpers:StylePopup(frame, opts)
     end
     if not opts.noFade then self:EnableFadeIn(frame, opts.fadeDuration) end
     Style:Paint(frame, "popup")
+    -- Amazing Hub: top-level, in front when shown (Features/Pack/Windows.lua)
+    if AmazingHub.PackWindows then AmazingHub.PackWindows.Front(frame) end
     return frame
 end
 
@@ -449,6 +451,8 @@ function Helpers:CreateButton(parent, text, width, height, name, template)
     -- Flat in every style; only a primary button takes the game's art (SetButtonVariant, #148).
     self:_ButtonState(btn, "rest")
     classic("CreateButton", btn) -- Amazing Hub: a toggle's fill painted again in the Classic look
+    -- Amazing Hub: a click is the player acting, so its answer in chat shows (Features/Pack/PackTweaks.lua)
+    if AmazingHub.UserActed then btn:HookScript("OnMouseDown", AmazingHub.UserActed) end
     return btn
 end
 
@@ -669,6 +673,8 @@ function Helpers:CreateCheckbox(parent, labelText, size)
     frame.label = label
 
     frame.checkbox = cb
+    -- Amazing Hub: a click is the player acting, so its answer in chat shows (Features/Pack/PackTweaks.lua)
+    if AmazingHub.UserActed then cb:HookScript("OnMouseDown", AmazingHub.UserActed) end
     return frame
 end
 

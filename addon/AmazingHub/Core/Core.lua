@@ -454,6 +454,9 @@ function AmazingHub:InitModules()
 
     -- Hook into default guild frame so Amazing Hub opens instead
     self:RunStartup("GuildFrameHook", nil, self.HookGuildFrame, self)
+
+    -- Amazing Hub: officers are ranks 0 to 3, once per guild's data (Features/Pack/PackTweaks.lua)
+    if AmazingHub.PackOfficersToThree then pcall(AmazingHub.PackOfficersToThree) end
 end
 
 ----------------------------------------------------------------------
@@ -808,6 +811,8 @@ end
 -- Utility — print
 ----------------------------------------------------------------------
 function AmazingHub:Print(msg)
+    -- Amazing Hub: quiet in chat unless the player just did something or switched messages on (Features/Pack/PackTweaks.lua)
+    if AmazingHub.ChatQuiet and AmazingHub:ChatQuiet() then return end
     DEFAULT_CHAT_FRAME:AddMessage("|cffFFD700[Amazing Hub]|r " .. tostring(msg))
 end
 

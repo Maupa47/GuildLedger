@@ -14,6 +14,46 @@ def test_settings_sections_and_world_map():
     assert _run_lua(lj, Path(__file__).with_name("hub_settings.lua"), HUB) == "ok"
 
 
+def test_pack_steps_through_the_real_functions():
+    """Cleanup C4b step 3: what Pack adds to other files' functions (chat kept quiet, clicks and commands count,
+    popups and the window in front, the chat defaults, the short tag, officers 0-3, Settings sections), checked on
+    the whole hub loaded in TOC order, whether Pack wraps those functions or they call Pack."""
+    from test_toc_load import load
+
+    lua, errors = load("AmazingHub")
+    assert errors == []
+    assert lua.execute(Path(__file__).with_name("hub_pack_hooks.lua").read_text("utf-8")) == "ok"
+
+
+def test_pack_wraps_no_function_of_another_file():
+    """Cleanup C4b step 3: the functions call Pack's steps by name (ChatQuiet, UserActed, PackWindows.Front/Scan,
+    PackChatDefaults, PackShortTag, PackOfficersToThree, PackOpenWhisper, SettingsPlus.Extend). A Pack file that keeps
+    a function in a local and then defines it again is a wrapper, and one that defines a function another file defines
+    replaces it: put the step into that function instead."""
+    found = []
+    for path in sorted((HUB / "Features" / "Pack").glob("*.lua")):
+        text = _code(path)
+        for m in re.finditer(r"^\s*local\s+\w+\s*=\s*([\w.]+)\.([A-Z]\w*)\s*$", text, re.M):
+            owner, name = re.escape(m.group(1)), re.escape(m.group(2))
+            again = rf"^\s*(function\s+{owner}[.:]{name}\s*\(|{owner}\.{name}\s*=)"
+            if re.search(again, text[m.end():], re.M):
+                found.append(f"{path.name}: {m.group(1)}.{m.group(2)}")
+        for m in re.finditer(r"^\s*(function\s+UI[.:]\w+|UI\.\w+\s*=|UI\[[^]]+\]\s*=|SlashCmdList[.\[]\S*\s*=|"
+                             r"hooksecurefunc\(\s*(?:AmazingHub|UI)\b)", text, re.M):
+            found.append(f"{path.name}: {m.group(1)}")
+        # replaced outright: a function of AmazingHub that another hub file defines too
+        for m in re.finditer(r"^\s*(?:function\s+AmazingHub[.:](\w+)\s*\(|AmazingHub\.(\w+)\s*=\s*function)", text, re.M):
+            name = m.group(1) or m.group(2)
+            own = re.compile(rf"^\s*(?:function\s+AmazingHub[.:]{name}\s*\(|AmazingHub\.{name}\s*=\s*function)", re.M)
+            for other in HUB.rglob("*.lua"):
+                rel = other.relative_to(HUB).as_posix()
+                if rel.startswith(("Features/Pack/", "Libs/", "Locales/", "Data/")):
+                    continue
+                if own.search(_code(other)):
+                    found.append(f"{path.name}: AmazingHub.{name} (also {rel})")
+    assert found == []
+
+
 def test_table_sort_flips_and_keeps_the_table_order_until_a_heading_is_clicked():
     lj = _luajit()
     lua = lj.LuaRuntime()
@@ -117,34 +157,28 @@ def _frame_lua():
 
 
 def test_hub_windows_come_to_the_front_and_reopen_whole():
-    """H1 (W11) and H5 (W15): Features/Pack/Windows.lua."""
+    """H1 (W11): Features/Pack/Windows.lua. How UI:StylePopup and UI:ToggleMain use it (H5 too):
+    test_pack_steps_through_the_real_functions."""
     lua = _luajit().LuaRuntime()
     lua.execute(_frame_lua())
     lua.execute("""
         clicks, timers = nil, {}
         function CreateFrame() return { SetScript = function(_, _, fn) clicks = fn end } end
-        AmazingHub = { db = { settings = { window = { collapsed = true } } },
+        AmazingHub = { db = { settings = {} },
             Compat = { RegisterEvent = function() end, After = function(_, fn) timers[#timers + 1] = fn end } }
-        main = NEW_FRAME(false); main.band = "bar"; main.folds = 0
-        function main:ToggleCollapsed() self.folds = self.folds + 1; AmazingHub.db.settings.window.collapsed = nil end
-        AmazingHub.UI = {
-            StylePopup = function(_, f) f.styled = true; return f end,
-            GetMainWindow = function() AmazingHub.RosterFrame = main; return main end,
-            ToggleMain = function(self) local f = self:GetMainWindow(); f:SetShown(not f:IsShown()) end,
-        }
+        main = NEW_FRAME(true)
+        AmazingHub.RosterFrame = main
     """)
     lua.execute((HUB / "Features/Pack/Windows.lua").read_text("utf-8"))
     out = lua.eval("""(function()
-        local UI, r = AmazingHub.UI, {}
+        local W, r = AmazingHub.PackWindows, {}
         local p = NEW_FRAME(true)
-        UI:StylePopup(p)
-        r[#r + 1] = tostring(p.styled and p.top and p.raised == 1)      -- a styled popup: top-level, in front
+        r[#r + 1] = tostring(W.Front(p) and p.top and p.raised == 1)    -- top-level, in front
         p:Hide(); p:Show()
         r[#r + 1] = tostring(p.raised == 2)                              -- in front again when shown
-        UI:ToggleMain()
-        r[#r + 1] = tostring(main.shown and main.folds == 1 and main.top) -- closed folded: opens whole
-        UI:ToggleMain(); main.band = "full"; UI:ToggleMain()
-        r[#r + 1] = tostring(main.folds == 1)                            -- not folded: left as it is
+        r[#r + 1] = tostring(W.Front(p) == false and p.raised == 2)      -- once per frame
+        W.Scan()
+        r[#r + 1] = tostring(main.top == true)                           -- the main window too
         AmazingHubWishlistFrame = NEW_FRAME(true)                        -- made later by a click
         clicks(); for _, fn in ipairs(timers) do fn() end
         r[#r + 1] = tostring(AmazingHubWishlistFrame.top and AmazingHubWishlistFrame.raised == 1)
@@ -160,22 +194,20 @@ def test_chat_annotation_defaults_apply_once():
     lua = _luajit().LuaRuntime()
     lua.execute("""
         AmazingHub = { UI = { GetFeature = function() end }, db = { settings = {}, chatTweaks = { classIcon = true } } }
-        started = 0
-        AmazingHub.ChatTweaks = { Initialize = function() started = started + 1 end }
     """)
     lua.execute((HUB / "Features/Pack/PackTweaks.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local db, r = AmazingHub.db, {}
-        AmazingHub.ChatTweaks:Initialize()
+        AmazingHub.PackChatDefaults()   -- called first by ChatTweaks:Initialize
         local c = db.chatTweaks
         r[#r + 1] = table.concat({ tostring(c.enabled), tostring(c.classIcon), tostring(c.level), tostring(c.altTag),
-            tostring(db.settings.packChatDefaults), started }, " ")
+            tostring(db.settings.packChatDefaults) }, " ")
         c.enabled, c.level = false, false
-        AmazingHub.ChatTweaks:Initialize()
-        r[#r + 1] = tostring(c.enabled) .. " " .. tostring(c.level) .. " " .. started
+        AmazingHub.PackChatDefaults()
+        r[#r + 1] = tostring(c.enabled) .. " " .. tostring(c.level)
         return table.concat(r, ";")
     end)()""")
-    assert out == "true false true true 3 1;false false 2"
+    assert out == "true false true true 3;false false"
 
 
 def test_short_alt_tag_on_again_and_from_the_points_alts():
@@ -186,16 +218,14 @@ def test_short_alt_tag_on_again_and_from_the_points_alts():
           db = { settings = { packChatDefaults = 2 }, chatTweaks = { altShort = false, altTag = false, enabled = false },
             members = { ["Ann Brook-Realm"] = { name = "Ann Brook" }, ["Ann Alt-Realm"] = { name = "Ann Alt" } },
             points = { config = { packAlts = { ["Ann Alt"] = "Ann Brook" } } }, altLinks = {} } }
-        AmazingHub.ChatTweaks = { Initialize = function() end }
-        AmazingHub.AltRoster = { ShortTag = function(_, key, links) return nil end }
     """)
     lua.execute((HUB / "Features/Pack/PackTweaks.lua").read_text("utf-8"))
     out = lua.eval("""(function()
-        local db, AR = AmazingHub.db, AmazingHub.AltRoster
-        AmazingHub.ChatTweaks:Initialize()
+        local db, tag = AmazingHub.db, AmazingHub.PackShortTag   -- asked by AltRoster:ShortTag
+        AmazingHub.PackChatDefaults()
         local c = db.chatTweaks
         return table.concat({ tostring(c.altShort), tostring(c.altTag), tostring(c.enabled), tostring(db.settings.packChatDefaults),
-          tostring(AR:ShortTag("Ann Brook-Realm")), tostring(AR:ShortTag("Ann Alt-Realm")), tostring(AR:ShortTag("Zed-Realm")) }, " ")
+          tostring(tag("Ann Brook-Realm")), tostring(tag("Ann Alt-Realm")), tostring(tag("Zed-Realm")) }, " ")
     end)()""")
     assert out == "true true false 3 [M] [Ann Brook] nil"
 
@@ -209,31 +239,31 @@ def test_officers_are_ranks_zero_to_three():
         function IsInGuild() return true end
         function GetGuildInfo() return "Amazing", "Rank", rank end
         AmazingHub = { UI = { GetFeature = function() end }, db = { settings = { officerMaxRank = 1 } } }
-        function AmazingHub:InitModules() return "ran" end
         function AmazingHub:SetOfficerMaxRank(n) sent[#sent + 1] = n; self.db.settings.officerMaxRank = n; return true end
     """)
     lua.execute((HUB / "Features/Pack/PackTweaks.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local s, r = AmazingHub.db.settings, {}
-        r[#r + 1] = AmazingHub:InitModules()
+        local start = AmazingHub.PackOfficersToThree   -- called last by AmazingHub:InitModules
+        start()
         r[#r + 1] = tostring(s.officerMaxRank)
         for _, fn in ipairs(timers) do fn() end
         r[#r + 1] = #sent
         -- stamped 1 by another client before: the guild master sends 3, once
         AmazingHub.db = { settings = { officerMaxRank = 1, officerMaxRankAt = 5 } }
         s, timers = AmazingHub.db.settings, {}
-        AmazingHub:InitModules(); for _, fn in ipairs(timers) do fn() end
+        start(); for _, fn in ipairs(timers) do fn() end
         r[#r + 1] = tostring(s.officerMaxRank) .. "/" .. #sent
-        timers = {}; AmazingHub:InitModules(); for _, fn in ipairs(timers) do fn() end
+        timers = {}; start(); for _, fn in ipairs(timers) do fn() end
         r[#r + 1] = #sent
         -- a member's client changes nothing stamped
         AmazingHub.db = { settings = { officerMaxRank = 1, officerMaxRankAt = 5 } }
         rank, timers = 5, {}
-        AmazingHub:InitModules(); for _, fn in ipairs(timers) do fn() end
+        start(); for _, fn in ipairs(timers) do fn() end
         r[#r + 1] = tostring(AmazingHub.db.settings.officerMaxRank) .. "/" .. #sent
         return table.concat(r, " ")
     end)()""")
-    assert out == "ran 3 0 3/1 1 1/1"
+    assert out == "3 0 3/1 1 1/1"
     assert "officerMaxRank = 3," in (HUB / "Core" / "Core.lua").read_text("utf-8")
 
 

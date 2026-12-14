@@ -6,7 +6,8 @@
 -- into the game's chat box (ChatFrame_OpenChat, ChatFrame_SendTell). Text an addon writes there leaves the chat box
 -- tainted until a /reload, and the game then blocks the protected commands typed into it, /ginvite first of all
 -- (measured upstream on Forever, 2026-11-04, Compat.GuildInvite).
--- So the hub never touches the chat box: AmazingHub:OpenWhisper opens this small box of the hub's own instead.
+-- So the hub never touches the chat box: AmazingHub:OpenWhisper hands over to PackOpenWhisper, which opens this small
+-- box of the hub's own instead.
 -- The player writes (or keeps) the text and presses Enter or Send; the whisper leaves from that key press or click
 -- through Compat.SendWhisper (guild members only). Answers arrive in chat as usual; R replies there.
 -- File-locals in front of every hub file that calls ChatFrame_OpenChat or
@@ -119,7 +120,8 @@ function W.Open(name, text)
     return AmazingHub:ShowDialog("PACK_WHISPER_TYPE", shown, nil, { line = line }) ~= nil
 end
 
-function AmazingHub:OpenWhisper(name, text)
+-- Asked first by AmazingHub:OpenWhisper (Core/Utils.lua), which then never writes into the chat box itself.
+function AmazingHub.PackOpenWhisper(name, text)
     if type(name) ~= "string" or name == "" then return false end
     -- A member key may carry a realm ("First Surname-Realm"); Forever names never hold a hyphen.
     if surnames() then name = name:match("^([^-]+)") or name end
@@ -137,7 +139,7 @@ function AmazingHub.PackWhisperOpenChat(line)
     return false
 end
 function AmazingHub.PackWhisperSendTell(name)
-    return AmazingHub:OpenWhisper(name)
+    return AmazingHub.PackOpenWhisper(name)
 end
 
 return W

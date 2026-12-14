@@ -36,6 +36,8 @@ end
 -- (Settings -> General -> CHAT MESSAGES, setting "chatMessages"). The answer to something the player just
 -- did is always shown: a /amazing command, or a click on a hub button or checkbox (within ACT_WINDOW seconds),
 -- and everything while /amazing debug is on.
+-- Asked by the functions themselves (cleanup C4b, Pack): AmazingHub:Print (Core/Core.lua) asks ChatQuiet first;
+-- the /amazing command (Core/Commands.lua) and the hub's buttons and checkboxes (UI/Helpers.lua) call UserActed.
 ----------------------------------------------------------------------
 local ACT_WINDOW = 1.5
 local actedUntil = 0
@@ -46,21 +48,9 @@ function AmazingHub:ChatMessagesOn()
     return self.GetSetting and self:GetSetting("chatMessages") == true or false
 end
 
-local shown = AmazingHub.Print
-if shown then
-    function AmazingHub:Print(msg)
-        if now() <= actedUntil or self:ChatMessagesOn() or (self.Logger and self.Logger.debug) then
-            return shown(self, msg)
-        end
-    end
-end
-
-if type(SlashCmdList) == "table" and type(SlashCmdList.AMAZINGHUB) == "function" then
-    local command = SlashCmdList.AMAZINGHUB
-    SlashCmdList.AMAZINGHUB = function(...)
-        AmazingHub.UserActed()
-        return command(...)
-    end
+-- True when a line the hub prints stays out of chat.
+function AmazingHub:ChatQuiet()
+    return not (now() <= actedUntil or self:ChatMessagesOn() or (self.Logger and self.Logger.debug))
 end
 
 -- Any mouse click counts too (GLOBAL_MOUSE_DOWN, SystemDocumentation): buttons the hub makes itself, such as
@@ -72,67 +62,45 @@ if type(CreateFrame) == "function" and AmazingHub.Compat and AmazingHub.Compat.R
     clicks:SetScript("OnEvent", AmazingHub.UserActed)
 end
 
--- Clicks on the hub's own buttons and checkboxes count as "the player just did something".
-for _, name in ipairs({ "CreateButton", "CreateCheckbox" }) do
-    local make = UI[name]
-    if make then
-        UI[name] = function(ui, ...)
-            local w = make(ui, ...)
-            local target = type(w) == "table" and (rawget(w, "checkbox") or w)
-            if target and target.HookScript then target:HookScript("OnMouseDown", AmazingHub.UserActed) end
-            return w
-        end
-    end
-end
-
 ----------------------------------------------------------------------
 -- Guild chat annotation defaults (0.7.0, H6 / PLAN_COMMUNITY W16): once per guild's saved data, marked with
 -- settings.packChatDefaults = 1 (2: the short tag too, admin 2026-12-09): annotation on, class icon off, level on, alt tag on. What the player changes
--- afterwards is kept. Applied just before ChatTweaks starts, which reads `enabled` once at login.
+-- afterwards is kept. Called first by ChatTweaks:Initialize (Features/Roster/ChatTweaks.lua), which reads `enabled`
+-- once at login.
 ----------------------------------------------------------------------
-local CT = AmazingHub.ChatTweaks
-if CT and CT.Initialize then
-    local init = CT.Initialize
-    function CT:Initialize(...)
-        local db = AmazingHub.db
-        -- 3 (admin, 2026-12-10): the short tag was found off; switched on once more, with the alt tag it needs
-        local done = db and db.settings and db.settings.packChatDefaults
-        if db and db.settings and done ~= 3 then
-            db.chatTweaks = db.chatTweaks or {}
-            local c = db.chatTweaks
-            if done ~= 1 and done ~= 2 then
-                c.enabled, c.classIcon, c.level = true, false, true
-            end
-            c.altTag, c.altShort = true, true   -- [M] on a main, [main's name] on an alt, the own tag in brackets
-            db.settings.packChatDefaults = 3
+function AmazingHub.PackChatDefaults()
+    local db = AmazingHub.db
+    -- 3 (admin, 2026-12-10): the short tag was found off; switched on once more, with the alt tag it needs
+    local done = db and db.settings and db.settings.packChatDefaults
+    if db and db.settings and done ~= 3 then
+        db.chatTweaks = db.chatTweaks or {}
+        local c = db.chatTweaks
+        if done ~= 1 and done ~= 2 then
+            c.enabled, c.classIcon, c.level = true, false, true
         end
-        return init(self, ...)
+        c.altTag, c.altShort = true, true   -- [M] on a main, [main's name] on an alt, the own tag in brackets
+        db.settings.packChatDefaults = 3
     end
 end
 
 -- The short tag knows a player's characters from the hub's alt links (what members link themselves). Where those
 -- say nothing, the officers' list of who shares points (Loot > Points > Alts, LootAlts.lua: { [alt] = owner })
--- tells it too: [M] on the owner, [owner's name] on an alt (admin, 2026-12-10).
-local AR = AmazingHub.AltRoster
-if AR and type(AR.ShortTag) == "function" and not AR.packShort then
-    AR.packShort = true
-    local short = AR.ShortTag
-    function AR:ShortTag(key, links, ...)
-        local tag = short(self, key, links, ...)
-        if tag or links or type(key) ~= "string" then return tag end
-        local db = AmazingHub.db
-        local p = db and type(db.points) == "table" and type(db.points.config) == "table" and db.points.config.packAlts
-        if type(p) ~= "table" then return nil end
-        local m = db.members and db.members[key]
-        local name = type(m) == "table" and type(m.name) == "string" and m.name or (key:match("^([^-]+)") or key)
-        name = name:match("^([^-]+)") or name
-        local owner = p[name]
-        if type(owner) == "string" and owner ~= name then return "[" .. owner .. "]" end
-        for _, o in pairs(p) do
-            if o == name then return (AmazingHub.L and AmazingHub.L["[M]"]) or "[M]" end
-        end
-        return nil
+-- tells it too: [M] on the owner, [owner's name] on an alt (admin, 2026-12-10). Asked by AltRoster:ShortTag
+-- (Features/Roster/AltRoster.lua) when its caller gave no links and the links say nothing.
+function AmazingHub.PackShortTag(key)
+    if type(key) ~= "string" then return nil end
+    local db = AmazingHub.db
+    local p = db and type(db.points) == "table" and type(db.points.config) == "table" and db.points.config.packAlts
+    if type(p) ~= "table" then return nil end
+    local m = db.members and db.members[key]
+    local name = type(m) == "table" and type(m.name) == "string" and m.name or (key:match("^([^-]+)") or key)
+    name = name:match("^([^-]+)") or name
+    local owner = p[name]
+    if type(owner) == "string" and owner ~= name then return "[" .. owner .. "]" end
+    for _, o in pairs(p) do
+        if o == name then return (AmazingHub.L and AmazingHub.L["[M]"]) or "[M]" end
     end
+    return nil
 end
 
 ----------------------------------------------------------------------
@@ -140,6 +108,7 @@ end
 -- Core.lua (a patch). A client whose threshold nobody has set yet takes 3 at once; the guild
 -- master's client then sends 3 to the guild, stamped like a change in Settings, once, so clients that had another
 -- value follow. An officer may still change it in Settings afterwards: this runs once per guild's data.
+-- Called last by AmazingHub:InitModules (Core/Core.lua).
 ----------------------------------------------------------------------
 local function officersToThree()
     local db = AmazingHub.db
@@ -160,11 +129,3 @@ local function officersToThree()
     end)
 end
 AmazingHub.PackOfficersToThree = officersToThree
-if type(AmazingHub.InitModules) == "function" then
-    local initModules = AmazingHub.InitModules
-    function AmazingHub:InitModules(...)
-        local r = { initModules(self, ...) }
-        pcall(officersToThree)
-        return unpack(r)
-    end
-end

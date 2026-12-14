@@ -818,7 +818,17 @@ end
 
 function UI:ToggleMain()
     local f = self:GetMainWindow()
+    local opening = f and not f:IsShown()
     if f then f:SetShown(not f:IsShown()) end
+    -- Amazing Hub: opened, the window comes to the front, and one closed while folded to the bar opens full size,
+    -- as OpenWindow does; then hub windows made since get the same (Features/Pack/Windows.lua, H1 and H5)
+    local W = AmazingHub.PackWindows
+    if opening and f:IsShown() then
+        if W then W.Front(f) end
+        local g = AmazingHub.db and AmazingHub.db.settings and AmazingHub.db.settings.window   -- read only: never made here
+        if ((g and g.collapsed) or f.band == "bar") and f.ToggleCollapsed then f:ToggleCollapsed() end
+    end
+    if W then W.Scan() end
 end
 
 function UI:ApplyScale()

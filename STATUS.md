@@ -32,8 +32,9 @@ bot then holds chat 60 s before posting.
    Still open from C3: the two-client test (OPEN.md section 4). C4a (the hub's files in folders by feature, moves
    only; table [docs/dev/archive/C4-moves.md](docs/dev/archive/C4-moves.md)) merged (PR #14). C4b (untangle, one
    feature per pull request; Raids last): step 1, Compat (the window's named hook `UI:OnMainWindow`), merged
-   (PR #15). Step 2, Style, on `cleanup/c4b-2-style` (the Classic look's steps inside the functions they follow,
-   `Style:After`; the art probe in the developer addon); CS1 to CS10 passed in game, pull request open. Nothing from C2 to C4 goes to
+   (PR #15). Step 2, Style (the Classic look's steps inside the functions they follow, `Style:After`; the art probe
+   in the developer addon), merged (PR #16). Step 3, Pack, on `cleanup/c4b-3-pack` (Pack wraps nothing: each function
+   calls Pack's step by name); CP1 to CP13 passed in game, pull request open. Nothing from C2 to C4 goes to
    CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
    defaults: the hidden loot models stay, GLMeterProbe went in C3 step 4, the large hub files stay whole.
 2. **Bot and companion to the current version:** deploy the bot (`.\tools\deploy.ps1`), then push the tag of the
