@@ -1,5 +1,5 @@
 -- Guild Analytics' "Max level only" filter (issue #137), run against the real
--- Modules/GuildAnalytics.lua. The cap is the game's (AmazingHub.Client.maxLevel).
+-- Features/Roster/GuildAnalytics.lua. The cap is the game's (AmazingHub.Client.maxLevel).
 --
 --   luajit -e 'ADDON="."' ../tests/hub-checks/analytics-filter.lua
 --
@@ -16,7 +16,7 @@ local function check(cond, what)
 end
 
 AmazingHub = { Client = { maxLevel = 60 }, L = setmetatable({}, { __index = function(_, k) return k end }) }
-dofile(ADDON .. "/Modules/GuildAnalytics.lua")
+dofile(ADDON .. "/Features/Roster/GuildAnalytics.lua")
 local A = AmazingHub.GuildAnalytics
 
 local roster = {

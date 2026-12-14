@@ -1,7 +1,7 @@
 -- Issue #324: an officer of a 700-member guild saw Amazing Hub take a lot of CPU. Every request from any
 -- guildmate made every client answer on GUILD (an officer with ~36 backfills), and every roster event ran
 -- four passes over the whole roster. Run against the real Core/Core.lua, Core/Compat.lua and
--- Modules/CommSystem.lua:
+-- Core/CommSystem.lua:
 --   * AmazingHub:Coalesce runs at once, holds what comes inside the window, runs the last call once at
 --     its end, and nothing when nothing came;
 --   * a roster burst costs two passes;
@@ -76,7 +76,7 @@ LD.EncodeForWoWAddonChannel = function(_, s) return s end
 AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), VERSION = "test" }
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
-dofile(ADDON .. "/Modules/CommSystem.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
 local CS = AmazingHub.CommSystem
 AmazingHub.Compat.SendAddonMessage = function() end
 
@@ -161,7 +161,7 @@ CS:RequestAllData()
 CS:RequestAllData(true)
 CS.SendMessage = send
 check(asked[1] == "RQ:ALL" and asked[2] == "RQ:NOW", "the automatic request says ALL, a /amazing sync NOW")
-local fh = assert(io.open(ADDON .. "/Modules/CommSystem.lua", "rb"))
+local fh = assert(io.open(ADDON .. "/Core/CommSystem.lua", "rb"))
 local src = fh:read("*a")
 fh:close()
 local full = src:match("function CommSystem:FullSync%(%)(.-)\nend")

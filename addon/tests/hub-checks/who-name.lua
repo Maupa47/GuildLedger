@@ -72,7 +72,7 @@ check(calls[#calls][2] == true, "and while Forever's only Who list, LFGWhoListFr
 LFGWhoListFrame = nil
 
 -- The roster's Who goes through it.
-local f = assert(io.open(ADDON .. "/UI/RosterFrame.lua", "rb"))
+local f = assert(io.open(ADDON .. "/Features/Roster/RosterFrame.lua", "rb"))
 local src = f:read("*a")
 f:close()
 check(src:find("Compat.SendWho%(AmazingHub.Compat.WhoExact%(") ~= nil and not src:find('SendWho%("n%-" %.%.'),

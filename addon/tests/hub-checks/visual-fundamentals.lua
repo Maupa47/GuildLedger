@@ -21,14 +21,14 @@ local function check(cond, what)
 end
 
 local FILES = {
-  "UI/CommunityPanel.lua", "UI/CalendarPanel.lua", "UI/JournalPanel.lua",
-  "Modules/Bulletin.lua", "Modules/Polls.lua", "Modules/CallToArms.lua",
+  "Features/Guild/CommunityPanel.lua", "Features/Raids/CalendarPanel.lua", "Features/Journal/JournalPanel.lua",
+  "Features/Guild/Bulletin.lua", "Features/Guild/Polls.lua", "Features/Guild/CallToArms.lua",
   "UI/FeaturePanels.lua",
-  "UI/LootWindow.lua", "Modules/LootMaster.lua", "UI/PointsPanel.lua", "UI/CorePanel.lua", "UI/AuditPanel.lua",
-  "UI/RaiderPanel.lua", "UI/RaidToolsPanel.lua", "UI/LootCouncil.lua",
-  "UI/GroupsPanel.lua", "UI/ManagementPanel.lua", "UI/WebPanel.lua",
-  "UI/RaidPlanPanel.lua", "UI/ProfessionsPanel.lua", "UI/RecipesPanel.lua", "UI/CraftFinder.lua",
-  "UI/ModAlerts.lua", "UI/RemindPanel.lua",
+  "Features/Loot/LootWindow.lua", "Features/Loot/LootMaster.lua", "Features/Loot/PointsPanel.lua", "Features/Raids/CorePanel.lua", "Features/Raids/AuditPanel.lua",
+  "Features/Raids/RaiderPanel.lua", "Features/Raids/RaidToolsPanel.lua", "Features/Loot/UI/LootCouncil.lua",
+  "Features/Groups/GroupsPanel.lua", "Features/Leadership/ManagementPanel.lua", "Features/Web/WebPanel.lua",
+  "Features/Raids/RaidPlanPanel.lua", "Features/Crafts/ProfessionsPanel.lua", "Features/Crafts/RecipesPanel.lua", "Features/Crafts/CraftFinder.lua",
+  "Features/Leadership/UI/ModAlerts.lua", "Features/Leadership/RemindPanel.lua",
 }
 
 -- Each rule: a Lua pattern a line must not match, and what it means.

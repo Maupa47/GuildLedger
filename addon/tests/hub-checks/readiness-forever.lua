@@ -1,5 +1,5 @@
 -- Readiness on WoW: Forever (issue #206), run against the real Core/Core.lua, Core/Compat.lua,
--- Core/Utils.lua and Modules/Readiness.lua.
+-- Core/Utils.lua and Features/Raids/Readiness.lua.
 --
 -- Forever has no attunements, so the door to a raid is level 60: a character at 30 in full gear is
 -- not ready, and a 60 without the addon is, by level only. The guild's minimum item level and a
@@ -71,7 +71,7 @@ local function load(game)
   dofile(ADDON .. "/Core/Core.lua")
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Utils.lua")
-  dofile(ADDON .. "/Modules/Readiness.lua")
+  dofile(ADDON .. "/Features/Raids/Readiness.lua")
   AmazingHub.db = { members = {}, settings = {} }
   AmazingHub.SyncService = { Publish = function(_, dom, act, data, opts) published[#published + 1] = { dom = dom, act = act, data = data, rev = opts.rev } end }
   function AmazingHub:IsOfficer() return self.officer end

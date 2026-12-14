@@ -1,7 +1,7 @@
 -- Other addons, K3/K4 (docs/dev/archive/compat-instructions.md 9): the guards in the real Core/Core.lua and
 -- Core/Compat.lua
--- (our patches, docs/dev/archive/HUB_PATCHES.md), the black box (UI/CompatGuard.lua), the self-repair ladder
--- (UI/CompatLadder.lua) and the launcher (UI/CompatLauncher.lua), on a stubbed client.
+-- (our patches, docs/dev/archive/HUB_PATCHES.md), the black box (Features/Compat/CompatGuard.lua), the self-repair ladder
+-- (Features/Compat/CompatLadder.lua) and the launcher (Features/Compat/CompatLauncher.lua), on a stubbed client.
 -- Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
@@ -82,9 +82,9 @@ AmazingHub.State = AmazingHub.State or {}
 AmazingHub.State.errors = AmazingHub.State.errors or {}
 local printed = {}
 function AmazingHub:Print(m) printed[#printed + 1] = m end
-dofile(ADDON .. "/UI/CompatGuard.lua")
-dofile(ADDON .. "/UI/CompatLadder.lua")
-dofile(ADDON .. "/UI/CompatLauncher.lua")
+dofile(ADDON .. "/Features/Compat/CompatGuard.lua")
+dofile(ADDON .. "/Features/Compat/CompatLadder.lua")
+dofile(ADDON .. "/Features/Compat/CompatLauncher.lua")
 local G, Ladder = AmazingHub.CompatGuard, AmazingHub.Ladder
 AmazingHubDB = {}
 

@@ -36,7 +36,7 @@ for idx = 1, 13 do
 end
 check(select(2, g:Cell(13)) == 4 and select(2, g:Cell(1)) == 0, "the first chip is on the top row, the last on the bottom")
 
-local roster = io.open(ADDON .. "/UI/RosterFrame.lua", "rb"):read("*a")
+local roster = io.open(ADDON .. "/Features/Roster/RosterFrame.lua", "rb"):read("*a")
 check(roster:find("UI:ChipGrid(#CLASS_ORDER", 1, true) ~= nil, "the roster rail lays its chips out with the grid")
 
 print(("retail-rail: %d checks passed"):format(checks))

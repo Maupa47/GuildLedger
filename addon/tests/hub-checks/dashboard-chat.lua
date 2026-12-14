@@ -1,4 +1,4 @@
--- The Now cards' guild chat (issue #126), run against the real UI/Dashboard.lua and the Helpers it
+-- The Now cards' guild chat (issue #126), run against the real Features/Now/Dashboard.lua and the Helpers it
 -- draws with, on hub-checks/dashboard-layout.lua's stub client (#377).
 --
 -- The big card under the others was "Guild activity", which repeated the Activity column beside

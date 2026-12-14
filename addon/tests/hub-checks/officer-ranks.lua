@@ -1,6 +1,6 @@
 -- The guild's officer threshold, and the channel for the officer messages left (issue #81),
--- run against the real Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Modules/CommSystem.lua
--- and Modules/SyncService.lua.
+-- run against the real Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Core/CommSystem.lua
+-- and Core/SyncService.lua.
 --
 -- officerMaxRank was each account's own setting: an officer who ticked an "Officer Alt" rank
 -- made that alt an officer on their account only, and since #78 every officer message from
@@ -67,9 +67,9 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CommSystem.lua")
-dofile(ADDON .. "/Modules/SyncService.lua")
-dofile(ADDON .. "/Modules/AltSync.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
+dofile(ADDON .. "/Core/SyncService.lua")
+dofile(ADDON .. "/Features/Roster/AltSync.lua")
 local CS, SS = AmazingHub.CommSystem, AmazingHub.SyncService
 CS.pendingMessages = CS.pendingMessages or {}
 local sent = {}

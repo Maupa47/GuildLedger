@@ -1,6 +1,6 @@
 -- One window (issue #14), run against the real Core/Core.lua, Core/Compat.lua,
 -- Core/Data.lua, Core/Commands.lua, UI/Helpers.lua, UI/Layout.lua,
--- UI/FeatureRegistry.lua, UI/Window.lua, UI/Agora.lua, UI/CalendarPanel.lua,
+-- UI/FeatureRegistry.lua, UI/Window.lua, Features/Now/Agora.lua, Features/Raids/CalendarPanel.lua,
 -- UI/Minimap.lua and UI/Features.lua under a stub frame API.
 --
 -- The slash commands, the minimap button and menu, the guild-frame hook and its
@@ -295,8 +295,8 @@ local UI, C = AmazingHub.UI, AmazingHub.Colors
 UI:RegisterFeature({ id = "tbcOnly", label = "TBC only", order = 200, tbc = true, build = function() end })
 UI:RegisterFeature({ id = "boom", label = "Boom", order = 210, build = function() error("boom") end })
 dofile(ADDON .. "/UI/Window.lua")
-dofile(ADDON .. "/UI/Agora.lua")
-dofile(ADDON .. "/UI/CalendarPanel.lua")
+dofile(ADDON .. "/Features/Now/Agora.lua")
+dofile(ADDON .. "/Features/Raids/CalendarPanel.lua")
 dofile(ADDON .. "/UI/Minimap.lua")
 dofile(ADDON .. "/UI/Features.lua")
 local A = UI.Agora
@@ -471,8 +471,8 @@ check(BINDING_HEADER_AMAZINGHUB == "Amazing Hub" and BINDING_NAME_AMAZINGHUB_TOG
 local bindings = read("Bindings.xml")
 check(bindings:find('name="AMAZINGHUB_TOGGLE"', 1, true) and bindings:find('category="ADDONS"', 1, true)
   and bindings:find("AmazingHub:ToggleRoster()", 1, true), "the key binding, in the AddOns category, opens the window")
-check(read("Modules/Digest.lua"):find("AmazingHub:ToggleRoster()", 1, true)
-  and read("UI/Onboarding.lua"):find('OpenWindow("settings")', 1, true),
+check(read("Features/Now/Digest.lua"):find("AmazingHub:ToggleRoster()", 1, true)
+  and read("Features/Tour/Onboarding.lua"):find('OpenWindow("settings")', 1, true),
   "the digest and onboarding open the window through the same calls")
 
 do
@@ -1332,13 +1332,13 @@ end
 
 -- The calendar filter, through the real Guild tab and the real calendar.
 do
-  dofile(ADDON .. "/Modules/CallToArms.lua")   -- the TOC loads it before the panel
+  dofile(ADDON .. "/Features/Guild/CallToArms.lua")   -- the TOC loads it before the panel
   dofile(ADDON .. "/Modules/AllianceChat.lua")
-  dofile(ADDON .. "/Modules/GuildChat.lua")
+  dofile(ADDON .. "/Features/Guild/GuildChat.lua")
   AmazingHub.CallToArms:Initialize()
-  dofile(ADDON .. "/UI/CommunityPanel.lua")
+  dofile(ADDON .. "/Features/Guild/CommunityPanel.lua")
   -- The Guild tab's Journal and Achievements sub-tabs draw with the real panels (#367).
-  dofile(ADDON .. "/UI/JournalPanel.lua")
+  dofile(ADDON .. "/Features/Journal/JournalPanel.lua")
   -- Cleanup C3 step 3b (2026-12-12): UI/AchievementsPanel.lua is gone. This script stops at an earlier, known
   -- failure (EXPECTED_FAIL in addon/tests/test_hub.py), so what follows never runs; whoever fixes that failure
   -- removes the Achievements parts below too (docs/dev/OPEN.md, Cleanup leftovers).
@@ -1941,7 +1941,7 @@ end
 -- ── What is gone, and who opens what ────────────────────────────────────
 do
   local toc = read("AmazingHub.toc")
-  check(not toc:find("Hub.lua", 1, true) and toc:find("UI\\Agora.lua", 1, true), "the hub is out of the TOC and Now is in it")
+  check(not toc:find("Hub.lua", 1, true) and toc:find("Features\\Now\\Agora.lua", 1, true), "the hub is out of the TOC and Now is in it")
   local sources = {}
   for line in toc:gmatch("[^\r\n]+") do
     if line:match("%.lua$") and not line:match("^Libs") and not line:match("^#") then
@@ -1953,32 +1953,32 @@ do
     "UI:ToggleWindow(", "UI:CloseAllWindows(", "UI:IsWindowOpen(", "UI:RaiseWindow(", 'VisibleFeatures("hub")', "def.hub" }) do
     check(not all:find(stale, 1, true), "nothing refers to " .. stale)
   end
-  for _, p in ipairs({ "UI/ManagementPanel.lua", "UI/AuditPanel.lua", "UI/RaidToolsPanel.lua", "UI/CommunityPanel.lua",
+  for _, p in ipairs({ "Features/Leadership/ManagementPanel.lua", "Features/Raids/AuditPanel.lua", "Features/Raids/RaidToolsPanel.lua", "Features/Guild/CommunityPanel.lua",
     "UI/AlliancePanel.lua" }) do
     check(read(p):find("parent.SelectSub = selectSub", 1, true), p .. " exposes its sub-tabs")
   end
-  local rf = read("UI/RosterFrame.lua")
+  local rf = read("Features/Roster/RosterFrame.lua")
   check(rf:find("root.SelectSub = selectSub", 1, true) and rf:find("container.SelectSub = SetSubTab", 1, true),
     "recruitment and raids expose their sub-tabs")
   check(rf:find("local SUB_H = 28", 1, true), "the Raids sub-tab bar is 28px like the others")
   -- Building these panels would pull in most of the addon; their bars are checked where they are made.
   for _, bars in ipairs({
-    { "UI/ManagementPanel.lua", "local TAB_H = 28", "    bar:SetSize(400, TAB_H)\n    UI:StyleSubTabBar(bar)\n", "UI:CreateTab(bar, t.label, TAB_MIN_W, true)" },
-    { "UI/AuditPanel.lua", "    bar:SetHeight(28)\n    UI:StyleSubTabBar(bar)\n", "UI:CreateTab(bar, t.label, 130, true)" },
-    { "UI/RaidToolsPanel.lua", "    bar:SetHeight(28)\n    UI:StyleSubTabBar(bar)\n", "UI:CreateTab(bar, t.label, 130, true)" },
+    { "Features/Leadership/ManagementPanel.lua", "local TAB_H = 28", "    bar:SetSize(400, TAB_H)\n    UI:StyleSubTabBar(bar)\n", "UI:CreateTab(bar, t.label, TAB_MIN_W, true)" },
+    { "Features/Raids/AuditPanel.lua", "    bar:SetHeight(28)\n    UI:StyleSubTabBar(bar)\n", "UI:CreateTab(bar, t.label, 130, true)" },
+    { "Features/Raids/RaidToolsPanel.lua", "    bar:SetHeight(28)\n    UI:StyleSubTabBar(bar)\n", "UI:CreateTab(bar, t.label, 130, true)" },
     { "UI/AlliancePanel.lua", "    bar:SetSize(400, 28)\n    UI:StyleSubTabBar(bar)\n", "UI:CreateTab(bar, t.label, TAB_MIN_W, true)" },
-    { "UI/RosterFrame.lua", "    bar:SetSize(300, 28)\n    UI:StyleSubTabBar(bar)\n", "UI:CreateTab(bar, t.label, 90, true)" },
-    { "UI/RosterFrame.lua", "subBar:SetHeight(SUB_H)", "    UI:StyleSubTabBar(subBar)\n", "UI:CreateTab(subBar, st.label, 110, true)" },
+    { "Features/Roster/RosterFrame.lua", "    bar:SetSize(300, 28)\n    UI:StyleSubTabBar(bar)\n", "UI:CreateTab(bar, t.label, 90, true)" },
+    { "Features/Roster/RosterFrame.lua", "subBar:SetHeight(SUB_H)", "    UI:StyleSubTabBar(subBar)\n", "UI:CreateTab(subBar, st.label, 110, true)" },
   }) do
     local src = read(bars[1]):gsub("\r\n", "\n")
     local ok = true
     for i = 2, #bars do if not src:find(bars[i], 1, true) then ok = false end end
     check(ok, bars[1] .. ": a 28px sub-tab bar on panel, its tabs with the 1px rule (" .. bars[#bars] .. ")")
   end
-  check(read("UI/CommunityPanel.lua"):find("info.panel.ApplyFilter", 1, true)
-    and read("UI/CalendarPanel.lua"):find("panel.ApplyFilter = function(when)", 1, true),
+  check(read("Features/Guild/CommunityPanel.lua"):find("info.panel.ApplyFilter", 1, true)
+    and read("Features/Raids/CalendarPanel.lua"):find("panel.ApplyFilter = function(when)", 1, true),
     "the Guild tab hands a deep link's day to the calendar")
-  check(read("UI/Dashboard.lua"):find("UI:OpenWindow(tabKey, subKey)", 1, true), "the home cards open tabs through OpenWindow")
+  check(read("Features/Now/Dashboard.lua"):find("UI:OpenWindow(tabKey, subKey)", 1, true), "the home cards open tabs through OpenWindow")
 end
 
 -- ── In-game self-tests that need no live client ─────────────────────────

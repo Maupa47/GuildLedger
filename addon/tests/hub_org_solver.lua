@@ -1,4 +1,4 @@
--- Raid organisation O1 (addon/AmazingHub/UI/OrgSolver.lua): hand-made cases with
+-- Raid organisation O1 (addon/AmazingHub/Features/Raids/OrgSolver.lua): hand-made cases with
 -- the expected plan spelled out. Synthetic names only. Run by addon/tests/test_hub.py with ADDON = the hub folder.
 ADDON = ADDON or "."
 
@@ -6,7 +6,7 @@ local function check(cond, what)
   if not cond then error("FAIL: " .. what, 0) end
 end
 
-local S = dofile(ADDON .. "/UI/OrgSolver.lua")
+local S = dofile(ADDON .. "/Features/Raids/OrgSolver.lua")
 check(type(S) == "table" and S.Solve, "solver loaded")
 
 -- A player: id, class, roles, avail; one raid size (10) and one night a week unless said otherwise.

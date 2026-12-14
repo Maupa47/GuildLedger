@@ -1,4 +1,4 @@
--- Events that repeat in the addon's calendar (issue #267), run against the real Modules/Calendar.lua
+-- Events that repeat in the addon's calendar (issue #267), run against the real Features/Raids/Calendar.lua
 -- under stubbed WoW APIs.
 --
 -- "Every Tuesday, every other day, every 3rd Friday, every 1st of the month." A series is plain
@@ -53,7 +53,7 @@ AmazingHub.SyncService = {
   ShouldApply = function() return true end,
   SetRevision = function() end,
 }
-dofile(ADDON .. "/Modules/Calendar.lua")
+dofile(ADDON .. "/Features/Raids/Calendar.lua")
 local Cal = AmazingHub.Calendar
 local function dayOf(ts) return os.date("%Y-%m-%d %H:%M", ts) end
 

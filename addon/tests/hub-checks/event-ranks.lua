@@ -1,5 +1,5 @@
 -- Who creates calendar events, and the dungeon's five (issue #283), run against the real Core/Core.lua,
--- Core/Compat.lua, Core/Utils.lua, Modules/CommSystem.lua, Modules/SyncService.lua and Modules/Calendar.lua.
+-- Core/Compat.lua, Core/Utils.lua, Core/CommSystem.lua, Core/SyncService.lua and Features/Raids/Calendar.lua.
 --
 -- Only an officer could create an event, and the guild's other clients dropped any event write that
 -- did not come from one. The guild now says which ranks create events, stamped and published like the
@@ -65,8 +65,8 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CommSystem.lua")
-dofile(ADDON .. "/Modules/SyncService.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
+dofile(ADDON .. "/Core/SyncService.lua")
 local CS, SS = AmazingHub.CommSystem, AmazingHub.SyncService
 CS.pendingMessages = CS.pendingMessages or {}
 local sent = {}
@@ -83,7 +83,7 @@ local function deliver(msg, sender, channel)
 end
 
 function strtrim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
-dofile(ADDON .. "/Modules/Calendar.lua")
+dofile(ADDON .. "/Features/Raids/Calendar.lua")
 local Cal = AmazingHub.Calendar
 
 -- ── 1. A dungeon is five ─────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 -- The "No player named" line of AmazingHub's own addon whispers (issue #326), run against the real Core/Core.lua,
--- Core/Compat.lua, Core/Utils.lua and Modules/CommSystem.lua under a stubbed WoW: Forever
+-- Core/Compat.lua, Core/Utils.lua and Core/CommSystem.lua under a stubbed WoW: Forever
 -- client, on a fake mesh and a fake clock.
 --
 -- An addon whisper to somebody who logged off a moment ago makes the client print ERR_CHAT_PLAYER_NOT_FOUND_S, once
@@ -162,7 +162,7 @@ dofile(ADDON .. "/Core/Config.lua")
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CommSystem.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
 check(not AmazingHub.Client.isAnniversary and not AmazingHub.Client.isRetail and AmazingHub.Client.has.surnames,
       "the stub is WoW: Forever, with surnames")
 
@@ -279,6 +279,6 @@ for _, rel in ipairs(G.files(ADDON)) do
   end
 end
 check(#misses == 0, "every addon whisper notes its target first (AmazingHub:NoteWhisper): " .. table.concat(misses, ", "))
-check((perFile["Modules/CommSystem.lua"] or 0) >= 1, "and the scan sees the whispers it guards: CommSystem's")
+check((perFile["Core/CommSystem.lua"] or 0) >= 1, "and the scan sees the whispers it guards: CommSystem's")
 
 print(("whisper-not-found: %d checks passed"):format(checks))

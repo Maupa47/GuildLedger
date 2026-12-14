@@ -1,5 +1,5 @@
 -- The member sheet's stats on retail (issue #184), run against the real Core/Compat.lua and
--- Modules/DataCollector.lua under a stubbed retail client and a stubbed WoW: Forever one.
+-- Core/DataCollector.lua under a stubbed retail client and a stubbed WoW: Forever one.
 --
 -- The sheet showed the classic HP, MP, STR, AGI, STA, INT and SPI everywhere, and asked UnitStat for
 -- a fifth stat (spirit) retail does not have. Retail's character sheet is the spec's primary stat,
@@ -59,9 +59,9 @@ local function load(retail)
   function GetVersatilityBonus(cr) return cr == 29 and 1 or 0 end
   AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), SelfTest = { Register = function() end } }
   dofile(ADDON .. "/Core/Compat.lua")
-  dofile(ADDON .. "/Modules/DataCollector.lua")
+  dofile(ADDON .. "/Core/DataCollector.lua")
   AmazingHub.UI, AmazingHub.Colors = {}, {}
-  dofile(ADDON .. "/UI/MemberDetail.lua")
+  dofile(ADDON .. "/Features/Roster/MemberDetail.lua")
   return AmazingHub.DataCollector, AmazingHub.Compat
 end
 
@@ -121,7 +121,7 @@ sheet = cells(s)
 check(sheet == "HP=500000 MP=250000 STR=1100 AGI=9000 STA=40000 INT=1200 SPI=300",
   "Forever's sheet keeps its seven (" .. sheet .. ")")
 
-local f = assert(io.open(ADDON .. "/UI/MemberDetail.lua", "rb"))
+local f = assert(io.open(ADDON .. "/Features/Roster/MemberDetail.lua", "rb"))
 local md = f:read("*a")
 f:close()
 check(md:find("AmazingHub:MemberStatCells(data.stats)", 1, true) and md:find("value:SetText(stat.text)", 1, true),

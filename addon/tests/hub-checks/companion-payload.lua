@@ -155,7 +155,7 @@ local onGuildDB = true
 function AmazingHub:IsOnGuildDB() return onGuildDB end
 
 -- The real audit: the export asks it which slot needs an enchant, as the member sheet does (issue #182).
-dofile(ADDON .. "/Modules/GearAudit.lua")
+dofile(ADDON .. "/Features/Raids/GearAudit.lua")
 
 AmazingHub.RaidTracker = {
   GetAttendance25ManPercent = function(_, key)
@@ -219,7 +219,7 @@ AmazingHub.LootTracker = {
 }
 
 dofile(ADDON .. "/Libs/LibDeflate.lua")
-dofile(ADDON .. "/Modules/CompanionExport.lua")
+dofile(ADDON .. "/Features/Web/CompanionExport.lua")
 
 -- The payload says which game the client is, so the site can build a Forever guild's
 -- keys itself and refuse a roster from the other game (the site's specs/036).
@@ -289,7 +289,7 @@ AmazingHub.db.professions = {
     [165] = { rank = 285, max = 300, spec = 10656, n = 3, h = 1, recipes = { 3304, 2657 }, extra = { 999001 } } } },
   ["Fulano-Firemaw"] = { src = "native", ts = 1, profs = { [171] = {} } },
 }
-dofile(ADDON .. "/Modules/Professions.lua")
+dofile(ADDON .. "/Features/Crafts/Professions.lua")
 local forever = AmazingHub.Companion:BuildPayload()
 local byKey = {}
 for _, m in ipairs(forever.members) do byKey[m.key] = m end

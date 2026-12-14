@@ -1,5 +1,5 @@
 -- Public note writes (issue #5), run against the real Core/Core.lua,
--- Core/Compat.lua, Core/Utils.lua and Modules/NoteCommand.lua under a
+-- Core/Compat.lua, Core/Utils.lua and Features/Roster/NoteCommand.lua under a
 -- stubbed guild roster.
 --
 -- TBC Anniversary 2.5.6 documents C_GuildInfo.SetNote(guid, note, isPublic)
@@ -47,7 +47,7 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return "«" .. k 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/NoteCommand.lua")
+dofile(ADDON .. "/Features/Roster/NoteCommand.lua")
 local Compat, NoteCommand = AmazingHub.Compat, AmazingHub.NoteCommand
 local logged = {}
 AmazingHub.GuildManager = { LogAction = function(_, action, who, what) logged[#logged + 1] = { action, who, what } end }

@@ -97,7 +97,7 @@ def test_messages_of_removed_features_are_dropped():
 
 
 def test_guild_chat_feed_groups_lines():
-    """The guild chat feed's grouping, copied from the removed AllianceChat into UI/CommunityPanel.lua (C3 step 3c),
+    """The guild chat feed's grouping, copied from the removed AllianceChat into Features/Guild/CommunityPanel.lua (C3 step 3c),
     holds the four cases of its old self-test (hub_chatfeed.lua)."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_chatfeed.lua"), HUB) == "ok"
@@ -106,18 +106,20 @@ def test_guild_chat_feed_groups_lines():
 def test_ledger_tab_is_built_in():
     toc = (HUB / "AmazingHub.toc").read_text("utf-8")
     assert toc.rstrip().endswith(
-        "UI\\PackMigrate.lua\nUI\\PackTweaks.lua\nUI\\TableSort.lua\nUI\\ChatTag.lua\nUI\\WishImport.lua\nUI\\LedgerPanel.lua\nUI\\SettingsPlus.lua\nUI\\Windows.lua\nUI\\Links.lua\nUI\\ClearBox.lua\nUI\\Materials.lua\nUI\\Joined.lua\nUI\\SearchBox.lua\nUI\\OrderWhisper.lua\nUI\\WhisperBox.lua\nUI\\NowWidgets.lua\nUI\\StyleProbe.lua\nUI\\StyleForever.lua\nUI\\StyleKit.lua\nUI\\StyleWire.lua\nUI\\CompatGuard.lua\nUI\\CompatLadder.lua\nUI\\CompatLauncher.lua\nUI\\ServerClock.lua\nUI\\OrgSolver.lua\nUI\\Org.lua\nUI\\OrgPool.lua\nUI\\OrgPlan.lua\nUI\\OrgPlanning.lua\nUI\\OrgDraft.lua\nUI\\OrgWeek.lua\nUI\\OrgNight.lua\nUI\\OrgPanel.lua\nUI\\LootPack.lua\nUI\\LootScreens.lua\nUI\\LootAlts.lua\nUI\\Tour.lua\nUI\\Guest.lua\nData\\ItemCatalog.lua\nUI\\ItemCatalog.lua\nData\\RecipeLearn.lua\nUI\\RecipeSkill.lua\nUI\\TrainerSeen.lua\nUI\\DropSeen.lua\nData\\ItemSources.lua\nUI\\ItemDB.lua\nUI\\ItemCard.lua\nUI\\DropShare.lua\nUI\\RaidFixes.lua\nUI\\Names.lua\nUI\\RaidNews.lua")
+        "Features\\Pack\\PackMigrate.lua\nFeatures\\Pack\\PackTweaks.lua\nFeatures\\Pack\\TableSort.lua\nFeatures\\Roster\\ChatTag.lua\nFeatures\\Loot\\WishImport.lua\nFeatures\\Ledger\\LedgerPanel.lua\nFeatures\\Pack\\SettingsPlus.lua\nFeatures\\Pack\\Windows.lua\nFeatures\\Pack\\Links.lua\nFeatures\\Search\\ClearBox.lua\nFeatures\\Crafts\\Materials.lua\nFeatures\\Roster\\Joined.lua\nFeatures\\Search\\SearchBox.lua\nFeatures\\Crafts\\OrderWhisper.lua\nFeatures\\Pack\\WhisperBox.lua\nFeatures\\Now\\NowWidgets.lua\nUI\\Style\\StyleProbe.lua\nUI\\Style\\StyleForever.lua\nUI\\Style\\StyleKit.lua\nUI\\Style\\StyleWire.lua\nFeatures\\Compat\\CompatGuard.lua\nFeatures\\Compat\\CompatLadder.lua\nFeatures\\Compat\\CompatLauncher.lua\nFeatures\\Now\\ServerClock.lua\nFeatures\\Raids\\OrgSolver.lua\nFeatures\\Raids\\Org.lua\nFeatures\\Raids\\OrgPool.lua\nFeatures\\Raids\\OrgPlan.lua\nFeatures\\Raids\\OrgPlanning.lua\nFeatures\\Raids\\OrgDraft.lua\nFeatures\\Raids\\OrgWeek.lua\nFeatures\\Raids\\OrgNight.lua\nFeatures\\Raids\\OrgPanel.lua\nFeatures\\Loot\\LootPack.lua\nFeatures\\Loot\\LootScreens.lua\nFeatures\\Loot\\LootAlts.lua\nFeatures\\Tour\\Tour.lua\nFeatures\\Roster\\Guest.lua\nData\\ItemCatalog.lua\nFeatures\\Crafts\\ItemCatalog.lua\nData\\RecipeLearn.lua\nFeatures\\Crafts\\RecipeSkill.lua\nFeatures\\Crafts\\TrainerSeen.lua\nFeatures\\Crafts\\DropSeen.lua\nData\\ItemSources.lua\nFeatures\\Crafts\\ItemDB.lua\nFeatures\\Crafts\\ItemCard.lua\nFeatures\\Crafts\\DropShare.lua\nFeatures\\Raids\\RaidFixes.lua\nFeatures\\Roster\\Names.lua\nFeatures\\Raids\\RaidNews.lua")
 
 
 def test_luacheck_lints_exactly_our_own_hub_files():
-    """.luacheckrc lists our own hub files one by one (HUB_OURS; they share UI/ with upstream's panels). The list is
-    the TOC's "our own files" part (UI/ entries, in load order), so a new file of ours is linted too."""
+    """.luacheckrc lists our own hub files one by one (HUB_OURS; they share Features/ and UI/ with upstream's files).
+    The list is the TOC's "our own files" part (its Lua files but the generated Data\\ ones, in load order), so a new
+    file of ours is linted too."""
     toc = (HUB / "AmazingHub.toc").read_text("utf-8").split("# Amazing Forever Guild Pack (our own files)\n", 1)[1]
-    ours = [line[3:-4] for line in toc.splitlines() if line.startswith("UI\\") and line.endswith(".lua")]
+    ours = [line[:-4].replace("\\", "/") for line in toc.splitlines()
+            if line.endswith(".lua") and not line.startswith("Data\\")]
     rc = (ROOT / ".luacheckrc").read_text("utf-8")
-    listed = re.findall(r'"([A-Za-z]+)"', re.search(r"local HUB_OURS = \{(.*?)\}", rc, re.S).group(1))
+    listed = re.findall(r'"([A-Za-z/]+)"', re.search(r"local HUB_OURS = \{(.*?)\}", rc, re.S).group(1))
     assert len(ours) >= 48 and listed == ours
-    assert '"addon/AmazingHub/UI/" .. name .. ".lua"' in rc
+    assert '"addon/AmazingHub/" .. name .. ".lua"' in rc
 
 
 def test_no_upstream_names_left():
@@ -270,7 +272,7 @@ def test_table_sort_flips_and_keeps_the_table_order_until_a_heading_is_clicked()
             return { SetAllPoints = function() end, SetScript = function(self, _, fn) self.click = fn end }
         end
     """)
-    lua.execute((HUB / "UI" / "TableSort.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Pack/TableSort.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local T = AmazingHub.TableSort
         local function names(l) local o = {} for i, r in ipairs(l) do o[i] = r.name end return table.concat(o, ",") end
@@ -326,7 +328,7 @@ def test_wishlist_import_takes_the_bots_export_line():
                     mine[#mine + 1] = { itemId = id } end } }
         C_Timer = { After = function(_, fn) later[#later + 1] = fn end }
     """)
-    lua.execute((HUB / "UI" / "WishImport.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Loot/WishImport.lua").read_text("utf-8"))
     g = lua.globals()
     ok, msg = g.AmazingHub.WishImport.Import(line)
     assert ok is True and "1 new, 0 already" in msg and "rest follows" in msg  # 17076 not cached yet
@@ -354,8 +356,8 @@ def test_own_chat_tag_replaces_the_alt_tag_for_everyone_who_reads_it():
                                ["Old Hub"] = { name = "Old Hub" },
                                ["Quiet One"] = { chatTag = "Q", chatTagOff = true } } } }
     """)
-    lua.execute((HUB / "UI" / "ChatTag.lua").read_text("utf-8"))
-    lua.execute((HUB / "Modules" / "ChatTweaks.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Roster/ChatTag.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Roster/ChatTweaks.lua").read_text("utf-8"))
     T = lua.globals().AmazingHub.ChatTag
     assert T.Clean("  [Floy]  ") == "Floy"
     assert T.Clean("ÄÖÜäöüßéèàçñ€abcdef") == "ÄÖÜäöüßéèàçñ€abc"  # 16 characters, no cut inside a letter
@@ -390,7 +392,7 @@ def test_rank_arrows_only_below_your_own_rank():
         function GetGuildInfo() return "G", "Officer", myRank end
         function GuildControlGetNumRanks() return 6 end
     """)
-    lua.execute((HUB / "Modules" / "GuildManager.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Leadership/GuildManager.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local GM, o = AmazingHub.GuildManager, {}
         for r = 0, 5 do o[#o + 1] = r .. (GM:MayPromote(r) and "P" or "") .. (GM:MayDemote(r) and "D" or "") end
@@ -418,7 +420,7 @@ def test_saved_data_without_realm_is_copied_to_the_realm_key_once():
           ["Other-"] = { settings = { uiScale = 0.9 } },
         }
     """)
-    lua.execute((HUB / "UI" / "PackMigrate.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Pack/PackMigrate.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local M, db = AmazingHub.PackMigrate, AmazingHubDB
         local r = { M:MergeRealmless("Amazing-Realm", "Realm") }
@@ -464,7 +466,7 @@ def test_item_catalogue_reaches_the_wishlist_on_forever_only():
         lua.execute(f'AmazingHub = {{ Wishlist = {{ catalog = {{ [19019] = {{ name = "from the journal" }} }} }},'
                     f' Client = {{ game = "{game}" }} }}')
         lua.execute(data)
-        lua.execute((HUB / "UI" / "ItemCatalog.lua").read_text("utf-8"))
+        lua.execute((HUB / "Features/Crafts/ItemCatalog.lua").read_text("utf-8"))
         g = lua.globals()
         assert g.AmazingHubItemCatalog is None
         n = g.AmazingHub.Wishlist.catalogCount
@@ -524,7 +526,7 @@ def _frame_lua():
 
 
 def test_hub_windows_come_to_the_front_and_reopen_whole():
-    """H1 (W11) and H5 (W15): UI/Windows.lua."""
+    """H1 (W11) and H5 (W15): Features/Pack/Windows.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute(_frame_lua())
     lua.execute("""
@@ -540,7 +542,7 @@ def test_hub_windows_come_to_the_front_and_reopen_whole():
             ToggleMain = function(self) local f = self:GetMainWindow(); f:SetShown(not f:IsShown()) end,
         }
     """)
-    lua.execute((HUB / "UI" / "Windows.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Pack/Windows.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local UI, r = AmazingHub.UI, {}
         local p = NEW_FRAME(true)
@@ -570,7 +572,7 @@ def test_chat_annotation_defaults_apply_once():
         started = 0
         AmazingHub.ChatTweaks = { Initialize = function() started = started + 1 end }
     """)
-    lua.execute((HUB / "UI" / "PackTweaks.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Pack/PackTweaks.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local db, r = AmazingHub.db, {}
         AmazingHub.ChatTweaks:Initialize()
@@ -596,7 +598,7 @@ def test_short_alt_tag_on_again_and_from_the_points_alts():
         AmazingHub.ChatTweaks = { Initialize = function() end }
         AmazingHub.AltRoster = { ShortTag = function(_, key, links) return nil end }
     """)
-    lua.execute((HUB / "UI" / "PackTweaks.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Pack/PackTweaks.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local db, AR = AmazingHub.db, AmazingHub.AltRoster
         AmazingHub.ChatTweaks:Initialize()
@@ -619,7 +621,7 @@ def test_officers_are_ranks_zero_to_three():
         function AmazingHub:InitModules() return "ran" end
         function AmazingHub:SetOfficerMaxRank(n) sent[#sent + 1] = n; self.db.settings.officerMaxRank = n; return true end
     """)
-    lua.execute((HUB / "UI" / "PackTweaks.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Pack/PackTweaks.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local s, r = AmazingHub.db.settings, {}
         r[#r + 1] = AmazingHub:InitModules()
@@ -645,7 +647,7 @@ def test_officers_are_ranks_zero_to_three():
 
 
 def test_shift_click_links_the_tooltip_item_once():
-    """H7 (W17): UI/Links.lua links what the tooltip shows unless the row linked it itself."""
+    """H7 (W17): Features/Pack/Links.lua links what the tooltip shows unless the row linked it itself."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         T, linked, mouse = 10, {}, true
@@ -658,7 +660,7 @@ def test_shift_click_links_the_tooltip_item_once():
         AmazingHub = { Compat = { TooltipItem = function() return "Linen Cloth", tip end } }
         AmazingHub.RosterFrame = { IsShown = function() return true end, IsMouseOver = function() return mouse end }
     """)
-    lua.execute((HUB / "UI" / "Links.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Pack/Links.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local L, r = AmazingHub.PackLinks, {}
         r[#r + 1] = tostring(L.AfterClick(10))                -- a row with only a tooltip: linked
@@ -674,7 +676,7 @@ def test_shift_click_links_the_tooltip_item_once():
 
 
 def test_search_fields_get_a_clear_button():
-    """H3 (W13): UI/ClearBox.lua."""
+    """H3 (W13): Features/Search/ClearBox.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         local function widget()
@@ -708,7 +710,7 @@ def test_search_fields_get_a_clear_button():
             host.searchBox:HookScript("OnTextChanged", function(b) host.searchFilter = b:GetText() end)
         end
     """)
-    lua.execute((HUB / "UI" / "ClearBox.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Search/ClearBox.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local UI, r = AmazingHub.UI, {}
         local plain = UI:CreateInput(nil, 100, 22, { placeholder = "Search recipes" })
@@ -726,7 +728,7 @@ def test_search_fields_get_a_clear_button():
 
 
 def test_recipe_materials_show_the_guild_bank_count():
-    """H9 (W19): UI/Materials.lua."""
+    """H9 (W19): Features/Crafts/Materials.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         local function fs() return { t = "", SetText = function(s, t) s.t = t end, GetText = function(s) return s.t end } end
@@ -742,7 +744,7 @@ def test_recipe_materials_show_the_guild_bank_count():
             return d
         end
     """)
-    lua.execute((HUB / "UI" / "Materials.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Crafts/Materials.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local d = AmazingHub:CreateCraftDetail()
         d.recipe = { item = 2580 }
@@ -759,7 +761,7 @@ def test_recipe_materials_show_the_guild_bank_count():
 
 
 def test_join_dates_from_guildledger_fill_the_member_history_read_only():
-    """H10 (W21): UI/Joined.lua."""
+    """H10 (W21): Features/Roster/Joined.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         H = {
@@ -779,7 +781,7 @@ def test_join_dates_from_guildledger_fill_the_member_history_read_only():
         LEDGER = { Seen = 4000, Exact = 4000, Noted = 4000, Gone = 4000, Back = 2000, New = 4000, Stranger = 4000 }
         GuildLedgerAPI = { GetJoined = function(n) return LEDGER[n] and { t = LEDGER[n], estimated = true } end }
     """)
-    lua.execute((HUB / "UI" / "Joined.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Roster/Joined.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local MH, r = AmazingHub.MemberHistory, {}
         for _, k in ipairs({ "Seen", "Exact", "Noted", "Gone", "Back", "New", "Stranger" }) do
@@ -804,7 +806,7 @@ def test_join_dates_from_guildledger_fill_the_member_history_read_only():
 
 
 def test_title_bar_search_groups_its_results():
-    """H2 (W12): UI/SearchBox.lua's query, and the Settings index it reads (SettingsPlus)."""
+    """H2 (W12): Features/Search/SearchBox.lua's query, and the Settings index it reads (SettingsPlus)."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         opened = {}
@@ -841,7 +843,7 @@ def test_title_bar_search_groups_its_results():
         function GetNumGuildMembers() return #guild end
         function GetGuildRosterInfo(i) local g = guild[i]; return g[1], g[2], 1, g[3], g[4], nil, nil, nil, true, nil, g[5] end
     """)
-    lua.execute((HUB / "UI" / "SearchBox.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Search/SearchBox.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local S, r = AmazingHub.PackSearch, {}
         r[#r + 1] = tostring(#S.Query("l"))                    -- one letter: nothing
@@ -894,7 +896,7 @@ def test_whisper_box_drops_the_realm_of_a_member_key_on_forever():
 
 def test_whispers_never_write_into_the_chat_box():
     """0.9.2 (admin, 2026-12-05): a /ginvite typed after a hub whisper was blocked. Text an addon writes into the chat
-    box taints it, so every opener goes to the hub's own whisper box (UI/WhisperBox.lua)."""
+    box taints it, so every opener goes to the hub's own whisper box (Features/Pack/WhisperBox.lua)."""
     openers = re.compile(r"(?<![.\w:\"])(ChatFrame_OpenChat|ChatFrame_SendTell)(?!\w)")
     for f in HUB.rglob("*.lua"):
         rel = f.relative_to(HUB).as_posix()
@@ -914,7 +916,7 @@ def test_whispers_never_write_into_the_chat_box():
         function AmazingHub:WhisperTarget(n) return (n:gsub(" ", "-")) end
         function AmazingHub:ShowDialog(which, a, b, data) shown[#shown + 1] = { which = which, a = a, data = data }; return {} end
     """)
-    lua.execute((HUB / "UI" / "WhisperBox.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Pack/WhisperBox.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local r = {}
         AmazingHub.PackWhisperOpenChat("/w Ana-Lima Can you craft it?")
@@ -933,7 +935,7 @@ def test_whispers_never_write_into_the_chat_box():
 
 
 def test_order_to_one_crafter_whispers_them_and_to_anyone_does_not():
-    """Round H-b (2026-11-26): UI/OrderWhisper.lua."""
+    """Round H-b (2026-11-26): Features/Crafts/OrderWhisper.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         sent = {}
@@ -946,7 +948,7 @@ def test_order_to_one_crafter_whispers_them_and_to_anyone_does_not():
         }
         function AmazingHub:WhisperTarget(n) return (n:gsub(" ", "-")) end
     """)
-    lua.execute((HUB / "UI" / "OrderWhisper.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Crafts/OrderWhisper.lua").read_text("utf-8"))
     lua.execute('AmazingHub.CraftOrders:Place(2570, { n = 2, to = "Floyd Mainchar-Realm" })'
                 '; AmazingHub.CraftOrders:Place(2570, { n = 1 })')
     sent = list(lua.eval("sent").values())
@@ -956,7 +958,7 @@ def test_order_to_one_crafter_whispers_them_and_to_anyone_does_not():
 
 
 def test_opened_recipe_lists_its_recipe_and_what_teaches_it():
-    """Round H-b: UI/Materials.lua's two link lines."""
+    """Round H-b: Features/Crafts/Materials.lua's two link lines."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         AmazingHub = {
@@ -965,7 +967,7 @@ def test_opened_recipe_lists_its_recipe_and_what_teaches_it():
             Wishlist = { catalog = { [7000] = { name = "Plans: Copper Bracers" } } },
         }
     """)
-    lua.execute((HUB / "UI" / "Materials.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Crafts/Materials.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local M, r = AmazingHub.PackMaterials, {}
         for _, rec in ipairs({ { recipeId = 2387, recipeItem = 6270 }, { recipeId = 2662, recipeItem = 7000 }, { recipeId = 7418 } }) do
@@ -983,7 +985,7 @@ def test_opened_recipe_lists_its_recipe_and_what_teaches_it():
 
 
 def test_now_page_is_a_grid_of_widgets_the_player_chooses():
-    """0.8.0: UI/NowWidgets.lua. Which widgets show, how many in a row, how tall."""
+    """0.8.0: Features/Now/NowWidgets.lua. Which widgets show, how many in a row, how tall."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         local settings = {}
@@ -1006,7 +1008,7 @@ def test_now_page_is_a_grid_of_widgets_the_player_chooses():
         function AmazingHub.UI:GetFeature(id) return id end
         function AmazingHub:CreateNowPanel() end
     """)
-    lua.execute((HUB / "UI" / "NowWidgets.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Now/NowWidgets.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local N, r = AmazingHub.NowWidgets, {}
         local cards = {}
@@ -1077,7 +1079,7 @@ def test_now_page_builds_places_and_fills_its_widgets():
 
 
 def test_style_probe_lists_each_candidate_once_and_marks_what_is_missing():
-    """Redesign R0 (docs/dev/archive/ui-redesign-instructions.md): UI/StyleProbe.lua."""
+    """Redesign R0 (docs/dev/archive/ui-redesign-instructions.md): UI/Style/StyleProbe.lua."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         local settings, applied = {}, nil
@@ -1093,7 +1095,7 @@ def test_style_probe_lists_each_candidate_once_and_marks_what_is_missing():
                      sliceData = name == "Profession-overview-Card" and {} or nil }
         end }
     """)
-    lua.execute((HUB / "UI" / "StyleProbe.lua").read_text("utf-8"))
+    lua.execute((HUB / "UI/Style/StyleProbe.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local P = AmazingHub.StyleProbe
         local rows, missing = P.Rows()
@@ -1121,7 +1123,7 @@ def test_style_probe_lists_each_candidate_once_and_marks_what_is_missing():
 
 
 def test_forever_chrome_stock_frame_parchment_emblem_and_folded_bar():
-    """Redesign R1 (docs/dev/archive/ui-redesign-instructions.md): UI/StyleForever.lua."""
+    """Redesign R1 (docs/dev/archive/ui-redesign-instructions.md): UI/Style/StyleForever.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_chrome.lua"), HUB) == "ok"
 
@@ -1139,13 +1141,13 @@ def test_generated_art_is_what_the_script_makes(tmp_path):
 
 
 def test_forever_components_states_fallbacks_and_the_kit_page():
-    """Redesign R2 (docs/dev/archive/ui-redesign-instructions.md 5): UI/StyleKit.lua, AmazingHubDev/Kit.lua."""
+    """Redesign R2 (docs/dev/archive/ui-redesign-instructions.md 5): UI/Style/StyleKit.lua, AmazingHubDev/Kit.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_kit.lua"), HUB) == "ok"
 
 
 def test_forever_look_reaches_every_screen_through_the_factories():
-    """Redesign R3 to R5 (docs/dev/archive/ui-redesign-instructions.md 6.1): UI/StyleWire.lua."""
+    """Redesign R3 to R5 (docs/dev/archive/ui-redesign-instructions.md 6.1): UI/Style/StyleWire.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_wire.lua"), HUB) == "ok"
 
@@ -1191,19 +1193,19 @@ def test_compat_lab_switches_sets_records_steps_bisects_and_restores():
 
 
 def test_raid_signup_checks_merges_relays_and_receipts():
-    """Raid organisation O2 (docs/dev/archive/organisation-instructions.md): UI/Org.lua."""
+    """Raid organisation O2 (docs/dev/archive/organisation-instructions.md): Features/Raids/Org.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_org.lua"), HUB) == "ok"
 
 
 def test_raid_planning_pool_numbers_settings_leads_digest_and_want():
-    """Raid organisation O3: UI/OrgPool.lua and the cfg, leads, digest and want of Org.lua."""
+    """Raid organisation O3: Features/Raids/OrgPool.lua and the cfg, leads, digest and want of Org.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_org_plan.lua"), HUB) == "ok"
 
 
 def test_raid_week_draft_rules_publish_answers_backups_and_catch_up():
-    """Raid organisation O4: UI/OrgPlan.lua and OrgDraft.lua's Propose."""
+    """Raid organisation O4: Features/Raids/OrgPlan.lua and OrgDraft.lua's Propose."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_org_week.lua"), HUB) == "ok"
 
@@ -1215,13 +1217,13 @@ def test_item_database():
 
 
 def test_one_loot_system_for_the_whole_guild():
-    """Loot L1 (docs/dev/archive/loot-instructions.md): UI/LootPack.lua against the hub's real loot modules."""
+    """Loot L1 (docs/dev/archive/loot-instructions.md): Features/Loot/LootPack.lua against the hub's real loot modules."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_loot.lua"), HUB) == "ok"
 
 
 def test_loot_window_hides_what_is_not_the_guilds_rule(tmp_path):
-    """Loot L2: the real Loot window with UI/LootPack.lua, on upstream's own client stub (the part of
+    """Loot L2: the real Loot window with Features/Loot/LootPack.lua, on upstream's own client stub (the part of
     hub-checks/loot-window.lua before its checks), as a member and as an officer."""
     lj = _luajit()
     up = (CHECKS / "loot-window.lua").read_text(encoding="utf-8")
@@ -1233,7 +1235,7 @@ def test_loot_window_hides_what_is_not_the_guilds_rule(tmp_path):
 
 
 def test_the_tour_once_per_account_and_on_command():
-    """0.9.0: UI/Tour.lua."""
+    """0.9.0: Features/Tour/Tour.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_tour.lua"), HUB) == "ok"
 
@@ -1244,17 +1246,17 @@ def test_my_signup_screen_builds_clicks_and_saves():
 
 
 def test_raids_tab_has_organisation_first_and_hides_cores_and_raiders():
-    text = (HUB / "UI" / "RosterFrame.lua").read_text(encoding="utf-8")
+    text = (HUB / "Features/Roster/RosterFrame.lua").read_text(encoding="utf-8")
     assert text.count('key = "organisation"') == 1 and 'SetSubTab("organisation")' in text
     assert "RaidSubsHidden" in text and "not hide.signup" in text
     toc = (HUB / "AmazingHub.toc").read_text(encoding="utf-8")
-    assert toc.index("UI\\Org.lua") < toc.index("UI\\OrgPanel.lua")
-    tweaks = (HUB / "UI" / "PackTweaks.lua").read_text(encoding="utf-8")
+    assert toc.index("Features\\Raids\\Org.lua") < toc.index("Features\\Raids\\OrgPanel.lua")
+    tweaks = (HUB / "Features/Pack/PackTweaks.lua").read_text(encoding="utf-8")
     assert "OFF_BY_DEFAULT = { trials = true }" in tweaks
 
 
 def test_raid_solver_hand_made_cases():
-    """Raid organisation O1 (docs/dev/archive/organisation-instructions.md 7): UI/OrgSolver.lua."""
+    """Raid organisation O1 (docs/dev/archive/organisation-instructions.md 7): Features/Raids/OrgSolver.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_org_solver.lua"), HUB) == "ok"
 
@@ -1292,7 +1294,7 @@ def test_raid_solver_matches_the_prototype_and_keeps_every_hard_rule(tmp_path):
     subprocess.run([sys.executable, "sim.py", "fixtures", str(tmp_path)], cwd=sim, check=True, capture_output=True)
     lj = _luajit()
     L = lj.LuaRuntime(unpack_returned_tuples=True)
-    S = L.execute(f"return dofile([[{(HUB / 'UI' / 'OrgSolver.lua').as_posix()}]])")
+    S = L.execute(f"return dofile([[{(HUB / 'Features/Raids/OrgSolver.lua').as_posix()}]])")
 
     def lua(v):
         if isinstance(v, dict):
@@ -1329,7 +1331,7 @@ def test_raid_solver_matches_the_prototype_and_keeps_every_hard_rule(tmp_path):
 
 
 def test_role_icons_in_front_of_guild_chat_lines():
-    """0.9.0: UI/ChatTag.lua puts the member's roles in front of their guild chat lines."""
+    """0.9.0: Features/Roster/ChatTag.lua puts the member's roles in front of their guild chat lines."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         settings = {}
@@ -1345,7 +1347,7 @@ def test_role_icons_in_front_of_guild_chat_lines():
         function AmazingHub:GetMyRoles() return { TANK = true } end
         C_Texture = { GetAtlasInfo = function(name) return { width = 16 } end }
     """)
-    lua.execute((HUB / "UI" / "ChatTag.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Roster/ChatTag.lua").read_text("utf-8"))
     out = lua.eval("""(function()
         local T, CT = AmazingHub.ChatTag, AmazingHub.ChatTweaks
         local r = {}
@@ -1370,18 +1372,18 @@ def test_role_icons_in_front_of_guild_chat_lines():
 
 
 def test_guests_see_only_the_sign_up_and_reach_the_officers():
-    """Guest mode: UI/Guest.lua; members keep everything as it was."""
+    """Guest mode: Features/Roster/Guest.lua; members keep everything as it was."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_guest.lua"), HUB) == "ok"
 
 
 def test_raid_fixes_secret_tooltips_and_loot_trades():
-    """UI/RaidFixes.lua: no error from a secret spell; the winner is recognised by first name and surname."""
+    """Features/Raids/RaidFixes.lua: no error from a secret spell; the winner is recognised by first name and surname."""
     assert _run_lua(_luajit(), Path(__file__).with_name("hub_raidfixes.lua"), HUB) == "ok"
 
 
 def test_one_name_for_one_player():
-    """UI/Names.lua: whole names in a raid, one balance per name, typed names resolved."""
+    """Features/Roster/Names.lua: whole names in a raid, one balance per name, typed names resolved."""
     assert _run_lua(_luajit(), Path(__file__).with_name("hub_names.lua"), HUB) == "ok"
 
 
@@ -1398,7 +1400,7 @@ def test_officers_cancel_any_craft_order(monkeypatch):
 
 
 def test_the_raid_news_card():
-    """UI/RaidNews.lua: what is new is shown once; officers hear of absences and guests."""
+    """Features/Raids/RaidNews.lua: what is new is shown once; officers hear of absences and guests."""
     assert _run_lua(_luajit(), Path(__file__).with_name("hub_news.lua"), HUB) == "ok"
 
 
@@ -1412,7 +1414,7 @@ def test_server_clock_shows_my_time_only_when_it_differs():
         C_DateAndTime = { GetServerTimeLocal = function() return 1796900000 + server end }
         AmazingHub = { UI = {} }
     """)
-    lua.execute((HUB / "UI" / "ServerClock.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Now/ServerClock.lua").read_text("utf-8"))
     yours = lambda: lua.eval("AmazingHub.ServerClock.Yours(1200, 1320)")
     assert yours() == "" and "your time" not in lua.eval("AmazingHub.ServerClock.Text()")
     lua.execute("zone = 0")
@@ -1430,6 +1432,6 @@ def test_letting_go_of_the_mouse_ends_resizing():
         AmazingHub.RosterFrame = { sizingFrom = { 1, 1 }, StopMovingOrSizing = function() stopped = stopped + 1 end,
             Settle = function(f) settled = settled + 1; f.sizingFrom = nil end }
     """)
-    lua.execute((HUB / "UI" / "Windows.lua").read_text("utf-8"))
+    lua.execute((HUB / "Features/Pack/Windows.lua").read_text("utf-8"))
     lua.execute("event(nil, 'GLOBAL_MOUSE_UP', 'RightButton'); event(nil, 'GLOBAL_MOUSE_UP', 'LeftButton'); event(nil, 'GLOBAL_MOUSE_UP', 'LeftButton')")
     assert lua.eval("stopped") == 1 and lua.eval("settled") == 1

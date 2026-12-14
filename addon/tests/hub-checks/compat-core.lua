@@ -1,7 +1,7 @@
 -- Version-sensitive calls go through Core/Compat.lua (issue #10), run against the real
--- Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Modules/DataCollector.lua, Modules/SpecChecker.lua,
--- Modules/CommSystem.lua, Modules/LootMaster.lua, Modules/ConsumableChecker.lua,
--- Modules/CompanionExport.lua and hub-checks/compat-guard.lua, under a stubbed TBC Anniversary client.
+-- Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Core/DataCollector.lua, Features/Raids/SpecChecker.lua,
+-- Core/CommSystem.lua, Features/Loot/LootMaster.lua, Features/Raids/ConsumableChecker.lua,
+-- Features/Web/CompanionExport.lua and hub-checks/compat-guard.lua, under a stubbed TBC Anniversary client.
 --
 -- The loop that matters on beta day one (the roster, your own character, sync with the other
 -- officers) called these APIs directly. One missing talent or profession function stopped
@@ -96,9 +96,9 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
 -- Resistances: the resistance scan runs where its module is (issue #184).
-for _, m in ipairs({ "DataCollector", "SpecChecker", "CommSystem", "LootMaster", "ConsumableChecker", "CompanionExport",
-                     "Resistances" }) do
-  dofile(ADDON .. "/Modules/" .. m .. ".lua")
+for _, m in ipairs({ "Core/DataCollector", "Features/Raids/SpecChecker", "Core/CommSystem", "Features/Loot/LootMaster",
+                     "Features/Raids/ConsumableChecker", "Features/Web/CompanionExport", "Features/Raids/Resistances" }) do
+  dofile(ADDON .. "/" .. m .. ".lua")
 end
 local Compat = AmazingHub.Compat
 local errors = {}
@@ -753,10 +753,10 @@ check(plantedExit ~= 0 and cleanExit == 0,
 local function source(rel) return assert(io.open(ADDON .. "/" .. rel, "rb")):read("*a") end
 check(source("Core/Core.lua"):find("Compat.RegisterAddonPrefix(self.PREFIX)", 1, true)
       and not source("Core/Core.lua"):find("LEGACY_PREFIX", 1, true)
-      and source("Modules/LootMaster.lua"):find("Compat.RegisterAddonPrefix(LootMaster.PREFIX)", 1, true),
+      and source("Features/Loot/LootMaster.lua"):find("Compat.RegisterAddonPrefix(LootMaster.PREFIX)", 1, true),
       "RegisterAddonPrefix registers the sync prefix and the loot prefix, and no old one (#120)")
-check(select(2, source("Modules/CommSystem.lua"):gsub("Compat%.SendAddonMessage%(", "")) == 2
-      and source("Modules/LootMaster.lua"):find("Compat.SendAddonMessageNow(", 1, true),
+check(select(2, source("Core/CommSystem.lua"):gsub("Compat%.SendAddonMessage%(", "")) == 2
+      and source("Features/Loot/LootMaster.lua"):find("Compat.SendAddonMessageNow(", 1, true),
       "SendAddonMessage carries sync, and SendAddonMessageNow carries loot")
 check(source("Core/Commands.lua"):find("Compat.IsQuestComplete(", 1, true), "IsQuestComplete answers /amazing attunement checks")
 

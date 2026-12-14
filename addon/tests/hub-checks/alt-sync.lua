@@ -1,6 +1,6 @@
 -- Alt links synced per alt (issue #424), run against the real Core/Core.lua, Core/Compat.lua,
--- Core/Utils.lua, Modules/CommSystem.lua, Modules/SyncService.lua, Modules/AltSync.lua,
--- Modules/AltAutoDetect.lua and Modules/BulkActions.lua, with several clients on one guild channel.
+-- Core/Utils.lua, Core/CommSystem.lua, Core/SyncService.lua, Features/Roster/AltSync.lua,
+-- Features/Roster/AltAutoDetect.lua and Features/Leadership/BulkActions.lua, with several clients on one guild channel.
 --
 -- The links travelled as one table ("AL") that replaced the receiver's whole table: an officer with an
 -- old or empty one wiped everybody's on every sync request, and an unlink came back with an old table.
@@ -92,11 +92,11 @@ local function boot(game)
   dofile(ADDON .. "/Core/Core.lua")
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Utils.lua")
-  dofile(ADDON .. "/Modules/CommSystem.lua")
-  dofile(ADDON .. "/Modules/SyncService.lua")
-  dofile(ADDON .. "/Modules/AltSync.lua")
-  dofile(ADDON .. "/Modules/AltAutoDetect.lua")
-  dofile(ADDON .. "/Modules/BulkActions.lua")
+  dofile(ADDON .. "/Core/CommSystem.lua")
+  dofile(ADDON .. "/Core/SyncService.lua")
+  dofile(ADDON .. "/Features/Roster/AltSync.lua")
+  dofile(ADDON .. "/Features/Roster/AltAutoDetect.lua")
+  dofile(ADDON .. "/Features/Leadership/BulkActions.lua")
   AmazingHub.CommSystem.pendingMessages = {}
 end
 

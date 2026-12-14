@@ -81,9 +81,9 @@ local function load(game)
   AmazingHub.db = { settings = { companion = true, officerMaxRank = 1 }, members = {}, altLinks = {}, cores = {},
                  raidTracker = { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" } }
   dofile(ADDON .. "/Libs/LibDeflate.lua")
-  dofile(ADDON .. "/Modules/CompanionExport.lua")
-  dofile(ADDON .. "/Modules/CompanionImport.lua")
-  dofile(ADDON .. "/Modules/CoreManager.lua")
+  dofile(ADDON .. "/Features/Web/CompanionExport.lua")
+  dofile(ADDON .. "/Features/Web/CompanionImport.lua")
+  dofile(ADDON .. "/Features/Raids/CoreManager.lua")
   AmazingHub.SyncService = {
     On = function(_, domain, fn) handlers[domain] = fn end,
     Publish = function(_, domain, act, data) sent[#sent + 1] = { domain = domain, act = act, data = data } end,
@@ -166,7 +166,7 @@ for _, game in ipairs({ "anniversary", "forever" }) do
   check(not CM:Rename("Núcleo Alfa", "X") and not CM:Delete("Núcleo Alfa"), G("a Discord core is neither renamed nor deleted here"))
 
   -- ── Another officer's points for a core this client has not got ──────
-  dofile(ADDON .. "/Modules/Points.lua")
+  dofile(ADDON .. "/Features/Loot/Points.lua")
   local P = AmazingHub.Points
   AmazingHub.db.points = { mode = "dkp", config = {}, standings = { Guildguy = { current = 500 } }, log = {}, appliedOps = {}, appliedCount = 0 }
   P:Initialize()
@@ -201,7 +201,7 @@ for _, game in ipairs({ "anniversary", "forever" }) do
     CM = load(game)
     AmazingHub.db = saved
     CM:Initialize()
-    dofile(ADDON .. "/Modules/Points.lua")
+    dofile(ADDON .. "/Features/Loot/Points.lua")
     P = AmazingHub.Points
     P:Initialize()
     AmazingHub.SyncService.ShouldApply = function(_, domain, _, rev) return rev > (revs[domain] or 0) end
@@ -480,7 +480,7 @@ for _, game in ipairs({ "anniversary", "forever" }) do
     rt.currentGroupTag = "Núcleo Alfa"
     rt.openSession = { groupTag = "Núcleo Alfa", snapshots = {}, encounters = {} }
     rt.corePick = { tag = "Núcleo Alfa" }
-    dofile(ADDON .. "/Modules/RaidTracker.lua")
+    dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
     check(AmazingHub.RaidTracker.currentRaid == nil and AmazingHub.RaidTracker:GetCurrentGroup() == "", G("the tracker not started"))
     CM:ImportFromSite(package(2000, { alfa("Núcleo Beta") }), 2000)
     check(AmazingHub.db.cores["Núcleo Beta"] and rt.currentGroupTag == "Núcleo Beta" and rt.openSession.groupTag == "Núcleo Beta"
@@ -604,7 +604,7 @@ for _, game in ipairs({ "anniversary", "forever" }) do
     CM = load(game)
     CM:Initialize()
     CM:ImportFromSite(package(1000, { { tag = "beta", name = "Beta", size = 10, members = {} } }), 1000)
-    dofile(ADDON .. "/Modules/Points.lua")
+    dofile(ADDON .. "/Features/Loot/Points.lua")
     local P = AmazingHub.Points
     AmazingHub.db.points = { mode = "dkp", config = {}, standings = {}, log = {}, appliedOps = {}, appliedCount = 0 }
     P:Initialize()
@@ -639,7 +639,7 @@ do
   check(AmazingHub.db.cores["Núcleo Beta"] ~= nil and AmazingHub.db.cores["Nucleo Alfa"] == nil,
     "legacy: so the rename on Discord is followed, as by an officer who saw only the new name")
 
-  dofile(ADDON .. "/Modules/Points.lua")
+  dofile(ADDON .. "/Features/Loot/Points.lua")
   local P = AmazingHub.Points
   AmazingHub.db.points = { mode = "dkp", config = {}, standings = {}, log = {}, appliedOps = {}, appliedCount = 0 }
   P:Initialize()

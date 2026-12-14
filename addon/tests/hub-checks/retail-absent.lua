@@ -63,10 +63,11 @@ AmazingHub.db = { settings = { modules = {} }, members = {}, raidTracker = {} }
 
 -- ── 1. What hands loot out, and the look, are absent ─────────────────
 local ABSENT = {
-  { "LootMaster", "LootMaster" }, { "LootCouncil", "LootCouncil" }, { "SoftResSystem", "SoftRes" }, { "Look", "Look" },
+  { "LootMaster", "LootMaster", "Features/Loot" }, { "LootCouncil", "LootCouncil", "Features/Loot" },
+  { "SoftResSystem", "SoftRes", "Features/Loot" }, { "Look", "Look", "Features/Roster" },
 }
 for _, m in ipairs(ABSENT) do
-  dofile(ADDON .. "/Modules/" .. m[1] .. ".lua")
+  dofile(ADDON .. "/" .. m[3] .. "/" .. m[1] .. ".lua")
   check(AmazingHub[m[2]] == nil, m[1] .. " is absent on retail")
 end
 check(AmazingHub:StartModule({ "LootMaster" }) == false and next(AmazingHub.State.startup.failed) == nil,
@@ -74,10 +75,11 @@ check(AmazingHub:StartModule({ "LootMaster" }) == false and next(AmazingHub.Stat
 -- The site is retail's since issue #182, and so is the JSON decoder its import reads with; the loot
 -- history and its equity since issue #183, points and the wishlist since issue #185.
 check(type(AmazingHub.JsonDecode) == "function", "the JSON decoder is on retail, with SoftRes absent")
-for _, m in ipairs({ { "CompanionExport", "Companion", 182 }, { "CompanionImport", "CompanionImport", 182 },
-                     { "LootTracker", "LootTracker", 183 }, { "LootEquity", "LootEquity", 183 },
-                     { "Points", "Points", 185 }, { "WishlistSystem", "Wishlist", 185 } }) do
-  dofile(ADDON .. "/Modules/" .. m[1] .. ".lua")
+for _, m in ipairs({ { "CompanionExport", "Companion", 182, "Features/Web" },
+                     { "CompanionImport", "CompanionImport", 182, "Features/Web" },
+                     { "LootTracker", "LootTracker", 183, "Features/Loot" }, { "LootEquity", "LootEquity", 183, "Features/Loot" },
+                     { "Points", "Points", 185, "Features/Loot" }, { "WishlistSystem", "Wishlist", 185, "Features/Loot" } }) do
+  dofile(ADDON .. "/" .. m[4] .. "/" .. m[1] .. ".lua")
   check(AmazingHub[m[2]] ~= nil, m[1] .. " is on retail (issue #" .. m[3] .. ")")
 end
 
@@ -114,7 +116,7 @@ check(help:find("Export roster, attendance or loot", 1, true),
   "the export help names the loot history, retail's since issue #183")
 
 -- The usage line lists what retail has (issues #177, #183); the DKP export is retail's since issue #185.
-dofile(ADDON .. "/Modules/ExportImport.lua")
+dofile(ADDON .. "/Core/ExportImport.lua")
 AmazingHub.ShowExportPopup = function() end
 check(AmazingHub.Exporter:Has("roster") and AmazingHub.Exporter:Has("loot") and AmazingHub.Exporter:Has("standings"),
   "the roster, loot and DKP exports are here")
@@ -129,7 +131,7 @@ check(table.concat(printed, " "):find("Usage: /amazing export <roster|attendance
 AmazingHub.Exporter.DATASETS.standings.needs = "Points"
 
 -- ── 3. A secret boss name ─────────────────────────────────────────────
-dofile(ADDON .. "/Modules/RaidTracker.lua")
+dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
 local RT = AmazingHub.RaidTracker
 RT.currentRaid = { encounters = {}, snapshots = {}, players = {} }
 RT.TakeSnapshot = function() end

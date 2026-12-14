@@ -89,9 +89,10 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/Core/Commands.lua")
-for _, m in ipairs({ "CommSystem", "RaidTracker", "LootRule", "LootMaster", "WishlistSystem", "ConsumableChecker",
-                     "PugInspector", "CompanionExport", "CompanionImport" }) do
-  dofile(ADDON .. "/Modules/" .. m .. ".lua")
+for _, m in ipairs({ "Core/CommSystem", "Features/Raids/RaidTracker", "Features/Loot/LootRule", "Features/Loot/LootMaster",
+                     "Features/Loot/WishlistSystem", "Features/Raids/ConsumableChecker", "Features/Groups/PugInspector",
+                     "Features/Web/CompanionExport", "Features/Web/CompanionImport" }) do
+  dofile(ADDON .. "/" .. m .. ".lua")
 end
 AmazingHub.db = { members = {}, lootHistory = {}, wishlists = {}, settings = { companion = true },
               raidTracker = { sessions = {} }, consumableChecks = { lastResults = {} }, lootMaster = {} }
@@ -432,8 +433,8 @@ end)
 local ALLOWED = {
   ["Core/Utils.lua"] = 1,              -- the rule itself
   ["Core/Core.lua"] = 1,               -- the per-guild database key, not a member's
-  ["Modules/GuildAnalytics.lua"] = 1,  -- a level bracket, "60-69"
-  ["Modules/NoteCommand.lua"] = 1,     -- only when the author has a realm
+  ["Features/Roster/GuildAnalytics.lua"] = 1,  -- a level bracket, "60-69"
+  ["Features/Roster/NoteCommand.lua"] = 1,     -- only when the author has a realm
   -- PugInspector goes through GetPlayerKey since issue #95.
 }
 local toc = assert(io.open(ADDON .. "/AmazingHub.toc", "rb")):read("*a")
@@ -457,7 +458,7 @@ for line in toc:gmatch("[^\r\n]+") do
     -- The per-guild database key's "Unknown", the one literal left, through the guild's realm (issue #182).
     local _, guildFallbacks = src:gsub('GuildRealm%(%)%s*%)?%s*or%s*["\']', "")
     check(fallbacks == 0 and guildFallbacks == (rel == "Core/Core.lua" and 1 or 0) and normalizedFallbacks == 0
-          and clientFallbacks == (rel == "Modules/PugInspector.lua" and 1 or 0),
+          and clientFallbacks == (rel == "Features/Groups/PugInspector.lua" and 1 or 0),
           rel .. " falls back from the client's realm to a literal")
     check(rel == "Core/Compat.lua" or not src:find('UnitName%(%s*["\']player["\']%s*%)'),
           rel .. ' reads UnitName("player"), which is only the first name on WoW: Forever; use Compat.PlayerName()')

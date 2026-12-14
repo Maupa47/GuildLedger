@@ -1,6 +1,6 @@
 -- The login prompt that links one's own characters (issue #353), run against the real
--- Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Modules/CommSystem.lua and
--- Modules/AltAutoDetect.lua.
+-- Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Core/CommSystem.lua and
+-- Features/Roster/AltAutoDetect.lua.
 --
 -- The prompt took the highest-level character as the only acceptable main, so a group an
 -- officer had linked under a lower-level main (or two characters at the same level) was
@@ -67,9 +67,9 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CommSystem.lua")
-dofile(ADDON .. "/Modules/AltAutoDetect.lua")
-dofile(ADDON .. "/Modules/AltSync.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
+dofile(ADDON .. "/Features/Roster/AltAutoDetect.lua")
+dofile(ADDON .. "/Features/Roster/AltSync.lua")
 local CS, AD = AmazingHub.CommSystem, AmazingHub.AltAutoDetect
 CS.pendingMessages = CS.pendingMessages or {}
 local sent = {}

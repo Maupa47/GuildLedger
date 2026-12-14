@@ -1,5 +1,5 @@
 -- The alliance's shared bans (issue #408), run against the real Core/Core.lua, Core/Compat.lua,
--- Core/Utils.lua, Modules/BanList.lua and Modules/CompanionImport.lua under a stubbed client, as
+-- Core/Utils.lua, Features/Leadership/BanList.lua and Features/Web/CompanionImport.lua under a stubbed client, as
 -- WoW: Forever and as retail.
 --
 -- An officer shares a local ban with the alliance (a reason from the contract's list, required; an
@@ -80,8 +80,8 @@ local function load(retail)
     GetRevision = function() return 1 end,
     Publish = function(_, dom, act, data) sent[#sent + 1] = { dom = dom, act = act, data = data } end,
   }
-  dofile(ADDON .. "/Modules/BanList.lua")
-  dofile(ADDON .. "/Modules/CompanionImport.lua")
+  dofile(ADDON .. "/Features/Leadership/BanList.lua")
+  dofile(ADDON .. "/Features/Web/CompanionImport.lua")
   local before = #handlers
   AmazingHub.BanList:Initialize()
   AmazingHub.BanList._ready = true
@@ -170,7 +170,7 @@ check(not seen.Bad and not seen.Nan and not seen.Str, "a share that does not rea
 for k in pairs(store) do if k:find("^p%d") or k == "bad" or k == "nan" or k == "str" then store[k] = nil end end
 
 -- The export carries it, guarded, never in the pack.
-local exportSrc = assert(io.open(ADDON .. "/Modules/CompanionExport.lua", "rb")):read("*a")
+local exportSrc = assert(io.open(ADDON .. "/Features/Web/CompanionExport.lua", "rb")):read("*a")
 check(exportSrc:find('and optional("banShares", AmazingHub.BanList.ForExport, AmazingHub.BanList) or nil', 1, true),
   "the export carries banShares, guarded")
 local selfPart = exportSrc:match("function Companion:BuildSelf%(%)(.-)\nend\n")
@@ -281,12 +281,12 @@ officer = true
 -- Every manual guild invite asks first (/amazing recruit invite, a join request's Invite and the auto-invite went
 -- with the recruiting network in cleanup C3 step 3d).
 local function src(rel) return assert(io.open(ADDON .. "/" .. rel, "rb")):read("*a") end
-check(src("UI/RosterFrame.lua"):find("BL:HoldInvite(target, send)", 1, true), "the roster's invite field asks")
+check(src("Features/Roster/RosterFrame.lua"):find("BL:HoldInvite(target, send)", 1, true), "the roster's invite field asks")
 check(src("Core/Utils.lua"):find("BL:HoldInvite(name, send)", 1, true), "Alt+Click asks")
-local banSrc = src("Modules/BanList.lua")
+local banSrc = src("Features/Leadership/BanList.lua")
 local isBanned = banSrc:match("function BanList:IsBanned(.-)\nend\n")
 check(isBanned and not isBanned:find("Alliance", 1, true), "IsBanned does not look at the alliance")
-check(not banSrc:find("db.banList[^\n]*ally", 1, false) and not src("Modules/CompanionImport.lua"):find("db%.allianceBans"),
+check(not banSrc:find("db.banList[^\n]*ally", 1, false) and not src("Features/Web/CompanionImport.lua"):find("db%.allianceBans"),
   "the alliance's bans are never written to the saved variables")
 
 -- ── 4. Retail: the realm tells namesakes apart ──────────────────────────

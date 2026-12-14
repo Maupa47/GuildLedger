@@ -45,7 +45,7 @@ local toc = read("AmazingHub.toc")
 check(toc:find("Data\\ProfCatalogForever.lua", 1, true), "the TOC loads Forever's catalog")
 
 -- Every profession the catalog names has its own icon in the panel.
-local panel = read("UI/ProfessionsPanel.lua")
+local panel = read("Features/Crafts/ProfessionsPanel.lua")
 for _, cat in ipairs({ forever }) do
   for line in pairs(cat.professions) do
     check(panel:find("[" .. line .. "] = \"Interface", 1, true), "the professions panel has an icon for line " .. line)

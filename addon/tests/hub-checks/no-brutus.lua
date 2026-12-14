@@ -58,7 +58,7 @@ end
 check(method and defined, "Bindings.xml calls AmazingHub:" .. tostring(method) .. "(), which is defined")
 
 -- The Loot Master's prefix is one constant, the same everywhere, and the client takes it.
-local lm = read("Modules/LootMaster.lua") or ""
+local lm = read("Features/Loot/LootMaster.lua") or ""
 local prefix = lm:match('LootMaster%.PREFIX%s*=%s*"([^"]+)"')
 check(prefix == "AmazingHubLM", "LootMaster.PREFIX is \"AmazingHubLM\" (got " .. tostring(prefix) .. ")")
 check(prefix and #prefix <= 16, "and fits the client's 16-byte prefix limit")

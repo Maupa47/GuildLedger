@@ -1,5 +1,5 @@
 -- The accounts of the loot rule (issues #309, #319), run against the real Core/Core.lua,
--- Modules/CoreManager.lua, Modules/Points.lua, Modules/LootRule.lua and Modules/LootMaster.lua:
+-- Features/Raids/CoreManager.lua, Features/Loot/Points.lua, Features/Loot/LootRule.lua and Features/Loot/LootMaster.lua:
 --   * with nothing set, points behave as before;
 --   * a cap holds earnings back and the history says so; a refund is never held back;
 --   * the guild's named reasons give their value, as many times as asked, up to their weekly cap;
@@ -62,10 +62,10 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CoreManager.lua")
-dofile(ADDON .. "/Modules/Points.lua")
-dofile(ADDON .. "/Modules/LootRule.lua")
-dofile(ADDON .. "/Modules/LootMaster.lua")
+dofile(ADDON .. "/Features/Raids/CoreManager.lua")
+dofile(ADDON .. "/Features/Loot/Points.lua")
+dofile(ADDON .. "/Features/Loot/LootRule.lua")
+dofile(ADDON .. "/Features/Loot/LootMaster.lua")
 AmazingHub.db = { settings = { lootSystem = "dkp" }, members = {}, altLinks = {}, cores = {}, lootHistory = {},
   lootMaster = { awardHistory = {} }, points = {},
   raidTracker = { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" } }

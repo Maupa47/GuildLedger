@@ -1,5 +1,5 @@
 -- The officers' chat alerts (issue #404), run against the real Core/Core.lua, Core/Compat.lua,
--- Core/Utils.lua and Modules/ModAlerts.lua under a stubbed client.
+-- Core/Utils.lua and Features/Leadership/ModAlerts.lua under a stubbed client.
 --
 -- A line of /g that matches the guild's list alerts an officer once: matched without case or accents, as
 -- whole words, a Lua pattern guarded; the officers' own lines and an officer's lines skipped; one alert per
@@ -49,7 +49,7 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/ModAlerts.lua")
+dofile(ADDON .. "/Features/Leadership/ModAlerts.lua")
 
 local M = AmazingHub.ModAlerts
 local officer = true

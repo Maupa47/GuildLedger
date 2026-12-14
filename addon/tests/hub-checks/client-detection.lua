@@ -205,9 +205,9 @@ for _, case in ipairs(CLIENTS) do
   -- The attunement tracker and retail's consumable list went in cleanup C3 (other game versions).
   AmazingHub.ConsumableChecker, AmazingHub.Wishlist = nil, nil
   AmazingHub.State.startup.failed = {}
-  dofile(ADDON .. "/Modules/ConsumableChecker.lua")
-  dofile(ADDON .. "/Modules/WishlistSystem.lua")
-  dofile(ADDON .. "/Modules/RaidTools.lua")
+  dofile(ADDON .. "/Features/Raids/ConsumableChecker.lua")
+  dofile(ADDON .. "/Features/Loot/WishlistSystem.lua")
+  dofile(ADDON .. "/Features/Raids/RaidTools.lua")
   -- Consumables: TBC's table on Anniversary, retail's checker without its list since cleanup C3; none on Forever.
   local cons = case.tbc or case.retail == true
   check((AmazingHub.ConsumableChecker ~= nil) == cons,

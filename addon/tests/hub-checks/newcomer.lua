@@ -1,6 +1,6 @@
 -- The newcomer's quarantine (issue #406), run against the real Core/Core.lua, Core/Compat.lua,
--- Core/Utils.lua, Modules/RosterLog.lua, Modules/TrialTracker.lua, Modules/ModAlerts.lua,
--- Modules/ModFlood.lua and Modules/Newcomer.lua under a stubbed client.
+-- Core/Utils.lua, Features/Roster/RosterLog.lua, Features/Leadership/TrialTracker.lua, Features/Leadership/ModAlerts.lua,
+-- Features/Leadership/ModFlood.lua and Features/Leadership/Newcomer.lua under a stubbed client.
 --
 -- In a member's first N days (RosterLog's join) any link alerts and the anti-flood's limits are halved,
 -- with the badge "newcomer (day X of N)" on the officers' alerts; a member with no known join is not a
@@ -50,11 +50,11 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/RosterLog.lua")
-dofile(ADDON .. "/Modules/TrialTracker.lua")
-dofile(ADDON .. "/Modules/ModAlerts.lua")
-dofile(ADDON .. "/Modules/ModFlood.lua")
-dofile(ADDON .. "/Modules/Newcomer.lua")
+dofile(ADDON .. "/Features/Roster/RosterLog.lua")
+dofile(ADDON .. "/Features/Leadership/TrialTracker.lua")
+dofile(ADDON .. "/Features/Leadership/ModAlerts.lua")
+dofile(ADDON .. "/Features/Leadership/ModFlood.lua")
+dofile(ADDON .. "/Features/Leadership/Newcomer.lua")
 
 local M, F, N = AmazingHub.ModAlerts, AmazingHub.ModFlood, AmazingHub.Newcomer
 local officer = true

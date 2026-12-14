@@ -1,4 +1,4 @@
--- The Forever look's window chrome (addon/AmazingHub/UI/StyleForever.lua) on a fake
+-- The Forever look's window chrome (addon/AmazingHub/UI/Style/StyleForever.lua) on a fake
 -- of the window UI/Window.lua builds. Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
@@ -73,7 +73,7 @@ function AmazingHub:SetSetting(k, v) settings[k] = v end
 function AmazingHub:ApplyFont() end
 function AmazingHub:SafeCall(fn, ...) return true, fn(...) end
 
-dofile(ADDON .. "/UI/StyleForever.lua")
+dofile(ADDON .. "/UI/Style/StyleForever.lua")
 local SF = AmazingHub.StyleForever
 
 -- Modern style: nothing of ours.

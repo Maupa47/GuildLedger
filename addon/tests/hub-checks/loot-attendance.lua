@@ -1,6 +1,6 @@
 -- The attendance a roll is judged by is the raid's own core's (issue #134), run against the real
--- Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Modules/CoreManager.lua, Modules/RaidTracker.lua and
--- Modules/LootMaster.lua, on a Forever build.
+-- Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Features/Raids/CoreManager.lua, Features/Raids/RaidTracker.lua and
+-- Features/Loot/LootMaster.lua, on a Forever build.
 --
 -- A raider can be on several cores (#132). The loot rules (minimum attendance for MS, the attendance
 -- tiebreaker) are the raid's core's config, so the attendance compared to them is that core's too:
@@ -54,10 +54,10 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CoreManager.lua")
-dofile(ADDON .. "/Modules/RaidTracker.lua")
-dofile(ADDON .. "/Modules/LootRule.lua")
-dofile(ADDON .. "/Modules/LootMaster.lua")
+dofile(ADDON .. "/Features/Raids/CoreManager.lua")
+dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
+dofile(ADDON .. "/Features/Loot/LootRule.lua")
+dofile(ADDON .. "/Features/Loot/LootMaster.lua")
 AmazingHub.db = { settings = {}, members = {}, altLinks = {}, cores = {}, lootHistory = {},
   lootMaster = { minAttendancePct = 75, attTiebreaker = true },
   raidTracker = { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" } }
@@ -119,7 +119,7 @@ check(att == 50, "and a core on its first raid the same")
 att = roll("Ten", "Dee")
 check(att == 50, "the old figure is the core with the most nights that count: Dee's Twenty, 50%, not her Ten's 0%")
 check(RT:GetAttendance25ManPercent(AmazingHub:GetPlayerKey("Dee")) == 50, "and the roster's figure is the same one")
-dofile(ADDON .. "/Modules/LootTracker.lua")
+dofile(ADDON .. "/Features/Loot/LootTracker.lua")
 local ROSTER = { "Dee-Realm", "Fay-Realm" }
 function GetNumGuildMembers() return #ROSTER end
 function GetGuildRosterInfo(i) return ROSTER[i], "", 0, 60, "", "", "", "", true, 1, "PRIEST" end

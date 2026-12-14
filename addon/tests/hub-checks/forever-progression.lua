@@ -69,8 +69,8 @@ local function load(game)
   dofile(ADDON .. "/Core/Core.lua")
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Utils.lua")
-  dofile(ADDON .. "/Modules/CoreManager.lua")
-  dofile(ADDON .. "/Modules/RaidTracker.lua")
+  dofile(ADDON .. "/Features/Raids/CoreManager.lua")
+  dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
   AmazingHub.db = { settings = {}, members = {}, altLinks = {}, cores = {},
                 raidTracker = { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" } }
   AmazingHub.CommSystem = { MSG_TYPES = { RAID_DATA = "RD" }, SendMessage = function(_, _, data) sentData = data end }

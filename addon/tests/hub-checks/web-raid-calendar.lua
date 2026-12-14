@@ -76,9 +76,9 @@ AmazingHub.SyncService = {
 dofile(ADDON .. "/Libs/LibDeflate.lua")
 local LibDeflate = LibStub("LibDeflate")   -- the JSON decoder is Core/Utils.lua's (issue #182)
 
-dofile(ADDON .. "/Modules/CompanionExport.lua")
-dofile(ADDON .. "/Modules/CompanionImport.lua")
-dofile(ADDON .. "/Modules/Calendar.lua")
+dofile(ADDON .. "/Features/Web/CompanionExport.lua")
+dofile(ADDON .. "/Features/Web/CompanionImport.lua")
+dofile(ADDON .. "/Features/Raids/Calendar.lua")
 local Import, Cal = AmazingHub.CompanionImport, AmazingHub.Calendar
 
 -- A roster the way the site writes it: JSON, deflated, printable.

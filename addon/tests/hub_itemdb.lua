@@ -42,7 +42,7 @@ AmazingHub = {
 
 ------------------------------------------------------------------ the skill of a recipe
 AmazingHubRecipeLearn = { cap = 300, learn = { [12] = 175, [13] = 320 } }
-local R = dofile(ADDON .. "/UI/RecipeSkill.lua")
+local R = dofile(ADDON .. "/Features/Crafts/RecipeSkill.lua")
 check(AmazingHubRecipeLearn == nil, "the global is dropped")
 local e = { id = 11, line = 197, yellow = 180, grey = 210, reqSkill = 170, src = 2 }
 eq(R.Learn(e), 170, "the hub's number"); eq(R.Learn({ id = 12 }), 175, "ours"); eq(R.Learn({ id = 13 }), nil, "never above the cap")
@@ -70,7 +70,7 @@ function GetTrainerServiceItemLink(i) return window[i].item and "|Hitem:" .. win
 C_TooltipInfo = { GetTrainerService = function(i) return { id = window[i].tip or 99999 } end }
 local trades = false
 function IsTradeskillTrainer() return trades end
-local T = dofile(ADDON .. "/UI/TrainerSeen.lua")
+local T = dofile(ADDON .. "/Features/Crafts/TrainerSeen.lua")
 fire("TRAINER_SHOW"); timers[1]()
 check(AmazingHub.db.packSeen == nil, "a class trainer is not read")
 trades = true
@@ -88,7 +88,7 @@ function GetNumLootItems() return #corpse end
 function GetLootSlotLink(i) return corpse[i].id and "|Hitem:" .. corpse[i].id .. "::|h[x]|h" or nil end
 function GetLootSlotInfo(i) return 1, corpse[i].name or "Thing", 1, nil, corpse[i].q or 4 end
 function GetLootSourceInfo(i) return corpse[i].guid, 1 end
-local D = dofile(ADDON .. "/UI/DropSeen.lua")
+local D = dofile(ADDON .. "/Features/Crafts/DropSeen.lua")
 local drops = function() return AmazingHub.db.packSeen.drops or {} end
 local function creature(npc, n) return "Creature-0-1-900-7-" .. npc .. "-00000" .. n end
 fire("ENCOUNTER_END", 3, "Third", 1, 20, 0, { { creatureID = 77 } })
@@ -130,11 +130,11 @@ AmazingHubItemSources = {
   bosses = { [1] = { "First", 900, 1 }, [3] = { "Third", 900, 2 } },
   items = { [1] = { { 900, 3, 3, 500, 1 }, { 900, 1, 1, 900, 0 } }, [951] = { { 33, 0, 1, 5, 1 } } },
 }
-local I = dofile(ADDON .. "/UI/ItemDB.lua")
+local I = dofile(ADDON .. "/Features/Crafts/ItemDB.lua")
 check(AmazingHubItemSources == nil, "the global is dropped")
 AmazingHub.db.lootHistory = {}
 for i = 1, 7 do AmazingHub.db.lootHistory[i] = { itemLink = "|Hitem:1::|h[x]|h", player = "P" .. i, timestamp = i } end
-local K = dofile(ADDON .. "/UI/ItemCard.lua")
+local K = dofile(ADDON .. "/Features/Crafts/ItemCard.lua")
 local function card(id) return (K.Text(id):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 eq(card(1), "WHERE IT DROPS\nCave · Third: seen 3 times, last day500\nCave · First: seen once, last day900 (estimated)\n \nWON BY\n"
   .. "P7, day7\nP6, day6\nP5, day5\nP4, day4\nP3, day3", "two sources and the last five winners")
@@ -174,7 +174,7 @@ AmazingHub.Compat.InChatLockdown = function() return lock end
 AmazingHub.Compat.NewTicker = function() end
 AmazingHub.SyncService = { GUILD_ONLY_DOMAINS = {}, On = function(_, dom) onDrop = dom end,
   Publish = function(_, dom, act, data) out[#out + 1] = { act = act, data = data }; return "id" end }
-local S = dofile(ADDON .. "/UI/DropShare.lua")
+local S = dofile(ADDON .. "/Features/Crafts/DropShare.lua")
 check(onDrop == "drop" and AmazingHub.SyncService.GUILD_ONLY_DOMAINS.drop, "from the guild only")
 where[1], where[2], where[8] = "Cave", "raid", 900
 fire("ENCOUNTER_END", 3, "Third", 1, 20, 1, { { creatureID = 77 } })

@@ -1,6 +1,6 @@
 -- The rare loot systems of issue #337, run against the real Core/Core.lua, Core/Compat.lua, Core/Utils.lua,
--- Core/Data.lua, Modules/CoreManager.lua, Modules/RaidTracker.lua, Modules/Points.lua, Modules/LootRule.lua,
--- Modules/LootMaster.lua, UI/FeaturePanels.lua and UI/PointsPanel.lua:
+-- Core/Data.lua, Features/Raids/CoreManager.lua, Features/Raids/RaidTracker.lua, Features/Loot/Points.lua, Features/Loot/LootRule.lua,
+-- Features/Loot/LootMaster.lua, UI/FeaturePanels.lua and Features/Loot/PointsPanel.lua:
 --   * a queue account (Suicide Kings): read by the place in it, the winner to the end, the classic rule
 --     that whoever is absent keeps their slot, newcomers at the end or at a random place, the whole order
 --     synced between two officers through the points' op log and snapshot, and an undo that gives back
@@ -94,11 +94,11 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/Core/Data.lua")
-dofile(ADDON .. "/Modules/CoreManager.lua")
-dofile(ADDON .. "/Modules/RaidTracker.lua")
-dofile(ADDON .. "/Modules/Points.lua")
-dofile(ADDON .. "/Modules/LootRule.lua")
-dofile(ADDON .. "/Modules/LootMaster.lua")
+dofile(ADDON .. "/Features/Raids/CoreManager.lua")
+dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
+dofile(ADDON .. "/Features/Loot/Points.lua")
+dofile(ADDON .. "/Features/Loot/LootRule.lua")
+dofile(ADDON .. "/Features/Loot/LootMaster.lua")
 local function freshDb(system)
   return { settings = { lootSystem = system or "rolls" }, members = {}, altLinks = {}, cores = {}, lootHistory = {},
     lootMaster = { awardHistory = {} }, points = {},
@@ -615,8 +615,8 @@ end
 function AmazingHub:GetClassColor() return 1, 1, 1 end
 function AmazingHub:ColorText(t) return t end
 dofile(ADDON .. "/UI/FeaturePanels.lua")
-dofile(ADDON .. "/UI/LootWindow.lua")
-dofile(ADDON .. "/UI/PointsPanel.lua")
+dofile(ADDON .. "/Features/Loot/LootWindow.lua")
+dofile(ADDON .. "/Features/Loot/PointsPanel.lua")
 AmazingHub.DefaultLootScope = function() return "" end
 
 -- The rule editor (the Loot window's Rule tab since issue #346): the queue's two options.

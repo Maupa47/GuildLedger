@@ -1,6 +1,6 @@
 -- The guild's rules in the game (issue #407), run against the real Core/Core.lua, Core/Compat.lua,
--- Core/Utils.lua, Modules/CommSystem.lua, Modules/Discipline.lua and
--- Modules/GuildRules.lua under a stubbed client.
+-- Core/Utils.lua, Core/CommSystem.lua, Features/Leadership/Discipline.lua and
+-- Features/Leadership/GuildRules.lua under a stubbed client.
 --
 -- Officers write a numbered list, capped in count and bytes, cleaned of the game's codes; every member
 -- keeps the newest (stamp); /amazing rules shows it, or says the guild has not written any (the welcome that
@@ -54,9 +54,9 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CommSystem.lua")
-dofile(ADDON .. "/Modules/Discipline.lua")
-dofile(ADDON .. "/Modules/GuildRules.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
+dofile(ADDON .. "/Features/Leadership/Discipline.lua")
+dofile(ADDON .. "/Features/Leadership/GuildRules.lua")
 local D, GR = AmazingHub.Discipline, AmazingHub.GuildRules
 
 local officer = true
@@ -148,7 +148,7 @@ check(#D.Fill(string.rep("x", 250) .. " {rule}", { rule = ref }) <= 255, "still 
 local ex = GR:ForExport()
 check(ex and ex.at == s.guildRulesAt and #ex.items == 2 and ex.items[2].n == 2 and ex.items[2].title == "No gold selling"
       and ex.items[1].text == "", "the export's shape: { at, items = { { n, title, text } } }")
-local src = io.open(ADDON .. "/Modules/CompanionExport.lua"):read("*a")
+local src = io.open(ADDON .. "/Features/Web/CompanionExport.lua"):read("*a")
 check(src:find('payload.rules = AmazingHub.GuildRules and optional("rules", AmazingHub.GuildRules.ForExport, AmazingHub.GuildRules)', 1, true),
       "the export carries it, guarded")
 

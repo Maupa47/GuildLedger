@@ -1,5 +1,5 @@
 -- Professions on WoW: Forever (issue #31), run against the real Core/Core.lua, Core/Compat.lua,
--- Core/Utils.lua, Modules/Professions.lua, Modules/ProfSync.lua and DataCollector's hooks, under a
+-- Core/Utils.lua, Features/Crafts/Professions.lua, Features/Crafts/ProfSync.lua and DataCollector's hooks, under a
 -- stubbed Forever client, a fixture catalog and a fake SyncService bus.
 --
 --   luajit -e 'ADDON="."' ../tests/hub-checks/professions.lua
@@ -202,7 +202,7 @@ local function sentOf(act)
 end
 math.random = function(a) return a end
 AmazingHub.db = { members = {}, settings = {} }
-dofile(ADDON .. "/Modules/Professions.lua")
+dofile(ADDON .. "/Features/Crafts/Professions.lua")
 local P = AmazingHub.Professions
 check(P ~= nil, "Professions exists on Forever")
 local ME = P.OwnKey()
@@ -328,7 +328,7 @@ check(summary[186].r == 21 and summary[186].h == AmazingHub.db.professions[ME].p
 check(P:OwnLine(186).recipes[1] == 2657 and P:OwnLine(999) == nil, "OwnLine")
 
 -- ── 4. Sync ─────────────────────────────────────────────────────────────
-dofile(ADDON .. "/Modules/ProfSync.lua")
+dofile(ADDON .. "/Features/Crafts/ProfSync.lua")
 local S = AmazingHub.ProfSync
 sent = {}
 S:Initialize()
@@ -437,7 +437,7 @@ runTimers()
 check(#sentOf("sum") == 1 and NOW >= t0 + 20, "changes in a row send one summary, once things are quiet")
 
 -- ── 5. Integration points ───────────────────────────────────────────────
-dofile(ADDON .. "/Modules/DataCollector.lua")
+dofile(ADDON .. "/Core/DataCollector.lua")
 local DC = AmazingHub.DataCollector
 local own = DC:CollectProfessions()
 check(type(own) == "table" and #own == 2 and own[2].name == "Mining", "CollectProfessions reads Professions on Forever")
@@ -498,7 +498,7 @@ check(P:Scan() == true and #P:CraftersOf(2657) == 1, "a recipe two of my profess
 table.remove(AmazingHub.ProfCatalog.byLine[185], 1)
 
 -- ── 8. Directory (issue #33) ────────────────────────────────────────────
-dofile(ADDON .. "/Modules/ProfDirectory.lua")
+dofile(ADDON .. "/Features/Crafts/ProfDirectory.lua")
 local D = AmazingHub.ProfDirectory
 check(D ~= nil, "ProfDirectory exists on Forever")
 ROSTER = { "Ana Silva", "Bob", "Cid", "Dee" }
@@ -565,7 +565,7 @@ check(D.CraftersForSpell(9950)[1].playerName == "Bob", "crafters for a spell")
 local reagents = D.Reagents(2657)
 check(#reagents == 1 and reagents[1].itemID == 2770 and reagents[1].count == 1 and #D.Reagents(9950) == 0,
       "reagents from the catalog")
-dofile(ADDON .. "/Modules/RecipeTracker.lua")
+dofile(ADDON .. "/Features/Crafts/RecipeTracker.lua")
 check(AmazingHub.RecipeTracker:GetCraftersForItem(2840)[1].playerName == "Ana Silva"
       and AmazingHub.RecipeTracker:GetCraftersForSpell(9950)[1].playerName == "Bob",
       "the recipe tracker reads the directory on Forever")
@@ -600,11 +600,11 @@ AmazingHub.Client.isAnniversary = true
 local keep = { AmazingHub.Professions, AmazingHub.ProfSync, AmazingHub.ProfCatalog }
 AmazingHub.Professions, AmazingHub.ProfSync, AmazingHub.ProfCatalog = nil, nil, nil
 dofile(ADDON .. "/Data/ProfCatalogForever.lua")
-dofile(ADDON .. "/Modules/Professions.lua")
-dofile(ADDON .. "/Modules/ProfSync.lua")
+dofile(ADDON .. "/Features/Crafts/Professions.lua")
+dofile(ADDON .. "/Features/Crafts/ProfSync.lua")
 local keepDir = AmazingHub.ProfDirectory
 AmazingHub.ProfDirectory = nil
-dofile(ADDON .. "/Modules/ProfDirectory.lua")
+dofile(ADDON .. "/Features/Crafts/ProfDirectory.lua")
 check(AmazingHub.Professions == nil and AmazingHub.ProfSync == nil and AmazingHub.ProfCatalog == nil
       and AmazingHub.ProfDirectory == nil, "on Anniversary the catalog, Professions, ProfSync and ProfDirectory do not exist")
 AmazingHub.ProfDirectory = keepDir

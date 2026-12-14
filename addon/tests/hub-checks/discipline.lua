@@ -1,5 +1,5 @@
 -- The disciplinary record (issue #402, the site's specs/116), run against the real Core/Core.lua,
--- Core/Compat.lua, Core/Utils.lua and Modules/Discipline.lua under a stubbed client.
+-- Core/Compat.lua, Core/Utils.lua and Features/Leadership/Discipline.lua under a stubbed client.
 --
 -- An officer files and revokes; the record reaches the other officers and never a member; two copies of
 -- one warning settle on the newer change, and on a tie on the revoked one; the term and the ladder are
@@ -40,7 +40,7 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/Discipline.lua")
+dofile(ADDON .. "/Features/Leadership/Discipline.lua")
 
 local D = AmazingHub.Discipline
 local officer = true
@@ -137,7 +137,7 @@ check(#record == 3, "an alt's record is the whole group's, with Discord's")
 check(record[1].discord and record[1].id == "d:1", "newest first, Discord's marked")
 
 -- ── Discord's warnings, through the import ──────────────────────────────
-dofile(ADDON .. "/Modules/CompanionImport.lua")
+dofile(ADDON .. "/Features/Web/CompanionImport.lua")
 local Import = AmazingHub.CompanionImport
 local BLOCK = { discordWarnings = {
   { id = "d:ckx1", subject = "Thrall", by = "Ja|cffina", at = NOW, reason = "spam", level = 1, note = "linha\nquebrada" },

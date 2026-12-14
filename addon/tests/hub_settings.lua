@@ -1,4 +1,4 @@
--- Amazing Hub Settings additions (addon/AmazingHub/UI/SettingsPlus.lua) on top of a
+-- Amazing Hub Settings additions (addon/AmazingHub/Features/Pack/SettingsPlus.lua) on top of a
 -- fake of upstream's Form pages (UI/SettingsPanel.lua, GuildOS 1.40: rows top to bottom, re-anchored by Layout;
 -- RefreshSettingsPanel(content, key) returns the Form). Fake frames, a fake GuildLedgerAPI.
 -- Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
@@ -164,7 +164,7 @@ function AmazingHub:RefreshSettingsPanel(content, key)
   return F
 end
 
-dofile(ADDON .. "/UI/SettingsPlus.lua")
+dofile(ADDON .. "/Features/Pack/SettingsPlus.lua")
 
 local content = child(obj(nil, "ScrollFrame"), "Frame")
 local function shown(text)

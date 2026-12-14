@@ -1,4 +1,4 @@
--- The Groups tab (issue #341): the real UI/GroupsPanel.lua built on the real helpers, under a
+-- The Groups tab (issue #341): the real Features/Groups/GroupsPanel.lua built on the real helpers, under a
 -- stubbed client, and driven by its own buttons.
 --
 -- Every view paints with nothing and with something in it; a tile opens the composer on its
@@ -139,9 +139,9 @@ dofile(ADDON .. "/Data/GroupActivities.lua")
 
 local passThrough = { Serialize = function(_, t) return t end, Deserialize = function(_, d) return true, d end }
 LibStub = function() return passThrough end
-dofile(ADDON .. "/Modules/LFGBoard.lua")
-dofile(ADDON .. "/Modules/Groups.lua")
-dofile(ADDON .. "/UI/GroupsPanel.lua")
+dofile(ADDON .. "/Features/Groups/LFGBoard.lua")
+dofile(ADDON .. "/Features/Groups/Groups.lua")
+dofile(ADDON .. "/Features/Groups/GroupsPanel.lua")
 
 local wire = {}
 AmazingHub.CommSystem = {
@@ -568,7 +568,7 @@ end }
 CLASS_ICON_TCOORDS = { PRIEST = { 0.5, 0.75, 0.25, 0.5 }, MAGE = { 0.25, 0.5, 0, 0.25 } }
 function GetFileIDFromPath() return 1 end
 for _, it in pairs(AmazingHub.GroupActivities.byId) do it.artOk = nil end
-dofile(ADDON .. "/UI/GroupsPanel.lua")
+dofile(ADDON .. "/Features/Groups/GroupsPanel.lua")
 panel:Hide()
 local iconPanel = build()
 
@@ -611,7 +611,7 @@ settles(iconPanel, "with icons")
 -- A client with only the LFG frame's file: Blizzard's own cut of it (GetTexCoordsForRole)
 C_Texture = nil
 function GetFileIDFromPath(path) if path == "Interface\\LFGFrame\\UI-LFG-ICON-ROLES" then return 1 end end
-dofile(ADDON .. "/UI/GroupsPanel.lua")
+dofile(ADDON .. "/Features/Groups/GroupsPanel.lua")
 iconPanel:Hide()
 local filePanel = build()
 local fc, cell = chipsOf(filePanel), 67 / 256
@@ -625,7 +625,7 @@ settles(filePanel, "with the file")
 C_Texture = { GetAtlasInfo = function() return { width = 32, height = 32 } end }
 AmazingHubDB = { style = "forever" }
 check(AmazingHub.Style:Resolve() == "forever", "the Forever style resolves where the client has its art")
-dofile(ADDON .. "/UI/GroupsPanel.lua")
+dofile(ADDON .. "/Features/Groups/GroupsPanel.lua")
 filePanel:Hide()
 local foreverPanel = build()
 check(#cards(foreverPanel) == 2 and #seekerRows(foreverPanel) == 3, "in the Forever style the cards and rows are the same")

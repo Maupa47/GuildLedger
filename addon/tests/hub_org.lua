@@ -1,4 +1,4 @@
--- Raid organisation, phase O2 (addon/AmazingHub/UI/Org.lua): the sign-up's
+-- Raid organisation, phase O2 (addon/AmazingHub/Features/Raids/Org.lua): the sign-up's
 -- checks, dates, merging, relays and receipts, against a fake hub. Synthetic names only.
 -- Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
@@ -64,7 +64,7 @@ function AmazingHub:IsOfficer() return officer end
 function AmazingHub:SafeCall(fn, ...) return pcall(fn, ...) end
 function AmazingHub:SetMyRoles(r) roles = r; broadcasts = broadcasts + 1 end
 
-dofile(ADDON .. "/UI/Org.lua")
+dofile(ADDON .. "/Features/Raids/Org.lua")
 local Org = AmazingHub.Org
 check(Org, "Org loaded")
 

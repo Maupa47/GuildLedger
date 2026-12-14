@@ -1,6 +1,6 @@
 -- The officer's sheet and card on the roster (issue #427), run against the real Libs/LibStub.lua,
 -- Libs/LibSerialize.lua, Libs/LibDeflate.lua, Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Core/Data.lua,
--- Modules/CommSystem.lua, Modules/SyncService.lua, Modules/OfficerNotes.lua and UI/OfficerSheet.lua, with
+-- Core/CommSystem.lua, Core/SyncService.lua, Features/Roster/OfficerNotes.lua and Features/Roster/OfficerSheet.lua, with
 -- several clients on one guild channel and the real compression and chunking between them.
 --
 --   * a sheet of 800 letters, several lines, reaches another officer whole, and the newer edit wins;
@@ -8,7 +8,7 @@
 --     sheet over GUILD is refused, and a client without that channel keeps its sheets to itself;
 --   * a rank that may not speak in officer chat sends nothing and is told once;
 --   * a member's client keeps nothing of it, and a member cannot write one;
---   * the officers' marks (Modules/MemberMarks.lua, #429) the same: OFFICER only, refused from GUILD, kept
+--   * the officers' marks (Features/Leadership/MemberMarks.lua, #429) the same: OFFICER only, refused from GUILD, kept
 --     with their writer without that channel;
 --   * an officer who logs in later gets it from the spaced backfill;
 --   * the dated notes "ON" and "OA" the same (#430): OFFICER only, a member's client gets no envelope of a note,
@@ -89,12 +89,12 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/Core/Data.lua")
-dofile(ADDON .. "/Modules/CommSystem.lua")
-dofile(ADDON .. "/Modules/SyncService.lua")
-dofile(ADDON .. "/Modules/OfficerNotes.lua")
-dofile(ADDON .. "/Modules/MemberMarks.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
+dofile(ADDON .. "/Core/SyncService.lua")
+dofile(ADDON .. "/Features/Roster/OfficerNotes.lua")
+dofile(ADDON .. "/Features/Leadership/MemberMarks.lua")
 AmazingHub.UI = AmazingHub.UI or {}
-dofile(ADDON .. "/UI/OfficerSheet.lua")
+dofile(ADDON .. "/Features/Roster/OfficerSheet.lua")
 local CS, SS, ON, RC = AmazingHub.CommSystem, AmazingHub.SyncService, AmazingHub.OfficerNotes, AmazingHub.RosterCard
 local MM = AmazingHub.MemberMarks
 CS.pendingMessages = {}
@@ -384,11 +384,11 @@ AmazingHub.Birthdays = nil
 
 -- The source: the roster builds the index once per refresh, and the card reads it.
 local function src(p) local f = assert(io.open(ADDON .. "/" .. p, "rb")); local s = f:read("*a"); f:close(); return s end
-local roster = src("UI/RosterFrame.lua")
+local roster = src("Features/Roster/RosterFrame.lua")
 check(roster:find("AmazingHub.RosterCard.NewIndex(AmazingHub.db.altLinks)", 1, true)
   and roster:find("RosterCard:AddLines(tip, data, row.host and row.host.tipIndex)", 1, true), "the roster indexes once and the card reads it")
 check(roster:find('key = "joined"', 1, true), "the roster has a Joined column")
-local export = src("Modules/CompanionExport.lua")
+local export = src("Features/Web/CompanionExport.lua")
 check(not export:find("officerNotes", 1, true) and not export:find("GetSheet", 1, true) and not export:find("OfficerNotes", 1, true),
   "the sheet is never exported to the site")
 
@@ -454,7 +454,7 @@ GuildControlGetRankFlags = nil
 DEFAULT_CHAT_FRAME.AddMessage = function() end
 
 -- ── 9. The member card: one Edit sheet button, redraws coalesced (#427) ──
-local detail = src("UI/MemberDetail.lua")
+local detail = src("Features/Roster/MemberDetail.lua")
 check(detail:find("local editSheet = child._editSheet", 1, true) and select(2, detail:gsub('L%["Edit sheet"%]', "")) == 1,
   "the card makes its Edit sheet button once and reuses it")
 check(detail:find('AmazingHub:Coalesce("memberDetail.sheet", AmazingHub.OfficerNotes.SHEET_GAP + 1', 1, true)

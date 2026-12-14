@@ -1,7 +1,7 @@
 -- A clear on its way to the guild (issue #327), run against the real Libs/ChatThrottleLib.lua,
 -- Libs/LibSerialize.lua, Libs/LibDeflate.lua, Core/Core.lua, Core/Compat.lua, Core/Utils.lua,
--- Modules/SyncService.lua, Modules/CommSystem.lua, Modules/Journal.lua, Data/ForeverDungeons.lua and
--- Modules/DungeonLog.lua, on a clock the harness turns.
+-- Core/SyncService.lua, Core/CommSystem.lua, Features/Journal/Journal.lua, Data/ForeverDungeons.lua and
+-- Features/Journal/DungeonLog.lua, on a clock the harness turns.
 --
 -- Chuleta Maximus cleared Excavation Site with three guildmates. His client wrote the clear down, and
 -- the officer's client took it when it came, yet it came fifteen hours and three of his sessions later:
@@ -95,11 +95,11 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/SyncService.lua")
-dofile(ADDON .. "/Modules/CommSystem.lua")
-dofile(ADDON .. "/Modules/Journal.lua")
+dofile(ADDON .. "/Core/SyncService.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
+dofile(ADDON .. "/Features/Journal/Journal.lua")
 dofile(ADDON .. "/Data/ForeverDungeons.lua")
-dofile(ADDON .. "/Modules/DungeonLog.lua")
+dofile(ADDON .. "/Features/Journal/DungeonLog.lua")
 local G, CTL = AmazingHub, ChatThrottleLib
 G.IsOnGuildDB = function() return true end
 local LD, LS = LibStub("LibDeflate"), LibStub("AmazingHub-LibSerialize")

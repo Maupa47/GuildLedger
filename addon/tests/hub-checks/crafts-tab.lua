@@ -175,12 +175,12 @@ AmazingHub.ProfCatalog = {
     [9999] = { 185, 100, 150, 3576, 2, 0, 0, 0, 0, 1, 0, 0, { 2772, 3 } },
   },
 }
-dofile(ADDON .. "/Modules/Professions.lua")
-dofile(ADDON .. "/Modules/ProfDirectory.lua")
-dofile(ADDON .. "/UI/ProfessionsPanel.lua")
-dofile(ADDON .. "/Modules/RecipeTracker.lua")
-dofile(ADDON .. "/Modules/CraftOrders.lua")
-dofile(ADDON .. "/UI/CraftOrdersPanel.lua")
+dofile(ADDON .. "/Features/Crafts/Professions.lua")
+dofile(ADDON .. "/Features/Crafts/ProfDirectory.lua")
+dofile(ADDON .. "/Features/Crafts/ProfessionsPanel.lua")
+dofile(ADDON .. "/Features/Crafts/RecipeTracker.lua")
+dofile(ADDON .. "/Features/Crafts/CraftOrders.lua")
+dofile(ADDON .. "/Features/Crafts/CraftOrdersPanel.lua")
 local O = AmazingHub.CraftOrders
 
 local P = AmazingHub.Professions

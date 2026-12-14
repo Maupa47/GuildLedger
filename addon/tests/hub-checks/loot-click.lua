@@ -1,5 +1,5 @@
 -- The loot master's raid lines on WoW: Forever (issue #63), run against the real Core/Core.lua,
--- Core/Compat.lua, Core/Utils.lua and Modules/LootMaster.lua, once as each game.
+-- Core/Compat.lua, Core/Utils.lua and Features/Loot/LootMaster.lua, once as each game.
 --
 -- Forever drops a chat line an addon sends without a click behind it (#61). The loot master
 -- sends from clicks (announce, award, cancel, DE), and also from events and timers: the
@@ -64,8 +64,8 @@ local function load(game)
   dofile(ADDON .. "/Core/Core.lua")
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Utils.lua")
-  dofile(ADDON .. "/Modules/LootRule.lua")
-  dofile(ADDON .. "/Modules/LootMaster.lua")
+  dofile(ADDON .. "/Features/Loot/LootRule.lua")
+  dofile(ADDON .. "/Features/Loot/LootMaster.lua")
   local LM = AmazingHub.LootMaster
   AmazingHub.db = { lootMaster = {}, lootPrios = { [30627] = { { name = "Ana", order = 1 } } } }
   local printed = {}
@@ -107,7 +107,7 @@ check(#sent == 1 and sent[1].chan == "RAID_WARNING" and sent[1].msg:find("WINNER
 LM:SafeSendChat("[Loot] Ana delivered", "RAID")
 check(#sent == 2, "a line sent from a click goes out as before")
 -- The End Rolling button is the one place that ends a roll by a click: it must say so.
-local f = assert(io.open(ADDON .. "/Modules/LootMaster.lua", "rb"))
+local f = assert(io.open(ADDON .. "/Features/Loot/LootMaster.lua", "rb"))
 local src = f:read("*a")
 f:close()
 local onClick = src:match('endBtn:SetScript%("OnClick", function%(%)(.-)end%)')

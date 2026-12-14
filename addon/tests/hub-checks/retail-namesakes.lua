@@ -1,6 +1,6 @@
--- Namesakes on connected realms (issue #184), run against the real Core files, Modules/BanList.lua,
--- Modules/PugInspector.lua, Modules/GuildManager.lua, Modules/RosterLog.lua and
--- Modules/RaidTracker.lua under a stubbed retail client, and BanList and GuildManager as WoW: Forever.
+-- Namesakes on connected realms (issue #184), run against the real Core files, Features/Leadership/BanList.lua,
+-- Features/Groups/PugInspector.lua, Features/Leadership/GuildManager.lua, Features/Roster/RosterLog.lua and
+-- Features/Raids/RaidTracker.lua under a stubbed retail client, and BanList and GuildManager as WoW: Forever.
 --
 -- A retail guild spans connected realms, and Bob-Azralon and Bob-Gallywix can both be in it. The ban
 -- list was keyed by the name alone, the group inspector, the rank lookup, the roster log and the raid
@@ -76,8 +76,9 @@ local function load(retail)
   dofile(ADDON .. "/Core/Utils.lua")
   function AmazingHub:IsOfficer() return true end
   AmazingHub.db = { settings = { modules = {} }, members = {}, raidTracker = {}, banList = {}, rosterLog = { events = {} } }
-  for _, m in ipairs({ "BanList", "PugInspector", "GuildManager", "RosterLog", "RaidTracker" }) do
-    dofile(ADDON .. "/Modules/" .. m .. ".lua")
+  for _, m in ipairs({ "Features/Leadership/BanList", "Features/Groups/PugInspector", "Features/Leadership/GuildManager",
+                       "Features/Roster/RosterLog", "Features/Raids/RaidTracker" }) do
+    dofile(ADDON .. "/" .. m .. ".lua")
   end
   AmazingHub.BanList.Refresh = function() end
   AmazingHub.BanList._Alert = function() alerts = alerts + 1 end
@@ -147,7 +148,7 @@ for _, e in ipairs(B:List()) do rows[e.name] = e.key end
 check(B:RemoveKey(rows["Bob-Gallywix"]) and store["bob-gallywix"].removed and not B:IsBanned("Bob-Gallywix"),
   "the x on Bob-Gallywix's row lifts his ban")
 B:Add("Bob-Gallywix", "again")
-local manage = assert(io.open(ADDON .. "/UI/ManagementPanel.lua", "rb")):read("*a")
+local manage = assert(io.open(ADDON .. "/Features/Leadership/ManagementPanel.lua", "rb")):read("*a")
 check(manage:find("AmazingHub.BanList:RemoveKey(key)", 1, true) and not manage:find("BanList:Remove(nm)", 1, true),
   "the ban list's x lifts by the row's key")
 
@@ -218,7 +219,7 @@ group = PI:_GroupMembers()
 check(#group == 1 and group[1].full == "Bob-Gallywix" and group[1].name == "Bob", "a party member keeps their realm")
 
 -- Raid Tools reads the same roster: a secret name is skipped, never matched.
-dofile(ADDON .. "/Modules/RaidTools.lua")
+dofile(ADDON .. "/Features/Raids/RaidTools.lua")
 function IsInRaid() return true end
 ok, group = pcall(AmazingHub.RaidTools.GetSource, AmazingHub.RaidTools)
 check(ok and #group == 1 and group[1].class == "MAGE", "Raid Tools skips a secret raid name without raising")
@@ -235,7 +236,7 @@ local RT = AmazingHub.RaidTracker
 check(not RT:IsGuildRaid({ players = { ["Bob-TolBarad"] = {}, ["Zed-TolBarad"] = {}, ["Ana-Azralon"] = {} } }),
   "a raid of two strangers and one guildmate is not a guild raid, whatever their names share")
 check(RT:IsGuildRaid({ players = { ["Bob-Gallywix"] = {}, ["Zed-TolBarad"] = {} } }), "half of the guild is")
-local src = assert(io.open(ADDON .. "/UI/RosterFrame.lua", "rb")):read("*a")
+local src = assert(io.open(ADDON .. "/Features/Roster/RosterFrame.lua", "rb")):read("*a")
 check(src:find("GM:GetRankIndex(data.fullName or data.name)", 1, true), "the roster's rank menu asks with the whole name")
 
 -- ── 4. Forever keeps the name alone ───────────────────────────────────

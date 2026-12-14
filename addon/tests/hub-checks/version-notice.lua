@@ -1,6 +1,6 @@
 -- A newer Amazing Hub in the guild, and the message of the day on WoW: Forever (#377), run against the real
--- Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Modules/DataCollector.lua,
--- Modules/CommSystem.lua and Modules/GuildManager.lua.
+-- Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Core/DataCollector.lua,
+-- Core/CommSystem.lua and Features/Leadership/GuildManager.lua.
 --
 -- Every member's broadcast carries its addon version. The newest one above this client's is said in chat,
 -- a few seconds after the first so a login's wave says only its newest, and again only for a newer one
@@ -72,9 +72,9 @@ local function load(version, iface)
   dofile(ADDON .. "/Core/Core.lua")
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Utils.lua")
-  dofile(ADDON .. "/Modules/DataCollector.lua")
-  dofile(ADDON .. "/Modules/CommSystem.lua")
-  dofile(ADDON .. "/Modules/GuildManager.lua")
+  dofile(ADDON .. "/Core/DataCollector.lua")
+  dofile(ADDON .. "/Core/CommSystem.lua")
+  dofile(ADDON .. "/Features/Leadership/GuildManager.lua")
   AmazingHub.db = { members = {}, settings = {}, guildLog = {} }
   AmazingHub.CommSystem._CountPayload = function() end
   for i = #printed, 1, -1 do printed[i] = nil end

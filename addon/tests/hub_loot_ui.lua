@@ -1,4 +1,4 @@
--- Loot L2 (docs/dev/archive/loot-instructions.md): the Loot window with UI/LootPack.lua, as a member and as an
+-- Loot L2 (docs/dev/archive/loot-instructions.md): the Loot window with Features/Loot/LootPack.lua, as a member and as an
 -- officer. Appended by addon/tests/test_hub.py to the client stub of upstream's hub-checks/loot-window.lua (its part
 -- before "local function lootTab"), so the real UI files run on the real modules.
 
@@ -8,10 +8,10 @@ AmazingHub.Wishlist = { GetItemInterest = function() return { { name = "Ann" } }
 AmazingHub.SoftRes = { GetReserves = function() return { { name = "Ann" } } end, GetInRaidReserves = function() return { 1 } end }
 local printed = {}
 AmazingHub.Print = function(_, msg) printed[#printed + 1] = msg end
-local LP = dofile(ADDON .. "/UI/LootPack.lua")
+local LP = dofile(ADDON .. "/Features/Loot/LootPack.lua")
 check(LP and AmazingHub.LootHidden, "LootPack loaded")
-local LS = dofile(ADDON .. "/UI/LootScreens.lua")
-local LA = dofile(ADDON .. "/UI/LootAlts.lua")
+local LS = dofile(ADDON .. "/Features/Loot/LootScreens.lua")
+local LA = dofile(ADDON .. "/Features/Loot/LootAlts.lua")
 
 local HIDDEN_RULE = { "Wishlist Auto-Council", "Attendance tiebreaker", "Penalize Players", "Auto-announce loot",
   "Add answer", "How raiders answer", "RULE OF" }
@@ -185,8 +185,8 @@ do
     [42] = { name = "Unseen Helm", quality = 4, slot = "head", kind = "plate", ilvl = 66, bind = 1 } } }
   AmazingHubItemSources = { instances = { [900] = { "Cave", "raid" } }, bosses = { [1] = { "First", 900, 1 } }, items = { [41] = { { 900, 1, 2, 5, 1 } } } }
   AmazingHub.QualityColors = AmazingHub.QualityColors or {}
-  dofile(ADDON .. "/UI/ItemDB.lua")
-  local K = dofile(ADDON .. "/UI/ItemCard.lua")
+  dofile(ADDON .. "/Features/Crafts/ItemDB.lua")
+  local K = dofile(ADDON .. "/Features/Crafts/ItemCard.lua")
   local win = lootWindow()
   win.SelectSub("items")
   check(win.ActiveSub() == "items", "Loot > Items opens")

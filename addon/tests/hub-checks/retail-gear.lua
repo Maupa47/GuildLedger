@@ -1,5 +1,5 @@
 -- Gear on retail (issue #166), run against the real Core/Compat.lua, Core/Data.lua, Core/Utils.lua,
--- Modules/DataCollector.lua and Modules/GearAudit.lua under a stubbed retail client and a stubbed
+-- Core/DataCollector.lua and Features/Raids/GearAudit.lua under a stubbed retail client and a stubbed
 -- WoW: Forever one.
 --
 -- On retail an item's level is not the one GetItemInfo gives: upgrades, crafting and the track an
@@ -58,8 +58,8 @@ local function load(retail)
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Data.lua")
   dofile(ADDON .. "/Core/Utils.lua")
-  dofile(ADDON .. "/Modules/DataCollector.lua")
-  dofile(ADDON .. "/Modules/GearAudit.lua")
+  dofile(ADDON .. "/Core/DataCollector.lua")
+  dofile(ADDON .. "/Features/Raids/GearAudit.lua")
 end
 
 -- ── Retail ──────────────────────────────────────────────────────────
@@ -83,7 +83,7 @@ check(GA:NeedsEnchant(17, item(1001)) and not GA:NeedsEnchant(15, item(1001)) an
   "a weapon off hand needs one; a cloak and an empty slot do not")
 local enchanted = item(1001); enchanted.enchantId = 7981
 check(#GA:MissingEnchants({ [17] = enchanted }) == 0, "an enchanted off-hand weapon is not flagged")
-local memberDetail = io.open(ADDON .. "/UI/MemberDetail.lua", "rb"):read("*a")
+local memberDetail = io.open(ADDON .. "/Features/Roster/MemberDetail.lua", "rb"):read("*a")
 check(memberDetail:find("GearAudit:NeedsEnchant(slotId, item)", 1, true) ~= nil, "the member sheet warns by the same rule")
 local shown = AmazingHub:FormatItemLevel(665)
 check(shown:find("665", 1, true) and shown:find("|cffffffff", 1, true), "an item level is shown with no colour band")

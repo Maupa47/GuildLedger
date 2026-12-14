@@ -1,5 +1,5 @@
 -- Guild Analytics' tabs with "Max level only" on (issue #137), run against the real
--- Modules/GuildAnalytics.lua on stubbed frames: the Levels tab would hold one bar, so it steps
+-- Features/Roster/GuildAnalytics.lua on stubbed frames: the Levels tab would hold one bar, so it steps
 -- aside, the others close up, and a panel on Levels goes back to Class.
 --
 --   luajit -e 'ADDON="."' ../tests/hub-checks/analytics-tabs.lua
@@ -65,7 +65,7 @@ AmazingHub.UI = setmetatable({
   end,
   CreateScrollFrame = function() return frame(), frame() end,
 }, { __index = function() return function() return frame() end end })
-dofile(ADDON .. "/Modules/GuildAnalytics.lua")
+dofile(ADDON .. "/Features/Roster/GuildAnalytics.lua")
 local A = AmazingHub.GuildAnalytics
 local orig = A.Distribution
 A.Distribution = function(s, dim, on, r, mx) dists[#dists + 1] = { dim = dim, mx = mx }; return orig(s, dim, on, r, mx) end

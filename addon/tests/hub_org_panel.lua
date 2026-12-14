@@ -1,4 +1,4 @@
--- Raids > Organisation, "My sign-up" (addon/AmazingHub/UI/OrgPanel.lua): built on fake frames, clicked through,
+-- Raids > Organisation, "My sign-up" (addon/AmazingHub/Features/Raids/OrgPanel.lua): built on fake frames, clicked through,
 -- saved. Synthetic names only. Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
@@ -88,15 +88,15 @@ function AmazingHub:SafeCall(fn, ...)
   return ok
 end
 
-dofile(ADDON .. "/UI/OrgSolver.lua")
-dofile(ADDON .. "/UI/Org.lua")
-dofile(ADDON .. "/UI/OrgPool.lua")
-dofile(ADDON .. "/UI/OrgPlan.lua")
-dofile(ADDON .. "/UI/OrgPlanning.lua")
-dofile(ADDON .. "/UI/OrgDraft.lua")
-dofile(ADDON .. "/UI/OrgWeek.lua")
-dofile(ADDON .. "/UI/OrgNight.lua")
-dofile(ADDON .. "/UI/OrgPanel.lua")
+dofile(ADDON .. "/Features/Raids/OrgSolver.lua")
+dofile(ADDON .. "/Features/Raids/Org.lua")
+dofile(ADDON .. "/Features/Raids/OrgPool.lua")
+dofile(ADDON .. "/Features/Raids/OrgPlan.lua")
+dofile(ADDON .. "/Features/Raids/OrgPlanning.lua")
+dofile(ADDON .. "/Features/Raids/OrgDraft.lua")
+dofile(ADDON .. "/Features/Raids/OrgWeek.lua")
+dofile(ADDON .. "/Features/Raids/OrgNight.lua")
+dofile(ADDON .. "/Features/Raids/OrgPanel.lua")
 local Org = AmazingHub.Org
 
 local function find(text)

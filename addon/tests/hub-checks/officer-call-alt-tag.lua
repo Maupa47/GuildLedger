@@ -1,5 +1,5 @@
 -- Calling the officers in guild chat (issue #266) and the short alt tag (issue #269), run against
--- the real Modules/Mentions.lua, Modules/AltRoster.lua and Modules/ChatTweaks.lua.
+-- the real Features/Guild/Mentions.lua, Features/Roster/AltRoster.lua and Features/Roster/ChatTweaks.lua.
 --
 -- #266: somebody writes "officer" in guild chat and whoever has an officer rank gets the same alert
 -- as their own name, in the client's language and in English. Nobody else does, and officer chat
@@ -49,9 +49,9 @@ function AmazingHub:IsOfficer() return isOfficer end
 function AmazingHub:Print(m) printed[#printed + 1] = m end
 function AmazingHub:DeepCopy(t) local c = {} for k, v in pairs(t) do c[k] = v end return c end
 
-dofile(ADDON .. "/Modules/Mentions.lua")
-dofile(ADDON .. "/Modules/AltRoster.lua")
-dofile(ADDON .. "/Modules/ChatTweaks.lua")
+dofile(ADDON .. "/Features/Guild/Mentions.lua")
+dofile(ADDON .. "/Features/Roster/AltRoster.lua")
+dofile(ADDON .. "/Features/Roster/ChatTweaks.lua")
 local M, A, CT = AmazingHub.Mentions, AmazingHub.AltRoster, AmazingHub.ChatTweaks
 
 -- ── #266: the words ──────────────────────────────────────────────────────

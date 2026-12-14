@@ -1,5 +1,5 @@
 -- The dungeon log (issue #210), run against the real Core/Core.lua, Core/Compat.lua, Core/Utils.lua,
--- Modules/Journal.lua, Data/ForeverDungeons.lua and Modules/DungeonLog.lua.
+-- Features/Journal/Journal.lua, Data/ForeverDungeons.lua and Features/Journal/DungeonLog.lua.
 --
 -- What this holds: a run opens in a catalogued Forever dungeon; killing its final boss writes one
 -- dungeon.clear into my journal, with how many of its bosses died and whether that was all of them;
@@ -58,9 +58,9 @@ local function load(game)
   dofile(ADDON .. "/Core/Core.lua")
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Utils.lua")
-  dofile(ADDON .. "/Modules/Journal.lua")
+  dofile(ADDON .. "/Features/Journal/Journal.lua")
   dofile(ADDON .. "/Data/ForeverDungeons.lua")
-  dofile(ADDON .. "/Modules/DungeonLog.lua")
+  dofile(ADDON .. "/Features/Journal/DungeonLog.lua")
   AmazingHub.db = { members = {}, settings = {}, profile = {} }
   if AmazingHub.Journal then AmazingHub.Journal:Initialize() end
   if AmazingHub.DungeonLog then AmazingHub.DungeonLog:Initialize() end

@@ -1,4 +1,4 @@
--- The Forever look on every screen (addon/AmazingHub/UI/StyleWire.lua): the hub's
+-- The Forever look on every screen (addon/AmazingHub/UI/Style/StyleWire.lua): the hub's
 -- factories and paint are faked as upstream's behave, then wrapped. Run by addon/tests/test_hub.py with
 -- ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
@@ -115,9 +115,9 @@ AmazingHub = {
 }
 function AmazingHub:ApplyFont() end
 
-dofile(ADDON .. "/UI/StyleForever.lua")
-dofile(ADDON .. "/UI/StyleKit.lua")
-dofile(ADDON .. "/UI/StyleWire.lua")
+dofile(ADDON .. "/UI/Style/StyleForever.lua")
+dofile(ADDON .. "/UI/Style/StyleKit.lua")
+dofile(ADDON .. "/UI/Style/StyleWire.lua")
 local SF, Style = AmazingHub.StyleForever, AmazingHub.Style
 local function fail() return SF.Wire.error end
 

@@ -1,5 +1,5 @@
 -- The guild chat feed's grouping (Guild > Chat and the Now tab's Guild chat card), run against the real
--- UI/CommunityPanel.lua.
+-- Features/Guild/CommunityPanel.lua.
 --
 -- The feed folds its lines into one card per run of lines from one speaker. The function that does it,
 -- `groupLog` with its `GROUP_WINDOW`, came word for word from Modules/AllianceChat.lua when cleanup C3 step 3c
@@ -19,11 +19,11 @@ local function check(cond, what)
   end
 end
 
-local fh = assert(io.open(ADDON .. "/UI/CommunityPanel.lua", "rb"))
+local fh = assert(io.open(ADDON .. "/Features/Guild/CommunityPanel.lua", "rb"))
 local src = fh:read("*a")
 fh:close()
 local piece = src:match("\n(local GROUP_WINDOW = 300\n.-\nlocal function groupLog%(log, window%)\n.-\nend)\n")
-check(piece ~= nil, "UI/CommunityPanel.lua holds GROUP_WINDOW and groupLog")
+check(piece ~= nil, "Features/Guild/CommunityPanel.lua holds GROUP_WINDOW and groupLog")
 check(select(2, src:gsub("groupLog%(log, GROUP_WINDOW%)", "")) == 1, "and the feed groups its log with them")
 check(not src:find("AmazingHub.AllianceChat", 1, true), "nothing in the panel asks for the removed alliance chat")
 local chunk = assert(loadstring(piece .. "\nreturn groupLog, GROUP_WINDOW", "groupLog"))

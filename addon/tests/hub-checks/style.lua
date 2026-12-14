@@ -145,7 +145,7 @@ local function load(opts)
   AmazingHub.db = { settings = {} }
   dofile(ADDON .. "/UI/Helpers.lua")
   function AmazingHub:ShowDialog(which, text) popups[#popups + 1] = { which = which, text = text } end
-  dofile(ADDON .. "/UI/StylePreview.lua")
+  dofile(ADDON .. "/UI/Style/StylePreview.lua")
   return AmazingHub.Style
 end
 local function said(fragment)
@@ -602,7 +602,7 @@ local function onboarding(opts)
   end
   function AmazingHub:IsOfficer() return false end
   AmazingHub.onboardingFrame = nil
-  dofile(ADDON .. "/UI/Onboarding.lua")
+  dofile(ADDON .. "/Features/Tour/Onboarding.lua")
   AmazingHub:ShowOnboarding()
   return AmazingHub.onboardingFrame
 end

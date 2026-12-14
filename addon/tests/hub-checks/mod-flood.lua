@@ -1,5 +1,5 @@
 -- The anti-flood (issue #405), run against the real Core/Core.lua, Core/Compat.lua, Core/Utils.lua,
--- Modules/ModAlerts.lua and Modules/ModFlood.lua under a stubbed client.
+-- Features/Leadership/ModAlerts.lua and Features/Leadership/ModFlood.lua under a stubbed client.
 --
 -- Too many lines, the same line repeated, capitals and links each flag one alert per person while the
 -- surge lasts (with its count and its lines), into the chat alerts' panel (#404) and with its dedup
@@ -49,8 +49,8 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/ModAlerts.lua")
-dofile(ADDON .. "/Modules/ModFlood.lua")
+dofile(ADDON .. "/Features/Leadership/ModAlerts.lua")
+dofile(ADDON .. "/Features/Leadership/ModFlood.lua")
 
 local M, F = AmazingHub.ModAlerts, AmazingHub.ModFlood
 local officer = true

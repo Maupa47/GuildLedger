@@ -1,5 +1,5 @@
 -- The chat alerts catch up on what was said while the officer was away (issue #411), run against the real
--- Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Modules/ModAlerts.lua and Modules/ModFlood.lua under a
+-- Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Features/Leadership/ModAlerts.lua and Features/Leadership/ModFlood.lua under a
 -- stubbed client whose server keeps the guild's chat (WoW: Forever, retail).
 --
 --   luajit -e 'ADDON="."' ../tests/hub-checks/mod-away.lua
@@ -53,8 +53,8 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/ModAlerts.lua")
-dofile(ADDON .. "/Modules/ModFlood.lua")
+dofile(ADDON .. "/Features/Leadership/ModAlerts.lua")
+dofile(ADDON .. "/Features/Leadership/ModFlood.lua")
 
 local M, F = AmazingHub.ModAlerts, AmazingHub.ModFlood
 local officer = true

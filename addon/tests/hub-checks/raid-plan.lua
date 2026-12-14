@@ -1,5 +1,5 @@
 -- The night's plan in the game (issue #296), run against the real Core/Core.lua, Core/Compat.lua,
--- Modules/CompanionImport.lua and Modules/RaidPlan.lua on WoW: Forever: a v3 block has no plan, a v4
+-- Features/Web/CompanionImport.lua and Features/Raids/RaidPlan.lua on WoW: Forever: a v3 block has no plan, a v4
 -- one is read and cut again, my task shows when I target its boss out of combat and never without a
 -- task, in combat or twice, and the raid leader says a boss's note in raid chat in lines that fit.
 --
@@ -52,8 +52,8 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CompanionImport.lua")
-dofile(ADDON .. "/Modules/RaidPlan.lua")
+dofile(ADDON .. "/Features/Web/CompanionImport.lua")
+dofile(ADDON .. "/Features/Raids/RaidPlan.lua")
 AmazingHub.Print = function() end
 AmazingHub.SafeCall = function(_, fn, ...) return fn(...) end
 AmazingHub.Companion = { IsEnabled = function() return true end }

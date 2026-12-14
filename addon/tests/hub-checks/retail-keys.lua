@@ -90,7 +90,7 @@ REALM, NORM = "Azralon", "Azralon"
 check(AmazingHub:KeyOfRosterName("Bob-Gallywix") == "Bob-Gallywix", "a connected-realm guildmate keeps their realm")
 check(AmazingHub:KeyOfRosterName("Bob") == "Bob-Azralon", "a roster name with no realm is on mine")
 check(AmazingHub:KeyOfRosterName("Cid-Tol Barad") == "Cid-TolBarad", "normalized")
-local corePanel = io.open(ADDON .. "/UI/CorePanel.lua", "rb"):read("*a")
+local corePanel = io.open(ADDON .. "/Features/Raids/CorePanel.lua", "rb"):read("*a")
 check(corePanel:find("AmazingHub:KeyOfRosterName(gm.full)", 1, true) ~= nil, "the core's member picker files a guildmate by that key")
 
 -- ── 5. Officer trust is the whole key on retail (review of #165) ─────────
@@ -141,14 +141,14 @@ check(dbKey(false, "Tol Barad", nil) == "Guild-Tol Barad", "Anniversary keeps it
 AmazingHub.Client = { isAnniversary = false, isRetail = true }
 REALM, NORM = "Azralon", "Azralon"
 AmazingHub.db = { polls = { list = { p1 = { id = "p1", votes = {} } } } }
-dofile(ADDON .. "/Modules/Polls.lua")
+dofile(ADDON .. "/Features/Guild/Polls.lua")
 AmazingHub.Polls.Refresh = function() end
 AmazingHub.Polls:OnSync({ act = "vote", data = { id = "p1", opt = 1 } }, "Ana-Azralon")
 AmazingHub.Polls:OnSync({ act = "vote", data = { id = "p1", opt = 2 } }, "Ana-Gallywix")
 local votes = AmazingHub.db.polls.list.p1.votes
 check(votes["Ana-Azralon"] == 1 and votes["Ana-Gallywix"] == 2, "connected-realm namesakes cast two votes")
 AmazingHub.db.calendar = { events = { e1 = { id = "e1" } }, deleted = {} }
-dofile(ADDON .. "/Modules/Calendar.lua")
+dofile(ADDON .. "/Features/Raids/Calendar.lua")
 AmazingHub.Calendar.Refresh = function() end
 AmazingHub.Calendar:OnSync({ act = "rsvp", data = { id = "e1", status = "yes" } }, "Ana-Azralon")
 AmazingHub.Calendar:OnSync({ act = "rsvp", data = { id = "e1", status = "no" } }, "Ana-Gallywix")

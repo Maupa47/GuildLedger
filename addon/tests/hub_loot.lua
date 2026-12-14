@@ -1,4 +1,4 @@
--- One loot system (docs/dev/archive/loot-instructions.md L1): addon/AmazingHub/UI/LootPack.lua against the real Core,
+-- One loot system (docs/dev/archive/loot-instructions.md L1): addon/AmazingHub/Features/Loot/LootPack.lua against the real Core,
 -- CoreManager, Points, LootRule and LootMaster of the hub (the harness of upstream's hub-checks/loot-points.lua).
 -- Synthetic names only. Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
@@ -42,10 +42,10 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CoreManager.lua")
-dofile(ADDON .. "/Modules/Points.lua")
-dofile(ADDON .. "/Modules/LootRule.lua")
-dofile(ADDON .. "/Modules/LootMaster.lua")
+dofile(ADDON .. "/Features/Raids/CoreManager.lua")
+dofile(ADDON .. "/Features/Loot/Points.lua")
+dofile(ADDON .. "/Features/Loot/LootRule.lua")
+dofile(ADDON .. "/Features/Loot/LootMaster.lua")
 AmazingHub.db = { settings = { lootSystem = "rolls", modules = { lootMaster = false } }, members = {}, altLinks = {},
   cores = {}, lootHistory = {}, lootMaster = { awardHistory = {} }, points = {},
   raidTracker = { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" } }
@@ -70,7 +70,7 @@ AmazingHub.Wishlist = { GetItemInterest = function() return {} end, ListFor = fu
 AmazingHub.SoftRes = { GetReserves = function() return {} end, GetInRaidReserves = function() return {} end }
 AmazingHub.ShowWishlistFrame = function() end
 LM.InterestFor = LM.InterestFor or function() return {} end
-local LP = dofile(ADDON .. "/UI/LootPack.lua")
+local LP = dofile(ADDON .. "/Features/Loot/LootPack.lua")
 check(LP and AmazingHub.LootPack == LP, "LootPack loaded")
 for name, ok in pairs(LP.wrapped) do check(ok, "wrapped: " .. name) end
 
@@ -186,9 +186,9 @@ officer = true
 LM:OnLootOpened(); LM:RollFromBagClick(0, 1)
 check(opened == 1 and bagRolls == 1, "an officer: as before")
 
--- 8. Points per player (L5, UI/LootAlts.lua)
+-- 8. Points per player (L5, Features/Loot/LootAlts.lua)
 do
-  local LA = dofile(ADDON .. "/UI/LootAlts.lua")
+  local LA = dofile(ADDON .. "/Features/Loot/LootAlts.lua")
   for name, ok in pairs(LP.wrapped) do check(ok, "wrapped: " .. name) end
   local function K(n) return AmazingHub:GetPlayerKey(n) end
   local main, alt, third, solo = K("Anna Main"), K("Anna Alt"), K("Anna Third"), K("Solo Man")

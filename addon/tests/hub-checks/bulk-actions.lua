@@ -1,6 +1,6 @@
 -- Bulk actions by rules, one member per click (issue #420), run against the real Core/Core.lua,
--- Core/Compat.lua, Core/Utils.lua, Modules/GuildManager.lua, Modules/RosterLog.lua and
--- Modules/BulkActions.lua under a stubbed client.
+-- Core/Compat.lua, Core/Utils.lua, Features/Leadership/GuildManager.lua, Features/Roster/RosterLog.lua and
+-- Features/Leadership/BulkActions.lua under a stubbed client.
 --
 -- The rules pick who they say and never oneself, a higher rank, a promotion to one's own rank or a
 -- demotion below the last; a removal starts only confirmed; a click arms one line, the game's own
@@ -88,9 +88,9 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/GuildManager.lua")
-dofile(ADDON .. "/Modules/RosterLog.lua")
-dofile(ADDON .. "/Modules/BulkActions.lua")
+dofile(ADDON .. "/Features/Leadership/GuildManager.lua")
+dofile(ADDON .. "/Features/Roster/RosterLog.lua")
+dofile(ADDON .. "/Features/Leadership/BulkActions.lua")
 
 AmazingHub.Compat.PlayerName = function() return "Arthas" end
 AmazingHub.db = { settings = {}, members = {}, rosterLog = { events = {} } }

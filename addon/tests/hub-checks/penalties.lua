@@ -1,5 +1,5 @@
 -- Attendance penalties (issue #55), run against the real Core/Core.lua, Core/Compat.lua,
--- Modules/CoreManager.lua and Modules/RaidTracker.lua.
+-- Features/Raids/CoreManager.lua and Features/Raids/RaidTracker.lua.
 --
 -- Penalties could only be changed per Core: a raid outside a core always lost 10 for late,
 -- 10 for leaving early and 10 for no consumables, and a guild without cores could not turn
@@ -38,8 +38,8 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
-dofile(ADDON .. "/Modules/CoreManager.lua")
-dofile(ADDON .. "/Modules/RaidTracker.lua")
+dofile(ADDON .. "/Features/Raids/CoreManager.lua")
+dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
 local CM, RT = AmazingHub.CoreManager, AmazingHub.RaidTracker
 AmazingHub.db = { cores = {}, raidTracker = { sessions = {}, attendance = {} } }
 

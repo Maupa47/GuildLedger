@@ -1,5 +1,5 @@
--- The Now page as widgets (addon/AmazingHub/UI/NowWidgets.lua): the page is
--- built on fake frames, with a fake of upstream's cards (UI/Dashboard.lua) and of the data it reads.
+-- The Now page as widgets (addon/AmazingHub/Features/Now/NowWidgets.lua): the page is
+-- built on fake frames, with a fake of upstream's cards (Features/Now/Dashboard.lua) and of the data it reads.
 -- Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
@@ -83,7 +83,7 @@ function AmazingHub:Coalesce(_, _, fn) fn() end
 -- Unlike the game's, this one lets an error through: a mistake in the page must fail the test.
 function AmazingHub:SafeCall(fn, ...) return true, fn(...) end
 
--- Upstream's cards: six, and a fill that lays its grid out first, as UI/Dashboard.lua does.
+-- Upstream's cards: six, and a fill that lays its grid out first, as Features/Now/Dashboard.lua does.
 local upstreamFills = 0
 function AmazingHub:CreateDashboardPanel(home)
   local cards = {}
@@ -96,7 +96,7 @@ function AmazingHub:CreateDashboardPanel(home)
 end
 function AmazingHub:CreateNowPanel() error("upstream's Now tab was built") end
 
-dofile(ADDON .. "/UI/NowWidgets.lua")
+dofile(ADDON .. "/Features/Now/NowWidgets.lua")
 local N = AmazingHub.NowWidgets
 
 local panel = obj(nil, "Panel")

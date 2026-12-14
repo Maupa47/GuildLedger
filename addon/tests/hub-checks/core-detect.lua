@@ -70,8 +70,8 @@ local function load(game)
   dofile(ADDON .. "/Core/Core.lua")
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Utils.lua")
-  dofile(ADDON .. "/Modules/CoreManager.lua")
-  dofile(ADDON .. "/Modules/RaidTracker.lua")
+  dofile(ADDON .. "/Features/Raids/CoreManager.lua")
+  dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
   AmazingHub.db = { settings = {}, members = {}, altLinks = {}, cores = {},
                 raidTracker = { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" } }
   local RT = AmazingHub.RaidTracker
@@ -552,8 +552,8 @@ end
 
 -- ── The loot rules really are re-read ───────────────────────────────────
 local RT, CM = load("forever")
-dofile(ADDON .. "/Modules/LootRule.lua")
-dofile(ADDON .. "/Modules/LootMaster.lua")
+dofile(ADDON .. "/Features/Loot/LootRule.lua")
+dofile(ADDON .. "/Features/Loot/LootMaster.lua")
 local LM = AmazingHub.LootMaster
 CM:Create("Alpha"); CM:Create("Bravo")
 local function cfg(core, v)

@@ -1,4 +1,4 @@
--- addon/AmazingHub/UI/RaidFixes.lua: secret tooltips and loot trades by whole name. Synthetic names only.
+-- addon/AmazingHub/Features/Raids/RaidFixes.lua: secret tooltips and loot trades by whole name. Synthetic names only.
 local function check(c, what) if not c then error("FAIL: " .. what, 0) end end
 local SECRET = {}
 local shown, tradeWith, bags, cursor, slots, used = {}, {}, {}, nil, {}, 0
@@ -23,11 +23,11 @@ AmazingHub = {
 }
 local C, LM = AmazingHub.Compat, AmazingHub.LootMaster
 -- upstream's own name matcher
-local f = assert(io.open(ADDON .. "/Modules/LootMaster.lua", "rb")); local src = f:read("*a"); f:close()
+local f = assert(io.open(ADDON .. "/Features/Loot/LootMaster.lua", "rb")); local src = f:read("*a"); f:close()
 local a = src:find("function LootMaster:WholeRollerName", 1, true)
 local b = select(2, src:find("\nend", a, true))
 assert(loadstring("local LootMaster = AmazingHub.LootMaster\n" .. src:sub(a, b)))()
-dofile(ADDON .. "/UI/RaidFixes.lua")
+dofile(ADDON .. "/Features/Raids/RaidFixes.lua")
 
 for _, fn in ipairs({ "TooltipItem", "TooltipSpell", "TooltipUnit" }) do
   shown = { "Fireball", 133 }; check(select(2, C[fn]({})) == 133, fn .. " passes a plain value")

@@ -1,5 +1,5 @@
 -- The raid formats a core can plan for, per game (issue #89), run against the real
--- Core/Core.lua, Core/Compat.lua and Modules/CoreManager.lua, once as each game.
+-- Core/Core.lua, Core/Compat.lua and Features/Raids/CoreManager.lua, once as each game.
 --
 -- CoreManager knew TBC's 10 and 25 only, and its setter turned anything but 10 into 25: a
 -- WoW: Forever guild, whose raids are 10 and 20 with Onyxia at 40, could plan for neither.
@@ -40,7 +40,7 @@ local function load(game)
   AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), VERSION = "test" }
   dofile(ADDON .. "/Core/Core.lua")
   dofile(ADDON .. "/Core/Compat.lua")
-  dofile(ADDON .. "/Modules/CoreManager.lua")
+  dofile(ADDON .. "/Features/Raids/CoreManager.lua")
   AmazingHub.db = { cores = {} }
   local CM = AmazingHub.CoreManager
   CM:Create("Main")
@@ -100,13 +100,13 @@ local function read(path)
   f:close()
   return s
 end
-local panel = read("UI/CorePanel.lua")
+local panel = read("Features/Raids/CorePanel.lua")
 -- The format is picked among CoreManager's sizes (issue #346: a dropdown where there are three or
 -- more, Forever's 10, 20 and 40; two buttons for TBC's 10 and 25), no longer a button that cycles.
 check(panel:find("CM:RaidSizes()", 1, true) and panel:find("CM:SetRaidSize(coreName, size)", 1, true)
   and not panel:find("(curSize == 25) and 10 or 25", 1, true) and not panel:find('"25-man"', 1, true),
   "the core's format is picked among CoreManager's sizes")
-for _, path in ipairs({ "UI/CorePanel.lua", "UI/FeaturePanels.lua" }) do
+for _, path in ipairs({ "Features/Raids/CorePanel.lua", "UI/FeaturePanels.lua" }) do
   check(not read(path):find("RAID_TARGETS%s*%["), path .. " asks RaidTargets, never indexes RAID_TARGETS itself")
 end
 

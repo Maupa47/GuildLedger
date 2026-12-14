@@ -3,25 +3,33 @@ max_line_length = 120
 
 -- What is checked. luacheck applies exclude_files before include_files, also to a single file named on the command
 -- line (the edit hook, .claude/hooks/lint_lua.py). Upstream's hub code (GuildOS 1.40.0, checked by its own tests)
--- is not: only our own hub files, listed one by one below, because they share UI/ with upstream's panels.
--- HUB_OURS is the TOC's "our own files" part in load order; addon/tests/test_hub.py checks that they agree.
+-- is not: only our own hub files, listed one by one below, because they share Features/ and UI/ with upstream's
+-- files. HUB_OURS is the TOC's "our own files" part in load order (paths under addon/AmazingHub, without .lua);
+-- addon/tests/test_hub.py checks that they agree.
 local HUB_OURS = {
-    "PackMigrate", "PackTweaks", "TableSort", "ChatTag", "WishImport", "LedgerPanel", "SettingsPlus", "Windows",
-    "Links", "ClearBox", "Materials", "Joined", "SearchBox", "OrderWhisper", "WhisperBox", "NowWidgets", "StyleProbe",
-    "StyleForever", "StyleKit", "StyleWire", "CompatGuard", "CompatLadder", "CompatLauncher", "ServerClock",
-    "OrgSolver", "Org", "OrgPool", "OrgPlan", "OrgPlanning", "OrgDraft", "OrgWeek", "OrgNight", "OrgPanel", "LootPack",
-    "LootScreens", "LootAlts", "Tour", "Guest", "ItemCatalog", "RecipeSkill", "TrainerSeen", "DropSeen", "ItemDB",
-    "ItemCard", "DropShare", "RaidFixes", "Names", "RaidNews",
+    "Features/Pack/PackMigrate", "Features/Pack/PackTweaks", "Features/Pack/TableSort", "Features/Roster/ChatTag",
+    "Features/Loot/WishImport", "Features/Ledger/LedgerPanel", "Features/Pack/SettingsPlus", "Features/Pack/Windows",
+    "Features/Pack/Links", "Features/Search/ClearBox", "Features/Crafts/Materials", "Features/Roster/Joined",
+    "Features/Search/SearchBox", "Features/Crafts/OrderWhisper", "Features/Pack/WhisperBox", "Features/Now/NowWidgets",
+    "UI/Style/StyleProbe", "UI/Style/StyleForever", "UI/Style/StyleKit", "UI/Style/StyleWire",
+    "Features/Compat/CompatGuard", "Features/Compat/CompatLadder", "Features/Compat/CompatLauncher",
+    "Features/Now/ServerClock", "Features/Raids/OrgSolver", "Features/Raids/Org", "Features/Raids/OrgPool",
+    "Features/Raids/OrgPlan", "Features/Raids/OrgPlanning", "Features/Raids/OrgDraft", "Features/Raids/OrgWeek",
+    "Features/Raids/OrgNight", "Features/Raids/OrgPanel", "Features/Loot/LootPack", "Features/Loot/LootScreens",
+    "Features/Loot/LootAlts", "Features/Tour/Tour", "Features/Roster/Guest", "Features/Crafts/ItemCatalog",
+    "Features/Crafts/RecipeSkill", "Features/Crafts/TrainerSeen", "Features/Crafts/DropSeen", "Features/Crafts/ItemDB",
+    "Features/Crafts/ItemCard", "Features/Crafts/DropShare", "Features/Raids/RaidFixes", "Features/Roster/Names",
+    "Features/Raids/RaidNews",
 }
 -- Lua files only: a folder pattern alone ("companion/**") would make luacheck read every file in it.
 local include = { "addon/GuildLedger/**/*.lua", "addon/AmazingHubDev/**/*.lua",
                   "addon/tests/**/*.lua", "companion/**/*.lua" }
 for _, name in ipairs(HUB_OURS) do
-    include[#include + 1] = "addon/AmazingHub/UI/" .. name .. ".lua"
+    include[#include + 1] = "addon/AmazingHub/" .. name .. ".lua"
 end
 include_files = include
 exclude_files = { "vendor-ref/**", "addon/AmazingHub/Libs/**", "addon/AmazingHub/Locales/**",
-                  "addon/AmazingHub/Core/**", "addon/AmazingHub/Modules/**", "addon/AmazingHub/Data/**",
+                  "addon/AmazingHub/Core/**", "addon/AmazingHub/Data/**",
                   "addon/AmazingHub/Inbox.lua", "addon/tests/hub-checks/**" }  -- GuildOS's checks: upstream code
 
 -- Globals the addons may write.
@@ -40,7 +48,7 @@ read_globals = {
 -- Our own hub files (cleanup C2, 2026-12-12). The names below are what they read today, each already used in this
 -- repository; a new one shows up as "accessing undefined variable": check it against CLAUDE.md hard rule 1 first.
 -- Long lines are the hub's style (upstream's too), so there is no line limit here.
-files["addon/AmazingHub/UI"] = {
+local HUB_FILES = {
     max_line_length = false,
     globals = { "AmazingHub", "AmazingHubDB", "SlashCmdList", "AmazingHub_OnAddonCompartmentClick",
                 "AmazingHubItemCatalog", "AmazingHubItemSources", "AmazingHubRecipeLearn" },
@@ -58,3 +66,5 @@ files["addon/AmazingHub/UI"] = {
         "debugprofilestop", "debugstack", "hooksecurefunc", "issecretvalue", "strtrim", "time",
     },
 }
+files["addon/AmazingHub/Features"] = HUB_FILES
+files["addon/AmazingHub/UI"] = HUB_FILES

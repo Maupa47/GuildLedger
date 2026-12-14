@@ -128,9 +128,9 @@ local LD = LibStub("LibDeflate")
 local WANT = { SoftResSystem = true, GearAudit = true, RaidTracker = true, CoreManager = true,
                CompanionExport = true, CompanionImport = true }
 for line in io.lines(ADDON .. "/AmazingHub.toc") do
-  local m = line:match("^Modules[\\/](%w+)%.lua")
+  local path, m = line:match("^(.-(%w+))%.lua")   -- cleanup C4a: the modules sit in Core/ and Features/<name>/
   if m and WANT[m] then
-    dofile(ADDON .. "/Modules/" .. m .. ".lua")
+    dofile(ADDON .. "/" .. path:gsub("\\", "/") .. ".lua")
     WANT[m] = nil
   end
 end
@@ -210,7 +210,7 @@ check(linked["Ana-Azralon"].main == nil and linked["Chaupa-TolBarad"].main == ni
 AmazingHub.db.altLinks = {}
 
 -- Personal loot goes out in today's row format (issue #183): the real tracker, in a session.
-dofile(ADDON .. "/Modules/LootTracker.lua")
+dofile(ADDON .. "/Features/Loot/LootTracker.lua")
 AmazingHub.LootTracker:Initialize()
 RT.TakeSnapshot = function() end
 RT:StartSession(2912)

@@ -1,5 +1,5 @@
 -- The loot defects of issue #294, run against the real Core/Core.lua, Core/Compat.lua, Core/Utils.lua,
--- Modules/CoreManager.lua, Modules/Points.lua, Modules/LootMaster.lua and Modules/LootTracker.lua on
+-- Features/Raids/CoreManager.lua, Features/Loot/Points.lua, Features/Loot/LootMaster.lua and Features/Loot/LootTracker.lua on
 -- WoW: Forever:
 --   * in DKP, the winner announced is the one the Master Loot window puts on top;
 --   * the last award can be undone: its loot history line, its points and its pending trade go, and the
@@ -55,11 +55,11 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CoreManager.lua")
-dofile(ADDON .. "/Modules/Points.lua")
-dofile(ADDON .. "/Modules/LootRule.lua")
-dofile(ADDON .. "/Modules/LootMaster.lua")
-dofile(ADDON .. "/Modules/LootTracker.lua")
+dofile(ADDON .. "/Features/Raids/CoreManager.lua")
+dofile(ADDON .. "/Features/Loot/Points.lua")
+dofile(ADDON .. "/Features/Loot/LootRule.lua")
+dofile(ADDON .. "/Features/Loot/LootMaster.lua")
+dofile(ADDON .. "/Features/Loot/LootTracker.lua")
 AmazingHub.db = { settings = { lootSystem = "dkp" }, members = {}, altLinks = {}, cores = {}, lootHistory = {},
   lootMaster = { awardHistory = {} }, points = { config = { bossAward = 15, itemCost = 20 } },
   raidTracker = { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" } }

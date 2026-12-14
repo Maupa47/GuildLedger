@@ -1,5 +1,5 @@
 -- The interface's way into chat-only commands (issue #142), run against the real Core/Core.lua,
--- Core/Compat.lua, Core/Data.lua, Core/Commands.lua, Modules/Mentions.lua and UI/FeaturePanels.lua
+-- Core/Compat.lua, Core/Data.lua, Core/Commands.lua, Features/Guild/Mentions.lua and UI/FeaturePanels.lua
 -- on a stubbed UI: each new button in Settings does what its command does, through the same
 -- function, and the commands still do it. hub-checks/commands-in-ui.lua checks every command has a way in.
 --
@@ -63,7 +63,7 @@ function AmazingHub:ShowDialog(name, _, _, data) popped, poppedData = name, data
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Data.lua")
 dofile(ADDON .. "/Core/Commands.lua")
-dofile(ADDON .. "/Modules/Mentions.lua")
+dofile(ADDON .. "/Features/Guild/Mentions.lua")
 function AmazingHub:DateText() return "today" end
 
 local buttons = {}

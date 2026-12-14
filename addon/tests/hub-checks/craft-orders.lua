@@ -1,5 +1,5 @@
 -- Craft orders (issue #389), run against the real Core/Core.lua, Core/Compat.lua, Core/Utils.lua and
--- Modules/CraftOrders.lua.
+-- Features/Crafts/CraftOrders.lua.
 --
 -- An order belongs to its sender; it is open to every crafter until one accepts, and when two accept
 -- at once every client keeps the same one; an order sent to one crafter is only theirs to take or
@@ -115,7 +115,7 @@ AmazingHub.RecipeTracker = {
   LocalCrafts = function() return nil end,
 }
 
-dofile(ADDON .. "/Modules/CraftOrders.lua")
+dofile(ADDON .. "/Features/Crafts/CraftOrders.lua")
 local O = AmazingHub.CraftOrders
 local K = O.KeyOf
 local ANA, BEA, CID, DAN = K("Ana"), K("Bea"), K("Cid"), K("Dan")

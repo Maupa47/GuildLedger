@@ -1,6 +1,6 @@
 -- The look on WoW: Forever (issue #37): read in the barber's chair, kept on the player's own
 -- record, told to the guild once per change. Runs the real Core/Core.lua, Core/Compat.lua,
--- Core/Utils.lua and Modules/Look.lua under a stubbed Forever client and barber's chair.
+-- Core/Utils.lua and Features/Roster/Look.lua under a stubbed Forever client and barber's chair.
 --
 --   luajit -e 'ADDON="."' ../tests/hub-checks/look.lua
 --
@@ -84,7 +84,7 @@ check(not AmazingHub.Client.isAnniversary, "the stub is a Forever client")
 AmazingHub.db = { members = {} }
 local broadcasts = 0
 AmazingHub.CommSystem = { BroadcastMyData = function(_, force) if force then broadcasts = broadcasts + 1 end end }
-dofile(ADDON .. "/Modules/Look.lua")
+dofile(ADDON .. "/Features/Roster/Look.lua")
 local Look = AmazingHub.Look
 check(Look ~= nil, "the module loads on Forever")
 Look:Initialize()
@@ -153,7 +153,7 @@ check(#Look.Read() == 32, "at most 32 pairs, the site's cap")
 -- ── Anniversary: the module does not exist ──────────────────────────────
 AmazingHub.Look = nil
 AmazingHub.Client.isAnniversary = true
-dofile(ADDON .. "/Modules/Look.lua")
+dofile(ADDON .. "/Features/Roster/Look.lua")
 check(AmazingHub.Look == nil, "no module on Anniversary")
 
 print(("look: %d checks passed"):format(checks))

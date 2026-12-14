@@ -1,4 +1,4 @@
--- The raid news card (addon/AmazingHub/UI/RaidNews.lua). Synthetic names only. Run by addon/tests/test_hub.py.
+-- The raid news card (addon/AmazingHub/Features/Raids/RaidNews.lua). Synthetic names only. Run by addon/tests/test_hub.py.
 local function check(c, what) if not c then error("FAIL: " .. what, 0) end end
 local seats, officer, setting, db = {}, false, nil, { signups = {} }
 local plan, answers, guests = { raids = {} }, {}, {}
@@ -9,7 +9,7 @@ AmazingHub = { UI = {}, Compat = {}, IsOfficer = function() return officer end, 
   OrgPlan = { WeeksNow = function() return { 1 } end, Mine = function() return { seats = seats } end,
     Published = function() return plan end, Answers = function() return answers end, raidName = function() return "Onyxia" end },
   Guest = { Stranger = function() return true end } }
-local N = dofile(ADDON .. "/UI/RaidNews.lua")
+local N = dofile(ADDON .. "/Features/Raids/RaidNews.lua")
 local function diff() local l, s, v = N.Diff(); return l, s, v end
 local function seat(night, role, answer) return { raid = { id = "r1", size = 40, gid = 0, night = night }, role = role, answer = answer } end
 

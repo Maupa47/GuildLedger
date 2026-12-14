@@ -1,4 +1,4 @@
--- Retail attendance as the guild website counts it (issue #182), run against the real Modules/RaidTracker.lua
+-- Retail attendance as the guild website counts it (issue #182), run against the real Features/Raids/RaidTracker.lua
 -- under a stubbed retail client, in the routine loop.
 --
 -- A retail lockout is core, instance, week and difficulty: Normal and Heroic in one week are two, as
@@ -35,7 +35,7 @@ function GetInstanceInfo() return "The Voidspire", "raid", 14, "Normal", 30, 0, 
 C_Timer = { After = function() end, NewTimer = function() return { Cancel = function() end } end }
 function CreateFrame() return setmetatable({}, { __index = function() return function() end end }) end
 function LibStub() return nil end
-dofile(ADDON .. "/Modules/RaidTracker.lua")
+dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
 local RT = AmazingHub.RaidTracker
 
 -- Nights at The Voidspire, all in one week, each with two frames. T is a Thursday, 00:00 UTC: two days

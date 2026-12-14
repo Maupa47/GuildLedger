@@ -1,5 +1,5 @@
 -- The Trials panel (issue #249), run against the real Core/Core.lua, Core/Compat.lua, Core/Data.lua,
--- Core/Utils.lua, Modules/TrialTracker.lua and UI/FeaturePanels.lua on a stubbed UI.
+-- Core/Utils.lua, Features/Leadership/TrialTracker.lua and UI/FeaturePanels.lua on a stubbed UI.
 --
 -- The officer sets the guild's trial length and its switch for new members here, and a trial whose
 -- time is up reads "ready to review", first in the list, with approve and deny, whatever word an older
@@ -53,7 +53,7 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Data.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/TrialTracker.lua")
+dofile(ADDON .. "/Features/Leadership/TrialTracker.lua")
 function AmazingHub:IsOnGuildDB() return true end
 local TT = AmazingHub.TrialTracker
 

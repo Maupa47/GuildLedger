@@ -1,4 +1,4 @@
--- The Bank tab (issue #380): the real UI/GuildBankPanel.lua built on the real helpers, under a stubbed
+-- The Bank tab (issue #380): the real Features/Bank/GuildBankPanel.lua built on the real helpers, under a stubbed
 -- client, with a guild bank picture, a ledger, needs and requests in it.
 --
 -- Every sub-tab paints empty and full; the inventory finds, groups and sorts; the tab grid draws a
@@ -191,10 +191,10 @@ local officer = true
 AmazingHub.IsOfficer = function() return officer end
 AmazingHub.IsOfficerByName = function() return officer end
 AmazingHub.db = { settings = {}, members = {} }
-dofile(ADDON .. "/Modules/GuildBankPlan.lua")
-dofile(ADDON .. "/Modules/GuildBank.lua")
-dofile(ADDON .. "/Modules/GuildBankCleanup.lua")
-dofile(ADDON .. "/UI/GuildBankPanel.lua")
+dofile(ADDON .. "/Features/Bank/GuildBankPlan.lua")
+dofile(ADDON .. "/Features/Bank/GuildBank.lua")
+dofile(ADDON .. "/Features/Bank/GuildBankCleanup.lua")
+dofile(ADDON .. "/Features/Bank/GuildBankPanel.lua")
 local Bank = AmazingHub.GuildBank
 AmazingHub.State.gbank = nil
 Bank:Store()

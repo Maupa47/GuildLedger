@@ -1,4 +1,4 @@
--- Guests (addon/AmazingHub/UI/Guest.lua): who is one, what they see and send, the way to
+-- Guests (addon/AmazingHub/Features/Roster/Guest.lua): who is one, what they see and send, the way to
 -- an officer and back, accepting, free seats only. Two clients in turn in one Lua state: `me` says who is playing.
 -- Synthetic names only. Run by addon/tests/test_hub.py.
 ADDON = ADDON or "."
@@ -88,7 +88,8 @@ strmatch, strfind = string.match, string.find
 dofile(ADDON .. "/Libs/LibStub.lua")
 dofile(ADDON .. "/Libs/LibDeflate.lua")
 dofile(ADDON .. "/Libs/LibSerialize.lua")
-for _, f in ipairs({ "OrgSolver", "Org", "OrgPool", "OrgPlan", "OrgDraft", "OrgNight", "Guest" }) do dofile(ADDON .. "/UI/" .. f .. ".lua") end
+for _, f in ipairs({ "Raids/OrgSolver", "Raids/Org", "Raids/OrgPool", "Raids/OrgPlan", "Raids/OrgDraft", "Raids/OrgNight",
+                     "Roster/Guest" }) do dofile(ADDON .. "/Features/" .. f .. ".lua") end
 local Org, Plan, Guest, UI = AmazingHub.Org, AmazingHub.OrgPlan, AmazingHub.Guest, AmazingHub.UI
 local K = function(name) return name .. "-Realm" end
 

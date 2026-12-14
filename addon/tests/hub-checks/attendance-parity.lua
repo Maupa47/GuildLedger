@@ -63,7 +63,7 @@ function CreateFrame()
 end
 function LibStub() return nil end
 
-dofile(ADDON .. "/Modules/RaidTracker.lua")
+dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
 local RT = AmazingHub.RaidTracker
 
 -- Two cores with different weights, because the whole reason the rules travel is

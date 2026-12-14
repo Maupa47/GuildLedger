@@ -1,4 +1,4 @@
--- Raid organisation O3 (addon/AmazingHub/UI/Org.lua and OrgPool.lua): the pool,
+-- Raid organisation O3 (addon/AmazingHub/Features/Raids/Org.lua and OrgPool.lua): the pool,
 -- the planning numbers, the officers' settings and leads, and the digest and want. Synthetic names only.
 -- Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
@@ -49,8 +49,8 @@ function AmazingHub:IsOfficer() return officers[me] or false end
 function AmazingHub:IsOfficerByName(sender) return officers[sender:match("^([^-]+)") or sender] or false end
 function AmazingHub:SafeCall(fn, ...) return pcall(fn, ...) end
 
-dofile(ADDON .. "/UI/Org.lua")
-local Pool = dofile(ADDON .. "/UI/OrgPool.lua")
+dofile(ADDON .. "/Features/Raids/Org.lua")
+local Pool = dofile(ADDON .. "/Features/Raids/OrgPool.lua")
 local Org = AmazingHub.Org
 Pool.Use(Org)
 local function runTimers() local t = timers; timers = {}; for _, fn in ipairs(t) do fn() end end
