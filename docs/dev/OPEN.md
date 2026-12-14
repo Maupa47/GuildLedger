@@ -283,3 +283,16 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   Still wrapping from outside, for their own steps: LootPack's and Tour's `/amazing` commands, the four
   `UI:GetMainWindow` wrappers (SearchBox, ServerClock, Tour, Guest) and the two `UI:CreateInput` wrappers (Search).
   `docs/addon/HUB_AUDIT.md` still describes the old wrappers (history; C5).
+- C4b steps 4 and 5, Search and Tour (2026-12-14, one pull request at the admin's request): they wrap no function
+  any more. Search: `UI:CreateInput` (`UI/Helpers.lua`) ends with the × and then the Classic look's step, in the old
+  order (closes step 2's `UI:CreateInput` leftover); the title-row box registers with `UI:OnMainWindow`, so it is fitted
+  before the Classic frame's step again, as in 0.9.6 (`hub_window.lua` section 4: the same title row either way);
+  `Search:Show` asks `PackSearch.Open` first. Tour: the window's step through `UI:OnMainWindow` (once per window, was
+  once per session: one window per session in the game), `ShowOnboarding` ends with `PackTour.FollowWizard`, the
+  `/amazing` command asks `PackTour.Command` first. The margin quirk of step 2 is fixed (admin's go): a Classic search
+  field keeps 22 on the right for the ×. Still wrapping from outside, for their own steps: the `UI:GetMainWindow`
+  wrappers of ServerClock (Now) and Guest (Roster), Guest's replacements of `ShowOnboarding`, `MaybeShowOnboarding` and
+  `PackTour.Start`/`MaybeStart` for a guest, and LootPack's `/amazing` command. Not checked in game: guest mode's
+  hidden title-row box (tests only, `hub_guest.lua`). The test frames for the whole hub are now in two copies
+  (`hub_frames.lua` for Search and Tour, its older twin inside `hub_pack_hooks.lua`): join them when a later step
+  touches Pack's test.

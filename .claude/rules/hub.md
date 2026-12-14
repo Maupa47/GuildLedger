@@ -40,14 +40,15 @@ feature READMEs (`tools/package-collector.ps1`). A file's place in the TOC seque
 until C4b, and then only with a test that loads it in the new order.
 
 Something a feature adds to the main window once it is made registers with `UI:OnMainWindow(fn)` (`UI/Window.lua`,
-cleanup C4b): never wrap `UI:GetMainWindow` again. Four old wrappers remain until their feature's C4b step
-(`SearchBox`, `ServerClock`, `Tour`, `Guest`; `docs/dev/OPEN.md` Cleanup leftovers). The Classic look's own step
+cleanup C4b): never wrap `UI:GetMainWindow` again. Two old wrappers remain until their feature's C4b step
+(`ServerClock`, `Guest`; `docs/dev/OPEN.md` Cleanup leftovers). The Classic look's own step
 after a widget builder, the paint, the palette or the window's layout: that function ends with
 `Style:After("<its name>", ...)` (`Core/Style.lua`), which runs `Wire.After[<its name>]` in `UI/Style/StyleWire.lua`,
-the look's one entry file; never wrap one of them again (the `UI:CreateInput` wrappers wait for Search's step).
+the look's one entry file; never wrap one of them again (`UI:CreateInput` runs the search's "×" first, then the look).
 Pack wraps nothing (cleanup C4b step 3): a function that needs a pack step calls it by name, guarded by
 `if AmazingHub.<Name> then` (the original hub's checks load files without Pack); the list is in
-`Features/Pack/README.md`, and `test_pack_wraps_no_function_of_another_file` keeps it so.
+`Features/Pack/README.md`, and `test_pack_wraps_no_function_of_another_file` keeps it so. Search and Tour the same
+(C4b steps 4 and 5; their READMEs list the calls; `wrappers_in` in `test_hub_pack.py` guards each).
 
 ## Must hold
 
