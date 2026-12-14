@@ -1569,3 +1569,5 @@ anything in the row moved with it.
 
 Not covered in game: guest mode hides the title-bar box and switches the tour off for a character of another guild
 (unchanged; `addon/tests/hub_guest.lua`).
+
+Result: CT1 to CT12 all passed (admin, 2026-12-14, on the `cleanup/c4b-4-search-tour` build installed with `install.ps1 -Copy`), the title row compared with screenshot T1.
