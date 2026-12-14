@@ -52,6 +52,11 @@ Needs other players; the admin alone has checked what one account can.
 Hub round U3 (GuildOS 1.40.0); UI redesign R2 and R3 to R5; other addons K3/K4 (with the lab). The damage meter
 probe was deleted unrun in cleanup C3 step 4; its question is in section 2.
 
+Cleanup C3's closing round (cleanup-instructions C3, "In game (admin)"): SMOKE_TEST passed on 2026-12-14, but the
+two-client test was never reported: one character on the current CurseForge version (0.9.6) and one on the cleaned
+build, online together in the guild; roster, raid sign-up and loot points must still sync both ways. Run it before
+the first release with the cleanup (0.10.0).
+
 ## 5. Still to build
 
 | Part | What | Notes |
@@ -216,3 +221,7 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   trimming them could change it. The empty strip where Audit > Sync's mesh line stood stays (the list's place is
   fixed; moving it is layout, not cleanup). The probe checks 61 events (`UPDATE_MOUSEOVER_UNIT` went); its API list
   still names `UnitIsGhost`, which only the mesh read (harmless: it only reports whether the client has it).
+- C3 step 5 (2026-12-14, docs; C3 is done): `.claude/settings.json` still denies reading
+  `addon/AmazingHub/Data/ProfCatalogRetail.lua`, deleted in 3a; harmless, and only the admin edits permissions
+  (`/permissions`). `docs/addon/GUEST_AUDIT.md` and `LOOT_AUDIT.md` still name files C3 deleted (`GuildFinder`,
+  `LibAmzHubMesh`, `TradeCouncil`): history, left for C5, which moves the audits to the archive.
