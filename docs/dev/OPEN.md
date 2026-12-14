@@ -314,6 +314,20 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
     `Inbox.lua`, `Features/Web/` (CompanionExport, CompanionImport, SiteLoot, WebPanel) and `Look.lua`, and the checks
     that test them (37 check scripts load a Web file: drop only the load where another feature is tested). On a second
     branch stacked on `cleanup/c4b-6-rest`, its own pull request; a whole-hub test of the Invite path first.
+    **Inventory (2026-12-14, before any edit): more than the Invite button stands on these files**, so the admin
+    decides again before the deletion. `CompanionImport` also carries `/amazing roster` and `/amazing raid start`
+    (`Core/Commands.lua`), the Now page's raid button (`Features/Now/Agora.lua`), the login raid prompt
+    (`Features/Now/Digest.lua`, `Core/Core.lua`), the calendar's and raid plan's site data, the cores from the
+    companion or **pasted** (`CoreManager.lua`; `UI/FeaturePanels.lua` `ShowImportPopup` is the only paste box),
+    `RaidTracker`'s `RaidFor`, Discipline's Discord warnings, the addon reminder's Discord links and BanList's
+    shared bans; `SiteLoot` is asked by the wishlist, soft reserve and loot master. Most of these only test that the
+    table exists, so the files must go whole (a half-kept `CompanionImport` would break them). The Invite path to
+    move: `WebPanel.lua` 149-240 (the stepper) and `CompanionImport.lua`'s `RaidStart` (1517-1648) with `CanInvite`,
+    `CanOrganize`, `InviteAll`, `OrganizeGroups` and their helpers (about 400 lines, all group changes through
+    `Compat`, no chat). About 25 hub checks test the website link and would go (21 of them pass: the floor of 100
+    passing checks in `test_hub.py` keeps a margin of about 10); 7 more load a Web file for another feature;
+    `hub_raids_hooks.lua` calls `CompanionImport:CanInvite`. `Look.lua`: its barber events are not in the probe's
+    pinned 61; the `look` field rides the member data (`DataCollector.lua` 732) and is read only by the export.
   - Splitting the large files (C4b item 4: `Org.lua`, `OrgPlan.lua`, `SettingsPlus.lua`): not done; only at a real seam.
   - The C3 leftovers that said "C4": Trials has no home (admin's choice: Leadership or Roster), the Now page's
     Recruitment card (removing it shifts the card numbers), GuildChat's alliance parts and switched-off logging, the
