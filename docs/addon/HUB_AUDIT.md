@@ -5,6 +5,9 @@
 (16001) and retail (120105). Size: ~70 modules, ~37 UI files (UI alone ≈ 27 000 lines), 139 test scripts in `tools/`.
 Verdicts below are from file headers and greps; Phase 9 confirms each by reading the code before changing it.
 
+> The sections below are history: each describes the hub on its date. What cleanup C3 deleted (2026-12-12 to
+> 2026-12-14), and what it kept on purpose: [Removed in cleanup C3](#removed-in-cleanup-c3) (at the end of section 9).
+
 ## 1. What it has that we want (keep)
 
 | Area | Files | Notes |
@@ -142,19 +145,36 @@ Not done: physically deleting the dead section 2 files; `.pkgmeta`; hiding the d
   Settings → Interface style, or `/amazing style classic|modern` (both need a reload). A client without the
   game's art falls back to Modern. Upstream called its bronze style a beta; B14 checks it in game.
 
-### Upstream modules the pack does not use
+### Removed in cleanup C3
 
-| Group | Files | State |
-|---|---|---|
-| Presence mesh | `Libs/LibAmzHubMesh.lua`, `Modules/AmzHubNet.lua`, `AmzHubNetWire.lua`, `Mesh.lua`, `AmzHubGossip.lua` | removed in cleanup C3 step 3f (2026-12-13), with AceComm-3.0, CallbackHandler-1.0 and `/amazing probe channel` (`AmzHubGossip.lua` went with recruiting in 3d) |
-| Alliance | `Modules/Alliance.lua`, `AllianceSync.lua`, `AllianceChat.lua`, `UI/AlliancePanel.lua` | tab hidden, off |
-| Recruiting network | `Modules/RecruitBeacon.lua`, `GuildFinder.lua`, `JoinRequests.lua`, `CraftNet.lua`, `RecruitScanner.lua`, `RecruitmentSystem.lua`, `RecruitEngagement.lua` + their UI files | tab hidden, off, sends blocked |
-| Web companion | `Inbox.lua`, `Modules/CompanionExport.lua`, `CompanionImport.lua`, `Activation.lua`, `Founding.lua`, `Achievements.lua`, `UI/WebPanel.lua`, `UI/Founding.lua`, `UI/AchievementsPanel.lua` | tabs hidden, off |
-| Replaced by GuildLedger | `Modules/GuildChat.lua`, `Modules/GuildMap.lua`, `UI/GuildMap.lua` | off; cleanup C3 step 3e (2026-12-13) removed the map; GuildChat stays: only its logging is off, the Guild > Chat tab and the Now chat card use the rest |
-| Other game versions | `Modules/MythicPlus.lua`, `TradeCouncil.lua`, `UI/TradeCouncil.lua`, `AttunementTracker.lua`, `Data/ConsumablesRetail.lua`, `Data/ProfCatalogRetail.lua` | hidden by the hub itself on Forever |
-| Posts in chat (usable) | `CallToArms`, `LFGBoard`, `LootMaster`, `ConsumableChecker`, `RaidPlan`, `NoteCommand`, `ChatTweaks` | off until an officer turns them on |
+Cleanup C3 (`docs/dev/cleanup-instructions.md`) deleted the upstream parts the pack did not use, one pull request
+per step, each merged by the admin. Paths are under `addon/AmazingHub/`; each group's check scripts went with it.
+To look at a deleted file: `git show <merge>^1:<path>`, with the merge of its pull request.
 
-Deleting the files for good would need edits in ~18 files each; they cost only load time. Left for later.
+| Date | Step (PR) | Removed | Files |
+|---|---|---|---|
+| 2026-12-12 | 1 (#4) | Korean and Chinese translations (those clients show English) | `Locales/koKR.lua`, `zhCN.lua`, `zhTW.lua` |
+| 2026-12-12 | 2 (#5) | nothing: GuildOS's check scripts left the addon | moved `tools/` to `addon/tests/hub-checks/` |
+| 2026-12-12 | 3a (#6) | parts for other game versions (retail, TBC) | `Modules/MythicPlus.lua`, `TradeCouncil.lua`, `AttunementTracker.lua`, `UI/TradeCouncil.lua`, `Data/ConsumablesRetail.lua`, `Data/ProfCatalogRetail.lua` |
+| 2026-12-12 | 3b (#7) | the website's founding, activation and guild achievements | `Modules/Founding.lua`, `Activation.lua`, `Achievements.lua`, `UI/Founding.lua`, `UI/AchievementsPanel.lua` |
+| 2026-12-13 | 3c (#8) | the alliance with other guilds | `Modules/Alliance.lua`, `AllianceSync.lua`, `AllianceChat.lua`, `AllianceLink.lua`, `UI/AlliancePanel.lua` |
+| 2026-12-13 | 3d (#9) | the recruiting network: posts, welcome, auto-invite, scanner, beacon, guild finder, join requests, realm-wide crafter search, gossip | `Modules/RecruitmentSystem.lua`, `RecruitEngagement.lua`, `RecruitScanner.lua`, `RecruitBeacon.lua`, `GuildFinder.lua`, `JoinRequests.lua`, `CraftNet.lua`, `AmzHubGossip.lua`, `UI/RecruitBeacon.lua`, `GuildFinder.lua`, `JoinRequests.lua`; the Recruitment screen in `UI/RosterFrame.lua` |
+| 2026-12-13 | 3e (#10) | the hub's own guild map (GuildLedger draws the guild on the world map) | `Modules/GuildMap.lua`, `UI/GuildMap.lua` |
+| 2026-12-13 | 3f (#11) | the presence mesh and the two libraries only it used | `Libs/LibAmzHubMesh.lua`, `AceComm-3.0.lua`, `CallbackHandler-1.0.lua`, `Modules/AmzHubNet.lua`, `AmzHubNetWire.lua`, `Mesh.lua`; `/amazing probe channel` |
+| 2026-12-14 | 4 (#12) | the temporary damage meter probe, never run (a separate addon, not hub code) | `addon/GLMeterProbe/` |
+
+Kept on purpose (the reasons: `docs/dev/DECISIONS.md` 2026-12-12 to 2026-12-14; what is left half-done:
+`docs/dev/OPEN.md` "Cleanup leftovers"):
+
+- The website link: `Inbox.lua`, `Modules/CompanionExport.lua`, `CompanionImport.lua`, `SiteLoot.lua`,
+  `UI/WebPanel.lua`. The Raid night Invite button uses it; cleanup C4b decides.
+- `Modules/GuildChat.lua`: only its logging is off; the Guild > Chat tab and the Now chat card use the rest.
+- `Modules/TrialTracker.lua` (Trials): unreachable, as before, until C4 gives it a place.
+- Posts in chat (`CallToArms`, `LFGBoard`, `LootMaster`, `ConsumableChecker`, `RaidPlan`, `NoteCommand`,
+  `ChatTweaks`): usable, off until an officer turns them on.
+- The removed features' texts in `Locales/` (unused, harmless).
+- Old clients: a message of a removed kind from an older hub is ignored without an error
+  (`addon/tests/hub_removed.lua`).
 
 ## 10. Re-pin to GuildOS 1.40.0 (audit, Phase U1, 2026-11-24)
 
