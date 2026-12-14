@@ -18,6 +18,13 @@ def test_other_addons_guards_black_box_self_repair_and_launcher():
     assert _run_lua(lj, Path(__file__).with_name("hub_compat.lua"), HUB) == "ok"
 
 
+def test_the_window_shows_what_stepped_back():
+    """The real UI/Window.lua and CompatLadder.lua: when the window is made, its footer says "N off" and its first
+    open says once what is off (hub_window.lua; cleanup C4b, Compat)."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_window.lua"), HUB) == "ok"
+
+
 def test_every_hub_path_fits_in_an_error_message():
     """An error in a file with a longer path would lose "AmazingHub/" and be logged as feature "unknown"."""
     toc = (HUB / "AmazingHub.toc").read_text(encoding="utf-8")

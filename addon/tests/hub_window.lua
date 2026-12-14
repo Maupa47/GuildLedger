@@ -1,0 +1,124 @@
+-- The main window as UI/Window.lua builds it (with the real UI/Layout.lua), and what the self-repair ladder
+-- (Features/Compat/CompatLadder.lua) adds to it when it is made: the footer mark "N off" and the one line on the
+-- first open (cleanup C4b, Compat). On a client that answers every other call: a frame records its texts, scripts and
+-- hooks and does nothing else. The original hub's own window check (hub-checks/window-shell.lua) stops before it
+-- builds a window, so this is the net for "the window is made". Run by addon/tests/test_hub_compat.py with
+-- ADDON = the AmazingHub folder.
+ADDON = ADDON or "."
+
+local function check(cond, what)
+  if not cond then error("FAIL: " .. what, 0) end
+end
+
+-- ── The client ───────────────────────────────────────────────────────────
+-- A frame: what the tests read (text, scripts, hooks) is real; every other method does nothing, sizes are 1, and a
+-- few child fields that the hub's own widget helpers would make (x, text, label, icon) appear when first read.
+local CHILDREN = { x = true, text = true, label = true, icon = true }
+local widget
+local methods = {
+  SetText = function(self, s) rawset(self, "__text", s) end,
+  GetText = function(self) return rawget(self, "__text") end,
+  SetScript = function(self, event, fn) self.__scripts[event] = fn end,
+  GetScript = function(self, event) return self.__scripts[event] end,
+  HookScript = function(self, event, fn)
+    local list = self.__hooks[event] or {}
+    list[#list + 1] = fn
+    self.__hooks[event] = list
+  end,
+}
+function widget()
+  return setmetatable({ __scripts = {}, __hooks = {} }, { __index = function(t, k)
+    if type(k) ~= "string" then return nil end
+    if CHILDREN[k] then local w = widget(); rawset(t, k, w); return w end
+    if methods[k] then return methods[k] end
+    if not k:match("^%u") then return nil end -- a field: not set
+    if k:match("^Create") then return widget end
+    if k:match("Width$") or k:match("Height$") or k:match("Scale$") or k:match("Level$") then
+      return function() return 1 end
+    end
+    return function() end
+  end })
+end
+local function hooks(f, event) return f.__hooks[event] or {} end
+
+CreateFrame, UIParent = function() return widget() end, widget()
+C_Timer = { After = function() end, NewTicker = function() return { Cancel = function() end } end }
+UISpecialFrames = {}
+function GetTime() return 1000 end
+function GetServerTime() return 1794500000 end
+function GetBuildInfo() return "1.60.1", "71309", "", 16001 end
+
+-- ── The hub around the window ────────────────────────────────────────────
+local printed = {}
+AmazingHub = {
+  VERSION = "9.9.9", ROSTER_GAP = 4,
+  L = setmetatable({}, { __index = function(_, k) return k end }),
+  Colors = setmetatable({}, { __index = function() return { r = 1, g = 1, b = 1, a = 1 } end }),
+  -- The widget helpers (UI/Helpers.lua and the style files): each makes a frame. The window's own functions, the
+  -- layout's and the ways in ("On...") are the real ones.
+  UI = setmetatable({}, { __index = function(_, k)
+    if type(k) == "string" and k:match("^%u") and not k:match("^On") then return function() return widget() end end
+  end }),
+  Style = setmetatable({}, { __index = function(_, k)
+    if type(k) == "string" and k:match("^%u") then return function() return widget() end end
+  end }),
+  Compat = { RegisterEvent = function() end },
+}
+rawset(AmazingHub.UI, "featureOrder", {})
+rawset(AmazingHub.UI, "features", {})
+for _, name in ipairs({ "ApplyFont", "Coalesce", "FeatureStartFailed", "GetSetting", "IsFeatureEnabled", "IsOfficer",
+  "RunStartup", "SetSetting", "TimeAgo" }) do
+  AmazingHub[name] = function() end
+end
+function AmazingHub:Print(m) printed[#printed + 1] = m end
+function AmazingHub:SafeCall(fn, ...) return pcall(fn, ...) end
+
+dofile(ADDON .. "/UI/Layout.lua")
+dofile(ADDON .. "/UI/Window.lua")
+local UI = AmazingHub.UI
+
+-- ── 1. The window itself ─────────────────────────────────────────────────
+check(UI:GetMainWindow() == nil, "no window before the saved data is loaded")
+AmazingHub.db = { settings = {} }
+local plain = UI:GetMainWindow()
+check(type(plain) == "table" and AmazingHub.RosterFrame == plain, "the window is made on first use")
+check(UI:GetMainWindow() == plain, "and the same window comes back")
+check(plain.versionText and plain.versionText:GetText() == "v9.9.9", "the footer says the version")
+local ownHooks = #hooks(plain, "OnShow")   -- the window's own (the layout's)
+
+-- ── 2. The ladder's mark and line, when the window is made ───────────────
+dofile(ADDON .. "/Features/Compat/CompatLadder.lua")
+local Ladder = AmazingHub.Ladder
+Ladder:Down("chattag", "a test", true)   -- stepped back by a check: nothing saved
+check(#Ladder.Off() == 1, "one feature stepped back")
+
+AmazingHub.RosterFrame = nil   -- as after /reload
+local win = UI:GetMainWindow()
+check(win ~= plain and AmazingHub.RosterFrame == win, "a new window")
+check(win.versionText:GetText() == "v9.9.9  ·  1 off (/amazing compat)", "its footer says what is off, at once: "
+  .. tostring(win.versionText:GetText()))
+local added = #hooks(win, "OnShow") - ownHooks
+check(added == 1, "the ladder hooks the window's OnShow once (" .. added .. ")")
+check(UI:GetMainWindow() == win and #hooks(win, "OnShow") == ownHooks + 1, "and not again on the next call")
+
+local function show(f)
+  local list = hooks(f, "OnShow")
+  for i = ownHooks + 1, #list do list[i](f) end
+end
+printed = {}
+show(win)
+check(#printed == 1 and printed[1]:find("Tag in front of guild chat lines", 1, true)
+  and printed[1]:find("/amazing compat", 1, true), "the first open says once what is off")
+show(win)
+check(#printed == 1, "and only once")
+
+Ladder:Reset()
+check(win.versionText:GetText() == "v9.9.9", "Try every feature again: the footer has no 'off'")
+
+-- Each window gets the hook (in the game there is one per session; here the window is made again).
+AmazingHub.RosterFrame = nil
+local again = UI:GetMainWindow()
+check(again ~= win and #hooks(again, "OnShow") == ownHooks + 1, "a new window is hooked as well")
+check(again.versionText:GetText() == "v9.9.9", "with nothing off, the footer says the version only")
+
+print("ok")
