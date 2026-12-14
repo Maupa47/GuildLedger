@@ -244,3 +244,15 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   `test_every_hub_path_fits_in_an_error_message` caps hub paths at 52 characters (stock Lua 5.1); whether the Forever
   client cuts paths at all was measured in CF7 (2026-12-14): a 59-character path showed in full, so the client does
   not cut at 52. Its real limit is unknown: the cap stays as a safe margin; relax it only if a longer path is needed.
+- C4b step 1, Compat (2026-12-14): the self-repair no longer wraps `UI:GetMainWindow`; it registers with the window's
+  new hook `UI:OnMainWindow` (`UI/Window.lua`). Five of our files still wrap `UI:GetMainWindow`, each to go with its own
+  feature's C4b step: `Features/Search/SearchBox.lua`, `UI/Style/StyleForever.lua`, `Features/Tour/Tour.lua`,
+  `Features/Roster/Guest.lua` and `Features/Now/ServerClock.lua`. Until then the self-repair's step runs before
+  SearchBox's and StyleForever's (they still wrap from outside); neither touches the window's OnShow script or its
+  footer text, so nothing shows it. Tour and Guest use a once-per-session flag where the hook runs once per window
+  (one window per session in the game; only tests make a second). The plan's C4b order (Compat, Style, Pack,
+  Search, Tour, Crafts, Roster, Loot, Raids) has no place for `Now` (ServerClock), `Ledger`, `Bank`, `Guild`, `Journal`,
+  `Groups`, `Web` and `Leadership`: the admin decides when C4b reaches them. Correction to the C4a row above:
+  `window-shell.lua` never reaches its load of `Modules/AllianceChat.lua` (line 1336); it ends at line 388, its first
+  failed check (the slash commands renamed to `/amazing`, #120; `check` exits the script), so it never builds a window.
+  The new `addon/tests/hub_window.lua` builds the real window instead.

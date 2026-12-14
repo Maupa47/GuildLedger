@@ -1464,3 +1464,22 @@ folders now (`Features/Compat/CompatGuard.lua`, `FeatureOf`); CF7 checks that th
 | CF5 | Run the whole `docs/dev/SMOKE_TEST.md` round | every step as written there |
 | CF6 | Type `/amazing errors` | nothing new since login |
 | CF7 | Type `/amazing compat test pathcheck` (needs AmazingHubDev, ticked in CF2), then `/amazing errors` | "Recorded a test error in pathcheck."; in the list a kind "pathcheck" with "compat test: a made-up error in pathcheck" and below it a line with `Interface/AddOns/AmazingHub/Features/Compat/CompatGuard.lua` written in full. If that path starts with `...` instead, tell Claude (this client cuts long paths). The test entry stays in the list, like the old `chattag` one; `pathcheck` is no feature, so nothing is switched off |
+
+## Cleanup C4b step 1, Compat: the self-repair's window step through a named hook (2026-12-14)
+
+On the build from branch `cleanup/c4b-1-compat`. One change in code: the self-repair (`Features/Compat/CompatLadder.lua`)
+no longer wraps the function that makes the hub's window; the window (`UI/Window.lua`) now runs a list of steps once it
+is made (`UI:OnMainWindow`), and the self-repair is the first on it. What it does is the same: the footer says how many
+features are switched off, and the first time you open the hub afterwards one chat line says which. Nothing should look
+or behave differently. CK3 to CK5 need the developer addon (AmazingHubDev). If `/amazing compat` already lists the guild
+key as stepped back (EllesmereUI's guild skin, K-4), every "1 off" below reads "2 off" and the chat line names both.
+
+| # | Do | Expect |
+|---|---|---|
+| CK1 | Close the game. In PowerShell in the repository folder run `.\tools\install.ps1 -Copy`. Start the game; on the character screen click **AddOns**: AmazingHub, AmazingHubDev and GuildLedger ticked. Log in, type `/console scriptErrors 1`, then `/reload` | no Lua error |
+| CK2 | Type `/amazing compat` | the window "Other addons: report ..." with "Stepped back: nothing" (or only the guild key, see above). Close it |
+| CK3 | `/reload`. **Do not open the hub.** Type `/amazing compat test chattag` three times within one minute | three lines "[Amazing Hub] Recorded a test error in chattag."; no other chat line |
+| CK4 | Type `/amazing` | the hub opens; bottom right in its footer "v0.9.6  ·  1 off (/amazing compat)"; in chat one line "[Amazing Hub] Switched off because of other addons: Tag in front of guild chat lines. /amazing compat shows why." |
+| CK5 | Close the hub with the X and open it again with `/amazing` | no second chat line; the footer still says "1 off" |
+| CK6 | In the hub click **Settings** > **Data** > **Other addons** > **Try every feature again** | the footer says only "v0.9.6"; `/amazing compat` says "Stepped back: nothing" (the test errors stay in its list, as after K-2). Look at the window: the search box at the top, the server time left of the version in the footer and the window's frame are there as before; `/amazing errors` shows nothing new since login apart from the three chattag tests |
+| CK7 | Run the whole `docs/dev/SMOKE_TEST.md` round | every step as written there |
