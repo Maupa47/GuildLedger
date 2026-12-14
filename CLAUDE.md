@@ -39,12 +39,14 @@ More: `README.md` (overview, settings files). What runs now and what is next: `S
 
 ## Where things are decided
 
-- `docs/dev/DECISIONS.md`: every admin decision, dated, newest last. A decision there beats any older text.
-  Search it for the topic; do not read it whole.
+- `docs/dev/DECISIONS.md`: "What holds today" on top (read it), then every admin decision, dated, newest last. A
+  decision there beats any older text; search the log for the topic. A new decision: a dated row, then its line in
+  the summary (at most 80 lines); a replaced row gets "Replaced by <date>".
 - `docs/dev/OPEN.md`: everything not tested, not measured or not built.
 - `docs/dev/SPEC_GUILDLEDGER.md`: GuildLedger, companion and bot specification with the measured platform facts
   (C_Club, chat lockdown, Secret Values, roster). Old comments "CLAUDE.md 5.7" mean its section 5.7.
-- `docs/dev/API_FINDINGS.md`: what was measured in game. `docs/dev/INGAME_TESTS.md`: check lists by id.
+- `docs/dev/API_FINDINGS.md`: what was measured in game. `docs/dev/checks/<feature>.md`: open in-game checks by id
+  (finished rounds: `docs/dev/archive/checks-done-2026.md`).
 - `docs/dev/cleanup-instructions.md`: the running cleanup (phases C0 to C6). `docs/dev/SMOKE_TEST.md`: 15-minute round.
 
 ## Hard rules
@@ -78,7 +80,8 @@ More: `README.md` (overview, settings files). What runs now and what is next: `S
   While working run only the folder you touched; all four before saying a change is done.
 - After a Lua edit a hook checks the file (`.claude/hooks/lint_lua.py`: `luacheck` if installed, else a syntax
   check). `.luacheckrc` lints our own hub files only (`HUB_OURS`), not upstream's.
-- Behaviour the game must confirm: add numbered checks to `docs/dev/INGAME_TESTS.md` and list them in the answer.
+- Behaviour the game must confirm: add a numbered round to `docs/dev/checks/<feature>.md` and list
+  the checks in the answer. A round whose checks all passed moves to `docs/dev/archive/checks-done-2026.md`.
 - Release: `docs/addon/CURSEFORGE.md` "Publish a new version" (pack), `docs/collection/ADMIN.md` (bot deploy,
   companion tag `v*`). Order: bot first, then the tag, then CurseForge.
 
@@ -86,7 +89,7 @@ More: `README.md` (overview, settings files). What runs now and what is next: `S
 
 - Generated: `shared/catalog/*.json`, `addon/*/Data/*.lua` (`docs/dev/DATABASE.md` says how to update them).
 - Translations `addon/AmazingHub/Locales/*.lua`: search for the key; only `enUS.lua` is edited for a new text.
-- `addon/AmazingHub/Libs/`, `Media/`, `docs/dev/COMPAT_*.md`, `docs/dev/INGAME_TESTS.md`, `docs/dev/archive/`.
+- `addon/AmazingHub/Libs/`, `Media/`, `docs/dev/compat/`, `docs/dev/archive/`.
 - Some of these are blocked in `.claude/settings.json`. A block also stops the search tool and edits there; do
   not work around it. Ask the admin, who can lift it with `/permissions`.
 

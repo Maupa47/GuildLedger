@@ -33,21 +33,21 @@ collector upload.
 | Path | Part | Contents |
 |---|---|---|
 | `addon/GuildLedger/` | 1 | the GuildLedger addon (Lua) |
-| `addon/AmazingHub/` | 1 | Amazing Hub, our own code based on GuildOS 1.40.0 (how it differs: `docs/dev/archive/HUB_PATCHES.md`); our own files (Ledger tab, pack settings, chat tag, raids, …) are the TOC's last part |
-| `addon/tests/` | 1 | addon tests (run the real Lua against a stub game client) |
+| `addon/AmazingHub/` | 1 | Amazing Hub, our own code based on GuildOS 1.40.0: `Core/` (the frame, the chat guard), `UI/` (the window shell, `UI/Style/`), one folder per feature in `Features/<Name>/` with a `README.md` (what it does, its rules, saved keys, messages, checks), `Data/` (generated), `Libs/`, `Locales/`, `Media/`; every file in load order: [docs/dev/CODE_MAP.md](docs/dev/CODE_MAP.md) |
+| `addon/AmazingHubDev/` | 1 | the admin's developer addon (never packed) |
+| `addon/tests/` | 1 | addon tests (the real Lua against a stub game client); GuildOS's own check scripts in `hub-checks/` |
 | `companion/` | 2 | the collector program (Python, stdlib only), its starters and `config.example.toml` |
 | `bot/guildledger_bot/collection/` | 2 | the bot's collection side: uploads, archive merge, log posts, collectors, monitoring, backups, loot |
 | `bot/guildledger_bot/community/` | 3 | the bot's community side: sign-up, link, `/setup`, roles and role menus, character forum, lookups |
 | `bot/` | 2+3 | `__main__.py`, `client.py`, `config.py`, `store.py` (shared), `config.example.toml`, server files in `bot/deploy/` |
-| `shared/schema.md` | all | data formats and ID/merge rules shared by addon, companion and bot |
-| `tools/` | — | `install.ps1` (link addons into the game), `package-collector.ps1` (build both zips), `deploy.ps1` (update the server), `build-catalog.py` (item database), `make-hub-art.py` (the hub's textures) |
-| `docs/addon/` | 1 | player README (shipped in the zip), CurseForge text and publishing, how the hub was audited and why it differs from GuildOS (`HUB_AUDIT.md`; every change: `docs/dev/archive/HUB_PATCHES.md`) |
+| `shared/` | all | `schema.md`: data formats and ID/merge rules shared by addon, companion and bot; `catalog/`: the item and recipe catalog (generated) |
+| `tools/` | — | `install.ps1` (put the addons into the game), `package-collector.ps1` (build both zips), `deploy.ps1` (update the server), `build-catalog.py` (item database), `make-hub-art.py` (the hub's textures), `code-map.py` (`docs/dev/CODE_MAP.md`), `compat-scan.py`, `compat_corpus.py`, `compat-collect.py`, `snapshot-addons.ps1` (other addons: `docs/dev/compat/`), `roster-sim/` (the raid planner in Python) |
+| `docs/addon/` | 1 | the player README and `RAID_GUIDE.md` (both shipped in the zip), CurseForge text and publishing |
 | `docs/collection/` | 2 | admin guide (the officer guide `COLLECTOR.md` is in `companion/`, it ships in every package) |
 | `docs/discord/` | 3 | the server admin guide (`SERVER.md`) and the members' guide (`MEMBERS.md`) |
-| `docs/dev/` | — | development notes: measured game behaviour, in-game test checklists, every admin decision (`DECISIONS.md`), finished plans (`archive/`) |
+| `docs/dev/` | — | for development: every admin decision ([DECISIONS.md](docs/dev/DECISIONS.md), what holds today on top), what is open ([OPEN.md](docs/dev/OPEN.md)), measured game behaviour (`API_FINDINGS.md`), the specification (`SPEC_GUILDLEDGER.md`), open in-game checks by feature ([checks/](docs/dev/checks/README.md)), the 15-minute round (`SMOKE_TEST.md`), the other-addons reports ([compat/](docs/dev/compat/README.md)), history: finished plans, passed check rounds, the audits and how the hub differs from GuildOS (`archive/`) |
 | `STATUS.md` | — | what runs right now and what is next |
 | `CLAUDE.md`, `.claude/` | — | rules for Claude Code: a short overview, topic rules by path, settings, the Lua check hook |
-| `docs/dev/SPEC_GUILDLEDGER.md` | 1+2 | specification of GuildLedger, the companion and the bot (measured game facts) |
 
 ## Settings files
 
@@ -64,10 +64,14 @@ the real files are git-ignored because they hold secrets.
 ```
 pip install pytest lupa discord.py
 python -m pytest addon/tests companion/tests bot/tests tools/tests
+powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -Copy           # the addons into the game
 powershell -ExecutionPolicy Bypass -File .\tools\package-collector.ps1   # dist\ zips
 ```
 
-All test data is synthetic. Never commit `config.toml`, databases, logs or real chat.
+GitHub runs the same tests on every push (`.github/workflows/tests.yml`). The tests need no game: `addon/tests` runs
+the addons' real Lua against a stub client, `tools/tests` also checks that every link between the documents resolves
+and that `docs/dev/CODE_MAP.md` is current (after changing a Lua file or a TOC: `python tools/code-map.py`). What only
+the game can show is in `docs/dev/checks/` and `docs/dev/SMOKE_TEST.md`. All test data is synthetic. Never commit `config.toml`, databases, logs or real chat.
 Publishing on CurseForge: [docs/addon/CURSEFORGE.md](docs/addon/CURSEFORGE.md).
 
 ### Working on it from another machine

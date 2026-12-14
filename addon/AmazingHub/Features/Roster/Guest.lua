@@ -1,6 +1,6 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - guests (Amazing Forever Guild Pack 0.9.3; our own file, not upstream)
--- docs/dev/archive/guest-instructions.md, docs/addon/GUEST_AUDIT.md. A player with the pack who is not in our guild (no
+-- docs/dev/archive/guest-instructions.md, docs/dev/archive/GUEST_AUDIT.md. A player with the pack who is not in our guild (no
 -- guild, or another one) is a guest: the hub shows the raid sign-up, their raids and the loot rules, nothing else;
 -- J stays the game's; nothing goes to the guild they may be in.
 --

@@ -10,6 +10,10 @@ the pug check ("do I know this player?").
 
 **Messages**: comm type `LFG`.
 
+**Rules in force** (decision 7 of 2026-11-24; moved from `docs/dev/archive/HUB_AUDIT.md` in cleanup C5): only with the
+developer addon (`AmazingHubDevFeatures`): posting a group into guild chat and the automatic invite (`LFGBoard.lua`,
+`Groups.lua`; `GroupsPanel.lua` hides both options).
+
 **Checks**: `SMOKE_TEST.md` step 6. No test of ours yet; the original hub's `groups*.lua` checks run with the developer
 addon (`DEV_ONLY`).
 

@@ -31,7 +31,7 @@ L.FEATURES = {
 L.FILES = { Minimap = "minimap", ChatTweaks = "chattag", ChatTag = "chattag" }
 L.BURST, L.BURST_WINDOW, L.SESSION_MAX = 3, 60, 10
 
--- Known addons (from the corpus scan, docs/dev/COMPAT_REPORT.md part 3). folder = { feature, reason, version the
+-- Known addons (from the corpus scan, docs/dev/compat/COMPAT_REPORT.md part 3). folder = { feature, reason, version the
 -- adapter was written against }. Each only chooses one of our own steps: nothing of theirs is touched.
 -- Optional: active = function returning false when the player has switched that part of the other addon off
 -- (read through the addon's own public getter, never its saved tables; any doubt counts as on), and fix = where

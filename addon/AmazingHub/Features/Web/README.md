@@ -11,7 +11,7 @@ The link to the guild website through the companion: export for the site, the ro
 
 **Messages**: none of its own on the wire.
 
-**Checks**: `docs/dev/INGAME_TESTS.md`: Cleanup C3 step 3b (CW1 to CW11).
+**Checks**: Passed: `docs/dev/archive/checks-done-2026.md`: Cleanup C3 step 3b (CW1 to CW11).
 
 Kept in C3 because the raid night's Invite button uses it (DECISIONS.md 2026-12-12); cleanup C4b (Raids) decides.
 `Inbox.lua` stays at the hub's root: the companion writes it there.

@@ -87,4 +87,13 @@ instances (expected: nothing sent inside instances).
 
 ## Item and recipe database (0.9.4, 2026-12-08): checked in the docs, not yet in game
 
-What the game files hold and which functions are used: docs/addon/DATABASE_AUDIT.md. To measure: B0-1 to B0-6.
+What the game files hold: docs/dev/archive/DATABASE_AUDIT.md (history). The functions the database uses, as the
+forever branch's docs and Blizzard's own UI show them; **none of them measured in game yet** (to measure: B0-1 to B0-6
+in `docs/dev/checks/crafts.md`). Every one sits behind an existence check:
+
+| Name | State (not measured) |
+|---|---|
+| `ENCOUNTER_END` with `encounterUnitStatus[].creatureID`, `GetInstanceInfo`, `LOOT_OPENED`, `LOOT_READY` | documented |
+| `GetNumTrainerServices`, `GetTrainerServiceInfo`, `GetTrainerServiceSkillReq`, `IsTradeskillTrainer`, `TRAINER_SHOW`, `TRAINER_UPDATE` | used by Blizzard's trainer window |
+| `C_TooltipInfo.GetTrainerService` | documented |
+| `GetLootSourceInfo`, `GetTrainerServiceItemLink` | only seen in other Forever addons, not in the docs: used only behind an existence check (`DropSeen.lua`, `TrainerSeen.lua`), and nothing may depend on them |

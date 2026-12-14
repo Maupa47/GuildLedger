@@ -81,7 +81,7 @@ stay; neither needs our swap to change.
 
 S0 (the pack alone) and S1a-S1j (EllesmereUI, ClassicUI Forever, ForeverUI, NDui, DaylightUI, FlareUI, GW2 UI,
 SpartanUI, LUI, frame movers and DarkMode): every run good, 56 smoke steps each with no error, blocked action or
-step-back, manual steps fine (docs/dev/compat-runs/). The other sets were left to the field by the admin's choice:
+step-back, manual steps fine (docs/dev/compat/compat-runs/). The other sets were left to the field by the admin's choice:
 the corpus scan covers them, and since 0.8.0 errors are recorded (`/amazing compat`) and reported to the collectors.
 
 ## Part 2: the corpus crossed with our surface (K2, snapshot `2026-11-30`)

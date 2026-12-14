@@ -1,6 +1,6 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - one loot system for the guild (Amazing Forever Guild Pack; our own file, not upstream)
--- docs/dev/archive/loot-instructions.md phase L1; the hub's side in docs/addon/LOOT_AUDIT.md.
+-- docs/dev/archive/loot-instructions.md phase L1; the hub's side in docs/dev/archive/LOOT_AUDIT.md.
 --   Points with a fixed price per item (the hub's "dkp") on every client, whatever a player saved: the system,
 --   the guild's or a raid team's rule, the night's rule, wishlists and priority lists are bypassed: the functions
 --   that read them ask this file first, by name (cleanup C4b; they were wrapped before), never by rewriting saved
@@ -322,7 +322,7 @@ end
 -- The hub starts its modules in order; CoreManager comes before LootMaster and Points (Core/Core.lua's list),
 -- so the switch is on before LootMaster is asked whether to start: CoreManager:Initialize calls it first.
 ----------------------------------------------------------------------
--- L2: hide what does not belong (docs/dev/archive/loot-instructions.md L2, docs/addon/LOOT_AUDIT.md section 1).
+-- L2: hide what does not belong (docs/dev/archive/loot-instructions.md L2, docs/dev/archive/LOOT_AUDIT.md section 1).
 -- Hidden, not deleted: the code and the saved data stay; only screens, commands and lookups change.
 -- AmazingHub.LootHidden(key) is asked by the patches of docs/dev/archive/HUB_PATCHES.md section 11.
 ----------------------------------------------------------------------

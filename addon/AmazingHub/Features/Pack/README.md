@@ -25,6 +25,6 @@ switches, lays out the fold-out click areas, and calls `SettingsPlus.Extend` on 
 
 **Screens it hides**: the Web tab (everywhere); Trials is off until a player ticks it.
 
-**Checks**: `docs/dev/INGAME_TESTS.md`: Hub round H, 0.9.2 fixes (P10: the whisper box), cleanup C4b step 3 (CP1 to
-CP13). `SMOKE_TEST.md` step 16. Tests: `addon/tests/test_hub_pack.py` (with `hub_pack_hooks.lua`: the whole hub in TOC
-order, `hub_settings.lua`).
+**Checks**: Open: `docs/dev/checks/hub.md` (0.9.2 fixes, P10: the whisper box). Passed:
+`docs/dev/archive/checks-done-2026.md`: Hub round H, cleanup C4b step 3 (CP1 to CP13). `SMOKE_TEST.md` step 16. Tests:
+`addon/tests/test_hub_pack.py` (with `hub_pack_hooks.lua`: the whole hub in TOC order, `hub_settings.lua`).

@@ -14,5 +14,6 @@ the footer's "N off" and the one line on the first open; cleanup C4b). The guard
 (`AmazingHub:RecordError`, `SafeCall`, `GuardFeature`, the guarded core events and guild key), the blocked-action
 records in `Core/Probe.lua`, and its page in Settings > Data > Other addons in `Features/Pack/SettingsPlus.lua`.
 
-**Checks**: `docs/dev/INGAME_TESTS.md`: Other addons K0 to K6, cleanup C4b CK1 to CK7. `SMOKE_TEST.md` steps 1 and
-20. Tests: `addon/tests/test_hub_compat.py` (with `hub_compat.lua`, `hub_window.lua`, `hub_lab.lua`).
+**Checks**: Open: `docs/dev/checks/compat.md` (K3 and K4). Passed: `docs/dev/archive/checks-done-2026.md`: Other addons
+K0, K1, K5, K6, cleanup C4b CK1 to CK7. `SMOKE_TEST.md` steps 1 and 20. Tests: `addon/tests/test_hub_compat.py` (with
+`hub_compat.lua`, `hub_window.lua`, `hub_lab.lua`).

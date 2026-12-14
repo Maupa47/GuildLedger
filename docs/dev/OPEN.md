@@ -1,11 +1,12 @@
 # What is not tested, not measured or not built yet
 
-Written 2026-12-05 (after 0.9.0 was committed). The checks themselves are in `docs/dev/INGAME_TESTS.md` under the
-names given here; `STATUS.md` says what each part is. Tick a line off by writing its result into INGAME_TESTS.md.
+Written 2026-12-05 (after 0.9.0 was committed). The checks themselves are in `docs/dev/checks/<feature>.md` under the
+names given here (list: [checks/README.md](checks/README.md)); `STATUS.md` says what each part is. Tick a line off by
+writing its result into the round; a finished round moves to `docs/dev/archive/checks-done-2026.md`.
 
 ## 1. Before the first raid (Friday 2026-12-11)
 
-**Run "Raid evening" (RE-1 to RE-20) in INGAME_TESTS.md; it stands for most rows below.** Guide: docs/addon/RAID_GUIDE.md.
+**Run "Raid evening" (RE-1 to RE-20) in checks/raids.md; it stands for most rows below.** Guide: docs/addon/RAID_GUIDE.md.
 
 Needs other players; the admin alone has checked what one account can.
 
@@ -33,7 +34,7 @@ Needs other players; the admin alone has checked what one account can.
 | Are `SetRaidSubgroup` / `SwapRaidSubgroup` protected? | the "arrange groups" step of the invite stepper | O5-2 |
 | Does a 0.8.0 client show our calendar events with their note? | members who did not update | O4-12 |
 | What does result 9 of `SendAddonMessage` mean, and when does it come? `/amazing errors` shows "Addon message on GUILD was not sent (result 9)" (0.9.5 ×10; 0.9.6 ×3, last 2026-12-12, seen in CW7, already there before cleanup C3 step 3b; again in a raid on 2026-12-13 on the 3e build, ×8, last 15:58, CM9; ×12, last 2026-12-14 14:26, in the report sent with the C4b Compat checks) and on WHISPER (0.9.0 ×4); `SPEC_GUILDLEDGER.md` 2 names only 0, 3, 8 and 11 | the hub's addon messages: such a message is dropped, not retried, and the reason recorded once per session (`Core/Compat.lua` `onResult`), so ×3 means three sessions, not three messages | note what you were doing when the count goes up (raid, zone change, many members online) |
-| What does the game's own damage meter (`C_DamageMeter`) give an addon after a fight: are other players' names and amounts readable or secret, and does `ENCOUNTER_END` give the boss? Never measured: the probe `GLMeterProbe` (checks M1 to M6) was deleted unrun in cleanup C3 step 4 (2026-12-14). Until it is measured nothing may use `C_DamageMeter` (CLAUDE.md hard rule 1) | a guild damage meter for Discord (feature request 2026-11-17) | restore the probe with `git checkout b7545a2 -- addon/GLMeterProbe`, install it, run M1 to M6 (INGAME_TESTS.md, "Damage meter probe") |
+| What does the game's own damage meter (`C_DamageMeter`) give an addon after a fight: are other players' names and amounts readable or secret, and does `ENCOUNTER_END` give the boss? Never measured: the probe `GLMeterProbe` (checks M1 to M6) was deleted unrun in cleanup C3 step 4 (2026-12-14). Until it is measured nothing may use `C_DamageMeter` (CLAUDE.md hard rule 1) | a guild damage meter for Discord (feature request 2026-11-17) | restore the probe with `git checkout b7545a2 -- addon/GLMeterProbe`, install it, run M1 to M6 (archive/checks-done-2026.md, "Damage meter probe") |
 | What did the game forbid in "ADDON_ACTION_FORBIDDEN: AmazingHub tried UNKNOWN()"? Seen once on 2026-12-13 on the 3b build (main after PR #7, with the alliance still in it), in a raid group, shown right after "… has joined the raid group". Again on 2026-12-13 on the 3e build (alliance, recruiting network and the hub's map gone), in a raid, ×5, last 16:06 (CM9), next to "result 9" ×8: so none of the removed groups caused it. ×8, last 2026-12-14 13:50, in the report sent with the C4b Compat checks. The game names no function ("UNKNOWN()" is its own text; `Core/Probe.lua` records the event's two values as they come). Earlier only "tried Invite()" (0.9.0 ×1) | a protected action the game blamed on the hub (or taint the hub spread to Blizzard's raid code); the action did not happen | note whether it comes again, when (someone joining, in combat, a ready check, the Raid night button) and on which build; `/amazing errors` shows its count and version |
 
 ## 3. Discord, the bot and the collectors (after deploying)
@@ -49,8 +50,12 @@ Needs other players; the admin alone has checked what one account can.
 
 ## 4. Older rounds still marked pending
 
-Hub round U3 (GuildOS 1.40.0); UI redesign R2 and R3 to R5; other addons K3/K4 (with the lab). The damage meter
-probe was deleted unrun in cleanup C3 step 4; its question is in section 2.
+Hub round U3 (GuildOS 1.40.0: H13, H17, H18 and U3c, `checks/hub.md`); the Now page's W12 and round W-b (W13 to
+W17, `checks/now.md`); other addons K3/K4 (K-5 to K-7, with the lab, `checks/compat.md`). Every open round is listed in
+[checks/README.md](checks/README.md). Closed in cleanup C5 (2026-12-14): UI redesign R2 and R3 to R5 were replaced
+by A1 to A22, which passed; the damage meter probe was deleted unrun in C3 step 4 (its question is in section 2);
+rounds with no result recorded were archived as they are (phase 7, test round 2, the pack round, the Bridge round,
+C3 step 3a's CG1 to CG7: admin's go), in `archive/checks-done-2026.md`.
 
 Cleanup C3's closing round (cleanup-instructions C3, "In game (admin)"): SMOKE_TEST passed on 2026-12-14, but the
 two-client test was never reported: one character on the current CurseForge version (0.9.6) and one on the cleaned
@@ -78,13 +83,13 @@ with the changelogs of every version not uploaded yet. All officers update befor
 
 ## 8. Guest mode (built for 0.9.3 on 2026-12-08, not tested in game)
 
-Checks P11-1 to P11-12 (docs/dev/INGAME_TESTS.md); P11-1 to P11-4 need only a character outside the guild.
+Checks P11-1 to P11-12 (docs/dev/checks/roster.md); P11-1 to P11-4 need only a character outside the guild.
 Not measured on Forever: addon messages in a party, hidden whispers between players of different guilds, how names
 with a surname must be written there, the loot popup for a guest, the invite step for a guest.
 
 ## 9. Item and recipe database (built for 0.9.4 on 2026-12-08, not tested in game)
 
-Checks B0-1 to B6-2 (docs/dev/INGAME_TESTS.md). Drop sources are empty until the first raid or dungeon. **Deploy the
+Checks B0-1 to B6-2 (docs/dev/checks/crafts.md). Drop sources are empty until the first raid or dungeon. **Deploy the
 bot before the companion 0.9.4 is released.** Not built: the comparison with a loot addon (B8, optional) and a CI job
 that checks for new game data by itself (ask the admin first). Decision D (members share drops in game): yes, built (DropShare.lua).
 
@@ -95,10 +100,10 @@ had open and this file did not list:
 
 | What | Checks or where |
 |---|---|
-| 0.9.2: hub whispers open the hub's own box, member picker "I would like to raid with", tour fixes | P10-1 to P10-10 (INGAME_TESTS.md) |
+| 0.9.2: hub whispers open the hub's own box, member picker "I would like to raid with", tour fixes | P10-1 to P10-10 (checks/hub.md) |
 | 0.9.5: closed nights, who is left out, data editor `/amzfix`, raids only for those seated, date order, short alt tag | C10 to C14 in `docs/dev/TEST_NOW.md` (not the community round's C10 to C14) |
 | 0.9.6: officers are ranks 0 to 3 | C15 in `docs/dev/TEST_NOW.md` |
-| Community round, the rest | C0 to C18 (INGAME_TESTS.md, "Community round 0.7.0"); section 3 lists C9, C13 to C18 |
+| Community round, the rest | C0 to C18 (checks/discord.md, "Community round 0.7.0"); section 3 lists C9, C13 to C18 |
 | Other addons in game | K-1 to K-7 |
 | Bot on the server is 0.9.0, the GitHub release is v0.9.0: deploy the bot (`tools/deploy.ps1`), then push the tag of the current version so the officers' companions update | `docs/collection/ADMIN.md` |
 | Officers: `/collector invite` for the two officers (the bot needs *Manage Webhooks* in `#gl-ingest`) | ADMIN.md section 3 |
@@ -114,7 +119,8 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   (`GuildLedger/Compat.lua`) means the build order of `docs/dev/archive/SPEC-2026-11.md`.
 - C2 (2026-12-12): history still names `addon/hub-extra/` and `tools/rebrand-hub.py`: `docs/addon/*_AUDIT.md`,
   `docs/dev/DECISIONS.md` (never rewritten), `COMPAT_REPORT.md`, `cleanup-baseline.md`. Our hub files are now
-  `addon/AmazingHub/UI/<same name>`; the script is `docs/dev/archive/rebrand-hub.py.txt`. C5 tidies the docs.
+  `addon/AmazingHub/UI/<same name>`; the script is `docs/dev/archive/rebrand-hub.py.txt`. C5 moved the audits
+  to `docs/dev/archive/` (history, not rewritten).
 - C2: luacheck finds 43 warnings in our 48 hub files (unused locals and arguments, `self` shadowed in nested
   functions, one empty `if` branch; no error). Not fixed: a cleanup changes no code. Measured with luacheck 1.2.0
   from a temporary folder; the admin's PC has no luacheck, so the edit hook falls back to a syntax check, and CI
@@ -223,15 +229,15 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   still names `UnitIsGhost`, which only the mesh read (harmless: it only reports whether the client has it).
 - C3 step 5 (2026-12-14, docs; C3 is done): `.claude/settings.json` still denies reading
   `addon/AmazingHub/Data/ProfCatalogRetail.lua`, deleted in 3a; harmless, and only the admin edits permissions
-  (`/permissions`). `docs/addon/GUEST_AUDIT.md` and `LOOT_AUDIT.md` still name files C3 deleted (`GuildFinder`,
-  `LibAmzHubMesh`, `TradeCouncil`): history, left for C5, which moves the audits to the archive.
+  (`/permissions`). `docs/dev/archive/GUEST_AUDIT.md` and `LOOT_AUDIT.md` still name files C3 deleted (`GuildFinder`,
+  `LibAmzHubMesh`, `TradeCouncil`): history, left for C5, which moved the audits to the archive (2026-12-14).
 - C4a (2026-12-14, moves only; table `docs/dev/archive/C4-moves.md`): `Features/Roster/Look.lua` (appearance read in the
   barber's chair) loads but nothing calls it: C4b. No test file of ours yet for Bank, Journal, Groups, Web (the
   original hub's checks cover them). The TOC's section headings `# Data Modules` and `# UI` still describe the old
   layout; `addon/tests/hub-checks/loot-window.lua` reads the former `UI/` files from the `# UI` part (and checks there are
   90): change both together in C4b. Kept on purpose with the old paths: the translation files' section comments (only
   `enUS.lua` is edited; they already named files C3 removed), the archive and DECISIONS, the cleanup plan, and the error
-  stacks copied from the game into SMOKE_TEST.md and INGAME_TESTS.md. `docs/dev/CODE_MAP.md` has to be regenerated
+  stacks copied from the game into SMOKE_TEST.md and the check lists (now `docs/dev/checks/` and the archive). `docs/dev/CODE_MAP.md` has to be regenerated
   (`python tools/code-map.py`) after any Lua or TOC change, or `tools/tests/test_code_map.py` fails: the price of a map
   that is never stale. Graphify is not installed (step 7 skipped; C6 step 4 decides). The error log's kinds
   (`Features/Compat/CompatGuard.lua`) include the file path from the error stack, so after updating, an old error from a
@@ -266,7 +272,7 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   step runs before SearchBox's since (the title row is the same: `hub_window.lua` section 4) and before the
   self-repair's footer mark, as in 0.9.6 (the window lays itself out again when it opens). Also wrapping from outside,
   for their own steps: `Features/Pack/SettingsPlus.lua` (the Settings frame's `F.Layout`) and the `CreateCheckbox` wrap
-  named in `docs/addon/HUB_AUDIT.md` (**both closed in C4b step 3**, below). `StyleProbe.lua` is in the developer addon; `loot-window.lua` counts 89 files in
+  named in `docs/dev/archive/HUB_AUDIT.md` (**both closed in C4b step 3**, below). `StyleProbe.lua` is in the developer addon; `loot-window.lua` counts 89 files in
   the TOC's `# UI` part (the probe left; the headings still wait). `COMPAT_SURFACE.md` was regenerated: its sections 7
   and 8 carry line numbers that `--check` skips by design, and had drifted since C4a.
 - C4b step 3, Pack (2026-12-14): Pack wraps no function any more; its 13 wrappers became a call by name inside the
@@ -282,7 +288,7 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   `HandleModifiedItemClick` and `ChatEdit_InsertLink`, the Web tab hidden and Trials off by default (PackTweaks).
   Still wrapping from outside, for their own steps: LootPack's and Tour's `/amazing` commands, the four
   `UI:GetMainWindow` wrappers (SearchBox, ServerClock, Tour, Guest) and the two `UI:CreateInput` wrappers (Search).
-  `docs/addon/HUB_AUDIT.md` still describes the old wrappers (history; C5).
+  `docs/dev/archive/HUB_AUDIT.md` still describes the old wrappers (history; C5).
 - C4b steps 4 and 5, Search and Tour (2026-12-14, one pull request at the admin's request): they wrap no function
   any more. Search: `UI:CreateInput` (`UI/Helpers.lua`) ends with the × and then the Classic look's step, in the old
   order (closes step 2's `UI:CreateInput` leftover); the title-row box registers with `UI:OnMainWindow`, so it is fitted
@@ -338,3 +344,14 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   - Mutation runs that survived, harmless: a `return nil` at a function's end (`Guest.Outbound`), and two lines moved
     word for word that no test reached before either (the 20-guest cap in `Guest.Published`, the tab refresh when a
     guest's window is made).
+- C5 (2026-12-14, the docs): `INGAME_TESTS.md` split into `docs/dev/checks/<feature>.md` (open rounds) and
+  `docs/dev/archive/checks-done-2026.md`; the compat reports in `docs/dev/compat/`; the five audits in the archive, their
+  rules still in force in the feature READMEs; DECISIONS has a summary on top; `tools/tests/test_doc_links.py` checks
+  every link. Left on purpose:
+  - History keeps the old paths (the archive, DECISIONS' log, `cleanup-instructions.md`, `cleanup-baseline.md`, the old
+    text inside `COMPAT_REPORT.md` part 1); the link test checks file names written as code only in the documents that
+    describe today.
+  - Hub comments that cite an audit by name and item ("ORG_AUDIT item 4", "LOOT_AUDIT section 8") stay: the files keep
+    their names in `docs/dev/archive/`, and the rule itself is now in the feature's README.
+  - `TEST_NOW.md` and `QUESTIONS.md` stay in `docs/dev/` (still open, named in sections 6 and 10).
+  - Check ids repeat across rounds (CP, H, B, M, C, R, G); they were kept, as the plan says.

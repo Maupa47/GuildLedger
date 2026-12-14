@@ -144,7 +144,7 @@ disk, no chat output). New kinds (map, link) must add their row here before code
 
 These go through the **hub's** channel (prefix `AMAZINGHUB`, `SyncService:Publish`: LibSerialize, LibDeflate,
 230-byte chunks 0.1 s apart through ChatThrottleLib), not through `Comms.lua`. Sizes measured in
-docs/addon/ORG_AUDIT.md item 4. Over GUILD (WoW: Forever has no officer addon channel): every member's hub
+docs/dev/archive/ORG_AUDIT.md item 4. Over GUILD (WoW: Forever has no officer addon channel): every member's hub
 receives the bytes, only officers act on `relay`. Every row is sent since O5. `cfg` and
 `leads` are accepted only from officers (SyncService's officer check and Org.lua's own).
 
@@ -206,7 +206,8 @@ with `GuildLedger.lua`). The companion reads it from the same folder as `sv_path
 off: `[loot] enabled = false`). GuildLedger's own rows and `schema` are unchanged; nothing in the addon changes.
 
 **Where the hub keeps it** (`AmazingHubDB["<Guild>-<Realm>"]`; keys starting with `_` and `_noguild-…` are skipped;
-the guild is matched to GuildLedger's club by name, or the only guild in the spool):
+a realmless `"<Guild>-"` key (pack 0.6) is dropped when a `"<Guild>-<Realm>"` key of the same guild exists, because
+`PackMigrate.lua` copied it there and it is stale (`companion/guildledger/loot.py` `hub_guilds`); the guild is matched to GuildLedger's club by name, or the only guild in the spool):
 
 | Hub data | Fields read |
 |---|---|

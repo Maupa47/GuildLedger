@@ -93,7 +93,7 @@ Set it up, step by step:
 
 5. Channel permissions: for the voice category add `Guest` and `Member (named)` with View Channel and Connect; for the
    Discord guild chat channel add `Member (named)` with View Channel, Send Messages and Read Message History.
-6. Try it with a second account (round "Sign-up round 2" in docs/dev/INGAME_TESTS.md).
+6. Try it with a second account (round "Sign-up round 2" in docs/dev/checks/discord.md).
 
 ### Class roles
 

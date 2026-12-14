@@ -15,7 +15,7 @@ what order, how wide).
 
 **Messages**: none of its own; reads what other features keep.
 
-**Checks**: `docs/dev/INGAME_TESTS.md`: Now page as widgets (round W). `SMOKE_TEST.md` steps 5, 6 and 9. Tests:
-`addon/tests/test_hub_now.py`.
+**Checks**: Open: `docs/dev/checks/now.md` (Now page as widgets: W12, round W-b). `SMOKE_TEST.md` steps 5, 6 and 9.
+Tests: `addon/tests/test_hub_now.py`.
 
 The Recruitment card stays until a decision (`docs/dev/OPEN.md`): removing it shifts the card numbers.

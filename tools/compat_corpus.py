@@ -2,7 +2,7 @@
 
 Run through `python tools/compat-scan.py --corpus vendor-ref/addons/<date>`. Standard library only. Whole-file regular
 expressions over comment-stripped Lua (fast enough for hundreds of addons); data files over DATA_LIMIT are skipped and
-counted. Writes the raw facts as JSON under vendor-ref/ (never committed) and docs/dev/COMPAT_REPORT.md part 2.
+counted. Writes the raw facts as JSON under vendor-ref/ (never committed) and docs/dev/compat/COMPAT_REPORT.md part 2.
 """
 
 from __future__ import annotations
@@ -217,7 +217,7 @@ def project_of(name: str, facts: dict, folders: set[str]) -> str:
 
 
 def ours(surface: Path) -> dict:
-    """Our names, from docs/dev/COMPAT_SURFACE.md (the committed surface)."""
+    """Our names, from docs/dev/compat/COMPAT_SURFACE.md (the committed surface)."""
     text = surface.read_text("utf-8")
     pick = lambda rx: set(re.findall(rx, text))
     return {
@@ -294,7 +294,7 @@ def run(snapshot: Path, root: Path) -> int:
     raw = root / "vendor-ref" / f"compat-scan-{snapshot.name}.json"
     raw.write_text(json.dumps(facts, indent=1, default=list), "utf-8")
 
-    me = ours(root / "docs" / "dev" / "COMPAT_SURFACE.md")
+    me = ours(root / "docs" / "dev" / "compat" / "COMPAT_SURFACE.md")
     projects = defaultdict(list)
     for n, f in facts.items():
         projects[project_of(n, f, names)].append(n)
@@ -336,11 +336,11 @@ def run(snapshot: Path, root: Path) -> int:
     lines.append(f"\n### clean ({len(clean)})\n")
     lines.append(", ".join(f"`{r[1]}`" for r in clean) + "\n")
 
-    report = root / "docs" / "dev" / "COMPAT_REPORT.md"
+    report = root / "docs" / "dev" / "compat" / "COMPAT_REPORT.md"
     text = report.read_text("utf-8")
     part3 = text[text.index("\n## Part 3:"):] if "\n## Part 3:" in text else ""   # read by hand: kept
     text = text.split("\n## Part 2:")[0].rstrip("\n") + "\n"
     report.write_text(text + "\n".join(lines).rstrip("\n") + "\n" + part3, "utf-8", newline="\n")
     print(f"scanned {len(folders)} folders in {time.time() - t0:.0f} s: hard {counts['hard']}, likely "
-          f"{counts['likely']}, watch {counts['watch']}, clean {counts['clean']}; report: docs/dev/COMPAT_REPORT.md")
+          f"{counts['likely']}, watch {counts['watch']}, clean {counts['clean']}; report: docs/dev/compat/COMPAT_REPORT.md")
     return 0
