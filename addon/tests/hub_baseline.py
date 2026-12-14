@@ -1,4 +1,4 @@
-"""The hub checks' results by name, compared with docs/dev/cleanup-baseline.md (docs/dev/cleanup-instructions.md 4).
+"""The hub checks' results by name, compared with docs/dev/cleanup-baseline.md (docs/dev/archive/cleanup-instructions.md 4).
 
     python addon/tests/hub_baseline.py           compares; lists every difference, exit 1 if there is one
     python addon/tests/hub_baseline.py --write   writes today's results into the document

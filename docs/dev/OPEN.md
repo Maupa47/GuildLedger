@@ -111,7 +111,7 @@ had open and this file did not list:
 
 ## Cleanup leftovers
 
-Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instructions.md` section 5 item 8).
+Things a cleanup phase left on purpose, with the reason (`docs/dev/archive/cleanup-instructions.md` section 5 item 8).
 
 - C1 (2026-12-12), **closed in C2**: the old `docs/dev/<name>-instructions.md` paths in Lua comments now read
   `docs/dev/archive/…`. Kept on purpose: "CLAUDE.md 2/5.x" in 12 GuildLedger comments and 2 test docstrings (`CLAUDE.md`
@@ -121,10 +121,13 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   `docs/dev/DECISIONS.md` (never rewritten), `COMPAT_REPORT.md`, `cleanup-baseline.md`. Our hub files are now
   `addon/AmazingHub/UI/<same name>`; the script is `docs/dev/archive/rebrand-hub.py.txt`. C5 moved the audits
   to `docs/dev/archive/` (history, not rewritten).
-- C2: luacheck finds 43 warnings in our 48 hub files (unused locals and arguments, `self` shadowed in nested
-  functions, one empty `if` branch; no error). Not fixed: a cleanup changes no code. Measured with luacheck 1.2.0
-  from a temporary folder; the admin's PC has no luacheck, so the edit hook falls back to a syntax check, and CI
-  does not run luacheck.
+- C2/C6: luacheck warnings are not fixed (a cleanup changes no code). Since C6 CI runs luacheck 1.2.0 on GuildLedger,
+  `AmazingHubDev` and the whole hub's `Core/`, `UI/`, `Features/` and allows the 2204 warnings of 2026-12-14
+  (`tools/luacheck-baseline.txt`): about 1060 reads of client globals not listed in `.luacheckrc` (nearly all in
+  upstream's files; each one to be checked against hard rule 1 before it is listed), about 750 unused arguments, 190
+  shadowed `self`s, a few unused locals and long lines; no error. A fix lowers a count: then
+  `python tools/luacheck-baseline.py --update`. The admin's PC has no luacheck, so the edit hook falls back to a
+  syntax check.
 - C3 step 3a (2026-12-12, other game versions): the modules for retail and TBC (`MythicPlus`, `TradeCouncil`,
   `AttunementTracker`, the retail data files) are gone, but the guarded spots that ask "is this module here?" stay:
   `Core/Commands.lua` (help lines, `/amazing offer`, `/amazing attune`), `Core/Utils.lua`, `Core/CommSystem.lua`,

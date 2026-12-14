@@ -1,4 +1,4 @@
--- Messages of features the cleanup removed (docs/dev/cleanup-instructions.md, C3 step 3, item 4), run against the
+-- Messages of features the cleanup removed (docs/dev/archive/cleanup-instructions.md, C3 step 3, item 4), run against the
 -- real Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Core/SyncService.lua, Core/CommSystem.lua and
 -- Features/Loot/LootMaster.lua on a WoW: Forever stub client.
 --

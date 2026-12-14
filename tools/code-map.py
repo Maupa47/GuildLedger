@@ -6,7 +6,7 @@
 Per file: its lines, its purpose (the first line of its header comment), the tables it publishes (AmazingHub.X = ...)
 and its named functions, of which the AmazingHub:Method ones are listed: those are what other files call. Libraries,
 translations and the generated data files are listed with their size only; this script never opens them. Read the
-map before searching; grep is the proof (cleanup C4a, docs/dev/cleanup-instructions.md section 6).
+map before searching; grep is the proof (cleanup C4a, docs/dev/archive/cleanup-instructions.md section 6).
 """
 
 from __future__ import annotations

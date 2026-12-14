@@ -1,5 +1,8 @@
 # Cleanup and restructure — build instructions for Claude Code
 
+**Finished** 2026-12-14 (C6 moved this file to the archive). What each phase did: [DONE-2026.md](DONE-2026.md);
+what holds today: [../DECISIONS.md](../DECISIONS.md). History: paths below name the layout of their time.
+
 Revision 2, 2026-12-10. Checked against this repository at commit `7eaee3d` (pack 0.9.5; hub built from
 GuildOS 1.40.0). Revision 1 was written on 2026-12-09 against `8c8c074` (0.9.4); the numbers and the file lists
 below are those of 0.9.5. If `main` has moved on since, recount them in C0 and say what differs. Save this file as `docs/dev/cleanup-instructions.md`.

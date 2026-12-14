@@ -19,6 +19,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install luacheck 1.2.0 (pinned; tools/luacheck-baseline.py fails on a new warning)
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -fsSL -o "$HOME/bin/luacheck" https://github.com/lunarmodules/luacheck/releases/download/v1.2.0/luacheck
+          echo "d68da17fca0697d9e2fb04201f3884abd259fa558b3a449bccaed47f1390defc  $HOME/bin/luacheck" | sha256sum -c -
+          chmod +x "$HOME/bin/luacheck"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
       - name: Tests
         run: |
           pip install pytest lupa "discord.py>=2.4,<3"

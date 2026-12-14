@@ -1,0 +1,639 @@
+# luacheck baseline (cleanup C6): warnings allowed today, per file, kind (and global name for W1xx).
+# Made by `python tools/luacheck-baseline.py --update`; do not edit by hand. A count may only go down.
+addon/AmazingHub/Core/Backup.lua W212 2
+addon/AmazingHub/Core/CommSystem.lua W113 strsplit 1
+addon/AmazingHub/Core/CommSystem.lua W212 4
+addon/AmazingHub/Core/Commands.lua W113 AmazingHubDevLab 2
+addon/AmazingHub/Core/Commands.lua W113 C_QuestLog 3
+addon/AmazingHub/Core/Commands.lua W113 format 9
+addon/AmazingHub/Core/Commands.lua W212 6
+addon/AmazingHub/Core/Compat.lua W113 ATTACHMENTS_MAX_SEND 1
+addon/AmazingHub/Core/Compat.lua W113 Auctionator 5
+addon/AmazingHub/Core/Compat.lua W113 AutoStoreGuildBankItem 2
+addon/AmazingHub/Core/Compat.lua W113 CHAT_FRAMES 2
+addon/AmazingHub/Core/Compat.lua W113 CR_VERSATILITY_DAMAGE_DONE 1
+addon/AmazingHub/Core/Compat.lua W113 C_AddOnProfiler 1
+addon/AmazingHub/Core/Compat.lua W113 C_CVar 2
+addon/AmazingHub/Core/Compat.lua W113 C_Calendar 27
+addon/AmazingHub/Core/Compat.lua W113 C_ChallengeMode 5
+addon/AmazingHub/Core/Compat.lua W113 C_ClassTalents 6
+addon/AmazingHub/Core/Compat.lua W113 C_Container 18
+addon/AmazingHub/Core/Compat.lua W113 C_EncounterJournal 1
+addon/AmazingHub/Core/Compat.lua W113 C_FriendList 11
+addon/AmazingHub/Core/Compat.lua W113 C_GuildBank 3
+addon/AmazingHub/Core/Compat.lua W113 C_InstanceEncounter 2
+addon/AmazingHub/Core/Compat.lua W113 C_Item 18
+addon/AmazingHub/Core/Compat.lua W113 C_MythicPlus 4
+addon/AmazingHub/Core/Compat.lua W113 C_NameUtil 3
+addon/AmazingHub/Core/Compat.lua W113 C_PaperDollInfo 3
+addon/AmazingHub/Core/Compat.lua W113 C_PartyInfo 8
+addon/AmazingHub/Core/Compat.lua W113 C_PlayerInfo 2
+addon/AmazingHub/Core/Compat.lua W113 C_QuestLog 3
+addon/AmazingHub/Core/Compat.lua W113 C_Secrets 2
+addon/AmazingHub/Core/Compat.lua W113 C_SpecializationInfo 2
+addon/AmazingHub/Core/Compat.lua W113 C_Spell 8
+addon/AmazingHub/Core/Compat.lua W113 C_TradeSkillUI 3
+addon/AmazingHub/Core/Compat.lua W113 C_Traits 16
+addon/AmazingHub/Core/Compat.lua W113 C_UnitAuras 5
+addon/AmazingHub/Core/Compat.lua W113 C_WeeklyRewards 2
+addon/AmazingHub/Core/Compat.lua W113 CanEditOfficerNote 4
+addon/AmazingHub/Core/Compat.lua W113 CanEditPublicNote 4
+addon/AmazingHub/Core/Compat.lua W113 CanGuildDemote 2
+addon/AmazingHub/Core/Compat.lua W113 CanGuildInvite 1
+addon/AmazingHub/Core/Compat.lua W113 CanGuildPromote 2
+addon/AmazingHub/Core/Compat.lua W113 CanGuildRemove 2
+addon/AmazingHub/Core/Compat.lua W113 CanViewOfficerNote 2
+addon/AmazingHub/Core/Compat.lua W113 ChatEdit_ParseText 1
+addon/AmazingHub/Core/Compat.lua W113 ChatFrame1EditBox 2
+addon/AmazingHub/Core/Compat.lua W113 ChatFrameUtil 6
+addon/AmazingHub/Core/Compat.lua W113 ChatFrame_AddMessageEventFilter 1
+addon/AmazingHub/Core/Compat.lua W113 ChatFrame_ContainsMessageGroup 1
+addon/AmazingHub/Core/Compat.lua W113 ChatFrame_MessageEventHandler 1
+addon/AmazingHub/Core/Compat.lua W113 ChatFrame_RemoveChannel 1
+addon/AmazingHub/Core/Compat.lua W113 ChatThrottleLib 2
+addon/AmazingHub/Core/Compat.lua W113 ClearCursor 2
+addon/AmazingHub/Core/Compat.lua W113 ClickSendMailItemButton 2
+addon/AmazingHub/Core/Compat.lua W113 ClickTradeButton 2
+addon/AmazingHub/Core/Compat.lua W113 Constants 2
+addon/AmazingHub/Core/Compat.lua W113 ConvertToRaid 1
+addon/AmazingHub/Core/Compat.lua W113 CursorHasItem 2
+addon/AmazingHub/Core/Compat.lua W113 DepositGuildBankMoney 2
+addon/AmazingHub/Core/Compat.lua W113 DoReadyCheck 3
+addon/AmazingHub/Core/Compat.lua W113 EJ_GetEncounterInfo 2
+addon/AmazingHub/Core/Compat.lua W113 EJ_GetInstanceInfo 2
+addon/AmazingHub/Core/Compat.lua W113 EJ_GetLootFilter 2
+addon/AmazingHub/Core/Compat.lua W113 EJ_GetNumLoot 2
+addon/AmazingHub/Core/Compat.lua W113 EJ_SelectEncounter 2
+addon/AmazingHub/Core/Compat.lua W113 EJ_SelectInstance 3
+addon/AmazingHub/Core/Compat.lua W113 EJ_SetLootFilter 4
+addon/AmazingHub/Core/Compat.lua W113 ERR_TRADE_COMPLETE 2
+addon/AmazingHub/Core/Compat.lua W113 EncounterJournal 7
+addon/AmazingHub/Core/Compat.lua W113 FCF_OpenTemporaryWindow 1
+addon/AmazingHub/Core/Compat.lua W113 GetAutoCompleteRealms 2
+addon/AmazingHub/Core/Compat.lua W113 GetAverageItemLevel 2
+addon/AmazingHub/Core/Compat.lua W113 GetCVar 1
+addon/AmazingHub/Core/Compat.lua W113 GetChannelName 2
+addon/AmazingHub/Core/Compat.lua W113 GetChatWindowChannels 2
+addon/AmazingHub/Core/Compat.lua W113 GetClassInfo 2
+addon/AmazingHub/Core/Compat.lua W113 GetCombatRatingBonus 1
+addon/AmazingHub/Core/Compat.lua W113 GetContainerItemInfo 2
+addon/AmazingHub/Core/Compat.lua W113 GetContainerItemLink 2
+addon/AmazingHub/Core/Compat.lua W113 GetContainerNumSlots 2
+addon/AmazingHub/Core/Compat.lua W113 GetCritChance 1
+addon/AmazingHub/Core/Compat.lua W113 GetCurrentGuildBankTab 2
+addon/AmazingHub/Core/Compat.lua W113 GetCurrentRegion 2
+addon/AmazingHub/Core/Compat.lua W113 GetCursorInfo 4
+addon/AmazingHub/Core/Compat.lua W113 GetFileIDFromPath 2
+addon/AmazingHub/Core/Compat.lua W113 GetGuildBankItemInfo 3
+addon/AmazingHub/Core/Compat.lua W113 GetGuildBankItemLink 2
+addon/AmazingHub/Core/Compat.lua W113 GetGuildBankMoney 2
+addon/AmazingHub/Core/Compat.lua W113 GetGuildBankMoneyTransaction 2
+addon/AmazingHub/Core/Compat.lua W113 GetGuildBankTabInfo 2
+addon/AmazingHub/Core/Compat.lua W113 GetGuildBankTransaction 2
+addon/AmazingHub/Core/Compat.lua W113 GetGuildLogoInfo 2
+addon/AmazingHub/Core/Compat.lua W113 GetGuildTabardFiles 2
+addon/AmazingHub/Core/Compat.lua W113 GetHaste 1
+addon/AmazingHub/Core/Compat.lua W113 GetItemCount 2
+addon/AmazingHub/Core/Compat.lua W113 GetItemInfo 2
+addon/AmazingHub/Core/Compat.lua W113 GetItemInfoInstant 3
+addon/AmazingHub/Core/Compat.lua W113 GetItemQualityColor 2
+addon/AmazingHub/Core/Compat.lua W113 GetMasteryEffect 1
+addon/AmazingHub/Core/Compat.lua W113 GetMoney 2
+addon/AmazingHub/Core/Compat.lua W113 GetNumGuildBankMoneyTransactions 2
+addon/AmazingHub/Core/Compat.lua W113 GetNumGuildBankTabs 3
+addon/AmazingHub/Core/Compat.lua W113 GetNumGuildBankTransactions 2
+addon/AmazingHub/Core/Compat.lua W113 GetNumSkillLines 2
+addon/AmazingHub/Core/Compat.lua W113 GetNumTalentTabs 3
+addon/AmazingHub/Core/Compat.lua W113 GetNumTalents 2
+addon/AmazingHub/Core/Compat.lua W113 GetProfessionInfo 2
+addon/AmazingHub/Core/Compat.lua W113 GetProfessions 2
+addon/AmazingHub/Core/Compat.lua W113 GetRangedCritChance 1
+addon/AmazingHub/Core/Compat.lua W113 GetRealZoneText 2
+addon/AmazingHub/Core/Compat.lua W113 GetSendMailItem 2
+addon/AmazingHub/Core/Compat.lua W113 GetSkillLineInfo 2
+addon/AmazingHub/Core/Compat.lua W113 GetSpecializationInfoForSpecID 4
+addon/AmazingHub/Core/Compat.lua W113 GetSpellCritChance 1
+addon/AmazingHub/Core/Compat.lua W113 GetSpellInfo 2
+addon/AmazingHub/Core/Compat.lua W113 GetSpellLink 1
+addon/AmazingHub/Core/Compat.lua W113 GetSpellTexture 2
+addon/AmazingHub/Core/Compat.lua W113 GetTalentInfo 2
+addon/AmazingHub/Core/Compat.lua W113 GetTradePlayerItemLink 4
+addon/AmazingHub/Core/Compat.lua W113 GetTradeTargetItemLink 2
+addon/AmazingHub/Core/Compat.lua W113 GetVersatilityBonus 1
+addon/AmazingHub/Core/Compat.lua W113 GetWeaponEnchantInfo 2
+addon/AmazingHub/Core/Compat.lua W113 GuildControlGetRankFlags 2
+addon/AmazingHub/Core/Compat.lua W113 GuildInvite 1
+addon/AmazingHub/Core/Compat.lua W113 GuildRoster 2
+addon/AmazingHub/Core/Compat.lua W113 GuildRosterSetOfficerNote 2
+addon/AmazingHub/Core/Compat.lua W113 GuildRosterSetPublicNote 2
+addon/AmazingHub/Core/Compat.lua W113 InitiateTrade 2
+addon/AmazingHub/Core/Compat.lua W113 InviteByName 2
+addon/AmazingHub/Core/Compat.lua W113 InviteUnit 2
+addon/AmazingHub/Core/Compat.lua W113 IsEncounterInProgress 1
+addon/AmazingHub/Core/Compat.lua W113 IsGuildLeader 2
+addon/AmazingHub/Core/Compat.lua W113 IsIgnored 1
+addon/AmazingHub/Core/Compat.lua W113 IsPlayerSpell 2
+addon/AmazingHub/Core/Compat.lua W113 IsQuestFlaggedCompleted 2
+addon/AmazingHub/Core/Compat.lua W113 JoinChannelByName 3
+addon/AmazingHub/Core/Compat.lua W113 JoinTemporaryChannel 1
+addon/AmazingHub/Core/Compat.lua W113 LE_GAME_ERR_TRADE_COMPLETE 2
+addon/AmazingHub/Core/Compat.lua W113 LFGWhoListFrame 2
+addon/AmazingHub/Core/Compat.lua W113 LeaveChannelByName 2
+addon/AmazingHub/Core/Compat.lua W113 MAX_GUILDBANK_TABS 1
+addon/AmazingHub/Core/Compat.lua W113 MailFrameTab2 2
+addon/AmazingHub/Core/Compat.lua W113 MailFrameTab_OnClick 2
+addon/AmazingHub/Core/Compat.lua W113 MoneyInputFrame_SetCopper 2
+addon/AmazingHub/Core/Compat.lua W113 NUM_BAG_SLOTS 1
+addon/AmazingHub/Core/Compat.lua W113 NUM_CHAT_WINDOWS 2
+addon/AmazingHub/Core/Compat.lua W113 NUM_TOTAL_EQUIPPED_BAG_SLOTS 1
+addon/AmazingHub/Core/Compat.lua W113 PickupContainerItem 2
+addon/AmazingHub/Core/Compat.lua W113 PickupGuildBankItem 2
+addon/AmazingHub/Core/Compat.lua W113 QueryGuildBankLog 2
+addon/AmazingHub/Core/Compat.lua W113 QueryGuildBankTab 3
+addon/AmazingHub/Core/Compat.lua W113 RandomRoll 2
+addon/AmazingHub/Core/Compat.lua W113 RegisterAddonMessagePrefix 2
+addon/AmazingHub/Core/Compat.lua W113 SendChatMessage 4
+addon/AmazingHub/Core/Compat.lua W113 SendMail 1
+addon/AmazingHub/Core/Compat.lua W113 SendMailFrame 2
+addon/AmazingHub/Core/Compat.lua W113 SendMailMoney 2
+addon/AmazingHub/Core/Compat.lua W113 SendMailNameEditBox 2
+addon/AmazingHub/Core/Compat.lua W113 SendMailRadioButton_OnClick 2
+addon/AmazingHub/Core/Compat.lua W113 SendMailSubjectEditBox 2
+addon/AmazingHub/Core/Compat.lua W113 SendWho 2
+addon/AmazingHub/Core/Compat.lua W113 SetCurrentGuildBankTab 2
+addon/AmazingHub/Core/Compat.lua W113 SetRaidSubgroup 2
+addon/AmazingHub/Core/Compat.lua W113 SetTradeMoney 2
+addon/AmazingHub/Core/Compat.lua W113 SetWhoToUI 2
+addon/AmazingHub/Core/Compat.lua W113 ShowUIPanel 2
+addon/AmazingHub/Core/Compat.lua W113 SplitContainerItem 2
+addon/AmazingHub/Core/Compat.lua W113 SplitGuildBankItem 2
+addon/AmazingHub/Core/Compat.lua W113 SwapRaidSubgroup 3
+addon/AmazingHub/Core/Compat.lua W113 TSM_API 3
+addon/AmazingHub/Core/Compat.lua W113 ToggleWorldMap 2
+addon/AmazingHub/Core/Compat.lua W113 TooltipDataProcessor 4
+addon/AmazingHub/Core/Compat.lua W113 TooltipUtil 9
+addon/AmazingHub/Core/Compat.lua W113 UninviteUnit 2
+addon/AmazingHub/Core/Compat.lua W113 UnitBuff 2
+addon/AmazingHub/Core/Compat.lua W113 UnitExists 2
+addon/AmazingHub/Core/Compat.lua W113 UnitFullName 1
+addon/AmazingHub/Core/Compat.lua W113 UnitIsGroupAssistant 1
+addon/AmazingHub/Core/Compat.lua W113 UnitIsUnit 1
+addon/AmazingHub/Core/Compat.lua W113 UseContainerItem 2
+addon/AmazingHub/Core/Compat.lua W113 WHO_TAG_EXACT 4
+addon/AmazingHub/Core/Compat.lua W113 WOW_PROJECT_BURNING_CRUSADE_CLASSIC 1
+addon/AmazingHub/Core/Compat.lua W113 WOW_PROJECT_ID 3
+addon/AmazingHub/Core/Compat.lua W113 WOW_PROJECT_MAINLINE 2
+addon/AmazingHub/Core/Compat.lua W113 WhoFrame 2
+addon/AmazingHub/Core/Compat.lua W212 7
+addon/AmazingHub/Core/Compat.lua W431 1
+addon/AmazingHub/Core/Compat.lua W511 3
+addon/AmazingHub/Core/Core.lua W113 CommunitiesFrame 6
+addon/AmazingHub/Core/Core.lua W113 GuildFrame 6
+addon/AmazingHub/Core/Core.lua W113 HideUIPanel 2
+addon/AmazingHub/Core/Core.lua W113 ToggleGuildFrame 3
+addon/AmazingHub/Core/Core.lua W113 geterrorhandler 4
+addon/AmazingHub/Core/Core.lua W113 wipe 1
+addon/AmazingHub/Core/Core.lua W212 12
+addon/AmazingHub/Core/Data.lua W113 STANDARD_TEXT_FONT 3
+addon/AmazingHub/Core/Data.lua W212 2
+addon/AmazingHub/Core/DataCollector.lua W113 GetInventoryItemLink 2
+addon/AmazingHub/Core/DataCollector.lua W113 UnitHealthMax 1
+addon/AmazingHub/Core/DataCollector.lua W113 UnitPowerMax 1
+addon/AmazingHub/Core/DataCollector.lua W113 UnitRace 2
+addon/AmazingHub/Core/DataCollector.lua W113 UnitSex 1
+addon/AmazingHub/Core/DataCollector.lua W113 UnitStat 1
+addon/AmazingHub/Core/DataCollector.lua W113 strsplit 1
+addon/AmazingHub/Core/DataCollector.lua W113 tinsert 2
+addon/AmazingHub/Core/DataCollector.lua W212 12
+addon/AmazingHub/Core/ExportImport.lua W212 9
+addon/AmazingHub/Core/Probe.lua W113 C_GameRules 1
+addon/AmazingHub/Core/Probe.lua W113 C_RestrictedActions 2
+addon/AmazingHub/Core/Probe.lua W113 C_Secrets 2
+addon/AmazingHub/Core/Probe.lua W113 C_XMLUtil 1
+addon/AmazingHub/Core/Probe.lua W113 GetNormalizedRealmName 1
+addon/AmazingHub/Core/Probe.lua W113 WOW_PROJECT_ID 1
+addon/AmazingHub/Core/Style.lua W113 AmazingHubDevKit 1
+addon/AmazingHub/Core/Style.lua W113 AmazingHubDevStyleProbe 2
+addon/AmazingHub/Core/Style.lua W212 10
+addon/AmazingHub/Core/SyncService.lua W113 wipe 1
+addon/AmazingHub/Core/SyncService.lua W212 3
+addon/AmazingHub/Core/Utils.lua W113 ERR_CHAT_PLAYER_NOT_FOUND_S 1
+addon/AmazingHub/Core/Utils.lua W113 GameFontNormalSmall 1
+addon/AmazingHub/Core/Utils.lua W113 GetNormalizedRealmName 4
+addon/AmazingHub/Core/Utils.lua W113 IsAltKeyDown 1
+addon/AmazingHub/Core/Utils.lua W212 16
+addon/AmazingHub/Core/Utils.lua W432 4
+addon/AmazingHub/Core/WhisperQueue.lua W212 9
+addon/AmazingHub/Features/Bank/GuildBank.lua W212 10
+addon/AmazingHub/Features/Bank/GuildBankCleanup.lua W212 8
+addon/AmazingHub/Features/Bank/GuildBankPanel.lua W113 Ambiguate 2
+addon/AmazingHub/Features/Bank/GuildBankPanel.lua W113 FauxScrollFrame_GetOffset 1
+addon/AmazingHub/Features/Bank/GuildBankPanel.lua W113 FauxScrollFrame_OnVerticalScroll 1
+addon/AmazingHub/Features/Bank/GuildBankPanel.lua W113 FauxScrollFrame_Update 1
+addon/AmazingHub/Features/Bank/GuildBankPanel.lua W113 GuildBankFrame 2
+addon/AmazingHub/Features/Bank/GuildBankPanel.lua W113 IsAltKeyDown 1
+addon/AmazingHub/Features/Bank/GuildBankPanel.lua W113 MerchantFrame 1
+addon/AmazingHub/Features/Bank/GuildBankPanel.lua W212 2
+addon/AmazingHub/Features/Bank/GuildBankPanel.lua W432 1
+addon/AmazingHub/Features/Compat/CompatLadder.lua W212 3
+addon/AmazingHub/Features/Crafts/CraftFinder.lua W431 1
+addon/AmazingHub/Features/Crafts/CraftOrders.lua W113 PlaySound 2
+addon/AmazingHub/Features/Crafts/CraftOrders.lua W113 SOUNDKIT 2
+addon/AmazingHub/Features/Crafts/CraftOrders.lua W212 7
+addon/AmazingHub/Features/Crafts/CraftOrdersPanel.lua W113 FauxScrollFrame_GetOffset 1
+addon/AmazingHub/Features/Crafts/CraftOrdersPanel.lua W113 FauxScrollFrame_OnVerticalScroll 1
+addon/AmazingHub/Features/Crafts/CraftOrdersPanel.lua W113 FauxScrollFrame_Update 1
+addon/AmazingHub/Features/Crafts/CraftOrdersPanel.lua W113 IsAltKeyDown 1
+addon/AmazingHub/Features/Crafts/CraftOrdersPanel.lua W113 IsControlKeyDown 1
+addon/AmazingHub/Features/Crafts/CraftOrdersPanel.lua W113 LootFrame 2
+addon/AmazingHub/Features/Crafts/CraftOrdersPanel.lua W113 MailFrame 4
+addon/AmazingHub/Features/Crafts/CraftOrdersPanel.lua W113 TradeFrame 5
+addon/AmazingHub/Features/Crafts/CraftOrdersPanel.lua W211 1
+addon/AmazingHub/Features/Crafts/CraftOrdersPanel.lua W212 8
+addon/AmazingHub/Features/Crafts/CraftOrdersPanel.lua W431 1
+addon/AmazingHub/Features/Crafts/CraftOrdersPanel.lua W432 13
+addon/AmazingHub/Features/Crafts/ItemCard.lua W212 2
+addon/AmazingHub/Features/Crafts/ItemCard.lua W432 5
+addon/AmazingHub/Features/Crafts/ProfSync.lua W212 2
+addon/AmazingHub/Features/Crafts/Professions.lua W212 4
+addon/AmazingHub/Features/Crafts/ProfessionsPanel.lua W113 FauxScrollFrame_GetOffset 1
+addon/AmazingHub/Features/Crafts/ProfessionsPanel.lua W113 FauxScrollFrame_OnVerticalScroll 1
+addon/AmazingHub/Features/Crafts/ProfessionsPanel.lua W113 FauxScrollFrame_SetOffset 2
+addon/AmazingHub/Features/Crafts/ProfessionsPanel.lua W113 FauxScrollFrame_Update 1
+addon/AmazingHub/Features/Crafts/ProfessionsPanel.lua W212 4
+addon/AmazingHub/Features/Crafts/ProfessionsPanel.lua W432 15
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 GetCraftDisplaySkillLine 2
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 GetCraftInfo 2
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 GetCraftItemLink 2
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 GetCraftSpellLink 2
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 GetGuildRosterLastOnline 2
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 GetNumCrafts 2
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 GetNumTradeSkills 2
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 GetTradeSkillInfo 1
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 GetTradeSkillItemLink 2
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 GetTradeSkillLine 2
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 GetTradeSkillNumMade 2
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 GetTradeSkillNumReagents 2
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 GetTradeSkillReagentInfo 2
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 GetTradeSkillReagentItemLink 2
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 GetTradeSkillRecipeLink 2
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 ShoppingTooltip1 1
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 ShoppingTooltip2 1
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 format 2
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W113 strlower 12
+addon/AmazingHub/Features/Crafts/RecipeTracker.lua W212 9
+addon/AmazingHub/Features/Crafts/RecipesPanel.lua W113 FauxScrollFrame_GetOffset 2
+addon/AmazingHub/Features/Crafts/RecipesPanel.lua W113 FauxScrollFrame_OnVerticalScroll 1
+addon/AmazingHub/Features/Crafts/RecipesPanel.lua W113 FauxScrollFrame_SetOffset 4
+addon/AmazingHub/Features/Crafts/RecipesPanel.lua W113 FauxScrollFrame_Update 1
+addon/AmazingHub/Features/Crafts/RecipesPanel.lua W212 2
+addon/AmazingHub/Features/Crafts/RecipesPanel.lua W432 14
+addon/AmazingHub/Features/Groups/Groups.lua W212 19
+addon/AmazingHub/Features/Groups/GroupsPanel.lua W113 CLASS_ICON_TCOORDS 2
+addon/AmazingHub/Features/Groups/GroupsPanel.lua W212 2
+addon/AmazingHub/Features/Groups/GroupsPanel.lua W432 2
+addon/AmazingHub/Features/Groups/LFGBoard.lua W113 tContains 1
+addon/AmazingHub/Features/Groups/LFGBoard.lua W212 14
+addon/AmazingHub/Features/Groups/PugInspector.lua W113 GetRaidRosterInfo 1
+addon/AmazingHub/Features/Groups/PugInspector.lua W113 UnitExists 1
+addon/AmazingHub/Features/Groups/PugInspector.lua W212 7
+addon/AmazingHub/Features/Groups/UI/PugInspector.lua W212 2
+addon/AmazingHub/Features/Guild/Birthdays.lua W212 12
+addon/AmazingHub/Features/Guild/Bulletin.lua W212 2
+addon/AmazingHub/Features/Guild/CallToArms.lua W113 Ambiguate 2
+addon/AmazingHub/Features/Guild/CallToArms.lua W113 GetSubZoneText 2
+addon/AmazingHub/Features/Guild/CallToArms.lua W113 GetZoneText 2
+addon/AmazingHub/Features/Guild/CallToArms.lua W113 PlaySound 2
+addon/AmazingHub/Features/Guild/CallToArms.lua W113 SOUNDKIT 4
+addon/AmazingHub/Features/Guild/CallToArms.lua W212 11
+addon/AmazingHub/Features/Guild/CommunityPanel.lua W113 Ambiguate 2
+addon/AmazingHub/Features/Guild/CommunityPanel.lua W113 CLASS_ICON_TCOORDS 2
+addon/AmazingHub/Features/Guild/CommunityPanel.lua W113 SetItemRef 1
+addon/AmazingHub/Features/Guild/CommunityPanel.lua W212 2
+addon/AmazingHub/Features/Guild/CommunityPanel.lua W432 1
+addon/AmazingHub/Features/Guild/GuildChat.lua W113 Ambiguate 4
+addon/AmazingHub/Features/Guild/GuildChat.lua W113 GetPlayerInfoByGUID 2
+addon/AmazingHub/Features/Guild/GuildChat.lua W212 6
+addon/AmazingHub/Features/Guild/GuildChat.lua W511 1
+addon/AmazingHub/Features/Guild/Mentions.lua W113 PlaySound 2
+addon/AmazingHub/Features/Guild/Mentions.lua W113 SOUNDKIT 2
+addon/AmazingHub/Features/Guild/Mentions.lua W212 9
+addon/AmazingHub/Features/Guild/Milestones.lua W212 3
+addon/AmazingHub/Features/Guild/Polls.lua W212 2
+addon/AmazingHub/Features/Journal/DungeonLog.lua W212 3
+addon/AmazingHub/Features/Journal/Journal.lua W212 11
+addon/AmazingHub/Features/Journal/JournalPanel.lua W212 1
+addon/AmazingHub/Features/Leadership/AddonReminder.lua W211 1
+addon/AmazingHub/Features/Leadership/AddonReminder.lua W212 4
+addon/AmazingHub/Features/Leadership/BanList.lua W113 ChatTypeInfo 4
+addon/AmazingHub/Features/Leadership/BanList.lua W113 RaidNotice_AddMessage 4
+addon/AmazingHub/Features/Leadership/BanList.lua W113 RaidWarningFrame 4
+addon/AmazingHub/Features/Leadership/BanList.lua W212 13
+addon/AmazingHub/Features/Leadership/BulkActions.lua W212 9
+addon/AmazingHub/Features/Leadership/BulkPanel.lua W212 1
+addon/AmazingHub/Features/Leadership/Discipline.lua W211 1
+addon/AmazingHub/Features/Leadership/Discipline.lua W212 3
+addon/AmazingHub/Features/Leadership/GuildManager.lua W113 CanEditGuildInfo 2
+addon/AmazingHub/Features/Leadership/GuildManager.lua W113 CanEditMOTD 2
+addon/AmazingHub/Features/Leadership/GuildManager.lua W113 GetGuildInfoText 2
+addon/AmazingHub/Features/Leadership/GuildManager.lua W113 GetGuildRosterLastOnline 2
+addon/AmazingHub/Features/Leadership/GuildManager.lua W113 GetGuildRosterMOTD 2
+addon/AmazingHub/Features/Leadership/GuildManager.lua W113 GuildControlGetNumRanks 4
+addon/AmazingHub/Features/Leadership/GuildManager.lua W113 GuildControlGetRankName 4
+addon/AmazingHub/Features/Leadership/GuildManager.lua W113 GuildSetMOTD 2
+addon/AmazingHub/Features/Leadership/GuildManager.lua W113 SetGuildInfoText 2
+addon/AmazingHub/Features/Leadership/GuildManager.lua W113 format 1
+addon/AmazingHub/Features/Leadership/GuildManager.lua W212 21
+addon/AmazingHub/Features/Leadership/GuildRules.lua W212 2
+addon/AmazingHub/Features/Leadership/ManagementPanel.lua W113 FauxScrollFrame_GetOffset 1
+addon/AmazingHub/Features/Leadership/ManagementPanel.lua W113 FauxScrollFrame_OnVerticalScroll 1
+addon/AmazingHub/Features/Leadership/ManagementPanel.lua W113 FauxScrollFrame_Update 1
+addon/AmazingHub/Features/Leadership/ManagementPanel.lua W113 format 10
+addon/AmazingHub/Features/Leadership/ManagementPanel.lua W212 1
+addon/AmazingHub/Features/Leadership/MarksPanel.lua W212 1
+addon/AmazingHub/Features/Leadership/MarksPanel.lua W432 1
+addon/AmazingHub/Features/Leadership/MemberMarks.lua W212 3
+addon/AmazingHub/Features/Leadership/ModAlerts.lua W113 IsLoggedIn 2
+addon/AmazingHub/Features/Leadership/ModAlerts.lua W113 PlaySound 2
+addon/AmazingHub/Features/Leadership/ModAlerts.lua W113 SOUNDKIT 2
+addon/AmazingHub/Features/Leadership/ModAlerts.lua W113 wipe 1
+addon/AmazingHub/Features/Leadership/ModAlerts.lua W212 6
+addon/AmazingHub/Features/Leadership/ModFlood.lua W212 1
+addon/AmazingHub/Features/Leadership/ModPresets.lua W113 format 5
+addon/AmazingHub/Features/Leadership/ModPresets.lua W212 10
+addon/AmazingHub/Features/Leadership/Newcomer.lua W212 2
+addon/AmazingHub/Features/Leadership/NoteDates.lua W212 14
+addon/AmazingHub/Features/Leadership/RemindPanel.lua W212 1
+addon/AmazingHub/Features/Leadership/RemindPanel.lua W432 1
+addon/AmazingHub/Features/Leadership/TrialTracker.lua W212 10
+addon/AmazingHub/Features/Leadership/UI/ModAlerts.lua W212 4
+addon/AmazingHub/Features/Leadership/UI/ModAlerts.lua W432 2
+addon/AmazingHub/Features/Leadership/WarnDialog.lua W432 2
+addon/AmazingHub/Features/Ledger/LedgerPanel.lua W212 2
+addon/AmazingHub/Features/Loot/LootAlts.lua W212 1
+addon/AmazingHub/Features/Loot/LootCouncil.lua W113 strlower 6
+addon/AmazingHub/Features/Loot/LootCouncil.lua W212 9
+addon/AmazingHub/Features/Loot/LootEquity.lua W212 1
+addon/AmazingHub/Features/Loot/LootMaster.lua W113 C_PartyInfo 6
+addon/AmazingHub/Features/Loot/LootMaster.lua W113 ContainerFrameItemButton_OnModifiedClick 1
+addon/AmazingHub/Features/Loot/LootMaster.lua W113 GetInventoryItemLink 2
+addon/AmazingHub/Features/Loot/LootMaster.lua W113 GetLootMethod 4
+addon/AmazingHub/Features/Loot/LootMaster.lua W113 GetMasterLootCandidate 2
+addon/AmazingHub/Features/Loot/LootMaster.lua W113 GetUnitName 1
+addon/AmazingHub/Features/Loot/LootMaster.lua W113 GiveMasterLoot 2
+addon/AmazingHub/Features/Loot/LootMaster.lua W113 IsAltKeyDown 1
+addon/AmazingHub/Features/Loot/LootMaster.lua W113 IsMasterLooter 2
+addon/AmazingHub/Features/Loot/LootMaster.lua W113 PlaySound 1
+addon/AmazingHub/Features/Loot/LootMaster.lua W113 RANDOM_ROLL_RESULT 1
+addon/AmazingHub/Features/Loot/LootMaster.lua W113 RandomRoll 4
+addon/AmazingHub/Features/Loot/LootMaster.lua W113 SOUNDKIT 2
+addon/AmazingHub/Features/Loot/LootMaster.lua W113 TradeFrameRecipientNameText 4
+addon/AmazingHub/Features/Loot/LootMaster.lua W113 format 12
+addon/AmazingHub/Features/Loot/LootMaster.lua W113 strlower 30
+addon/AmazingHub/Features/Loot/LootMaster.lua W212 29
+addon/AmazingHub/Features/Loot/LootMaster.lua W432 12
+addon/AmazingHub/Features/Loot/LootRule.lua W212 12
+addon/AmazingHub/Features/Loot/LootScreens.lua W212 1
+addon/AmazingHub/Features/Loot/LootTracker.lua W113 wipe 1
+addon/AmazingHub/Features/Loot/LootTracker.lua W212 11
+addon/AmazingHub/Features/Loot/LootWindow.lua W113 GuildControlGetNumRanks 2
+addon/AmazingHub/Features/Loot/LootWindow.lua W113 GuildControlGetRankName 2
+addon/AmazingHub/Features/Loot/LootWindow.lua W212 5
+addon/AmazingHub/Features/Loot/LootWindow.lua W432 3
+addon/AmazingHub/Features/Loot/Points.lua W113 UnitExists 3
+addon/AmazingHub/Features/Loot/Points.lua W113 wipe 1
+addon/AmazingHub/Features/Loot/Points.lua W212 17
+addon/AmazingHub/Features/Loot/PointsPanel.lua W212 2
+addon/AmazingHub/Features/Loot/SoftResSystem.lua W113 strlower 8
+addon/AmazingHub/Features/Loot/SoftResSystem.lua W212 5
+addon/AmazingHub/Features/Loot/UI/LootCouncil.lua W212 2
+addon/AmazingHub/Features/Loot/WishlistSystem.lua W113 ShoppingTooltip1 1
+addon/AmazingHub/Features/Loot/WishlistSystem.lua W113 ShoppingTooltip2 1
+addon/AmazingHub/Features/Loot/WishlistSystem.lua W113 format 4
+addon/AmazingHub/Features/Loot/WishlistSystem.lua W113 strlower 5
+addon/AmazingHub/Features/Loot/WishlistSystem.lua W212 10
+addon/AmazingHub/Features/Now/Agora.lua W212 8
+addon/AmazingHub/Features/Now/Dashboard.lua W212 1
+addon/AmazingHub/Features/Now/Digest.lua W212 3
+addon/AmazingHub/Features/Pack/PackMigrate.lua W212 1
+addon/AmazingHub/Features/Raids/AuditPanel.lua W212 1
+addon/AmazingHub/Features/Raids/Calendar.lua W212 14
+addon/AmazingHub/Features/Raids/CalendarPanel.lua W113 NO 2
+addon/AmazingHub/Features/Raids/CalendarPanel.lua W113 YES 2
+addon/AmazingHub/Features/Raids/CalendarPanel.lua W113 tinsert 1
+addon/AmazingHub/Features/Raids/CalendarPanel.lua W212 3
+addon/AmazingHub/Features/Raids/ConsumableChecker.lua W113 UnitExists 1
+addon/AmazingHub/Features/Raids/ConsumableChecker.lua W113 UnitIsConnected 1
+addon/AmazingHub/Features/Raids/ConsumableChecker.lua W212 4
+addon/AmazingHub/Features/Raids/CoreManager.lua W113 strsplit 1
+addon/AmazingHub/Features/Raids/CoreManager.lua W212 18
+addon/AmazingHub/Features/Raids/CorePanel.lua W113 GuildControlGetNumRanks 2
+addon/AmazingHub/Features/Raids/CorePanel.lua W113 GuildControlGetRankName 2
+addon/AmazingHub/Features/Raids/CorePanel.lua W212 1
+addon/AmazingHub/Features/Raids/CorePanel.lua W432 3
+addon/AmazingHub/Features/Raids/GameCalendar.lua W212 1
+addon/AmazingHub/Features/Raids/GearAudit.lua W212 2
+addon/AmazingHub/Features/Raids/Org.lua W212 1
+addon/AmazingHub/Features/Raids/OrgDraft.lua W211 2
+addon/AmazingHub/Features/Raids/OrgDraft.lua W212 2
+addon/AmazingHub/Features/Raids/OrgDraft.lua W421 1
+addon/AmazingHub/Features/Raids/OrgDraft.lua W432 2
+addon/AmazingHub/Features/Raids/OrgNight.lua W212 1
+addon/AmazingHub/Features/Raids/OrgPanel.lua W211 1
+addon/AmazingHub/Features/Raids/OrgPanel.lua W212 1
+addon/AmazingHub/Features/Raids/OrgPanel.lua W213 1
+addon/AmazingHub/Features/Raids/OrgPanel.lua W431 1
+addon/AmazingHub/Features/Raids/OrgPlan.lua W211 1
+addon/AmazingHub/Features/Raids/OrgPlanning.lua W212 1
+addon/AmazingHub/Features/Raids/OrgPlanning.lua W432 2
+addon/AmazingHub/Features/Raids/OrgPool.lua W542 1
+addon/AmazingHub/Features/Raids/OrgWeek.lua W211 1
+addon/AmazingHub/Features/Raids/OrgWeek.lua W212 1
+addon/AmazingHub/Features/Raids/RaidHUD.lua W113 CombatLogGetCurrentEventInfo 1
+addon/AmazingHub/Features/Raids/RaidHUD.lua W113 GetRaidRosterInfo 2
+addon/AmazingHub/Features/Raids/RaidHUD.lua W113 floor 5
+addon/AmazingHub/Features/Raids/RaidHUD.lua W113 format 2
+addon/AmazingHub/Features/Raids/RaidHUD.lua W113 wipe 1
+addon/AmazingHub/Features/Raids/RaidHUD.lua W212 3
+addon/AmazingHub/Features/Raids/RaidHUD.lua W432 5
+addon/AmazingHub/Features/Raids/RaidNews.lua W212 1
+addon/AmazingHub/Features/Raids/RaidPlan.lua W113 UnitExists 2
+addon/AmazingHub/Features/Raids/RaidPlan.lua W113 UnitIsGroupAssistant 2
+addon/AmazingHub/Features/Raids/RaidPlan.lua W212 5
+addon/AmazingHub/Features/Raids/RaidPlanPanel.lua W113 tinsert 1
+addon/AmazingHub/Features/Raids/RaidTools.lua W113 GetRaidRosterInfo 1
+addon/AmazingHub/Features/Raids/RaidTools.lua W113 UnitExists 1
+addon/AmazingHub/Features/Raids/RaidTools.lua W212 3
+addon/AmazingHub/Features/Raids/RaidToolsPanel.lua W212 1
+addon/AmazingHub/Features/Raids/RaidTracker.lua W113 UnitExists 2
+addon/AmazingHub/Features/Raids/RaidTracker.lua W113 UnitIsConnected 1
+addon/AmazingHub/Features/Raids/RaidTracker.lua W113 tinsert 4
+addon/AmazingHub/Features/Raids/RaidTracker.lua W212 8
+addon/AmazingHub/Features/Raids/RaiderPanel.lua W113 CANCEL 1
+addon/AmazingHub/Features/Raids/RaiderPanel.lua W212 2
+addon/AmazingHub/Features/Raids/RaiderRoster.lua W212 4
+addon/AmazingHub/Features/Raids/Readiness.lua W212 8
+addon/AmazingHub/Features/Raids/Resistances.lua W212 2
+addon/AmazingHub/Features/Raids/SpecChecker.lua W113 CanInspect 1
+addon/AmazingHub/Features/Raids/SpecChecker.lua W113 NotifyInspect 1
+addon/AmazingHub/Features/Raids/SpecChecker.lua W113 UnitExists 2
+addon/AmazingHub/Features/Raids/SpecChecker.lua W113 UnitIsConnected 1
+addon/AmazingHub/Features/Raids/SpecChecker.lua W212 10
+addon/AmazingHub/Features/Roster/AltAutoDetect.lua W212 15
+addon/AmazingHub/Features/Roster/AltDeparture.lua W212 6
+addon/AmazingHub/Features/Roster/AltDepartureDialog.lua W212 2
+addon/AmazingHub/Features/Roster/AltRoster.lua W212 8
+addon/AmazingHub/Features/Roster/AltSync.lua W212 1
+addon/AmazingHub/Features/Roster/ChatTweaks.lua W113 CLASS_ICON_TCOORDS 2
+addon/AmazingHub/Features/Roster/ChatTweaks.lua W113 ChatFrame_AddMessageEventFilter 4
+addon/AmazingHub/Features/Roster/ChatTweaks.lua W212 3
+addon/AmazingHub/Features/Roster/GuildAnalytics.lua W212 3
+addon/AmazingHub/Features/Roster/LevelQuery.lua W212 2
+addon/AmazingHub/Features/Roster/Look.lua W113 C_BarberShop 4
+addon/AmazingHub/Features/Roster/Look.lua W212 2
+addon/AmazingHub/Features/Roster/MemberDetail.lua W113 CLASS_ICON_TCOORDS 2
+addon/AmazingHub/Features/Roster/MemberDetail.lua W113 GetCurrentKeyBoardFocus 4
+addon/AmazingHub/Features/Roster/MemberDetail.lua W113 format 7
+addon/AmazingHub/Features/Roster/MemberDetail.lua W212 1
+addon/AmazingHub/Features/Roster/MemberHistory.lua W113 GetGuildRosterLastOnline 2
+addon/AmazingHub/Features/Roster/MemberHistory.lua W212 8
+addon/AmazingHub/Features/Roster/Names.lua W211 1
+addon/AmazingHub/Features/Roster/NoteCommand.lua W212 7
+addon/AmazingHub/Features/Roster/OfficerNotes.lua W212 10
+addon/AmazingHub/Features/Roster/OfficerSheet.lua W113 CANCEL 1
+addon/AmazingHub/Features/Roster/OfficerSheet.lua W113 tinsert 2
+addon/AmazingHub/Features/Roster/RosterColumns.lua W212 4
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 CANCEL 3
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 CLASS_ICON_TCOORDS 5
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 CloseDropDownMenus 2
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 FauxScrollFrame_GetOffset 1
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 FauxScrollFrame_OnVerticalScroll 1
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 FauxScrollFrame_Update 1
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 GUILD_DEMOTE 1
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 GUILD_PROMOTE 1
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 GUILD_UNINVITE 1
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 INSPECT 1
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 InspectUnit 1
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 PARTY_INVITE 1
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 ToggleDropDownMenu 1
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 UIDropDownMenu_AddButton 16
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 UIDropDownMenu_CreateInfo 16
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 UIDropDownMenu_Initialize 1
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 WHISPER_MESSAGE 1
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 WHO 1
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 strlower 7
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 strsplit 2
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 tinsert 4
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 wipe 1
+addon/AmazingHub/Features/Roster/RosterFrame.lua W212 7
+addon/AmazingHub/Features/Roster/RosterFrame.lua W431 1
+addon/AmazingHub/Features/Roster/RosterFrame.lua W432 35
+addon/AmazingHub/Features/Roster/RosterLog.lua W212 9
+addon/AmazingHub/Features/Search/Search.lua W113 strlower 4
+addon/AmazingHub/Features/Search/Search.lua W212 2
+addon/AmazingHub/Features/Search/Search.lua W432 1
+addon/AmazingHub/Features/Web/CompanionExport.lua W212 9
+addon/AmazingHub/Features/Web/CompanionImport.lua W113 GetRaidRosterInfo 1
+addon/AmazingHub/Features/Web/CompanionImport.lua W113 strlower 1
+addon/AmazingHub/Features/Web/CompanionImport.lua W212 13
+addon/AmazingHub/Features/Web/SiteLoot.lua W212 3
+addon/AmazingHub/Features/Web/WebPanel.lua W212 5
+addon/AmazingHub/Features/Web/WebPanel.lua W432 4
+addon/AmazingHub/UI/FeaturePanels.lua W113 FauxScrollFrame_GetOffset 2
+addon/AmazingHub/UI/FeaturePanels.lua W113 FauxScrollFrame_OnVerticalScroll 2
+addon/AmazingHub/UI/FeaturePanels.lua W113 FauxScrollFrame_Update 2
+addon/AmazingHub/UI/FeaturePanels.lua W113 floor 2
+addon/AmazingHub/UI/FeaturePanels.lua W113 format 7
+addon/AmazingHub/UI/FeaturePanels.lua W113 strlower 8
+addon/AmazingHub/UI/FeaturePanels.lua W113 tinsert 2
+addon/AmazingHub/UI/FeaturePanels.lua W212 5
+addon/AmazingHub/UI/FeaturePanels.lua W432 16
+addon/AmazingHub/UI/FeatureRegistry.lua W212 3
+addon/AmazingHub/UI/Helpers.lua W113 CANCEL 1
+addon/AmazingHub/UI/Helpers.lua W113 PixelUtil 3
+addon/AmazingHub/UI/Helpers.lua W113 UIFrameFadeIn 1
+addon/AmazingHub/UI/Helpers.lua W212 25
+addon/AmazingHub/UI/Helpers.lua W432 38
+addon/AmazingHub/UI/Layout.lua W212 9
+addon/AmazingHub/UI/Layout.lua W432 3
+addon/AmazingHub/UI/Minimap.lua W113 CANCEL 1
+addon/AmazingHub/UI/Minimap.lua W113 CloseDropDownMenus 5
+addon/AmazingHub/UI/Minimap.lua W113 GetCursorPosition 1
+addon/AmazingHub/UI/Minimap.lua W113 ToggleDropDownMenu 1
+addon/AmazingHub/UI/Minimap.lua W113 UIDropDownMenu_AddButton 7
+addon/AmazingHub/UI/Minimap.lua W113 UIDropDownMenu_CreateInfo 7
+addon/AmazingHub/UI/Minimap.lua W113 UIDropDownMenu_Initialize 1
+addon/AmazingHub/UI/Minimap.lua W212 1
+addon/AmazingHub/UI/Minimap.lua W432 3
+addon/AmazingHub/UI/SettingsPanel.lua W113 GuildControlGetNumRanks 6
+addon/AmazingHub/UI/SettingsPanel.lua W113 GuildControlGetRankName 4
+addon/AmazingHub/UI/SettingsPanel.lua W212 2
+addon/AmazingHub/UI/SettingsPanel.lua W432 3
+addon/AmazingHub/UI/Style/StyleKit.lua W212 2
+addon/AmazingHub/UI/Window.lua W113 CloseDropDownMenus 1
+addon/AmazingHub/UI/Window.lua W113 ToggleDropDownMenu 1
+addon/AmazingHub/UI/Window.lua W113 UIDropDownMenu_AddButton 1
+addon/AmazingHub/UI/Window.lua W113 UIDropDownMenu_CreateInfo 1
+addon/AmazingHub/UI/Window.lua W113 UIDropDownMenu_Initialize 1
+addon/AmazingHub/UI/Window.lua W212 5
+addon/AmazingHubDev/Db.lua W111 SLASH_AMAZINGHUBDB1 1
+addon/AmazingHubDev/Db.lua W113 AmazingHub 3
+addon/AmazingHubDev/Db.lua W113 C_TooltipInfo 1
+addon/AmazingHubDev/Db.lua W113 GetInstanceInfo 1
+addon/AmazingHubDev/Db.lua W113 GetLootSlotLink 1
+addon/AmazingHubDev/Db.lua W113 GetLootSourceInfo 2
+addon/AmazingHubDev/Db.lua W113 GetNumTrainerServices 2
+addon/AmazingHubDev/Db.lua W113 GetTrainerServiceInfo 1
+addon/AmazingHubDev/Db.lua W113 GetTrainerServiceSkillReq 1
+addon/AmazingHubDev/Db.lua W631 1
+addon/AmazingHubDev/Dev.lua W111 AmazingHubDevFeatures 1
+addon/AmazingHubDev/Fix.lua W111 AmazingHubDevFix 1
+addon/AmazingHubDev/Fix.lua W113 AmazingHub 1
+addon/AmazingHubDev/Fix.lua W213 3
+addon/AmazingHubDev/Fix.lua W631 20
+addon/AmazingHubDev/FixUI.lua W111 SLASH_AMAZINGHUBFIX1 1
+addon/AmazingHubDev/FixUI.lua W113 AmazingHub 9
+addon/AmazingHubDev/FixUI.lua W113 AmazingHubDevFix 1
+addon/AmazingHubDev/FixUI.lua W113 UIParent 1
+addon/AmazingHubDev/FixUI.lua W113 UISpecialFrames 1
+addon/AmazingHubDev/FixUI.lua W211 1
+addon/AmazingHubDev/Kit.lua W111 AmazingHubDevKit 1
+addon/AmazingHubDev/Kit.lua W113 AmazingHub 5
+addon/AmazingHubDev/Kit.lua W113 UIParent 1
+addon/AmazingHubDev/Kit.lua W631 3
+addon/AmazingHubDev/Lab.lua W111 AmazingHubDevDB 1
+addon/AmazingHubDev/Lab.lua W111 AmazingHubDevLab 1
+addon/AmazingHubDev/Lab.lua W112 AmazingHubDB 1
+addon/AmazingHubDev/Lab.lua W113 AmazingHub 25
+addon/AmazingHubDev/Lab.lua W113 AmazingHubDB 6
+addon/AmazingHubDev/Lab.lua W113 AmazingHubDevDB 2
+addon/AmazingHubDev/Lab.lua W113 BugGrabber 1
+addon/AmazingHubDev/Lab.lua W113 C_AddOns 1
+addon/AmazingHubDev/Lab.lua W113 C_CVar 3
+addon/AmazingHubDev/Lab.lua W113 CloseDropDownMenus 2
+addon/AmazingHubDev/Lab.lua W113 GetBuildInfo 3
+addon/AmazingHubDev/Lab.lua W113 InCombatLockdown 4
+addon/AmazingHubDev/Lab.lua W113 InputUtil 3
+addon/AmazingHubDev/Lab.lua W113 ToggleWorldMap 4
+addon/AmazingHubDev/Lab.lua W113 UnitGUID 2
+addon/AmazingHubDev/Lab.lua W631 26
+addon/AmazingHubDev/OrgBench.lua W111 SLASH_AMAZINGHUBORGBENCH1 1
+addon/AmazingHubDev/OrgBench.lua W113 AmazingHub 2
+addon/AmazingHubDev/OrgBench.lua W631 2
+addon/AmazingHubDev/StyleProbe.lua W111 AmazingHubDevStyleProbe 1
+addon/AmazingHubDev/StyleProbe.lua W113 AmazingHub 7
+addon/AmazingHubDev/StyleProbe.lua W113 C_Texture 2
+addon/AmazingHubDev/StyleProbe.lua W113 GetBuildInfo 2
+addon/AmazingHubDev/StyleProbe.lua W113 UIParent 1
+addon/AmazingHubDev/StyleProbe.lua W311 2
+addon/AmazingHubDev/StyleProbe.lua W631 2
+addon/GuildLedger/API.lua W631 2
+addon/GuildLedger/Chat.lua W211 1
+addon/GuildLedger/Compat.lua W113 C_AddOns 1
+addon/GuildLedger/Compat.lua W113 GetBuildInfo 2
+addon/GuildLedger/Compat.lua W113 GetGuildInfo 2
+addon/GuildLedger/Compat.lua W113 UnitFullName 2
+addon/GuildLedger/Compat.lua W113 debugstack 2
+addon/GuildLedger/Compat.lua W631 1
+addon/GuildLedger/Core.lua W113 geterrorhandler 2
+addon/GuildLedger/Core.lua W631 1

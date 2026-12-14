@@ -82,7 +82,7 @@ def test_missing_file_or_no_lupa_is_silent(tmp_path, no_luacheck, monkeypatch):
 class TestLuacheck:
     @pytest.fixture
     def fake(self, monkeypatch, tmp_path):
-        """luacheck is not installed on the admin's PC or in CI: fake the program and record the call."""
+        """luacheck is not installed on the admin's PC (CI has it since cleanup C6): fake the program and record the call."""
         calls = []
         result = {"code": 0, "stdout": ""}
         monkeypatch.setattr(hook.shutil, "which", lambda name: "/usr/bin/luacheck" if name == "luacheck" else None)

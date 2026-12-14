@@ -34,10 +34,17 @@ rerun `python tools/code-map.py` after changing a Lua file or the TOC.
 `AmazingHub.toc` is the load order: `Libs/`, `Inbox.lua`, `Core/Config.lua`, `Locales/`, the rest of `Core/`, then
 the original hub's feature files and panels (the folders interleave), with `Data/` files placed just before the file
 that needs them. Our own files are the TOC's last part, under the comment `# Amazing Forever Guild Pack (our own
-files)`; a new one goes there and into `HUB_OURS` in `.luacheckrc` (by path; with luacheck installed the lint hook
-checks only our files, not upstream's; without it, it syntax-checks every Lua file). The pack zip leaves out the
-feature READMEs (`tools/package-collector.ps1`). A file's place in the TOC sequence must not change during the cleanup
-until C4b, and then only with a test that loads it in the new order.
+files)`; a new one goes there. `.luacheckrc` lints every hub file but `Libs/`, `Locales/`, `Data/` and `Inbox.lua`
+(since cleanup C6; upstream's too); CI fails on a warning not in `tools/luacheck-baseline.txt`
+(`tools/luacheck-baseline.py`; a lower count asks for `--update`). With luacheck on the PATH the edit hook reports
+every warning of the file, old ones too: compare with the baseline. The pack zip leaves out the feature READMEs (`tools/package-collector.ps1`). A file's
+place in the TOC sequence changes only with a test that loads it in the new order.
+
+**New work** (cleanup C6): a new feature gets a folder under `Features/`, a `README.md`, a test file, a
+`docs/dev/checks/<feature>.md` and one line in `STATUS.md`; a change to another feature goes into that feature's file,
+not into a wrapper. A new hub file stays at or below 800 lines (today's larger ones are on `LARGE_ALLOWED`), and every
+file the TOC loads lies in `Core/`, `UI/`, `Features/<Name>/`, `Data/`, `Libs/` or `Locales/` (`Inbox.lua` excepted):
+`addon/tests/test_hub_structure.py`.
 
 Something a feature adds to the main window once it is made registers with `UI:OnMainWindow(fn)` (`UI/Window.lua`,
 cleanup C4b): never wrap `UI:GetMainWindow` again. The Classic look's own step
