@@ -298,7 +298,7 @@ function Wire.Input(box)
         glass:SetPoint("LEFT", 6, 0)
         glass:SetAtlas(SF.ART.magnifier)
         glass:SetVertexColor(0.65, 0.6, 0.5, 1)
-        box:SetTextInsets(22, 6, 0, 0)
+        box:SetTextInsets(22, box.packClear and 22 or 6, 0, 0)   -- room for the search's "×" on the right
         ph:ClearAllPoints()
         ph:SetPoint("LEFT", 22, 0)
         box.glass = glass

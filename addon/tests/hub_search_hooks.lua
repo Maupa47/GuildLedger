@@ -36,7 +36,7 @@ check(A.StyleForever.Active(), "the Classic look is drawn for this section")
 local c = UI:CreateInput(p, 120, 20, { placeholder = "Search members" })
 check(c.glass ~= nil and c.packClear ~= nil, "a Classic search field has the magnifier and the ×")
 check(c.insets[1] == 22, "the text starts after the magnifier (left 22)")
-check(c.insets[2] == 6, "right margin as today (6)")
+check(c.insets[2] == 22, "and keeps room for the × on the right (22; it was 6 before cleanup C4b, Search)")
 local f = UI:CreateInput(p, 120, 20, { placeholder = "Find an item" })
 check(f.glass == nil and f.packClear ~= nil and f.insets[1] == 6 and f.insets[2] == 22,
   "a hint without 'search': the × only")
