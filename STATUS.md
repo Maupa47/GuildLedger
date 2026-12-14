@@ -28,9 +28,11 @@ bot then holds chat 60 s before posting.
 1. **Cleanup** ([docs/dev/cleanup-instructions.md](docs/dev/cleanup-instructions.md)): C0, C1, C2 merged (PR #1
    to #3; the hub is our own code). C3 (remove dead weight) done: steps 1 to 4 merged (PR #4 to #12; what each
    removed: [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md), the file table in
-   [docs/addon/HUB_AUDIT.md](docs/addon/HUB_AUDIT.md) "Removed in cleanup C3"); step 5 (the C3 docs) on
-   `cleanup/c3-5-docs`, pull request open, no in-game checks. Still open from C3: the two-client test (OPEN.md
-   section 4). Next: C4a (move the hub's files into feature folders, moves only). Nothing from C2 to C4 goes to
+   [docs/addon/HUB_AUDIT.md](docs/addon/HUB_AUDIT.md) "Removed in cleanup C3"); step 5 (the C3 docs) merged (PR #13).
+   Still open from C3: the two-client test (OPEN.md section 4). C4a (the hub's files in folders by feature, moves
+   only; table [docs/dev/archive/C4-moves.md](docs/dev/archive/C4-moves.md)) built on `cleanup/c4a-moves`, not
+   pushed: waits for the in-game checks CF1 to CF6 (INGAME_TESTS.md), then pull request. Next: C4b (untangle, one
+   feature per pull request; Raids last). Nothing from C2 to C4 goes to
    CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
    defaults: the hidden loot models stay, GLMeterProbe went in C3 step 4, the large hub files stay whole.
 2. **Bot and companion to the current version:** deploy the bot (`.\tools\deploy.ps1`), then push the tag of the

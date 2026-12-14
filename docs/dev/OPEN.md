@@ -198,8 +198,8 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   Chat and the Now page's chat card) uses the rest unguarded. In C4 it moves with the chat feed; its alliance parts
   (`AlliedLog`, `AddAllied`, `Merge`, the guarded `AllianceLink` call in `Send`) and its switched-off logging
   (`Initialize` after `do return end`, `_OnMessage`, `db.guildChatLog`) can go then, together with the checks
-  `guild-chat`, `secret-values` and `window-shell` that load it, and the TOC comment above it ("Cross-guild
-  federation"). Kept on purpose: `/amazing map`, the minimap menu's Guild Map and Settings' Open world map (they run
+  `guild-chat`, `secret-values` and `window-shell` that load it (the TOC comment above it, "Cross-guild
+  federation", went in C4a). Kept on purpose: `/amazing map`, the minimap menu's Guild Map and Settings' Open world map (they run
   `Features/Ledger/LedgerPanel.lua`'s `ToggleGuildMap`, which opens the world map), the CommSystem name `MAP_POS` (code `MP`,
   reserved; nothing handles it: `addon/tests/hub_removed.lua`), the locale keys, and the saved keys (`guildMapPrefs`,
   `mapPeers`). Now called by nothing: `Compat.GetShownMapID`, `SetShownMapID`, `GetWorldMapCanvas`, `GetWorldMapFrame`,
@@ -214,8 +214,8 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   for word); `Features/Roster/RosterFrame.lua` holds a third copy of the same function: one shared helper is for C4. Of what 3d kept
   for this step: `WhisperQueue:Realm` went; `Compat.ConnectedRealms` stays, called by nothing. Kept on purpose: the
   saved keys (`meshPeers`, `alertDismissed`, `probeChannel`, `probeChannelOpen`), the locale keys ("Maupa mesh: …", the
-  probe channel's texts), and the TOC comment above `Features/Guild/GuildChat.lua` ("rides the shared mesh", wrong now; it
-  goes with GuildChat's move in C4). Now called by nothing: `Compat.JoinChannel`, `ChannelId`, `LeaveChannel` (only the
+  probe channel's texts), and the TOC comment above `Features/Guild/GuildChat.lua` ("rides the shared mesh", wrong now;
+  removed in C4a). Now called by nothing: `Compat.JoinChannel`, `ChannelId`, `LeaveChannel` (only the
   channel probe used them); left for C4. `whisper-not-found` keeps its fake `AmzHubMesh` and `AmzHubNet` and its
   `VENDORED` entry for `Modules/AmzHubNet.lua`: it is EXPECTED_FAIL, and the fakes run before its known failure, so
   trimming them could change it. The empty strip where Audit > Sync's mesh line stood stays (the list's place is
@@ -225,3 +225,12 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   `addon/AmazingHub/Data/ProfCatalogRetail.lua`, deleted in 3a; harmless, and only the admin edits permissions
   (`/permissions`). `docs/addon/GUEST_AUDIT.md` and `LOOT_AUDIT.md` still name files C3 deleted (`GuildFinder`,
   `LibAmzHubMesh`, `TradeCouncil`): history, left for C5, which moves the audits to the archive.
+- C4a (2026-12-14, moves only; table `docs/dev/archive/C4-moves.md`): `Features/Roster/Look.lua` (appearance read in the
+  barber's chair) loads but nothing calls it: C4b. No test file of ours yet for Bank, Journal, Groups, Web (the
+  original hub's checks cover them). The TOC's section headings `# Data Modules` and `# UI` still describe the old
+  layout; `addon/tests/hub-checks/loot-window.lua` reads the former `UI/` files from the `# UI` part (and checks there are
+  90): change both together in C4b. Kept on purpose with the old paths: the translation files' section comments (only
+  `enUS.lua` is edited; they already named files C3 removed), the archive and DECISIONS, the cleanup plan, and the error
+  stacks copied from the game into SMOKE_TEST.md and INGAME_TESTS.md. `docs/dev/CODE_MAP.md` has to be regenerated
+  (`python tools/code-map.py`) after any Lua or TOC change, or `tools/tests/test_code_map.py` fails: the price of a map
+  that is never stale. Graphify is not installed (step 7 skipped; C6 step 4 decides).

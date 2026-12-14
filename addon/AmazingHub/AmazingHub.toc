@@ -50,7 +50,6 @@ Core\SelfTest.lua
 Core\DataCollector.lua
 Core\CommSystem.lua
 Core\SyncService.lua
-# Cross-guild federation (rides the shared mesh; fans out via SyncService)
 Features\Guild\GuildChat.lua
 Features\Roster\RosterLog.lua
 Features\Roster\MemberHistory.lua

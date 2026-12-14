@@ -1446,3 +1446,18 @@ never run; it was never in the CurseForge pack). Nothing in the hub or GuildLedg
 
 Result: CP1 to CP4 all passed (admin, 2026-12-14); the whole SMOKE_TEST round passed on the same build (C3's closing
 round). The two-client test (current CurseForge version and new build online together) was not reported; it stays open.
+
+## Cleanup C4a: the hub's files in folders by feature (2026-12-14)
+
+On the build from branch `cleanup/c4a-moves`. 159 files of `AmazingHub` moved into `Features/<Name>/`, `Core/`,
+`UI/` and `UI/Style/` (table: `docs/dev/archive/C4-moves.md`); no file changed and the load order is the same, so
+nothing in the game should look or behave differently.
+
+| # | Do | Expect |
+|---|---|---|
+| CF1 | Close the game. In PowerShell in the repository folder run `.\tools\install.ps1 -Copy`. In Windows Explorer open `D:\World of Warcraft\_forever_\Interface\AddOns\AmazingHub` | folders `Core`, `Data`, `Features`, `Libs`, `Locales`, `Media`, `UI`; **no** `Modules` folder (the copy mirrors the repository) |
+| CF2 | Start the game; on the character screen click **AddOns** | AmazingHub, AmazingHubDev and GuildLedger are listed and ticked, as before |
+| CF3 | Log in, type `/console scriptErrors 1`, then `/reload` | no Lua error |
+| CF4 | Out of combat type `/amazing probe` | "Missing: … of 61 events." as in CP4 |
+| CF5 | Run the whole `docs/dev/SMOKE_TEST.md` round | every step as written there |
+| CF6 | Type `/amazing errors` | nothing new since login |
