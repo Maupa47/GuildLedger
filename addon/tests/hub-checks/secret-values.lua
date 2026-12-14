@@ -121,10 +121,8 @@ end
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-for _, m in ipairs({ "Core/DataCollector", "Features/Raids/SpecChecker", "Features/Loot/LootRule",
-                     "Features/Loot/LootMaster", "Features/Guild/Mentions", "Features/Roster/NoteCommand",
-                     "Features/Roster/RosterLog", "Features/Leadership/BanList", "Features/Raids/RaidTracker",
-                     "Features/Loot/SoftResSystem", "Features/Guild/GuildChat" }) do
+for _, m in ipairs({ "Core/DataCollector", "Features/Raids/SpecChecker", "Features/Loot/LootRule", "Features/Loot/LootMaster", "Features/Guild/Mentions", "Features/Roster/NoteCommand",
+                     "Features/Roster/RosterLog", "Features/Leadership/BanList", "Features/Raids/RaidTracker", "Features/Loot/SoftResSystem", "Features/Guild/GuildChat" }) do
   dofile(ADDON .. "/" .. m .. ".lua")
 end
 local Compat = AmazingHub.Compat
