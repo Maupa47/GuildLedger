@@ -13,6 +13,8 @@
 --   tab     -> that tab
 -- Shift + click puts the item's link into chat instead; a recipe that makes no item links the recipe.
 -- `/amazing search text` and upstream's search window stay; Search:Query keeps its shape.
+-- Joined to the rest (cleanup C4b, Search): the box goes in once the window is made (UI:OnMainWindow), and
+-- Search:Show (Search.lua) calls S.Open first, which takes a search with text.
 --
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
@@ -420,24 +422,21 @@ function S.Fill(text)
     return true
 end
 
-local getMain = UI.GetMainWindow
-if getMain then
-    function UI:GetMainWindow(...)
-        local f = getMain(self, ...)
-        if f and not f.__packSearch then AmazingHub:SafeCall(S.Attach, f) end
-        return f
-    end
+-- The box goes into the title row once the window is made (UI:OnMainWindow, UI/Window.lua; cleanup C4b, Search).
+if UI.OnMainWindow then
+    UI:OnMainWindow(function(f)
+        if not f.__packSearch then S.Attach(f) end
+    end)
 end
 
-local Search = AmazingHub.Search
-if Search and Search.Show then
-    local show = Search.Show
-    function Search:Show(initial, ...)
-        local f = UI:GetMainWindow()
-        if f and box and initial and initial ~= "" then
-            f:Show()
-            return S.Fill(initial)
-        end
-        return show(self, initial, ...)
+-- Search:Show (Features/Search/Search.lua) asks this first: the window is made (which puts the box in), and a
+-- search with text goes into the title-row box with the window open. True when the box took it; otherwise the
+-- original hub's search window opens.
+function S.Open(initial)
+    local f = UI:GetMainWindow()
+    if f and box and initial and initial ~= "" then
+        f:Show()
+        return S.Fill(initial)
     end
+    return false
 end

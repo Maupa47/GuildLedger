@@ -220,7 +220,9 @@ check(c.progress.bar.atlas == SF.ART.barFill, "a progress bar has the game's fil
 -- Fields: the hint grey; a search field's magnifier and margins, set after the ×'s (ClearBox loads first).
 local s = c.search
 check(s.glass ~= nil and s.packClear ~= nil, "a search field has the magnifier and the ×")
-check(s.insets[1] == 22 and s.insets[2] == 6, "the magnifier's margin is the last one set: "
+-- Left 22: the magnifier's step ran after the ×'s (which sets 6). Right 22: the ×'s room stays (6 before cleanup C4b
+-- Search: long text ran under the ×).
+check(s.insets[1] == 22 and s.insets[2] == 22, "the magnifier's margin is the last one set, the ×'s room kept: "
   .. tostring(s.insets[1]) .. ", " .. tostring(s.insets[2]))
 check(same(s.placeholder.color, C().disabled), "its hint is grey")
 check(c.name.glass == nil and c.name.insets[1] == 6 and c.name.insets[2] == 22, "a field that does not search")

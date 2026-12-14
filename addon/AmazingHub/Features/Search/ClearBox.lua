@@ -4,7 +4,8 @@
 --
 -- H3 (PLAN_COMMUNITY W13). Every one-line field with a grey hint text (UI:CreateInput with `placeholder`: the
 -- search fields) shows an "×" at its right end while it holds text; a click empties it, which runs the field's
--- own OnTextChanged, so the list it filters refreshes as when the text is deleted by hand.
+-- own OnTextChanged, so the list it filters refreshes as when the text is deleted by hand. UI:CreateInput
+-- (UI/Helpers.lua) calls Clear.Attach at its end (cleanup C4b, Search; it used to be wrapped from here).
 -- The member list has its own Reset button for rank, class, search and sort (our patch, H35).
 --
 ----------------------------------------------------------------------
@@ -37,15 +38,4 @@ function Clear.Attach(box)
     box.packClear, box.packSync = b, sync
     sync()
     return b
-end
-
-local make = UI.CreateInput
-if make then
-    function UI:CreateInput(parent, width, height, opts)
-        local box = make(self, parent, width, height, opts)
-        if type(opts) == "table" and opts.placeholder and not opts.multiline and not opts.numeric then
-            Clear.Attach(box)
-        end
-        return box
-    end
 end

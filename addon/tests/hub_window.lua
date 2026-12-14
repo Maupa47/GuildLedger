@@ -198,7 +198,8 @@ check(SF.error == nil, "the Classic frame failed: " .. tostring(SF.error))
 check(ch and ch.done and ch.art ~= nil and applied == 1, "the Classic frame is built once, when the window is made")
 check(cw.__packSearch and cw.packSearchBox ~= nil, "the search field is in the title row")
 -- The title row as both steps leave it (read on the build before cleanup C4b Style, when the frame's step ran after the
--- search box's; it runs before it since): the field 225 px wide, the sync button after it, the title from 12 px.
+-- search box's; from Style to Search it ran before it; since C4b Search both register with UI:OnMainWindow in TOC
+-- order, the search box first again): the field 225 px wide, the sync button after it, the title from 12 px.
 local function at(b) local p = rawget(b, "__point"); return b:IsShown() and p and p[4] end
 check(cw.searchButton:GetWidth() == 225 and at(cw.searchButton) == 655, "the search field: "
   .. tostring(cw.searchButton:GetWidth()) .. " px at " .. tostring(at(cw.searchButton)))

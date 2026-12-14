@@ -91,6 +91,7 @@ function UI:StyleSubTabBar(bar) bar.bg = obj(bar, "Texture"); after("StyleSubTab
 function UI:CreateInput(parent, w, h, opts)
   local box = obj(parent, "EditBox")
   if opts and opts.placeholder then box.placeholder = obj(box, "FontString"); box.placeholder.text = opts.placeholder end
+  after("CreateInput", box)
   return box
 end
 function UI:GetMainWindow() end

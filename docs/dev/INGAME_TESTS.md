@@ -1539,3 +1539,35 @@ used to be built twice (the first copy hidden and thrown away); now it is built 
 | CP13 | Type `/amazing errors`; then run the whole `docs/dev/SMOKE_TEST.md` round | nothing new since login apart from the two known kinds (OPEN.md section 2); every smoke step as written there |
 
 Result: CP1 to CP13 all passed (admin, 2026-12-14, on the `cleanup/c4b-3-pack` build installed with `install.ps1 -Copy`).
+
+## Cleanup C4b steps 4 and 5, Search and Tour: their steps inside the functions they follow (2026-12-14)
+
+On the build from branch `cleanup/c4b-4-search-tour`. In code: the search (the box in the title bar, the "×" in
+search fields, `/amazing search`) and the guided tour (after the first-run wizard, on the first open, `/amazing tour`)
+no longer patch other parts of the hub from outside; each of those parts now calls their step by name. Nothing should
+behave differently, with one visible fix (admin's go): in the Classic look, long text in a search field stops before
+the "×" instead of running under it. The checks are in the Classic look unless they say otherwise.
+**Before installing the new build**, on the build you have now, in the Classic look: type `/amazing` and take a
+screenshot of the window's title row (Print Screen; it goes to the game's `Screenshots` folder): T1. In code, one
+thing moved: the title-row search box is now fitted before the Classic frame is drawn (as in 0.9.6); T1 shows whether
+anything in the row moved with it.
+
+| # | Do | Expect |
+|---|---|---|
+| CT1 | Close the game. In PowerShell in the repository folder run `.\tools\install.ps1 -Copy`. Start the game, log in, type `/console scriptErrors 1`, then `/reload` | no Lua error |
+| CT2 | Type `/amazing`. Compare the title row with screenshot T1. Click the small **–** left of the **×** (the window folds to a bar), then the **+** on the bar; drag the gold grip at the bottom right to make the window a little wider. Then click into the box "Search everything", type `ma`; then click the small "×" at the box's right end | the title row as on T1: the search box, the sync button and the title in the same places; still so after folding, opening and widening (the box and the sync button move with the right edge as before). The box has a small magnifier at its left; after `ma` a list of results opens under it, grouped (Members, …); the "×" shows while there is text; a click on it empties the box and the list closes |
+| CT3 | Open **Roster**; in its search field type a long text, for example `abcdefghijklmnopqrstuvwxyzabcdefghij` | **new:** the text stops before the "×" and scrolls; it does not run under the "×" (on the old build it did). The magnifier at the left as before |
+| CT4 | Open **Guild bank**, then **Crafts** > **Recipes**; type a letter in each one's search field, then click its "×" | each field has the magnifier and, while it holds text, the "×"; a click on the "×" empties it and the list shows everything again |
+| CT5 | Close the hub. Type `/amazing search thunder` | the hub opens with `thunder` in the title-bar box and the result list under it |
+| CT6 | Type `/amazing search` (no word after it) | the separate search window opens (a box of its own with "Type at least 2 characters."), as on the old build; close it |
+| CT7 | Type `/amazing style modern`, click **Reload**; type `/amazing`, type `ma` in the title-bar box, then click its "×". Then `/amazing style classic`, click **Reload** | Modern: the box in the title bar without a magnifier, the result list, the "×" works as in CT2; then Classic again |
+| CT8 | Type `/amazing tour`. Click **Next** once. Type `/amazing tour skip`. Then type `/amazing TOUR` and `/amazing tour skip` again | the tour starts from its first step ("Amazing Hub", 1 / …), Next moves on; `skip` ends it at once (the box and the gold frame go); in capitals it starts again from the first step; skip ends it |
+| CT9 | **Settings** > **Profile**: click **Start the guided tour** (heading **Getting started**); then `/amazing tour skip` | the tour starts from the first step; skip ends it |
+| CT10 | The tour on the first open. Close the game. **First a backup:** open `D:\World of Warcraft\_forever_\WTF\Account\` and the folder with your account's name, then `SavedVariables`; copy `AmazingHub.lua` to the Desktop (right-click > Copy, then on the Desktop right-click > Paste). Then open `AmazingHub.lua` in `SavedVariables` with Notepad (right-click > Open with > Notepad). Press Ctrl+F, search `packTour`, delete that whole line (it reads `["packTour"] = 3,`), save, close Notepad. Start the game, log in, type `/amazing` | after a moment the tour starts by itself on the Now page (as P9-1). Type `/amazing tour skip` to end it. If anything is wrong after an edit (the hub forgot your settings, or an error names `AmazingHub.lua`): close the game and copy the Desktop copy back into `SavedVariables`, replacing the file |
+| CT11 | The tour after the first-run wizard. Close the game. In the same `AmazingHub.lua` (as in CT10) delete the line with `packTour` again, and every line that reads `["onboarded"] = true,` (Ctrl+F `onboarded`; there is one per guild the account has seen). Delete only those lines, nothing around them. Save. Start the game, log in, wait about 10 seconds | the hub's welcome wizard appears by itself. Click **Next** to the last step, keep the style you have, click **Finish**: right after the wizard closes the tour starts. Type `/amazing tour skip` to end it |
+| CT12 | Type `/amazing errors`; then run the whole `docs/dev/SMOKE_TEST.md` round | nothing new since login apart from the two known kinds (OPEN.md section 2); every smoke step as written there |
+
+Not covered in game: guest mode hides the title-bar box and switches the tour off for a character of another guild
+(unchanged; `addon/tests/hub_guest.lua`).
+
+Result: CT1 to CT12 all passed (admin, 2026-12-14, on the `cleanup/c4b-4-search-tour` build installed with `install.ps1 -Copy`), the title row compared with screenshot T1.
