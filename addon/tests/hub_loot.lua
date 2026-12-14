@@ -57,10 +57,7 @@ local sent = {}
 AmazingHub.SyncService = { NextRevision = function() return 1 end, On = function() end, ShouldApply = function() return true end, SetRevision = function() end,
   Publish = function(_, dom, act, data) sent[#sent + 1] = { dom = dom, act = act, data = data } end }
 
--- spies, wrapped by LootPack like the real ones
-local opened, bagRolls = 0, 0
-LM.OnLootOpened = function() opened = opened + 1 end
-LM.RollFromBagClick = function() bagRolls = bagRolls + 1 end
+-- spies: CoreManager:Initialize asks LootPack first (cleanup C4b, Loot; LootPack wrapped it before)
 local initCalls = 0
 local cmInit = CM.Initialize
 CM.Initialize = function(self, ...) initCalls = initCalls + 1; return cmInit and cmInit(self, ...) end
@@ -72,7 +69,6 @@ AmazingHub.ShowWishlistFrame = function() end
 LM.InterestFor = LM.InterestFor or function() return {} end
 local LP = dofile(ADDON .. "/Features/Loot/LootPack.lua")
 check(LP and AmazingHub.LootPack == LP, "LootPack loaded")
-for name, ok in pairs(LP.wrapped) do check(ok, "wrapped: " .. name) end
 
 -- 1. Once per account: Loot Master on, the pack's numbers where the hub's own defaults are.
 pcall(CM.Initialize, CM)
@@ -179,17 +175,22 @@ check(LM:GetCfg().wishlistOnlyMode == false, "no wishlist-only mode")
 check(LM:ResolvePrioList(1) == nil and LM:ResolveWishlistCouncil(1) == nil and LM:PrioListFor(1) == nil, "no list shortcuts")
 
 -- 7. The loot table opens by itself, and Alt + click rolls, only for an officer.
+--    The officer's check is the first step of the real functions; the spies are their next steps.
+local opened, bagRolls = 0, 0
+local inGroup, enabled = IsInGroup, LM.IsModuleEnabled
+IsInGroup = function() opened = opened + 1; return false end
+LM.IsModuleEnabled = function() bagRolls = bagRolls + 1; return false end
 officer = false
 LM:OnLootOpened(); LM:RollFromBagClick(0, 1)
 check(opened == 0 and bagRolls == 0, "a member: nothing opens")
 officer = true
 LM:OnLootOpened(); LM:RollFromBagClick(0, 1)
 check(opened == 1 and bagRolls == 1, "an officer: as before")
+IsInGroup, LM.IsModuleEnabled = inGroup, enabled
 
 -- 8. Points per player (L5, Features/Loot/LootAlts.lua)
 do
   local LA = dofile(ADDON .. "/Features/Loot/LootAlts.lua")
-  for name, ok in pairs(LP.wrapped) do check(ok, "wrapped: " .. name) end
   local function K(n) return AmazingHub:GetPlayerKey(n) end
   local main, alt, third, solo = K("Anna Main"), K("Anna Alt"), K("Anna Third"), K("Solo Man")
   local pool = AmazingHub.db.points

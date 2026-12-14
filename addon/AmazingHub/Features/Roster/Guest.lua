@@ -524,15 +524,13 @@ function Guest.TellPoints()
     Guest.ToGroup({ a = "p", p = out })
     return n
 end
-if AmazingHub.Points and AmazingHub.Points.ApplyEntry then
-    local apply, soonPts = AmazingHub.Points.ApplyEntry, false
-    function AmazingHub.Points:ApplyEntry(...)
-        local a = apply(self, ...)
-        if not soonPts and Compat.After and officer() then
-            soonPts = true
-            Compat.After(2, function() soonPts = false; AmazingHub:SafeCall(Guest.TellPoints) end)
-        end
-        return a
+-- After an officer's client applies a points entry (Points:ApplyEntry calls this; cleanup C4b, it wrapped it before):
+-- the guests hear their points 2 seconds later, once for a burst of entries.
+local soonPts = false
+function Guest.PointsChanged()
+    if not soonPts and Compat.After and officer() then
+        soonPts = true
+        Compat.After(2, function() soonPts = false; AmazingHub:SafeCall(Guest.TellPoints) end)
     end
 end
 

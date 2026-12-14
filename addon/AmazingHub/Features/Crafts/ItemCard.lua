@@ -245,27 +245,22 @@ end
 ----------------------------------------------------------------------
 -- The loot table: officers see who knows a recipe; a right click on an item opens its card.
 ----------------------------------------------------------------------
-local LM = AmazingHub.LootMaster
-if LM and LM.RefreshRollFrame then
-    local base = LM.RefreshRollFrame
-    function LM:RefreshRollFrame(...)
-        local out = base(self, ...)
-        local f = self.lootTable
-        if not (f and f:IsShown() and f.itemRows) then return out end
-        local officer = AmazingHub.IsOfficer and AmazingHub:IsOfficer()
-        for _, row in ipairs(f.itemRows) do
-            if not row.packCard and row.HookScript then
-                row.packCard = true
-                row:HookScript("OnMouseUp", function(self2, button)
-                    local link = button == "RightButton" and self2.item and self2.item.link
-                    if link then K.Show(tonumber(link:match("item:(%d+)"))) end
-                end)
-            end
-            local link = officer and row.item and row.item.link
-            local known = type(link) == "string" and row:IsShown() and I.KnownBy(tonumber(link:match("item:(%d+)")) or 0)
-            if known then row.state:SetText((row.state:GetText() or "") .. " \194\183 " .. I.KnownText(known)) end
+-- LootMaster:RefreshRollFrame ends with this, after Loot's own step (cleanup C4b; this file wrapped it before).
+function K.RollFrame(lm)
+    local f = lm.lootTable
+    if not (f and f:IsShown() and f.itemRows) then return end
+    local officer = AmazingHub.IsOfficer and AmazingHub:IsOfficer()
+    for _, row in ipairs(f.itemRows) do
+        if not row.packCard and row.HookScript then
+            row.packCard = true
+            row:HookScript("OnMouseUp", function(self2, button)
+                local link = button == "RightButton" and self2.item and self2.item.link
+                if link then K.Show(tonumber(link:match("item:(%d+)"))) end
+            end)
         end
-        return out
+        local link = officer and row.item and row.item.link
+        local known = type(link) == "string" and row:IsShown() and I.KnownBy(tonumber(link:match("item:(%d+)")) or 0)
+        if known then row.state:SetText((row.state:GetText() or "") .. " \194\183 " .. I.KnownText(known)) end
     end
 end
 

@@ -65,3 +65,11 @@ def test_loot_window_hides_what_is_not_the_guilds_rule(tmp_path):
     script.write_text(up[:cut] + "\n" + Path(__file__).with_name("hub_loot_ui.lua").read_text(encoding="utf-8"),
                       encoding="utf-8")
     assert _run_lua(lj, script, HUB) == "ok"
+
+
+def test_loot_steps_through_the_real_functions():
+    """Cleanup C4b, Loot: the loot pack's steps (one system, rule, pool and price; no lists; the floor), Roster's names
+    and guests and Crafts' item card in the hub's loot functions, on the whole hub loaded in TOC order."""
+    from test_hub_tour import _whole_hub_with
+
+    assert _whole_hub_with("hub_loot_hooks.lua") == "ok"

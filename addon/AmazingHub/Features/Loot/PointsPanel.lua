@@ -70,6 +70,8 @@ local NUMBER_FIELDS = {
 }
 
 function AmazingHub:BuildLootAccounts(panel)
+    -- Amazing Hub: the raid-night points are paid unless switched off (Features/Loot/LootScreens.lua)
+    if AmazingHub.LootScreens and AmazingHub.LootScreens.RaidEndOn then AmazingHub.LootScreens.RaidEndOn() end
     local P = AmazingHub.Points
     local scope = AmazingHub:DefaultLootScope()
     local shownAcct = nil

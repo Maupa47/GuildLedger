@@ -37,8 +37,10 @@ local function list()
     return type(map) == "table" and map or {}
 end
 
--- The key whose balance `key` uses: its own, or the owner's. Read checked: the list came over the network.
+-- The key whose balance `key` uses: its own, or the owner's. Read checked: the list came over the network. A name
+-- spelled another way is the whole name's first (Features/Roster/Names.lua; it wrapped this function before C4b).
 function LP.Owner(key)
+    if AmazingHub.Names and AmazingHub.Names.Key then key = AmazingHub.Names.Key(key) end
     if type(key) ~= "string" or key == "" then return key end
     local map, name = list(), short(key)
     local to = map[name]
@@ -60,32 +62,24 @@ function LP.SharedWith(owner)
 end
 
 ----------------------------------------------------------------------
--- Every balance is the owner's
+-- Every balance is the owner's. The functions of Features/Loot/Points.lua call these steps by name (cleanup C4b,
+-- Loot; this file wrapped them before): Get, Room and WeeklyEarned read LA.OwnerKey(key).
 ----------------------------------------------------------------------
-local base = {}
-for _, n in ipairs({ "Get", "Room", "WeeklyEarned", "MakeEntry", "ApplyEntry", "EarnEntry", "AwardRaidGroup", "OnRaidEnd",
-    "GetStandings" }) do
-    base[n] = P[n]
-    LP.wrapped["alts" .. n] = type(P[n]) == "function"
-    if type(P[n]) ~= "function" then return LA end
-end
+function LA.OwnerKey(key) return LP.Owner(key) end
 
-function P:Get(key, ...) return base.Get(self, LP.Owner(key), ...) end
-function P:Room(key, ...) return base.Room(self, LP.Owner(key), ...) end
-function P:WeeklyEarned(key, ...) return base.WeeklyEarned(self, LP.Owner(key), ...) end
-
--- Written on the owner's key, so a client without this file applies it to the same balance. The history names the
--- character. Counter entries are per character (the guild's rule has none).
-function P:MakeEntry(key, delta, reason, kind, ...)
+-- Points:MakeEntry: written on the owner's key, so a client without this file applies it to the same balance. The
+-- history names the character. Counter entries are per character (the guild's rule has none). Returns key, reason.
+function LA.Entry(key, reason, kind)
     local owner = kind == "counter" and key or LP.Owner(key)
     if owner ~= key then
         reason = (reason and reason ~= "" and reason .. " " or "") .. "(" .. short(key) .. ")"
     end
-    return base.MakeEntry(self, owner, delta, reason, kind, ...)
+    return owner, reason
 end
 
--- An entry from a client that does not know the list yet, or one that names an alt: the owner's balance.
-function P:ApplyEntry(e, ...)
+-- Points:ApplyEntry: an entry from a client that does not know the list yet, or one that names an alt: the owner's
+-- balance.
+function LA.Applying(e)
     if type(e) == "table" and type(e.key) == "string" then
         local owner = LP.Owner(e.key)
         if owner ~= e.key then e.key, e.name = owner, short(owner) end
@@ -93,7 +87,6 @@ function P:ApplyEntry(e, ...)
         local m = #LP.SharedWith(owner) > 0 and AmazingHub.db.members and AmazingHub.db.members[owner]
         if m and m.class and m.class ~= "" then e.class = m.class end
     end
-    return base.ApplyEntry(self, e, ...)
 end
 
 -- One award pays a player once: two of their characters in the raid at the same time, or one after the other in the
@@ -126,33 +119,35 @@ local function paidTonight(self, key, reason)
     return false
 end
 
-function P:EarnEntry(key, amount, reason, ...)
-    if paidAlready(self, key) or paidTonight(self, key, reason) then
+-- Points:EarnEntry: returns amount, reason.
+function LA.Earning(pts, key, amount, reason)
+    if paidAlready(pts, key) or paidTonight(pts, key, reason) then
         amount, reason = 0, (reason or "") .. " (already paid)"
     end
-    return base.EarnEntry(self, key, amount, reason, ...)
+    return amount, reason
 end
 
-function P:AwardRaidGroup(...)
+-- Points:AwardRaidGroup runs its body through this: the owners paid by the award under way.
+function LA.PayingOnce(body, pts, ...)
     paid = {}
-    local ok, n = pcall(base.AwardRaidGroup, self, ...)
+    local ok, n = pcall(body, pts, ...)
     paid = nil
     if not ok then error(n, 0) end
     return n
 end
 
-function P:OnRaidEnd(session, ...)
-    local known, id = pcall(self.RaidNight, self, session)
+-- Points:OnRaidEnd runs its body through this: the raid night being paid.
+function LA.PayingTonight(body, pts, session, ...)
+    local known, id = pcall(pts.RaidNight, pts, session)
     night = known and id or nil
-    local ok, n = pcall(base.OnRaidEnd, self, session, ...)
+    local ok, n = pcall(body, pts, session, ...)
     night = nil
     if not ok then error(n, 0) end
     return n
 end
 
--- One row per player; row.packAlts = the other names.
-function P:GetStandings(...)
-    local rows = base.GetStandings(self, ...)
+-- Points:GetStandings: one row per player; row.packAlts = the other names.
+function LA.Rows(rows)
     for _, row in ipairs(rows) do
         local names = LP.SharedWith(row.key)
         if #names > 0 then row.packAlts = names end
@@ -226,16 +221,13 @@ local function fold(p, alt, owner)
 end
 LA.Fold = fold   -- Names.lua: rows under another spelling
 
--- A snapshot from an officer's client that does not know the list may hold a row of an alt again: folded, on every
--- client alike.
-local onSync = P.OnSync
-function P:OnSync(env, ...)
-    local a = onSync(self, env, ...)
+-- Points:OnSync, after it: a snapshot from an officer's client that does not know the list may hold a row of an alt
+-- again: folded, on every client alike.
+function LA.Synced(env)
     local p = type(env) == "table" and env.act == "snapshot" and pool()
     if p then
         for _, e in ipairs(LA.Shared()) do if p.standings[e.alt] then fold(p, e.alt, e.main) end end
     end
-    return a
 end
 
 local function share(p, alt, main)

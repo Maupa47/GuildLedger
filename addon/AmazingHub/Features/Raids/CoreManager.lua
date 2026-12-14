@@ -192,6 +192,8 @@ local DEFAULT_LOOT = {
 -- Lifecycle
 ----------------------------------------------------------------------
 function CoreManager:Initialize()
+    -- Amazing Hub: the pack's loot defaults, once per account, before the modules start (Features/Loot/LootPack.lua)
+    if AmazingHub.LootPack then pcall(AmazingHub.LootPack.ApplyDefaults, AmazingHub.db) end
     if not AmazingHub.db.cores          then AmazingHub.db.cores          = {} end
     if not AmazingHub.db.raidLeaderRanks then AmazingHub.db.raidLeaderRanks = {} end
     self:InitSync()

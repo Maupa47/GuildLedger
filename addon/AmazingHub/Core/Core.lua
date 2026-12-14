@@ -1370,6 +1370,7 @@ function AmazingHub:LootSystemsHere()
     for _, sys in ipairs(self.LOOT_SYSTEMS) do
         if not (sys.retail == false and self.Client.isRetail) then out[#out + 1] = sys end
     end
+    if AmazingHub.LootPack then return AmazingHub.LootPack.SystemsHere(out) end   -- Amazing Hub: "dkp" only (Features/Loot/LootPack.lua)
     return out
 end
 
@@ -1397,6 +1398,7 @@ end
 
 -- The same without the night's rule: what the core, or the guild, chose.
 function AmazingHub:BaseLootSystem(coreName)
+    if AmazingHub.LootPack then return AmazingHub.LootPack.DEFAULTS.system end   -- Amazing Hub: every client answers "dkp" (Features/Loot/LootPack.lua)
     local CM = self.CoreManager
     if coreName ~= "" and CM and CM.GetLootSystem and self.db and self.db.cores then
         local own = CM:GetLootSystem(coreName)

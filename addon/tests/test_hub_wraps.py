@@ -21,20 +21,6 @@ HUB = T.ADDONS / "AmazingHub"
 
 # file of ours: functions it still changes after another file made them (empty when cleanup C4b is done)
 STILL_WRAPPED: dict[str, set[str]] = {
-    "Features/Crafts/ItemCard.lua": {'LootMaster.RefreshRollFrame'},
-    "Features/Loot/LootAlts.lua": {'Points.ApplyEntry', 'Points.AwardRaidGroup', 'Points.EarnEntry', 'Points.Get',
-        'Points.GetStandings', 'Points.MakeEntry', 'Points.OnRaidEnd', 'Points.OnSync', 'Points.Room',
-        'Points.WeeklyEarned'},
-    "Features/Loot/LootPack.lua": {'BaseLootSystem', 'CoreManager.Initialize', 'LootMaster.ActiveCore',
-        'LootMaster.AwardLoot', 'LootMaster.GetCfg', 'LootMaster.InterestFor', 'LootMaster.LootPool',
-        'LootMaster.OnLootOpened', 'LootMaster.PrioListFor', 'LootMaster.RegisterRollNow',
-        'LootMaster.ResolvePrioList', 'LootMaster.ResolveWishlistCouncil', 'LootMaster.RollFromBagClick',
-        'LootRule.AnswerFor', 'LootRule.ExceptionFor', 'LootRule.For', 'LootRule.Night', 'LootSystemsHere',
-        'Points.ActiveCore', 'Points.ChargeEntry', 'Points.GetDB', 'Points.PoolOf', 'Points.PriceOf',
-        'ShowWishlistFrame', 'SlashCmdList.AMAZINGHUB', 'SoftRes.GetInRaidReserves', 'SoftRes.GetReserves',
-        'Wishlist.GetItemInterest', 'Wishlist.ListFor'},
-    "Features/Loot/LootScreens.lua": {'BuildLootAccounts', 'DefaultLootScope', 'LootMaster.BlockedLine',
-        'LootMaster.BuildLootTable', 'LootMaster.RefreshRollFrame', 'Points.OnRaidEnd', 'RefreshLootRuleTab'},
     "Features/Now/NowWidgets.lua": {'CreateNowPanel'},
     "Features/Now/ServerClock.lua": {'UI.GetMainWindow'},
     "Features/Raids/Org.lua": {'CommSystem._Answer', 'DataCollector.GetBroadcastData',
@@ -47,12 +33,10 @@ STILL_WRAPPED: dict[str, set[str]] = {
     "Features/Roster/Guest.lua": {'CommSystem.HandleBroadcast', 'Compat.AllowedOutbound', 'IsGuildButtonHijacked',
         'IsOfficer', 'LootHidden', 'MaybeShowOnboarding', 'OpenGuildFinder', 'Org.DB', 'Org.FindMember',
         'Org.Outgoing', 'Org.Save', 'Org.SetGuest', 'Org.StatusLine', 'Org.Withdraw', 'OrgPlan.Answer',
-        'OrgPlan.Publish', 'PackTour.MaybeStart', 'PackTour.Start', 'Points.ApplyEntry', 'RaidSubsHidden',
-        'ShowOnboarding', 'ToggleRoster', 'UI.AllFeatures', 'UI.GetMainWindow', 'UI.IsFeatureAllowed'},
+        'OrgPlan.Publish', 'PackTour.MaybeStart', 'PackTour.Start', 'RaidSubsHidden', 'ShowOnboarding',
+        'ToggleRoster', 'UI.AllFeatures', 'UI.GetMainWindow', 'UI.IsFeatureAllowed'},
     "Features/Roster/Joined.lua": {'MemberHistory.JoinedAt'},
-    "Features/Roster/Names.lua": {'Compat.UnitIdentity', 'LootMaster.BuildLootTable', 'LootMaster.EnterAnswer',
-        'LootMaster.Standing', 'LootPack.Owner', 'Points.AwardRow', 'Points.Get', 'Points.GetStandings',
-        'Points.OnSync'},
+    "Features/Roster/Names.lua": {'Compat.UnitIdentity'},
 }
 
 

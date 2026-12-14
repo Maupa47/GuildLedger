@@ -133,11 +133,16 @@ end
 -- active core's overrides; all writes go through SaveCfgKey() so they
 -- are persisted in the right place.
 ----------------------------------------------------------------------
-function LootMaster:GetCfg()
+local function getCfg(self)
     if AmazingHub.CoreManager then
         return AmazingHub.CoreManager:GetLootConfig()
     end
     return AmazingHub.db.lootMaster or {}
+end
+function LootMaster:GetCfg()
+    -- Amazing Hub: the guild's config with the pack's shared settings (Features/Loot/LootPack.lua)
+    if AmazingHub.LootPack then return AmazingHub.LootPack.Cfg(self, getCfg) end
+    return getCfg(self)
 end
 
 -- Caches the active core's values (read via GetCfg so cores are respected from the start); run
@@ -229,6 +234,7 @@ end
 -- A raid tag no core has here (a linked guild makes none, #339) is a raid outside a core: "", the
 -- guild's accounts, as Points:ActiveCore reads it, and the officer is told so the same way.
 function LootMaster:ActiveCore()
+    if AmazingHub.LootPack then return "" end   -- Amazing Hub: one pool, the guild's (Features/Loot/LootPack.lua)
     local CM = AmazingHub.CoreManager
     local name = CM and CM:GetActiveName() or ""
     if name ~= "" and not CM:GetCore(name) then
@@ -242,6 +248,7 @@ end
 -- The pool the active core's points are in now (Points:PoolOf, #352): the elenco's for a group that uses
 -- it. nil without the points module.
 function LootMaster:LootPool()
+    if AmazingHub.LootPack then return "" end   -- Amazing Hub: one pool, the guild's (Features/Loot/LootPack.lua)
     local P = AmazingHub.Points
     if not (P and P.PoolOf) then return nil end
     return P:PoolOf(self:ActiveCore())
@@ -347,6 +354,7 @@ end
 -- Uses the trade-delivery path since there is no ML loot window for bag items.
 ----------------------------------------------------------------------
 function LootMaster:RollFromBagClick(bagId, slotId)
+    if AmazingHub.LootPack and not AmazingHub.LootPack.Officer() then return end   -- Amazing Hub: officers only (Features/Loot/LootPack.lua)
     if not LootMaster:IsModuleEnabled() then return end
     if not IsAltKeyDown() then return end
     if not LootMaster:IsMasterLooter() then return end
@@ -693,6 +701,7 @@ end
 -- Loot window events
 ----------------------------------------------------------------------
 function LootMaster:OnLootOpened()
+    if AmazingHub.LootPack and not AmazingHub.LootPack.Officer() then return end   -- Amazing Hub: officers only (Features/Loot/LootPack.lua)
     -- ML distribution only works in a group (party or raid).
     -- Never activate in open world (solo).
     if not IsInGroup() and not self.testMode then return end
@@ -770,6 +779,7 @@ end
 -- Each entry: { name, class, type ("wishlist"), order }
 ----------------------------------------------------------------------
 function LootMaster:ResolveWishlistCouncil(itemId)
+    if AmazingHub.LootPack then return nil end   -- Amazing Hub: no list shortcuts at announce (Features/Loot/LootPack.lua)
     if not AmazingHub.Wishlist or not itemId or itemId == 0 then return nil end
 
     local interest = AmazingHub.Wishlist:GetItemInterest(itemId)
@@ -814,6 +824,7 @@ end
 -- where tied people share a place; the game's places are positions.
 ----------------------------------------------------------------------
 function LootMaster:PrioListFor(itemId)
+    if AmazingHub.LootPack then return nil end   -- Amazing Hub: no list shortcuts at announce (Features/Loot/LootPack.lua)
     if not itemId then return nil end
     local site = AmazingHub.SiteLoot and AmazingHub.SiteLoot:Prios()
     if site then return site[itemId], true end
@@ -860,6 +871,7 @@ end
 -- currently in raid, in prio order. Returns nil if no prio data.
 ----------------------------------------------------------------------
 function LootMaster:ResolvePrioList(itemId)
+    if AmazingHub.LootPack then return nil end   -- Amazing Hub: no list shortcuts at announce (Features/Loot/LootPack.lua)
     local prioList = self:PrioListFor(itemId)
     if not prioList or #prioList == 0 then return nil end
 
@@ -1580,7 +1592,7 @@ function LootMaster:RegisterRoll(name, rollType, roll, extra)
     return self:InLootCore(self.RegisterRollNow, self, name, rollType, roll, extra)
 end
 
-function LootMaster:RegisterRollNow(name, rollType, roll, extra)
+local function registerRollNow(self, name, rollType, roll, extra)
     extra = extra or {}
 
     local key = AmazingHub:GetPlayerKey(name)
@@ -1771,6 +1783,11 @@ function LootMaster:RegisterRollNow(name, rollType, roll, extra)
     end
     return self.rolls[key]
 end
+function LootMaster:RegisterRollNow(name, ...)
+    -- Amazing Hub: the pack's floor names the candidate while the answer is read (Features/Loot/LootPack.lua)
+    if AmazingHub.LootPack then return AmazingHub.LootPack.Registering(name, registerRollNow, self, name, ...) end
+    return registerRollNow(self, name, ...)
+end
 
 -- Why a filter of the rule failed a candidate, in words. Each one by its own literal key.
 function LootMaster:FilterReason(f, c, rule)
@@ -1791,6 +1808,9 @@ end
 -- The line the raid reads when a filter keeps somebody out of the roll. The points' own, a roll that
 -- costs more to enter than the roller holds (issue #309), is the line of before.
 function LootMaster:BlockedLine(name, f, c, rule)
+    -- Amazing Hub: too few points, in words (Features/Loot/LootScreens.lua)
+    local pack = AmazingHub.LootScreens and AmazingHub.LootScreens.Blocked and AmazingHub.LootScreens.Blocked(name, f, c)
+    if pack then return pack end
     if f.k == "points" or (f.k == "account" and f.acct == "dkp") then
         return string.format(L["[Loot] %s: not in this roll (%d points, %d needed to enter)"], name, c.dkp or 0, f.min)
     end
@@ -1969,6 +1989,8 @@ end
 -- The loot master's side: an answer typed in for a raider who has no AmazingHub, or the loot master's
 -- own. `typed` is the raider's name as typed, in any case. Returns the row, or nil, why and a figure.
 function LootMaster:EnterAnswer(typed, key, bid, note)
+    -- Amazing Hub: a first name is enough (Features/Roster/Names.lua)
+    if AmazingHub.Names and AmazingHub.Names.Typed then typed = AmazingHub.Names.Typed(typed) end
     if not self:IsMasterLooter() then return nil, "ml" end
     typed = strtrim(tostring(typed or ""))
     local name
@@ -2206,6 +2228,8 @@ end
 -- `free`: the item goes to a fixed destination (the bank, the disenchanter of an exception, issue
 -- #335) and costs nobody anything.
 function LootMaster:AwardLoot(playerName, silent, free)
+    -- Amazing Hub: not below the points floor; the refusal is shown (Features/Loot/LootPack.lua)
+    if AmazingHub.LootPack and AmazingHub.LootPack.RefuseAward(self, playerName, free) then return end
     if not self.activeLoot then return end
     if not self:IsMasterLooter() then
         AmazingHub:Print(L["You are not the Master Looter."])
@@ -3158,6 +3182,7 @@ end
 -- of them is in the group, and the first of them when no one else in the group shares their place.
 -- Returns the rows, the first (or nil) and how many share the first place.
 function LootMaster:InterestFor(itemId)
+    if AmazingHub.LootPack then return {} end   -- Amazing Hub: lists give nothing (Features/Loot/LootPack.lua)
     local rows, top, tied = {}, nil, 0
     local interest = itemId and AmazingHub.Wishlist and AmazingHub.Wishlist:GetItemInterest(itemId)
     if not interest then return rows, nil, 0 end
@@ -3462,6 +3487,10 @@ function LootMaster:BuildLootTable()
         LootMaster.testMode = false
     end)
     UI:MakeResponsive(f, function() LootMaster:RefreshRollFrame() end)
+    -- Amazing Hub: "To the guild bank" (Features/Loot/LootScreens.lua), the name list under the "for" box
+    -- (Features/Roster/Names.lua)
+    if AmazingHub.LootScreens and AmazingHub.LootScreens.LootTable then AmazingHub.LootScreens.LootTable(self, f) end
+    if AmazingHub.Names and AmazingHub.Names.LootTable then AmazingHub.Names.LootTable(f) end
     return f
 end
 
@@ -3777,6 +3806,10 @@ function LootMaster:RefreshRollFrame()
     if ours then f.cancelBtn:Enable() else f.cancelBtn:Disable() end
     if self:LastAward() then f.undoBtn:Enable() else f.undoBtn:Disable() end
     self:UpdateRollTimer()
+    -- Amazing Hub: the pack's lines and buttons (Features/Loot/LootScreens.lua), then who knows a recipe and the item
+    -- card (Features/Crafts/ItemCard.lua)
+    if AmazingHub.LootScreens and AmazingHub.LootScreens.RollFrame then AmazingHub.LootScreens.RollFrame(self) end
+    if AmazingHub.ItemCard and AmazingHub.ItemCard.RollFrame then AmazingHub.ItemCard.RollFrame(self) end
 end
 
 ----------------------------------------------------------------------
@@ -4016,6 +4049,8 @@ function LootMaster:Standing(itemId, rule)
             out.refund = math.floor(out.entry * refund / 100 + 0.5)
         end
     end
+    -- Amazing Hub: a guest sees the points an officer last told them (Features/Roster/Names.lua)
+    if AmazingHub.Names and AmazingHub.Names.GuestStanding then out = AmazingHub.Names.GuestStanding(out) end
     return out
 end
 
