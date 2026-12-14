@@ -262,17 +262,11 @@ f:SetScript("OnEvent", function()
     for feature in pairs(L.FEATURES) do pcall(L.On, L, feature) end
 end)
 
--- The window: the mark, and the line the first time it opens.
+-- The window, once it is made (UI/Window.lua runs this once per window): the mark, and the line the first time it opens.
 local UI = AmazingHub.UI
-local getWindow = UI and UI.GetMainWindow
-if getWindow then
-    function UI:GetMainWindow(...)
-        local win = getWindow(self, ...)
-        if win and not win.__amzLadder then
-            win.__amzLadder = true
-            win:HookScript("OnShow", function() pcall(L.OnOpen) end)
-            pcall(L.UpdateMark)
-        end
-        return win
-    end
+if UI and UI.OnMainWindow then
+    UI:OnMainWindow(function(win)
+        win:HookScript("OnShow", function() pcall(L.OnOpen) end)
+        pcall(L.UpdateMark)
+    end)
 end

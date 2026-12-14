@@ -121,4 +121,23 @@ local again = UI:GetMainWindow()
 check(again ~= win and #hooks(again, "OnShow") == ownHooks + 1, "a new window is hooked as well")
 check(again.versionText:GetText() == "v9.9.9", "with nothing off, the footer says the version only")
 
+-- ── 3. UI:OnMainWindow: what a feature adds to the window once it is made ──
+check(type(UI.OnMainWindow) == "function", "the window offers the hook")
+UI:OnMainWindow(nil)   -- not a function: ignored
+local ran = {}
+UI:OnMainWindow(function(w) ran[#ran + 1] = { "a", w } end)
+check(#ran == 1 and ran[1][2] == again, "registered when the window is there: runs at once, with it")
+UI:OnMainWindow(function() error("a broken feature") end)
+UI:OnMainWindow(function(w) ran[#ran + 1] = { "c", w } end)
+check(#ran == 2 and ran[2][1] == "c", "one that fails stops none after it")
+ran = {}
+AmazingHub.RosterFrame = nil
+local made = UI:GetMainWindow()
+check(type(made) == "table" and AmazingHub.RosterFrame == made, "a feature that fails does not stop the window")
+check(#ran == 2 and ran[1][1] == "a" and ran[2][1] == "c" and ran[1][2] == made and ran[2][2] == made,
+  "each runs once, in the order registered, with the new window")
+check(#hooks(made, "OnShow") == ownHooks + 1, "the ladder's, registered first, ran as well")
+UI:GetMainWindow()
+check(#ran == 2, "and none runs again on the next call")
+
 print("ok")
