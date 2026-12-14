@@ -70,9 +70,11 @@ def test_join_dates_from_guildledger_fill_the_member_history_read_only():
         AmazingHub = { MemberHistory = {}, IsGuildmate = function(_, k) return k == "New-Realm" end }
         local MH = AmazingHub.MemberHistory
         function MH:Stints(key) return H[key] and H[key].stints or {} end
-        function MH:JoinedAt(key)
+        function MH:JoinedAt(key)   -- hands its answer to Joined, as the real one does (cleanup C4b)
             local s = self:Stints(key); local last = s[#s]
-            if last and last.leftAt == nil and last.joinAt then return last.joinAt, last.joinEst == true end
+            local t, est
+            if last and last.leftAt == nil and last.joinAt then t, est = last.joinAt, last.joinEst == true end
+            return AmazingHub.PackJoined.JoinedAt(self, key, t, est)
         end
         LEDGER = { Seen = 4000, Exact = 4000, Noted = 4000, Gone = 4000, Back = 2000, New = 4000, Stranger = 4000 }
         GuildLedgerAPI = { GetJoined = function(n) return LEDGER[n] and { t = LEDGER[n], estimated = true } end }
@@ -110,7 +112,7 @@ def test_role_icons_in_front_of_guild_chat_lines():
             Compat = { PlayerName = function() return "Me Myself" end, TextureExists = function() return true end },
             db = { members = { ["Ann One-Realm"] = { prefRoles = { HEALER = true, DPS = true } } } },
             Org = { DB = function() return { signups = { ["Bob Two-Realm"] = { rec = { r = "TD" } } } } end },
-            ChatTweaks = { _BuildPrefix = function(_, info, cfg) return "[60]" end },
+            ChatTweaks = { _BuildPrefix = function(_, info, cfg) return AmazingHub.ChatTag.Prefix(info, "[60]") end },
         }
         function AmazingHub:GetSetting(k) return settings[k] end
         function AmazingHub:SetSetting(k, v) settings[k] = v end

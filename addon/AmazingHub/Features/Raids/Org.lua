@@ -1013,7 +1013,7 @@ function Org.SendRelay(force)
 end
 
 ----------------------------------------------------------------------
--- Hooks into the hub (each checked; a missing piece leaves the hub as upstream has it)
+-- Into the hub: the sync domain here; the hub's own functions call the steps below by name (each guarded)
 ----------------------------------------------------------------------
 local function wire()
     local SS = AmazingHub.SyncService
@@ -1022,49 +1022,40 @@ local function wire()
         if type(SS.MEMBER_ACTIONS) == "table" then SS.MEMBER_ACTIONS.org = { answer = true, want = true } end
         if SS.On then SS:On("org", Org.OnSync) end
     end
-
-    local DC = AmazingHub.DataCollector
-    if DC and DC.GetBroadcastData and not Org.wiredDC then
-        Org.wiredDC = true
-        local baseGet = DC.GetBroadcastData
-        function DC:GetBroadcastData(...)
-            local clean = baseGet(self, ...)
-            if type(clean) == "table" then
-                local ok, org = pcall(Org.Outgoing)
-                if ok then clean.org = org end
-            end
-            return clean
-        end
-        local baseStore = DC.StoreReceivedData
-        function DC:StoreReceivedData(playerKey, data, ...)
-            local org
-            if type(data) == "table" then org, data.org = data.org, nil end
-            local stored, why = baseStore(self, playerKey, data, ...)
-            if stored and org ~= nil then
-                AmazingHub:SafeCall(Org.ReceiveOwn, playerKey, org, type(data) == "table" and data.level or nil)
-            end
-            return stored, why
-        end
-    end
-
-    local CS = AmazingHub.CommSystem
-    if CS and CS._Answer and not Org.wiredCS then
-        Org.wiredCS = true
-        local baseAnswer = CS._Answer
-        function CS:_Answer(...)
-            local r = baseAnswer(self, ...)
-            if AmazingHub.IsOfficer and AmazingHub:IsOfficer() and compat().After then
-                compat().After(9 + math.random() * 2, function()
-                    AmazingHub:SafeCall(Org.SendRelay)
-                    AmazingHub:SafeCall(Org.SendDigest)
-                    for _, f in ipairs(Org.AfterAnswer) do AmazingHub:SafeCall(f) end
-                end)
-            end
-            return r
-        end
-    end
 end
 wire()
+
+-- The hub's member data carries my sign-ups: DataCollector:GetBroadcastData ends with Org.Broadcasting(clean), and
+-- DataCollector:StoreReceivedData runs its body through Org.Storing (cleanup C4b, Raids; wrapped before). The
+-- payload is the same as before: `org` on the member data, taken off before the hub stores the rest.
+function Org.Broadcasting(clean)
+    if type(clean) == "table" then
+        local ok, org = pcall(Org.Outgoing)
+        if ok then clean.org = org end
+    end
+    return clean
+end
+function Org.Storing(body, dc, playerKey, data, ...)
+    local org
+    if type(data) == "table" then org, data.org = data.org, nil end
+    local stored, why = body(dc, playerKey, data, ...)
+    if stored and org ~= nil then
+        AmazingHub:SafeCall(Org.ReceiveOwn, playerKey, org, type(data) == "table" and data.level or nil)
+    end
+    return stored, why
+end
+
+-- An officer answering a member's request (CommSystem:_Answer ends with this): the relay, the digest and the
+-- others' answers about 10 seconds later.
+function Org.Answered()
+    if AmazingHub.IsOfficer and AmazingHub:IsOfficer() and compat().After then
+        compat().After(9 + math.random() * 2, function()
+            AmazingHub:SafeCall(Org.SendRelay)
+            AmazingHub:SafeCall(Org.SendDigest)
+            for _, f in ipairs(Org.AfterAnswer) do AmazingHub:SafeCall(f) end
+        end)
+    end
+end
 
 -- Sub-tabs the pack hides (read by the patch in Features/Roster/RosterFrame.lua when the Raids tab is built; the officers'
 -- settings can show Cores and Raiders again, after a /reload).

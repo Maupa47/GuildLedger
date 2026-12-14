@@ -23,20 +23,11 @@ HUB = T.ADDONS / "AmazingHub"
 STILL_WRAPPED: dict[str, set[str]] = {
     "Features/Now/NowWidgets.lua": {'CreateNowPanel'},
     "Features/Now/ServerClock.lua": {'UI.GetMainWindow'},
-    "Features/Raids/Org.lua": {'CommSystem._Answer', 'DataCollector.GetBroadcastData',
-        'DataCollector.StoreReceivedData'},
-    "Features/Raids/OrgNight.lua": {'CompanionImport.CanInvite'},
-    "Features/Raids/OrgPlan.lua": {'Calendar.GetUpcoming'},
-    "Features/Raids/RaidFixes.lua": {'Compat.TooltipItem', 'Compat.TooltipSpell', 'Compat.TooltipUnit',
-        'LootMaster.OnTradeAcceptUpdate', 'LootMaster.OnTradeShow'},
-    "Features/Roster/ChatTag.lua": {'ChatTweaks._BuildPrefix'},
     "Features/Roster/Guest.lua": {'CommSystem.HandleBroadcast', 'Compat.AllowedOutbound', 'IsGuildButtonHijacked',
         'IsOfficer', 'LootHidden', 'MaybeShowOnboarding', 'OpenGuildFinder', 'Org.DB', 'Org.FindMember',
         'Org.Outgoing', 'Org.Save', 'Org.SetGuest', 'Org.StatusLine', 'Org.Withdraw', 'OrgPlan.Answer',
         'OrgPlan.Publish', 'PackTour.MaybeStart', 'PackTour.Start', 'RaidSubsHidden', 'ShowOnboarding',
         'ToggleRoster', 'UI.AllFeatures', 'UI.GetMainWindow', 'UI.IsFeatureAllowed'},
-    "Features/Roster/Joined.lua": {'MemberHistory.JoinedAt'},
-    "Features/Roster/Names.lua": {'Compat.UnitIdentity'},
 }
 
 

@@ -99,9 +99,9 @@ local function rosterName(guid)
     return guids[guid], next(guids) ~= nil
 end
 
-local identity = Compat.UnitIdentity
-function Compat.UnitIdentity(unit)
-    local name, second, class = identity(unit)
+-- Compat.UnitIdentity hands its answer to this (cleanup C4b, Roster; this file wrapped it before): on Forever the
+-- whole name, never a realm.
+function Names.Identity(unit, name, second, class)
     if type(name) ~= "string" or name == "" or not surnames() then return name, second, class end
     if name:find(" ", 1, true) then return name, nil, class end
     if not (unit:find("^raid%d") or unit:find("^party%d")) and type(UnitIsPlayer) == "function" then

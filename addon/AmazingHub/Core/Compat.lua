@@ -76,12 +76,17 @@ end
 -- A group unit's name, realm and class file, or nothing when the client keeps who it is secret.
 -- The token itself can be secret (a restricted unit's tooltip), and UnitClass refuses one in
 -- addon code rather than answer secret, so it is asked first (issue #116).
-function Compat.UnitIdentity(unit)
+local function unitIdentity(unit)
     if Compat.IsSecret(unit) then return end
     local name, realm = UnitName(unit)
     local _, classFile = UnitClass(unit)
     if Compat.IsSecret(name, realm, classFile) then return end
     return name, realm, classFile
+end
+function Compat.UnitIdentity(unit)
+    -- Amazing Hub: on Forever the whole name with its surname, never a realm (Features/Roster/Names.lua)
+    if AmazingHub.Names and AmazingHub.Names.Identity then return AmazingHub.Names.Identity(unit, unitIdentity(unit)) end
+    return unitIdentity(unit)
 end
 
 -- Whether a boss fight is going on. The global is a deprecation fallback on all three clients, kept by a
@@ -685,20 +690,30 @@ end
 -- through when the frame has no answer. First two returns are the same on both:
 -- name and link, name and spell id, name and unit. TooltipUtil adds a third
 -- (the item id, the unit's guid); nothing reads it yet.
-function Compat.TooltipItem(tooltip)
+local function tooltipItem(tooltip)
     if tooltip.GetItem then
         local name, link = tooltip:GetItem()
         if link then return name, link end
     end
     if TooltipUtil and TooltipUtil.GetDisplayedItem then return TooltipUtil.GetDisplayedItem(tooltip) end
 end
+function Compat.TooltipItem(tooltip)
+    -- Amazing Hub: in a fight a secret answer is no answer (Features/Raids/RaidFixes.lua)
+    if AmazingHub.RaidFixes then return AmazingHub.RaidFixes.Readable(tooltipItem(tooltip)) end
+    return tooltipItem(tooltip)
+end
 
-function Compat.TooltipSpell(tooltip)
+local function tooltipSpell(tooltip)
     if tooltip.GetSpell then
         local name, spellId = tooltip:GetSpell()
         if spellId then return name, spellId end
     end
     if TooltipUtil and TooltipUtil.GetDisplayedSpell then return TooltipUtil.GetDisplayedSpell(tooltip) end
+end
+function Compat.TooltipSpell(tooltip)
+    -- Amazing Hub: in a fight a secret answer is no answer (Features/Raids/RaidFixes.lua)
+    if AmazingHub.RaidFixes then return AmazingHub.RaidFixes.Readable(tooltipSpell(tooltip)) end
+    return tooltipSpell(tooltip)
 end
 
 -- Amazing Hub: a spell's chat link (a recipe is a spell), or nil. C_Spell.GetSpellLink is in Forever 1.60.1's
@@ -712,12 +727,17 @@ function Compat.SpellLink(spellID)
     return nil
 end
 
-function Compat.TooltipUnit(tooltip)
+local function tooltipUnit(tooltip)
     if tooltip.GetUnit then
         local name, unit = tooltip:GetUnit()
         if unit then return name, unit end
     end
     if TooltipUtil and TooltipUtil.GetDisplayedUnit then return TooltipUtil.GetDisplayedUnit(tooltip) end
+end
+function Compat.TooltipUnit(tooltip)
+    -- Amazing Hub: in a fight a secret answer is no answer (Features/Raids/RaidFixes.lua)
+    if AmazingHub.RaidFixes then return AmazingHub.RaidFixes.Readable(tooltipUnit(tooltip)) end
+    return tooltipUnit(tooltip)
 end
 
 ----------------------------------------------------------------------
@@ -1347,6 +1367,8 @@ end
 function Compat.TradePartner()
     local name, realm = UnitName("NPC")
     if Compat.IsSecret(name, realm) or type(name) ~= "string" or name == "" then return nil end
+    -- Amazing Hub: on a client with surnames the second answer is the surname (Features/Raids/RaidFixes.lua)
+    if AmazingHub.RaidFixes and AmazingHub.Client.has.surnames then return AmazingHub.RaidFixes.WholeName(name, realm) end
     return name, realm
 end
 

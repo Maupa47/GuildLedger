@@ -135,18 +135,12 @@ function T.RolePrefix(key)
     return table.concat(parts)
 end
 
-do
-    local CT = AmazingHub.ChatTweaks
-    if CT and CT._BuildPrefix then
-        local build = CT._BuildPrefix
-        function CT:_BuildPrefix(info, cfg, ...)
-            local base = build(self, info, cfg, ...)
-            if type(info) ~= "table" or not info.fullKey or not T.RoleIconsOn() then return base end
-            local ok, icons = pcall(T.RolePrefix, info.fullKey)
-            if not ok or icons == "" then return base end
-            return base ~= "" and (icons .. " " .. base) or icons
-        end
-    end
+-- ChatTweaks:_BuildPrefix hands its prefix to this: the role icons in front (cleanup C4b, Roster; wrapped before).
+function T.Prefix(info, base)
+    if type(info) ~= "table" or not info.fullKey or not T.RoleIconsOn() then return base end
+    local ok, icons = pcall(T.RolePrefix, info.fullKey)
+    if not ok or icons == "" then return base end
+    return base ~= "" and (icons .. " " .. base) or icons
 end
 
 -- Settings > Chat > Guild chat, under the alt tag switches (patched into UI/SettingsPanel.lua's chat page).

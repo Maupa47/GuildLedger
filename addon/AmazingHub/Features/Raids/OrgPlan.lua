@@ -884,21 +884,15 @@ function Plan.HasMySeat(raid)
 end
 AmazingHub.OrgHideEvent = function(e) local ok, hide = pcall(Plan.HideEvent, e); return ok and hide or false end
 
--- The upcoming list (next raid, dashboard, digest) leaves those events out; the month view does too
--- (a patch of Features/Raids/CalendarPanel.lua).
-do
-    local Cal = AmazingHub.Calendar
-    if Cal and type(Cal.GetUpcoming) == "function" and not Cal.packSeatsOnly then
-        Cal.packSeatsOnly = true
-        local upcoming = Cal.GetUpcoming
-        function Cal:GetUpcoming(...)
-            local list, out = upcoming(self, ...), {}
-            for _, e in ipairs(list) do
-                if not AmazingHub.OrgHideEvent(e) then out[#out + 1] = e end
-            end
-            return out
-        end
+-- The upcoming list (next raid, dashboard, digest) leaves those events out (Calendar:GetUpcoming hands its list to
+-- Plan.Upcoming; cleanup C4b, Raids, it wrapped it before); the month view does too (a patch of
+-- Features/Raids/CalendarPanel.lua).
+function Plan.Upcoming(list)
+    local out = {}
+    for _, e in ipairs(list) do
+        if not AmazingHub.OrgHideEvent(e) then out[#out + 1] = e end
     end
+    return out
 end
 
 return Plan

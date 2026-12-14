@@ -2681,6 +2681,8 @@ end
 
 -- When trade window opens, try to auto-add pending items
 function LootMaster:OnTradeShow()
+    -- Amazing Hub: the winner found by the whole name, items put in by hand-pick (Features/Raids/RaidFixes.lua)
+    if AmazingHub.RaidFixes and AmazingHub.RaidFixes.TradeShow then return AmazingHub.RaidFixes.TradeShow(self) end
     local tradeName = UnitName("NPC") or GetUnitName("NPC", false)
     if AmazingHub.Compat.IsSecret(tradeName) then return end  -- who the trade is with cannot be read
     if not tradeName then
@@ -2715,6 +2717,10 @@ end
 
 -- When trade completes, mark pending items as received
 function LootMaster:OnTradeAcceptUpdate(playerAccepted, targetAccepted)
+    -- Amazing Hub: what was handed over is delivered (Features/Raids/RaidFixes.lua)
+    if AmazingHub.RaidFixes and AmazingHub.RaidFixes.TradeAccepted then
+        return AmazingHub.RaidFixes.TradeAccepted(self, playerAccepted, targetAccepted)
+    end
     if playerAccepted == 1 and targetAccepted == 1 then
         local tradeName = TradeFrameRecipientNameText and TradeFrameRecipientNameText:GetText()
         if not tradeName then return end

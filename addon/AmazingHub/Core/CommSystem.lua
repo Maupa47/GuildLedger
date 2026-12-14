@@ -707,6 +707,8 @@ function CommSystem:_Answer()
             end)
         end
     end)
+    -- Amazing Hub: an officer also sends the raid relay and digest (Features/Raids/Org.lua)
+    if AmazingHub.Org and AmazingHub.Org.Answered then AmazingHub.Org.Answered() end
 end
 
 ----------------------------------------------------------------------

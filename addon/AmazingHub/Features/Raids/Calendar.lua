@@ -382,6 +382,8 @@ function Calendar:GetUpcoming(includePast)
         end
     end
     table.sort(list, function(a, b) return (a.when or 0) < (b.when or 0) end)
+    -- Amazing Hub: without the events the raid organisation hides (Features/Raids/OrgPlan.lua)
+    if AmazingHub.OrgPlan and AmazingHub.OrgPlan.Upcoming then return AmazingHub.OrgPlan.Upcoming(list) end
     return list
 end
 

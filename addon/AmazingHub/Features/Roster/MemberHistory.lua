@@ -345,11 +345,17 @@ end
 
 -- When the member's current passage started, and whether that is only when AmazingHub saw them; nil when
 -- they are not a member as far as the history knows (or it does not know when).
-function MemberHistory:JoinedAt(key)
+local function joinedAt(self, key)
     local s = self:Stints(key)
     local last = s[#s]
     if last and last.leftAt == nil and last.joinAt then return last.joinAt, last.joinEst == true end
     return nil
+end
+function MemberHistory:JoinedAt(key)
+    local t, est = joinedAt(self, key)
+    -- Amazing Hub: GuildLedger's join date where the game's is missing or later (Features/Roster/Joined.lua)
+    if AmazingHub.PackJoined and AmazingHub.PackJoined.JoinedAt then return AmazingHub.PackJoined.JoinedAt(self, key, t, est) end
+    return t, est
 end
 
 -- Days in the guild over every passage (an open one counts to `now`), and how many passages; days nil
