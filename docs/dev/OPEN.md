@@ -295,4 +295,7 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   `PackTour.Start`/`MaybeStart` for a guest, and LootPack's `/amazing` command. Not checked in game: guest mode's
   hidden title-row box (tests only, `hub_guest.lua`). The test frames for the whole hub are now in two copies
   (`hub_frames.lua` for Search and Tour, its older twin inside `hub_pack_hooks.lua`): join them when a later step
-  touches Pack's test.
+  touches Pack's test. Seen by the review, older than the cleanup, left alone: a guest who types `/amazing search ma`
+  gets the result list under the title-row box guest mode hid (`PackSearch.Open` fills the hidden box; for Roster's
+  step: fall back to the original search window, or nothing, for a guest); and `Wire.Input` would take the top and
+  bottom margins of a multi-line field whose hint says "search" (none exists).
