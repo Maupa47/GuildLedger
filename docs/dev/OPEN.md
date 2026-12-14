@@ -242,5 +242,5 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   `dashboard-countdown.lua` `UI/AchievementsPanel.lua`), so what follows in them never runs, the moved paths included:
   drop those loads in C4b and update the baseline with what they then show.
   `test_every_hub_path_fits_in_an_error_message` caps hub paths at 52 characters (stock Lua 5.1); whether the Forever
-  client cuts paths at all is unmeasured: CF7. Shown in full: the cap can go. Starts with `...`: keep the cap and let
-  `FeatureOf` also match a cut path.
+  client cuts paths at all was measured in CF7 (2026-12-14): a 59-character path showed in full, so the client does
+  not cut at 52. Its real limit is unknown: the cap stays as a safe margin; relax it only if a longer path is needed.
