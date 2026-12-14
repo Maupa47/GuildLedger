@@ -36,7 +36,8 @@ the original hub's feature files and panels (the folders interleave), with `Data
 that needs them. Our own files are the TOC's last part, under the comment `# Amazing Forever Guild Pack (our own
 files)`; a new one goes there. `.luacheckrc` lints every hub file but `Libs/`, `Locales/`, `Data/` and `Inbox.lua`
 (since cleanup C6; upstream's too); CI fails on a warning not in `tools/luacheck-baseline.txt`
-(`tools/luacheck-baseline.py`). The pack zip leaves out the feature READMEs (`tools/package-collector.ps1`). A file's
+(`tools/luacheck-baseline.py`; a lower count asks for `--update`). With luacheck on the PATH the edit hook reports
+every warning of the file, old ones too: compare with the baseline. The pack zip leaves out the feature READMEs (`tools/package-collector.ps1`). A file's
 place in the TOC sequence changes only with a test that loads it in the new order.
 
 **New work** (cleanup C6): a new feature gets a folder under `Features/`, a `README.md`, a test file, a

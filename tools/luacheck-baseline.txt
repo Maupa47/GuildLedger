@@ -576,6 +576,57 @@ addon/AmazingHub/UI/Window.lua W113 UIDropDownMenu_AddButton 1
 addon/AmazingHub/UI/Window.lua W113 UIDropDownMenu_CreateInfo 1
 addon/AmazingHub/UI/Window.lua W113 UIDropDownMenu_Initialize 1
 addon/AmazingHub/UI/Window.lua W212 5
+addon/AmazingHubDev/Db.lua W111 SLASH_AMAZINGHUBDB1 1
+addon/AmazingHubDev/Db.lua W113 AmazingHub 3
+addon/AmazingHubDev/Db.lua W113 C_TooltipInfo 1
+addon/AmazingHubDev/Db.lua W113 GetInstanceInfo 1
+addon/AmazingHubDev/Db.lua W113 GetLootSlotLink 1
+addon/AmazingHubDev/Db.lua W113 GetLootSourceInfo 2
+addon/AmazingHubDev/Db.lua W113 GetNumTrainerServices 2
+addon/AmazingHubDev/Db.lua W113 GetTrainerServiceInfo 1
+addon/AmazingHubDev/Db.lua W113 GetTrainerServiceSkillReq 1
+addon/AmazingHubDev/Db.lua W631 1
+addon/AmazingHubDev/Dev.lua W111 AmazingHubDevFeatures 1
+addon/AmazingHubDev/Fix.lua W111 AmazingHubDevFix 1
+addon/AmazingHubDev/Fix.lua W113 AmazingHub 1
+addon/AmazingHubDev/Fix.lua W213 3
+addon/AmazingHubDev/Fix.lua W631 20
+addon/AmazingHubDev/FixUI.lua W111 SLASH_AMAZINGHUBFIX1 1
+addon/AmazingHubDev/FixUI.lua W113 AmazingHub 9
+addon/AmazingHubDev/FixUI.lua W113 AmazingHubDevFix 1
+addon/AmazingHubDev/FixUI.lua W113 UIParent 1
+addon/AmazingHubDev/FixUI.lua W113 UISpecialFrames 1
+addon/AmazingHubDev/FixUI.lua W211 1
+addon/AmazingHubDev/Kit.lua W111 AmazingHubDevKit 1
+addon/AmazingHubDev/Kit.lua W113 AmazingHub 5
+addon/AmazingHubDev/Kit.lua W113 UIParent 1
+addon/AmazingHubDev/Kit.lua W631 3
+addon/AmazingHubDev/Lab.lua W111 AmazingHubDevDB 1
+addon/AmazingHubDev/Lab.lua W111 AmazingHubDevLab 1
+addon/AmazingHubDev/Lab.lua W112 AmazingHubDB 1
+addon/AmazingHubDev/Lab.lua W113 AmazingHub 25
+addon/AmazingHubDev/Lab.lua W113 AmazingHubDB 6
+addon/AmazingHubDev/Lab.lua W113 AmazingHubDevDB 2
+addon/AmazingHubDev/Lab.lua W113 BugGrabber 1
+addon/AmazingHubDev/Lab.lua W113 C_AddOns 1
+addon/AmazingHubDev/Lab.lua W113 C_CVar 3
+addon/AmazingHubDev/Lab.lua W113 CloseDropDownMenus 2
+addon/AmazingHubDev/Lab.lua W113 GetBuildInfo 3
+addon/AmazingHubDev/Lab.lua W113 InCombatLockdown 4
+addon/AmazingHubDev/Lab.lua W113 InputUtil 3
+addon/AmazingHubDev/Lab.lua W113 ToggleWorldMap 4
+addon/AmazingHubDev/Lab.lua W113 UnitGUID 2
+addon/AmazingHubDev/Lab.lua W631 26
+addon/AmazingHubDev/OrgBench.lua W111 SLASH_AMAZINGHUBORGBENCH1 1
+addon/AmazingHubDev/OrgBench.lua W113 AmazingHub 2
+addon/AmazingHubDev/OrgBench.lua W631 2
+addon/AmazingHubDev/StyleProbe.lua W111 AmazingHubDevStyleProbe 1
+addon/AmazingHubDev/StyleProbe.lua W113 AmazingHub 7
+addon/AmazingHubDev/StyleProbe.lua W113 C_Texture 2
+addon/AmazingHubDev/StyleProbe.lua W113 GetBuildInfo 2
+addon/AmazingHubDev/StyleProbe.lua W113 UIParent 1
+addon/AmazingHubDev/StyleProbe.lua W311 2
+addon/AmazingHubDev/StyleProbe.lua W631 2
 addon/GuildLedger/API.lua W631 2
 addon/GuildLedger/Chat.lua W211 1
 addon/GuildLedger/Compat.lua W113 C_AddOns 1

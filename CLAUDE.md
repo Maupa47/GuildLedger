@@ -80,7 +80,7 @@ More: `README.md` (overview, settings files). What runs now and what is next: `S
 - All tests, no game needed: `python -m pytest addon/tests companion/tests bot/tests tools/tests -q`.
   While working run only the folder you touched; all four before saying a change is done.
 - After a Lua edit a hook checks the file (`.claude/hooks/lint_lua.py`: `luacheck` if installed, else a syntax
-  check). CI runs luacheck 1.2.0 on GuildLedger and the hub's `Core/`, `UI/`, `Features/`: the warnings of
+  check). CI runs luacheck 1.2.0 on GuildLedger, `AmazingHubDev` and the hub's `Core/`, `UI/`, `Features/`: the warnings of
   2026-12-14 are allowed (`tools/luacheck-baseline.txt`), a new one fails (`python tools/luacheck-baseline.py`;
   `LUACHECK` = the program's path on a PC without it on the PATH).
 - **New work in the hub:** a new feature gets a folder under `Features/`, a `README.md`, a test file, a

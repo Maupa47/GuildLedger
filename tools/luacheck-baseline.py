@@ -1,6 +1,7 @@
 """Luacheck with a baseline (cleanup C6): the warnings that exist today are allowed, a new one fails.
 
-Checked: addon/GuildLedger and the hub's Features/, Core/ and UI/ (upstream's files and ours), with the repository's
+Checked: addon/GuildLedger, addon/AmazingHubDev and the hub's Features/, Core/ and UI/ (upstream's files and ours), with the
+repository's
 .luacheckrc. The baseline (tools/luacheck-baseline.txt) counts warnings per file and per kind, not per line, so
 moving code inside a file changes nothing. Warnings about globals (W1xx) are counted per file, kind AND name: a file
 that reads `strlower` 81 times cannot swap one read for an invented API unnoticed (CLAUDE.md hard rule 1).
@@ -26,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "tools" / "luacheck-baseline.txt"
-TARGETS = ["addon/GuildLedger", "addon/AmazingHub/Features", "addon/AmazingHub/Core", "addon/AmazingHub/UI"]
+TARGETS = ["addon/GuildLedger", "addon/AmazingHubDev", "addon/AmazingHub/Features", "addon/AmazingHub/Core", "addon/AmazingHub/UI"]
 LINE = re.compile(r"^(?P<path>.+?):(?P<line>\d+):(?P<col>\d+)(?:-\d+)?: \((?P<code>[WE]\d+)\) (?P<msg>.*)$")
 HEADER = (
     "# luacheck baseline (cleanup C6): warnings allowed today, per file, kind (and global name for W1xx).\n"

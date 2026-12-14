@@ -2,9 +2,9 @@ std = "lua51"
 max_line_length = 120
 
 -- What is checked: GuildLedger, the developer addon, the tests' Lua and the whole hub, upstream's files (GuildOS
--- 1.40.0) and ours alike (cleanup C6, 2026-12-14; before it only our own hub files, listed one by one). Warnings
--- that existed on that day are allowed by tools/luacheck-baseline.py (tools/luacheck-baseline.txt); CI fails on a
--- new one. Lua files only: a folder pattern alone ("companion/**") would make luacheck read every file in it.
+-- 1.40.0) and ours alike (cleanup C6, 2026-12-14; before it only our own hub files, listed one by one). CI runs
+-- tools/luacheck-baseline.py on GuildLedger, the developer addon and the hub's Core/, UI/, Features/: the warnings of
+-- that day are allowed (tools/luacheck-baseline.txt), a new one fails. The tests' and companion's Lua only by hand. Lua files only: a folder pattern alone ("companion/**") would make luacheck read every file in it.
 -- luacheck applies exclude_files before include_files, also to a single file named on the command line (the edit
 -- hook, .claude/hooks/lint_lua.py).
 include_files = { "addon/GuildLedger/**/*.lua", "addon/AmazingHubDev/**/*.lua", "addon/AmazingHub/**/*.lua",

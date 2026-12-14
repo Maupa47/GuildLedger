@@ -121,8 +121,8 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/archive/clean
   `docs/dev/DECISIONS.md` (never rewritten), `COMPAT_REPORT.md`, `cleanup-baseline.md`. Our hub files are now
   `addon/AmazingHub/UI/<same name>`; the script is `docs/dev/archive/rebrand-hub.py.txt`. C5 moved the audits
   to `docs/dev/archive/` (history, not rewritten).
-- C2/C6: luacheck warnings are not fixed (a cleanup changes no code). Since C6 CI runs luacheck 1.2.0 on GuildLedger
-  and the whole hub's `Core/`, `UI/`, `Features/` and allows the 2033 warnings of 2026-12-14
+- C2/C6: luacheck warnings are not fixed (a cleanup changes no code). Since C6 CI runs luacheck 1.2.0 on GuildLedger,
+  `AmazingHubDev` and the whole hub's `Core/`, `UI/`, `Features/` and allows the 2204 warnings of 2026-12-14
   (`tools/luacheck-baseline.txt`): about 1060 reads of client globals not listed in `.luacheckrc` (nearly all in
   upstream's files; each one to be checked against hard rule 1 before it is listed), about 750 unused arguments, 190
   shadowed `self`s, a few unused locals and long lines; no error. A fix lowers a count: then
