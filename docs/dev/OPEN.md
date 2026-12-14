@@ -310,12 +310,11 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   link (next). The three expected-fail checks' dead loads (`window-shell`, `roster-table`, `dashboard-countdown`) all
   stand after each check's first failure (lines 388, 275 and 44), so dropping them changes nothing in the baseline: left
   as they are, with their comments. Still open:
-  - **The website link** (decision 2026-12-12): move the Raid night's stepper and invite steps into Org, then delete
-    `Inbox.lua`, `Features/Web/` (CompanionExport, CompanionImport, SiteLoot, WebPanel) and `Look.lua`, and the checks
-    that test them (37 check scripts load a Web file: drop only the load where another feature is tested). On a second
-    branch stacked on `cleanup/c4b-6-rest`, its own pull request; a whole-hub test of the Invite path first.
-    **Inventory (2026-12-14, before any edit): more than the Invite button stands on these files**, so the admin
-    decides again before the deletion. `CompanionImport` also carries `/amazing roster` and `/amazing raid start`
+  - **The website link stays** (admin's choice, DECISIONS 2026-12-14; it replaces part 2 of the 2026-12-12 decision):
+    `Inbox.lua`, `Features/Web/` (CompanionExport, CompanionImport, SiteLoot, WebPanel) and `Look.lua` keep their
+    places, the Web tab stays hidden, the Raid night's Invite button keeps using WebPanel's stepper. Should it ever go,
+    the inventory below is the map. **Inventory (2026-12-14, before any edit): more than the Invite button stands on
+    these files**. `CompanionImport` also carries `/amazing roster` and `/amazing raid start`
     (`Core/Commands.lua`), the Now page's raid button (`Features/Now/Agora.lua`), the login raid prompt
     (`Features/Now/Digest.lua`, `Core/Core.lua`), the calendar's and raid plan's site data, the cores from the
     companion or **pasted** (`CoreManager.lua`; `UI/FeaturePanels.lua` `ShowImportPopup` is the only paste box),

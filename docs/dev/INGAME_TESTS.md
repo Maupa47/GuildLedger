@@ -1599,3 +1599,5 @@ weeks"): CU11 and CU12 need a raid evening, so this pull request waits for one.
 
 Not covered in game: a guest of another guild who is an officer there (tests only, `addon/tests/hub_guest_hooks.lua`
 section 3), and a guest's answer to a published plan (P11-10 covers it with a second player).
+
+Result: CU1 to CU13 all passed (admin, 2026-12-14: "all tests passed", on the `cleanup/c4b-6-rest` build).
