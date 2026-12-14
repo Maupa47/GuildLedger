@@ -31,7 +31,7 @@ bot then holds chat 60 s before posting.
    [docs/addon/HUB_AUDIT.md](docs/addon/HUB_AUDIT.md) "Removed in cleanup C3"); step 5 (the C3 docs) merged (PR #13).
    Still open from C3: the two-client test (OPEN.md section 4). C4a (the hub's files in folders by feature, moves
    only; table [docs/dev/archive/C4-moves.md](docs/dev/archive/C4-moves.md)) built on `cleanup/c4a-moves`, not
-   pushed: waits for the in-game checks CF1 to CF6 (INGAME_TESTS.md), then pull request. Next: C4b (untangle, one
+   pushed: waits for the in-game checks CF1 to CF7 (INGAME_TESTS.md), then pull request. Next: C4b (untangle, one
    feature per pull request; Raids last). Nothing from C2 to C4 goes to
    CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
    defaults: the hidden loot models stay, GLMeterProbe went in C3 step 4, the large hub files stay whole.
