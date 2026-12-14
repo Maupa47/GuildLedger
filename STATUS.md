@@ -34,9 +34,11 @@ bot then holds chat 60 s before posting.
    feature per pull request; Raids last): step 1, Compat (the window's named hook `UI:OnMainWindow`), merged
    (PR #15). Step 2, Style (the Classic look's steps inside the functions they follow, `Style:After`; the art probe
    in the developer addon), merged (PR #16). Step 3, Pack (Pack wraps nothing: each function calls Pack's step by
-   name), merged (PR #17). Steps 4 and 5, Search and Tour together (admin's choice), on `cleanup/c4b-4-search-tour`:
-   they wrap nothing either; a Classic search field keeps room for its "×"; CT1 to CT12 passed in game, pull request
-   open. Nothing from C2 to C4 goes to
+   name), merged (PR #17). Steps 4 and 5, Search and Tour (a Classic search field keeps room for its "×"), merged
+   (PR #18). The rest in one go (admin's choice: Crafts, Loot, Raids, Roster with guest mode, Now), on
+   `cleanup/c4b-6-rest`: no file of ours wraps another file's function any more; in-game round CR1 to CR12 to run,
+   then the pull request. Next: the website link's removal (with the Invite stepper moved into Org), on its own
+   branch and pull request. Nothing from C2 to C4 goes to
    CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
    defaults: the hidden loot models stay, GLMeterProbe went in C3 step 4, the large hub files stay whole.
 2. **Bot and companion to the current version:** deploy the bot (`.\tools\deploy.ps1`), then push the tag of the

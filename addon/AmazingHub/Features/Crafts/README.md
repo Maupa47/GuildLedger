@@ -9,6 +9,10 @@ item is, where it drops (seen by members and shared), what a trainer teaches.
 `Materials.lua`, `OrderWhisper.lua`, `ItemCatalog.lua`, `RecipeSkill.lua`, `TrainerSeen.lua`, `DropSeen.lua`,
 `ItemDB.lua`, `ItemCard.lua`, `DropShare.lua`.
 
+**Joined to the rest** (cleanup C4b, wraps nothing; `test_no_feature_folder_wraps_a_function_of_another_file`):
+`CraftOrders:Place` calls `PackOrderWhisper.Tell` (the whisper to the crafter); the order screen's detail
+(`CraftOrdersPanel.lua`) calls `PackMaterials.Decorate` (the bank's count of each material) at both of its ends.
+
 **Saved data** (in `AmazingHubDB`, per guild unless said): `recipes`, `recipeScanTimes`, `professions`, `craftOrders`,
 `craftReagents`, `craftYield`, `packSeen`.
 

@@ -301,3 +301,27 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   bottom margins of a multi-line field whose hint says "search" (none exists).
   Order on the window's OnShow, changed and harmless: the tour's hook now comes before ServerClock's (it came after);
   the tour's only schedules its start 0.3 seconds later, the clock's only updates its text.
+- C4b, the rest (2026-12-14, Crafts, Loot, Raids, Roster with guest mode, Now; one pull request at the admin's request):
+  **no file of ours wraps or replaces another file's function any more** (`addon/tests/test_hub_wraps.py`:
+  `STILL_WRAPPED` is empty, and `wrappers_in` runs over every feature folder; the five original-hub helpers it reports
+  are first definitions, listed there). Each feature's README says what calls it ("Joined to the rest"). Corrections to
+  earlier rows: `Features/Roster/Look.lua` is not dead: `Core/Core.lua`'s module list starts it, it reads the look in
+  the barber's chair, sends it with the member data and prints a line about the guild website; it goes with the website
+  link (next). The three expected-fail checks' dead loads (`window-shell`, `roster-table`, `dashboard-countdown`) all
+  stand after each check's first failure (lines 388, 275 and 44), so dropping them changes nothing in the baseline: left
+  as they are, with their comments. Still open:
+  - **The website link** (decision 2026-12-12): move the Raid night's stepper and invite steps into Org, then delete
+    `Inbox.lua`, `Features/Web/` (CompanionExport, CompanionImport, SiteLoot, WebPanel) and `Look.lua`, and the checks
+    that test them (37 check scripts load a Web file: drop only the load where another feature is tested). On a second
+    branch stacked on `cleanup/c4b-6-rest`, its own pull request; a whole-hub test of the Invite path first.
+  - Splitting the large files (C4b item 4: `Org.lua`, `OrgPlan.lua`, `SettingsPlus.lua`): not done; only at a real seam.
+  - The C3 leftovers that said "C4": Trials has no home (admin's choice: Leadership or Roster), the Now page's
+    Recruitment card (removing it shifts the card numbers), GuildChat's alliance parts and switched-off logging, the
+    unused `Compat` functions (`GetShownMapID`, `SetShownMapID`, `GetWorldMapCanvas`, `GetWorldMapFrame`, `GetMapName`,
+    `JoinChannel`, `ChannelId`, `LeaveChannel`, `ConnectedRealms`), the third copy of the version compare
+    (`Features/Roster/RosterFrame.lua`).
+  - The whole-hub test frames in two copies (`hub_frames.lua`, its twin in `hub_pack_hooks.lua`), and a guest's
+    `/amazing search ma` filling the hidden title-row box (from the Search row above).
+  - Mutation runs that survived, harmless: a `return nil` at a function's end (`Guest.Outbound`), and two lines moved
+    word for word that no test reached before either (the 20-guest cap in `Guest.Published`, the tab refresh when a
+    guest's window is made).

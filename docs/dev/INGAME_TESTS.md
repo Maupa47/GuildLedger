@@ -1571,3 +1571,30 @@ Not covered in game: guest mode hides the title-bar box and switches the tour of
 (unchanged; `addon/tests/hub_guest.lua`).
 
 Result: CT1 to CT12 all passed (admin, 2026-12-14, on the `cleanup/c4b-4-search-tour` build installed with `install.ps1 -Copy`), the title row compared with screenshot T1.
+
+
+## Cleanup C4b rest: Crafts, Loot, Raids, Roster (with guest mode) and Now: their steps inside the functions they follow (2026-12-14)
+
+On the build from branch `cleanup/c4b-6-rest`. In code: the craft orders, the loot pack, the raid organisation and its
+fixes, the roster's names, join dates and chat tags, guest mode, the Now page and the server clock no longer patch other
+parts of the hub from outside; each of those parts now calls their step by name, at the same point. Nothing should
+behave differently. Done in one go at the admin's request, the raid features included (the plan said "after the raid
+weeks"): CR8 and CR9 need a raid evening.
+
+| # | Do | Expect |
+|---|---|---|
+| CR1 | Close the game. In PowerShell in the repository folder run `.\tools\install.ps1 -Copy`. Start the game, log in, type `/console scriptErrors 1`, then `/reload` | no Lua error |
+| CR2 | Type `/amazing` | the hub opens on the Now page with your widgets in the same order as before; at the bottom, beside the version, the server time (it changes with the minute) |
+| CR3 | Open **Roster**, click a member who joined a while ago | their card shows the join date as before; guildmates' names in the list as before (a surname in full) |
+| CR4 | Write a line in guild chat (`/g hello`) and watch a guildmate's line | the chat tags in front of the lines as on the old build (if you use them) |
+| CR5 | **Raids** > **Organisation** > **My sign-up**: look at the line under the form, then click **Save** without changing anything | the line reads as before ("Saved. Received by …" or "Saved. Not received by an officer yet …"); after Save it says Saved again; no error |
+| CR6 | **Raids** > **Calendar** | the coming raid nights listed as before, a published week's raids among them |
+| CR7 | **Loot** > **Rules**; then type `/amazing wishlist` | "You have N points" and the rules in plain words (as L3-1); the command answers "Not part of this guild's loot rules." |
+| CR8 | **Crafts**: open a recipe that needs a material the guild bank holds. If a crafter is online: pick **To <name> only** and **Send order** | each material carries "· bank N" after its name as before; the crafter gets one whisper about the order |
+| CR9 | Raid evening, as master looter (officer): open a roll, let a raider answer, **End now**, **Award**; then a bind-on-equip item to a player with a surname and open a trade with them (L3-6, RE-8a) | the line above Award: "X pays N points: …"; the award charges exactly that; the item sits in your side of the trade by itself |
+| CR10 | Raid evening: **Raids** > **Organisation** > **Raid night**, the **Invite** button | it invites the planned players, as before |
+| CR11 | Only if you have a character outside the guild (as P11-1 and P11-2): log in on it, press **J**, then type `/amazing` | J opens the game's own window; the hub opens on Raids > Organisation with only Raids and Loot; no search field; no wizard, no tour, no Lua error. Back on your guild character: everything as before |
+| CR12 | Type `/amazing errors`; then run the whole `docs/dev/SMOKE_TEST.md` round | nothing new since login apart from the two known kinds (OPEN.md section 2); every smoke step as written there |
+
+Not covered in game: a guest of another guild who is an officer there (tests only, `addon/tests/hub_guest_hooks.lua`
+section 3), and a guest's answer to a published plan (P11-10 covers it with a second player).

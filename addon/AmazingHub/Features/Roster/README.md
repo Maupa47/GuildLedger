@@ -9,6 +9,13 @@ one player in a raid, and guest mode for players of other guilds.
 `GuildAnalytics.lua`, `NoteCommand.lua`, `LevelQuery.lua`, `OfficerSheet.lua`, `RosterFrame.lua`, `MemberDetail.lua`,
 `AltDepartureDialog.lua`; ours `ChatTag.lua`, `Joined.lua`, `Guest.lua`, `Names.lua`.
 
+**Joined to the rest** (cleanup C4b, wraps nothing): `MemberHistory:JoinedAt` calls `PackJoined.JoinedAt`;
+`ChatTweaks:_BuildPrefix` calls `ChatTag.Prefix`; `Compat.UnitIdentity` calls `Names.Identity`, and the loot screens
+and points call `Names` (`AwardName`, `Typed`, `GuestStanding`, `LootTable`, `Tidy`, `Key`). Guest mode is asked by
+name wherever it changes something for a guest (the list heads `Guest.lua`'s last part): Org, the raid plan, the chat
+guard (`Guest.Outbound`), member data (`Guest.FromGuild`), the window's tabs, J, the wizard, the tour and the loot
+sub-tabs. Tests: `hub_guest_hooks.lua` (on the whole hub).
+
 **Saved data** (in `AmazingHubDB`, per guild unless said): `altLinks`, `officerNotes`, `rosterLog`, `memberHistory`,
 `chatTweaks` (with Pack), `noteCommand`; account-wide `AmazingHubDB.accountChars`, `altPending`, `altDeclined`,
 `rosterColumns`, `packGuest`. Settings: `showOffline`, `sortBy`, `sortAsc`.
@@ -19,4 +26,5 @@ one player in a raid, and guest mode for players of other guilds.
 **Checks**: `docs/dev/INGAME_TESTS.md`: 0.9.3 guests, Hub round H (H10 join dates), Raid evening (RE-8a: a name with a
 surname). `SMOKE_TEST.md` steps 6 and 7. Tests: `addon/tests/test_hub_roster.py`.
 
-`Look.lua` (appearance read in the barber's chair) is loaded but nothing calls it: a question for C4b.
+`Look.lua` reads the character's look in the barber's chair (started from `Core.lua`'s module list) and sends it with
+the member data: it only feeds the guild website, so it goes with the website link (`docs/dev/OPEN.md`).

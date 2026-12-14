@@ -6,6 +6,10 @@ the login digest ("since your last login") and the server clock in the footer.
 **Files, in load order**: the original hub's `Digest.lua`, `Agora.lua`, `Dashboard.lua`; ours `NowWidgets.lua`,
 `ServerClock.lua`.
 
+**Joined to the rest** (cleanup C4b, wraps nothing): the server clock registers with `UI:OnMainWindow`; the Now
+page (`AmazingHub:CreateNowPanel`, `Agora.lua`) hands over to `NowWidgets.Panel`. Tests: `hub_now_hooks.lua` (on the
+whole hub).
+
 **Saved data** (in `AmazingHubDB`, per guild unless said): `digest`. Settings: `nowOrder`, `nowSpan` (which widgets, in
 what order, how wide).
 

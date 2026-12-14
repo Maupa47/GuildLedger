@@ -12,6 +12,12 @@ cores, raiders, attendance, readiness and raid tools, and a card on the screen w
 `OrgPlan.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgWeek.lua`, `OrgNight.lua`, `OrgPanel.lua`, `RaidFixes.lua`,
 `RaidNews.lua`.
 
+**Joined to the rest** (cleanup C4b, wraps nothing): `DataCollector:GetBroadcastData` ends with `Org.Broadcasting`,
+`StoreReceivedData` hands over to `Org.Storing`, `CommSystem:_Answer` ends with `Org.Answered`, `Calendar:GetUpcoming`
+with `OrgPlan.Upcoming`; `CompanionImport:CanInvite` asks `OrgNight.CanInvite` first. `RaidFixes`: `Core/Compat.lua`'s
+tooltip reads call `Readable`, `TradePartner` `WholeName`; `LootMaster`'s trade events hand over to `TradeShow` and
+`TradeAccepted`. Tests: `hub_raids_hooks.lua` (on the whole hub).
+
 **Saved data** (in `AmazingHubDB`, per guild unless said): `cores`, `raidTracker`, `raiders`, `calendar`,
 `attendancePenalties`, `raidLeaderRanks`, `consumableChecks`, and `org` (inside it: `signups`, `mine`, `receipts`,
 `plans`, `news` and the `cfgDoc`, `leadsDoc`, `guestsDoc`, `statsDoc` revisions); account-wide `AmazingHubDB.orgMine`.
@@ -20,8 +26,6 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
 **Messages**: hub sync domains `org` (sign-ups, plan, answers, stats: `shared/schema.md` 5b), `event` (calendar),
 `guildcfg`; comm types `RAID_DATA`, `RAID_DELETE`, `RR`.
 
-**Checks**: `docs/dev/INGAME_TESTS.md`: Raid organisation O1 to O5, Raid evening (O6), Sign-up round 2. `SMOKE_TEST.md`
-steps 10 to 12. Tests: `addon/tests/test_hub_raids.py`.
-
-The raid night's Invite button uses the website link's stepper (`Features/Web/`); cleanup C4b (Raids, last) untangles
-that.
+**Checks**: `docs/dev/INGAME_TESTS.md`: Raid organisation O1 to O5, Raid evening (O6), Sign-up round 2.
+`SMOKE_TEST.md` steps 10 to 12. Tests: `addon/tests/test_hub_raids.py`. The raid night's Invite button still uses the
+website link's stepper (`Features/Web/`, `docs/dev/OPEN.md`).

@@ -8,6 +8,14 @@ and the loot council vote run in a raid.
 `LootRule.lua`, `LootMaster.lua`, `LootCouncil.lua`, `Points.lua`, `LootEquity.lua`, `LootWindow.lua`,
 `PointsPanel.lua`, `UI/LootCouncil.lua`; ours `WishImport.lua`, `LootPack.lua`, `LootScreens.lua`, `LootAlts.lua`.
 
+**Joined to the rest** (cleanup C4b, wraps nothing): the hub's loot functions (`Core.lua`, `LootRule.lua`,
+`LootMaster.lua`, `Points.lua`, `SoftResSystem.lua`, `WishlistSystem.lua`, `CoreManager.lua`, `LootWindow.lua`,
+`PointsPanel.lua`, `Commands.lua`) call the steps by name, in the old order: `LootPack` (`SystemsHere`, `Registering`,
+`Floor`, `Refusal`, `RefuseAward`, `GuildPointsDB`, `Cfg`, `Officer`, `NotHere`, `Command`, `ApplyDefaults`), then
+`LootScreens` (`RuleTab`, `LootTable`, `RollFrame`, `Blocked`, `RaidEndOn`), `LootAlts` (`OwnerKey`, `Entry`,
+`Earning`, `Applying`, `PayingOnce`, `PayingTonight`, `Rows`, `Synced`), and Roster's `Names` and Crafts' `ItemCard`
+where they add to a loot screen. Tests: `hub_loot_hooks.lua` (on the whole hub).
+
 **Saved data** (in `AmazingHubDB`, per guild unless said): `lootHistory`, `lootMaster`, `points`, `lootPrios`,
 `guildWishlists`, `wishlists`, `softRes` (with `softRes.distributed`). Settings: `packLoot`, `lootRuleAt`,
 `rollDuration`.
