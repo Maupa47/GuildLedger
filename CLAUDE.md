@@ -79,7 +79,13 @@ More: `README.md` (overview, settings files). What runs now and what is next: `S
 - All tests, no game needed: `python -m pytest addon/tests companion/tests bot/tests tools/tests -q`.
   While working run only the folder you touched; all four before saying a change is done.
 - After a Lua edit a hook checks the file (`.claude/hooks/lint_lua.py`: `luacheck` if installed, else a syntax
-  check). `.luacheckrc` lints our own hub files only (`HUB_OURS`), not upstream's.
+  check). CI runs luacheck 1.2.0 on GuildLedger and the hub's `Core/`, `UI/`, `Features/`: the warnings of
+  2026-12-14 are allowed (`tools/luacheck-baseline.txt`), a new one fails (`python tools/luacheck-baseline.py`;
+  `LUACHECK` = the program's path on a PC without it on the PATH).
+- **New work in the hub:** a new feature gets a folder under `Features/`, a `README.md`, a test file, a
+  `docs/dev/checks/<feature>.md` and one line in `STATUS.md`; a change to another feature goes into that feature's
+  file, not into a wrapper. No new hub file above 800 lines; every file the TOC loads lies in `Core/`, `UI/`,
+  `Features/<Name>/`, `Data/`, `Libs/` or `Locales/` (`addon/tests/test_hub_structure.py`).
 - Behaviour the game must confirm: add a numbered round to `docs/dev/checks/<feature>.md` and list
   the checks in the answer. A round whose checks all passed moves to `docs/dev/archive/checks-done-2026.md`.
 - Release: `docs/addon/CURSEFORGE.md` "Publish a new version" (pack), `docs/collection/ADMIN.md` (bot deploy,
