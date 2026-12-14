@@ -14,6 +14,17 @@ def test_settings_sections_and_world_map():
     assert _run_lua(lj, Path(__file__).with_name("hub_settings.lua"), HUB) == "ok"
 
 
+def test_pack_steps_through_the_real_functions():
+    """Cleanup C4b step 3: what Pack adds to other files' functions (chat kept quiet, clicks and commands count,
+    popups and the window in front, the chat defaults, the short tag, officers 0-3, Settings sections), checked on
+    the whole hub loaded in TOC order, whether Pack wraps those functions or they call Pack."""
+    from test_toc_load import load
+
+    lua, errors = load("AmazingHub")
+    assert errors == []
+    assert lua.execute(Path(__file__).with_name("hub_pack_hooks.lua").read_text("utf-8")) == "ok"
+
+
 def test_table_sort_flips_and_keeps_the_table_order_until_a_heading_is_clicked():
     lj = _luajit()
     lua = lj.LuaRuntime()
