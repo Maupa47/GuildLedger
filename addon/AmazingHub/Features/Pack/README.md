@@ -7,8 +7,8 @@ and sorting a table by its column heading.
 **Files, in load order**: ours `PackMigrate.lua`, `PackTweaks.lua`, `TableSort.lua`, `SettingsPlus.lua`, `Windows.lua`,
 `Links.lua`, `WhisperBox.lua`.
 
-**Saved data** (in `AmazingHubDB`, per guild unless said): `chatTweaks` (with Roster), `_packRealmMerged`. Settings:
-`packChatDefaults`, `window`.
+**Saved data** (in `AmazingHubDB`, per guild unless said): `chatTweaks` (with Roster); account-wide
+`AmazingHubDB._packRealmMerged`. Settings: `packChatDefaults`; it reads the window's `settings.window`.
 
 **Messages**: none.
 

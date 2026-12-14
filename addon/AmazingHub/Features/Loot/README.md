@@ -9,8 +9,8 @@ and the loot council vote run in a raid.
 `PointsPanel.lua`, `UI/LootCouncil.lua`; ours `WishImport.lua`, `LootPack.lua`, `LootScreens.lua`, `LootAlts.lua`.
 
 **Saved data** (in `AmazingHubDB`, per guild unless said): `lootHistory`, `lootMaster`, `points`, `lootPrios`,
-`guildWishlists`, `wishlists`, `softRes`, `distributed`. Settings: `packLoot`, `lootRuleAt`, `rollDuration`,
-`officerMaxRank`.
+`guildWishlists`, `wishlists`, `softRes` (with `softRes.distributed`). Settings: `packLoot`, `lootRuleAt`,
+`rollDuration`.
 
 **Messages**: hub sync domains `points`, `guildcfg` (the rule); comm types `LP`, `WL`. The eleven hidden loot models
 stay in the code (decision 5 of 2026-12-01).

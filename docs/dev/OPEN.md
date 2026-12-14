@@ -233,4 +233,7 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   `enUS.lua` is edited; they already named files C3 removed), the archive and DECISIONS, the cleanup plan, and the error
   stacks copied from the game into SMOKE_TEST.md and INGAME_TESTS.md. `docs/dev/CODE_MAP.md` has to be regenerated
   (`python tools/code-map.py`) after any Lua or TOC change, or `tools/tests/test_code_map.py` fails: the price of a map
-  that is never stale. Graphify is not installed (step 7 skipped; C6 step 4 decides).
+  that is never stale. Graphify is not installed (step 7 skipped; C6 step 4 decides). The error log's kinds
+  (`Features/Compat/CompatGuard.lua`) include the file path from the error stack, so after updating, an old error from a
+  moved file shows once more as a new kind in `/amazing errors` and the compat report; `FeatureOf` still names the file
+  (fixed in C4a for any folder depth, `hub_compat.lua` section 0).

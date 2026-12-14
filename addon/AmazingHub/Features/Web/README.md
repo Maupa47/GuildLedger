@@ -7,7 +7,7 @@ The link to the guild website through the companion: export for the site, the ro
 `WebPanel.lua`.
 
 **Saved data** (in `AmazingHubDB`, per guild unless said): `siteLoot`, `companionRaids`, `raidPrompted`; account-wide
-`AmazingHubDB.__companion`, `__companionAt`, `__companionSelf`. Settings: `readyMinIlvlAt`.
+`AmazingHubDB.__companion`, `__companionAt`, `__companionSelf`. It exports `readyMinIlvlAt` (Raids owns it).
 
 **Messages**: none of its own on the wire.
 

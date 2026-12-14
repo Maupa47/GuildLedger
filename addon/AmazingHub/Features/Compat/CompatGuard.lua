@@ -71,10 +71,11 @@ function G.Foreign(...)
     return out
 end
 
--- The hub file at the top of the stack, as a feature name ("CraftOrders", "Minimap").
+-- The hub file at the top of the stack, as a feature name ("CraftOrders", "Minimap"). Any depth of folders
+-- (cleanup C4a: Features/Raids/AuditPanel.lua, Features/Loot/UI/LootCouncil.lua): the file's name, as before.
 function G.FeatureOf(stack, msg)
     for _, s in ipairs({ stack or "", msg or "" }) do
-        local file = s:match("AmazingHub[/\\]%a+[/\\]([%w_]+)%.lua")
+        local file = s:match("AmazingHub[/\\][%w_/\\]-([%w_]+)%.lua")
         if file then return file end
     end
     return "unknown"

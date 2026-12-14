@@ -13,9 +13,9 @@ cores, raiders, attendance, readiness and raid tools, and a card on the screen w
 `RaidNews.lua`.
 
 **Saved data** (in `AmazingHubDB`, per guild unless said): `cores`, `raidTracker`, `raiders`, `calendar`,
-`attendancePenalties`, `raidLeaderRanks`, `consumableChecks`, `org`, `signups`, `mine`, `receipts`, `plans`, `news` and
-the `cfgDoc`, `leadsDoc`, `guestsDoc`, `statsDoc` revisions; account-wide `AmazingHubDB.orgMine`. Settings:
-`raidHUDDismissed`.
+`attendancePenalties`, `raidLeaderRanks`, `consumableChecks`, and `org` (inside it: `signups`, `mine`, `receipts`,
+`plans`, `news` and the `cfgDoc`, `leadsDoc`, `guestsDoc`, `statsDoc` revisions); account-wide `AmazingHubDB.orgMine`.
+Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
 
 **Messages**: hub sync domains `org` (sign-ups, plan, answers, stats: `shared/schema.md` 5b), `event` (calendar),
 `guildcfg`; comm types `RAID_DATA`, `RAID_DELETE`, `RR`.
