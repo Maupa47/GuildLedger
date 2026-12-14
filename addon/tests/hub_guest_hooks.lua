@@ -110,14 +110,12 @@ local off = Org.Withdraw()
 check(off and off.off and off.gc == "MAGE" and #soon > n, "a withdrawal too")
 undoSoon()
 
--- the window falls back to Raids, not Now, and has no search field
+-- the window, first made for a guest: no search field, and it falls back to Raids, not Now
 local win = UI:GetMainWindow()
-if win and win.SetActiveTab then
-  local asked, undoTab = spy(Guest, "TabKey", function(key) return key == "raids" and key or "raids" end)
-  win:SetActiveTab("home")
-  undoTab()
-  check(#asked == 1 and asked[1][1] == "home", "the window asks guest mode for the tab (new)")
-end
+check(win and win.SetActiveTab, "the window is made")
+check(win.packSearchBox and not win.packSearchBox:IsShown(), "a guest's window has no search field")
+win:SetActiveTab("home")
+check(win.activeTab == "raids", "Now becomes Raids for a guest")
 
 -- ── 3. A guest of another guild, there with an officer's rank: still no officer here, no wizard, no tour ──
 IsInGuild = function() return true end

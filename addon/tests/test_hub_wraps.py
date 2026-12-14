@@ -95,3 +95,22 @@ def test_our_files_wrap_no_function_of_another_file():
     """A step of ours runs inside the function, called by name and guarded by `if AmazingHub.<Name> then` (the
     original hub's checks load files without ours); never by keeping the function in a local and defining it again."""
     assert wrapped_by_our_files() == STILL_WRAPPED
+
+
+# what wrappers_in reports that is no wrapper: the original hub's own helpers, each defined once, in that file
+OWN_DEFINITIONS = {
+    "Crafts": ["CraftOrdersPanel.lua: function UI.WithDetail", "CraftOrdersPanel.lua: function UI.PlaceDetail"],
+    "Leadership": ["ManagementPanel.lua: UI.MakeVirtualList ="],
+    "Now": ["Agora.lua: UI.Agora ="],
+    "Roster": ["MemberDetail.lua: self.DetailFrame"],
+    "Web": ["WebPanel.lua: function UI:CreateRaidStepper"],
+}
+
+
+def test_no_feature_folder_wraps_a_function_of_another_file():
+    """Cleanup C4b: the text check of Pack, Search and Tour over every feature folder (the guard above sees only what
+    is reachable from AmazingHub and SlashCmdList, not a window's own functions)."""
+    from test_hub_pack import wrappers_in
+
+    for feature in sorted(p.name for p in (HUB / "Features").iterdir() if p.is_dir()):
+        assert wrappers_in(feature) == OWN_DEFINITIONS.get(feature, []), feature
