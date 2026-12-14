@@ -6,7 +6,7 @@
 --
 -- GuildPromote / GuildDemote / GuildUninvite are protected: the addon never
 -- calls them (ADR-0010). Each click of the Next button (a secure action
--- button, UI/BulkPanel.lua) or of a `/click AmazingHubBulkNext` macro runs the
+-- button, Features/Leadership/BulkPanel.lua) or of a `/click AmazingHubBulkNext` macro runs the
 -- game's own /gpromote, /gdemote or /gremove for ONE member, the line this
 -- module wrote for that click only (ADR-0038). Nothing here loops or runs
 -- from a timer. Where a client refuses that (WoW: Forever, or a block seen

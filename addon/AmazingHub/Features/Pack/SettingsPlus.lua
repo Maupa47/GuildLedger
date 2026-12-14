@@ -309,7 +309,7 @@ end
 
 ----------------------------------------------------------------------
 -- Member list (0.7.0, H4): a column sort mixes online and offline members unless this is on
--- (a patch makes UI/RosterFrame.lua's sort to read the setting).
+-- (a patch makes Features/Roster/RosterFrame.lua's sort to read the setting).
 ----------------------------------------------------------------------
 function Plus.BuildRoster(F)
     F:Section("Member list")

@@ -395,7 +395,7 @@ function UI:CreateProgressBar(...)
 end
 
 ----------------------------------------------------------------------
--- The guild bank's grid (a patch in UI/GuildBankPanel.lua hands each cell over): the game's slot frame
+-- The guild bank's grid (a patch in Features/Bank/GuildBankPanel.lua hands each cell over): the game's slot frame
 -- under the item, in place of the square line.
 ----------------------------------------------------------------------
 function Wire.Slot(cell)

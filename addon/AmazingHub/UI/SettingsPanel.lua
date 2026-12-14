@@ -387,7 +387,7 @@ PAGES.profile = function(F)
     end
 
     F:Section(L["Getting started"])
-    -- Amazing Hub: the guided tour (UI/Tour.lua), not the old first-run intro
+    -- Amazing Hub: the guided tour (Features/Tour/Tour.lua), not the old first-run intro
     F:Buttons({ { "Start the guided tour", function() if AmazingHub.PackTour then AmazingHub.PackTour.Restart() end end, w = 190 } })
     F:Note("The welcome tutorial: a walk through the hub's important places (/amazing tour).", { gap = 6 })
 end
@@ -495,7 +495,7 @@ PAGES.interface = function(F)
 end
 
 PAGES.chat = function(F, isOfficer)
-    -- Guild and officer chat annotations: a personal display preference (Modules/ChatTweaks.lua).
+    -- Guild and officer chat annotations: a personal display preference (Features/Roster/ChatTweaks.lua).
     local function ct() return AmazingHub.db.chatTweaks or {} end
     local function setCt(key)
         return function(checked) if AmazingHub.db.chatTweaks then AmazingHub.db.chatTweaks[key] = checked end end

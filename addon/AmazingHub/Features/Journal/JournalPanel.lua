@@ -1,9 +1,9 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - The Journal tab (issue #211, the guild website #242)
 -- This week (the guild as a whole), the guild's first clear of each new dungeon, and my own
--- milestones. No ranking of anybody. Modules/Journal.lua answers every question; this draws.
+-- milestones. No ranking of anybody. Features/Journal/Journal.lua answers every question; this draws.
 -- WoW: Forever only: the Guild tab's Journal sub-tab since issue #367, offered only where the
--- feature exists and is on (UI/CommunityPanel.lua, UI/Features.lua).
+-- feature exists and is on (Features/Guild/CommunityPanel.lua, UI/Features.lua).
 --
 -- Laid out as "Highlights with art" (#373): the week as three metric chips, each guild first as a
 -- card under its dungeon's art (the Groups tiles' own picture and crop), and my journal as a

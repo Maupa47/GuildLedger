@@ -1,7 +1,7 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - Pug Inspector UI ("Do I know this pug?")
 -- Draggable pooled-row window listing every group member with their
--- classification (Modules/PugInspector.lua). Class-coloured names, tag
+-- classification (Features/Groups/PugInspector.lua). Class-coloured names, tag
 -- text coloured by severity (banned = red), an auto-open checkbox bound to
 -- a persisted pref via the module getters/setters, and a friendly solo
 -- state. The UI holds no classification logic (Rule 10).

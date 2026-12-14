@@ -20,13 +20,13 @@ local SUBTABS = {
     { key = "ban",      label = L["Ban List"] },
     -- Amazing Hub: no Engagement (recruiting posts and addon invites are blocked on WoW: Forever)
     { key = "presets",  label = L["Presets"] },
-    -- Promote, demote or remove by rules, one member a click (issue #420): UI/BulkPanel.lua builds it.
+    -- Promote, demote or remove by rules, one member a click (issue #420): Features/Leadership/BulkPanel.lua builds it.
     { key = "bulk",     label = L["Bulk actions"] },
-    -- Who has no AmazingHub, and a reminder one member a click (issue #422): UI/RemindPanel.lua builds it.
+    -- Who has no AmazingHub, and a reminder one member a click (issue #422): Features/Leadership/RemindPanel.lua builds it.
     { key = "remind",   label = L["Without AmazingHub"] },
-    -- Join dates in the notes, the safe list, nicknames (issue #429): UI/MarksPanel.lua builds it.
+    -- Join dates in the notes, the safe list, nicknames (issue #429): Features/Leadership/MarksPanel.lua builds it.
     { key = "marks",    label = L["Notes and marks"] },
-    -- The officers' chat alerts and their rules (issues #404, #405): UI/ModAlerts.lua builds both.
+    -- The officers' chat alerts and their rules (issues #404, #405): Features/Leadership/UI/ModAlerts.lua builds both.
     { key = "alerts",   label = L["Chat alerts"] },
     { key = "alertrules", label = L["Alert rules"] },
 }
@@ -184,7 +184,7 @@ local function MakeVirtualList(holder, name, rowStep, createRow, fillRow)
     holder:HookScript("OnSizeChanged", function() list:Update() end)
     return list
 end
-UI.MakeVirtualList = MakeVirtualList   -- the bulk actions' list draws the same way (UI/BulkPanel.lua)
+UI.MakeVirtualList = MakeVirtualList   -- the bulk actions' list draws the same way (Features/Leadership/BulkPanel.lua)
 
 local function BuildRanksSub(panel)
     local note = UI:CreateText(panel,

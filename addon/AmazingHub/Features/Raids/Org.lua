@@ -1066,7 +1066,7 @@ local function wire()
 end
 wire()
 
--- Sub-tabs the pack hides (read by the patch in UI/RosterFrame.lua when the Raids tab is built; the officers'
+-- Sub-tabs the pack hides (read by the patch in Features/Roster/RosterFrame.lua when the Raids tab is built; the officers'
 -- settings can show Cores and Raiders again, after a /reload).
 -- Sessions always (admin, 2026-12-09): the recording behind it goes on, it pays the raid-night points.
 Org.HIDDEN_SUBS = { cores = true, raiders = true, signup = true, sessions = true }

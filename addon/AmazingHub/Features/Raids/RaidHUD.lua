@@ -1,5 +1,5 @@
 ----------------------------------------------------------------------
--- UI/RaidHUD.lua
+-- Features/Raids/RaidHUD.lua
 -- Floating Raid CD Tracker + Consumable Check popup
 -- Auto-shows when in raid as leader or assist
 ----------------------------------------------------------------------

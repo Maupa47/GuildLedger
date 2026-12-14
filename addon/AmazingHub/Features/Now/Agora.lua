@@ -4,7 +4,7 @@
 -- when the next raid is, what needs this player and what just happened.
 -- Every row opens the screen that owns it. Laid out as the approved sketch
 -- (#377): the column's sections have no box and a 1px rule between them,
--- the countdown is big in Mono, and the home cards (UI/Dashboard.lua) are
+-- the countdown is big in Mono, and the home cards (Features/Now/Dashboard.lua) are
 -- a grid of equal cards beside the column, or under it once the tab is
 -- narrow. The data half is frame-free, so tools/window-shell.lua tests it;
 -- tools/dashboard-layout.lua checks the layout in both styles.
@@ -438,7 +438,7 @@ function AmazingHub:CreateNowPanel(panel, win)
     panel.clock, panel.openCalendar = clock, openCal
 
     -- Iniciar raide (issue #400): while a raid of the site is in its window (Import:ButtonRaid) and this player may
-    -- lead its invites, the same button as the owner's prompt and the Web tab (UI/WebPanel.lua). Not the primary:
+    -- lead its invites, the same button as the owner's prompt and the Web tab (Features/Web/WebPanel.lua). Not the primary:
     -- that is the answer to the next event. The raid it acts on is not always the card's (an hour in, the card has
     -- moved on to the next one): then its name is said over it.
     local stepRoster, stepFor

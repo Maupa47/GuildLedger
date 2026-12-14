@@ -11,7 +11,7 @@ local UI = AmazingHub.UI
 
 AmazingHub.HIDDEN_FEATURES = { "web" }   -- recruitment went in cleanup C3 step 3d
 -- raids is on since 0.9.0 (organisation decision 21: everyone sees the Raids tab and signs up there)
--- loot is on since 0.9.0 (the guild adopted one loot system: UI/LootPack.lua)
+-- loot is on since 0.9.0 (the guild adopted one loot system: Features/Loot/LootPack.lua)
 AmazingHub.OFF_BY_DEFAULT = { trials = true }
 
 local function never() return false end

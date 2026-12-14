@@ -704,10 +704,10 @@ local function utf8Backoff(s)
 end
 
 ----------------------------------------------------------------------
--- The record UI/MemberDetail.lua expects.
+-- The record Features/Roster/MemberDetail.lua expects.
 --
 -- MemberDetail does NOT take a raw db.members entry: it needs the same merged
--- view the roster builds (UI/RosterFrame.lua), because `rank` and
+-- view the roster builds (Features/Roster/RosterFrame.lua), because `rank` and
 -- `classDisplay` come from the LIVE guild roster and are never stored in the
 -- synced member data. Passing the raw entry crashes on a nil format argument.
 --

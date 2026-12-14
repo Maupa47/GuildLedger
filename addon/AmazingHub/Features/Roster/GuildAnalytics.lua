@@ -68,7 +68,7 @@ end
 -- token here keeps Distribution pure and testable.)
 
 ----------------------------------------------------------------------
--- UI (self-contained popup — mirrors Modules/Bulletin.lua:Show())
+-- UI (self-contained popup — mirrors Features/Guild/Bulletin.lua:Show())
 ----------------------------------------------------------------------
 local BAR_MAX     = 200  -- max pixel width of a fully-filled (100%) bar
 local LABEL_WIDTH = 110  -- left column width for the dimension label

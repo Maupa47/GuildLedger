@@ -3,8 +3,8 @@
 -- Members mark themselves available for a group (roles + activities + note + TTL).
 -- Everyone sees a live board. An entry is always keyed by the comm
 -- envelope sender, so nobody can publish availability for someone else.
--- The board is drawn by the Groups tab (UI/GroupsPanel.lua, issue #341); the groups being
--- formed are Modules/Groups.lua.
+-- The board is drawn by the Groups tab (Features/Groups/GroupsPanel.lua, issue #341); the groups being
+-- formed are Features/Groups/Groups.lua.
 ----------------------------------------------------------------------
 local LFGBoard = {}
 AmazingHub.LFGBoard = LFGBoard
@@ -302,7 +302,7 @@ end
 -- board, and a repaint allocates a fresh Button per row (WoW never frees
 -- frames), so an unthrottled peer looping LFG messages leaks frames in every
 -- viewer's session. Returns true when the message must be dropped silently.
--- Same self-clearing _cd table pattern as Modules/NoteCommand.lua, so the
+-- Same self-clearing _cd table pattern as Features/Roster/NoteCommand.lua, so the
 -- table can never grow past the senders currently on cooldown.
 -- store/schedule are injectable for the self test; production passes neither.
 function LFGBoard:_RateLimited(sender, store, schedule)
@@ -502,7 +502,7 @@ end
 -- a post down and putting it back is one click each. The addon's notice goes out regardless, even if
 -- it says the same thing: a line can be dropped with no error (a rank that may not speak), and not
 -- everybody shows guild chat, so nothing here can know the line reached anyone. `line` is the whole
--- line when Modules/Groups.lua speaks for a group: one cooldown for both, so a leader cannot say two.
+-- line when Features/Groups/Groups.lua speaks for a group: one cooldown for both, so a leader cannot say two.
 function LFGBoard:_SayInGuild(role, note, acts, line)
     if not AmazingHubDevFeatures then return false end -- Amazing Hub: no group lines in guild chat (decision 7)
     local prefs, now = AmazingHub.db.lfgPrefs, GetServerTime()

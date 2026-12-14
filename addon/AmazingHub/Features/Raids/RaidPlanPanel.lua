@@ -1,7 +1,7 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - Raid Plan panel (issue #296)
 --
--- The frames for Modules/RaidPlan.lua: the whole plan of the roster in hand (loot rules, then each
+-- The frames for Features/Raids/RaidPlan.lua: the whole plan of the roster in hand (loot rules, then each
 -- boss's tasks with mine marked, and its note), and the small window with my own task when I target
 -- a boss out of combat. Built once, filled on Show: nothing here redraws on a ticker.
 ----------------------------------------------------------------------

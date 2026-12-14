@@ -38,7 +38,7 @@ local LIST_ROWS = 5
 -- hour while it can reach the site, so three days means three days of failing.
 local ACK_STALE = 3 * 24 * 60 * 60
 
--- Same shape as UI/Dashboard.lua's countdown, kept local so this panel
+-- Same shape as Features/Now/Dashboard.lua's countdown, kept local so this panel
 -- does not depend on the dashboard having been built.
 local function fmtCountdown(dt)
     if dt <= 0 then return L["now"] end
@@ -124,7 +124,7 @@ end
 
 ----------------------------------------------------------------------
 -- Can the reload-to-publish button run? Same shape as the import
--- predicates in Modules/CompanionImport.lua, and for the same reason:
+-- predicates in Features/Web/CompanionImport.lua, and for the same reason:
 -- the button and the action must not disagree about the rule.
 ----------------------------------------------------------------------
 local function canPublishNow()
@@ -242,7 +242,7 @@ end
 ----------------------------------------------------------------------
 -- The owner's prompt (issue #400): what RaidStart decided to ask, shown.
 -- The raid's name, when it starts, how many are coming, the button, and
--- Later. Built the first time, as the login digest is (Modules/Digest.lua),
+-- Later. Built the first time, as the login digest is (Features/Now/Digest.lua),
 -- and at the digest's place: it takes the digest's turn at login, and in
 -- the game it closes one still open (Digest:ShowOnLogin gives way to it).
 ----------------------------------------------------------------------

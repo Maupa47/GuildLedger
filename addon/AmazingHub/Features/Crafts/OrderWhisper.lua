@@ -3,7 +3,7 @@
 -- file, not upstream)
 --
 -- Asked by the admin in round H-b (2026-11-26). An order goes to the guild's crafters through the hub
--- (Modules/CraftOrders.lua, addon messages on GUILD), and a crafter without the hub open never hears of it. So
+-- (Features/Crafts/CraftOrders.lua, addon messages on GUILD), and a crafter without the hub open never hears of it. So
 -- when the player picks one crafter ("To <name> only") and presses Send order, that crafter also gets one
 -- whisper saying so. An order to anyone only goes into the orders list, as before. The whisper leaves from the
 -- player's own click (Forever drops chat lines an addon sends by itself), through Compat.SendWhisper, which lets
@@ -14,7 +14,7 @@ local OW = {}
 AmazingHub.PackOrderWhisper = OW
 
 -- 0.9.0 (admin, 2026-12-04): orders without a trade step. The bars on the game's trade and mail windows stay
--- away (UI/CraftOrdersPanel.lua asks this flag, docs/dev/archive/HUB_PATCHES.md section 12); who brings the materials is a
+-- away (Features/Crafts/CraftOrdersPanel.lua asks this flag, docs/dev/archive/HUB_PATCHES.md section 12); who brings the materials is a
 -- note on the order.
 AmazingHub.PackNoOrderBars = true
 

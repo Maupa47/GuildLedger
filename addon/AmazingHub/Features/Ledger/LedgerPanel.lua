@@ -10,7 +10,7 @@ local C = AmazingHub.Colors
 local REFRESH = 5 -- seconds, while the tab is shown
 local WHITE = "Interface\\Buttons\\WHITE8x8"
 
--- A text box in the hub's look (as UI/CorePanel.lua draws its inputs).
+-- A text box in the hub's look (as Features/Raids/CorePanel.lua draws its inputs).
 local function makeInput(parent, w, placeholder)
     local b = CreateFrame("EditBox", nil, parent, "BackdropTemplate")
     b:SetSize(w, 22)

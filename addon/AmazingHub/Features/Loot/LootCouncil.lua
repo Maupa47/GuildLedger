@@ -36,7 +36,7 @@
 -- of names; what a message says of who sent it is never read. One vote a member and an item: a new
 -- one replaces the old. The session's id is the roll's, so a vote for the item before is not one for
 -- this.
--- Pure of frames: the window is UI/LootCouncil.lua, and reads `View`.
+-- Pure of frames: the window is Features/Loot/UI/LootCouncil.lua, and reads `View`.
 ----------------------------------------------------------------------
 -- Not on retail, which has no master looter (ADR-0026): there the item's holder or an officer awards.
 if AmazingHub.Client.isRetail then return end

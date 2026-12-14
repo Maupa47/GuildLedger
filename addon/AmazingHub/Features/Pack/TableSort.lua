@@ -90,7 +90,7 @@ function T.Headers(id, heads, onChange)
     for _, h in ipairs(heads) do T.Header(h[1], id, h[2], h[3], onChange, h[4]) end
 end
 
--- Column values of the Professions tables (Modules/ProfDirectory.lua's rows).
+-- Column values of the Professions tables (Features/Crafts/ProfDirectory.lua's rows).
 T.PROFESSIONS = {
     recipes = {
         name = function(r) return r.name end,
@@ -107,7 +107,7 @@ T.PROFESSIONS = {
 }
 T.PROFESSIONS_NUMERIC = { skill = true, who = true }
 
--- Column values of the DKP standings (Modules/Points.lua GetStandings rows).
+-- Column values of the DKP standings (Features/Loot/Points.lua GetStandings rows).
 T.POINTS = {
     name = function(s) return s.name end,
     current = function(s) return s.current end,

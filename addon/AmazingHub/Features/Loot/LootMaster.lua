@@ -31,7 +31,7 @@ local SendChatMessage = function(...) return AmazingHub.Compat.GuardedChat(...) 
 --
 -- Since issue #336 every award keeps a record of why the winner got the item (AwardWhy, LootRule:Why),
 -- and a rule whose items a council decides opens a vote when the answers close: its messages (COPEN,
--- CMEM, CCAND, CVOTE, CTALLY, CWHO, CNO, CCLOSE) and its rules are in Modules/LootCouncil.lua.
+-- CMEM, CCAND, CVOTE, CTALLY, CWHO, CNO, CCLOSE) and its rules are in Features/Loot/LootCouncil.lua.
 ----------------------------------------------------------------------
 -- Not on retail, which is personal loot only (ADR-0026): absent there, as TBC content is elsewhere.
 if AmazingHub.Client.isRetail then return end

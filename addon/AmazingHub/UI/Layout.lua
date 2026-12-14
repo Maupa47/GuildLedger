@@ -512,7 +512,7 @@ function UI:_RegisterLayoutTests()
     -- Regression guard for the dead-close-button bug. A title bar is
     -- mouse-enabled and drag-registered across its full width, so a button
     -- that is its SIBLING sits at the same frame level and never receives
-    -- the click: the bar swallows it. UI/RosterFrame.lua had the fix
+    -- the click: the bar swallows it. Features/Roster/RosterFrame.lua had the fix
     -- inline; every other title bar was missing it, which killed every
     -- close button in the addon.
     --

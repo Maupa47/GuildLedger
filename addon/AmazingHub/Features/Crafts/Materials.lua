@@ -1,7 +1,7 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - how many of each material the guild bank holds (Amazing Forever Guild Pack 0.7.0; our own file)
 --
--- H9 (PLAN_COMMUNITY W19). The opened recipe (UI/CraftOrdersPanel.lua CreateCraftDetail) already multiplies its
+-- H9 (PLAN_COMMUNITY W19). The opened recipe (Features/Crafts/CraftOrdersPanel.lua CreateCraftDetail) already multiplies its
 -- materials by the order's quantity ("MATERIALS × N", the - and + buttons) and shows "have / need" from the
 -- player's bags. Here each material's name gets "· bank N" after it, from the last picture of the guild bank
 -- (GuildBank:CountOf; the Bank tab fills whenever a member with the hub opens the bank). Nothing when the hub

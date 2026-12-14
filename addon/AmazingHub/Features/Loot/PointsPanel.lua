@@ -387,7 +387,7 @@ function AmazingHub:BuildLootAccounts(panel)
             end
             fs:SetShown(at.shown)
         end
-        if AmazingHub.TableSort and not account then -- Amazing Hub: click a heading to sort (UI/TableSort.lua)
+        if AmazingHub.TableSort and not account then -- Amazing Hub: click a heading to sort (Features/Pack/TableSort.lua)
             AmazingHub.TableSort.Headers("dkp", { { heads.name, "name", TITLES.name },
                 { heads.cur, "current", TITLES.cur, true }, { heads.earned, "earned", TITLES.earned, true },
                 { heads.spent, "spent", TITLES.spent, true } }, refresh)

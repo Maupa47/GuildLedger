@@ -5,7 +5,7 @@ local ChatFrame_SendTell = function(...) local f = AmazingHub.PackWhisperSendTel
 -- Amazing Hub - The Groups tab (issue #341)
 -- The guild's own group finder: what is being formed and who is looking (Active), and the game's
 -- activities as tiles (Dungeons, Raids, Quests and more), each with how many groups and players it
--- has. Modules/Groups.lua and Modules/LFGBoard.lua answer; this draws and calls their methods.
+-- has. Features/Groups/Groups.lua and Features/Groups/LFGBoard.lua answer; this draws and calls their methods.
 --
 -- Activity cards (#373): the roles are the game's own icons, a group being formed is a card with its
 -- activity's art and one seat per place it has or offers, a player looking is a row with class, level
@@ -493,7 +493,7 @@ end
 
 ----------------------------------------------------------------------
 -- The notice (#378): a small card at the top of the screen that goes away by itself. Two kinds,
--- which Modules/Groups.lua decides: a guildmate formed a group I fit ("group"), or somebody asks for
+-- which Features/Groups/Groups.lua decides: a guildmate formed a group I fit ("group"), or somebody asks for
 -- a spot in mine and I do not invite whoever asks ("request"). One at a time: the newer replaces it.
 ----------------------------------------------------------------------
 local TOAST_W, TOAST_H = 300, 66
@@ -543,7 +543,7 @@ local function fitButton(b, text)
     b:SetWidth(math.max(70, math.ceil(b.label:GetStringWidth()) + 20))
 end
 
--- n = { kind, key, name, act?, need?, note?, role? }, from Modules/Groups.lua.
+-- n = { kind, key, name, act?, need?, note?, role? }, from Features/Groups/Groups.lua.
 function AmazingHub:GroupsToast(n)
     if not (n and n.kind and TOAST_SECONDS[n.kind]) then return end
     local B, G = AmazingHub.LFGBoard, AmazingHub.Groups

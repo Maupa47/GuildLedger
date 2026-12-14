@@ -73,7 +73,7 @@ end
 ----------------------------------------------------------------------
 -- Role icons in front of guild chat lines (0.9.0, admin 2026-12-04): the roles from the member's raid sign-up
 -- in their order (Org.lua), else the roles the member set in the hub (prefRoles). The game's own LFG role
--- icons (an atlas where the client lists it, the LFG sheet otherwise, as UI/GroupsPanel.lua finds them),
+-- icons (an atlas where the client lists it, the LFG sheet otherwise, as Features/Groups/GroupsPanel.lua finds them),
 -- letters where it has neither. Switch: Settings > Chat > "Role icons" (setting chatRoleIcons, off by default: admin, 2026-12-04).
 ----------------------------------------------------------------------
 T.ROLE_ATLAS = { T = "UI-LFG-RoleIcon-Tank", H = "UI-LFG-RoleIcon-Healer", D = "UI-LFG-RoleIcon-DPS" }

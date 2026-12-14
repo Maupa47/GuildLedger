@@ -134,7 +134,7 @@ Probe.EVENTS = {
     "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN", "ADDON_LOADED",
     "CALENDAR_CLOSE_EVENT", "CALENDAR_NEW_EVENT", "CALENDAR_UPDATE_ERROR", "CALENDAR_UPDATE_EVENT_LIST",   -- the game's calendar (#263)
     "MERCHANT_CLOSED", "MERCHANT_SHOW",   -- the guild bank cleanup sells at a vendor (#380)
-    "GLOBAL_MOUSE_DOWN", "GLOBAL_MOUSE_UP",   -- Amazing Hub: clicks (UI/PackTweaks.lua, Windows.lua, Links.lua)
+    "GLOBAL_MOUSE_DOWN", "GLOBAL_MOUSE_UP",   -- Amazing Hub: clicks (Features/Pack/PackTweaks.lua, Windows.lua, Links.lua)
     "LOOT_READY", "TRAINER_SHOW", "TRAINER_UPDATE",   -- Amazing Hub: the item database (DropSeen.lua, TrainerSeen.lua)
     "CHARACTER_POINTS_CHANGED", "CHAT_MSG_ADDON",
     "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER", "CHAT_MSG_SKILL", "CHAT_MSG_SYSTEM", "CHAT_MSG_WHISPER", "CLUB_MESSAGE_ADDED",

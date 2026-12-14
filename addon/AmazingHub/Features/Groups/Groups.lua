@@ -4,7 +4,7 @@
 -- asks for a spot, in a role, and only the leader hears it. A listing is always keyed by the comm
 -- envelope sender, so nobody publishes, changes or takes down somebody else's group.
 --
--- Who is looking stays Modules/LFGBoard.lua; the tab that draws both is UI/GroupsPanel.lua.
+-- Who is looking stays Features/Groups/LFGBoard.lua; the tab that draws both is Features/Groups/GroupsPanel.lua.
 -- Listings are saved (a /reload keeps the board); requests live for the session only.
 ----------------------------------------------------------------------
 local Groups = {}

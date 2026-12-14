@@ -1506,7 +1506,7 @@ end
 -- time it is asked, never from a step it remembers: a leader already in a
 -- raid of ten goes straight to the rest, or to the groups. Its label says
 -- what the next click does. The owner's prompt, the Now tab and the Web
--- tab show it (UI/WebPanel.lua); Click is what their click and
+-- tab show it (Features/Web/WebPanel.lua); Click is what their click and
 -- `/amazing raid start` call.
 ----------------------------------------------------------------------
 local RaidStart = {}
@@ -1654,7 +1654,7 @@ end
 -- time asks again. Only the inbox's raids are asked about: the owner's
 -- prompt comes from the site, not from a roster pasted by hand.
 --
--- This decides; AmazingHub:ShowRaidPrompt (UI/WebPanel.lua) shows it.
+-- This decides; AmazingHub:ShowRaidPrompt (Features/Web/WebPanel.lua) shows it.
 ----------------------------------------------------------------------
 local PROMPT_BEFORE = 30 * 60    -- seconds before the start from which a login asks
 local PROMPT_AFTER = 60 * 60     -- seconds after the start until which a login still asks

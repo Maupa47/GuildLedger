@@ -1,6 +1,6 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - Home cards
--- The Now tab's grid (UI/Agora.lua places it): six equal cards (#377, the
+-- The Now tab's grid (Features/Now/Agora.lua places it): six equal cards (#377, the
 -- approved sketch Agora.dc.html) that surface the most useful at-a-glance
 -- info: the next event and your answer, your readiness (on WoW: Forever, the
 -- countdown to the raids), the guild's pulse, recruitment, your loot and the

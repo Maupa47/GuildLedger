@@ -885,7 +885,7 @@ end
 AmazingHub.OrgHideEvent = function(e) local ok, hide = pcall(Plan.HideEvent, e); return ok and hide or false end
 
 -- The upcoming list (next raid, dashboard, digest) leaves those events out; the month view does too
--- (a patch of UI/CalendarPanel.lua).
+-- (a patch of Features/Raids/CalendarPanel.lua).
 do
     local Cal = AmazingHub.Calendar
     if Cal and type(Cal.GetUpcoming) == "function" and not Cal.packSeatsOnly then

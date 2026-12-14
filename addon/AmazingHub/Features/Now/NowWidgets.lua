@@ -19,7 +19,7 @@ local Now = {}
 AmazingHub.NowWidgets = Now
 
 local WHITE = "Interface\\Buttons\\WHITE8x8"
-local PAD, HDR_H, STACK = 12, 12, 8       -- as upstream's cards (UI/Dashboard.lua)
+local PAD, HDR_H, STACK = 12, 12, 8       -- as upstream's cards (Features/Now/Dashboard.lua)
 local BODY_TOP = PAD + HDR_H + STACK
 local GUTTER = 12
 local MIN_W = 240                         -- a widget is never narrower: fewer sit in a row instead

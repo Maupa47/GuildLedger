@@ -104,7 +104,7 @@ local function CompareVersions(a, b)
 end
 
 -- Every column the table can draw (issue #178). Which of them show, and in what order, is each
--- account's (Modules/RosterColumns.lua); Member is always first.
+-- account's (Features/Roster/RosterColumns.lua); Member is always first.
 --   label     the header; `name`, the line in the Columns panel
 --   min       narrowest the column may be drawn
 --   weight    share of any leftover width (0 = never grows past min)
@@ -472,7 +472,7 @@ function AmazingHub:CreateRaidHubPanel(container, mainFrame)
     ----------------------------------------------------------------
     -- Sub-tab definitions (Cores is officer-only)
     ----------------------------------------------------------------
-    -- Amazing Hub: Raids > Organisation comes first (UI/OrgPanel.lua)
+    -- Amazing Hub: Raids > Organisation comes first (Features/Raids/OrgPanel.lua)
     local orgPanel = MakeSubPanel()
     if AmazingHub.CreateOrgPanel then AmazingHub:SafeCall(AmazingHub.CreateOrgPanel, AmazingHub, orgPanel, mainFrame) end
     local SUBTABS = {
@@ -483,7 +483,7 @@ function AmazingHub:CreateRaidHubPanel(container, mainFrame)
         { key = "audit",     label = L["Audit"],      panel = auditPanel,   officerOnly = false },
         { key = "raidtools", label = L["Raid Tools"], panel = rtPanel,      officerOnly = false },
     }
-    -- Amazing Hub: sub-tabs the pack hides (UI/Org.lua; their data stays)
+    -- Amazing Hub: sub-tabs the pack hides (Features/Raids/Org.lua; their data stays)
     local hide = (AmazingHub.RaidSubsHidden and AmazingHub.RaidSubsHidden()) or {}
     for i = #SUBTABS, 1, -1 do
         if hide[SUBTABS[i].key] then table.remove(SUBTABS, i) end
@@ -1157,7 +1157,7 @@ function AmazingHub:CreateRosterPanel(parent, host)
     end
 
     -- The selected row is the member whose sheet a click opened (#377), and the mark goes when the
-    -- sheet closes. Hooked once, on the sheet UI/MemberDetail.lua builds on its first show.
+    -- sheet closes. Hooked once, on the sheet Features/Roster/MemberDetail.lua builds on its first show.
     function host:SelectMember(key)
         self.selectedKey = key
         local sheet = AmazingHub.DetailFrame
@@ -1298,7 +1298,7 @@ function AmazingHub:CreateRosterPanel(parent, host)
         end
 
         table.sort(members, function(a, b)
-            -- Amazing Hub: online first only by Last seen, or everywhere with the setting (H4, UI/SettingsPlus.lua)
+            -- Amazing Hub: online first only by Last seen, or everywhere with the setting (H4, Features/Pack/SettingsPlus.lua)
             if (sortBy == "lastSeen" or AmazingHub:GetSetting("rosterOnlineFirst") == true)
                 and a.isOnline ~= b.isOnline then
                 return a.isOnline
@@ -1823,7 +1823,7 @@ end
 ----------------------------------------------------------------------
 -- Columns panel (#178): a box per column this reader may show, the shown ones first and in their
 -- order with ▲▼, then the rest. Opened from the toolbar's Columns button and by a right click on
--- the header. The choice is the account's (Modules/RosterColumns.lua).
+-- the header. The choice is the account's (Features/Roster/RosterColumns.lua).
 ----------------------------------------------------------------------
 local columnsPanel
 local PANEL_TOP, PANEL_ROW, PANEL_BOTTOM = 58, 22, 46

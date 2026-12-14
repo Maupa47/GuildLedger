@@ -1089,7 +1089,7 @@ end
 
 ----------------------------------------------------------------------
 -- Alt-click an item (bags, chat, the bank): its recipe opens in the Crafts tab, ready to order.
--- Not for a master looter, whose Alt-click on a bag item starts a roll (Modules/LootMaster.lua),
+-- Not for a master looter, whose Alt-click on a bag item starts a roll (Features/Loot/LootMaster.lua),
 -- nor while a window that has its own use for the click is open: Auctionator and others sell
 -- or post the item on an Alt-click (#415). Settings turns the shortcut off ("altClickCrafts").
 ----------------------------------------------------------------------

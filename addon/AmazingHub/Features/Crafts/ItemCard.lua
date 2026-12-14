@@ -124,7 +124,7 @@ function K.Show(id)
 end
 
 ----------------------------------------------------------------------
--- Loot > Items (a patch puts the sub-tab into UI/LootWindow.lua)
+-- Loot > Items (a patch puts the sub-tab into Features/Loot/LootWindow.lua)
 ----------------------------------------------------------------------
 local ROW_H = 20
 

@@ -1,7 +1,7 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - join dates from GuildLedger (Amazing Forever Guild Pack 0.7.0; our own file, not upstream)
 --
--- H10 (PLAN_COMMUNITY W21). The hub's member history (Modules/MemberHistory.lua, officers only) knows when a
+-- H10 (PLAN_COMMUNITY W21). The hub's member history (Features/Roster/MemberHistory.lua, officers only) knows when a
 -- member joined only when an officer's hub saw it. GuildLedger knows more (GuildLedgerAPI.GetJoined, G4): its
 -- join events and the first guild chat line of the current stay. Where that is earlier than what the history
 -- has for the current stay, the history's reader (MemberHistory:JoinedAt: the Joined column, the officer sheet)

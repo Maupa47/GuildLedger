@@ -726,7 +726,7 @@ end
 
 -- Numeric semver-ish compare: -1 if a<b, 0 if equal, 1 if a>b.
 -- Copied word for word from Modules/Mesh.lua when cleanup C3 step 3f removed the presence mesh (2026-12-13):
--- the update notice below and GetSyncHealth's outdated count used it. UI/RosterFrame.lua holds the same function.
+-- the update notice below and GetSyncHealth's outdated count used it. Features/Roster/RosterFrame.lua holds the same function.
 local function CompareVersions(a, b)
     local function parts(v)
         local maj, min, pat = strsplit(".", v or "0")

@@ -191,7 +191,7 @@ function GuildChat:Send(text, stream)
         return false
     end
     -- Forever drops a line sent in an encounter's chat lockdown without an error, so it is
-    -- asked first and the text stays with the player (as Modules/CallToArms.lua does).
+    -- asked first and the text stays with the player (as Features/Guild/CallToArms.lua does).
     if AmazingHub.Compat.InChatLockdown() then
         return false, "locked"
     end

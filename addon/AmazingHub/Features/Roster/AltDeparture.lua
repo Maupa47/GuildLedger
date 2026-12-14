@@ -14,7 +14,7 @@
 -- Only ever asks. Nothing here removes, bans or relinks without the officer's click, never promotes a
 -- main on its own and never whispers anybody. Fed only by RosterLog's detection, which reads nothing
 -- while the login settles or while the chat is in lockdown (Compat.IsSecret). Session state only.
--- The logic is here; UI/AltDepartureDialog.lua only lays it out.
+-- The logic is here; Features/Roster/AltDepartureDialog.lua only lays it out.
 ----------------------------------------------------------------------
 local AltDeparture = {}
 AmazingHub.AltDeparture = AltDeparture

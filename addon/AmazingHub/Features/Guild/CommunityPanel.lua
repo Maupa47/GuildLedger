@@ -572,7 +572,7 @@ local function BuildPollsSub(panel)
 end
 
 ----------------------------------------------------------------------
--- Guild chat feed (issues #124, #126), kept by Modules/GuildChat.lua. Laid out
+-- Guild chat feed (issues #124, #126), kept by Features/Guild/GuildChat.lua. Laid out
 -- like the alliance feed: one card per run of lines from one speaker, newest at
 -- the bottom, a box underneath, and a tab per channel of the guild. Guild > Chat
 -- and the Now cards both build it.

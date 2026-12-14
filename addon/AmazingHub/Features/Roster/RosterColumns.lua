@@ -6,7 +6,7 @@
 --
 -- `offered(key)` says whether this reader may show a column here. A stored key that is not offered
 -- is skipped, never removed: an officer who loses the rank and gets it back finds the layout they
--- had. What the columns are and how they draw is UI/RosterFrame.lua's.
+-- had. What the columns are and how they draw is Features/Roster/RosterFrame.lua's.
 ----------------------------------------------------------------------
 local RosterColumns = {}
 AmazingHub.RosterColumns = RosterColumns

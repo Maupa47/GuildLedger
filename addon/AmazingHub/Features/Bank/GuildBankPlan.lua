@@ -2,7 +2,7 @@
 -- Amazing Hub - Guild bank: the order a tab is kept in (issue #380)
 -- Pure and frame-free, so tools/guild-bank.lua runs it as it is: what group an item belongs to,
 -- the order items sort in, and the next move that brings a tab closer to that order. Organizing
--- (Modules/GuildBank.lua) asks for one move, makes it, waits for the server and asks again on what
+-- (Features/Bank/GuildBank.lua) asks for one move, makes it, waits for the server and asks again on what
 -- the tab really holds, so a deposit in the middle, a move the server refused or a stack the game
 -- merged differently never leaves a plan out of date.
 ----------------------------------------------------------------------
