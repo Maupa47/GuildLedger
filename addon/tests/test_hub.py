@@ -82,17 +82,15 @@ def test_messages_of_removed_features_are_dropped():
     assert _run_lua(lj, Path(__file__).with_name("hub_removed.lua"), HUB) == "ok"
 
 
-def test_luacheck_lints_exactly_our_own_hub_files():
-    """.luacheckrc lists our own hub files one by one (HUB_OURS; they share Features/ and UI/ with upstream's files).
-    The list is the TOC's "our own files" part (its Lua files but the generated Data\\ ones, in load order), so a new
-    file of ours is linted too."""
-    toc = (HUB / "AmazingHub.toc").read_text("utf-8").split("# Amazing Forever Guild Pack (our own files)\n", 1)[1]
-    ours = [line[:-4].replace("\\", "/") for line in toc.splitlines()
-            if line.endswith(".lua") and not line.startswith("Data\\")]
+def test_luacheck_lints_the_whole_hub():
+    """.luacheckrc lints every hub Lua file but the libraries, translations and generated data, upstream's and ours
+    (cleanup C6; before it only our own files, listed one by one in HUB_OURS). The warnings of that day are allowed by
+    tools/luacheck-baseline.py (tools/tests/test_luacheck_baseline.py)."""
     rc = (ROOT / ".luacheckrc").read_text("utf-8")
-    listed = re.findall(r'"([A-Za-z/]+)"', re.search(r"local HUB_OURS = \{(.*?)\}", rc, re.S).group(1))
-    assert len(ours) >= 47 and listed == ours   # 47 since cleanup C4b, Style (StyleProbe went to AmazingHubDev)
-    assert '"addon/AmazingHub/" .. name .. ".lua"' in rc
+    assert '"addon/AmazingHub/**/*.lua"' in rc and "HUB_OURS" not in rc
+    for folder in ("Core", "Features", "UI"):
+        assert f'files["addon/AmazingHub/{folder}"] = HUB_FILES' in rc
+    assert '"addon/AmazingHub/Core/**"' not in rc
 
 
 def test_no_upstream_names_left():

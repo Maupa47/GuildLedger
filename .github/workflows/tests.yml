@@ -15,5 +15,12 @@ jobs:
           python-version: "3.12"
       - name: Install test dependencies
         run: pip install pytest lupa "discord.py>=2.4,<3"
+      - name: Install luacheck 1.2.0 (pinned; tools/luacheck-baseline.py fails on a new warning)
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -fsSL -o "$HOME/bin/luacheck" https://github.com/lunarmodules/luacheck/releases/download/v1.2.0/luacheck
+          echo "d68da17fca0697d9e2fb04201f3884abd259fa558b3a449bccaed47f1390defc  $HOME/bin/luacheck" | sha256sum -c -
+          chmod +x "$HOME/bin/luacheck"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
       - name: Run all tests (addon under Lua 5.1, companion, bot)
         run: python -m pytest addon/tests companion/tests bot/tests tools/tests -q
