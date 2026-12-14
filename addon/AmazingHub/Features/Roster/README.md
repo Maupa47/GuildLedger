@@ -27,4 +27,4 @@ sub-tabs. Tests: `hub_guest_hooks.lua` (on the whole hub).
 surname). `SMOKE_TEST.md` steps 6 and 7. Tests: `addon/tests/test_hub_roster.py`.
 
 `Look.lua` reads the character's look in the barber's chair (started from `Core.lua`'s module list) and sends it with
-the member data: it only feeds the guild website, so it goes with the website link (`docs/dev/OPEN.md`).
+the member data: it only feeds the guild website, and stays with the website link (DECISIONS 2026-12-14).
