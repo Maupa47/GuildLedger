@@ -181,6 +181,10 @@ NineSliceUtil = { GetLayout = function() return {} end, ApplyLayout = function()
 rawset(AmazingHub.Style, "current", "forever")
 rawset(AmazingHub.Style, "FOREVER", { window = {} })
 rawset(AmazingHub.Style, "_HasArt", function() return true end)
+-- The roster the title reads (Features/Now/Agora.lua, not loaded here), so only the frame's and the field's own failures count.
+rawset(AmazingHub.UI, "Agora", { RosterLoading = function() return false end, OnlineCount = function() return 3 end,
+  LastSync = function() return nil end, BarText = function() return "" end })
+GetGuildInfo = GetGuildInfo or function() return "Test Guild" end
 dofile(ADDON .. "/Features/Search/SearchBox.lua")
 dofile(ADDON .. "/UI/Style/StyleForever.lua")
 dofile(ADDON .. "/UI/Style/StyleKit.lua")
@@ -205,5 +209,9 @@ cw.wordmark:SetText("AmazingHub")
 cw:Layout(1000)
 check(cw.wordmark:GetText() == "" and at(cw.searchButton) == 655, "after a layout the frame's step ran again")
 check(UI:GetMainWindow() == cw and applied == 1, "and the frame is not built again")
+-- Section 3's broken stand-in runs again for this new window; nothing else may have failed through the guard.
+for _, err in ipairs(caught) do
+  check(err:find("a broken feature", 1, true), "nothing failed quietly in the frame's steps: " .. err)
+end
 
 print("ok")
