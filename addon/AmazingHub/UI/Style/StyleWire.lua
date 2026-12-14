@@ -1,10 +1,10 @@
 ----------------------------------------------------------------------
--- Amazing Hub - the Forever look, phases R3 to R5: the components on every screen
+-- Amazing Hub - the Forever look, phases R3 to R5: the components on every screen; the look's one entry file
 -- (Amazing Forever Guild Pack 0.8.0; our own file, not upstream. docs/dev/archive/ui-redesign-instructions.md 6.1.)
 --
 -- Every screen of the hub is built from the same factories (UI/Helpers.lua) and the same paint
--- (Core/Style.lua). This file wraps those, so in the Classic style every screen gets, without a patch
--- of its own:
+-- (Core/Style.lua). Each of those ends with this file's step for it, so in the Classic style every screen gets,
+-- without a patch of its own:
 --   a block ("panel")        the card: dark canvas, a thin line, cut corners; lit on hover, gold line when chosen
 --   an inset ("well")        the same, darker
 --   a button                 a dark canvas button with gold text; a chosen one pressed, white, gold line
@@ -22,6 +22,21 @@
 -- through a patch on its PaintRow: bands, a hover band, one selection band, no
 -- lines. The other tables keep their own rows for now.
 --
+-- Where the Classic look reaches into the rest of the hub (cleanup C4b, Style): all of it is attached here;
+-- StyleForever.lua (the window's frame) and StyleKit.lua (the parts) attach nothing themselves.
+--   * After a function of the hub: the function ends with Style:After("<its name>", ...) (Core/Style.lua), which runs
+--     Wire.After[<its name>] (below): UI:_ButtonState, CreateButton, CreateSectionTitle, CreateMetricChip,
+--     StyleSubTabBar, CreateTab, SkinScrollBar, CreateProgressBar (UI/Helpers.lua), Style:Paint (Core/Style.lua),
+--     AmazingHub:RepointColors (Core/Data.lua) and the main window's f:Layout (UI/Window.lua).
+--   * Once the main window is made: UI:OnMainWindow (UI/Window.lua) runs SF.Finish, the frame.
+--   * One wrapper is left, of UI:CreateInput: the search field's "x" (Features/Search/ClearBox.lua, loaded first)
+--     wraps it as well and sets the field's margins, and the magnifier's must be set after them. Both go with the
+--     Search feature's cleanup step (docs/dev/OPEN.md, Cleanup leftovers).
+--   * Asked directly by other files: SF.Chrome and the wordmark (UI/Window.lua, while it builds the window),
+--     Wire.TabOrder (UI/Window.lua), Wire.Row and Wire.On (Features/Roster/RosterFrame.lua), Wire.Slot
+--     (Features/Bank/GuildBankPanel.lua), Wire.On (Features/Crafts/CraftOrdersPanel.lua), SF.SetWatermark
+--     (Features/Pack/SettingsPlus.lua), and the parts by /amazing style kit (addon/AmazingHubDev/Kit.lua).
+--
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local Style = AmazingHub.Style
@@ -30,6 +45,9 @@ if not (UI and Style and SF and SF.Card) then return end
 
 local Wire = {}
 SF.Wire = Wire
+-- The step after each function of the hub, by its name (Style:After, Core/Style.lua). Filled below, beside the part it
+-- puts on.
+Wire.After = {}
 
 local SURFACE_MIN = 26           -- under this a block or an inset is too small for cut corners
 local BUTTON_MIN_W, BUTTON_MIN_H = 20, 17
@@ -142,15 +160,12 @@ function Wire.Row(row)
     end)
 end
 
-local paint = Style.Paint
-function Style:Paint(frame, role)
-    local look = paint(self, frame, role)
+function Wire.After.Paint(frame, role)
     if role == "panel" and on() then
         safe(Wire.Panel, frame)
     elseif role == "well" and on() then
         safe(Wire.Well, frame)
     end
-    return look
 end
 
 ----------------------------------------------------------------------
@@ -200,15 +215,11 @@ function Wire.Button(btn, state)
     btn.artState = key
 end
 
-local buttonState = UI._ButtonState
-function UI:_ButtonState(btn, state)
-    buttonState(self, btn, state)
+function Wire.After._ButtonState(btn, state)
     if on() then safe(Wire.Button, btn, state) end
 end
 
-local createButton = UI.CreateButton
-function UI:CreateButton(...)
-    local btn = createButton(self, ...)
+function Wire.After.CreateButton(btn)
     if btn and on() and type(btn.SetBaseColor) == "function" then
         local set = btn.SetBaseColor
         btn.SetBaseColor = function(b, ...)   -- a toggle's fill: chosen or not, painted again
@@ -216,7 +227,6 @@ function UI:CreateButton(...)
             safe(Wire.Button, b, b.__amzSt or "rest")
         end
     end
-    return btn
 end
 
 ----------------------------------------------------------------------
@@ -237,11 +247,8 @@ function Wire.SectionTitle(parent, fs)
     fs.SetShown = function(self, v) if v then self:Show() else self:Hide() end end
 end
 
-local sectionTitle = UI.CreateSectionTitle
-function UI:CreateSectionTitle(parent, ...)
-    local fs = sectionTitle(self, parent, ...)
+function Wire.After.CreateSectionTitle(fs, parent)
     if fs and on() then safe(Wire.SectionTitle, parent, fs) end
-    return fs
 end
 
 ----------------------------------------------------------------------
@@ -258,18 +265,12 @@ function Wire.Chip(chip)
     chip.__amzWire = art
 end
 
-local metricChip = UI.CreateMetricChip
-function UI:CreateMetricChip(...)
-    local chip = metricChip(self, ...)
+function Wire.After.CreateMetricChip(chip)
     if chip and on() then safe(Wire.Chip, chip) end
-    return chip
 end
 
-local subTabBar = UI.StyleSubTabBar
-function UI:StyleSubTabBar(bar, ...)
-    local out = subTabBar(self, bar, ...)
+function Wire.After.StyleSubTabBar(bar)
     if on() and bar and bar.bg then bar.bg:SetAlpha(0) end
-    return out
 end
 
 -- A field's hint in grey; a field whose hint says "Search" gets the game's magnifier at its left.
@@ -291,6 +292,8 @@ function Wire.Input(box)
     end
 end
 
+-- Still a wrapper: the search field's "x" (Features/Search/ClearBox.lua, TOC #154) wraps UI:CreateInput as well and
+-- sets the margins (6, 22); the magnifier's (22, 6) must come after them. Both move with Search's cleanup step.
 local createInput = UI.CreateInput
 function UI:CreateInput(...)
     local box = createInput(self, ...)
@@ -319,23 +322,15 @@ function Wire.Rows()
     if s then s.r, s.g, s.b, s.a = Wire.SELECTED[1], Wire.SELECTED[2], Wire.SELECTED[3], Wire.SELECTED[4] end
 end
 
-local repoint = AmazingHub.RepointColors
-if repoint then
-    function AmazingHub:RepointColors(tokens, ...)
-        local out = repoint(self, tokens, ...)
-        if tokens == Style.FOREVER_PALETTE then safe(Wire.Rows) end
-        return out
-    end
+function Wire.After.RepointColors(tokens)
+    if tokens == Style.FOREVER_PALETTE then safe(Wire.Rows) end
 end
 
 ----------------------------------------------------------------------
 -- Sub-tabs: the same art as the window's tabs, one size smaller.
 ----------------------------------------------------------------------
-local createTab = UI.CreateTab
-function UI:CreateTab(parent, text, width, sub, ...)
-    local tab = createTab(self, parent, text, width, sub, ...)
+function Wire.After.CreateTab(tab, sub)
     if tab and sub and on() then tab:SetHeight(SUB_TAB_H) end
-    return tab
 end
 
 ----------------------------------------------------------------------
@@ -375,23 +370,17 @@ function Wire.ScrollBar(scrollFrame, bar, name)
     bar.__amzCaps = { up = up, down = down }
 end
 
-local skinScrollBar = UI.SkinScrollBar
-function UI:SkinScrollBar(scrollFrame, name, ...)
-    local bar = skinScrollBar(self, scrollFrame, name, ...)
+function Wire.After.SkinScrollBar(scrollFrame, bar, name)
     if bar and on() then safe(Wire.ScrollBar, scrollFrame, bar, name) end
-    return bar
 end
 
 ----------------------------------------------------------------------
 -- Progress bars: the game's bar texture as the fill (the screens tint it by state as before).
 ----------------------------------------------------------------------
-local progressBar = UI.CreateProgressBar
-function UI:CreateProgressBar(...)
-    local frame = progressBar(self, ...)
+function Wire.After.CreateProgressBar(frame)
     if frame and frame.bar and on() and SF.Has(SF.ART.barFill) then
         safe(function() frame.bar:SetAtlas(SF.ART.barFill) end)
     end
-    return frame
 end
 
 ----------------------------------------------------------------------
@@ -433,3 +422,13 @@ function Wire.TabOrder(shown)
     return rest, from
 end
 
+----------------------------------------------------------------------
+-- The window's frame (StyleForever.lua): built once the window is made, placed again after each of its layouts.
+----------------------------------------------------------------------
+function Wire.After.Layout(f)
+    AmazingHub:SafeCall(SF.Place, f)
+end
+
+if UI.OnMainWindow then
+    UI:OnMainWindow(function(f) SF.Finish(f) end)
+end

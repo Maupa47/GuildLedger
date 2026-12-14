@@ -29,6 +29,7 @@ ALLOWED_WRITES = {
     # the developer addon (admin's install only)
     "AmazingHubDevFeatures", "AmazingHubDevKit", "AmazingHubDevLab", "AmazingHubDevDB", "SLASH_AMAZINGHUBORGBENCH1", "SLASH_AMAZINGHUBDB1",
     "AmazingHubDevFix", "SLASH_AMAZINGHUBFIX1",   # the data editor (AmazingHubDev/Fix.lua)
+    "AmazingHubDevStyleProbe",   # /amazing style probe (AmazingHubDev/StyleProbe.lua; in the hub until cleanup C4b)
     # the game's addon compartment calls the function the TOC names (Features/Compat/CompatLauncher.lua)
     "AmazingHub_OnAddonCompartmentClick",
 }

@@ -189,7 +189,6 @@ Features\Search\SearchBox.lua
 Features\Crafts\OrderWhisper.lua
 Features\Pack\WhisperBox.lua
 Features\Now\NowWidgets.lua
-UI\Style\StyleProbe.lua
 UI\Style\StyleForever.lua
 UI\Style\StyleKit.lua
 UI\Style\StyleWire.lua

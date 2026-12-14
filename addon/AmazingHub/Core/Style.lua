@@ -183,7 +183,24 @@ AmazingHub.Dialogs["AMAZINGHUB_STYLE_RELOAD"] = {
 }
 
 -- The picker's and /amazing style's verb: save, then offer the reload.
+-- Amazing Hub: "/amazing style probe" (every piece of art the Classic look may use) and "/amazing style kit" (its
+-- components) are the developer addon's (addon/AmazingHubDev/StyleProbe.lua, Kit.lua); without it, said so.
+local function devTool(id)
+    if id == "probe" then return type(AmazingHubDevStyleProbe) == "table" and AmazingHubDevStyleProbe.Run or nil end
+    return AmazingHubDevKit
+end
+
 function Style:Apply(id)
+    if id == "probe" or id == "kit" then
+        local run = devTool(id)
+        if type(run) ~= "function" then
+            AmazingHub:Print("The style " .. id .. " is part of the developer addon, which is not installed.")
+            return false
+        end
+        local ok, why = run()
+        if not ok then AmazingHub:Print("Style " .. id .. ": " .. tostring(why)) end
+        return ok
+    end
     id = self.ALIASES[id] or id
     local ok, why = self:Choose(id)
     if not ok then
@@ -347,9 +364,19 @@ function Style:_PaintThree(frame, art, layer)
     return p
 end
 
+-- Amazing Hub (cleanup C4b, Style): the Classic look's own step after one of the hub's functions, by that function's
+-- name: the factories in UI/Helpers.lua, Style:Paint, AmazingHub:RepointColors (Core/Data.lua) and the main window's
+-- f:Layout (UI/Window.lua) end with it. The steps are UI/Style/StyleWire.lua's (Wire.After); each looks whether the
+-- Classic look is drawn. Before that file is loaded, or for a name it has no step for, nothing.
+function Style:After(name, ...)
+    local SF = AmazingHub.StyleForever
+    local step = SF and SF.Wire and SF.Wire.After and SF.Wire.After[name]
+    if step then step(...) end
+end
+
 -- Paint `frame` as `role`. In the Forever style with the client's art, the role's art; otherwise,
 -- and for any piece the client lacks, today's flat paint.
-function Style:Paint(frame, role)
+local function paint(self, frame, role)
     -- On the game's metal frame the window's own top edge is the title bar: nothing to paint (#148).
     if role == "titlebar" and self.current == "forever" and self:_HasArt(self.FOREVER.window) then return "none" end
     local art = (self.current == "forever") and self.FOREVER[role] or nil
@@ -365,6 +392,12 @@ function Style:Paint(frame, role)
         return "art"
     end
     return self:_PaintFlat(frame, role)
+end
+
+function Style:Paint(frame, role)
+    local look = paint(self, frame, role)
+    self:After("Paint", frame, role) -- Amazing Hub: a block or an inset wears the Classic card
+    return look
 end
 
 ----------------------------------------------------------------------

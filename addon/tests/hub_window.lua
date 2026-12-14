@@ -73,7 +73,13 @@ AmazingHub = {
   UI = setmetatable({}, { __index = function(_, k)
     if type(k) == "string" and k:match("^%u") and not k:match("^On") then return function() return widget() end end
   end }),
-  Style = setmetatable({}, { __index = function(_, k)
+  Style = setmetatable({
+    After = function(_, name, ...)   -- Core/Style.lua's: the Classic look's step after the window's layout
+      local SF = AmazingHub.StyleForever
+      local step = SF and SF.Wire and SF.Wire.After and SF.Wire.After[name]
+      if step then step(...) end
+    end,
+  }, { __index = function(_, k)
     if type(k) == "string" and k:match("^%u") then return function() return widget() end end
   end }),
   Compat = { RegisterEvent = function() end },

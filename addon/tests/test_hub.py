@@ -91,7 +91,7 @@ def test_luacheck_lints_exactly_our_own_hub_files():
             if line.endswith(".lua") and not line.startswith("Data\\")]
     rc = (ROOT / ".luacheckrc").read_text("utf-8")
     listed = re.findall(r'"([A-Za-z/]+)"', re.search(r"local HUB_OURS = \{(.*?)\}", rc, re.S).group(1))
-    assert len(ours) >= 48 and listed == ours
+    assert len(ours) >= 47 and listed == ours   # 47 since cleanup C4b, Style (StyleProbe went to AmazingHubDev)
     assert '"addon/AmazingHub/" .. name .. ".lua"' in rc
 
 
