@@ -32,6 +32,8 @@ local EVENT_SETTING = {
 local CLASS_TEX = "Interface\\WorldStateFrame\\Icons-Classes"
 
 function ChatTweaks:Initialize()
+    -- Amazing Hub: the guild's chat defaults, once, before they are read (Features/Pack/PackTweaks.lua)
+    if AmazingHub.PackChatDefaults then AmazingHub.PackChatDefaults() end
     AmazingHub.db.chatTweaks = AmazingHub.db.chatTweaks or {}
     for k, v in pairs(self.DEFAULTS) do
         if AmazingHub.db.chatTweaks[k] == nil then AmazingHub.db.chatTweaks[k] = v end

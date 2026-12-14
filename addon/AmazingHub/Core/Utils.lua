@@ -351,6 +351,8 @@ end
 
 -- Amazing Hub: the chat box opened on a whisper to `name`, `text` typed in; the player sends it.
 function AmazingHub:OpenWhisper(name, text)
+    -- Amazing Hub: the hub's own whisper box, never the game's chat box (Features/Pack/WhisperBox.lua)
+    if AmazingHub.PackOpenWhisper then return AmazingHub.PackOpenWhisper(name, text) end
     if type(name) ~= "string" or name == "" or not ChatFrame_OpenChat then return false end
     -- A member key may carry a realm ("First Surname-Realm": craft orders, U3c). Forever names never hold a
     -- hyphen (LocalMemberKey), and the server finds a guild member by name alone there.

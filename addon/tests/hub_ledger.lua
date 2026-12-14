@@ -46,7 +46,11 @@ function UI:CreateCheckbox(_, label)
   function f.checkbox:Disable() self.enabled = false end
   return f
 end
-function UI:CreateButton(_, text) local b = frame(); b.text = text; return b end
+function UI:CreateButton(_, text)   -- as UI/Helpers.lua: a click counts as the player acting (PackTweaks)
+  local b = frame(); b.text = text
+  if AmazingHub.UserActed then b:HookScript("OnMouseDown", AmazingHub.UserActed) end
+  return b
+end
 local features = {}
 function UI:RegisterFeature(def) features[def.id] = def end
 
@@ -67,13 +71,17 @@ function CreateFrame(kind) local f = frame(); f.kind = kind; boxesMade[#boxesMad
 local hiddenDefs = { web = {}, journal = {} }   -- recruitment's tab went in cleanup C3 step 3d
 function UI:GetFeature(id) return hiddenDefs[id] end
 local chat, clock, hubSettings = {}, 100, {}
-function AmazingHub:Print(msg) chat[#chat + 1] = msg end
+-- As Core/Core.lua and Core/Commands.lua since cleanup C4b (Pack): Print asks ChatQuiet, the command calls UserActed
+function AmazingHub:Print(msg) if AmazingHub.ChatQuiet and AmazingHub:ChatQuiet() then return end; chat[#chat + 1] = msg end
 function AmazingHub:GetSetting(k) return hubSettings[k] end
 function AmazingHub:SetSetting(k, v) hubSettings[k] = v end
 AmazingHub.Logger = { debug = false }
 function GetTime() return clock end
 local typed
-SlashCmdList = { AMAZINGHUB = function(msg) typed = msg; AmazingHub:Print("answer to " .. msg) end }
+SlashCmdList = { AMAZINGHUB = function(msg)
+  if AmazingHub.UserActed then AmazingHub.UserActed() end
+  typed = msg; AmazingHub:Print("answer to " .. msg)
+end }
 dofile(ADDON .. "/Features/Pack/PackTweaks.lua")
 
 -- Chat messages: quiet by default; answers to commands and clicks always show

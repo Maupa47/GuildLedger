@@ -43,10 +43,13 @@ end
 -- Guild Roster Manager's tag (#269): "[Floyd]" on an alt of Floyd, "[M]" on a main with alts, nil
 -- on somebody with neither.
 function AltRoster:ShortTag(key, links)
+    local given = links
     links = links or (AmazingHub.db and AmazingHub.db.altLinks) or {}
     local m = links[key]
     if m then return "[" .. shortName(m) .. "]" end
     if self:HasAlts(key, links) then return AmazingHub.L["[M]"] end
+    -- Amazing Hub: the officers' points alt list, when the caller gave no links (Features/Pack/PackTweaks.lua)
+    if not given and AmazingHub.PackShortTag then return AmazingHub.PackShortTag(key) end
     return nil
 end
 

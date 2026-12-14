@@ -131,11 +131,18 @@ function Form:Layout(width)
         end
     end
     self.content:SetHeight(math.max(1, y))
+    -- Amazing Hub: a fold-out heading's click area shows with its heading (Features/Pack/SettingsPlus.lua)
+    for _, h in ipairs(self.__amzHeads or {}) do
+        if h.btn then h.btn:SetShown(h.fs:IsShown()) end
+    end
     return y
 end
 
 -- A section: a 1px rule (none above the first) and its title in Sans SemiBold 14.
+-- Amazing Hub: each section is recorded where it starts, for the fold-out headings and the title bar's search
+-- (__amzHeads; Features/Pack/SettingsPlus.lua).
 function Form:Section(title, shown)
+    local first = #self.rows + 1
     if #self.rows > 0 then
         self:Row(UI:CreateSeparator(self.content), { gap = 20, wide = true, h = 1, shown = shown })
     end
@@ -145,7 +152,10 @@ function Form:Section(title, shown)
     fs:SetTextColor(C.text.r, C.text.g, C.text.b)
     fs:SetJustifyH("LEFT")
     fs:SetText(title)
-    return self:Row(fs, { gap = 12, wide = true, shown = shown })
+    self:Row(fs, { gap = 12, wide = true, shown = shown })
+    self.__amzHeads = self.__amzHeads or {}
+    self.__amzHeads[#self.__amzHeads + 1] = { title = title, first = first, row = #self.rows, fs = fs }
+    return fs
 end
 
 -- A paragraph in Sans 11, textSoft, wrapped to the page.
@@ -181,6 +191,9 @@ function Form:Check(label, desc, get, set, opts)
     end)
     self:Row(f, { gap = opts.gap, indent = indent, h = 18, wide = true, shown = opts.shown })
     if desc then self:Note(desc, { indent = indent + NOTE_INDENT, shown = opts.shown }) end
+    -- Amazing Hub: every switch with its label, for the title bar's search (Features/Pack/SettingsPlus.lua)
+    self.__amzChecks = self.__amzChecks or {}
+    self.__amzChecks[#self.__amzChecks + 1] = { label = label, obj = f, row = #self.rows }
     return f
 end
 
@@ -1079,6 +1092,7 @@ function AmazingHub:RefreshSettingsPanel(content, key)
     local isOfficer = AmazingHub:IsOfficer()
     local shape = shapeOf(key, isOfficer)
     local F = content.__settingsForm
+    local fresh = false
     if not F or content.__settingsShape ~= shape then
         if F then
             for _, child in pairs({ content:GetChildren() }) do child:Hide() end
@@ -1087,8 +1101,12 @@ function AmazingHub:RefreshSettingsPanel(content, key)
         F = newForm(content)
         PAGES[key](F, isOfficer)
         content.__settingsForm, content.__settingsShape = F, shape
+        fresh = true
     end
     F:Refresh()
+    -- Amazing Hub: a fresh page gets the pack's sections, its fold-out headings and its search entries
+    -- (Features/Pack/SettingsPlus.lua)
+    if fresh and AmazingHub.SettingsPlus then AmazingHub.SettingsPlus.Extend(F, key) end
     return F
 end
 

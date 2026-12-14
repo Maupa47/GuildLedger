@@ -130,10 +130,15 @@ A.RosterFrame = nil
 
 -- ── 3. Guild chat defaults once, before the chat annotation starts ──
 A.db.chatTweaks = { classIcon = true }
+local seenAtStart
+local registerFilters = A.ChatTweaks._RegisterFilters
+A.ChatTweaks._RegisterFilters = function() seenAtStart = A.db.chatTweaks.enabled end   -- where the start reads them
 pcall(A.ChatTweaks.Initialize, A.ChatTweaks)
+A.ChatTweaks._RegisterFilters = registerFilters
 local c = A.db.chatTweaks
 check(c.enabled == true and c.classIcon == false and c.level == true and c.altTag == true and c.altShort == true
   and A.db.settings.packChatDefaults == 3, "the guild's chat defaults, once")
+check(seenAtStart == true, "set before the chat annotation starts")
 c.enabled, c.level = false, false
 pcall(A.ChatTweaks.Initialize, A.ChatTweaks)
 check(c.enabled == false and c.level == false, "what the player changed afterwards stays")
@@ -200,9 +205,15 @@ check(again == F, "a refresh of the same page builds nothing new")
 local heads = 0
 for _, h in ipairs(F.__amzHeads) do if h.title == "Chat messages" then heads = heads + 1 end end
 check(heads == 1, "the pack's sections are added once per Form")
-ours.shown = false
+local headRow
+for _, r in ipairs(F.rows) do if r.obj == ours then headRow = r end end
+local headShown = headRow.shown
+headRow.shown = function() return false end
 F:Layout()
-check(not area.shown or ours.shown, "a heading hidden by the page hides its click area")
+check(not ours.shown and not area.shown, "a heading hidden by the page hides its click area")
+headRow.shown = headShown
+F:Layout()
+check(ours.shown and area.shown, "and shows it again with the heading")
 
 local iface = CreateFrame("Frame", nil, host)
 A:RefreshSettingsPanel(iface, "interface")
@@ -212,5 +223,25 @@ for _, e in ipairs(A.SettingsPlus.Index()) do
   if e.page == "chat" and e.section == "Chat messages" and e.label ~= "Chat messages" then found = true end
 end
 check(found, "the title bar's search finds the switches of a built page")
+
+-- ── 7. A hub whisper opens the hub's own box, never the game's chat box (Features/Pack/WhisperBox.lua) ──
+local shownDialogs, typedLines = {}, {}
+local showDialog, inGuild, chatOpen = A.ShowDialog, A.Compat.InOurGuild, ChatFrame_OpenChat
+A.ShowDialog = function(_, which, a, _, data) shownDialogs[#shownDialogs + 1] = { which = which, a = a, data = data }; return {} end
+A.Compat.InOurGuild = function(n) return n == "Ana Lima" or n == "Ana-Lima" end
+ChatFrame_OpenChat = function(line) typedLines[#typedLines + 1] = line end
+local surnames = A.Client.has.surnames
+A.Client.has.surnames = true
+check(A:OpenWhisper("Ana Lima-Realm", "Can you craft it?") == true, "a whisper to a member opens")
+local d = shownDialogs[1]
+check(d and d.which == "PACK_WHISPER" and d.a == "Ana Lima" and d.data.text == "Can you craft it?",
+  "in the hub's own whisper box, the realm dropped, the text typed in")
+A:OpenWhisper("Stranger", "hi")
+check(shownDialogs[2] and shownDialogs[2].which == "PACK_WHISPER_TYPE", "someone outside the guild: the line to type")
+check(A:OpenWhisper("") == false and #shownDialogs == 2, "no name: nothing opens")
+check(#typedLines == 0, "nothing is written into the game's chat box")
+A.ShowDialog = function() return nil end
+check(A:OpenWhisper("Ana Lima") == false, "the answer is the whisper box's: no box shown, no whisper opened")
+A.ShowDialog, A.Compat.InOurGuild, ChatFrame_OpenChat, A.Client.has.surnames = showDialog, inGuild, chatOpen, surnames
 
 return "ok"
