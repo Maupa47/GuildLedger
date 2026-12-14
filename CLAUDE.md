@@ -39,8 +39,9 @@ More: `README.md` (overview, settings files). What runs now and what is next: `S
 
 ## Where things are decided
 
-- `docs/dev/DECISIONS.md`: every admin decision, dated, newest last. A decision there beats any older text.
-  Search it for the topic; do not read it whole.
+- `docs/dev/DECISIONS.md`: "What holds today" on top (read it), then every admin decision, dated, newest last. A
+  decision there beats any older text; search the log for the topic. A new decision: a dated row, then its line in
+  the summary (at most 80 lines); a replaced row gets "Replaced by <date>".
 - `docs/dev/OPEN.md`: everything not tested, not measured or not built.
 - `docs/dev/SPEC_GUILDLEDGER.md`: GuildLedger, companion and bot specification with the measured platform facts
   (C_Club, chat lockdown, Secret Values, roster). Old comments "CLAUDE.md 5.7" mean its section 5.7.

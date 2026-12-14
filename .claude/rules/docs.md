@@ -17,7 +17,8 @@ the expected result.
 
 - `README.md` (overview, repository map, settings files, building), `STATUS.md` (what runs, next steps; at most
   about 60 lines; finished work goes to `docs/dev/archive/DONE-2026.md`).
-- `docs/dev/DECISIONS.md`: dated admin decisions, newest last. Add, never rewrite; mark a replaced one.
+- `docs/dev/DECISIONS.md`: "What holds today" (at most 80 lines) on top, then the dated admin decisions, newest
+  last. Add a row, never rewrite one; mark a replaced one "Replaced by <date>"; update the summary with the row.
 - `docs/dev/OPEN.md`: the one list of what is untested, unmeasured or unbuilt (with "Cleanup leftovers").
 - `docs/dev/SPEC_GUILDLEDGER.md`: GuildLedger, companion, bot spec; `shared/schema.md` formats.
 - `docs/dev/checks/<feature>.md`: the open in-game rounds, one file per feature (list: `docs/dev/checks/README.md`);
