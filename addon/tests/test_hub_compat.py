@@ -20,7 +20,8 @@ def test_other_addons_guards_black_box_self_repair_and_launcher():
 
 def test_the_window_shows_what_stepped_back():
     """The real UI/Window.lua and CompatLadder.lua: when the window is made, its footer says "N off" and its first
-    open says once what is off (hub_window.lua; cleanup C4b, Compat)."""
+    open says once what is off (hub_window.lua; cleanup C4b, Compat). Its section 4: the Classic frame and the search
+    field on the same window, and the title row they leave (cleanup C4b, Style)."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_window.lua"), HUB) == "ok"
 

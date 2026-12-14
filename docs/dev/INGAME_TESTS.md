@@ -1485,3 +1485,31 @@ key as stepped back (EllesmereUI's guild skin, K-4), every "1 off" below reads "
 | CK7 | Run the whole `docs/dev/SMOKE_TEST.md` round | every step as written there |
 
 Result: all passed (admin, 2026-12-14, on the `cleanup/c4b-1-compat` build installed with `install.ps1 -Copy`). The `/amazing compat` report sent with it said "Stepped back: nothing" and listed only the two known kinds, "Addon message on GUILD was not sent (result 9)" ×12 (last 14:26) and "ADDON_ACTION_FORBIDDEN: AmazingHub tried UNKNOWN()" ×8 (last 13:50); both are open in OPEN.md section 2 and this step touches neither addon messages nor protected actions. It showed no chattag test errors, so it was taken before CK3 or after **Clear the records**.
+
+## Cleanup C4b step 2, Style: the Classic look's steps inside the functions they follow (2026-12-14)
+
+On the build from branch `cleanup/c4b-2-style`. In code: the Classic look (metal frame, parchment, dark buttons with
+gold text) no longer patches the hub's widget builders, its paint, its colours and its window from outside; each of
+those now ends with the look's own step (`UI/Style/StyleWire.lua`, the look's one entry file). The art probe
+(`/amazing style probe`) moved into the developer addon. Nothing should look different.
+**Before installing the new build**, on the build you have now and in the Classic look, take four screenshots (Print
+Screen; they go to the game's `Screenshots` folder): S1 the hub's **Roster**, S2 **Settings**, S3 **Guild bank**,
+S4 the Roster with "a" typed in its search field. Then, still on that build, look at what moves, so you can compare
+later: move the mouse over a button and press it; on **Roster** click the **Show Offline** / **Online Only** button
+twice; open **Guild** and **Leadership** and look at their sub-tabs; click the small **–** button left of the **×** in
+the title bar (the window folds to a one-line bar), then the **+** on the bar (it opens again).
+
+| # | Do | Expect |
+|---|---|---|
+| CS1 | Close the game. In PowerShell in the repository folder run `.\tools\install.ps1 -Copy`. Start the game; on the character screen click **AddOns**: AmazingHub, AmazingHubDev and GuildLedger ticked. Log in, type `/console scriptErrors 1`, then `/reload` | no Lua error |
+| CS2 | Type `/amazing`. Open **Roster**, **Settings**, **Guild bank**, then the Roster with "a" typed in its search field; take the same four screenshots | each looks like S1 to S4: the metal frame, parchment page, leather footer, gold resize grip; dark buttons with gold text; a leather bar behind each section title; number chips as small cards with gold captions; the search field with a magnifier at its left and the × at its right |
+| CS3 | Move the mouse over a normal button, press and hold it, let go away from it; look at a greyed-out button and at a red one (on **Guild bank**, **Organize at the bank**, where your rank sees it) | the same as on the old build: hover gives white text, held gives the pressed look, a greyed-out button has the disabled look; the red button keeps the game's red art and lights up on hover |
+| CS4 | On **Roster** click the **Show Offline** / **Online Only** button, then click it again | the same as on the old build: while it reads "Online Only" it looks pressed, with a thin gold line under its text; while it reads "Show Offline" it is at rest, no gold line; the list follows the button |
+| CS5 | Open **Guild**, then **Leadership**, and look at their sub-tabs; on **Roster** scroll the member list and move the mouse over rows | the same as on the old build: sub-tabs a little smaller than the window's tabs, no band behind them; the scroll bar has small arrow caps at both ends; rows in faint alternating bands, a warm band under the mouse, the selected one gold |
+| CS6 | Click the small **–** button left of the **×** in the title bar; then click the **+** on the folded bar | the same as on the old build: folded, a flat one-line bar with the word "AmazingHub", a short summary and small **+** and **×** buttons, no gold grip; opened again, the metal frame, no word in the title row, the search field and the sync button where they were, the gold grip back at the bottom right |
+| CS7 | **Settings** > **Interface** > **Window look**: untick, then tick **Guild emblem behind the content (watermark)** (shown only when the guild has a tabard) | the faint emblem at the bottom right disappears, then comes back |
+| CS8 | Type `/amazing style modern`, click **Reload**; look at the window. Then `/amazing style classic`, click **Reload** | Modern: the flat dark look (no metal frame, no gold-text buttons); then Classic again as in CS2 |
+| CS9 | Type `/amazing style probe`, close its window; type `/amazing style kit`, close it. Then log out to the character screen, click **AddOns**, untick **AmazingHubDev**, enter the world, type `/amazing style probe` and `/amazing style kit`. Afterwards tick AmazingHubDev again | with the developer addon: the line "Style probe: N of M pieces of art found." and its window; the kit page. Without it: "[Amazing Hub] The style probe is part of the developer addon, which is not installed." and the same line for the kit |
+| CS10 | Type `/amazing errors`; then run the whole `docs/dev/SMOKE_TEST.md` round | nothing new since login apart from the two known kinds (OPEN.md section 2); every smoke step as written there |
+
+Result: CS1 to CS10 all passed (admin, 2026-12-14, on the `cleanup/c4b-2-style` build installed with `install.ps1 -Copy`), compared with the screenshots S1 to S4 and the moving parts tried on the build before.

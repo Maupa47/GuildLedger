@@ -15,6 +15,12 @@ AmazingHub.UI = Helpers
 
 local C = AmazingHub.Colors
 local Style = AmazingHub.Style
+-- Amazing Hub (cleanup C4b, Style): the Classic look's step at the end of a factory, by the factory's name
+-- (Style:After in Core/Style.lua; the steps are UI/Style/StyleWire.lua's). Two of the original hub's checks load this
+-- file without a style.
+local function classic(name, ...)
+    if Style and Style.After then Style:After(name, ...) end
+end
 local WHITE = "Interface\\Buttons\\WHITE8x8"
 
 local BUTTON_HEIGHT  = 26    -- default button height (handoff §8)
@@ -240,6 +246,7 @@ function Helpers:CreateSectionTitle(parent, text, first)
         rule:SetPoint("RIGHT", parent, "RIGHT", 0, 0)
         fs.rule = rule
     end
+    classic("CreateSectionTitle", fs, parent) -- Amazing Hub: the leather bar in place of the rule
     return fs
 end
 
@@ -345,7 +352,10 @@ end
 -- Paint one button state: "rest", "hover", "pressed" or "disabled". Internal.
 -- Every colour lands in the same frame; there is no transition.
 function Helpers:_ButtonState(btn, state)
-    if btn.__forever then return Style:ButtonState(btn, state) end
+    if btn.__forever then
+        Style:ButtonState(btn, state)
+        return classic("_ButtonState", btn, state) -- Amazing Hub: the Classic look hears the state too
+    end
     btn.__hovered = (state == "hover")
     local variant = btn.variant
     local base, text, border = btn.baseColor, btn.baseLabelColor, btn.baseBorder
@@ -389,6 +399,7 @@ function Helpers:_ButtonState(btn, state)
     end
     btn.label:SetTextColor(tr, tg, tb)
     if btn.underline then btn.underline:SetVertexColor(tr, tg, tb, 1) end
+    classic("_ButtonState", btn, state) -- Amazing Hub: the Classic look's button art for the state
 end
 
 -- Create a button. Secondary by default (1px `lineHi` border, paper text on no
@@ -437,6 +448,7 @@ function Helpers:CreateButton(parent, text, width, height, name, template)
 
     -- Flat in every style; only a primary button takes the game's art (SetButtonVariant, #148).
     self:_ButtonState(btn, "rest")
+    classic("CreateButton", btn) -- Amazing Hub: a toggle's fill painted again in the Classic look
     return btn
 end
 
@@ -981,6 +993,7 @@ function Helpers:SkinScrollBar(scrollFrame, scrollName)
     scrollBar:HookScript("OnLeave", function() thumb:SetVertexColor(C.lineHi.r, C.lineHi.g, C.lineHi.b, 1) end)
     AmazingHub.Compat.After(0.05, UpdateThumb)
 
+    classic("SkinScrollBar", scrollFrame, scrollBar, scrollName) -- Amazing Hub: the Classic look's arrow caps
     return scrollBar
 end
 
@@ -1098,6 +1111,7 @@ function Helpers:CreateProgressBar(parent, width, height, ramp)
     end
     frame:SetProgress(0)
 
+    classic("CreateProgressBar", frame) -- Amazing Hub: the game's bar texture in the Classic look
     return frame
 end
 
@@ -1123,6 +1137,7 @@ function Helpers:CreateMetricChip(parent, value, caption, size)
     chip.value, chip.rule, chip.label = v, rule, l
     function chip:SetValue(t) self.value:SetText(t or "") end
     chip:SetSize(math.max(CHIP_MIN, v:GetStringWidth() or 0, l:GetStringWidth() or 0), px + CHIP_PAD + 20)
+    classic("CreateMetricChip", chip) -- Amazing Hub: a small card in the Classic look
     return chip
 end
 
@@ -1201,6 +1216,7 @@ function Helpers:CreateTab(parent, text, width, sub)
     tab:SetScript("OnMouseDown", function(self) self:SetBackdropColor(C.panel.r, C.panel.g, C.panel.b, 1) end)
     tab:SetScript("OnMouseUp", function(self) paint(self, self:IsMouseOver()) end)
 
+    classic("CreateTab", tab, sub) -- Amazing Hub: a sub-tab one size smaller in the Classic look
     return tab
 end
 
@@ -1211,6 +1227,7 @@ function Helpers:StyleSubTabBar(bar)
     bg:SetAllPoints()
     bg:SetVertexColor(C.panel.r, C.panel.g, C.panel.b, 1)
     bar.bg = bg
+    classic("StyleSubTabBar", bar) -- Amazing Hub: no band behind the sub-tabs in the Classic look
     return bar
 end
 

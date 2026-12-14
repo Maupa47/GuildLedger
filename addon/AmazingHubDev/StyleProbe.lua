@@ -1,20 +1,20 @@
 ----------------------------------------------------------------------
--- Amazing Hub - /amazing style probe
+-- Amazing Hub developer features: /amazing style probe
 -- (Amazing Forever Guild Pack 0.8.0; our own file, not upstream. Redesign phase R0,
--- docs/dev/archive/ui-redesign-instructions.md section 6.4.)
+-- docs/dev/archive/ui-redesign-instructions.md section 6.4. In the hub until cleanup C4b, Style, as
+-- addon/AmazingHub/UI/Style/StyleProbe.lua.)
 --
 -- Every piece of game art the redesign may use, each at its own size with its name and pixel size, the
 -- ones this client lacks marked. The names were read from Blizzard's UI source (branch forever, build
 -- 1.60.1.71139); what each looks like is what this page is for. The four pieces a card or a header bar
 -- would be stretched from are also shown stretched (SetTextureSliceMargins), to see whether their corners
--- survive. The result is kept in the saved settings (styleProbe) so it can be read after a /reload.
+-- survive. The result is kept in the hub's saved settings (styleProbe) so it can be read after a /reload.
+-- This addon loads before Amazing Hub, so nothing here touches the hub until the command runs: Core/Style.lua's
+-- Style:Apply calls AmazingHubDevStyleProbe.Run. Never in the CurseForge pack.
 --
 ----------------------------------------------------------------------
-local Style = AmazingHub.Style
-if not Style then return end
-
 local Probe = {}
-AmazingHub.StyleProbe = Probe
+AmazingHubDevStyleProbe = Probe
 
 -- { heading, { names } }: an atlas by its name; a texture file by its path (it has a backslash).
 Probe.GROUPS = {
@@ -245,17 +245,9 @@ function Probe.Show()
     f:Show()
 end
 
--- "/amazing style probe": upstream's command hands any word after "style" to Style:Apply.
-local apply = Style.Apply
-function Style:Apply(id, ...)
-    if id == "probe" then return Probe.Show() end
-    if id == "kit" then   -- the component kit: in the developer addon only (addon/AmazingHubDev/Kit.lua)
-        if type(AmazingHubDevKit) ~= "function" then
-            return AmazingHub:Print("The style kit is part of the developer addon, which is not installed.")
-        end
-        local ok, why = AmazingHubDevKit()
-        if not ok then AmazingHub:Print("Style kit: " .. tostring(why)) end
-        return ok
-    end
-    return apply(self, id, ...)
+-- "/amazing style probe" (Core/Style.lua, Style:Apply): the page, and true; false and why when the hub is not there.
+function Probe.Run()
+    if not (AmazingHub and AmazingHub.UI and AmazingHub.UI.CreatePanel) then return false, "Amazing Hub is not loaded" end
+    Probe.Show()
+    return true
 end

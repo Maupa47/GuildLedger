@@ -561,14 +561,15 @@ local function lootTab(UI)
   }
   local uiFiles = {}
   -- Amazing Hub, cleanup C4a: the files that were in UI/ before they moved into folders by feature are the TOC's
-  -- "# UI" part, its Data\ files left out (90 of them).
+  -- "# UI" part, its Data\ files left out (90 of them; 89 since cleanup C4b, Style, moved UI/StyleProbe.lua to the
+  -- developer addon).
   local inUI = false
   for line in io.lines(ADDON .. "/AmazingHub.toc") do
     line = line:gsub("\r$", "")
     if line == "# UI" then inUI = true
     elseif inUI and line:match("%.lua$") and not line:match("^Data\\") then uiFiles[#uiFiles + 1] = line:gsub("\\", "/") end
   end
-  check(#uiFiles == 90, "the files once in UI/ are all read: " .. #uiFiles)
+  check(#uiFiles == 89, "the files once in UI/ are all read: " .. #uiFiles)
   for _, w in ipairs(WRITES) do
     for _, path in ipairs(uiFiles) do
       if path ~= w[2] and path ~= "Features/Loot/LootPack.lua" and path ~= "Features/Loot/LootScreens.lua" then   -- Amazing Hub: LootPack saves no setting; LootScreens draws the Rules tab in place of LootWindow

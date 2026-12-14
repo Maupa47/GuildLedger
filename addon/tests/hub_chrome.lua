@@ -1,5 +1,7 @@
 -- The Forever look's window chrome (addon/AmazingHub/UI/Style/StyleForever.lua) on a fake
--- of the window UI/Window.lua builds. Run by addon/tests/test_hub_style.py with ADDON = the AmazingHub folder.
+-- of the window UI/Window.lua builds: like the real one, it runs what registered with UI:OnMainWindow once it is made,
+-- and its layout ends with the look's step (Style:After); StyleWire.lua attaches the chrome to both (cleanup C4b,
+-- Style; hub_window.lua runs the real window). Run by addon/tests/test_hub_style.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
 local function check(cond, what)
@@ -54,7 +56,11 @@ local function window()
   f.wordmark.text = "AmazingHub"
   f.band = "full"
   f.layouts, f.titles = 0, 0
-  f.Layout = function(self) self.layouts = self.layouts + 1; self.closeButton.points = { { "RIGHT" } } end
+  f.Layout = function(self)
+    self.layouts = self.layouts + 1
+    self.closeButton.points = { { "RIGHT" } }
+    AmazingHub.Style:After("Layout", self)
+  end
   f.LayoutTitle = function(self) self.titles = self.titles + 1 end
   f.titleBar.scripts.OnDragStart = function() f.dragged = true end
   built = built + 1
@@ -62,9 +68,25 @@ local function window()
 end
 
 local current
+local whenMade, madeFor = {}, {}
 AmazingHub = {
-  UI = { GetMainWindow = function() return current end },
-  Style = { current = "amazinghub", FOREVER = { window = {} }, _HasArt = function() return true end },
+  -- UI/Window.lua's, as far as the chrome leans on it: what runs once a window is made, and the window.
+  UI = {
+    OnMainWindow = function(_, fn) whenMade[#whenMade + 1] = fn end,
+    GetMainWindow = function()
+      if current and not madeFor[current] then
+        madeFor[current] = true
+        for _, fn in ipairs(whenMade) do fn(current) end
+      end
+      return current
+    end,
+  },
+  Style = { current = "amazinghub", FOREVER = { window = {} }, _HasArt = function() return true end,
+            After = function(_, name, ...)   -- Core/Style.lua's
+              local SF = AmazingHub.StyleForever
+              local step = SF and SF.Wire and SF.Wire.After and SF.Wire.After[name]
+              if step then step(...) end
+            end },
   Colors = setmetatable({}, { __index = function() return { r = 1, g = 1, b = 1 } end }),
   Compat = { GuildTabard = function() return tabard end },
 }
@@ -74,7 +96,12 @@ function AmazingHub:ApplyFont() end
 function AmazingHub:SafeCall(fn, ...) return true, fn(...) end
 
 dofile(ADDON .. "/UI/Style/StyleForever.lua")
+-- The look's entry file attaches the chrome to the window. Without the parts (StyleKit.lua, not loaded here) the frame
+-- is still attached, and the rest of the look reads as not drawn.
+dofile(ADDON .. "/UI/Style/StyleWire.lua")
 local SF = AmazingHub.StyleForever
+check(SF.Card == nil and SF.Wire and SF.Wire.After.Layout and SF.Wire.On() == false and SF.Wire.After.CreateButton == nil,
+  "without the parts: the frame's steps only, and the look reads as not drawn")
 
 -- Modern style: nothing of ours.
 current = window()

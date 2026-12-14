@@ -675,6 +675,10 @@ local function createWindow()
         self:LayoutTabs(w)
         self:LayoutFooter(w)
         if changed then self:RefreshTitle() end
+        -- Amazing Hub (cleanup C4b, Style): the Classic frame follows the layout (folded to the bar it is the flat
+        -- line, else the metal frame; UI/Style/StyleWire.lua).
+        local Style = AmazingHub.Style
+        if Style and Style.After then Style:After("Layout", self) end
     end
 
     ------------------------------------------------------------------

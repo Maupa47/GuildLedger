@@ -1,5 +1,6 @@
 -- The Forever look on every screen (addon/AmazingHub/UI/Style/StyleWire.lua): the hub's
--- factories and paint are faked as upstream's behave, then wrapped. Run by addon/tests/test_hub_style.py with
+-- factories and paint are faked as upstream's behave, each ending with the look's step (Style:After) as the real ones
+-- do since cleanup C4b (hub_classic.lua runs the real ones). Run by addon/tests/test_hub_style.py with
 -- ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
@@ -51,7 +52,8 @@ local Colors = { panel = rgb(0.125, 0.106, 0.086), bg = rgb(0.078, 0.067, 0.055)
   gold = rgb(1, 0.82, 0), text = rgb(1, 0.957, 0.859), label = rgb(0.722, 0.643, 0.482), lineHi = rgb(0.549, 0.443, 0.263),
   line = rgb(0.361, 0.29, 0.18), disabled = rgb(0.4, 0.361, 0.298), danger = rgb(0.9, 0.2, 0.2), popup = rgb(0.157, 0.133, 0.106) }
 
--- Upstream's factories, as far as the wrappers lean on them.
+-- Upstream's factories, as far as the look's steps lean on them; each ends with the step, as UI/Helpers.lua's do.
+local function after(name, ...) AmazingHub.Style:After(name, ...) end
 local UI = {}
 function UI:_ButtonState(btn, state)
   local ink = state == "disabled" and Colors.disabled or state == "hover" and Colors.text
@@ -59,6 +61,7 @@ function UI:_ButtonState(btn, state)
   btn:SetBackdropColor(btn.baseColor[1], btn.baseColor[2], btn.baseColor[3], btn.baseColor[4])
   btn:SetBackdropBorderColor(Colors.lineHi.r, Colors.lineHi.g, Colors.lineHi.b, 1)
   btn.label:SetTextColor(ink.r, ink.g, ink.b)
+  after("_ButtonState", btn, state)
 end
 function UI:CreateButton(parent, text, w, h)
   local btn = obj(parent, "Button")
@@ -69,47 +72,66 @@ function UI:CreateButton(parent, text, w, h)
   btn.baseLabelColor = { Colors.text.r, Colors.text.g, Colors.text.b }
   function btn:SetBaseColor(r, g, b, a) self.baseColor = { r, g, b, a or 1 } end
   self:_ButtonState(btn, "rest")
+  after("CreateButton", btn)
   return btn
 end
 function UI:CreateSectionTitle(parent, text, first)
   local fs = obj(parent, "FontString")
   if not first then fs.rule = obj(parent, "Texture") end
+  after("CreateSectionTitle", fs, parent)
   return fs
 end
 function UI:CreateMetricChip(parent)
   local chip = obj(parent, "Frame")
   chip.rule, chip.label = obj(chip, "Texture"), obj(chip, "FontString")
+  after("CreateMetricChip", chip)
   return chip
 end
-function UI:StyleSubTabBar(bar) bar.bg = obj(bar, "Texture"); return bar end
+function UI:StyleSubTabBar(bar) bar.bg = obj(bar, "Texture"); after("StyleSubTabBar", bar); return bar end
 function UI:CreateInput(parent, w, h, opts)
   local box = obj(parent, "EditBox")
   if opts and opts.placeholder then box.placeholder = obj(box, "FontString"); box.placeholder.text = opts.placeholder end
   return box
 end
 function UI:GetMainWindow() end
-function UI:CreateTab(parent, text, width, sub) local t = obj(parent, "Button"); t.h = 28; return t end
+function UI:CreateTab(parent, text, width, sub) local t = obj(parent, "Button"); t.h = 28; after("CreateTab", t, sub); return t end
 function UI:SkinScrollBar(scrollFrame, name)
   local bar = obj(scrollFrame, "Slider")
   bar.ScrollUpButton, bar.ScrollDownButton = obj(bar, "Button"), obj(bar, "Button")
   bar.ScrollUpButton.shown, bar.ScrollDownButton.shown = false, false
   function bar:GetMinMaxValues() return 0, self.max or 0 end
+  after("SkinScrollBar", scrollFrame, bar, name)
   return bar
 end
-function UI:CreateProgressBar(parent) local f = obj(parent, "Frame"); f.bar = obj(f, "Texture"); return f end
+function UI:CreateProgressBar(parent)
+  local f = obj(parent, "Frame")
+  f.bar = obj(f, "Texture")
+  after("CreateProgressBar", f)
+  return f
+end
 function UI:GetFeature(id) return ({ management = { officerOnly = true } })[id] or {} end
 
 local painted = 0
 Colors.row1, Colors.row2, Colors.rowHover, Colors.accentSoft = rgb(0, 0, 0), rgb(0, 0, 0), rgb(0, 0, 0), rgb(0, 0, 0)
 local FOREVER_PALETTE = {}
 AmazingHub = {
-  UI = UI, Colors = Colors, RepointColors = function() Colors.row1.r, Colors.row2.r, Colors.rowHover.r = 0, 0, 0 end,
+  UI = UI, Colors = Colors,
+  RepointColors = function(_, tokens)
+    Colors.row1.r, Colors.row2.r, Colors.rowHover.r = 0, 0, 0
+    AmazingHub.Style:After("RepointColors", tokens)
+  end,
   Style = { current = "amazinghub", FOREVER = { window = {} }, FOREVER_PALETTE = FOREVER_PALETTE,
             _HasArt = function() return true end,
-            Paint = function(_, frame, role)
+            After = function(_, name, ...)   -- Core/Style.lua's
+              local SF = AmazingHub.StyleForever
+              local step = SF and SF.Wire and SF.Wire.After and SF.Wire.After[name]
+              if step then step(...) end
+            end,
+            Paint = function(self, frame, role)
               painted = painted + 1
               local c = role == "well" and Colors.well or Colors.bg
               frame:SetBackdropColor(c.r, c.g, c.b, 1)
+              self:After("Paint", frame, role)
               return "flat"
             end },
 }
@@ -253,7 +275,7 @@ check(Colors.rowHover.r == 0, "another palette got the Classic rows")
 AmazingHub:RepointColors(FOREVER_PALETTE)
 check(Colors.rowHover.r == 0.212 and Colors.row1.r == 0.094 and Colors.row2.r == 0.125 and Colors.row1.a == 1, "the Classic rows")
 check(Colors.accentSoft.a == 0.22 and Colors.accentSoft.g == 0.82, "the one selection wash")
-check(fail() == nil, "a wrapper failed: " .. tostring(fail()))
+check(fail() == nil, "a step failed: " .. tostring(fail()))
 
 -- A client without the game's art: our own pieces need none of it; only the magnifier is the game's.
 C_Texture.GetAtlasInfo = function() return nil end
@@ -263,6 +285,6 @@ check(p2.__amzWire and wears(p2.__amzWire.art, "card"), "a card needs the game's
 local b2 = UI:CreateButton(UIParent, "Reset", 64, 22)
 check(b2.artState == "rest", "a button needs the game's art")
 check(UI:CreateInput(UIParent, 100, 22, { placeholder = "Search" }).glass == nil, "a magnifier the client does not have")
-check(fail() == nil, "a wrapper failed without the art: " .. tostring(fail()))
+check(fail() == nil, "a step failed without the art: " .. tostring(fail()))
 
 print("ok")

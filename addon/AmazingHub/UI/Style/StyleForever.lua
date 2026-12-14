@@ -15,8 +15,9 @@
 -- two never show the same grain.
 --
 -- Upstream's window is built by UI/Window.lua; three small patches there ask this
--- file for the frame's insets and expose the wordmark. Everything else is added after the window is built.
--- In the Modern style, or on a client without the art, nothing here runs and the window is upstream's.
+-- file for the frame's insets and expose the wordmark. Everything else is added after the window is built
+-- (SF.Finish) and after each of its layouts (SF.Place); UI/Style/StyleWire.lua, the look's one entry file, attaches
+-- both. In the Modern style, or on a client without the art, nothing here runs and the window is upstream's.
 --
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
@@ -255,7 +256,8 @@ local function build(f)
     end
 end
 
--- After every layout of the window: folded to its bar it is upstream's flat line, else the chrome shows.
+-- After every layout of the window (UI/Window.lua's f:Layout ends with it, through StyleWire.lua): folded to its bar
+-- it is upstream's flat line, else the chrome shows. Nothing before SF.Finish has built the chrome.
 function SF.Place(f)
     local ch = f.__amzChrome
     if not (ch and ch.art) then return end
@@ -291,6 +293,8 @@ function SF.Place(f)
     end
 end
 
+-- Once the window is made (StyleWire.lua registers it with UI:OnMainWindow): the chrome, then a layout, which
+-- places it.
 function SF.Finish(f)
     local ch = f.__amzChrome
     if not ch or ch.done then return end
@@ -302,11 +306,6 @@ function SF.Finish(f)
         SF.error = tostring(err)
         return
     end
-    local layout = f.Layout
-    function f:Layout(...)
-        layout(self, ...)
-        AmazingHub:SafeCall(SF.Place, self)
-    end
     f:Layout(f:GetWidth() or 0)
 end
 
@@ -315,11 +314,4 @@ function SF.SetWatermark(on)
     AmazingHub:SetSetting("watermark", on and true or false)
     local f = AmazingHub.RosterFrame
     if f then AmazingHub:SafeCall(SF.Place, f) end
-end
-
-local getWindow = UI.GetMainWindow
-function UI:GetMainWindow(...)
-    local f = getWindow(self, ...)
-    if f and f.__amzChrome and not f.__amzChrome.done then SF.Finish(f) end
-    return f
 end

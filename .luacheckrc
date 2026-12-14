@@ -11,7 +11,7 @@ local HUB_OURS = {
     "Features/Loot/WishImport", "Features/Ledger/LedgerPanel", "Features/Pack/SettingsPlus", "Features/Pack/Windows",
     "Features/Pack/Links", "Features/Search/ClearBox", "Features/Crafts/Materials", "Features/Roster/Joined",
     "Features/Search/SearchBox", "Features/Crafts/OrderWhisper", "Features/Pack/WhisperBox", "Features/Now/NowWidgets",
-    "UI/Style/StyleProbe", "UI/Style/StyleForever", "UI/Style/StyleKit", "UI/Style/StyleWire",
+    "UI/Style/StyleForever", "UI/Style/StyleKit", "UI/Style/StyleWire",
     "Features/Compat/CompatGuard", "Features/Compat/CompatLadder", "Features/Compat/CompatLauncher",
     "Features/Now/ServerClock", "Features/Raids/OrgSolver", "Features/Raids/Org", "Features/Raids/OrgPool",
     "Features/Raids/OrgPlan", "Features/Raids/OrgPlanning", "Features/Raids/OrgDraft", "Features/Raids/OrgWeek",
@@ -53,7 +53,7 @@ local HUB_FILES = {
     globals = { "AmazingHub", "AmazingHubDB", "SlashCmdList", "AmazingHub_OnAddonCompartmentClick",
                 "AmazingHubItemCatalog", "AmazingHubItemSources", "AmazingHubRecipeLearn" },
     read_globals = {
-        "AmazingHubDevFeatures", "AmazingHubDevKit", "C_AddOns", "C_ChatInfo", "C_DateAndTime", "C_Texture", "C_Timer",
+        "AmazingHubDevFeatures", "C_AddOns", "C_ChatInfo", "C_DateAndTime", "C_Texture", "C_Timer",
         "C_TooltipInfo", "ChatEdit_InsertLink", "ColorPickerFrame", "CreateColor", "CreateFrame", "DEFAULT_CHAT_FRAME",
         "EllesmereUI", "Enum", "GameFontNormal", "GameTooltip", "GetBuildInfo", "GetGameTime", "GetGuildInfo",
         "GetGuildRosterInfo", "GetInstanceInfo", "GetLocale", "GetLootSlotInfo", "GetLootSlotLink", "GetLootSourceInfo",

@@ -97,6 +97,10 @@ function AmazingHub:RepointColors(tokens)
         local src, t, k = C[how[1]], C[key], how.dim or 1
         t.r, t.g, t.b, t.a = src.r * k, src.g * k, src.b * k, how.a or src.a
     end
+    -- Amazing Hub (cleanup C4b, Style): the Forever palette's table rows and selection are the Classic look's
+    -- (UI/Style/StyleWire.lua); Core/Style.lua is loaded after this file, so asked when this runs.
+    local Style = AmazingHub.Style
+    if Style and Style.After then Style:After("RepointColors", tokens) end
 end
 
 -- Fonts. Five OFL files ship in Media/Fonts with their licences: IBM Plex Sans
