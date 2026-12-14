@@ -12,7 +12,10 @@ that reads `strlower` 81 times cannot swap one read for an invented API unnotice
                                                 # read_globals in .luacheckrc)
 
 luacheck comes from the LUACHECK environment variable or the PATH (CI installs 1.2.0, pinned in
-.github/workflows/tests.yml). Exit 2: luacheck missing, crashed or found a syntax error (never baselined).
+.github/workflows/tests.yml). On Windows, into a folder outside the repository:
+    gh release download v1.2.0 -R lunarmodules/luacheck -p luacheck.exe
+    sha256 of luacheck.exe: 0f1c69c4d09f1ebb4d8df14c215e4553e2e639bd4cb7bf3c639b0daa6198317b
+then set LUACHECK to its full path (backslashes if passing a config path by hand). Exit 2: luacheck missing, crashed or found a syntax error (never baselined).
 Standard library only. Tests: tools/tests/test_luacheck_baseline.py.
 """
 from __future__ import annotations

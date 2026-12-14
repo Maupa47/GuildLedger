@@ -82,7 +82,8 @@ More: `README.md` (overview, settings files). What runs now and what is next: `S
 - After a Lua edit a hook checks the file (`.claude/hooks/lint_lua.py`: `luacheck` if installed, else a syntax
   check). CI runs luacheck 1.2.0 on GuildLedger, `AmazingHubDev` and the hub's `Core/`, `UI/`, `Features/`: the warnings of
   2026-12-14 are allowed (`tools/luacheck-baseline.txt`), a new one fails (`python tools/luacheck-baseline.py`;
-  `LUACHECK` = the program's path on a PC without it on the PATH).
+  `LUACHECK` = the program's path on a PC without it on the PATH; how to fetch `luacheck.exe`: the script's top
+  comment). A fixed warning lowers a count: then `--update` and commit the baseline.
 - **New work in the hub:** a new feature gets a folder under `Features/`, a `README.md`, a test file, a
   `docs/dev/checks/<feature>.md` and one line in `STATUS.md`; a change to another feature goes into that feature's
   file, not into a wrapper. No new hub file above 800 lines; every file the TOC loads lies in `Core/`, `UI/`,

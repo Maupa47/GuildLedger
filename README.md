@@ -41,13 +41,13 @@ collector upload.
 | `bot/guildledger_bot/community/` | 3 | the bot's community side: sign-up, link, `/setup`, roles and role menus, character forum, lookups |
 | `bot/` | 2+3 | `__main__.py`, `client.py`, `config.py`, `store.py` (shared), `config.example.toml`, server files in `bot/deploy/` |
 | `shared/` | all | `schema.md`: data formats and ID/merge rules shared by addon, companion and bot; `catalog/`: the item and recipe catalog (generated) |
-| `tools/` | — | `install.ps1` (put the addons into the game), `package-collector.ps1` (build both zips), `deploy.ps1` (update the server), `build-catalog.py` (item database), `make-hub-art.py` (the hub's textures), `code-map.py` (`docs/dev/CODE_MAP.md`), `compat-scan.py`, `compat_corpus.py`, `compat-collect.py`, `snapshot-addons.ps1` (other addons: `docs/dev/compat/`), `roster-sim/` (the raid planner in Python) |
+| `tools/` | — | `install.ps1` (put the addons into the game), `package-collector.ps1` (build both zips), `deploy.ps1` (update the server), `build-catalog.py` (item database), `make-hub-art.py` (the hub's textures), `code-map.py` (`docs/dev/CODE_MAP.md`), `luacheck-baseline.py` (+ `luacheck-baseline.txt`: CI fails on a new luacheck warning), `compat-scan.py`, `compat_corpus.py`, `compat-collect.py`, `snapshot-addons.ps1` (other addons: `docs/dev/compat/`), `roster-sim/` (the raid planner in Python) |
 | `docs/addon/` | 1 | the player README and `RAID_GUIDE.md` (both shipped in the zip), CurseForge text and publishing |
 | `docs/collection/` | 2 | admin guide (the officer guide `COLLECTOR.md` is in `companion/`, it ships in every package) |
 | `docs/discord/` | 3 | the server admin guide (`SERVER.md`) and the members' guide (`MEMBERS.md`) |
 | `docs/dev/` | — | for development: every admin decision ([DECISIONS.md](docs/dev/DECISIONS.md), what holds today on top), what is open ([OPEN.md](docs/dev/OPEN.md)), measured game behaviour (`API_FINDINGS.md`), the specification (`SPEC_GUILDLEDGER.md`), open in-game checks by feature ([checks/](docs/dev/checks/README.md)), the 15-minute round (`SMOKE_TEST.md`), the other-addons reports ([compat/](docs/dev/compat/README.md)), history: finished plans, passed check rounds, the audits and how the hub differs from GuildOS (`archive/`) |
 | `STATUS.md` | — | what runs right now and what is next |
-| `CLAUDE.md`, `.claude/` | — | rules for Claude Code: a short overview, topic rules by path, settings, the Lua check hook |
+| `CLAUDE.md`, `.claude/` | — | rules for Claude Code: a short overview, topic rules by path, settings, the Lua check hook, skills for repeated jobs (`.claude/skills/`) |
 
 ## Settings files
 
@@ -69,7 +69,8 @@ powershell -ExecutionPolicy Bypass -File .\tools\package-collector.ps1   # dist\
 ```
 
 GitHub runs the same tests on every push (`.github/workflows/tests.yml`). The tests need no game: `addon/tests` runs
-the addons' real Lua against a stub client, `tools/tests` also checks that every link between the documents resolves
+the addons' real Lua against a stub client, `tools/tests` also checks that every link between the documents resolves, that luacheck finds no warning beyond
+`tools/luacheck-baseline.txt`
 and that `docs/dev/CODE_MAP.md` is current (after changing a Lua file or a TOC: `python tools/code-map.py`). What only
 the game can show is in `docs/dev/checks/` and `docs/dev/SMOKE_TEST.md`. All test data is synthetic. Never commit `config.toml`, databases, logs or real chat.
 Publishing on CurseForge: [docs/addon/CURSEFORGE.md](docs/addon/CURSEFORGE.md).

@@ -26,7 +26,8 @@ Sources: `docs/dev/checks/README.md` (where rounds live), `docs/dev/SMOKE_TEST.m
 
 ## When results come back
 
-- All passed: `Result: passed <date> (admin)`, then move the whole round to `docs/dev/archive/checks-done-2026.md`
-  and drop its row from the README if the file has no open round left.
+- All passed: "Result: all passed (admin, <date>, on the <step> build installed with install.ps1 -Copy)" plus anything
+  seen beside it (as the rounds in `docs/dev/archive/checks-done-2026.md` do); then move the whole round there and
+  drop its row from `docs/dev/checks/README.md` if the file has no open round left.
 - One failed: keep the round, write what was seen under it, fix, and add the re-check as new rows.
 - An error message pasted: search `docs/dev/OPEN.md` section 2 for it before treating it as new.

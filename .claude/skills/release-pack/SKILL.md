@@ -28,9 +28,10 @@ section 4 "Releases", `CLAUDE.md` "Testing and releasing". Claude prepares; the 
 
 ## What the admin does, in this order (write it click by click, with the expected result)
 
-1. **Two-client test** first: the last released pack on one account and the new build on another, in the guild at
-   the same time (install the new build with `.\tools\install.ps1 -Copy`, restart the game). Roster, raid sign-up,
-   a loot roll and the Ledger work on both; BugSack shows no new error. Stop here if anything differs.
+1. **Two-client test** first (`docs/dev/OPEN.md` section 4 names what is still open): one character on the current
+   CurseForge version and one on the new build (`.\tools\install.ps1 -Copy`, restart the game), online together in
+   the guild; roster, raid sign-up and loot points must still sync both ways; BugSack shows no new error. Stop here
+   if anything differs.
 2. **Merge** the release pull request, `git pull` on `main`.
 3. **Bot**: `.\tools\deploy.ps1` (before the tag, so the bot understands the new companion).
 4. **Tag**: `git tag v<version>` and `git push origin v<version>`; GitHub's release workflow tests, builds and
