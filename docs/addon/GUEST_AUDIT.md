@@ -608,7 +608,7 @@ alone could not, (c) be chosen as lead, (d) be swapped by `balance`.
   guild cannot fill"; `backups` (606-619) lists members only, guests in a list of their own (so a "Put in" of a
   backup prefers members).
 - With no guests in the input the pass does nothing, so the 30 parity fixtures stay identical
-  (`addon/tests/test_hub.py:1178-1190`, `tools/roster-sim/sim.py fixtures`). The Python prototype
+  (`addon/tests/test_hub_raids.py`, `tools/roster-sim/sim.py fixtures`). The Python prototype
   `tools/roster-sim/solver.py` needs the same `fill_guests` after `solve()` (line 305) and in `solve_repair`
   (line 355), plus guest players in `sim.py` and fixtures with guests so the parity test covers the pass.
 - A "large penalty" instead (e.g. `seat_score - 1000` for a guest) is smaller in lines but wrong: `viable()`

@@ -1,6 +1,6 @@
 -- The Now page as widgets (addon/AmazingHub/Features/Now/NowWidgets.lua): the page is
 -- built on fake frames, with a fake of upstream's cards (Features/Now/Dashboard.lua) and of the data it reads.
--- Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
+-- Run by addon/tests/test_hub_now.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
 local function check(cond, what)

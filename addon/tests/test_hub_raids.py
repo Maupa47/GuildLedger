@@ -1,0 +1,128 @@
+"""Amazing Hub, Features/Raids: raid organisation (sign-up, pool, plan, week, solver), raid fixes, the raid news card.
+Split from test_hub.py in cleanup C4a; shared helpers and the hub-wide tests stay there."""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+from test_hub import HUB, ROOT, _luajit, _run_lua
+
+
+def test_raid_signup_checks_merges_relays_and_receipts():
+    """Raid organisation O2 (docs/dev/archive/organisation-instructions.md): Features/Raids/Org.lua."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_org.lua"), HUB) == "ok"
+
+
+def test_raid_planning_pool_numbers_settings_leads_digest_and_want():
+    """Raid organisation O3: Features/Raids/OrgPool.lua and the cfg, leads, digest and want of Org.lua."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_org_plan.lua"), HUB) == "ok"
+
+
+def test_raid_week_draft_rules_publish_answers_backups_and_catch_up():
+    """Raid organisation O4: Features/Raids/OrgPlan.lua and OrgDraft.lua's Propose."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_org_week.lua"), HUB) == "ok"
+
+
+def test_my_signup_screen_builds_clicks_and_saves():
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_org_panel.lua"), HUB) == "ok"
+
+
+def test_raids_tab_has_organisation_first_and_hides_cores_and_raiders():
+    text = (HUB / "Features/Roster/RosterFrame.lua").read_text(encoding="utf-8")
+    assert text.count('key = "organisation"') == 1 and 'SetSubTab("organisation")' in text
+    assert "RaidSubsHidden" in text and "not hide.signup" in text
+    toc = (HUB / "AmazingHub.toc").read_text(encoding="utf-8")
+    assert toc.index("Features\\Raids\\Org.lua") < toc.index("Features\\Raids\\OrgPanel.lua")
+    tweaks = (HUB / "Features/Pack/PackTweaks.lua").read_text(encoding="utf-8")
+    assert "OFF_BY_DEFAULT = { trials = true }" in tweaks
+
+
+def test_raid_solver_hand_made_cases():
+    """Raid organisation O1 (docs/dev/archive/organisation-instructions.md 7): Features/Raids/OrgSolver.lua."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_org_solver.lua"), HUB) == "ok"
+
+
+def _org_check_hard_rules(players: dict, res, minfill={40: 0.6, 20: 0.9, 10: 0.9}) -> None:
+    tmpl = {40: (4, 6, 8), 20: (3, 4, 4), 10: (2, 2, 2)}
+    nights, sizes = {}, {}
+    for raid in res.raids.values():
+        size, night = raid.size, raid.night
+        tmin, tmax, heal = tmpl[size]
+        seats = [(s.id, s.role) for s in raid.seats.values()]
+        roles = [r for _, r in seats]
+        assert 1 <= night <= 7 and len(seats) <= size
+        assert len(seats) >= minfill[size] * size - 1e-9, "minimum of guild seats"
+        assert 1 <= roles.count("T") <= tmax and 1 <= roles.count("H") <= heal, "tanks and healers within the template"
+        assert raid.lead and players[raid.lead]["lead"] and raid.lead in dict(seats), "an approved lead is seated"
+        for pid, role in seats:
+            p = players[pid]
+            assert p["avail"][night - 1] in "WC", "seated only on want or can"
+            assert role in p["roles"] and size in p["sizes"], "only a named role and a wanted raid"
+            assert night not in nights.setdefault(pid, set()), "once a night"
+            nights[pid].add(night)
+            assert size not in sizes.setdefault(pid, set()), "once per raid size"
+            sizes[pid].add(size)
+    for pid, ns in nights.items():
+        assert len(ns) <= players[pid]["max_nights"], "at most their nights a week"
+
+
+def test_raid_solver_matches_the_prototype_and_keeps_every_hard_rule(tmp_path):
+    """30 made-up guilds from tools/roster-sim/sim.py: the Lua plain solve is the prototype's plan exactly; the
+    best of 30 tries obeys every hard rule and is worth at least as much; 150 raiders solve in < 50 ms a try."""
+    import json
+    import time
+    sim = ROOT / "tools" / "roster-sim"
+    subprocess.run([sys.executable, "sim.py", "fixtures", str(tmp_path)], cwd=sim, check=True, capture_output=True)
+    lj = _luajit()
+    L = lj.LuaRuntime(unpack_returned_tuples=True)
+    S = L.execute(f"return dofile([[{(HUB / 'Features/Raids/OrgSolver.lua').as_posix()}]])")
+
+    def lua(v):
+        if isinstance(v, dict):
+            return L.table_from({k: lua(x) for k, x in v.items()})
+        if isinstance(v, list):
+            return L.table_from([lua(x) for x in v])
+        return v
+
+    files = sorted(tmp_path.glob("*.json"))
+    assert len(files) == 30
+    slowest = 0.0
+    for f in files:
+        d = json.loads(f.read_text())
+        players = {p["id"]: p for p in d["players"]}
+        inp = lua({"players": [{k: v for k, v in p.items() if v is not None} for p in d["players"]], "seed": 7})
+        inp.needLead = True  # the prototype has no raid without a lead
+        inp.classCut = 6     # and wanted six classes in a 10
+        plain = S.SolvePlain(inp)
+        got = [(r.size, r.gid, r.night, [(s.id, s.role) for s in r.seats.values()]) for r in plain.raids.values()]
+        want = [(r["size"], r["gid"], r["night"], [tuple(m) for m in r["members"]]) for r in d["plan"]]
+        assert got == want and plain.value == d["value"], f"{f.name}: the Lua solve differs from the prototype"
+        _org_check_hard_rules(players, plain)
+        t = time.perf_counter()
+        best = S.Solve(inp)
+        per_try = (time.perf_counter() - t) / 31
+        if len(players) >= 150:
+            slowest = max(slowest, per_try)
+        _org_check_hard_rules(players, best)
+        assert best.value >= plain.value, f"{f.name}: the best of 30 is worth less than the plain solve"
+        for pid, by_size in best.reasons.items():
+            for size, why in by_size.items():
+                assert why != "seat open, not filled", f"{f.name}: solver fault for {pid} ({size})"
+    assert 0 < slowest < 0.05, f"150 raiders take {slowest * 1000:.1f} ms a try"
+
+
+def test_raid_fixes_secret_tooltips_and_loot_trades():
+    """Features/Raids/RaidFixes.lua: no error from a secret spell; the winner is recognised by first name and surname."""
+    assert _run_lua(_luajit(), Path(__file__).with_name("hub_raidfixes.lua"), HUB) == "ok"
+
+
+def test_the_raid_news_card():
+    """Features/Raids/RaidNews.lua: what is new is shown once; officers hear of absences and guests."""
+    assert _run_lua(_luajit(), Path(__file__).with_name("hub_news.lua"), HUB) == "ok"

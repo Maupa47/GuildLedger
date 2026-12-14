@@ -7,7 +7,7 @@
 -- (alliancechat.group_log), so the feed groups exactly as before.
 --
 -- The panel needs the whole window to load, so this cuts the two pieces out of the file and runs only them.
--- Run by addon/tests/test_hub.py (test_guild_chat_feed_groups_lines). Exits 1 on the first failed check.
+-- Run by addon/tests/test_hub_guild.py (test_guild_chat_feed_groups_lines). Exits 1 on the first failed check.
 ADDON = ADDON or "."
 
 local checks = 0

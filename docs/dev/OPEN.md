@@ -176,7 +176,7 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   (`AmazingHub:CreateTrialsPanel`, `UI/FeaturePanels.lua`), its registry entry `trials` (`UI/Features.lua`) and its
   Settings checkbox stay, but it opens nowhere, as before; give it a home in C4 (Leadership or Roster). The Now page's
   **Recruitment card** (`Features/Now/Dashboard.lua` `fillRecruit`, `Features/Now/NowWidgets.lua` `recruit`) stays until C4: removing it
-  shifts the card numbers (`test_hub.py` pins the order). Guarded spots that stay: `Core/Commands.lua` (`/amazing
+  shifts the card numbers (`test_hub_now.py` pins the order). Guarded spots that stay: `Core/Commands.lua` (`/amazing
   recruit`, `autoinvite`, `scout`, `beacon`, `lfg`: they do nothing), `Features/Now/Dashboard.lua` (the card's guarded calls),
   `Features/Roster/Guest.lua` (its wrapper of `OpenGuildFinder`, which now prints "Not in a guild"). Kept for the presence-mesh step:
   `Core/Probe.lua`'s `/amazing probe channel` (its button went with the recruitment lines), `WhisperQueue:Realm`,

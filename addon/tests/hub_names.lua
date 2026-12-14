@@ -1,5 +1,5 @@
 -- One name for one player (addon/AmazingHub/Features/Roster/Names.lua) against the hub's real Points and LootMaster; the harness of
--- hub_loot.lua. Synthetic names only. Run by addon/tests/test_hub.py.
+-- hub_loot.lua. Synthetic names only. Run by addon/tests/test_hub_roster.py.
 ADDON = ADDON or "."
 
 local function check(cond, what)

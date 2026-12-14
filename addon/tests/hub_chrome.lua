@@ -1,5 +1,5 @@
 -- The Forever look's window chrome (addon/AmazingHub/UI/Style/StyleForever.lua) on a fake
--- of the window UI/Window.lua builds. Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
+-- of the window UI/Window.lua builds. Run by addon/tests/test_hub_style.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
 local function check(cond, what)

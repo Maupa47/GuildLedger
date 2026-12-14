@@ -1,6 +1,6 @@
 -- Guests (addon/AmazingHub/Features/Roster/Guest.lua): who is one, what they see and send, the way to
 -- an officer and back, accepting, free seats only. Two clients in turn in one Lua state: `me` says who is playing.
--- Synthetic names only. Run by addon/tests/test_hub.py.
+-- Synthetic names only. Run by addon/tests/test_hub_roster.py.
 ADDON = ADDON or "."
 
 local function check(cond, what)

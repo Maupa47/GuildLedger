@@ -1,6 +1,6 @@
 -- Raid organisation, phase O2 (addon/AmazingHub/Features/Raids/Org.lua): the sign-up's
 -- checks, dates, merging, relays and receipts, against a fake hub. Synthetic names only.
--- Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
+-- Run by addon/tests/test_hub_raids.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
 local function check(cond, what)

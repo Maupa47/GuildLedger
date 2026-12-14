@@ -1,5 +1,5 @@
 -- Amazing Hub's Ledger tab (addon/AmazingHub/Features/Ledger/LedgerPanel.lua) with fake frames
--- and a fake GuildLedgerAPI. Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder. Raises on failure.
+-- and a fake GuildLedgerAPI. Run by addon/tests/test_hub_ledger.py with ADDON = the AmazingHub folder. Raises on failure.
 ADDON = ADDON or "."
 
 local function check(cond, what)

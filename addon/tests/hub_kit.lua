@@ -1,6 +1,6 @@
 -- The Forever look's components (addon/AmazingHub/UI/Style/StyleKit.lua) and the kit
 -- page that shows them (addon/AmazingHubDev/Kit.lua), on fake frames: once with the game's art, once on a
--- client that has none of it. Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
+-- client that has none of it. Run by addon/tests/test_hub_style.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
 local function check(cond, what)

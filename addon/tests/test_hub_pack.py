@@ -1,0 +1,334 @@
+"""Amazing Hub, Features/Pack: the pack's settings and tweaks, windows, links, the whisper box, table sorting.
+Split from test_hub.py in cleanup C4a; shared helpers and the hub-wide tests stay there."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from test_hub import HUB, _code, _luajit, _run_lua
+
+
+def test_settings_sections_and_world_map():
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_settings.lua"), HUB) == "ok"
+
+
+def test_table_sort_flips_and_keeps_the_table_order_until_a_heading_is_clicked():
+    lj = _luajit()
+    lua = lj.LuaRuntime()
+    lua.execute("""
+        local settings = {}
+        AmazingHub = { GetSetting = function(_, k) return settings[k] end, SetSetting = function(_, k, v) settings[k] = v end }
+        function CreateFrame()
+            return { SetAllPoints = function() end, SetScript = function(self, _, fn) self.click = fn end }
+        end
+    """)
+    lua.execute((HUB / "Features/Pack/TableSort.lua").read_text("utf-8"))
+    out = lua.eval("""(function()
+        local T = AmazingHub.TableSort
+        local function names(l) local o = {} for i, r in ipairs(l) do o[i] = r.name end return table.concat(o, ",") end
+        local function rows() return { { name = "Cora", current = 5 }, { name = "alia", current = 50 },
+            { name = "Bram" }, { name = "Dax", current = 50 } } end
+        local res = {}
+        res[#res + 1] = names(T.Apply("dkp", rows(), T.POINTS))           -- nothing chosen: as given
+        local fs = { text = "", GetParent = function() return {} end, SetText = function(self, t) self.text = t end }
+        local redraws = 0
+        T.Header(fs, "dkp", "current", "CURRENT", function() redraws = redraws + 1 end, true)
+        fs.amzSortButton.click()
+        res[#res + 1] = names(T.Apply("dkp", rows(), T.POINTS))           -- largest first, empty last, ties stable
+        fs.amzSortButton.click()
+        res[#res + 1] = names(T.Apply("dkp", rows(), T.POINTS))           -- flipped
+        T.Toggle("dkp", "name")
+        res[#res + 1] = names(T.Apply("dkp", rows(), T.POINTS))           -- text, case-insensitive
+        T.Header(fs, "dkp", "name", "MEMBER", function() end)
+        res[#res + 1] = tostring(redraws) .. "|" .. fs.text
+        return table.concat(res, " ; ")
+    end)()""")
+    assert out.split(" ; ") == [
+        "Cora,alia,Bram,Dax",
+        "alia,Dax,Cora,Bram",
+        "Cora,alia,Dax,Bram",
+        "alia,Bram,Cora,Dax",
+        "2|MEMBER |TInterface\\BUTTONS\\Arrow-Up-Up:12:12|t",
+    ]
+
+
+def test_saved_data_without_realm_is_copied_to_the_realm_key_once():
+    """0.6 saved under "<guild>-" since Forever's 21/11 patch; 0.7 opens "<guild>-<realm>" (HUB_AUDIT 10.5)."""
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        AmazingHub = {}
+        function time() return 1790000000 end
+        AmazingHubDB = {
+          ["Amazing-"] = { settings = { uiScale = 1.1, newOnly = true },
+            members = { ["Testa Wanderer"] = { level = 25, note = "new" }, ["Neu Ling"] = { level = 3 } },
+            lootHistory = { { item = 1, who = "Testa Wanderer", t = 5 }, { item = 2, who = "Neu Ling", t = 9 } } },
+          ["Amazing-Realm"] = { settings = { uiScale = 1.0, oldOnly = true },
+            members = { ["Testa Wanderer-Realm"] = { level = 20, class = "MAGE" } },
+            lootHistory = { { t = 5, who = "Testa Wanderer", item = 1 } } },
+          ["Other-"] = { settings = { uiScale = 0.9 } },
+        }
+    """)
+    lua.execute((HUB / "Features/Pack/PackMigrate.lua").read_text("utf-8"))
+    out = lua.eval("""(function()
+        local M, db = AmazingHub.PackMigrate, AmazingHubDB
+        local r = { M:MergeRealmless("Amazing-Realm", "Realm") }
+        local g = db["Amazing-Realm"]
+        local w = g.members["Testa Wanderer-Realm"]
+        r[#r + 1] = table.concat({ g.settings.uiScale, tostring(g.settings.oldOnly), tostring(g.settings.newOnly) }, ",")
+        r[#r + 1] = table.concat({ w.level, w.class, w.note, tostring(g.members["Neu Ling-Realm"] ~= nil),
+            tostring(g.members["Testa Wanderer"] == nil) }, ",")
+        r[#r + 1] = tostring(#g.lootHistory) .. "," .. g.lootHistory[2].item
+        r[#r + 1] = tostring(db["Amazing-"] ~= nil) .. "," .. tostring(db._packRealmMerged["Amazing-"])
+        g.settings.uiScale = 1.2
+        r[#r + 1] = M:MergeRealmless("Amazing-Realm", "Realm") .. "," .. g.settings.uiScale
+        r[#r + 1] = M:MergeRealmless("Other-Realm", "Realm") .. "," .. db["Other-Realm"].settings.uiScale
+        r[#r + 1] = M:MergeRealmless("Amazing-", "") .. "," .. M:MergeRealmless("Nobody-Realm", "Realm")
+        return table.concat(r, " ; ")
+    end)()""")
+    assert out.split(" ; ") == [
+        "merged",
+        "1.1,true,true",            # both have it: the realmless (newer) value wins; nothing is lost
+        "25,MAGE,new,true,true",    # member keys get the realm; fields merge
+        "2,2",                      # the list gets only the entry it lacked (same entry, other key order)
+        "true,1790000000",          # nothing deleted; done once
+        "done before,1.2",          # a second login changes nothing
+        "copied,0.9",               # no realm key yet: a copy
+        "none,none",                # no realm known; nothing saved without the realm
+    ]
+
+
+def _frame_lua():
+    return """
+        local function frame(shown)
+            local f = { shown = shown, raised = 0, top = false, hooks = {} }
+            function f:SetToplevel(v) self.top = v end
+            function f:Raise() self.raised = self.raised + 1 end
+            function f:IsShown() return self.shown end
+            function f:Show() self.shown = true; for _, h in ipairs(self.hooks) do h(self) end end
+            function f:Hide() self.shown = false end
+            function f:SetShown(v) if v then self:Show() else self:Hide() end end
+            function f:HookScript(_, h) self.hooks[#self.hooks + 1] = h end
+            return f
+        end
+        NEW_FRAME = frame
+    """
+
+
+def test_hub_windows_come_to_the_front_and_reopen_whole():
+    """H1 (W11) and H5 (W15): Features/Pack/Windows.lua."""
+    lua = _luajit().LuaRuntime()
+    lua.execute(_frame_lua())
+    lua.execute("""
+        clicks, timers = nil, {}
+        function CreateFrame() return { SetScript = function(_, _, fn) clicks = fn end } end
+        AmazingHub = { db = { settings = { window = { collapsed = true } } },
+            Compat = { RegisterEvent = function() end, After = function(_, fn) timers[#timers + 1] = fn end } }
+        main = NEW_FRAME(false); main.band = "bar"; main.folds = 0
+        function main:ToggleCollapsed() self.folds = self.folds + 1; AmazingHub.db.settings.window.collapsed = nil end
+        AmazingHub.UI = {
+            StylePopup = function(_, f) f.styled = true; return f end,
+            GetMainWindow = function() AmazingHub.RosterFrame = main; return main end,
+            ToggleMain = function(self) local f = self:GetMainWindow(); f:SetShown(not f:IsShown()) end,
+        }
+    """)
+    lua.execute((HUB / "Features/Pack/Windows.lua").read_text("utf-8"))
+    out = lua.eval("""(function()
+        local UI, r = AmazingHub.UI, {}
+        local p = NEW_FRAME(true)
+        UI:StylePopup(p)
+        r[#r + 1] = tostring(p.styled and p.top and p.raised == 1)      -- a styled popup: top-level, in front
+        p:Hide(); p:Show()
+        r[#r + 1] = tostring(p.raised == 2)                              -- in front again when shown
+        UI:ToggleMain()
+        r[#r + 1] = tostring(main.shown and main.folds == 1 and main.top) -- closed folded: opens whole
+        UI:ToggleMain(); main.band = "full"; UI:ToggleMain()
+        r[#r + 1] = tostring(main.folds == 1)                            -- not folded: left as it is
+        AmazingHubWishlistFrame = NEW_FRAME(true)                        -- made later by a click
+        clicks(); for _, fn in ipairs(timers) do fn() end
+        r[#r + 1] = tostring(AmazingHubWishlistFrame.top and AmazingHubWishlistFrame.raised == 1)
+        clicks(); for _, fn in ipairs(timers) do fn() end
+        r[#r + 1] = tostring(AmazingHubWishlistFrame.raised == 1)        -- hooked once only
+        return table.concat(r, ",")
+    end)()""")
+    assert out == "true,true,true,true,true,true"
+
+
+def test_chat_annotation_defaults_apply_once():
+    """H6 (W16): annotate on, class icon off, level on, alt tag on, once; the player's later choice stays."""
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        AmazingHub = { UI = { GetFeature = function() end }, db = { settings = {}, chatTweaks = { classIcon = true } } }
+        started = 0
+        AmazingHub.ChatTweaks = { Initialize = function() started = started + 1 end }
+    """)
+    lua.execute((HUB / "Features/Pack/PackTweaks.lua").read_text("utf-8"))
+    out = lua.eval("""(function()
+        local db, r = AmazingHub.db, {}
+        AmazingHub.ChatTweaks:Initialize()
+        local c = db.chatTweaks
+        r[#r + 1] = table.concat({ tostring(c.enabled), tostring(c.classIcon), tostring(c.level), tostring(c.altTag),
+            tostring(db.settings.packChatDefaults), started }, " ")
+        c.enabled, c.level = false, false
+        AmazingHub.ChatTweaks:Initialize()
+        r[#r + 1] = tostring(c.enabled) .. " " .. tostring(c.level) .. " " .. started
+        return table.concat(r, ";")
+    end)()""")
+    assert out == "true false true true 3 1;false false 2"
+
+
+def test_short_alt_tag_on_again_and_from_the_points_alts():
+    """2026-12-10: the short tag is switched on once more (3); [M] and the owner's name from the officers' alt list."""
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        AmazingHub = { UI = { GetFeature = function() end }, L = {},
+          db = { settings = { packChatDefaults = 2 }, chatTweaks = { altShort = false, altTag = false, enabled = false },
+            members = { ["Ann Brook-Realm"] = { name = "Ann Brook" }, ["Ann Alt-Realm"] = { name = "Ann Alt" } },
+            points = { config = { packAlts = { ["Ann Alt"] = "Ann Brook" } } }, altLinks = {} } }
+        AmazingHub.ChatTweaks = { Initialize = function() end }
+        AmazingHub.AltRoster = { ShortTag = function(_, key, links) return nil end }
+    """)
+    lua.execute((HUB / "Features/Pack/PackTweaks.lua").read_text("utf-8"))
+    out = lua.eval("""(function()
+        local db, AR = AmazingHub.db, AmazingHub.AltRoster
+        AmazingHub.ChatTweaks:Initialize()
+        local c = db.chatTweaks
+        return table.concat({ tostring(c.altShort), tostring(c.altTag), tostring(c.enabled), tostring(db.settings.packChatDefaults),
+          tostring(AR:ShortTag("Ann Brook-Realm")), tostring(AR:ShortTag("Ann Alt-Realm")), tostring(AR:ShortTag("Zed-Realm")) }, " ")
+    end)()""")
+    assert out == "true true false 3 [M] [Ann Brook] nil"
+
+
+def test_officers_are_ranks_zero_to_three():
+    """2026-12-10: default 3; unset saved data moves to 3 once; the guild master's client sends it once."""
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        timers, sent, rank = {}, {}, 0
+        C_Timer = { After = function(_, fn) timers[#timers + 1] = fn end }
+        function IsInGuild() return true end
+        function GetGuildInfo() return "Amazing", "Rank", rank end
+        AmazingHub = { UI = { GetFeature = function() end }, db = { settings = { officerMaxRank = 1 } } }
+        function AmazingHub:InitModules() return "ran" end
+        function AmazingHub:SetOfficerMaxRank(n) sent[#sent + 1] = n; self.db.settings.officerMaxRank = n; return true end
+    """)
+    lua.execute((HUB / "Features/Pack/PackTweaks.lua").read_text("utf-8"))
+    out = lua.eval("""(function()
+        local s, r = AmazingHub.db.settings, {}
+        r[#r + 1] = AmazingHub:InitModules()
+        r[#r + 1] = tostring(s.officerMaxRank)
+        for _, fn in ipairs(timers) do fn() end
+        r[#r + 1] = #sent
+        -- stamped 1 by another client before: the guild master sends 3, once
+        AmazingHub.db = { settings = { officerMaxRank = 1, officerMaxRankAt = 5 } }
+        s, timers = AmazingHub.db.settings, {}
+        AmazingHub:InitModules(); for _, fn in ipairs(timers) do fn() end
+        r[#r + 1] = tostring(s.officerMaxRank) .. "/" .. #sent
+        timers = {}; AmazingHub:InitModules(); for _, fn in ipairs(timers) do fn() end
+        r[#r + 1] = #sent
+        -- a member's client changes nothing stamped
+        AmazingHub.db = { settings = { officerMaxRank = 1, officerMaxRankAt = 5 } }
+        rank, timers = 5, {}
+        AmazingHub:InitModules(); for _, fn in ipairs(timers) do fn() end
+        r[#r + 1] = tostring(AmazingHub.db.settings.officerMaxRank) .. "/" .. #sent
+        return table.concat(r, " ")
+    end)()""")
+    assert out == "ran 3 0 3/1 1 1/1"
+    assert "officerMaxRank = 3," in (HUB / "Core" / "Core.lua").read_text("utf-8")
+
+
+def test_shift_click_links_the_tooltip_item_once():
+    """H7 (W17): Features/Pack/Links.lua links what the tooltip shows unless the row linked it itself."""
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        T, linked, mouse = 10, {}, true
+        function GetTime() return T end
+        hooks = {}
+        function hooksecurefunc(name, fn) hooks[name] = fn end
+        function HandleModifiedItemClick(l) linked[#linked + 1] = l; if hooks.HandleModifiedItemClick then hooks.HandleModifiedItemClick(l) end end
+        tip = "|cff1eff00|Hitem:2589::::::::|h[Linen Cloth]|h|r"
+        GameTooltip = { IsShown = function() return tip ~= nil end }
+        AmazingHub = { Compat = { TooltipItem = function() return "Linen Cloth", tip end } }
+        AmazingHub.RosterFrame = { IsShown = function() return true end, IsMouseOver = function() return mouse end }
+    """)
+    lua.execute((HUB / "Features/Pack/Links.lua").read_text("utf-8"))
+    out = lua.eval("""(function()
+        local L, r = AmazingHub.PackLinks, {}
+        r[#r + 1] = tostring(L.AfterClick(10))                -- a row with only a tooltip: linked
+        HandleModifiedItemClick("row's own")                  -- a row that links itself, same click
+        r[#r + 1] = tostring(L.AfterClick(10))                -- not linked twice
+        T = 11; mouse = false
+        r[#r + 1] = tostring(L.AfterClick(11))                -- not over a hub window
+        mouse = true; tip = "|Hspell:123|h[Enchant]|h"
+        r[#r + 1] = tostring(L.AfterClick(11))                -- a spell is not an item
+        return table.concat(r, ",") .. ";" .. #linked
+    end)()""")
+    assert out == "true,false,false,false;2"
+
+
+def test_whisper_box_drops_the_realm_of_a_member_key_on_forever():
+    """U3c (2026-11-26): an order's Whisper opened "/w First-Surname-Realm"."""
+    src = (HUB / "Core" / "Utils.lua").read_text("utf-8")
+    start = src.index("function AmazingHub:WhisperTarget")
+    end = src.index("\nend\n", src.index("function AmazingHub:OpenWhisper")) + 5
+    lua = _luajit().LuaRuntime()
+    lua.execute("opened = {}; function ChatFrame_OpenChat(t) opened[#opened + 1] = t end;"
+                " AmazingHub = { Client = { has = { surnames = true } } }")
+    lua.execute(src[start:end])
+    lua.execute('AmazingHub:OpenWhisper("Floyd Mainchar-OtherRealm"); AmazingHub:OpenWhisper("Neu", "hi");'
+                ' AmazingHub.Client.has.surnames = false; AmazingHub:OpenWhisper("Bob-Realm")')
+    assert list(lua.eval("opened").values()) == ["/w Floyd-Mainchar ", "/w Neu hi", "/w Bob-Realm "]
+
+
+def test_whispers_never_write_into_the_chat_box():
+    """0.9.2 (admin, 2026-12-05): a /ginvite typed after a hub whisper was blocked. Text an addon writes into the chat
+    box taints it, so every opener goes to the hub's own whisper box (Features/Pack/WhisperBox.lua)."""
+    openers = re.compile(r"(?<![.\w:\"])(ChatFrame_OpenChat|ChatFrame_SendTell)(?!\w)")
+    for f in HUB.rglob("*.lua"):
+        rel = f.relative_to(HUB).as_posix()
+        head = f.read_text("utf-8").split("\n", 6)[:5]
+        for n in {m.group(1) for m in openers.finditer(_code(f))}:
+            assert any(l.startswith(f"local {n} = function(...) local f = AmazingHub.PackWhisper") for l in head), \
+                f"{rel} calls {n} without the guard"
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        sent, shown, members = {}, {}, { ["Ana Lima"] = true }
+        AmazingHub = {
+            Client = { has = { surnames = true } },
+            Dialogs = {},
+            Compat = { InOurGuild = function(n) return members[n] == true end, InChatLockdown = function() return false end,
+                       SendWhisper = function(text, target) sent[#sent + 1] = target .. "=" .. text; return true end },
+        }
+        function AmazingHub:WhisperTarget(n) return (n:gsub(" ", "-")) end
+        function AmazingHub:ShowDialog(which, a, b, data) shown[#shown + 1] = { which = which, a = a, data = data }; return {} end
+    """)
+    lua.execute((HUB / "Features/Pack/WhisperBox.lua").read_text("utf-8"))
+    out = lua.eval("""(function()
+        local r = {}
+        AmazingHub.PackWhisperOpenChat("/w Ana-Lima Can you craft it?")
+        AmazingHub.PackWhisperSendTell("Ana Lima-Realm")
+        AmazingHub.PackWhisperOpenChat("/w Stranger ")
+        AmazingHub.PackWhisperOpenChat("hello")
+        for _, s in ipairs(shown) do r[#r + 1] = s.which .. ":" .. s.a .. ":" .. tostring(s.data.text or s.data.line) end
+        local box = { GetText = function() return "  hi\tthere " end, GetParent = function() return { Hide = function() end } end }
+        AmazingHub.Dialogs.PACK_WHISPER.EditBoxOnEnterPressed(box, shown[1].data)
+        r[#r + 1] = sent[1]
+        r[#r + 1] = tostring(AmazingHub.PackWhisper.Send("Stranger", "x"))
+        return table.concat(r, "|")
+    end)()""")
+    assert out.split("|") == ["PACK_WHISPER:Ana Lima:Can you craft it?", "PACK_WHISPER:Ana Lima:",
+                              "PACK_WHISPER_TYPE:Stranger:/w Stranger ", "Ana-Lima=hi there", "false"]
+
+
+def test_letting_go_of_the_mouse_ends_resizing():
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        AmazingHub = { UI = {}, Compat = { RegisterEvent = function() end } }
+        function CreateFrame() return { SetScript = function(_, _, fn) event = fn end } end
+        stopped, settled = 0, 0
+        AmazingHub.RosterFrame = { sizingFrom = { 1, 1 }, StopMovingOrSizing = function() stopped = stopped + 1 end,
+            Settle = function(f) settled = settled + 1; f.sizingFrom = nil end }
+    """)
+    lua.execute((HUB / "Features/Pack/Windows.lua").read_text("utf-8"))
+    lua.execute("event(nil, 'GLOBAL_MOUSE_UP', 'RightButton'); event(nil, 'GLOBAL_MOUSE_UP', 'LeftButton'); event(nil, 'GLOBAL_MOUSE_UP', 'LeftButton')")
+    assert lua.eval("stopped") == 1 and lua.eval("settled") == 1

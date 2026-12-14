@@ -1,6 +1,6 @@
 -- One loot system (docs/dev/archive/loot-instructions.md L1): addon/AmazingHub/Features/Loot/LootPack.lua against the real Core,
 -- CoreManager, Points, LootRule and LootMaster of the hub (the harness of upstream's hub-checks/loot-points.lua).
--- Synthetic names only. Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
+-- Synthetic names only. Run by addon/tests/test_hub_loot.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
 local function check(cond, what)

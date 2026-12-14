@@ -1,5 +1,5 @@
 -- Raid organisation O1 (addon/AmazingHub/Features/Raids/OrgSolver.lua): hand-made cases with
--- the expected plan spelled out. Synthetic names only. Run by addon/tests/test_hub.py with ADDON = the hub folder.
+-- the expected plan spelled out. Synthetic names only. Run by addon/tests/test_hub_raids.py with ADDON = the hub folder.
 ADDON = ADDON or "."
 
 local function check(cond, what)

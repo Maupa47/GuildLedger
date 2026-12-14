@@ -1,0 +1,19 @@
+"""Amazing Hub, Features/Ledger: the Ledger tab, the bridge to GuildLedger.
+Split from test_hub.py in cleanup C4a; shared helpers and the hub-wide tests stay there."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from test_hub import HUB, _luajit, _run_lua
+
+
+def test_ledger_tab():
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_ledger.lua"), HUB) == "ok"
+
+
+def test_ledger_tab_is_built_in():
+    toc = (HUB / "AmazingHub.toc").read_text("utf-8")
+    assert toc.rstrip().endswith(
+        "Features\\Pack\\PackMigrate.lua\nFeatures\\Pack\\PackTweaks.lua\nFeatures\\Pack\\TableSort.lua\nFeatures\\Roster\\ChatTag.lua\nFeatures\\Loot\\WishImport.lua\nFeatures\\Ledger\\LedgerPanel.lua\nFeatures\\Pack\\SettingsPlus.lua\nFeatures\\Pack\\Windows.lua\nFeatures\\Pack\\Links.lua\nFeatures\\Search\\ClearBox.lua\nFeatures\\Crafts\\Materials.lua\nFeatures\\Roster\\Joined.lua\nFeatures\\Search\\SearchBox.lua\nFeatures\\Crafts\\OrderWhisper.lua\nFeatures\\Pack\\WhisperBox.lua\nFeatures\\Now\\NowWidgets.lua\nUI\\Style\\StyleProbe.lua\nUI\\Style\\StyleForever.lua\nUI\\Style\\StyleKit.lua\nUI\\Style\\StyleWire.lua\nFeatures\\Compat\\CompatGuard.lua\nFeatures\\Compat\\CompatLadder.lua\nFeatures\\Compat\\CompatLauncher.lua\nFeatures\\Now\\ServerClock.lua\nFeatures\\Raids\\OrgSolver.lua\nFeatures\\Raids\\Org.lua\nFeatures\\Raids\\OrgPool.lua\nFeatures\\Raids\\OrgPlan.lua\nFeatures\\Raids\\OrgPlanning.lua\nFeatures\\Raids\\OrgDraft.lua\nFeatures\\Raids\\OrgWeek.lua\nFeatures\\Raids\\OrgNight.lua\nFeatures\\Raids\\OrgPanel.lua\nFeatures\\Loot\\LootPack.lua\nFeatures\\Loot\\LootScreens.lua\nFeatures\\Loot\\LootAlts.lua\nFeatures\\Tour\\Tour.lua\nFeatures\\Roster\\Guest.lua\nData\\ItemCatalog.lua\nFeatures\\Crafts\\ItemCatalog.lua\nData\\RecipeLearn.lua\nFeatures\\Crafts\\RecipeSkill.lua\nFeatures\\Crafts\\TrainerSeen.lua\nFeatures\\Crafts\\DropSeen.lua\nData\\ItemSources.lua\nFeatures\\Crafts\\ItemDB.lua\nFeatures\\Crafts\\ItemCard.lua\nFeatures\\Crafts\\DropShare.lua\nFeatures\\Raids\\RaidFixes.lua\nFeatures\\Roster\\Names.lua\nFeatures\\Raids\\RaidNews.lua")

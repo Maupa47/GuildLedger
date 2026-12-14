@@ -2,7 +2,7 @@
 -- Core/Compat.lua
 -- (our patches, docs/dev/archive/HUB_PATCHES.md), the black box (Features/Compat/CompatGuard.lua), the self-repair ladder
 -- (Features/Compat/CompatLadder.lua) and the launcher (Features/Compat/CompatLauncher.lua), on a stubbed client.
--- Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
+-- Run by addon/tests/test_hub_compat.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
 local function check(cond, what)

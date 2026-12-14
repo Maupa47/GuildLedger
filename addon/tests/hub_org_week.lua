@@ -1,6 +1,6 @@
 -- Raid organisation O4 (addon/AmazingHub/Features/Raids/OrgPlan.lua and OrgDraft.lua's Propose):
 -- a draft from the solver, hand edits and the rule check, Publish and the calendar events, answers, backups,
--- Put in, keep groups, the catch-up of plans. Synthetic names only. Run by addon/tests/test_hub.py.
+-- Put in, keep groups, the catch-up of plans. Synthetic names only. Run by addon/tests/test_hub_raids.py.
 ADDON = ADDON or "."
 
 local function check(cond, what)

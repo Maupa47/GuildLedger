@@ -1,5 +1,5 @@
 -- Raids > Organisation, "My sign-up" (addon/AmazingHub/Features/Raids/OrgPanel.lua): built on fake frames, clicked through,
--- saved. Synthetic names only. Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
+-- saved. Synthetic names only. Run by addon/tests/test_hub_raids.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
 local function check(cond, what)

@@ -126,7 +126,7 @@ function AmazingHub:OpenWhisper(name, text)
     return W.Open(name, text)
 end
 
--- What the file-locals call in place of the game's functions (the guard lines, addon/tests/test_hub.py SHADOW_LINES).
+-- What the file-locals call in place of the game's functions (the guard lines, addon/tests/test_hub_guard.py SHADOW_LINES).
 function AmazingHub.PackWhisperOpenChat(line)
     if type(line) ~= "string" then return end
     local target, rest = line:match("^/[wW]%s+(%S+)%s?(.*)$")
