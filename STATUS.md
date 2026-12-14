@@ -25,12 +25,11 @@ bot then holds chat 60 s before posting.
 
 ## Next steps (in order)
 
-1. **Cleanup** ([docs/dev/archive/cleanup-instructions.md](docs/dev/archive/cleanup-instructions.md)): C0 to C4
-   merged (PR #1 to #19; what each phase did: [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md)). C5
-   (the docs) pull request #20 open. C6 (keep it clean: luacheck in CI with a baseline of today's warnings, tests for
-   the hub's layout and file sizes, the rule for new work in `CLAUDE.md`, four skills in `.claude/skills/`, the plan
+1. **Cleanup** ([docs/dev/archive/cleanup-instructions.md](docs/dev/archive/cleanup-instructions.md)): C0 to C5
+   merged (PR #1 to #20; what each phase did: [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md)). C6
+   (keep it clean: luacheck in CI with a baseline of today's warnings, tests for the hub's layout and file sizes, the rule for new work in `CLAUDE.md`, four skills in `.claude/skills/`, the plan
    moved to the archive; Graphify skipped) on `cleanup/c6-keep-clean`: no in-game checks (no file the game runs
-   changes); its pull request after #20 is merged. Then the cleanup is done. Questions A to C ran on their defaults:
+   changes), pull request open. Once it is merged the cleanup is done. Questions A to C ran on their defaults:
    the hidden loot models stay, GLMeterProbe went in C3 step 4, the large hub files stay whole (question C may be
    asked again with a concrete seam per file).
 2. **Release 0.10.0**, the first with C2 to C6 (its own step after C6 is merged; skill `release-pack`): Claude
