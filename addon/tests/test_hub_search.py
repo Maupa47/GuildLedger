@@ -9,7 +9,8 @@ from test_hub import HUB, _luajit
 
 
 def test_search_fields_get_a_clear_button():
-    """H3 (W13): Features/Search/ClearBox.lua."""
+    """H3 (W13): Features/Search/ClearBox.lua. Which fields get the "x" is UI:CreateInput's own step since cleanup C4b
+    (hub_search_hooks.lua, on the real function); here the "x" itself."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         local function widget()
@@ -22,7 +23,7 @@ def test_search_fields_get_a_clear_button():
             return w
         end
         function CreateFrame() return widget() end
-        local function input()
+        function makeInput()
             local b = widget()
             b.text = ""
             function b:GetText() return self.text end
@@ -33,7 +34,7 @@ def test_search_fields_get_a_clear_button():
         end
         AmazingHub = { UI = {
             CreateText = function() return { SetPoint = function() end } end,
-            CreateInput = function() return input() end,
+            CreateInput = function() return makeInput() end,
         } }
         function AmazingHub:CreateRosterPanel(parent, host)
             host.searchBox = AmazingHub.UI:CreateInput(parent, 160, 22, { placeholder = "Search" })
@@ -45,11 +46,10 @@ def test_search_fields_get_a_clear_button():
     """)
     lua.execute((HUB / "Features/Search/ClearBox.lua").read_text("utf-8"))
     out = lua.eval("""(function()
-        local UI, r = AmazingHub.UI, {}
-        local plain = UI:CreateInput(nil, 100, 22, { placeholder = "Search recipes" })
-        local note = UI:CreateInput(nil, 100, 22, { multiline = true, placeholder = "Note" })
-        local amount = UI:CreateInput(nil, 100, 22, { numeric = true, placeholder = "0" })
-        r[#r + 1] = tostring(plain.packClear ~= nil and note.packClear == nil and amount.packClear == nil)
+        local r = {}
+        local plain = makeInput()
+        local x = AmazingHub.PackClear.Attach(plain)
+        r[#r + 1] = tostring(x ~= nil and plain.packClear == x and AmazingHub.PackClear.Attach(plain) == nil)
         r[#r + 1] = tostring(plain.packClear.shown)                 -- empty: no x
         plain:SetText("linen")
         r[#r + 1] = tostring(plain.packClear.shown)                 -- text: x
@@ -140,3 +140,11 @@ def test_search_steps_through_the_real_functions():
     from test_hub_tour import _whole_hub_with
 
     assert _whole_hub_with("hub_search_hooks.lua") == "ok"
+
+
+def test_search_wraps_no_function_of_another_file():
+    """Cleanup C4b, Search: UI:CreateInput calls the "x" (PackClear.Attach) and the Classic step, the window takes the
+    title-row box through UI:OnMainWindow, and Search:Show asks PackSearch.Open first."""
+    from test_hub_pack import wrappers_in
+
+    assert wrappers_in("Search") == []

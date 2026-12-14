@@ -626,30 +626,21 @@ function Tour.MaybeStart()
     end
 end
 
--- The window: hooked the first time it is made (every way in goes through UI:GetMainWindow).
-if UI and UI.GetMainWindow then
-    local get = UI.GetMainWindow
-    local hooked = false
-    function UI:GetMainWindow(...)
-        local win = get(self, ...)
-        if win and not hooked and win.HookScript then
-            hooked = true
+-- Tour.MaybeStart is looked up when it runs: guest mode (Features/Roster/Guest.lua) replaces it for a guest.
+-- The window: once it is made (UI:OnMainWindow, UI/Window.lua; cleanup C4b, Tour), each time it opens.
+if UI and UI.OnMainWindow then
+    UI:OnMainWindow(function(win)
+        if win.HookScript then
             win:HookScript("OnShow", function() AmazingHub:SafeCall(Tour.MaybeStart) end)
         end
-        return win
-    end
+    end)
 end
--- The wizard: when it closes on its last step, the tour follows.
-if AmazingHub.ShowOnboarding then
-    local show = AmazingHub.ShowOnboarding
-    function AmazingHub:ShowOnboarding(...)
-        local r = show(self, ...)
-        local f = self.onboardingFrame
-        if f and not f.__packTour and f.HookScript then
-            f.__packTour = true
-            f:HookScript("OnHide", function() AmazingHub:SafeCall(Tour.MaybeStart) end)
-        end
-        return r
+-- The wizard: AmazingHub:ShowOnboarding (Features/Tour/Onboarding.lua) hands its frame over each time it shows; when
+-- it closes on its last step, the tour follows. Hooked once.
+function Tour.FollowWizard(f)
+    if f and not f.__packTour and f.HookScript then
+        f.__packTour = true
+        f:HookScript("OnHide", function() AmazingHub:SafeCall(Tour.MaybeStart) end)
     end
 end
 
@@ -659,20 +650,18 @@ function Tour.Restart()
     return Tour.Start()
 end
 
--- /amazing tour (from the first step), /amazing tour skip (ends it)
-if type(SlashCmdList) == "table" and type(SlashCmdList.AMAZINGHUB) == "function" then
-    local command = SlashCmdList.AMAZINGHUB
-    SlashCmdList.AMAZINGHUB = function(msg, ...)
-        local arg = type(msg) == "string" and msg:lower():match("^%s*tour%s*(%a*)%s*$")
-        if arg == "skip" then
-            Tour.Stop()
-            return
-        elseif arg == "" then
-            Tour.Restart()
-            return
-        end
-        return command(msg, ...)
+-- /amazing tour (from the first step), /amazing tour skip (ends it): the /amazing command (Core/Commands.lua) asks
+-- this first, before its own verbs. True when the command was the tour's.
+function Tour.Command(msg)
+    local arg = type(msg) == "string" and msg:lower():match("^%s*tour%s*(%a*)%s*$")
+    if arg == "skip" then
+        Tour.Stop()
+        return true
+    elseif arg == "" then
+        Tour.Restart()
+        return true
     end
+    return false
 end
 
 return Tour

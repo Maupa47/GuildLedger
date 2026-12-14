@@ -254,6 +254,8 @@ function AmazingHub:ShowOnboarding()
     self.onboardingFrame.chosen = (saved and Style:Has(saved)) and saved or Style:Current()
     self.onboardingFrame.render()
     self.onboardingFrame:Show()
+    -- Amazing Hub (cleanup C4b, Tour): when the wizard closes, the guided tour follows (Features/Tour/Tour.lua).
+    if AmazingHub.PackTour then AmazingHub.PackTour.FollowWizard(self.onboardingFrame) end
 end
 
 -- Show the wizard once, on first run in a guild.

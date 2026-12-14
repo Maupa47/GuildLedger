@@ -25,13 +25,12 @@ def test_pack_steps_through_the_real_functions():
     assert lua.execute(Path(__file__).with_name("hub_pack_hooks.lua").read_text("utf-8")) == "ok"
 
 
-def test_pack_wraps_no_function_of_another_file():
-    """Cleanup C4b step 3: the functions call Pack's steps by name (ChatQuiet, UserActed, PackWindows.Front/Scan,
-    PackChatDefaults, PackShortTag, PackOfficersToThree, PackOpenWhisper, SettingsPlus.Extend). A Pack file that keeps
-    a function in a local and then defines it again is a wrapper, and one that defines a function another file defines
-    replaces it: put the step into that function instead."""
+def wrappers_in(feature: str) -> list[str]:
+    """What the files of Features/<feature> wrap or replace in other files (cleanup C4b). A file that keeps a function
+    in a local and then defines it again is a wrapper, and one that defines a function another file defines replaces
+    it: put the step into that function instead. Used by the Pack, Search and Tour tests."""
     found = []
-    for path in sorted((HUB / "Features" / "Pack").glob("*.lua")):
+    for path in sorted((HUB / "Features" / feature).glob("*.lua")):
         text = _code(path)
         for m in re.finditer(r"^\s*local\s+\w+\s*=\s*([\w.]+)\.([A-Z]\w*)\s*$", text, re.M):
             owner, name = re.escape(m.group(1)), re.escape(m.group(2))
@@ -47,11 +46,17 @@ def test_pack_wraps_no_function_of_another_file():
             own = re.compile(rf"^\s*(?:function\s+AmazingHub[.:]{name}\s*\(|AmazingHub\.{name}\s*=\s*function)", re.M)
             for other in HUB.rglob("*.lua"):
                 rel = other.relative_to(HUB).as_posix()
-                if rel.startswith(("Features/Pack/", "Libs/", "Locales/", "Data/")):
+                if rel.startswith((f"Features/{feature}/", "Libs/", "Locales/", "Data/")):
                     continue
                 if own.search(_code(other)):
                     found.append(f"{path.name}: AmazingHub.{name} (also {rel})")
-    assert found == []
+    return found
+
+
+def test_pack_wraps_no_function_of_another_file():
+    """Cleanup C4b step 3: the functions call Pack's steps by name (ChatQuiet, UserActed, PackWindows.Front/Scan,
+    PackChatDefaults, PackShortTag, PackOfficersToThree, PackOpenWhisper, SettingsPlus.Extend)."""
+    assert wrappers_in("Pack") == []
 
 
 def test_table_sort_flips_and_keeps_the_table_order_until_a_heading_is_clicked():

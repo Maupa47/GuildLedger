@@ -205,6 +205,9 @@ local function absentHere(msg)
 end
 
 local function handleCommand(msg)
+    -- Amazing Hub (cleanup C4b, Tour): /amazing tour [skip] is the tour's, asked before anything else
+    -- (Features/Tour/Tour.lua).
+    if AmazingHub.PackTour and AmazingHub.PackTour.Command and AmazingHub.PackTour.Command(msg) then return end
     -- Amazing Hub: a typed command is the player acting, so its answer shows (Features/Pack/PackTweaks.lua)
     if AmazingHub.UserActed then AmazingHub.UserActed() end
     msg = strtrim(msg or "")

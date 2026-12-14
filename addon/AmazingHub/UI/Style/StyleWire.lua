@@ -25,13 +25,12 @@
 -- Where the Classic look reaches into the rest of the hub (cleanup C4b, Style): all of it is attached here;
 -- StyleForever.lua (the window's frame) and StyleKit.lua (the parts) attach nothing themselves.
 --   * After a function of the hub: the function ends with Style:After("<its name>", ...) (Core/Style.lua), which runs
---     Wire.After[<its name>] (below): UI:_ButtonState, CreateButton, CreateSectionTitle, CreateMetricChip,
---     StyleSubTabBar, CreateTab, SkinScrollBar, CreateProgressBar (UI/Helpers.lua), Style:Paint (Core/Style.lua),
---     AmazingHub:RepointColors (Core/Data.lua) and the main window's f:Layout (UI/Window.lua).
+--     Wire.After[<its name>] (below): UI:_ButtonState, CreateButton, CreateInput, CreateSectionTitle,
+--     CreateMetricChip, StyleSubTabBar, CreateTab, SkinScrollBar, CreateProgressBar (UI/Helpers.lua), Style:Paint
+--     (Core/Style.lua), AmazingHub:RepointColors (Core/Data.lua) and the main window's f:Layout (UI/Window.lua).
+--     CreateInput's step runs after the search's "x" (Features/Search/ClearBox.lua), so the magnifier's margins are
+--     set last (cleanup C4b, Search).
 --   * Once the main window is made: UI:OnMainWindow (UI/Window.lua) runs SF.Finish, the frame.
---   * One wrapper is left, of UI:CreateInput: the search field's "x" (Features/Search/ClearBox.lua, loaded first)
---     wraps it as well and sets the field's margins, and the magnifier's must be set after them. Both go with the
---     Search feature's cleanup step (docs/dev/OPEN.md, Cleanup leftovers).
 --   * Asked directly by other files: SF.Chrome and the wordmark (UI/Window.lua, while it builds the window),
 --     Wire.TabOrder (UI/Window.lua), Wire.Row and Wire.On (Features/Roster/RosterFrame.lua), Wire.Slot
 --     (Features/Bank/GuildBankPanel.lua), Wire.On (Features/Crafts/CraftOrdersPanel.lua), SF.SetWatermark
@@ -306,13 +305,10 @@ function Wire.Input(box)
     end
 end
 
--- Still a wrapper: the search field's "x" (Features/Search/ClearBox.lua, TOC #154) wraps UI:CreateInput as well and
--- sets the margins (6, 22); the magnifier's (22, 6) must come after them. Both move with Search's cleanup step.
-local createInput = UI.CreateInput
-function UI:CreateInput(...)
-    local box = createInput(self, ...)
+-- After UI:CreateInput, which sets the search's "x" first (Features/Search/ClearBox.lua, margins 6 and 22): a field
+-- with a hint gets Wire.Input, whose margins come last.
+function Wire.After.CreateInput(box)
     if box and box.placeholder and on() then safe(Wire.Input, box) end
-    return box
 end
 
 ----------------------------------------------------------------------

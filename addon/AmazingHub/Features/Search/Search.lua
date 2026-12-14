@@ -70,6 +70,10 @@ end
 -- UI
 ----------------------------------------------------------------------
 function Search:Show(initial)
+    -- Amazing Hub (cleanup C4b, Search): the title bar's search box asks first (Features/Search/SearchBox.lua); a
+    -- search with text goes there.
+    local Box = AmazingHub.PackSearch
+    if Box and Box.Open and Box.Open(initial) then return true end
     local UI = AmazingHub.UI
     local C = AmazingHub.Colors
 

@@ -30,3 +30,11 @@ def test_tour_steps_through_the_real_functions():
     """Cleanup C4b, Tour: the window and the first-run wizard hand over to the tour, and /amazing tour [skip] reaches
     it first, on the whole hub loaded in TOC order."""
     assert _whole_hub_with("hub_tour_hooks.lua") == "ok"
+
+
+def test_tour_wraps_no_function_of_another_file():
+    """Cleanup C4b, Tour: the window's step through UI:OnMainWindow, AmazingHub:ShowOnboarding calls
+    PackTour.FollowWizard, and the /amazing command asks PackTour.Command first."""
+    from test_hub_pack import wrappers_in
+
+    assert wrappers_in("Tour") == []

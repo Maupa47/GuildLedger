@@ -291,6 +291,13 @@ function Helpers:CreateInput(parent, width, height, opts)
         sync()
         box.placeholder = ph
     end
+    -- Amazing Hub (cleanup C4b, Search): a one-line field with a hint gets the search's "×" (Features/Search/ClearBox.lua),
+    -- then the Classic look's step (the magnifier, UI/Style/StyleWire.lua), in that order: the magnifier's margins
+    -- come last. Two of the original hub's checks load this file without them.
+    if opts.placeholder and not opts.multiline and not opts.numeric and AmazingHub.PackClear then
+        AmazingHub.PackClear.Attach(box)
+    end
+    classic("CreateInput", box)
     return box
 end
 

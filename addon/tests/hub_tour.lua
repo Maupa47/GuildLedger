@@ -78,6 +78,8 @@ function UI:OpenWindow(id, sub)
   return true
 end
 function UI:GetMainWindow() return win end
+-- The window is already made here: a step registered for it runs at once, as UI/Window.lua's does.
+function UI:OnMainWindow(fn) fn(win) end
 function UI:CreatePanel(_, name) local o = obj("Panel"); if name then named[name] = o end; return o end
 function UI:CreateText() return obj("FontString") end
 function UI:CreateButton(_, text) local b = obj("Button"); b.label = obj("FontString"); b.label.text = text; return b end
@@ -104,7 +106,11 @@ AmazingHub.OrgPanelFrame = {
 local level = 60
 AmazingHub.Org = { Cfg = function() return { minLevel = 58 } end, MyLevel = function() return level end }
 local cmd = {}
-SlashCmdList = { AMAZINGHUB = function(msg) cmd[#cmd + 1] = msg end }
+-- The /amazing command as Core/Commands.lua starts: the tour's words first.
+SlashCmdList = { AMAZINGHUB = function(msg)
+  if AmazingHub.PackTour and AmazingHub.PackTour.Command(msg) then return end
+  cmd[#cmd + 1] = msg
+end }
 AmazingHubDB = {}
 
 local Tour = dofile(ADDON .. "/Features/Tour/Tour.lua")
