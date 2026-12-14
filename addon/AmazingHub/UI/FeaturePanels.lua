@@ -2042,6 +2042,7 @@ local function BuildWishlistFrame()
 end
 
 function AmazingHub:ShowWishlistFrame()
+    if AmazingHub.LootPack then return AmazingHub.LootPack.NotHere() end   -- Amazing Hub: not the guild's loot rules (Features/Loot/LootPack.lua)
     if not self.WishlistFrame then
         BuildWishlistFrame()
     end

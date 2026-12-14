@@ -237,6 +237,7 @@ end
 
 -- Raw list of reservers for an item (all players, any status)
 function SoftRes:GetReserves(itemId)
+    if AmazingHub.LootPack then return {} end   -- Amazing Hub: soft reserves give nothing (Features/Loot/LootPack.lua)
     local items = self:ActiveItems()
     return (items and items[itemId]) or {}
 end
@@ -302,6 +303,7 @@ end
 
 -- Only in-raid soft reservers for an item
 function SoftRes:GetInRaidReserves(itemId)
+    if AmazingHub.LootPack then return {} end   -- Amazing Hub: soft reserves give nothing (Features/Loot/LootPack.lua)
     local out = {}
     for _, e in ipairs(self:GetReservesForDisplay(itemId)) do
         if e.inRaid then out[#out+1] = e end

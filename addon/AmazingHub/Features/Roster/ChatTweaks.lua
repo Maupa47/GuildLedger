@@ -88,7 +88,7 @@ function ChatTweaks:_ClassIcon(classFile)
         CLASS_TEX, c[1] * 256, c[2] * 256, c[3] * 256, c[4] * 256)
 end
 
-function ChatTweaks:_BuildPrefix(info, cfg)
+local function buildPrefix(self, info, cfg)
     if not info then return "" end
     local parts = {}
     if cfg.classIcon and info.classFile then
@@ -111,6 +111,12 @@ function ChatTweaks:_BuildPrefix(info, cfg)
         parts[#parts + 1] = "|cff888888(" .. info.altTag .. ")|r"
     end
     return table.concat(parts, " ")
+end
+function ChatTweaks:_BuildPrefix(info, cfg)
+    local base = buildPrefix(self, info, cfg)
+    -- Amazing Hub: the role icons in front of guild chat lines (Features/Roster/ChatTag.lua)
+    if AmazingHub.ChatTag and AmazingHub.ChatTag.Prefix then return AmazingHub.ChatTag.Prefix(info, base) end
+    return base
 end
 
 ----------------------------------------------------------------------

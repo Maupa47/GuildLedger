@@ -82,11 +82,9 @@ local function attach(f)
     if f:IsShown() and C_Timer and C_Timer.NewTicker then ticker = C_Timer.NewTicker(15, function() if f:IsShown() then tick() end end) end
 end
 
-local getMain = UI.GetMainWindow
-if getMain then
-    function UI:GetMainWindow(...)
-        local f = getMain(self, ...)
+-- Once the window is made (UI:OnMainWindow, UI/Window.lua; cleanup C4b, Now: it wrapped UI:GetMainWindow before).
+if UI and UI.OnMainWindow then
+    UI:OnMainWindow(function(f)
         if f and not f.__packClock then AmazingHub:SafeCall(attach, f) end
-        return f
-    end
+    end)
 end

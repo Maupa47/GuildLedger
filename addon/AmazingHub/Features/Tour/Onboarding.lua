@@ -235,6 +235,8 @@ local function BuildFrame()
 end
 
 function AmazingHub:ShowOnboarding()
+    local G = AmazingHub.Guest   -- not for a guest: its steps need tabs a guest lacks (Features/Roster/Guest.lua)
+    if G and G.Is and G.Is() then return end
     if not self.onboardingFrame then
         self.onboardingFrame = BuildFrame()
     end
@@ -260,6 +262,8 @@ end
 
 -- Show the wizard once, on first run in a guild.
 function AmazingHub:MaybeShowOnboarding()
+    local G = AmazingHub.Guest
+    if G and G.Is and G.Is() then return end
     if not IsInGuild() then return end
     if self:GetSetting("onboarded") then return end
     self:ShowOnboarding()

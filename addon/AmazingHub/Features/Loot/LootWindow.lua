@@ -43,6 +43,7 @@ end
 
 -- The core a selector starts on: the raid's active core when it is one, else the guild.
 function AmazingHub:DefaultLootScope()
+    if AmazingHub.LootScreens and AmazingHub.LootScreens.RuleTab then return "" end   -- Amazing Hub: the guild's pool first (Features/Loot/LootScreens.lua)
     local CM = self.CoreManager
     local active = CM and CM:GetActiveName() or ""
     if active ~= "" and self.db and self.db.cores and self.db.cores[active] then return active end
@@ -697,6 +698,8 @@ local function drawLootSettings(content, y, scope, inForce, col)
 end
 
 function AmazingHub:RefreshLootRuleTab(content, scope)
+    -- Amazing Hub: the pack's rules page, in place of the model picker and rule editor (Features/Loot/LootScreens.lua)
+    if AmazingHub.LootScreens and AmazingHub.LootScreens.RuleTab then return AmazingHub.LootScreens.RuleTab(content) end
     clear(content)
     local CM, LR, LM = self.CoreManager, self.LootRule, self.LootMaster
     if scope == nil then scope = content.__lootScope or self:DefaultLootScope() end

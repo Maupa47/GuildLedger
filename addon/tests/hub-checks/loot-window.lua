@@ -562,11 +562,11 @@ local function lootTab(UI)
   local uiFiles = {}
   -- Amazing Hub, cleanup C4a: the files that were in UI/ before they moved into folders by feature are the TOC's
   -- "# UI" part, its Data\ files left out (90 of them; 89 since cleanup C4b, Style, moved UI/StyleProbe.lua to the
-  -- developer addon).
+  -- developer addon). Since C4b the heading says more after "# UI:".
   local inUI = false
   for line in io.lines(ADDON .. "/AmazingHub.toc") do
     line = line:gsub("\r$", "")
-    if line == "# UI" then inUI = true
+    if line == "# UI" or line:sub(1, 5) == "# UI:" then inUI = true
     elseif inUI and line:match("%.lua$") and not line:match("^Data\\") then uiFiles[#uiFiles + 1] = line:gsub("\\", "/") end
   end
   check(#uiFiles == 89, "the files once in UI/ are all read: " .. #uiFiles)

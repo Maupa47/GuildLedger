@@ -205,8 +205,10 @@ local function absentHere(msg)
 end
 
 local function handleCommand(msg)
+    -- Amazing Hub (cleanup C4b, Loot): /amazing wish..., softres..., open wishlist: one line (Features/Loot/LootPack.lua)
+    if AmazingHub.LootPack and AmazingHub.LootPack.Command(msg) then return end
     -- Amazing Hub (cleanup C4b, Tour): /amazing tour [skip] is the tour's, asked before the hub's own verbs
-    -- (Features/Tour/Tour.lua). LootPack's words (wish, softres) are still asked before this, by its wrapper.
+    -- (Features/Tour/Tour.lua).
     if AmazingHub.PackTour and AmazingHub.PackTour.Command and AmazingHub.PackTour.Command(msg) then return end
     -- Amazing Hub: a typed command is the player acting, so its answer shows (Features/Pack/PackTweaks.lua)
     if AmazingHub.UserActed then AmazingHub.UserActed() end

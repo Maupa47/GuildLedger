@@ -94,7 +94,13 @@ function AmazingHub:CreateDashboardPanel(home)
     upstreamFills = upstreamFills + 1
   end
 end
-function AmazingHub:CreateNowPanel() error("upstream's Now tab was built") end
+-- as the real one (Features/Now/Agora.lua, cleanup C4b): hands over to the pack's page, never builds its own
+function AmazingHub:CreateNowPanel(panel, win)
+  if AmazingHub.NowWidgets and AmazingHub.NowWidgets.Panel and AmazingHub.UI.Agora and AmazingHub.CreateDashboardPanel then
+    return AmazingHub.NowWidgets.Panel(panel, win)
+  end
+  error("upstream's Now tab was built")
+end
 
 dofile(ADDON .. "/Features/Now/NowWidgets.lua")
 local N = AmazingHub.NowWidgets

@@ -2,8 +2,9 @@
 -- Amazing Hub - one loot system for the guild (Amazing Forever Guild Pack; our own file, not upstream)
 -- docs/dev/archive/loot-instructions.md phase L1; the hub's side in docs/addon/LOOT_AUDIT.md.
 --   Points with a fixed price per item (the hub's "dkp") on every client, whatever a player saved: the system,
---   the guild's or a raid team's rule, the night's rule, wishlists and priority lists are bypassed by wrapping
---   the functions that read them, never by rewriting saved values. Without this file the hub is upstream again.
+--   the guild's or a raid team's rule, the night's rule, wishlists and priority lists are bypassed: the functions
+--   that read them ask this file first, by name (cleanup C4b; they were wrapped before), never by rewriting saved
+--   values. Without this file the hub is upstream again.
 --   Every charge and award goes to the guild's points pool (a raid team's own pool is never chosen).
 --   The numbers officers may change travel in the guild pool's config with the points snapshot.
 ----------------------------------------------------------------------
@@ -141,7 +142,7 @@ function LP.Rule()
             r.label = label("OS \194\183 " .. LP.OsPrice())
         end
     end
-    -- The floor depends on what the answer costs: the wrap of AnswerFor below (LP.Least).
+    -- The floor depends on what the answer costs: LP.Floor below, AnswerFor's last step (LP.Least).
     -- Recipes go to the bank character; officers hand them out (answer F).
     rule.exceptions = { { name = "Recipes to the guild bank", on = { cat = "recipe" }, to = "bank" } }
     for _, to in ipairs({ "bank", "de" }) do
@@ -174,72 +175,51 @@ function LP.InGuild(name)
 end
 
 ----------------------------------------------------------------------
--- The wraps. Each checks that what it wraps exists; a missing piece leaves the hub as upstream has it.
+-- The steps. The hub's loot functions ask for them by name, each behind `if AmazingHub.LootPack then`, so without
+-- this file the hub is upstream again (cleanup C4b, Loot; until then this file wrapped those functions). Where:
+-- Features/Loot/README.md "Joined to the rest".
 ----------------------------------------------------------------------
-local function wrap(tbl, name, make)
-    if type(tbl) == "table" and type(tbl[name]) == "function" then
-        tbl[name] = make(tbl[name])
-        return true
+-- 1. Every client answers "dkp" (L1 item 2): AmazingHub:BaseLootSystem answers LP.DEFAULTS.system, and
+--    AmazingHub:LootSystemsHere hands its list to LP.SystemsHere.
+function LP.SystemsHere(list)
+    local out = {}
+    for _, s in ipairs(type(list) == "table" and list or {}) do
+        local id = type(s) == "table" and (s.id or s.key or s[1]) or s
+        if id == LP.DEFAULTS.system then out[#out + 1] = s end
     end
-    return false
+    return #out > 0 and out or list
 end
-LP.wrapped = {}
 
--- 1. Every client answers "dkp" (L1 item 2).
-LP.wrapped.base = wrap(AmazingHub, "BaseLootSystem", function() return function() return LP.DEFAULTS.system end end)
-LP.wrapped.here = wrap(AmazingHub, "LootSystemsHere", function(base)
-    return function(self, ...)
-        local list = base(self, ...)
-        local out = {}
-        for _, s in ipairs(type(list) == "table" and list or {}) do
-            local id = type(s) == "table" and (s.id or s.key or s[1]) or s
-            if id == LP.DEFAULTS.system then out[#out + 1] = s end
-        end
-        return #out > 0 and out or list
-    end
-end)
-
-local LR = AmazingHub.LootRule
--- 2. The rule in force is the pack's, for the guild and for every raid team; no night's rule.
-LP.wrapped.night = wrap(LR, "Night", function() return function() return nil end end)
-LP.wrapped.rule = wrap(LR, "For", function() return function() return LP.Rule() end end)
+-- 2. The rule in force is the pack's, for the guild and for every raid team (LootRule:For answers LP.Rule()); no
+--    night's rule (LootRule:Night answers nil).
 -- 3. Nobody asked: no automatic destination (it would send a chat line and give the item away with no click);
 --    the master looter decides (answer E: bind-on-equip to the bank, bound to the disenchanter).
-LP.wrapped.unclaimed = wrap(LR, "ExceptionFor", function(base)
-    return function(self, rule, item, unclaimed, ...)
-        if unclaimed then return nil end
-        return base(self, rule, item, unclaimed, ...)
-    end
-end)
+--    LootRule:ExceptionFor answers nil for an unclaimed item.
 
--- 4. The floor (LP.Least), for members and outsiders, by what the answer costs. RegisterRollNow names the candidate for AnswerFor.
+-- 4. The floor (LP.Least), for members and outsiders, by what the answer costs. LootMaster:RegisterRollNow runs its
+--    body through LP.Registering, which names the candidate for LP.Floor (LootRule:AnswerFor's last step).
 local current
-local LM = AmazingHub.LootMaster
-LP.wrapped.register = wrap(LM, "RegisterRollNow", function(base)
-    return function(self, name, ...)
-        current = name
-        local ok, a, b, c = pcall(base, self, name, ...)
-        current = nil
-        if not ok then error(a, 0) end
-        return a, b, c
-    end
-end)
-LP.wrapped.answer = wrap(LR, "AnswerFor", function(base)
-    return function(self, c, response, rule, ...)
-        local answer, f = base(self, c, response, rule, ...)
-        local r = rule or (self.Active and self:Active())
-        local who = (type(c) == "table" and c.name) or current
-        if answer and answer ~= "PASS" and type(r) == "table" and r.pack then
-            local min = LP.Least(who, answer, r)
-            if min and (c.dkp or 0) < min then
-                return nil, { k = "points", min = min, act = "block" }
-            end
+function LP.Registering(name, body, ...)
+    current = name
+    local ok, a, b, c = pcall(body, ...)
+    current = nil
+    if not ok then error(a, 0) end
+    return a, b, c
+end
+function LP.Floor(lr, c, rule, answer, f)
+    local r = rule or (lr.Active and lr:Active())
+    local who = (type(c) == "table" and c.name) or current
+    if answer and answer ~= "PASS" and type(r) == "table" and r.pack then
+        local min = LP.Least(who, answer, r)
+        if min and (c.dkp or 0) < min then
+            return nil, { k = "points", min = min, act = "block" }
         end
-        return answer, f
     end
-end)
+    return answer, f
+end
 
 --    And at the award: the points may have changed since the answer. Only where points are charged (an officer's click).
+local LM = AmazingHub.LootMaster
 function LP.Refusal(name)
     local loot, P = LM.activeLoot, AmazingHub.Points
     local rule = loot and LM:Rule()
@@ -250,77 +230,57 @@ function LP.Refusal(name)
     if not min or has >= min then return nil end
     return string.format("%s has %d points and needs %d for this item: pick somebody else.", name, has, min)
 end
-LP.wrapped.award = wrap(LM, "AwardLoot", function(base)
-    return function(self, name, silent, free, ...)
-        local no = not free and type(name) == "string" and LP.Refusal(name)
-        if no then
-            self.packRefused = no   -- LootScreens.lua shows it in the loot table
-            if AmazingHub.UserActed then AmazingHub.UserActed() end
-            AmazingHub:Print(no)
-            return
-        end
-        return base(self, name, silent, free, ...)
-    end
-end)
+-- LootMaster:AwardLoot stops when this answers true: the refusal shows in the loot table and in chat.
+function LP.RefuseAward(lm, name, free)
+    local no = not free and type(name) == "string" and LP.Refusal(name)
+    if not no then return false end
+    lm.packRefused = no   -- LootScreens.lua shows it in the loot table
+    if AmazingHub.UserActed then AmazingHub.UserActed() end
+    AmazingHub:Print(no)
+    return true
+end
 
--- 5. No wishlist or priority shortcuts at announce (decision 4), whatever is saved.
-LP.wrapped.prio = wrap(LM, "ResolvePrioList", function() return function() return nil end end)
-LP.wrapped.council = wrap(LM, "ResolveWishlistCouncil", function() return function() return nil end end)
-LP.wrapped.prioFor = wrap(LM, "PrioListFor", function() return function() return nil end end)
+-- 5. No wishlist or priority shortcuts at announce (decision 4), whatever is saved: LootMaster:ResolvePrioList,
+--    ResolveWishlistCouncil and PrioListFor answer nil.
 
 -- 6. One pool: the guild's (L1 item 8). Points.GetDBForCore stays: a snapshot for a team routes through it.
-local P, CM = AmazingHub.Points, AmazingHub.CoreManager
-LP.wrapped.pActive = wrap(P, "ActiveCore", function() return function() return "" end end)
-LP.wrapped.pPool = wrap(P, "PoolOf", function() return function() return "" end end)
-LP.wrapped.pDB = wrap(P, "GetDB", function(base)
-    return function(self, ...)
-        if CM and CM.GetPointsDB then
-            local ok, db = pcall(CM.GetPointsDB, CM, "")
-            if ok and db then return db end
-        end
-        return base(self, ...)
+--    Points:ActiveCore, Points:PoolOf, LootMaster:ActiveCore and LootMaster:LootPool answer ""; Points:GetDB asks
+--    LP.GuildPointsDB first; LootMaster:GetCfg runs its body through LP.Cfg.
+local CM = AmazingHub.CoreManager
+function LP.GuildPointsDB()
+    if CM and CM.GetPointsDB then
+        local ok, db = pcall(CM.GetPointsDB, CM, "")
+        if ok and db then return db end
     end
-end)
-LP.wrapped.lmActive = wrap(LM, "ActiveCore", function() return function() return "" end end)
-LP.wrapped.lmPool = wrap(LM, "LootPool", function() return function() return "" end end)
-LP.wrapped.cfg = wrap(LM, "GetCfg", function(base)
-    return function(self, ...)
-        local cfg
-        if CM and CM.GetLootConfig then
-            local ok, c = pcall(CM.GetLootConfig, CM, "")
-            if ok then cfg = c end
-        end
-        cfg = cfg or base(self, ...)
-        if type(cfg) == "table" then
-            -- what must not differ between master looters: no wishlist-only mode, the shared attendance minimum
-            local out = {}
-            for k, v in pairs(cfg) do out[k] = v end
-            out.wishlistOnlyMode = false
-            out.minAttendancePct = LP.Get("minAttendancePct")
-            return out
-        end
-        return cfg
+    return nil
+end
+-- The guild's loot config, copied, with what must not differ between master looters: no wishlist-only mode, the
+-- shared attendance minimum; and the loot table opens by itself for officers whatever "auto-announce" was saved
+-- (its switch is hidden).
+function LP.Cfg(lm, body)
+    local cfg
+    if CM and CM.GetLootConfig then
+        local ok, c = pcall(CM.GetLootConfig, CM, "")
+        if ok then cfg = c end
     end
-end)
+    cfg = cfg or body(lm)
+    if type(cfg) == "table" then
+        local out = {}
+        for k, v in pairs(cfg) do out[k] = v end
+        out.wishlistOnlyMode = false
+        out.minAttendancePct = LP.Get("minAttendancePct")
+        out.autoAnnounce = true
+        return out
+    end
+    return cfg
+end
 
--- 7. One price: the guild's fixed price per item; no cost to enter a roll (LOOT_AUDIT finding 8).
-LP.wrapped.price = wrap(P, "PriceOf", function() return function() return LP.Price() end end)
-LP.wrapped.entry = wrap(P, "ChargeEntry", function() return function() return {} end end)
+-- 7. One price: the guild's fixed price per item (Points:PriceOf answers LP.Price()); no cost to enter a roll
+--    (Points:ChargeEntry answers {}; LOOT_AUDIT finding 8).
 
--- 8. The loot table opens by itself, and Alt + click starts a roll, only for an officer (L1 item 7).
-local function officer() return AmazingHub.IsOfficer and AmazingHub:IsOfficer() or false end
-LP.wrapped.opened = wrap(LM, "OnLootOpened", function(base)
-    return function(self, ...)
-        if not officer() then return end
-        return base(self, ...)
-    end
-end)
-LP.wrapped.bag = wrap(LM, "RollFromBagClick", function(base)
-    return function(self, ...)
-        if not officer() then return end
-        return base(self, ...)
-    end
-end)
+-- 8. The loot table opens by itself, and Alt + click starts a roll, only for an officer (L1 item 7):
+--    LootMaster:OnLootOpened and RollFromBagClick stop unless LP.Officer().
+function LP.Officer() return AmazingHub.IsOfficer and AmazingHub:IsOfficer() or false end
 
 ----------------------------------------------------------------------
 -- Once per account (marker settings.packLoot = 1): Loot Master on (its old default was off and is saved in
@@ -360,14 +320,7 @@ function LP.ApplyDefaults(db)
 end
 
 -- The hub starts its modules in order; CoreManager comes before LootMaster and Points (Core/Core.lua's list),
--- so the switch is on before LootMaster is asked whether to start.
-LP.wrapped.init = wrap(CM, "Initialize", function(base)
-    return function(self, ...)
-        pcall(LP.ApplyDefaults, AmazingHub.db)
-        return base(self, ...)
-    end
-end)
-
+-- so the switch is on before LootMaster is asked whether to start: CoreManager:Initialize calls it first.
 ----------------------------------------------------------------------
 -- L2: hide what does not belong (docs/dev/archive/loot-instructions.md L2, docs/addon/LOOT_AUDIT.md section 1).
 -- Hidden, not deleted: the code and the saved data stay; only screens, commands and lookups change.
@@ -382,6 +335,8 @@ LP.HIDDEN = {
     lists = true,                                   -- the popup's "Not on your lists"
 }
 function AmazingHub.LootHidden(key)
+    local G = AmazingHub.Guest   -- a guest sees the rules only (Features/Roster/Guest.lua; cleanup C4b)
+    if G and G.Is and G.Is() and G.LootSubHidden(key) then return true end
     if key == "att" then return (LP.Get("minAttendancePct") or 0) <= 0 end   -- shown while a minimum is set
     return LP.HIDDEN[key] == true
 end
@@ -397,13 +352,9 @@ end
 
 -- Wishlists, priority lists and soft reserves give nothing: no tooltip lines, no roster lines, no popup chips,
 -- no "lists" mode in the loot table, no [SR] line.
-local W, SR = AmazingHub.Wishlist, AmazingHub.SoftRes
-LP.wrapped.interest = wrap(W, "GetItemInterest", function() return function() return {} end end)
-LP.wrapped.listFor = wrap(W, "ListFor", function() return function() return nil end end)
-LP.wrapped.srInRaid = wrap(SR, "GetInRaidReserves", function() return function() return {} end end)
-LP.wrapped.srReserves = wrap(SR, "GetReserves", function() return function() return {} end end)
-LP.wrapped.lmInterest = wrap(LM, "InterestFor", function() return function() return {} end end)
-LP.wrapped.wishFrame = wrap(AmazingHub, "ShowWishlistFrame", function() return function() say(LP.NOT_HERE) end end)
+-- Wishlist:GetItemInterest, SoftRes:GetInRaidReserves, SoftRes:GetReserves and LootMaster:InterestFor answer {},
+-- Wishlist:ListFor nil; AmazingHub:ShowWishlistFrame says LP.NotHere instead.
+function LP.NotHere() say(LP.NOT_HERE) end
 
 -- The feature "Wishlist" never opens (its screen is the hidden Lists sub-tab).
 do
@@ -412,17 +363,8 @@ do
     if type(def) == "table" then def.condition = function() return false end end
 end
 
--- The loot table opens by itself for officers whatever "auto-announce" was saved (its switch is hidden).
-local cfgWrapped = LM and LM.GetCfg
-if cfgWrapped then
-    LM.GetCfg = function(self, ...)
-        local cfg = cfgWrapped(self, ...)
-        if type(cfg) == "table" then cfg.autoAnnounce = true end
-        return cfg
-    end
-end
-
--- /amazing wish..., /amazing softres..., /amazing open wishlist: one line, nothing opens.
+-- /amazing wish..., /amazing softres..., /amazing open wishlist: one line, nothing opens. The /amazing command
+-- (Core/Commands.lua) asks this first.
 function LP.Command(msg)
     local m = (type(msg) == "string" and msg or ""):lower():gsub("^%s+", "")
     if m:match("^wish") or m:match("^softres") or m:match("^open%s+wishlist")
@@ -431,13 +373,6 @@ function LP.Command(msg)
         return true
     end
     return false
-end
-if type(SlashCmdList) == "table" and type(SlashCmdList.AMAZINGHUB) == "function" then
-    local command = SlashCmdList.AMAZINGHUB
-    SlashCmdList.AMAZINGHUB = function(msg, ...)
-        if LP.Command(msg) then return end
-        return command(msg, ...)
-    end
 end
 
 return LP

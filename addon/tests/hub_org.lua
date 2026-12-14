@@ -43,16 +43,25 @@ AmazingHub = {
     On = function(_, dom, fn) handlers[dom] = fn end,
     Publish = function(_, dom, act, data) published[#published + 1] = { dom = dom, act = act, data = data }; return "id" end,
   },
+  -- fakes that call Org's steps as the real functions do (Core/DataCollector.lua, Core/CommSystem.lua; cleanup C4b)
   DataCollector = {
-    GetBroadcastData = function() return { name = "Me Myself", class = "DRUID", level = myLevel } end,
-    StoreReceivedData = function(_, key, data)
-      AmazingHub.db.members[key] = AmazingHub.db.members[key] or {}
-      for k, v in pairs(data) do AmazingHub.db.members[key][k] = v end
-      return true
+    GetBroadcastData = function()
+      local clean = { name = "Me Myself", class = "DRUID", level = myLevel }
+      if AmazingHub.Org and AmazingHub.Org.Broadcasting then clean = AmazingHub.Org.Broadcasting(clean) end
+      return clean
+    end,
+    StoreReceivedData = function(self, key, data)
+      local function store(_, k, d)
+        AmazingHub.db.members[k] = AmazingHub.db.members[k] or {}
+        for x, v in pairs(d) do AmazingHub.db.members[k][x] = v end
+        return true
+      end
+      if AmazingHub.Org and AmazingHub.Org.Storing then return AmazingHub.Org.Storing(store, self, key, data) end
+      return store(self, key, data)
     end,
   },
   CommSystem = {
-    _Answer = function() return "answered" end,
+    _Answer = function() if AmazingHub.Org and AmazingHub.Org.Answered then AmazingHub.Org.Answered() end return "answered" end,
     BroadcastMyData = function() broadcasts = broadcasts + 1 end,
   },
 }

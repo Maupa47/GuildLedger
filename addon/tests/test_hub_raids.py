@@ -126,3 +126,12 @@ def test_raid_fixes_secret_tooltips_and_loot_trades():
 def test_the_raid_news_card():
     """Features/Raids/RaidNews.lua: what is new is shown once; officers hear of absences and guests."""
     assert _run_lua(_luajit(), Path(__file__).with_name("hub_news.lua"), HUB) == "ok"
+
+
+def test_raids_and_roster_steps_through_the_real_functions():
+    """Cleanup C4b, Raids and Roster: the raid fixes (secret tooltips, trades by the whole name), the organisation in
+    the member data, answers, calendar and invites; Roster's join dates, role icons and whole names; on the whole hub
+    loaded in TOC order."""
+    from test_hub_tour import _whole_hub_with
+
+    assert _whole_hub_with("hub_raids_hooks.lua") == "ok"

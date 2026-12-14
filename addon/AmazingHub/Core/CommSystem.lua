@@ -510,6 +510,9 @@ end
 -- Handle incoming broadcast
 ----------------------------------------------------------------------
 function CommSystem:HandleBroadcast(sender, data, channel)
+    -- Member data only from the guild (Features/Roster/Guest.lua; cleanup C4b, it wrapped this before).
+    local G = AmazingHub.Guest
+    if G and G.FromGuild and not G.FromGuild(sender, channel) then return end
     local ok, playerData = LibSerialize:Deserialize(data)
     if not ok or type(playerData) ~= "table" then self:_CountPayload(sender, "dropped", "decode"); return end
 
@@ -707,6 +710,8 @@ function CommSystem:_Answer()
             end)
         end
     end)
+    -- Amazing Hub: an officer also sends the raid relay and digest (Features/Raids/Org.lua)
+    if AmazingHub.Org and AmazingHub.Org.Answered then AmazingHub.Org.Answered() end
 end
 
 ----------------------------------------------------------------------

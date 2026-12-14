@@ -123,6 +123,7 @@ end
 
 -- A guildmate's synced list, by their member key and name (the right one for this client).
 function Wishlist:ListFor(key, name)
+    if AmazingHub.LootPack then return nil end   -- Amazing Hub: wishlists give nothing (Features/Loot/LootPack.lua)
     local sk = storeKey(key, name)
     local site = AmazingHub.SiteLoot and AmazingHub.SiteLoot:WishlistOf(sk)
     if site then return site end
@@ -248,6 +249,7 @@ end
 -- Query: who wants a specific item
 ----------------------------------------------------------------------
 function Wishlist:GetItemInterest(itemId)
+    if AmazingHub.LootPack then return {} end   -- Amazing Hub: wishlists give nothing (Features/Loot/LootPack.lua)
     if not self.itemIndex then return nil end
     local site = AmazingHub.SiteLoot and AmazingHub.SiteLoot:Wishlists()
     if not site then return self.itemIndex[itemId] end

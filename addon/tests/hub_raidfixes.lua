@@ -28,6 +28,18 @@ local a = src:find("function LootMaster:WholeRollerName", 1, true)
 local b = select(2, src:find("\nend", a, true))
 assert(loadstring("local LootMaster = AmazingHub.LootMaster\n" .. src:sub(a, b)))()
 dofile(ADDON .. "/Features/Raids/RaidFixes.lua")
+-- the hub's functions hand over to RaidFixes (Core/Compat.lua, LootMaster.lua; cleanup C4b): the fakes do the same
+local RF = AmazingHub.RaidFixes
+for _, fn in ipairs({ "TooltipItem", "TooltipSpell", "TooltipUnit" }) do
+  local read = C[fn]
+  C[fn] = function(t) return RF.Readable(read(t)) end
+end
+do
+  local partner = C.TradePartner
+  C.TradePartner = function() return RF.WholeName(partner()) end
+end
+function LM:OnTradeShow() return RF.TradeShow(self) end
+function LM:OnTradeAcceptUpdate(a, b) return RF.TradeAccepted(self, a, b) end
 
 for _, fn in ipairs({ "TooltipItem", "TooltipSpell", "TooltipUnit" }) do
   shown = { "Fireball", 133 }; check(select(2, C[fn]({})) == 133, fn .. " passes a plain value")

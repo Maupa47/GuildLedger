@@ -4,8 +4,9 @@
 
 local UI = load("amazinghub")
 loadModules()
-AmazingHub.Wishlist = { GetItemInterest = function() return { { name = "Ann" } } end, ListFor = function() return { 1 } end }
-AmazingHub.SoftRes = { GetReserves = function() return { { name = "Ann" } } end, GetInRaidReserves = function() return { 1 } end }
+-- the real list modules: their lookups ask LootPack first (cleanup C4b, Loot; LootPack replaced them before)
+dofile(ADDON .. "/Features/Loot/WishlistSystem.lua")
+dofile(ADDON .. "/Features/Loot/SoftResSystem.lua")
 local printed = {}
 AmazingHub.Print = function(_, msg) printed[#printed + 1] = msg end
 local LP = dofile(ADDON .. "/Features/Loot/LootPack.lua")

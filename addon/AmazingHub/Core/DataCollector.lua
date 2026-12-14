@@ -625,7 +625,7 @@ end
 ----------------------------------------------------------------------
 -- Returns true once stored, else false and why ("rejected", "stale"): CommSystem counts both
 -- (issue #312).
-function DataCollector:StoreReceivedData(playerKey, data)
+local function storeReceivedData(self, playerKey, data)
     if not data or type(data) ~= "table" then return false, "rejected" end
     if not data.name or not data.class then return false, "rejected" end
 
@@ -702,6 +702,11 @@ function DataCollector:StoreReceivedData(playerKey, data)
     -- also covers the floating roster window.
     AmazingHub:RefreshRosterUI()
     return true
+end
+function DataCollector:StoreReceivedData(playerKey, data)
+    -- Amazing Hub: the sign-ups on a member's data go to the raid organisation (Features/Raids/Org.lua)
+    if AmazingHub.Org and AmazingHub.Org.Storing then return AmazingHub.Org.Storing(storeReceivedData, self, playerKey, data) end
+    return storeReceivedData(self, playerKey, data)
 end
 
 ----------------------------------------------------------------------
@@ -808,5 +813,7 @@ function DataCollector:GetBroadcastData()
         clean.recipes = AmazingHub.db.recipes[myKey]
     end
 
+    -- Amazing Hub: my raid sign-ups travel with my member data (Features/Raids/Org.lua)
+    if AmazingHub.Org and AmazingHub.Org.Broadcasting then clean = AmazingHub.Org.Broadcasting(clean) end
     return clean
 end

@@ -43,15 +43,5 @@ function OW.Tell(o)
     return AmazingHub.Compat.SendWhisper(text, target) and true or false
 end
 
-local O = AmazingHub.CraftOrders
-if O and O.Place then
-    local place = O.Place
-    function O:Place(item, opts, ...)
-        local o, why = place(self, item, opts, ...)
-        if o and o.to then
-            local ok, err = pcall(OW.Tell, o)
-            if not ok and AmazingHub.RecordError then AmazingHub:RecordError("OrderWhisper: " .. tostring(err)) end
-        end
-        return o, why
-    end
-end
+-- CraftOrders:Place (Features/Crafts/CraftOrders.lua) calls OW.Tell for a placed order that went to one crafter
+-- (cleanup C4b, Crafts; it wrapped CraftOrders:Place before).

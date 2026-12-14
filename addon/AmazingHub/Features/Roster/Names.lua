@@ -99,9 +99,9 @@ local function rosterName(guid)
     return guids[guid], next(guids) ~= nil
 end
 
-local identity = Compat.UnitIdentity
-function Compat.UnitIdentity(unit)
-    local name, second, class = identity(unit)
+-- Compat.UnitIdentity hands its answer to this (cleanup C4b, Roster; this file wrapped it before): on Forever the
+-- whole name, never a realm.
+function Names.Identity(unit, name, second, class)
     if type(name) ~= "string" or name == "" or not surnames() then return name, second, class end
     if name:find(" ", 1, true) then return name, nil, class end
     if not (unit:find("^raid%d") or unit:find("^party%d")) and type(UnitIsPlayer) == "function" then
@@ -165,10 +165,10 @@ function Names.Key(key)
     return AmazingHub:GetPlayerKey(known) or key
 end
 
+-- LootPack.Owner (Features/Loot/LootAlts.lua) asks Names.Key first; Points:Get and GetStandings call Names.Tidy() first,
+-- Points:OnSync calls Names.Tidy(true) after a snapshot, Points:AwardRow asks Names.AwardName (cleanup C4b, Loot; this
+-- file wrapped them before).
 if LP and P and LA and LA.Fold and LP.Owner then
-    local owner = LP.Owner
-    function LP.Owner(key) return owner(Names.Key(key)) end
-
     -- Rows under another spelling, added to the whole name's. Only with the guild list loaded: without it a first
     -- name may look like one player's and be two.
     local tidyAt
@@ -187,48 +187,29 @@ if LP and P and LA and LA.Fold and LP.Owner then
         return #stray
     end
 
-    for _, fn in ipairs({ "Get", "GetStandings" }) do
-        local base = P[fn]
-        P[fn] = function(self, ...) Names.Tidy(); return base(self, ...) end
-    end
-    local sync = P.OnSync
-    function P:OnSync(env, ...)
-        local out = sync(self, env, ...)
-        if type(env) == "table" and env.act == "snapshot" then Names.Tidy(true) end
-        return out
-    end
-
-    -- The award row: the player the name means; a name nobody has is refused.
-    local row = P.AwardRow
-    function P:AwardRow(spec, ...)
+    -- The award row: the player the name means (spec.name set to it); false for a name nobody has, refused.
+    function Names.AwardName(spec)
         local typed = type(spec) == "table" and trim(tostring(spec.name or "")) or ""
         if typed ~= "" and surnames() then
             local name = Names.Resolve(typed)
             if name then spec.name = name
-            elseif Names.Index().ready then return nil, "unknown" end
+            elseif Names.Index().ready then return false end
         end
-        return row(self, spec, ...)
+        return true
     end
 end
 
--- "Answer for someone": a first name is enough.
-if LM and LM.EnterAnswer then
-    local enter = LM.EnterAnswer
-    function LM:EnterAnswer(typed, ...) return enter(self, Names.InGroup(typed) or typed, ...) end
-end
+-- "Answer for someone": a first name is enough (LootMaster:EnterAnswer asks this first).
+function Names.Typed(typed) return Names.InGroup(typed) or typed end
 
--- A guest's own points in the roll window: what an officer last told them.
-if LM and LM.Standing then
-    local standing = LM.Standing
-    function LM:Standing(...)
-        local out = standing(self, ...)
-        if type(out) == "table" and isGuest() then
-            local info = AmazingHub.Guest.DB().info[Org.MyKey()]
-            out.points = info and info.pts or (LP and LP.DEFAULTS.startingPoints) or 0
-            out.entry = nil
-        end
-        return out
+-- A guest's own points in the roll window: what an officer last told them (LootMaster:Standing hands its answer here).
+function Names.GuestStanding(out)
+    if type(out) == "table" and isGuest() then
+        local info = AmazingHub.Guest.DB().info[Org.MyKey()]
+        out.points = info and info.pts or (LP and LP.DEFAULTS.startingPoints) or 0
+        out.entry = nil
     end
+    return out
 end
 
 -- My balance, for the loot table.
@@ -294,13 +275,9 @@ end
 -- Loot > Points, officers: the Who box (a patch, docs/dev/archive/HUB_PATCHES.md).
 function AmazingHub.PackNameBox(box) AmazingHub:SafeCall(Names.Attach, box) end
 
-if LM and LM.BuildLootTable then
-    local build = LM.BuildLootTable
-    function LM:BuildLootTable(...)
-        local f = build(self, ...)
-        if f and f.forBox then AmazingHub:SafeCall(Names.Attach, f.forBox) end
-        return f
-    end
+-- The loot table's "for someone" box (LootMaster:BuildLootTable ends with this).
+function Names.LootTable(f)
+    if f and f.forBox then AmazingHub:SafeCall(Names.Attach, f.forBox) end
 end
 
 return Names

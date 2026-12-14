@@ -24,7 +24,8 @@ def test_item_catalogue_reaches_the_wishlist_on_forever_only():
 
 
 def test_recipe_materials_show_the_guild_bank_count():
-    """H9 (W19): Features/Crafts/Materials.lua."""
+    """H9 (W19): Features/Crafts/Materials.lua. The detail's Paint calls M.Decorate (cleanup C4b; the whole hub:
+    test_crafts_steps_through_the_real_functions)."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         local function fs() return { t = "", SetText = function(s, t) s.t = t end, GetText = function(s) return s.t end } end
@@ -42,12 +43,13 @@ def test_recipe_materials_show_the_guild_bank_count():
     """)
     lua.execute((HUB / "Features/Crafts/Materials.lua").read_text("utf-8"))
     out = lua.eval("""(function()
+        local M = AmazingHub.PackMaterials
         local d = AmazingHub:CreateCraftDetail()
         d.recipe = { item = 2580 }
-        d:Paint()
+        d:Paint(); M.Decorate(d)
         local before = d.mats[1].name.t
         seen = 1790000000
-        d:Paint()
+        d:Paint(); M.Decorate(d)
         return before .. "#" .. d.mats[1].name.t .. "#" .. d.mats[2].name.t
     end)()""")
     before, linen, thread = out.split("#", 2)
@@ -57,7 +59,8 @@ def test_recipe_materials_show_the_guild_bank_count():
 
 
 def test_order_to_one_crafter_whispers_them_and_to_anyone_does_not():
-    """Round H-b (2026-11-26): Features/Crafts/OrderWhisper.lua."""
+    """Round H-b (2026-11-26): Features/Crafts/OrderWhisper.lua. CraftOrders:Place calls OW.Tell for a placed order
+    (cleanup C4b; the whole hub: test_crafts_steps_through_the_real_functions)."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         sent = {}
@@ -71,8 +74,9 @@ def test_order_to_one_crafter_whispers_them_and_to_anyone_does_not():
         function AmazingHub:WhisperTarget(n) return (n:gsub(" ", "-")) end
     """)
     lua.execute((HUB / "Features/Crafts/OrderWhisper.lua").read_text("utf-8"))
-    lua.execute('AmazingHub.CraftOrders:Place(2570, { n = 2, to = "Floyd Mainchar-Realm" })'
-                '; AmazingHub.CraftOrders:Place(2570, { n = 1 })')
+    lua.execute('local OW = AmazingHub.PackOrderWhisper'
+                '; OW.Tell(AmazingHub.CraftOrders:Place(2570, { n = 2, to = "Floyd Mainchar-Realm" }))'
+                '; OW.Tell(AmazingHub.CraftOrders:Place(2570, { n = 1 }))')
     sent = list(lua.eval("sent").values())
     assert len(sent) == 1
     assert sent[0].startswith("Floyd-Mainchar=[Amazing Hub] I sent you a craft order: ")
@@ -116,3 +120,11 @@ def test_officers_cancel_any_craft_order(monkeypatch):
     editor uses it)."""
     monkeypatch.chdir(HUB)
     assert _run_lua(_luajit(), Path(__file__).with_name("hub_orders_officer.lua"), Path(".")) == "ok"
+
+
+def test_crafts_steps_through_the_real_functions():
+    """Cleanup C4b, Crafts: an order for one crafter whispers them, the opened recipe shows the bank's count and the
+    recipe lines, the loot table shows who knows a recipe; on the whole hub loaded in TOC order."""
+    from test_hub_tour import _whole_hub_with
+
+    assert _whole_hub_with("hub_crafts_hooks.lua") == "ok"

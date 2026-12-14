@@ -61,6 +61,9 @@ function UI:AllFeatures(scope)
         if ok and scope and not def[scope] then ok = false end
         if ok then out[#out + 1] = def end
     end
+    -- a guest keeps their tabs only (Features/Roster/Guest.lua; cleanup C4b, it wrapped this before)
+    local G = AmazingHub.Guest
+    if G and G.Is and G.Is() then out = G.Tabs(out) end
     return out
 end
 
@@ -90,6 +93,8 @@ end
 -- `condition` overrides `officerOnly` when present.
 ----------------------------------------------------------------------
 function UI:IsFeatureAllowed(def)
+    local G = AmazingHub.Guest   -- a guest's tabs only (Features/Roster/Guest.lua; cleanup C4b)
+    if G and G.Is and G.Is() and not G.Tab(def) then return false end
     if not def then return false end
     if self:IsFeatureAbsent(def) then return false end
     if not AmazingHub:IsFeatureEnabled(def.id) then return false end

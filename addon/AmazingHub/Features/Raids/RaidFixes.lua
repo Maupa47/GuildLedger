@@ -7,30 +7,25 @@
 ----------------------------------------------------------------------
 local Compat = AmazingHub.Compat
 local LM = AmazingHub.LootMaster
+local RF = {}
+AmazingHub.RaidFixes = RF
 
-for _, fn in ipairs({ "TooltipItem", "TooltipSpell", "TooltipUnit" }) do
-    local read = Compat[fn]
-    if read then
-        Compat[fn] = function(tooltip)
-            local name, what = read(tooltip)
-            if Compat.IsSecret(name, what) then return nil end
-            return name, what
-        end
-    end
+-- Compat.TooltipItem, TooltipSpell and TooltipUnit hand their answer to this (cleanup C4b, Raids; this file wrapped
+-- them before): a secret answer is no answer.
+function RF.Readable(name, what)
+    if Compat.IsSecret(name, what) then return nil end
+    return name, what
 end
 
--- The second answer is the surname there, not a realm (as Compat.GroupRoster reads it).
-if Compat.TradePartner and AmazingHub.Client.has.surnames then
-    local partner = Compat.TradePartner
-    function Compat.TradePartner()
-        local name, second = partner()
-        if not name then return nil end
-        if type(second) == "string" and second ~= "" and not name:find(" ", 1, true) then name = name .. " " .. second end
-        return name
-    end
+-- Compat.TradePartner on a client with surnames hands its answer to this: the second answer is the surname there,
+-- not a realm (as Compat.GroupRoster reads it).
+function RF.WholeName(name, second)
+    if not name then return nil end
+    if type(second) == "string" and second ~= "" and not name:find(" ", 1, true) then name = name .. " " .. second end
+    return name
 end
 
-if not LM then return end
+if not LM then return RF end
 
 local function idOf(link) return type(link) == "string" and tonumber(link:match("item:(%d+)")) or nil end
 
@@ -66,7 +61,8 @@ local function putIn(itemId, tradeSlot)
     return false
 end
 
-function LM:OnTradeShow()
+-- LootMaster:OnTradeShow and OnTradeAcceptUpdate hand over to these (cleanup C4b, Raids; this file replaced them before).
+function RF.TradeShow(self)
     local winner = winnerIn(Compat.TradePartner())
     self.packTradeWith = winner
     if not winner or Compat.CursorHasItem() then return end   -- what the player holds is theirs to place
@@ -80,7 +76,7 @@ function LM:OnTradeShow()
 end
 
 -- Both accepted: what I handed over, put in by the hub or by hand, is delivered.
-function LM:OnTradeAcceptUpdate(mine, theirs)
+function RF.TradeAccepted(self, mine, theirs)
     local winner = self.packTradeWith
     if not winner or Compat.IsSecret(mine, theirs) or mine ~= 1 or theirs ~= 1 then return end
     local given = {}
@@ -102,3 +98,5 @@ function LM:OnTradeAcceptUpdate(mine, theirs)
         end
     end
 end
+
+return RF

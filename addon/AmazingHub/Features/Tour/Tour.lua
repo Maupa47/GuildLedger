@@ -589,6 +589,8 @@ local function onUpdate(_, elapsed)
 end
 
 function Tour.Start()
+    local G = AmazingHub.Guest   -- not for a guest: its steps need tabs a guest lacks (Features/Roster/Guest.lua)
+    if G and G.Is and G.Is() then return false end
     if InCombatLockdown and InCombatLockdown() then return false end
     frame = frame or build()
     driver = driver or CreateFrame("Frame")
@@ -614,6 +616,8 @@ end
 
 -- Once per account: after the hub's first-run wizard closes, or the first time the window opens.
 function Tour.MaybeStart()
+    local G = AmazingHub.Guest
+    if G and G.Is and G.Is() then return end
     if Tour.running or Tour.opening or Tour.Seen() then return end
     if not (IsInGuild and IsInGuild()) then return end
     local wizard = AmazingHub.onboardingFrame

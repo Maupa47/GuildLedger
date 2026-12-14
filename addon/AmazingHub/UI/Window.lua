@@ -415,6 +415,8 @@ local function createWindow()
     -- Open a tab, building its panel the first time. `byUser` remembers it
     -- across /reload; the switch to Now under 520px is not remembered.
     function f:SetActiveTab(key, byUser)
+        -- a guest falls back to Raids, not Now (Features/Roster/Guest.lua; cleanup C4b, it wrapped this before)
+        if AmazingHub.Guest and AmazingHub.Guest.TabKey then key = AmazingHub.Guest.TabKey(key) end
         local def = UI:GetFeature(key)
         local panel = self.tabPanels[key]
         if not (panel and allowed(key)) then return false end

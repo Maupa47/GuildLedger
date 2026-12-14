@@ -403,6 +403,10 @@ local function place(region, y, across)
 end
 
 function AmazingHub:CreateNowPanel(panel, win)
+    -- Amazing Hub: the pack's Now page, a grid of widgets the player chooses (Features/Now/NowWidgets.lua)
+    if AmazingHub.NowWidgets and AmazingHub.NowWidgets.Panel and UI.Agora and AmazingHub.CreateDashboardPanel then
+        return AmazingHub.NowWidgets.Panel(panel, win)
+    end
     -- One scroll area: narrow, the cards follow the column down (#377).
     local scroll, content = UI:CreateScrollFrame(panel, "AmazingHubNowScroll")
     scroll:SetAllPoints(panel)

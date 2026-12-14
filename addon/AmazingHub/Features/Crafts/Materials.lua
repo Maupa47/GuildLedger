@@ -114,19 +114,5 @@ function M.Decorate(d)
     end
 end
 
-local create = AmazingHub.CreateCraftDetail
-if create then
-    function AmazingHub:CreateCraftDetail(...)
-        local d = create(self, ...)
-        if type(d) == "table" and d.Paint then
-            local paint = d.Paint
-            function d:Paint(...)
-                local out = paint(self, ...)
-                local ok, err = pcall(M.Decorate, self)
-                if not ok and AmazingHub.RecordError then AmazingHub:RecordError("Materials: " .. tostring(err)) end
-                return out
-            end
-        end
-        return d
-    end
-end
+-- The opened recipe's d:Paint (Features/Crafts/CraftOrdersPanel.lua CreateCraftDetail) calls M.Decorate at its end
+-- (cleanup C4b, Crafts; it wrapped AmazingHub:CreateCraftDetail before).

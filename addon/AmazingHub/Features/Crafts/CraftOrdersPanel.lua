@@ -362,6 +362,15 @@ local COL_MIN    = 120
 local WIDE_MIN   = 34 + 2 * COL_MIN + 18 + COMPOSER_W + 16
 local STACKED_H  = DETAIL_H + COMPOSER_H + 8
 
+-- Amazing Hub: after each paint, the recipe lines and the guild bank's count after each material
+-- (Features/Crafts/Materials.lua)
+local function packMaterials(d)
+    local M = AmazingHub.PackMaterials
+    if not M then return end
+    local ok, err = pcall(M.Decorate, d)
+    if not ok and AmazingHub.RecordError then AmazingHub:RecordError("Materials: " .. tostring(err)) end
+end
+
 function AmazingHub:CreateCraftDetail(parent)
     local d = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     d:SetHeight(DETAIL_H)
@@ -455,7 +464,7 @@ function AmazingHub:CreateCraftDetail(parent)
 
     function d:Paint()
         local O, r = Orders(), self.recipe
-        if not r then return end
+        if not r then packMaterials(self); return end
         local w = self:GetWidth() or 600
         local stacked = self:IsStacked()
         box:ClearAllPoints()
@@ -554,6 +563,7 @@ function AmazingHub:CreateCraftDetail(parent)
         local orderable = r.item ~= nil and (#r.crafters > 0 or self.toKey ~= nil)
         send:SetEnabled(orderable)
         box:SetShown(r.item ~= nil)
+        packMaterials(self)
     end
 
     plus:SetScript("OnClick", function() d.qty = math.min(Orders().MAX_N, d.qty + 1); d:Paint() end)

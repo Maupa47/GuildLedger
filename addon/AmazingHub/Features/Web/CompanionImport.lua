@@ -1064,6 +1064,11 @@ function Import:ActiveRoster(now)
 end
 
 function Import:CanInvite(roster)
+    -- Amazing Hub: a roster of the raid organisation needs no web companion (Features/Raids/OrgNight.lua)
+    if AmazingHub.OrgNight and AmazingHub.OrgNight.CanInvite then
+        local ours, why = AmazingHub.OrgNight.CanInvite(roster)
+        if ours ~= nil then return ours, why end
+    end
     roster = roster or self:ActiveRoster()
     if not roster then return false, L["Import a roster first."] end
     if not (AmazingHub.Companion and AmazingHub.Companion:IsEnabled()) then

@@ -72,7 +72,11 @@ dofile(ADDON .. "/Features/Raids/OrgPlan.lua")
 dofile(ADDON .. "/Features/Raids/OrgDraft.lua")
 local leaderOrAssist = false
 AmazingHub.Compat.IsLeaderOrAssist = function() return leaderOrAssist end
-AmazingHub.CompanionImport = { CanInvite = function() return false, "The web companion is off." end }
+AmazingHub.CompanionImport = { CanInvite = function(_, roster)   -- asks OrgNight first, as the real one does
+  local ours, why = AmazingHub.OrgNight.CanInvite(roster)
+  if ours ~= nil then return ours, why end
+  return false, "The web companion is off."
+end }
 dofile(ADDON .. "/Features/Raids/OrgNight.lua")
 local Org, Plan = AmazingHub.Org, AmazingHub.OrgPlan
 local K = function(name) return name .. "-Realm" end

@@ -203,20 +203,15 @@ function Night.AddSecond(week, raidId, night)
 end
 
 -- Invites run through the hub's stepper; a roster of ours needs no web companion, the rest is the hub's check.
-local Import = AmazingHub.CompanionImport
-if Import and Import.CanInvite then
-    local base = Import.CanInvite
-    function Import:CanInvite(roster, ...)
-        if type(roster) == "table" and roster.amzOrg then
-            local C = AmazingHub.Compat
-            if not (C and C.IsLeaderOrAssist and C.IsLeaderOrAssist()) then
-                local L = AmazingHub.L or {}
-                return false, L["Only the group's leader or an assistant can invite."] or "Only the group's leader or an assistant can invite."
-            end
-            return true
-        end
-        return base(self, roster, ...)
+-- CompanionImport:CanInvite asks this first (cleanup C4b, Raids; wrapped before): nil for a roster not ours.
+function Night.CanInvite(roster)
+    if not (type(roster) == "table" and roster.amzOrg) then return nil end
+    local C = AmazingHub.Compat
+    if not (C and C.IsLeaderOrAssist and C.IsLeaderOrAssist()) then
+        local L = AmazingHub.L or {}
+        return false, L["Only the group's leader or an assistant can invite."] or "Only the group's leader or an assistant can invite."
     end
+    return true
 end
 
 ----------------------------------------------------------------------

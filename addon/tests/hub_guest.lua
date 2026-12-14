@@ -38,33 +38,49 @@ local me = "Cid Officer"
 local officers = { ["Cid Officer"] = true }
 local handlers, stored = {}, {}
 local onRoster = function(name) for _, r in ipairs(roster) do if r[1] == name then return true end end return false end
-local memberDB, window = { profile = {}, members = {} }, nil
+local memberDB, window, made = { profile = {}, members = {} }, nil, {}
+-- The fakes ask guest mode by name, as the real functions do (cleanup C4b): G() is Guest for a guest, else nil.
+local function G() local g = AmazingHub.Guest; return g and g.Is() and g or nil end
 AmazingHub = {
   db = memberDB,
   UI = { GetFeature = function() return nil end,
-    IsFeatureAllowed = function(_, def) return def.id ~= "broken" end,
-    AllFeatures = function() return { { id = "home" }, { id = "raids" }, { id = "loot" } } end,
+    IsFeatureAllowed = function(_, def) if G() and not G().Tab(def) then return false end return def.id ~= "broken" end,
+    AllFeatures = function()
+      local out = { { id = "home" }, { id = "raids" }, { id = "loot" } }
+      if G() then out = G().Tabs(out) end
+      return out
+    end,
     ToggleMain = function() tab = "main" end,
+    OnMainWindow = function(_, fn) made[#made + 1] = fn end,
     GetMainWindow = function()
-      window = window or { SetActiveTab = function(_, key) tab = key; return true end,
-        packSearchBox = { Hide = function(b) b.hidden = true end }, UpdateTabVisibility = function() end }
+      if not window then
+        window = { SetActiveTab = function(_, key) key = AmazingHub.Guest.TabKey(key); tab = key; return true end,
+          packSearchBox = { Hide = function(b) b.hidden = true end }, UpdateTabVisibility = function() end }
+        for _, fn in ipairs(made) do fn(window) end
+      end
       return window
     end },
   Colors = {},
   Compat = { PlayerName = function() return me end, RealmOffset = function() return 3600 end,
     After = function(s, fn) timers[#timers + 1] = fn end, EpochOfRealm = function() return 0 end,
     IsSecret = function() return false end, InOurGuild = onRoster },
-  CommSystem = { HandleBroadcast = function(_, sender) stored[#stored + 1] = sender end },
+  CommSystem = { HandleBroadcast = function(_, sender, _, channel)
+    if not AmazingHub.Guest.FromGuild(sender, channel) then return end
+    stored[#stored + 1] = sender
+  end },
   SyncService = { OFFICER_DOMAINS = {}, MEMBER_ACTIONS = {},
     On = function(_, dom, fn) handlers[dom] = fn end,
     Publish = function(_, dom, act, data) published[#published + 1] = { dom = dom, act = act, data = data }; return "id" end,
     GetRevision = function() return 1 end },
   Points = { Get = function() return 30 end },
-  PackTour = { Start = function() return "tour" end, MaybeStart = function() return "tour" end },
-  LootHidden = function() return false end,
+  PackTour = { Start = function() if G() then return false end return "tour" end,
+    MaybeStart = function() if G() then return end return "tour" end },
+  LootHidden = function(key) if G() and G().LootSubHidden(key) then return true end return false end,
 }
 local Compat = AmazingHub.Compat
 function Compat.AllowedOutbound(channel, target)
+  local yes = AmazingHub.Guest and AmazingHub.Guest.Outbound(channel, target)
+  if yes ~= nil then return yes end
   return channel == "GUILD" or channel == "PARTY" or channel == "RAID" or (channel == "WHISPER" and onRoster(target))
 end
 function Compat.SendAddonMessage(prefix, text, channel, target)
@@ -76,13 +92,13 @@ function AmazingHub:GetPlayerKey(name) return name .. "-Realm" end
 function AmazingHub:KeyOfRosterName(full) return full .. "-Realm" end
 function AmazingHub:LocalMemberKey(key) return (key:match("^([^-]+)") or key) .. "-Realm" end
 function AmazingHub:WholeRoster() return roster end
-function AmazingHub:IsOfficer() return officers[me] or false end
+function AmazingHub:IsOfficer() if G() then return false end return officers[me] or false end
 function AmazingHub:IsOfficerByName(sender) return officers[sender:match("^([^-]+)") or sender] or false end
 function AmazingHub:SafeCall(fn, ...) return fn(...) end
 function AmazingHub:ShowDialog() end
-function AmazingHub:IsGuildButtonHijacked() return true end
-function AmazingHub:ToggleRoster() tab = "roster" end
-function AmazingHub:MaybeShowOnboarding() return "wizard" end
+function AmazingHub:IsGuildButtonHijacked() if G() then return false end return true end
+function AmazingHub:ToggleRoster() if G() then return G().ToggleRoster() end tab = "roster" end
+function AmazingHub:MaybeShowOnboarding() if G() then return end return "wizard" end
 
 strmatch, strfind = string.match, string.find
 dofile(ADDON .. "/Libs/LibStub.lua")
@@ -229,7 +245,11 @@ check(#mine.seats == 1 and mine.seats[1].raid.lead == K("Lead One"), "the guest'
 check(#Plan.Published(WEEK).raids[1].seats == 1, "nobody else's seat")
 inGroup = false
 clock = clock + 120
+local soon, wasSoon = 0, Guest.Soon
+Guest.Soon = function(...) soon = soon + 1; return wasSoon(...) end
 check(Plan.Answer(WEEK, mine.seats[1].raid.id, true) == "yes", "I'll be there")
+Guest.Soon = wasSoon
+check(soon == 1, "a guest's answer goes out soon")
 take(wire)
 check(Guest.Tick() == "whisper" and wire[1].target == "Cid Officer", "straight to the officer")
 local ans = take(wire)

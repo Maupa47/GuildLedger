@@ -24,20 +24,17 @@ function J.FromLedger(key)
     return nil
 end
 
-local MH = AmazingHub.MemberHistory
-if MH and MH.JoinedAt and MH.Stints then
-    local joinedAt = MH.JoinedAt
-    function MH:JoinedAt(key, ...)
-        local t, est = joinedAt(self, key, ...)
-        if t and not est then return t, est end                       -- the game's own line
-        local s = self:Stints(key)
-        local last, prev = s[#s], s[#s - 1]
-        if last and (last.leftAt ~= nil or last.joinSrc == "note") then return t, est end
-        local g = J.FromLedger(key)
-        if not g or (t and g >= t) then return t, est end
-        if prev and prev.leftAt and g < prev.leftAt then return t, est end
-        -- No passage known at all: GuildLedger's date stands only for a member the game's roster lists now.
-        if not last and not (AmazingHub.IsGuildmate and AmazingHub:IsGuildmate(key)) then return t, est end
-        return g, true
-    end
+-- MemberHistory:JoinedAt hands its answer (t, est) to this (cleanup C4b, Roster; this file wrapped it before).
+function J.JoinedAt(mh, key, t, est)
+    if t and not est then return t, est end                       -- the game's own line
+    if not mh.Stints then return t, est end
+    local s = mh:Stints(key)
+    local last, prev = s[#s], s[#s - 1]
+    if last and (last.leftAt ~= nil or last.joinSrc == "note") then return t, est end
+    local g = J.FromLedger(key)
+    if not g or (t and g >= t) then return t, est end
+    if prev and prev.leftAt and g < prev.leftAt then return t, est end
+    -- No passage known at all: GuildLedger's date stands only for a member the game's roster lists now.
+    if not last and not (AmazingHub.IsGuildmate and AmazingHub:IsGuildmate(key)) then return t, est end
+    return g, true
 end

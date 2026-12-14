@@ -753,6 +753,7 @@ end
 -- the first. `unclaimed` asks at the roll's end for the one for an item nobody asked for; every other
 -- is asked for when the item is announced.
 function LootRule:ExceptionFor(rule, item, unclaimed)
+    if unclaimed and AmazingHub.LootPack then return nil end   -- Amazing Hub: the master looter decides (Features/Loot/LootPack.lua)
     if type(item) ~= "table" then return nil end
     local cats = self:Categories(item)
     local best, bestRank
@@ -1265,6 +1266,7 @@ end
 -- rule of the guild's loot system. A core that chose nothing follows the guild; a kept rule this
 -- client cannot read whole is passed over, never applied in part.
 function LootRule:For(coreName)
+    if AmazingHub.LootPack then return AmazingHub.LootPack.Rule() end   -- Amazing Hub: the pack's rule for the guild and every team (Features/Loot/LootPack.lua)
     coreName = coreOrNil(coreName)
     local CM = AmazingHub.CoreManager
     if coreName and CM and CM.GetLootRule then
@@ -1336,6 +1338,7 @@ local function rosterRule(self)
 end
 
 function LootRule:Night()
+    if AmazingHub.LootPack then return nil end   -- Amazing Hub: no night's rule (Features/Loot/LootPack.lua)
     local db = AmazingHub.db
     if not db then return nil end
     local now = GetServerTime()
@@ -1403,7 +1406,7 @@ end
 -- when it changed, the filter that changed it; no answer at all (nil) when a filter keeps the candidate
 -- out, as a roll that costs more points to enter than they hold.
 ----------------------------------------------------------------------
-function LootRule:AnswerFor(c, response, rule)
+local function answerFor(self, c, response, rule)
     rule = rule or self:Active()
     local changed
     for _, f in ipairs(rule.filters or {}) do
@@ -1429,6 +1432,12 @@ function LootRule:AnswerFor(c, response, rule)
         end
     end
     return response, changed
+end
+function LootRule:AnswerFor(c, response, rule)
+    local answer, f = answerFor(self, c, response, rule)
+    -- Amazing Hub: the pack's points floor (Features/Loot/LootPack.lua)
+    if AmazingHub.LootPack then return AmazingHub.LootPack.Floor(self, c, rule, answer, f) end
+    return answer, f
 end
 
 -- The figure the rule's ratio criterion reads off a candidate (EP over GP), or nil when it has none:

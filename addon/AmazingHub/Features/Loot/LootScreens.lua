@@ -135,17 +135,10 @@ function LS.RaidEndOn()
     local c = db and type(db.points) == "table" and db.points.config
     if type(c) == "table" and c.raidEndAwards == nil then c.raidEndAwards = true end
 end
+-- Points:OnRaidEnd and AmazingHub:BuildLootAccounts call it first (cleanup C4b, Loot; this file wrapped them before).
 local P, LM = AmazingHub.Points, AmazingHub.LootMaster
-if P and P.OnRaidEnd then
-    local base = P.OnRaidEnd
-    function P:OnRaidEnd(...) LS.RaidEndOn(); return base(self, ...) end
-end
-if AmazingHub.BuildLootAccounts then
-    local base = AmazingHub.BuildLootAccounts
-    function AmazingHub:BuildLootAccounts(...) LS.RaidEndOn(); return base(self, ...) end
-end
--- The points screen starts on the guild's pool: on a raid team's it would change numbers nobody plays by.
-if AmazingHub.DefaultLootScope then function AmazingHub:DefaultLootScope() return "" end end
+-- The points screen starts on the guild's pool: on a raid team's it would change numbers nobody plays by
+-- (AmazingHub:DefaultLootScope answers "" when this file is there).
 
 ----------------------------------------------------------------------
 -- Drawing helpers
@@ -302,27 +295,25 @@ local function drawSettings(content, y, redraw)
     return text(content, "Click into the field, then shift-click an item, or type the item's number.", y, 0, 11, C.textSoft)
 end
 
--- Loot > Rules, in place of upstream's model picker and rule editor.
-if AmazingHub.RefreshLootRuleTab then
-    function AmazingHub:RefreshLootRuleTab(content)
-        for _, child in pairs({ content:GetChildren() }) do child:Hide() end
-        for _, region in pairs({ content:GetRegions() }) do region:Hide() end
-        content.__lootScope = ""
-        local function redraw()
-            AmazingHub:RefreshLootRuleTab(content)
-            if content.onRedraw then content.onRedraw() end
-        end
-        local y = title(content, "YOUR POINTS", 0, true)
-        y = text(content, LS.Mine(), y, 0, 13)
-        y = title(content, "THE LOOT RULES", y)
-        for i, block in ipairs(LS.Card(LS.Numbers())) do
-            y = text(content, block[1], i > 1 and y + 8 or y, 0, 13, C.gold or C.text)
-            for j = 2, #block do y = text(content, block[j], y, 10) end
-        end
-        if officer() and LM then y = drawSettings(content, y, redraw) end
-        content:SetHeight(math.max(1, y + 12))
-        return y
+-- Loot > Rules, in place of upstream's model picker and rule editor (AmazingHub:RefreshLootRuleTab hands over to it).
+function LS.RuleTab(content)
+    for _, child in pairs({ content:GetChildren() }) do child:Hide() end
+    for _, region in pairs({ content:GetRegions() }) do region:Hide() end
+    content.__lootScope = ""
+    local function redraw()
+        AmazingHub:RefreshLootRuleTab(content)
+        if content.onRedraw then content.onRedraw() end
     end
+    local y = title(content, "YOUR POINTS", 0, true)
+    y = text(content, LS.Mine(), y, 0, 13)
+    y = title(content, "THE LOOT RULES", y)
+    for i, block in ipairs(LS.Card(LS.Numbers())) do
+        y = text(content, block[1], i > 1 and y + 8 or y, 0, 13, C.gold or C.text)
+        for j = 2, #block do y = text(content, block[j], y, 10) end
+    end
+    if officer() and LM then y = drawSettings(content, y, redraw) end
+    content:SetHeight(math.max(1, y + 12))
+    return y
 end
 
 ----------------------------------------------------------------------
@@ -336,77 +327,70 @@ function LS.NobodyAsked(f)
     return loot
 end
 
-if LM and LM.BuildLootTable and LM.RefreshRollFrame then
-    local build, refresh = LM.BuildLootTable, LM.RefreshRollFrame
-    function LM:BuildLootTable(...)
-        local f = build(self, ...)
-        if f and f.awardBtn then
-            -- in the Award button's place, which has nobody to award to then
-            local b = UI:CreateButton(f.awardBtn:GetParent(), "To the guild bank", 150, 26)
-            b:SetPoint("BOTTOMLEFT", 0, 0)
-            b:Hide()
-            b:SetScript("OnClick", function()
-                local loot = LS.NobodyAsked(f)
-                if loot and LM:IsMasterLooter() then
-                    if LM:SendToDestination({ to = "bank", name = "nobody asked" }, loot.link, loot.slot, loot.itemId, "norolls") then
-                        f.status:SetText("Sent to the guild bank.")
-                    end
-                    LM:RefreshRollFrame()
-                end
-            end)
-            f.packBankBtn = b
-        end
-        return f
-    end
-    function LM:RefreshRollFrame(...)
-        local out = refresh(self, ...)
-        local f = self.lootTable
-        if not (f and f:IsShown() and f.packBankBtn) then return out end
-        if AmazingHub.Names and f.ruleText and not (f.ruleText:GetText() or ""):find("You have", 1, true) then   -- one's own points, always in sight
-            f.ruleText:SetText(string.format("%s \194\183 You have %d points", f.ruleText:GetText() or "", AmazingHub.Names.MyPoints()))
-        end
+-- LootMaster:BuildLootTable ends with LS.LootTable(self, f): in the Award button's place, which has nobody to award to
+-- then, "To the guild bank".
+function LS.LootTable(lm, f)
+    if not (f and f.awardBtn) then return end
+    local b = UI:CreateButton(f.awardBtn:GetParent(), "To the guild bank", 150, 26)
+    b:SetPoint("BOTTOMLEFT", 0, 0)
+    b:Hide()
+    b:SetScript("OnClick", function()
         local loot = LS.NobodyAsked(f)
-        f.packBankBtn:SetShown(loot ~= nil and self:IsMasterLooter() and true or false)
-        f.awardBtn:SetShown(not f.packBankBtn:IsShown())
-        if loot then
-            local facts = self:ItemFacts(loot.link, loot.slot)
-            f.decision:SetText(LS.Unclaimed(facts and facts.bindType == 2, self:GetBank() or "", self:GetDisenchanter() or ""))
-            return out
-        end
-        if self.packRefused then
-            f.status:SetText(self.packRefused)
-            self.packRefused = nil
-        end
-        loot = self.activeLoot
-        if f.chosen and loot and f.selected and f.selected.link == loot.link and P then
-            local line = "You are not an officer: no points are charged."
-            if officer() then
-                local key = AmazingHub:GetPlayerKey(f.chosen)
-                local row, others = self.rolls[key], {}
-                for _, r in pairs(self.rolls) do others[#others + 1] = r end
-                local has = num(P:Get(key))
-                line = LS.Preview(f.chosen, (AmazingHub.LootRule:PriceFor(row, others, LP.Price(), self:Rule(), has)), has)
-                local no = not loot.delivered and LP.Refusal(f.chosen)
-                if no then
-                    line = no
-                    f.awardBtn:Hide()
-                end
+        if loot and LM:IsMasterLooter() then
+            if LM:SendToDestination({ to = "bank", name = "nobody asked" }, loot.link, loot.slot, loot.itemId, "norolls") then
+                f.status:SetText("Sent to the guild bank.")
             end
-            f.decision:SetText((f.decision:GetText() or "") .. " " .. line)
+            LM:RefreshRollFrame()
         end
-        return out
+    end)
+    f.packBankBtn = b
+end
+
+-- LootMaster:RefreshRollFrame ends with LS.RollFrame(self): one's own points, the bank button, a refusal, the price.
+function LS.RollFrame(lm)
+    local self = lm
+    local f = self.lootTable
+    if not (f and f:IsShown() and f.packBankBtn) then return end
+    if AmazingHub.Names and f.ruleText and not (f.ruleText:GetText() or ""):find("You have", 1, true) then   -- one's own points, always in sight
+        f.ruleText:SetText(string.format("%s \194\183 You have %d points", f.ruleText:GetText() or "", AmazingHub.Names.MyPoints()))
+    end
+    local loot = LS.NobodyAsked(f)
+    f.packBankBtn:SetShown(loot ~= nil and self:IsMasterLooter() and true or false)
+    f.awardBtn:SetShown(not f.packBankBtn:IsShown())
+    if loot then
+        local facts = self:ItemFacts(loot.link, loot.slot)
+        f.decision:SetText(LS.Unclaimed(facts and facts.bindType == 2, self:GetBank() or "", self:GetDisenchanter() or ""))
+        return
+    end
+    if self.packRefused then
+        f.status:SetText(self.packRefused)
+        self.packRefused = nil
+    end
+    loot = self.activeLoot
+    if f.chosen and loot and f.selected and f.selected.link == loot.link and P then
+        local line = "You are not an officer: no points are charged."
+        if officer() then
+            local key = AmazingHub:GetPlayerKey(f.chosen)
+            local row, others = self.rolls[key], {}
+            for _, r in pairs(self.rolls) do others[#others + 1] = r end
+            local has = num(P:Get(key))
+            line = LS.Preview(f.chosen, (AmazingHub.LootRule:PriceFor(row, others, LP.Price(), self:Rule(), has)), has)
+            local no = not loot.delivered and LP.Refusal(f.chosen)
+            if no then
+                line = no
+                f.awardBtn:Hide()
+            end
+        end
+        f.decision:SetText((f.decision:GetText() or "") .. " " .. line)
     end
 end
 
--- The raid's line for somebody who has too few points, in words.
-if LM and LM.BlockedLine then
-    local base = LM.BlockedLine
-    function LM:BlockedLine(name, f, c, rule, ...)
-        if type(f) == "table" and f.k == "points" and type(f.min) == "number" then
-            return string.format("[Loot] %s: not in this roll (%d points; needs %d)", name, num(c and c.dkp), f.min)
-        end
-        return base(self, name, f, c, rule, ...)
+-- The raid's line for somebody who has too few points, in words (LootMaster:BlockedLine asks this first), or nil.
+function LS.Blocked(name, f, c)
+    if type(f) == "table" and f.k == "points" and type(f.min) == "number" then
+        return string.format("[Loot] %s: not in this roll (%d points; needs %d)", name, num(c and c.dkp), f.min)
     end
+    return nil
 end
 
 return LS

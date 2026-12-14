@@ -605,6 +605,8 @@ function Plan.Publish(plan)
     publish("plan", { rev = doc.rev, at = doc.at, by = doc.by, v = clean, ans = Plan.Answers(week) }, "NORMAL")
     o.drafts[week] = nil
     if Org.OnChanged then pcall(Org.OnChanged) end
+    -- guest mode tells the guests at once (Features/Roster/Guest.lua; cleanup C4b, it wrapped this before)
+    if AmazingHub.Guest and AmazingHub.Guest.Published then AmazingHub.Guest.Published() end
     return doc
 end
 
@@ -707,6 +709,9 @@ function Plan.Answer(week, raidId, yes)
     local ev = o and o.events[raidId]
     if Cal and Cal.Rsvp and ev then pcall(Cal.Rsvp, Cal, ev, a, Org.ROLE_KEYS[seat.r]) end
     if Org.OnChanged then pcall(Org.OnChanged) end
+    -- a guest's answer goes out soon (Features/Roster/Guest.lua; cleanup C4b, it wrapped this before)
+    local G = AmazingHub.Guest
+    if G and G.Is and G.Is() then G.Soon() end
     return a
 end
 
@@ -884,21 +889,15 @@ function Plan.HasMySeat(raid)
 end
 AmazingHub.OrgHideEvent = function(e) local ok, hide = pcall(Plan.HideEvent, e); return ok and hide or false end
 
--- The upcoming list (next raid, dashboard, digest) leaves those events out; the month view does too
--- (a patch of Features/Raids/CalendarPanel.lua).
-do
-    local Cal = AmazingHub.Calendar
-    if Cal and type(Cal.GetUpcoming) == "function" and not Cal.packSeatsOnly then
-        Cal.packSeatsOnly = true
-        local upcoming = Cal.GetUpcoming
-        function Cal:GetUpcoming(...)
-            local list, out = upcoming(self, ...), {}
-            for _, e in ipairs(list) do
-                if not AmazingHub.OrgHideEvent(e) then out[#out + 1] = e end
-            end
-            return out
-        end
+-- The upcoming list (next raid, dashboard, digest) leaves those events out (Calendar:GetUpcoming hands its list to
+-- Plan.Upcoming; cleanup C4b, Raids, it wrapped it before); the month view does too (a patch of
+-- Features/Raids/CalendarPanel.lua).
+function Plan.Upcoming(list)
+    local out = {}
+    for _, e in ipairs(list) do
+        if not AmazingHub.OrgHideEvent(e) then out[#out + 1] = e end
     end
+    return out
 end
 
 return Plan

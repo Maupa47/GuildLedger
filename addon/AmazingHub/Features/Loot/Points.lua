@@ -81,6 +81,9 @@ end
 -- nil while `InCore` names a core this client does not have (CoreManager:GetPointsDB): no pool, and
 -- every caller that charges or gives checks it (LootMaster's `pointsReady`).
 function Points:GetDB()
+    -- Amazing Hub: one pool, the guild's (Features/Loot/LootPack.lua)
+    local guild = AmazingHub.LootPack and AmazingHub.LootPack.GuildPointsDB()
+    if guild then return guild end
     local CM = AmazingHub.CoreManager
     if CM then
         local scope = self.scope
@@ -108,6 +111,7 @@ end
 -- guild's pool, which is the one GetDB reads for it, as 1.24.0 did: points, counters, queues and
 -- charges made here all go there, tagged "", and the officer is told so (TellMissingCore).
 function Points:ActiveCore()
+    if AmazingHub.LootPack then return "" end   -- Amazing Hub: one pool, the guild's (Features/Loot/LootPack.lua)
     if self.scope ~= nil then return self.scope end
     local CM = AmazingHub.CoreManager
     local name = CM and CM:GetActiveName() or ""
@@ -152,7 +156,10 @@ end
 -- The pool the core `coreName`'s points are in now (a group with the elenco's pool: the elenco's, #352),
 -- to be kept with what was given in it; and `fn(...)` run on a pool kept so (`poolName`, never resolved
 -- again), so an undo gives back where the award took from, whatever the group's pool setting is by then.
-function Points:PoolOf(coreName) return ownerOf(coreName) end
+function Points:PoolOf(coreName)
+    if AmazingHub.LootPack then return "" end   -- Amazing Hub: one pool, the guild's (Features/Loot/LootPack.lua)
+    return ownerOf(coreName)
+end
 function Points:InPool(poolName, fn, ...)
     if poolName == nil then return fn(...) end
     return inScope(self, poolName, fn, ...)
@@ -252,12 +259,17 @@ function Points:KeyOf(name)
 end
 
 function Points:Get(key)
+    -- Amazing Hub: names spelled two ways are tidied first (Features/Roster/Names.lua); a player's characters share the
+    -- owner's balance (Features/Loot/LootAlts.lua)
+    if AmazingHub.Names and AmazingHub.Names.Tidy then AmazingHub.Names.Tidy() end
+    if AmazingHub.LootAlts and AmazingHub.LootAlts.OwnerKey then key = AmazingHub.LootAlts.OwnerKey(key) end
     local s = standings()[key]
     return s and s.current or cfg().startingPoints
 end
 
 -- Sorted standings list: { { key, name, class, current, earned, spent }, ... }
 function Points:GetStandings()
+    if AmazingHub.Names and AmazingHub.Names.Tidy then AmazingHub.Names.Tidy() end   -- Amazing Hub: names spelled two ways (Features/Roster/Names.lua)
     local list = {}
     for key, s in pairs(standings()) do
         list[#list + 1] = {
@@ -276,6 +288,7 @@ function Points:GetStandings()
         if a.current ~= b.current then return a.current > b.current end
         return a.name:lower() < b.name:lower()
     end)
+    if AmazingHub.LootAlts and AmazingHub.LootAlts.Rows then list = AmazingHub.LootAlts.Rows(list) end   -- Amazing Hub: one row per player (Features/Loot/LootAlts.lua)
     return list
 end
 
@@ -291,6 +304,8 @@ end
 -- Event entries
 ----------------------------------------------------------------------
 function Points:MakeEntry(key, delta, reason, kind)
+    -- Amazing Hub: written on the owner's key, the history names the character (Features/Loot/LootAlts.lua)
+    if AmazingHub.LootAlts and AmazingHub.LootAlts.Entry then key, reason = AmazingHub.LootAlts.Entry(key, reason, kind) end
     -- Retail names a guildmate with their realm, as its loot history does: two namesakes on connected
     -- realms are two standings (ADR-0026). Elsewhere the name alone, as always.
     local short = AmazingHub.Client.isRetail and key or (key:match("^([^-]+)") or key)
@@ -306,7 +321,7 @@ function Points:MakeEntry(key, delta, reason, kind)
 end
 
 -- Apply an entry to a specific pool (nil → active pool).
-function Points:ApplyEntry(e, pool)
+local function applyEntry(self, e, pool)
     if not e or not e.key or not e.delta then return end
     pool = pool or self:Pool()
     local stnd = pool.standings
@@ -355,6 +370,14 @@ function Points:ApplyEntry(e, pool)
         reason = e.reason, author = e.author, kind = e.kind, rk = e.rk,
     })
     while #log > LOG_MAX do table.remove(log) end
+end
+function Points:ApplyEntry(e, pool)
+    -- Amazing Hub: an alt's entry goes to the owner's balance (Features/Loot/LootAlts.lua); after it, guests hear their
+    -- points (Features/Roster/Guest.lua)
+    if AmazingHub.LootAlts and AmazingHub.LootAlts.Applying then AmazingHub.LootAlts.Applying(e) end
+    local a = applyEntry(self, e, pool)
+    if AmazingHub.Guest and AmazingHub.Guest.PointsChanged then AmazingHub.Guest.PointsChanged() end
+    return a
 end
 
 -- Mark an op as applied in a specific pool (nil → active pool).
@@ -432,6 +455,7 @@ end
 
 -- What `rk` has given `key` in the week of `ts`.
 function Points:WeeklyEarned(key, rk, ts, pool)
+    if AmazingHub.LootAlts and AmazingHub.LootAlts.OwnerKey then key = AmazingHub.LootAlts.OwnerKey(key) end   -- Amazing Hub: the owner's balance (Features/Loot/LootAlts.lua)
     pool = pool or self:Pool()
     local t = pool.weekly and pool.weekly[self:Week(ts)]
     return (t and t[key .. "|" .. rk]) or 0
@@ -460,6 +484,7 @@ end
 -- How much of `amount` `key` may still earn, and what held the rest back ("weekly", "cap" or nil).
 -- EPGP has no cap: EP only matters against GP.
 function Points:Room(key, amount, rk, pool)
+    if AmazingHub.LootAlts and AmazingHub.LootAlts.OwnerKey then key = AmazingHub.LootAlts.OwnerKey(key) end   -- Amazing Hub: the owner's balance (Features/Loot/LootAlts.lua)
     pool = pool or self:Pool()
     local c, why = pool.config or {}, nil
     local reason = rk and self:GetReason(rk, pool)
@@ -479,6 +504,8 @@ end
 -- An earning as an entry, held to the caps. What did not fit is said in the entry's reason, and an
 -- earning that fits nowhere still leaves its line in the history, with nothing added.
 function Points:EarnEntry(key, amount, reason, kind, rk)
+    -- Amazing Hub: one award pays a player once (Features/Loot/LootAlts.lua)
+    if AmazingHub.LootAlts and AmazingHub.LootAlts.Earning then amount, reason = AmazingHub.LootAlts.Earning(self, key, amount, reason) end
     local fits, why = self:Room(key, amount, rk)
     reason = reason or ""
     if why == "cap" then
@@ -532,6 +559,8 @@ end
 -- its points `times` over, held to its weekly cap; charged, it takes its points `times` over. A typed
 -- reason moves `amount` points. Returns the entry, or nil and why ("name", "amount", "reason").
 function Points:AwardRow(spec)
+    -- Amazing Hub: the player the typed name means; a name nobody has is refused (Features/Roster/Names.lua)
+    if AmazingHub.Names and AmazingHub.Names.AwardName and not AmazingHub.Names.AwardName(spec) then return nil, "unknown" end
     spec = spec or {}
     local name = strtrim(tostring(spec.name or ""))
     if name == "" then return nil, "name" end
@@ -582,7 +611,7 @@ function Points:SetConfigKey(key, value, coreName)
 end
 
 -- Award the same amount to every player currently in the raid.
-function Points:AwardRaidGroup(amount, reason)
+local function awardRaidGroup(self, amount, reason)
     if not AmazingHub:IsOfficer() then return 0 end
     if not IsInRaid() then
         AmazingHub:Print(L["You are not in a raid."])
@@ -606,6 +635,11 @@ function Points:AwardRaidGroup(amount, reason)
     if #entries > 0 then publishDelta(entries) end
     self:Refresh()
     return #entries
+end
+function Points:AwardRaidGroup(amount, reason)
+    -- Amazing Hub: one award pays a player once, whichever of their characters (Features/Loot/LootAlts.lua)
+    if AmazingHub.LootAlts and AmazingHub.LootAlts.PayingOnce then return AmazingHub.LootAlts.PayingOnce(awardRaidGroup, self, amount, reason) end
+    return awardRaidGroup(self, amount, reason)
 end
 
 -- Weekly decay: subtract pct% of every player's current points.
@@ -718,7 +752,9 @@ local function sessionKeys(session)
     return seen, everyone
 end
 
-function Points:OnRaidEnd(session)
+local function onRaidEnd(self, session)
+    -- Amazing Hub: the raid-night points are paid unless an officer switched them off (Features/Loot/LootScreens.lua)
+    if AmazingHub.LootScreens and AmazingHub.LootScreens.RaidEndOn then AmazingHub.LootScreens.RaidEndOn() end
     local pool = self:Pool()
     if not AmazingHub:IsOfficer() or type(session) ~= "table" then return 0 end
     local snaps = session.snapshots or {}
@@ -759,6 +795,11 @@ function Points:OnRaidEnd(session)
     self:Refresh()
     return #entries
 end
+function Points:OnRaidEnd(session)
+    -- Amazing Hub: one raid night pays a player once, whichever of their characters (Features/Loot/LootAlts.lua)
+    if AmazingHub.LootAlts and AmazingHub.LootAlts.PayingTonight then return AmazingHub.LootAlts.PayingTonight(onRaidEnd, self, session) end
+    return onRaidEnd(self, session)
+end
 
 ----------------------------------------------------------------------
 -- EPGP (issue #319)
@@ -789,6 +830,7 @@ end
 -- level: a guild on another loot system whose points were in the EPGP mode of before paid the one price
 -- per item, and still does (a ring is not suddenly half price).
 function Points:PriceOf(itemLink, system)
+    if AmazingHub.LootPack then return AmazingHub.LootPack.Price() end   -- Amazing Hub: one fixed price per item (Features/Loot/LootPack.lua)
     local c = cfg()
     local base = tonumber(c.itemCost) or 0
     local itemId = itemLink and tonumber(tostring(itemLink):match("item:(%d+)"))
@@ -820,6 +862,7 @@ end
 -- `entry` and `refundPct` are the loot rule's own when it names them (its "entry" effect); without
 -- them, the pool's settings as before.
 function Points:ChargeEntry(asked, winnerKey, itemName, entry, refundPct)
+    if AmazingHub.LootPack then return {} end   -- Amazing Hub: no cost to enter a roll (Features/Loot/LootPack.lua)
     local c = cfg()
     entry = tonumber(entry) or tonumber(c.entryCost) or 0
     if entry <= 0 or not AmazingHub:IsOfficer() then return {} end
@@ -1453,7 +1496,7 @@ function Points:ReplayAllWaiting()
     if AmazingHub.db.pointsWaiting and next(AmazingHub.db.pointsWaiting) == nil then AmazingHub.db.pointsWaiting = nil end
 end
 
-function Points:OnSync(env)
+local function onSync(self, env)
     local d = env.data
     if env.act == "delta" and d and d.entries then
         local applied = false
@@ -1548,6 +1591,14 @@ function Points:OnSync(env)
             self:Refresh()
         end
     end
+end
+function Points:OnSync(env)
+    local a = onSync(self, env)
+    -- Amazing Hub: a snapshot's rows of alts folded (Features/Loot/LootAlts.lua), names spelled two ways tidied
+    -- (Features/Roster/Names.lua)
+    if AmazingHub.LootAlts and AmazingHub.LootAlts.Synced then AmazingHub.LootAlts.Synced(env) end
+    if AmazingHub.Names and AmazingHub.Names.Tidy and type(env) == "table" and env.act == "snapshot" then AmazingHub.Names.Tidy(true) end
+    return a
 end
 
 -- Officer authoritative snapshot (mode + config + full standings).

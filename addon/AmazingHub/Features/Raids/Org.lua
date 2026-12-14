@@ -289,10 +289,18 @@ function Org.Cfg()
 end
 
 local restoredFor = setmetatable({}, { __mode = "k" })
+-- Guest mode (Features/Roster/Guest.lua, loaded later): the table when this player is a guest of another guild, else nil.
+-- The functions below ask it by name (cleanup C4b, Roster; Guest.lua wrapped them before).
+local function guest()
+    local G = AmazingHub.Guest
+    if G and G.Is and G.Is() then return G end
+    return nil
+end
 
 -- The pack's part of the per-guild saved data, made on first use (AmazingHub.db exists only after the guild
 -- was resolved).
 function Org.DB()
+    if guest() then return guest().DB() end
     local db = AmazingHub.db
     if type(db) ~= "table" then return nil end
     local o = db.org
@@ -309,6 +317,7 @@ function Org.DB()
         pcall(Org.Migrate, o)
         pcall(Org.Restore, o)
     end
+    if AmazingHub.Guest and AmazingHub.Guest.CarryOver then o = AmazingHub.Guest.CarryOver(o) end
     return o
 end
 
@@ -441,6 +450,7 @@ end
 
 -- A guild member's roster name ("First Surname") for what a player typed, ignoring case; nil if none.
 function Org.FindMember(text)
+    if guest() then return guest().FindMember(text) end
     if type(text) ~= "string" then return nil end
     text = text:gsub("^%s+", ""):gsub("%s+$", "")
     if text == "" then return nil end
@@ -528,6 +538,7 @@ function Org.Save(fields)
     elseif AmazingHub.CommSystem and AmazingHub.CommSystem.BroadcastMyData then
         pcall(AmazingHub.CommSystem.BroadcastMyData, AmazingHub.CommSystem, true)
     end
+    if guest() then guest().Stamped(clean) end
     return clean
 end
 
@@ -550,11 +561,13 @@ function Org.Withdraw()
     if AmazingHub.CommSystem and AmazingHub.CommSystem.BroadcastMyData then
         pcall(AmazingHub.CommSystem.BroadcastMyData, AmazingHub.CommSystem, true)
     end
+    if guest() then guest().Stamped(rec) end
     return rec
 end
 
 -- What this character adds to its member data: its own sign-up, past dates dropped; nil when it has none.
 function Org.Outgoing()
+    if guest() then return nil end
     local mine = Org.Mine()
     if type(mine) ~= "table" then return nil end
     local out = {}
@@ -565,6 +578,7 @@ end
 
 -- "Saved. Received by Kiwi, 21:04 server time." and the like, for the own sign-up.
 function Org.StatusLine()
+    if guest() then return guest().StatusLine() end
     local mine, key = Org.Mine()
     if not mine then return "Not signed up yet." end
     if mine.off then return "Withdrawn. Officers will not plan you until you save again." end
@@ -767,7 +781,9 @@ function Org.SetGuest(key, on)
     for k in pairs(Org.Guests()) do list[k] = true; n = n + 1 end
     if on and n >= Org.LEADS_MAX then return nil, "The guest list is full: remove someone first." end
     list[key] = on and true or nil
-    return writeDoc("guests", list)
+    local doc, why = writeDoc("guests", list)
+    if doc and AmazingHub.Guest and AmazingHub.Guest.Push then AmazingHub.Guest.Push(key) end
+    return doc, why
 end
 
 local function onDoc(kind, env, sender)
@@ -1013,7 +1029,7 @@ function Org.SendRelay(force)
 end
 
 ----------------------------------------------------------------------
--- Hooks into the hub (each checked; a missing piece leaves the hub as upstream has it)
+-- Into the hub: the sync domain here; the hub's own functions call the steps below by name (each guarded)
 ----------------------------------------------------------------------
 local function wire()
     local SS = AmazingHub.SyncService
@@ -1022,55 +1038,47 @@ local function wire()
         if type(SS.MEMBER_ACTIONS) == "table" then SS.MEMBER_ACTIONS.org = { answer = true, want = true } end
         if SS.On then SS:On("org", Org.OnSync) end
     end
-
-    local DC = AmazingHub.DataCollector
-    if DC and DC.GetBroadcastData and not Org.wiredDC then
-        Org.wiredDC = true
-        local baseGet = DC.GetBroadcastData
-        function DC:GetBroadcastData(...)
-            local clean = baseGet(self, ...)
-            if type(clean) == "table" then
-                local ok, org = pcall(Org.Outgoing)
-                if ok then clean.org = org end
-            end
-            return clean
-        end
-        local baseStore = DC.StoreReceivedData
-        function DC:StoreReceivedData(playerKey, data, ...)
-            local org
-            if type(data) == "table" then org, data.org = data.org, nil end
-            local stored, why = baseStore(self, playerKey, data, ...)
-            if stored and org ~= nil then
-                AmazingHub:SafeCall(Org.ReceiveOwn, playerKey, org, type(data) == "table" and data.level or nil)
-            end
-            return stored, why
-        end
-    end
-
-    local CS = AmazingHub.CommSystem
-    if CS and CS._Answer and not Org.wiredCS then
-        Org.wiredCS = true
-        local baseAnswer = CS._Answer
-        function CS:_Answer(...)
-            local r = baseAnswer(self, ...)
-            if AmazingHub.IsOfficer and AmazingHub:IsOfficer() and compat().After then
-                compat().After(9 + math.random() * 2, function()
-                    AmazingHub:SafeCall(Org.SendRelay)
-                    AmazingHub:SafeCall(Org.SendDigest)
-                    for _, f in ipairs(Org.AfterAnswer) do AmazingHub:SafeCall(f) end
-                end)
-            end
-            return r
-        end
-    end
 end
 wire()
+
+-- The hub's member data carries my sign-ups: DataCollector:GetBroadcastData ends with Org.Broadcasting(clean), and
+-- DataCollector:StoreReceivedData runs its body through Org.Storing (cleanup C4b, Raids; wrapped before). The
+-- payload is the same as before: `org` on the member data, taken off before the hub stores the rest.
+function Org.Broadcasting(clean)
+    if type(clean) == "table" then
+        local ok, org = pcall(Org.Outgoing)
+        if ok then clean.org = org end
+    end
+    return clean
+end
+function Org.Storing(body, dc, playerKey, data, ...)
+    local org
+    if type(data) == "table" then org, data.org = data.org, nil end
+    local stored, why = body(dc, playerKey, data, ...)
+    if stored and org ~= nil then
+        AmazingHub:SafeCall(Org.ReceiveOwn, playerKey, org, type(data) == "table" and data.level or nil)
+    end
+    return stored, why
+end
+
+-- An officer answering a member's request (CommSystem:_Answer ends with this): the relay, the digest and the
+-- others' answers about 10 seconds later.
+function Org.Answered()
+    if AmazingHub.IsOfficer and AmazingHub:IsOfficer() and compat().After then
+        compat().After(9 + math.random() * 2, function()
+            AmazingHub:SafeCall(Org.SendRelay)
+            AmazingHub:SafeCall(Org.SendDigest)
+            for _, f in ipairs(Org.AfterAnswer) do AmazingHub:SafeCall(f) end
+        end)
+    end
+end
 
 -- Sub-tabs the pack hides (read by the patch in Features/Roster/RosterFrame.lua when the Raids tab is built; the officers'
 -- settings can show Cores and Raiders again, after a /reload).
 -- Sessions always (admin, 2026-12-09): the recording behind it goes on, it pays the raid-night points.
 Org.HIDDEN_SUBS = { cores = true, raiders = true, signup = true, sessions = true }
 function AmazingHub.RaidSubsHidden()
+    if guest() then return guest().RaidSubs() end
     local ok, cfg = pcall(Org.Cfg)
     if not ok then return Org.HIDDEN_SUBS end
     return { cores = not cfg.showCores, raiders = not cfg.showRaiders, signup = not cfg.showCores, sessions = true }

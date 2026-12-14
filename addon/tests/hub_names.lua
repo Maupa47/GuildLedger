@@ -56,10 +56,7 @@ local sent = {}
 AmazingHub.SyncService = { NextRevision = function() return 1 end, On = function() end, ShouldApply = function() return true end, SetRevision = function() end,
   Publish = function(_, dom, act, data) sent[#sent + 1] = { dom = dom, act = act, data = data } end }
 
--- spies, wrapped by LootPack like the real ones
-local opened, bagRolls = 0, 0
-LM.OnLootOpened = function() opened = opened + 1 end
-LM.RollFromBagClick = function() bagRolls = bagRolls + 1 end
+-- spies
 local initCalls = 0
 local cmInit = CM.Initialize
 CM.Initialize = function(self, ...) initCalls = initCalls + 1; return cmInit and cmInit(self, ...) end

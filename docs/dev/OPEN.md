@@ -301,3 +301,40 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   bottom margins of a multi-line field whose hint says "search" (none exists).
   Order on the window's OnShow, changed and harmless: the tour's hook now comes before ServerClock's (it came after);
   the tour's only schedules its start 0.3 seconds later, the clock's only updates its text.
+- C4b, the rest (2026-12-14, Crafts, Loot, Raids, Roster with guest mode, Now; one pull request at the admin's request):
+  **no file of ours wraps or replaces another file's function any more** (`addon/tests/test_hub_wraps.py`:
+  `STILL_WRAPPED` is empty, and `wrappers_in` runs over every feature folder; the five original-hub helpers it reports
+  are first definitions, listed there). Each feature's README says what calls it ("Joined to the rest"). Corrections to
+  earlier rows: `Features/Roster/Look.lua` is not dead: `Core/Core.lua`'s module list starts it, it reads the look in
+  the barber's chair, sends it with the member data and prints a line about the guild website; it goes with the website
+  link (next). The three expected-fail checks' dead loads (`window-shell`, `roster-table`, `dashboard-countdown`) all
+  stand after each check's first failure (lines 388, 275 and 44), so dropping them changes nothing in the baseline: left
+  as they are, with their comments. Still open:
+  - **The website link stays** (admin's choice, DECISIONS 2026-12-14; it replaces part 2 of the 2026-12-12 decision):
+    `Inbox.lua`, `Features/Web/` (CompanionExport, CompanionImport, SiteLoot, WebPanel) and `Look.lua` keep their
+    places, the Web tab stays hidden, the Raid night's Invite button keeps using WebPanel's stepper. Should it ever go,
+    the inventory below is the map. **Inventory (2026-12-14, before any edit): more than the Invite button stands on
+    these files**. `CompanionImport` also carries `/amazing roster` and `/amazing raid start`
+    (`Core/Commands.lua`), the Now page's raid button (`Features/Now/Agora.lua`), the login raid prompt
+    (`Features/Now/Digest.lua`, `Core/Core.lua`), the calendar's and raid plan's site data, the cores from the
+    companion or **pasted** (`CoreManager.lua`; `UI/FeaturePanels.lua` `ShowImportPopup` is the only paste box),
+    `RaidTracker`'s `RaidFor`, Discipline's Discord warnings, the addon reminder's Discord links and BanList's
+    shared bans; `SiteLoot` is asked by the wishlist, soft reserve and loot master. Most of these only test that the
+    table exists, so the files must go whole (a half-kept `CompanionImport` would break them). The Invite path to
+    move: `WebPanel.lua` 149-240 (the stepper) and `CompanionImport.lua`'s `RaidStart` (1517-1648) with `CanInvite`,
+    `CanOrganize`, `InviteAll`, `OrganizeGroups` and their helpers (about 400 lines, all group changes through
+    `Compat`, no chat). About 25 hub checks test the website link and would go (21 of them pass: the floor of 100
+    passing checks in `test_hub.py` keeps a margin of about 10); 7 more load a Web file for another feature;
+    `hub_raids_hooks.lua` calls `CompanionImport:CanInvite`. `Look.lua`: its barber events are not in the probe's
+    pinned 61; the `look` field rides the member data (`DataCollector.lua` 732) and is read only by the export.
+  - Splitting the large files (C4b item 4: `Org.lua`, `OrgPlan.lua`, `SettingsPlus.lua`): not done; only at a real seam.
+  - The C3 leftovers that said "C4": Trials has no home (admin's choice: Leadership or Roster), the Now page's
+    Recruitment card (removing it shifts the card numbers), GuildChat's alliance parts and switched-off logging, the
+    unused `Compat` functions (`GetShownMapID`, `SetShownMapID`, `GetWorldMapCanvas`, `GetWorldMapFrame`, `GetMapName`,
+    `JoinChannel`, `ChannelId`, `LeaveChannel`, `ConnectedRealms`), the third copy of the version compare
+    (`Features/Roster/RosterFrame.lua`).
+  - The whole-hub test frames in two copies (`hub_frames.lua`, its twin in `hub_pack_hooks.lua`), and a guest's
+    `/amazing search ma` filling the hidden title-row box (from the Search row above).
+  - Mutation runs that survived, harmless: a `return nil` at a function's end (`Guest.Outbound`), and two lines moved
+    word for word that no test reached before either (the 20-guest cap in `Guest.Published`, the tab refresh when a
+    guest's window is made).
