@@ -50,8 +50,12 @@ Needs other players; the admin alone has checked what one account can.
 
 ## 4. Older rounds still marked pending
 
-Hub round U3 (GuildOS 1.40.0); UI redesign R2 and R3 to R5; other addons K3/K4 (with the lab). The damage meter
-probe was deleted unrun in cleanup C3 step 4; its question is in section 2.
+Hub round U3 (GuildOS 1.40.0: H13, H17, H18 and U3c, `checks/hub.md`); the Now page's W12 and round W-b (W13 to
+W17, `checks/now.md`); other addons K3/K4 (K-5 to K-7, with the lab, `checks/compat.md`). Every open round is listed in
+[checks/README.md](checks/README.md). Closed in cleanup C5 (2026-12-14): UI redesign R2 and R3 to R5 were replaced
+by A1 to A22, which passed; the damage meter probe was deleted unrun in C3 step 4 (its question is in section 2);
+rounds with no result recorded were archived as they are (phase 7, test round 2, the pack round, the Bridge round,
+C3 step 3a's CG1 to CG7: admin's go), in `archive/checks-done-2026.md`.
 
 Cleanup C3's closing round (cleanup-instructions C3, "In game (admin)"): SMOKE_TEST passed on 2026-12-14, but the
 two-client test was never reported: one character on the current CurseForge version (0.9.6) and one on the cleaned
@@ -115,7 +119,8 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   (`GuildLedger/Compat.lua`) means the build order of `docs/dev/archive/SPEC-2026-11.md`.
 - C2 (2026-12-12): history still names `addon/hub-extra/` and `tools/rebrand-hub.py`: `docs/addon/*_AUDIT.md`,
   `docs/dev/DECISIONS.md` (never rewritten), `COMPAT_REPORT.md`, `cleanup-baseline.md`. Our hub files are now
-  `addon/AmazingHub/UI/<same name>`; the script is `docs/dev/archive/rebrand-hub.py.txt`. C5 tidies the docs.
+  `addon/AmazingHub/UI/<same name>`; the script is `docs/dev/archive/rebrand-hub.py.txt`. C5 moved the audits
+  to `docs/dev/archive/` (history, not rewritten).
 - C2: luacheck finds 43 warnings in our 48 hub files (unused locals and arguments, `self` shadowed in nested
   functions, one empty `if` branch; no error). Not fixed: a cleanup changes no code. Measured with luacheck 1.2.0
   from a temporary folder; the admin's PC has no luacheck, so the edit hook falls back to a syntax check, and CI
@@ -225,7 +230,7 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
 - C3 step 5 (2026-12-14, docs; C3 is done): `.claude/settings.json` still denies reading
   `addon/AmazingHub/Data/ProfCatalogRetail.lua`, deleted in 3a; harmless, and only the admin edits permissions
   (`/permissions`). `docs/dev/archive/GUEST_AUDIT.md` and `LOOT_AUDIT.md` still name files C3 deleted (`GuildFinder`,
-  `LibAmzHubMesh`, `TradeCouncil`): history, left for C5, which moves the audits to the archive.
+  `LibAmzHubMesh`, `TradeCouncil`): history, left for C5, which moved the audits to the archive (2026-12-14).
 - C4a (2026-12-14, moves only; table `docs/dev/archive/C4-moves.md`): `Features/Roster/Look.lua` (appearance read in the
   barber's chair) loads but nothing calls it: C4b. No test file of ours yet for Bank, Journal, Groups, Web (the
   original hub's checks cover them). The TOC's section headings `# Data Modules` and `# UI` still describe the old
@@ -339,3 +344,14 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   - Mutation runs that survived, harmless: a `return nil` at a function's end (`Guest.Outbound`), and two lines moved
     word for word that no test reached before either (the 20-guest cap in `Guest.Published`, the tab refresh when a
     guest's window is made).
+- C5 (2026-12-14, the docs): `INGAME_TESTS.md` split into `docs/dev/checks/<feature>.md` (open rounds) and
+  `docs/dev/archive/checks-done-2026.md`; the compat reports in `docs/dev/compat/`; the five audits in the archive, their
+  rules still in force in the feature READMEs; DECISIONS has a summary on top; `tools/tests/test_doc_links.py` checks
+  every link. Left on purpose:
+  - History keeps the old paths (the archive, DECISIONS' log, `cleanup-instructions.md`, `cleanup-baseline.md`, the old
+    text inside `COMPAT_REPORT.md` part 1); the link test checks file names written as code only in the documents that
+    describe today.
+  - Hub comments that cite an audit by name and item ("ORG_AUDIT item 4", "LOOT_AUDIT section 8") stay: the files keep
+    their names in `docs/dev/archive/`, and the rule itself is now in the feature's README.
+  - `TEST_NOW.md` and `QUESTIONS.md` stay in `docs/dev/` (still open, named in sections 6 and 10).
+  - Check ids repeat across rounds (CP, H, B, M, C, R, G); they were kept, as the plan says.

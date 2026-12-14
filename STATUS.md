@@ -25,20 +25,12 @@ bot then holds chat 60 s before posting.
 
 ## Next steps (in order)
 
-1. **Cleanup** ([docs/dev/cleanup-instructions.md](docs/dev/cleanup-instructions.md)): C0, C1, C2 merged (PR #1
-   to #3; the hub is our own code). C3 (remove dead weight) done: steps 1 to 4 merged (PR #4 to #12; what each
-   removed: [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md), the file table in
-   [docs/dev/archive/HUB_AUDIT.md](docs/dev/archive/HUB_AUDIT.md) "Removed in cleanup C3"); step 5 (the C3 docs) merged (PR #13).
-   Still open from C3: the two-client test (OPEN.md section 4). C4a (the hub's files in folders by feature, moves
-   only; table [docs/dev/archive/C4-moves.md](docs/dev/archive/C4-moves.md)) merged (PR #14). C4b (untangle, one
-   feature per pull request; Raids last): step 1, Compat (the window's named hook `UI:OnMainWindow`), merged
-   (PR #15). Step 2, Style (the Classic look's steps inside the functions they follow, `Style:After`; the art probe
-   in the developer addon), merged (PR #16). Step 3, Pack (Pack wraps nothing: each function calls Pack's step by
-   name), merged (PR #17). Steps 4 and 5, Search and Tour (a Classic search field keeps room for its "×"), merged
-   (PR #18). The rest in one go (admin's choice: Crafts, Loot, Raids, Roster with guest mode, Now), on
-   `cleanup/c4b-6-rest`: no file of ours wraps another file's function any more; CU1 to CU13 passed in game, pull
-   request open. The website link stays (admin's choice). C4 is done with that merge; next is C5 (the docs).
-   Nothing from C2 to C4 goes to
+1. **Cleanup** ([docs/dev/cleanup-instructions.md](docs/dev/cleanup-instructions.md)): C0 to C4 merged (PR #1 to
+   #19; what each phase did: [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md)). Still open from C3: the
+   two-client test (OPEN.md section 4). C5 (the docs: open in-game checks by feature in
+   [docs/dev/checks/](docs/dev/checks/README.md), passed rounds and the audits in the archive, the compat reports in
+   `docs/dev/compat/`, a summary on top of DECISIONS, a link test), on `cleanup/c5-docs`: no in-game checks (no file
+   the game runs changes, only comments), pull request open. Next: C6 (keep it clean). Nothing from C2 to C5 goes to
    CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
    defaults: the hidden loot models stay, GLMeterProbe went in C3 step 4, the large hub files stay whole.
 2. **Bot and companion to the current version:** deploy the bot (`.\tools\deploy.ps1`), then push the tag of the
