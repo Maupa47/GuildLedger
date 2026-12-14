@@ -725,10 +725,33 @@ end
 -- The ways in
 ----------------------------------------------------------------------
 
+-- Amazing Hub (cleanup C4b): what our features add to the window once it is made. fn(window) runs once per window,
+-- right after it is made (AmazingHub.RosterFrame is set by then), in the order the features registered: register
+-- while the file loads, so that order is the TOC order. Each one runs guarded (AmazingHub:SafeCall: a failure goes to
+-- the error log), so one that fails stops neither the window nor the others. Registered when the window is already
+-- there, it runs at once. Use this instead of wrapping UI:GetMainWindow.
+local whenMade = {}
+local function runWhenMade(fn, win) AmazingHub:SafeCall(fn, win) end
+
+function UI:OnMainWindow(fn)
+    if type(fn) ~= "function" then
+        -- A wrong call (UI.OnMainWindow(fn) with a dot puts fn in self) would otherwise vanish without a trace.
+        if AmazingHub.RecordError then
+            AmazingHub:RecordError("UI:OnMainWindow needs a function", debugstack and debugstack(2, 3, 0) or nil)
+        end
+        return
+    end
+    whenMade[#whenMade + 1] = fn
+    if AmazingHub.RosterFrame then runWhenMade(fn, AmazingHub.RosterFrame) end
+end
+
 -- The window, created on first use. Nil until the saved data is loaded.
 function UI:GetMainWindow()
     if not AmazingHub.db then return nil end
-    if not AmazingHub.RosterFrame then AmazingHub.RosterFrame = createWindow() end
+    if not AmazingHub.RosterFrame then
+        AmazingHub.RosterFrame = createWindow()
+        for i = 1, #whenMade do runWhenMade(whenMade[i], AmazingHub.RosterFrame) end -- Amazing Hub
+    end
     return AmazingHub.RosterFrame
 end
 

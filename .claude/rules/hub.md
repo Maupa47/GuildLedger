@@ -39,6 +39,10 @@ checks only our files, not upstream's; without it, it syntax-checks every Lua fi
 feature READMEs (`tools/package-collector.ps1`). A file's place in the TOC sequence must not change during the cleanup
 until C4b, and then only with a test that loads it in the new order.
 
+Something a feature adds to the main window once it is made registers with `UI:OnMainWindow(fn)` (`UI/Window.lua`,
+cleanup C4b): never wrap `UI:GetMainWindow` again. Five old wrappers remain until their feature's C4b step
+(`SearchBox`, `StyleForever`, `ServerClock`, `Tour`, `Guest`; `docs/dev/OPEN.md` Cleanup leftovers).
+
 ## Must hold
 
 - **The chat guard**: `Core/Compat.lua` `GuardedChat` and `AllowedOutbound` (guild, officer and group channels,
