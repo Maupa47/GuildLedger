@@ -1513,3 +1513,27 @@ the title bar (the window folds to a one-line bar), then the **+** on the bar (i
 | CS10 | Type `/amazing errors`; then run the whole `docs/dev/SMOKE_TEST.md` round | nothing new since login apart from the two known kinds (OPEN.md section 2); every smoke step as written there |
 
 Result: CS1 to CS10 all passed (admin, 2026-12-14, on the `cleanup/c4b-2-style` build installed with `install.ps1 -Copy`), compared with the screenshots S1 to S4 and the moving parts tried on the build before.
+
+## Cleanup C4b step 3, Pack: Pack's steps inside the functions they follow (2026-12-14)
+
+On the build from branch `cleanup/c4b-3-pack`. In code: the pack's own part of the hub (quiet chat, windows in front,
+the Settings sections, the guild chat tags, officers as ranks 0 to 3, the whisper box) no longer patches other parts
+of the hub from outside; each of those parts now calls the pack's step by name, at the same moment as before. Nothing
+should look or behave differently. One thing changed behind the scenes: the first Settings page you open in a session
+used to be built twice (the first copy hidden and thrown away); now it is built once.
+
+| # | Do | Expect |
+|---|---|---|
+| CP1 | Close the game. In PowerShell in the repository folder run `.\tools\install.ps1 -Copy`. Start the game, log in, type `/console scriptErrors 1`, then `/reload` | no Lua error |
+| CP2 | `/amazing`, **Settings** > **Chat and alerts**: make sure **Show chat messages from the Amazing Forever Guild Pack** is unticked (open the heading **Chat messages** if it starts with "+"). Type `/reload` and wait one minute without touching anything | no line starting with "[Amazing Hub]" appears in chat by itself |
+| CP3 | Type `/amazing help` | the list of commands appears in chat (a typed command always answers) |
+| CP4 | On an officer: **Settings** > **Modules**: tick **Trials**, then untick it again | in chat "[Amazing Hub] Trials enabled.", then "[Amazing Hub] Trials disabled." (a click always answers) |
+| CP5 | **Settings** > **Chat and alerts**: click the heading **Chat messages** until it starts with "-"; click it once more, then once more again. Type `/reload`, `/amazing`, **Settings** > **Chat and alerts** | each heading starts with "+" (folded) or "-" (open); each click flips it: "-" shows the switch **Show chat messages from the Amazing Forever Guild Pack**, "+" hides it; after the reload **Chat messages** is still open ("-") |
+| CP6 | **Settings** > **Interface**, then **Profile** | Interface has the headings **Now page widgets**, **Window look**, **Member list** and **World map**; Profile has **Collector (officers)** (with GuildLedger installed); each opens and closes with a click |
+| CP7 | Fold **Chat messages** again ("+"). Type `/reload`, `/amazing`, and before opening Settings, type `show chat messages` in the search box at the top; click the entry under SETTINGS. Then click into the search box, empty it, type `show chat messages` again and click the entry once more | first click: Settings opens on **Chat and alerts** with **Chat messages** open and its switch shown (no blink: the page was not built yet this session, as before). Second click: the same, and the switch blinks a few times |
+| CP8 | Open the hub, then a member's card (Roster: click a member), the wishlist, a craft order; click the hub's main window | each new window opens in front; a click on one brings it to the front (as H29) |
+| CP9 | Fold the hub to the bar (the small **–** left of the **×**), close it, type `/amazing` | it opens full size, in front (as H37) |
+| CP10 | Crafts: open an enchant, click **Ask them** next to a crafter who is a guild member; close the box with **Cancel** (or Escape) | the small hub box "Whisper to <name>" with "Can you craft [enchant]?" in it; the game's chat box does **not** open (as P10-1) |
+| CP11 | Watch guild chat for a line from a member who has alts (or from someone on Loot > Points > **Alts**) | the line carries the short tag as before: "[M]" on a main, "[main's name]" on an alt |
+| CP12 | **Settings** > **Guild rules**: look at the officer ranks | as an officer: one checkbox per rank, the guild master's rank and the three below it ticked (ranks 0 to 3); as a member: the line "Officers" names those four ranks |
+| CP13 | Type `/amazing errors`; then run the whole `docs/dev/SMOKE_TEST.md` round | nothing new since login apart from the two known kinds (OPEN.md section 2); every smoke step as written there |

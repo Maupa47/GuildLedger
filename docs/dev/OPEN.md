@@ -266,6 +266,20 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   step runs before SearchBox's since (the title row is the same: `hub_window.lua` section 4) and before the
   self-repair's footer mark, as in 0.9.6 (the window lays itself out again when it opens). Also wrapping from outside,
   for their own steps: `Features/Pack/SettingsPlus.lua` (the Settings frame's `F.Layout`) and the `CreateCheckbox` wrap
-  named in `docs/addon/HUB_AUDIT.md`. `StyleProbe.lua` is in the developer addon; `loot-window.lua` counts 89 files in
+  named in `docs/addon/HUB_AUDIT.md` (**both closed in C4b step 3**, below). `StyleProbe.lua` is in the developer addon; `loot-window.lua` counts 89 files in
   the TOC's `# UI` part (the probe left; the headings still wait). `COMPAT_SURFACE.md` was regenerated: its sections 7
   and 8 carry line numbers that `--check` skips by design, and had drifted since C4a.
+- C4b step 3, Pack (2026-12-14): Pack wraps no function any more; its 13 wrappers became a call by name inside the
+  function they wrapped, at the same point, and the one function it replaced outright (`AmazingHub:OpenWhisper`, found
+  by the review) hands over to `PackOpenWhisper` (list: `addon/AmazingHub/Features/Pack/README.md`; guard
+  `test_pack_wraps_no_function_of_another_file`). This closes two leftovers of step 2: SettingsPlus's `F.Layout` (the
+  Form's own `Layout` now shows the click areas) and the `CreateCheckbox` wrap (`UI/Helpers.lua` hooks the click).
+  Roster's `ChatTweaks:Initialize` and `AltRoster:ShortTag` call Pack's steps (admin's choice: now, not in Roster's
+  step). Changed behind the scenes, admin's go: the first Settings page of a session is built once, not twice (the
+  hidden first copy came from the wrapping); a fresh page is still laid out, then given the pack's sections and laid
+  out again, as before (what shows is the same: `hub_pack_hooks.lua` section 6, CP5 to CP7). The Form keeps the field names
+  `__amzHeads` and `__amzChecks`. Not wrappers, left as they are: Links' secure hooks on the game's
+  `HandleModifiedItemClick` and `ChatEdit_InsertLink`, the Web tab hidden and Trials off by default (PackTweaks).
+  Still wrapping from outside, for their own steps: LootPack's and Tour's `/amazing` commands, the four
+  `UI:GetMainWindow` wrappers (SearchBox, ServerClock, Tour, Guest) and the two `UI:CreateInput` wrappers (Search).
+  `docs/addon/HUB_AUDIT.md` still describes the old wrappers (history; C5).

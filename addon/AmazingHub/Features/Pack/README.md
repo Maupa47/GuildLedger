@@ -12,5 +12,19 @@ and sorting a table by its column heading.
 
 **Messages**: none.
 
-**Checks**: `docs/dev/INGAME_TESTS.md`: Hub round H, 0.9.2 fixes (P10: the whisper box). `SMOKE_TEST.md` step 16.
-Tests: `addon/tests/test_hub_pack.py`.
+**Called by other files** (cleanup C4b step 3: Pack wraps no function, `test_pack_wraps_no_function_of_another_file`):
+`AmazingHub:Print` asks `AmazingHub:ChatQuiet()` first (`Core/Core.lua`); the `/amazing` command (`Core/Commands.lua`)
+and the hub's buttons and checkboxes (`UI/Helpers.lua`) call `AmazingHub.UserActed`; `AmazingHub:InitModules` ends with
+`PackOfficersToThree`; `UI:StylePopup` ends with `PackWindows.Front`, `UI:ToggleMain` (`UI/Window.lua`) brings the window
+forward, unfolds it and ends with `PackWindows.Scan`; `ChatTweaks:Initialize` starts with `PackChatDefaults` and
+`AltRoster:ShortTag` asks `PackShortTag` (Roster); the Settings Form (`UI/SettingsPanel.lua`) records its headings and
+switches, lays out the fold-out click areas, and calls `SettingsPlus.Extend` on a fresh page; `AmazingHub:OpenWhisper`
+(`Core/Utils.lua`) hands over to `PackOpenWhisper`, the whisper box. Also called by name:
+`PackMigrate` (`Core/Core.lua`), `OFF_BY_DEFAULT` (`IsFeatureEnabled`), `TableSort` (Loot's points, Crafts' tables),
+`PackLinks`, the whisper box (the chat-box lines of `Core/Utils.lua`, `GroupsPanel.lua`, `RosterFrame.lua`).
+
+**Screens it hides**: the Web tab (everywhere); Trials is off until a player ticks it.
+
+**Checks**: `docs/dev/INGAME_TESTS.md`: Hub round H, 0.9.2 fixes (P10: the whisper box), cleanup C4b step 3 (CP1 to
+CP13). `SMOKE_TEST.md` step 16. Tests: `addon/tests/test_hub_pack.py` (with `hub_pack_hooks.lua`: the whole hub in TOC
+order, `hub_settings.lua`).
