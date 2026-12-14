@@ -75,3 +75,11 @@ def test_forever_look_reaches_every_screen_through_the_factories():
     """Redesign R3 to R5 (docs/dev/archive/ui-redesign-instructions.md 6.1): UI/Style/StyleWire.lua."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_wire.lua"), HUB) == "ok"
+
+
+def test_classic_look_on_the_real_widgets():
+    """The Classic look on the real factories (UI/Helpers.lua), paint and palette (Core/Style.lua, Core/Data.lua), with
+    the search field's × (Features/Search/ClearBox.lua), loaded in the TOC's order: the Modern style untouched, the
+    Classic style's own step run after everything the factory does (hub_classic.lua; cleanup C4b, Style)."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_classic.lua"), HUB) == "ok"

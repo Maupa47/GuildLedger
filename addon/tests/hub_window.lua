@@ -1,9 +1,10 @@
 -- The main window as UI/Window.lua builds it (with the real UI/Layout.lua), and what the self-repair ladder
 -- (Features/Compat/CompatLadder.lua) adds to it when it is made: the footer mark "N off" and the one line on the
--- first open (cleanup C4b, Compat). On a client that answers every other call: a frame records its texts, scripts and
--- hooks and does nothing else. The original hub's own window check (hub-checks/window-shell.lua) stops before it
--- builds a window, so this is the net for "the window is made". Run by addon/tests/test_hub_compat.py with
--- ADDON = the AmazingHub folder.
+-- first open (cleanup C4b, Compat); section 4: the Classic frame (UI/Style/) and the search field together, and the
+-- title row they leave (cleanup C4b, Style). On a client that answers every other call: a frame records its texts,
+-- scripts, hooks, sizes and last anchor and does nothing else. The original hub's own window check
+-- (hub-checks/window-shell.lua) stops before it builds a window, so this is the net for "the window is made". Run by
+-- addon/tests/test_hub_compat.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
 local function check(cond, what)
@@ -11,8 +12,9 @@ local function check(cond, what)
 end
 
 -- ── The client ───────────────────────────────────────────────────────────
--- A frame: what the tests read (text, scripts, hooks) is real; every other method does nothing, sizes are 1, and a
--- few child fields that the hub's own widget helpers would make (x, text, label, icon) appear when first read.
+-- A frame: what the tests read (text, scripts, hooks, sizes, the last anchor, shown) is real; every other method does
+-- nothing, a size never set is 1, a text is 6 px a letter, and a few child fields that the hub's own widget helpers
+-- would make (x, text, label, icon) appear when first read.
 local CHILDREN = { x = true, text = true, label = true, icon = true }
 local widget
 local methods = {
@@ -25,6 +27,18 @@ local methods = {
     list[#list + 1] = fn
     self.__hooks[event] = list
   end,
+  SetWidth = function(self, w) rawset(self, "__w", w) end,
+  SetHeight = function(self, h) rawset(self, "__h", h) end,
+  SetSize = function(self, w, h) rawset(self, "__w", w); rawset(self, "__h", h) end,
+  GetWidth = function(self) return rawget(self, "__w") or 1 end,
+  GetHeight = function(self) return rawget(self, "__h") or 1 end,
+  GetStringWidth = function(self) return #(rawget(self, "__text") or "") * 6 end,
+  SetPoint = function(self, ...) rawset(self, "__point", { ... }) end,
+  ClearAllPoints = function(self) rawset(self, "__point", nil) end,
+  Show = function(self) rawset(self, "__hidden", false) end,
+  Hide = function(self) rawset(self, "__hidden", true) end,
+  SetShown = function(self, v) rawset(self, "__hidden", not v) end,
+  IsShown = function(self) return not rawget(self, "__hidden") end,
 }
 function widget()
   return setmetatable({ __scripts = {}, __hooks = {} }, { __index = function(t, k)
@@ -149,5 +163,41 @@ check(#caught == 2, "the broken one failed again, through the guard, and stopped
 check(#hooks(made, "OnShow") == ownHooks + 1, "the ladder's, registered first, ran as well")
 UI:GetMainWindow()
 check(#ran == 2, "and none runs again on the next call")
+
+-- ── 4. The Classic window with the search box ──────────────────────────────────────────────────────────
+-- Two steps act on the title row once the window is made: the search box (Features/Search/SearchBox.lua, TOC #157)
+-- widens the search button into a field and lays the title out again; the Classic frame (UI/Style/StyleForever.lua,
+-- #162) builds the metal frame, lays the window out and moves the title's left edge. Whichever runs first, the title row
+-- comes out the same, and after every later layout the frame's step runs again.
+UIParent:SetSize(1920, 1080)   -- the window's own size, 1000 x 620, fits
+local applied = 0
+NineSliceUtil = { GetLayout = function() return {} end, ApplyLayout = function() applied = applied + 1 end }
+rawset(AmazingHub.Style, "current", "forever")
+rawset(AmazingHub.Style, "FOREVER", { window = {} })
+rawset(AmazingHub.Style, "_HasArt", function() return true end)
+dofile(ADDON .. "/Features/Search/SearchBox.lua")
+dofile(ADDON .. "/UI/Style/StyleForever.lua")
+dofile(ADDON .. "/UI/Style/StyleKit.lua")
+dofile(ADDON .. "/UI/Style/StyleWire.lua")
+local SF = AmazingHub.StyleForever
+AmazingHub.RosterFrame = nil
+local cw = UI:GetMainWindow()
+check(cw:GetWidth() == 1000, "the window has its own width")
+local ch = cw.__amzChrome
+check(SF.error == nil, "the Classic frame failed: " .. tostring(SF.error))
+check(ch and ch.done and ch.art ~= nil and applied == 1, "the Classic frame is built once, when the window is made")
+check(cw.__packSearch and cw.packSearchBox ~= nil, "the search field is in the title row")
+-- The title row as both steps leave it (read on the build before cleanup C4b Style, when the frame's step ran after the
+-- search box's; it runs before it since): the field 225 px wide, the sync button after it, the title from 12 px.
+local function at(b) local p = rawget(b, "__point"); return b:IsShown() and p and p[4] end
+check(cw.searchButton:GetWidth() == 225 and at(cw.searchButton) == 655, "the search field: "
+  .. tostring(cw.searchButton:GetWidth()) .. " px at " .. tostring(at(cw.searchButton)))
+check(cw.syncButton:GetWidth() == 40 and at(cw.syncButton) == 888, "the sync button at " .. tostring(at(cw.syncButton)))
+check(cw.titleLeft == 12 and cw.wordmark:GetText() == "", "the title starts beside the frame's corner, no wordmark")
+-- After any later layout the frame's step runs again (it puts back what the layout does not know of).
+cw.wordmark:SetText("AmazingHub")
+cw:Layout(1000)
+check(cw.wordmark:GetText() == "" and at(cw.searchButton) == 655, "after a layout the frame's step ran again")
+check(UI:GetMainWindow() == cw and applied == 1, "and the frame is not built again")
 
 print("ok")
