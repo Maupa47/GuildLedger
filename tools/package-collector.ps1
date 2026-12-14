@@ -55,6 +55,8 @@ Copy-Item (Join-Path $root "LICENSE") (Join-Path $addonDst "LICENSE.txt")
 $hubDst = Join-Path $stage "AmazingHub"
 New-Item -ItemType Directory -Force $hubDst | Out-Null
 Get-ChildItem (Join-Path $root "addon\AmazingHub") | Copy-Item -Destination $hubDst -Recurse
+# The feature folders' README.md files are notes for whoever works on the code (cleanup C4a), not for players.
+Get-ChildItem (Join-Path $hubDst "Features") -Recurse -File -Filter "README.md" | Remove-Item
 Copy-Item (Join-Path $root "THIRD_PARTY.md") (Join-Path $hubDst "THIRD_PARTY.md")
 
 # --- player package (CurseForge) ---------------------------------------------------------------------------

@@ -193,6 +193,7 @@ def test_developer_addon_is_linked_locally_but_never_packed():
     assert (dev / "AmazingHubDev.toc").is_file() and "AmazingHubDevFeatures = true" in (dev / "Dev.lua").read_text("utf-8")
     pack = (ROOT / "tools" / "package-collector.ps1").read_text("utf-8")
     assert "AmazingHubDev" not in pack and 'Join-Path $root "addon\\AmazingHub")' in pack
+    assert '"Features") -Recurse -File -Filter "README.md" | Remove-Item' in pack  # the feature notes stay out of the zip
     assert "Get-ChildItem -Path $repoAddons -Directory" in (ROOT / "tools" / "install.ps1").read_text("utf-8")
     gated = [f for f in HUB.rglob("*.lua") if "AmazingHubDevFeatures" in f.read_text("utf-8")]
     assert len(gated) >= 12, [g.name for g in gated]
