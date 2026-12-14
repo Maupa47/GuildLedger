@@ -489,6 +489,12 @@ function CraftOrders:Place(item, opts)
     if not o then return nil, L["The order could not be placed."] end
     publish("new", data)
     self:Refresh()
+    -- Amazing Hub: an order for one crafter also whispers them (Features/Crafts/OrderWhisper.lua)
+    local OW = AmazingHub.PackOrderWhisper
+    if OW and o.to then
+        local ok, err = pcall(OW.Tell, o)
+        if not ok and AmazingHub.RecordError then AmazingHub:RecordError("OrderWhisper: " .. tostring(err)) end
+    end
     return o
 end
 
