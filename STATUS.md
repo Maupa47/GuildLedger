@@ -36,7 +36,7 @@ bot then holds chat 60 s before posting.
    in the developer addon), merged (PR #16). Step 3, Pack (Pack wraps nothing: each function calls Pack's step by
    name), merged (PR #17). Steps 4 and 5, Search and Tour (a Classic search field keeps room for its "×"), merged
    (PR #18). The rest in one go (admin's choice: Crafts, Loot, Raids, Roster with guest mode, Now), on
-   `cleanup/c4b-6-rest`: no file of ours wraps another file's function any more; in-game round CR1 to CR12 to run,
+   `cleanup/c4b-6-rest`: no file of ours wraps another file's function any more; in-game round CU1 to CU13 to run (two of them at a raid evening),
    then the pull request. Next: the website link's removal (with the Invite stepper moved into Org), on its own
    branch and pull request. Nothing from C2 to C4 goes to
    CurseForge before it is checked in game; the first release with them is 0.10.0. Questions A to C run on their
