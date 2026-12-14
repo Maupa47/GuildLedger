@@ -1,0 +1,82 @@
+# In-game checks: Discord: sign-up, links, roles and forums (the bot's community side)
+
+Run these and paste the results back to Claude Code. Use BugSack/BugGrabber (or `/console scriptErrors 1`) so
+Lua errors are visible. When every check of a round has passed, the round moves to
+[archive/checks-done-2026.md](../archive/checks-done-2026.md); the list of all check files is
+[README.md](README.md). Check ids are not unique across files: name the round with the id.
+
+## Community round 0.7.0 (2026-11-24) — run when ready
+
+Needs: the 0.7.0 bot deployed (`.\tools\deploy.ps1`), a second Discord account for the sign-up checks, a
+member without the addon for C8, the 0.7.0 addon pack on the admin's PC for C15–C18. Setup steps are in
+docs/discord/SERVER.md. Paste what you see in the right column when it differs.
+
+| # | Do | Expect |
+|---|---|---|
+| C0 | **Link chain (before anything else):** a member types `/link` in Discord, then `/gl link CODE` in game on their main; a collector `/reload`s | Discord DM "the character … used your link code"; **Confirm** → "Linked"; `/chars` lists the main. Then the member logs in on an alt (same WoW account), the collector `/reload`s again: a second DM "… logged in on the same WoW account", Confirm → both listed |
+| C1 | admin: `/setup gate channel:#test role:@<members' role>` in a test channel | "Verify button posted …"; the message with a green **Verify** button in `#test` |
+| C2 | second account: press **Verify** | a message only you see: "press **the …**" and five emoji buttons |
+| C3 | press a wrong button twice, then the right one | "That was not it (2 tries left). Press …", then "(1 try left)", then "Thanks, checking done"; the role appears; `#gl-ops` "✅ Bot check passed" (if monitoring is on) |
+| C4 | a fresh check: press three wrong buttons | "Try again in 10 minutes"; Verify again within 10 minutes says the same |
+| C5 | after passing: the bot's DM | your welcome text (default if none), the addon link (`/setup addon`), three link steps, a **Get my link code** button that answers with a code |
+| C6 | second account with DMs from server members off: pass the check | the same welcome shown right after the check, only to you |
+| C7 | `/setup welcome`, write a text, Save | "Saved. New members get:" with the text and the link steps |
+| C8 | a member **without the addon**: Get my link code, then in WoW write `!link CODE` in guild chat; a collector `/reload`s | DM to confirm that character; `#guild-chat-log` shows `!link ••••`, never the code |
+| C9 | `!link CODE` with a code older than 10 minutes | no DM (the bot log says "code expired") |
+| C10 | officer: `/linkapprove user:@member character:<their character>` | "Linked: … (approved by you)"; their roles/nickname follow; a second time: "already linked" |
+| C11 | member: `/main character:` (names suggested), with `/setup nickname mode:on` | "Main character: …"; the server nickname becomes that name within a minute |
+| C12 | admin: `/setup rolemenu preset group:languages`, `/setup rolemenu preset group:interests`, `/setup rolemenu post channel:#pick-roles` | a panel with two menus; a member picks "Deutsch" and "Raids": "Done: added Deutsch, Raids"; the role Deutsch now exists (made by the bot). Picking nothing in Interests removes Raids only |
+| C13 | admin: `/setup directory forum:#characters` (forum with class tags), wait 10–30 minutes | a help post, one post per linked member titled with their main (class tag), "Not linked yet: A-C" … posts; a later rank change edits exactly that post |
+| C14 | right-click a member → Apps → **Characters**; `/whois character:` (type 2 letters) | their characters with level, class, rank, armory link (level 10+), forum post; `/whois` suggests names |
+| C15 | addon 0.7.0: log in (not /reload) | the sprite's greeting about 30 s after login, not before |
+| C16 | two players share the map in the same zone, the other opens the world map | the dot moves about every 3 s and glides instead of jumping; `/gl status` → World map shows no throttling |
+| C17 | collector: a member types `/gl link CODE` while you are online; open `/amazing` → Ledger | "Link requests waiting: 1" and **Send now**; press it: the interface reloads, the line is gone, the DM follows after the upload |
+| C18 | Discord `/joined character:` for a member whose join the archive did not see | a date with "first guild chat line in the archive" when they wrote before the member list first showed them |
+
+Result: (pending)
+
+## Sign-up 2, phase F0: fixes from the community round (2026-12-01) — after deploying the bot
+
+Deploy first: `powershell -ExecutionPolicy Bypass -File .\tools\deploy.ps1`. Then repeat these from the community
+round; write what differs in the last column.
+
+| # | Do | Expect |
+|---|---|---|
+| F0-1 (C5) | second Discord account: **Get my link code**, use it in game on a character that is **already linked to your first account**; a collector `/reload`s | a private message: "… is already linked to another Discord account …". With private messages from the server off: press **Get my link code** again, the same text is shown above the new code |
+| F0-2 (C8) | the same with `!link CODE` in guild chat | the same message; `#guild-chat-log` still shows `!link ••••` |
+| F0-3 (C10) | officer: `/linkapprove user:@member character:` and type 3 letters of a name | names that contain those letters, not only names from A; the answer comes at once ("Linked: …" or why not) |
+| F0-4 (C11) | as a member: `/main` | if Discord still blocks it, check SERVER.md section 1 step 4 (Integrations and *Use Application Commands*); the suggestions are only your own linked characters |
+| F0-5 (C12) | `/setup rolemenu post channel:#pick-roles` | "Role panel posted …" and the panel in the channel |
+
+Result: (pending)
+
+## Sign-up round 2 (2026-12-08) — after deploying the bot and the steps of docs/discord/SERVER.md section 3
+
+Accounts: **you** (admin, officer) and **T**, a second Discord account that plays a guild character (below: "Tess", a
+rank that is not protected). T starts without any role. If T is linked from an earlier round: `/unlink user:@T` first.
+
+| # | Do | Expect |
+|---|---|---|
+| S0 | you: start of the bot; `/setup show` | the bot is online; a line "New sign-up: on; guests: @Guest; officers' channel: …; ranks …: index 0 to 1; class roles: on" |
+| S1 | somebody who has a role today and never signed up | nothing changes for them, also an hour later |
+| S2 | T: **Verify**, press the named button | the same message now asks **Who are you?**; T has no role yet |
+| S3 | T: **I am a guest** | T gets Guest; the text says the voice channels are open; T sees only those. One button: **I play in the guild now** |
+| S4 | T: press it, type two letters that many names have | at most five names with their level, never a class; "type the surname too"; **Search again**, **Not on the list** |
+| S5 | T: **Search again**, the name of the guild master | pressing it: "needs the in-game link", with **Get my link code** |
+| S6 | T: **Search again**, a character you linked | "already taken" |
+| S7 | T: a stranger's character, the wrong class twice | "one more try", then "closed for you for 24 hours"; a line in the officers' channel |
+| S8 | T: Tess, the right class | "Tess is yours"; **Continue**, **Add another character** |
+| S9 | you: restart the bot (`ssh <server>`, `sudo systemctl restart guildledger-bot`); T: press **Continue** in the same message | it goes on: the two menus (if set up) |
+| S10 | T: pick a language, **Finish** | Guest gone; roles Member (named), the class (coloured), the language; nickname Tess; a private message with the link steps. T sees voice and the Discord guild chat, not the in-game guild chat |
+| S11 | T: **Verify** again | the summary: Tess (main), not verified; Add a character, (Change main), Change roles, Get my link code |
+| S12 | T: **Add a character**, a made-up name, **Not on the list**, a class | "waits for an officer"; the officers' channel has Approve / Decline |
+| S13 | you: **Decline** | the message says who declined; T gets a private message. Once more with another name and **Approve**: it says approved |
+| S14 | right-click T → Apps → **Characters**; `/whois character:Tess`; `/linkstatus` | Tess "not verified"; "named by @T (not verified)"; three numbers: verified, named, neither |
+| S15 | T: **Get my link code**, `/gl link CODE` in game on Tess; a collector `/reload`s; **Confirm** | Verified and the rank role; the whole server is open; Tess is shown without "not verified" |
+| S16 | a link takes a named character: T adds a character you play but have not linked; then you link it in game | it is yours; T gets a private message; the officers' channel a line |
+| S17 | T: **Verify** → **Change main** (with two characters) | nickname and class role follow |
+| S18 | T's characters all leave the guild (or: wait for a real case) | nothing for 7 days, then Guest and one private message |
+| S19 | T leaves the server and comes back within a week | roles are there again |
+| S20 | C9 and C13 to C18 from the community round above | as written there |
+
+Result: (pending)
