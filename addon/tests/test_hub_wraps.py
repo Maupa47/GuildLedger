@@ -21,8 +21,6 @@ HUB = T.ADDONS / "AmazingHub"
 
 # file of ours: functions it still changes after another file made them (empty when cleanup C4b is done)
 STILL_WRAPPED: dict[str, set[str]] = {
-    "Features/Now/NowWidgets.lua": {'CreateNowPanel'},
-    "Features/Now/ServerClock.lua": {'UI.GetMainWindow'},
     "Features/Roster/Guest.lua": {'CommSystem.HandleBroadcast', 'Compat.AllowedOutbound', 'IsGuildButtonHijacked',
         'IsOfficer', 'LootHidden', 'MaybeShowOnboarding', 'OpenGuildFinder', 'Org.DB', 'Org.FindMember',
         'Org.Outgoing', 'Org.Save', 'Org.SetGuest', 'Org.StatusLine', 'Org.Withdraw', 'OrgPlan.Answer',

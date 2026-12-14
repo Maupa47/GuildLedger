@@ -119,3 +119,11 @@ def test_server_clock_shows_my_time_only_when_it_differs():
     assert yours() == " (19:00 to 21:00 your time)" and "your time" in lua.eval("AmazingHub.ServerClock.Text()")
     lua.execute("zone = 5 * 3600 + 1800; server = -8 * 3600")
     assert yours() == " (09:30 to 11:30 your time)"
+
+
+def test_now_steps_through_the_real_functions():
+    """Cleanup C4b, Now: the server clock on the window once it is made (UI:OnMainWindow), the Now page handed over to
+    the pack's grid of widgets; on the whole hub loaded in TOC order."""
+    from test_hub_tour import _whole_hub_with
+
+    assert _whole_hub_with("hub_now_hooks.lua") == "ok"

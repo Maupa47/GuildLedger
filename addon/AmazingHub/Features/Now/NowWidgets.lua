@@ -615,10 +615,9 @@ function Now.Shown(cards)
     return out
 end
 
-local upstream = AmazingHub.CreateNowPanel
-
-function AmazingHub:CreateNowPanel(panel, win)
-    if not (UI.Agora and AmazingHub.CreateDashboardPanel) then return upstream(self, panel, win) end
+-- The Now page: AmazingHub:CreateNowPanel (Features/Now/Agora.lua) hands over to this when the hub's dashboard is
+-- there (cleanup C4b, Now; this file replaced that function before).
+function Now.Panel(panel, win)
 
     local scroll, content = UI:CreateScrollFrame(panel, "AmazingHubNowScroll")
     scroll:SetAllPoints(panel)
