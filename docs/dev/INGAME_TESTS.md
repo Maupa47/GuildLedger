@@ -1537,3 +1537,5 @@ used to be built twice (the first copy hidden and thrown away); now it is built 
 | CP11 | Watch guild chat for a line from a member who has alts (or from someone on Loot > Points > **Alts**) | the line carries the short tag as before: "[M]" on a main, "[main's name]" on an alt |
 | CP12 | **Settings** > **Guild rules**: look at the officer ranks | as an officer: one checkbox per rank, the guild master's rank and the three below it ticked (ranks 0 to 3); as a member: the line "Officers" names those four ranks |
 | CP13 | Type `/amazing errors`; then run the whole `docs/dev/SMOKE_TEST.md` round | nothing new since login apart from the two known kinds (OPEN.md section 2); every smoke step as written there |
+
+Result: CP1 to CP13 all passed (admin, 2026-12-14, on the `cleanup/c4b-3-pack` build installed with `install.ps1 -Copy`).
