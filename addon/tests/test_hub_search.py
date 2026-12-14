@@ -3,6 +3,8 @@ Split from test_hub.py in cleanup C4a; shared helpers and the hub-wide tests sta
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from test_hub import HUB, _luajit
 
 
@@ -130,3 +132,11 @@ def test_title_bar_search_groups_its_results():
                                "Linen Cloth", "tabs:Bank", "settings", "truetruefalse", "members:1", "members:Linnea Brook",
                                "recipes:Linen Cloak", "tabs:Raid sign-up"]
     assert opened == "bank:nil,reveal:interface,raids:organisation"
+
+
+def test_search_steps_through_the_real_functions():
+    """Cleanup C4b, Search: the "×" and the Classic magnifier on search fields, the title-row search box when the
+    window is made, and Search:Show / /amazing search with text, on the whole hub loaded in TOC order."""
+    from test_hub_tour import _whole_hub_with
+
+    assert _whole_hub_with("hub_search_hooks.lua") == "ok"
