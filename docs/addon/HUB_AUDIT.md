@@ -12,14 +12,14 @@ Verdicts below are from file headers and greps; Phase 9 confirms each by reading
 
 | Area | Files | Notes |
 |---|---|---|
-| Window, layout, feature registry | `UI/Window.lua`, `UI/Layout.lua`, `UI/Helpers.lua`, `UI/FeatureRegistry.lua`, `UI/Features.lua`, `UI/Dashboard.lua`, `UI/Minimap.lua` | the hub window; features can be switched per guild |
-| **Professions** | `Modules/Professions.lua` (459), `Modules/ProfSync.lua` (147), `Modules/ProfDirectory.lua` (201), `Data/ProfCatalogForever.lua` | every member's professions and recipes **without opening a window** (`GetProfessionInfo`, `IsPlayerSpell` over a static Forever catalogue), synced between users |
-| **Recipes / who can craft** | `Modules/RecipeTracker.lua` (753), `UI/RecipesPanel.lua` (590), `UI/ProfessionsPanel.lua` (749), `UI/CraftFinder.lua` (294) | the recipe browser you asked for; CraftFinder must be re-pointed from the mesh to guild data only |
-| Roster, member detail | `UI/RosterFrame.lua` (3 439), `UI/MemberDetail.lua` (1 613), `Modules/RosterColumns.lua`, `Modules/AltRoster.lua`, `Modules/AltAutoDetect.lua`, `Modules/OfficerNotes.lua` | roster with last seen, alts, notes |
-| Guild management | `Modules/TrialTracker.lua`, `Modules/GuildManager.lua`, `Modules/ModPresets.lua`, `UI/ManagementPanel.lua`, `Modules/BanList.lua` | trials, leadership tools |
-| Raids, loot (tracking only) | `Modules/RaidTracker.lua`, `Modules/LootTracker.lua`, `Modules/Readiness.lua`, `Modules/SpecChecker.lua`, `UI/RaiderPanel.lua`, `UI/AuditPanel.lua` | attendance and loot history |
-| Calendar, bulletin, polls | `Modules/Calendar.lua`, `Modules/GameCalendar.lua`, `Modules/Bulletin.lua`, `Modules/Polls.lua`, `UI/CalendarPanel.lua` | in-guild only |
-| Plumbing | `Core/*`, `Modules/CommSystem.lua`, `Modules/SyncService.lua`, `Modules/DataCollector.lua`, `Modules/Backup.lua`, `Modules/ExportImport.lua`, `Modules/Search.lua`, `Locales/*` | its own comms (prefix `GUILDOS`, AceComm + ChatThrottleLib, GUILD/RAID/WHISPER) |
+| Window, layout, feature registry | `UI/Window.lua`, `UI/Layout.lua`, `UI/Helpers.lua`, `UI/FeatureRegistry.lua`, `UI/Features.lua`, `Features/Now/Dashboard.lua`, `UI/Minimap.lua` | the hub window; features can be switched per guild |
+| **Professions** | `Features/Crafts/Professions.lua` (459), `Features/Crafts/ProfSync.lua` (147), `Features/Crafts/ProfDirectory.lua` (201), `Data/ProfCatalogForever.lua` | every member's professions and recipes **without opening a window** (`GetProfessionInfo`, `IsPlayerSpell` over a static Forever catalogue), synced between users |
+| **Recipes / who can craft** | `Features/Crafts/RecipeTracker.lua` (753), `Features/Crafts/RecipesPanel.lua` (590), `Features/Crafts/ProfessionsPanel.lua` (749), `Features/Crafts/CraftFinder.lua` (294) | the recipe browser you asked for; CraftFinder must be re-pointed from the mesh to guild data only |
+| Roster, member detail | `Features/Roster/RosterFrame.lua` (3 439), `Features/Roster/MemberDetail.lua` (1 613), `Features/Roster/RosterColumns.lua`, `Features/Roster/AltRoster.lua`, `Features/Roster/AltAutoDetect.lua`, `Features/Roster/OfficerNotes.lua` | roster with last seen, alts, notes |
+| Guild management | `Features/Leadership/TrialTracker.lua`, `Features/Leadership/GuildManager.lua`, `Features/Leadership/ModPresets.lua`, `Features/Leadership/ManagementPanel.lua`, `Features/Leadership/BanList.lua` | trials, leadership tools |
+| Raids, loot (tracking only) | `Features/Raids/RaidTracker.lua`, `Features/Loot/LootTracker.lua`, `Features/Raids/Readiness.lua`, `Features/Raids/SpecChecker.lua`, `Features/Raids/RaiderPanel.lua`, `Features/Raids/AuditPanel.lua` | attendance and loot history |
+| Calendar, bulletin, polls | `Features/Raids/Calendar.lua`, `Features/Raids/GameCalendar.lua`, `Features/Guild/Bulletin.lua`, `Features/Guild/Polls.lua`, `Features/Raids/CalendarPanel.lua` | in-guild only |
+| Plumbing | `Core/*`, `Core/CommSystem.lua`, `Core/SyncService.lua`, `Core/DataCollector.lua`, `Core/Backup.lua`, `Core/ExportImport.lua`, `Features/Search/Search.lua`, `Locales/*` | its own comms (prefix `GUILDOS`, AceComm + ChatThrottleLib, GUILD/RAID/WHISPER) |
 
 ## 2. Talks beyond our guild (remove in Phase 9)
 
@@ -28,20 +28,20 @@ Verdicts below are from file headers and greps; Phase 9 confirms each by reading
 | Cross-addon presence mesh "ChehulNet" | `Libs/LibChehulMesh.lua`, `Modules/ChehulNet.lua`, `Modules/ChehulNetWire.lua`, `Modules/Mesh.lua`, `Modules/ChehulGossip.lua` | joins a public chat channel (`JoinChannel`), prefixes `ChehulNet`, `ChehulPing`, `ChehulAlert`, `ChehulTrace`, `ChehulPeers`, `ChehulRelay`, YELL relays; globals `_G.ChehulMesh`, `_G.ChehulNet` shared with other Chehul addons |
 | Alliance (cross-guild federation) | `Modules/Alliance.lua` (2 365), `Modules/AllianceSync.lua`, `Modules/AllianceChat.lua`, `UI/AlliancePanel.lua` | prefix `ChehulAlly`, its own chat channel |
 | Recruitment over the mesh | `Modules/RecruitBeacon.lua`, `UI/RecruitBeacon.lua`, `Modules/GuildFinder.lua`, `UI/GuildFinder.lua`, `Modules/JoinRequests.lua`, `UI/JoinRequests.lua`, `Modules/CraftNet.lua` | realm-wide broadcasts, guildless boot screen |
-| Web companion (guildos.me) | `Inbox.lua` (global `GuildOSInbox`, a file the companion overwrites), `Modules/CompanionExport.lua`, `Modules/CompanionImport.lua`, `UI/WebPanel.lua`, `Modules/Activation.lua`, `Modules/Founding.lua`, `UI/Founding.lua` | its own website and companion; our companion/bot replace it |
+| Web companion (guildos.me) | `Inbox.lua` (global `GuildOSInbox`, a file the companion overwrites), `Features/Web/CompanionExport.lua`, `Features/Web/CompanionImport.lua`, `Features/Web/WebPanel.lua`, `Modules/Activation.lua`, `Modules/Founding.lua`, `UI/Founding.lua` | its own website and companion; our companion/bot replace it |
 
 ## 3. Posts in chat (keep but **off by default**, decision 7)
 
-`Modules/CallToArms.lua`, `Modules/LFGBoard.lua`, `Modules/RecruitmentSystem.lua` (welcome/auto-invite),
-`Modules/RecruitScanner.lua`, `Modules/RecruitEngagement.lua`, `Modules/LootMaster.lua`, `Modules/RaidPlan.lua`,
-`Modules/NoteCommand.lua` (`!note`), `Modules/ChatTweaks.lua`, `Modules/ConsumableChecker.lua`.
+`Features/Guild/CallToArms.lua`, `Features/Groups/LFGBoard.lua`, `Modules/RecruitmentSystem.lua` (welcome/auto-invite),
+`Modules/RecruitScanner.lua`, `Modules/RecruitEngagement.lua`, `Features/Loot/LootMaster.lua`, `Features/Raids/RaidPlan.lua`,
+`Features/Roster/NoteCommand.lua` (`!note`), `Features/Roster/ChatTweaks.lua`, `Features/Raids/ConsumableChecker.lua`.
 
 ## 4. Overlap with GuildLedger (switch off in the hub)
 
 | Hub module | GuildLedger does it | Decision |
 |---|---|---|
-| `Modules/GuildChat.lua` | `Chat.lua` + relay (archive, Discord) | off: two addons reading the same club history double the requests |
-| `Modules/RosterLog.lua` | `Roster.lua` (sys + diff + guild log) | off; the hub can show GuildLedger's events through the bridge (Phase 10) |
+| `Features/Guild/GuildChat.lua` | `Chat.lua` + relay (archive, Discord) | off: two addons reading the same club history double the requests |
+| `Features/Roster/RosterLog.lua` | `Roster.lua` (sys + diff + guild log) | off; the hub can show GuildLedger's events through the bridge (Phase 10) |
 | `Modules/GuildMap.lua`, `UI/GuildMap.lua` | `Map.lua` (decision 6: on by default) | off: theirs shares exact positions only opt-in and uses its own messages |
 
 ## 5. Client-specific parts
@@ -158,7 +158,7 @@ To look at a deleted file: `git show <merge>^1:<path>`, with the merge of its pu
 | 2026-12-12 | 3a (#6) | parts for other game versions (retail, TBC) | `Modules/MythicPlus.lua`, `TradeCouncil.lua`, `AttunementTracker.lua`, `UI/TradeCouncil.lua`, `Data/ConsumablesRetail.lua`, `Data/ProfCatalogRetail.lua` |
 | 2026-12-12 | 3b (#7) | the website's founding, activation and guild achievements | `Modules/Founding.lua`, `Activation.lua`, `Achievements.lua`, `UI/Founding.lua`, `UI/AchievementsPanel.lua` |
 | 2026-12-13 | 3c (#8) | the alliance with other guilds | `Modules/Alliance.lua`, `AllianceSync.lua`, `AllianceChat.lua`, `AllianceLink.lua`, `UI/AlliancePanel.lua` |
-| 2026-12-13 | 3d (#9) | the recruiting network: posts, welcome, auto-invite, scanner, beacon, guild finder, join requests, realm-wide crafter search, gossip | `Modules/RecruitmentSystem.lua`, `RecruitEngagement.lua`, `RecruitScanner.lua`, `RecruitBeacon.lua`, `GuildFinder.lua`, `JoinRequests.lua`, `CraftNet.lua`, `AmzHubGossip.lua`, `UI/RecruitBeacon.lua`, `GuildFinder.lua`, `JoinRequests.lua`; the Recruitment screen in `UI/RosterFrame.lua` |
+| 2026-12-13 | 3d (#9) | the recruiting network: posts, welcome, auto-invite, scanner, beacon, guild finder, join requests, realm-wide crafter search, gossip | `Modules/RecruitmentSystem.lua`, `RecruitEngagement.lua`, `RecruitScanner.lua`, `RecruitBeacon.lua`, `GuildFinder.lua`, `JoinRequests.lua`, `CraftNet.lua`, `AmzHubGossip.lua`, `UI/RecruitBeacon.lua`, `GuildFinder.lua`, `JoinRequests.lua`; the Recruitment screen in `Features/Roster/RosterFrame.lua` |
 | 2026-12-13 | 3e (#10) | the hub's own guild map (GuildLedger draws the guild on the world map) | `Modules/GuildMap.lua`, `UI/GuildMap.lua` |
 | 2026-12-13 | 3f (#11) | the presence mesh and the two libraries only it used | `Libs/LibAmzHubMesh.lua`, `AceComm-3.0.lua`, `CallbackHandler-1.0.lua`, `Modules/AmzHubNet.lua`, `AmzHubNetWire.lua`, `Mesh.lua`; `/amazing probe channel` |
 | 2026-12-14 | 4 (#12) | the temporary damage meter probe, never run (a separate addon, not hub code) | `addon/GLMeterProbe/` |
@@ -166,10 +166,10 @@ To look at a deleted file: `git show <merge>^1:<path>`, with the merge of its pu
 Kept on purpose (the reasons: `docs/dev/DECISIONS.md` 2026-12-12 to 2026-12-14; what is left half-done:
 `docs/dev/OPEN.md` "Cleanup leftovers"):
 
-- The website link: `Inbox.lua`, `Modules/CompanionExport.lua`, `CompanionImport.lua`, `SiteLoot.lua`,
-  `UI/WebPanel.lua`. The Raid night Invite button uses it; cleanup C4b decides.
-- `Modules/GuildChat.lua`: only its logging is off; the Guild > Chat tab and the Now chat card use the rest.
-- `Modules/TrialTracker.lua` (Trials): unreachable, as before, until C4 gives it a place.
+- The website link: `Inbox.lua`, `Features/Web/CompanionExport.lua`, `CompanionImport.lua`, `SiteLoot.lua`,
+  `Features/Web/WebPanel.lua`. The Raid night Invite button uses it; cleanup C4b decides.
+- `Features/Guild/GuildChat.lua`: only its logging is off; the Guild > Chat tab and the Now chat card use the rest.
+- `Features/Leadership/TrialTracker.lua` (Trials): unreachable, as before, until C4 gives it a place.
 - Posts in chat (`CallToArms`, `LFGBoard`, `LootMaster`, `ConsumableChecker`, `RaidPlan`, `NoteCommand`,
   `ChatTweaks`): usable, off until an officer turns them on.
 - The removed features' texts in `Locales/` (unused, harmless).
@@ -200,27 +200,27 @@ Nothing under `Modules/` or `UI/` was removed.
 |---|---|---|
 | `Core/WhisperQueue.lua` | keep | Paces whispers on Forever (#393). It sends through `Compat.SendWhisper` and the addon queue, so the guard must be on those (10.2). |
 | `Data/GroupActivities.lua` | keep | Activity tiles for the Groups tab. |
-| `Modules/AddonReminder.lua`, `UI/RemindPanel.lua` | hidden | Leadership > "Without GuildOS" whispers members who do **not** run the addon. That breaks the pack rule. |
+| `Features/Leadership/AddonReminder.lua`, `Features/Leadership/RemindPanel.lua` | hidden | Leadership > "Without GuildOS" whispers members who do **not** run the addon. That breaks the pack rule. |
 | `Modules/AllianceLink.lua` | hidden, and must not start | It starts for every member with no feature switch (`MODULE_START` in `Core/Core.lua`): see 10.2 A1. |
-| `Modules/AltDeparture.lua`, `UI/AltDepartureDialog.lua` | keep | Officer dialog when a main leaves: new main, unlink or ban. Data only. "Remove alts" queues them in Bulk actions. |
-| `Modules/AltSync.lua` | keep | One synced entry per alt link (#424). Fixes the "an old officer wipes every link" fault (10.7). |
-| `Modules/Birthdays.lua` | keep but off | Calendar, Profile and roster column are fine. The /g announcement is already off upstream (`birthdayAnnounce`). |
-| `Modules/BulkActions.lua`, `UI/BulkPanel.lua` | keep but off: hide the `bulk` sub-tab | Promote, demote or remove by rules. On Forever it only prints the line to type, but it is a mass rank and removal tool. |
-| `Modules/CraftOrders.lua`, `UI/CraftOrdersPanel.lua` | keep | Crafts tab order queue (W19). Trade and mail fill only on a click. "Ask them" only opens `/w name` in the chat box. |
-| `Modules/Discipline.lua`, `UI/WarnDialog.lua` | keep but off | Warn = a whisper on click plus a record. Proposal: record without the whisper (10.2). |
-| `Modules/Groups.lua`, `UI/GroupsPanel.lua` | keep, change two defaults | New Groups tab (on). Its guild line and auto-invite defaults are on upstream (10.2 A3). |
-| `Modules/GuildBank.lua`, `UI/GuildBankPanel.lua` | keep | Bank tab (W22). Read and share is passive. Organize moves items only on a click. |
-| `Modules/GuildBankCleanup.lua` | keep but off: hide the `cleanup` sub-tab | Withdraw, sell and deposit gold, all clicked, officers only. |
-| `Modules/GuildBankPlan.lua` | keep | Organize plan (pure). |
-| `Modules/GuildRules.lua` | keep | Rules text written by officers, read by members. Only a warning names a rule. |
-| `Modules/LootCouncil.lua`, `UI/LootCouncil.lua` | keep (Loot tab is off by default) | Council voting over addon messages in raid. |
-| `Modules/LootRule.lua`, `UI/LootWindow.lua` | keep (Loot off by default) | One Loot window: Rule, Accounts, Lists, History (1.26). It replaces the loot, DKP and wishlist views in FeaturePanels. |
-| `Modules/MemberHistory.lua` | keep | Join and leave history, Joined column (W21). Officers only. |
-| `Modules/MemberMarks.lua`, `UI/MarksPanel.lua`, `UI/OfficerSheet.lua` | keep | Nicknames, safe list and sheets for officers. `Compat.OfficerAddonChannel()` is nil on Forever, so they stay on the officer's own client there. |
-| `Modules/ModAlerts.lua`, `UI/ModAlerts.lua` | keep but off | Officers' chat alerts. `PREF_DEFAULTS.enabled = true`. Its login catch-up reads the club history (`Compat.GuildChatHistory`), which makes it a second reader next to GuildLedger (section 4). |
-| `Modules/ModFlood.lua`, `Modules/Newcomer.lua` | keep but off (with ModAlerts) | They feed the same alert panel. They send nothing. |
-| `Modules/NoteDates.lua` | keep | Writes join dates into notes. On Forever `Compat.CanWriteNote` is false, so it lists the text to type. |
-| `Modules/SiteLoot.lua` | hidden (inert) | Loot data from guildos.me. Used only when a site raid is imported. |
+| `Features/Roster/AltDeparture.lua`, `Features/Roster/AltDepartureDialog.lua` | keep | Officer dialog when a main leaves: new main, unlink or ban. Data only. "Remove alts" queues them in Bulk actions. |
+| `Features/Roster/AltSync.lua` | keep | One synced entry per alt link (#424). Fixes the "an old officer wipes every link" fault (10.7). |
+| `Features/Guild/Birthdays.lua` | keep but off | Calendar, Profile and roster column are fine. The /g announcement is already off upstream (`birthdayAnnounce`). |
+| `Features/Leadership/BulkActions.lua`, `Features/Leadership/BulkPanel.lua` | keep but off: hide the `bulk` sub-tab | Promote, demote or remove by rules. On Forever it only prints the line to type, but it is a mass rank and removal tool. |
+| `Features/Crafts/CraftOrders.lua`, `Features/Crafts/CraftOrdersPanel.lua` | keep | Crafts tab order queue (W19). Trade and mail fill only on a click. "Ask them" only opens `/w name` in the chat box. |
+| `Features/Leadership/Discipline.lua`, `Features/Leadership/WarnDialog.lua` | keep but off | Warn = a whisper on click plus a record. Proposal: record without the whisper (10.2). |
+| `Features/Groups/Groups.lua`, `Features/Groups/GroupsPanel.lua` | keep, change two defaults | New Groups tab (on). Its guild line and auto-invite defaults are on upstream (10.2 A3). |
+| `Features/Bank/GuildBank.lua`, `Features/Bank/GuildBankPanel.lua` | keep | Bank tab (W22). Read and share is passive. Organize moves items only on a click. |
+| `Features/Bank/GuildBankCleanup.lua` | keep but off: hide the `cleanup` sub-tab | Withdraw, sell and deposit gold, all clicked, officers only. |
+| `Features/Bank/GuildBankPlan.lua` | keep | Organize plan (pure). |
+| `Features/Leadership/GuildRules.lua` | keep | Rules text written by officers, read by members. Only a warning names a rule. |
+| `Features/Loot/LootCouncil.lua`, `Features/Loot/UI/LootCouncil.lua` | keep (Loot tab is off by default) | Council voting over addon messages in raid. |
+| `Features/Loot/LootRule.lua`, `Features/Loot/LootWindow.lua` | keep (Loot off by default) | One Loot window: Rule, Accounts, Lists, History (1.26). It replaces the loot, DKP and wishlist views in FeaturePanels. |
+| `Features/Roster/MemberHistory.lua` | keep | Join and leave history, Joined column (W21). Officers only. |
+| `Features/Leadership/MemberMarks.lua`, `Features/Leadership/MarksPanel.lua`, `Features/Roster/OfficerSheet.lua` | keep | Nicknames, safe list and sheets for officers. `Compat.OfficerAddonChannel()` is nil on Forever, so they stay on the officer's own client there. |
+| `Features/Leadership/ModAlerts.lua`, `Features/Leadership/UI/ModAlerts.lua` | keep but off | Officers' chat alerts. `PREF_DEFAULTS.enabled = true`. Its login catch-up reads the club history (`Compat.GuildChatHistory`), which makes it a second reader next to GuildLedger (section 4). |
+| `Features/Leadership/ModFlood.lua`, `Features/Leadership/Newcomer.lua` | keep but off (with ModAlerts) | They feed the same alert panel. They send nothing. |
+| `Features/Leadership/NoteDates.lua` | keep | Writes join dates into notes. On Forever `Compat.CanWriteNote` is false, so it lists the text to type. |
+| `Features/Web/SiteLoot.lua` | hidden (inert) | Loot data from guildos.me. Used only when a site raid is imported. |
 | `UI/SettingsPanel.lua` | keep (rework our files) | Settings in six sub-tabs: profile, interface, chat, modules, rules, data. The Settings part of `UI/FeaturePanels.lua` moved here (it fell from 4622 to 2678 lines). |
 
 ### 10.2 Things that act for the player
@@ -256,8 +256,8 @@ GuildBankPanel and Probe.
 | B3 | Ready check, convert to raid, invite from the queue | `Groups:ReadyCheck` / `ConvertToRaid` / invite buttons | click | keep | – |
 | B4 | Birthday line in /g, once a day per member | `Birthdays:_Say` (~L658) → `Compat.SendChatMessage(…, "GUILD")` | off (`birthdayAnnounce`) | off | Already off. |
 | B5 | Birthdays into the game calendar | `GameCalendar` → `Compat.CalendarCreateGuildAnnouncement` | click, officer | keep | – |
-| B6 | Whisper reminder to members without the addon | `Reminder:Remind(key)` → WhisperQueue / `Compat.SendWhisper` | click, officer | **hidden** | Patch the `{ key = "remind", … }` entry out of the Leadership `SUBS` list in `UI/ManagementPanel.lua` (like #51 Engagement), and `Reminder:Remind` → `do return false end`. |
-| B7 | Warn whisper | `Discipline:Warn` → `Compat.SendWhisper` (L534); `UI/WarnDialog.lua` | click, officer | off (record only) | Patch L534 so the whisper is not sent, or let A2's guard decide (it only lets whispers to guild members through). Admin decides. |
+| B6 | Whisper reminder to members without the addon | `Reminder:Remind(key)` → WhisperQueue / `Compat.SendWhisper` | click, officer | **hidden** | Patch the `{ key = "remind", … }` entry out of the Leadership `SUBS` list in `Features/Leadership/ManagementPanel.lua` (like #51 Engagement), and `Reminder:Remind` → `do return false end`. |
+| B7 | Warn whisper | `Discipline:Warn` → `Compat.SendWhisper` (L534); `Features/Leadership/WarnDialog.lua` | click, officer | off (record only) | Patch L534 so the whisper is not sent, or let A2's guard decide (it only lets whispers to guild members through). Admin decides. |
 | B8 | Bulk promote, demote, remove | `BulkActions:Arm` / `_TypedNext` → `Compat.GuildRankCommand`. On Forever `Compat.SecureGuildMacro()` is false, so it only prints "/gpromote X" to type. | per click, officer | hidden | Patch the `{ key = "bulk", … }` entry out of the Leadership `SUBS`. |
 | | | | | | Note: the `/click AmazingHubBulkNext` macro path has no mouse-down, so `PackTweaks`' quiet Print would also hide the line to type. |
 | B9 | Ranks arrows and Suggestions > Promote | `GuildManager:Promote/Demote/Kick` → `_protectedNotice` (opens the game's panel) | click | keep, with our "only below your rank" patches | #47 and #50 apply; #48/#49 need rework (10.3). |
@@ -265,7 +265,7 @@ GuildBankPanel and Probe.
 | B11 | Alliance code into the GM's note | `AllianceLink:SetCode` / `_RepairNote` | see A1 | off | A1. |
 | B12 | Bank organize (move items) | `GuildBank:SortStep` → `Compat.GuildBankPickup/Split` | click, needs tab rights | keep | – |
 | B13 | Bank cleanup: withdraw, sell at a vendor, deposit gold | `Cleanup:WithdrawMarked` / `WithdrawStep` (`Compat.GuildBankAutoStore`), `SellOut` / `SellStep` (`Compat.UseContainerItem` while `MERCHANT_SHOW`), `DepositOwed` (`Compat.DepositGuildBankMoney`) | click, officer | hidden | Remove `"cleanup"` from the `subs` of the `bank` feature (patch `UI/Features.lua`), or a `PackTweaks` wrap that empties `Cleanup.WithdrawMarked`. |
-| B14 | "Announce in guild chat" (bank needs) | `UI/GuildBankPanel.lua` ~L907 `SendChatMessage(text,"GUILD")` | click | keep | – |
+| B14 | "Announce in guild chat" (bank needs) | `Features/Bank/GuildBankPanel.lua` ~L907 `SendChatMessage(text,"GUILD")` | click | keep | – |
 | B15 | Craft delivery by trade or mail | `CraftOrdersPanel` → `Compat.InitiateTrade`, `ClickTradeButton`, `SetTradeMoney`; `CraftOrders` → `FillSendMail`, `ClickSendMailItemButton` | click | keep | It fills the window; the player still presses Trade or Send. |
 | B16 | Start raid: invite, convert, arrange groups | `CompanionImport` ~L1368–1642 | click, raid owner, site raid only | inert | The web feature is hidden, so there is no site plan. |
 | B17 | Welcome lines (now several, drawn at random) | `Recruitment:SendWelcomeText` → `SendChatMessage(…,"GUILD")` | `welcomeEnabled = true`, but the module is gated by feature `recruitment` | off | Patch #8 (`recruitment = false`) still applies. Also set `welcomeEnabled = false` as a second guard. |
@@ -305,12 +305,12 @@ Applying is not always enough:
 | 35 | hub version | rework | `AmazingHub.VERSION           = "1.40.0"  -- kept in sync…`. Target `AmazingHub.VERSION           = "1.40.0"`. |
 | 37 | tooltip: 5 crafters at most | **no longer needed** | 1.34.0 `RecipeTracker.TooltipPick`: 3 names, online first, "+N more" (`AppendCrafters`). Drop it. |
 | 38 | wishlist: Import from Discord | rework | Site-held lists added `siteLine`/`siteBtn` after the Sync button. Target `    f.syncBtn = syncBtn\n` in `UI/FeaturePanels.lua` (1). Move the button left of `syncBtn`. `AddToWishlist` now refuses site lists (`ListIsFromSite`), which is harmless. |
-| 39 | DKP headings as sort buttons | rework | `UI/PointsPanel.lua` now builds `heads[col.key]` from `STAND_COLS` (keys `rank,name,cur,earned,spent`) and calls `SetText(TITLES[key])` on every redraw inside `refresh()`. Insert after that `for _, col in ipairs(STAND_COLS)` loop: `TS.Headers("dkp", {{heads.name,"name",TITLES.name},{heads.cur,"current",TITLES.cur,true},{heads.earned,"earned",TITLES.earned,true},{heads.spent,"spent",TITLES.spent,true}}, refresh)`, only when `not account`. |
+| 39 | DKP headings as sort buttons | rework | `Features/Loot/PointsPanel.lua` now builds `heads[col.key]` from `STAND_COLS` (keys `rank,name,cur,earned,spent`) and calls `SetText(TITLES[key])` on every redraw inside `refresh()`. Insert after that `for _, col in ipairs(STAND_COLS)` loop: `TS.Headers("dkp", {{heads.name,"name",TITLES.name},{heads.cur,"current",TITLES.cur,true},{heads.earned,"earned",TITLES.earned,true},{heads.spent,"spent",TITLES.spent,true}}, refresh)`, only when `not account`. |
 | 40 | DKP sorted | rework | Target `            list = inScope(P.GetStandings, P)\n` (1). Append `TS.Apply("dkp", list, TS.POINTS)`. Rows still have `name,current,earned,spent`. The `#` column becomes a position. |
 | 41 | Professions sorted | rework | Old anchor gone: the recipes branch now inserts a detail row (`UI.WithDetail`). Sort `out` **before** `if UI.WithDetail then` (recipes), and after `state.results = state.line and D.MemberRows(state.line) or {}\n            state.detailAt, state.detailRows = nil, nil\n` (crafters). Sorting after `WithDetail` would move the detail row. |
 | 46 | ChatTag settings | rework | Now `PAGES.chat`. Target `setCt("altShort"),\n        { indent = 2 * SUB_INDENT, enabled = function() return annotating() and ct().altTag ~= false end })\n` (1). Insert `if AmazingHub.ChatTag then AmazingHub.ChatTag.BuildForm(F, SUB_INDENT) end`. Needs a Form-based builder (10.4). |
 | 48+49 | Ranks arrows only where allowed | rework, now one patch | The Ranks list is a virtual list. Target `        row.downBtn:SetShown(canDemote)\n        row.upBtn:SetShown(canPromote)\n` in `fillRow` (1) → `…SetShown(canDemote and AmazingHub.GuildManager:MayDemote(m.rankIndex))` / `MayPromote`. `GM` is not in scope there. |
-| 56–58 | Loot equity texts | rework (file only) | Moved to `UI/LootWindow.lua` (1 each; `L["dry"]`/`L["well-fed"]` match once there). |
+| 56–58 | Loot equity texts | rework (file only) | Moved to `Features/Loot/LootWindow.lua` (1 each; `L["dry"]`/`L["well-fed"]` match once there). |
 | 59+60 | UI scale buttons | rework | Slider now in `PAGES.interface` inside `scaleRow`, placed by `F:Row(scaleRow, { wide = true, place = … })`. Replace the block from `    local scale = CreateFrame("Slider", "AmazingHubScaleSlider", scaleRow, …)` to the end of its `F:Sync(...)` with five `UI:CreateButton(scaleRow, …)` and a `F:Sync(markScale)`. Adjust the `place` function, which reads `scale`. |
 
 New patches needed (besides A1, A2, B1, B2, B6–B8, B13, B17):
@@ -444,7 +444,7 @@ Risk from 10.5, which exists already with the current fork:
 
 ### 10.8 H6: can a self-claimed alt link be told apart from an officer's?
 
-**No.** 1.40 `Modules/AltSync.lua`:
+**No.** 1.40 `Features/Roster/AltSync.lua`:
 - Entry: `{ main = mainKey, author = <officer name>, ts = GetServerTime() }`. The tombstone is
   `{ removed = true, author, ts }` (`AltSync:Write`). The revision is kept apart in `s.rev[alt]`.
 - On the wire: `{ k = alt, m = main, x = removed, a = author, t = ts, r = rev }`, domain `alt`.
@@ -466,8 +466,8 @@ Risk from 10.5, which exists already with the current fork:
 ### 10.9 W18: upstream's 1.26.1 fix
 
 - Commit `e06b1b4` (#353): "o pedido de vincular não volta para um grupo já vinculado, e vincular vincula".
-  - Files: `Modules/AltAutoDetect.lua` (pure `PlanGroup`, `DetectOwnAlts` ~L98, `LinkOwnAlts` returns the number
-    changed) and `Modules/CommSystem.lua`.
+  - Files: `Features/Roster/AltAutoDetect.lua` (pure `PlanGroup`, `DetectOwnAlts` ~L98, `LinkOwnAlts` returns the number
+    changed) and `Core/CommSystem.lua`.
   - Follow-ups: `52e1273`, `6d29ed5`, `8048c55`, `e4ef977`, `f6a487f`. The rework in #424 is `730b1b7`,
     `a1e2f18`, `478e666`.
 - **"Already linked":** every own guild character resolves to `altLinks[key] or key`. One root (`nRoots == 1`)

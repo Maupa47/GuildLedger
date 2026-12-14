@@ -54,7 +54,7 @@ More: `README.md` (overview, settings files). What runs now and what is next: `S
 4. **Nothing leaves the guild and its group, except to guests.** Chat goes out only through the hub's guard
    (`Core/Compat.lua`: `GuardedChat`, `AllowedOutbound` = guild, officer, party, raid, instance, and whispers to
    guild members; plus the file-local shadows of `SendChatMessage`, `JoinChannelByName`, `JoinTemporaryChannel`,
-   `ChatFrame_OpenChat`, `ChatFrame_SendTell`). The one exception is guest mode (`addon/AmazingHub/UI/Guest.lua`,
+   `ChatFrame_OpenChat`, `ChatFrame_SendTell`). The one exception is guest mode (`addon/AmazingHub/Features/Roster/Guest.lua`,
    prefix `AmzHubGuest`): players of other guilds sign up for raids and see their points, through hidden addon
    messages in the group and hidden whispers between a guest and our officers. Addon messages only with the
    prefixes, channels and budgets in `shared/schema.md` section 5; a new message kind needs a budget row first.

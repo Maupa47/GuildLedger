@@ -121,8 +121,8 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   does not run luacheck.
 - C3 step 3a (2026-12-12, other game versions): the modules for retail and TBC (`MythicPlus`, `TradeCouncil`,
   `AttunementTracker`, the retail data files) are gone, but the guarded spots that ask "is this module here?" stay:
-  `Core/Commands.lua` (help lines, `/amazing offer`, `/amazing attune`), `Core/Utils.lua`, `Modules/CommSystem.lua`,
-  `DataCollector.lua`, `ExportImport.lua`, `Readiness.lua`, `CompanionExport.lua`, `UI/AuditPanel.lua`,
+  `Core/Commands.lua` (help lines, `/amazing offer`, `/amazing attune`), `Core/Utils.lua`, `Core/CommSystem.lua`,
+  `DataCollector.lua`, `ExportImport.lua`, `Readiness.lua`, `CompanionExport.lua`, `Features/Raids/AuditPanel.lua`,
   `FeaturePanels.lua`, `LootWindow.lua`, `MemberDetail.lua`, `OfficerSheet.lua`, `RosterFrame.lua` (keystone column).
   On Forever the answer was already "no", so nothing changes; removing them means edits in features the guild uses
   (admin's choice). Also kept: the retail branches in `Core/Compat.lua` (`MythicPlus`, `RequestMythicPlus`), the
@@ -130,17 +130,17 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   `.claude/settings.json`'s read block (the admin's to remove with `/permissions`). The checks `retail-professions`
   and `retail-consumables` keep their names but test Forever and Anniversary only.
 - C3 step 3b (2026-12-12, web companion): the founding, the officers' setup reminder (`Activation`) and guild
-  achievements are gone. **The website link stays** (admin's choice): `Inbox.lua`, `Modules/CompanionExport.lua`,
-  `CompanionImport.lua`, `SiteLoot.lua`, `UI/WebPanel.lua`. The Raid night Invite button (`UI/OrgNight.lua`) is
+  achievements are gone. **The website link stays** (admin's choice): `Inbox.lua`, `Features/Web/CompanionExport.lua`,
+  `CompanionImport.lua`, `SiteLoot.lua`, `Features/Web/WebPanel.lua`. The Raid night Invite button (`Features/Raids/OrgNight.lua`) is
   WebPanel's raid stepper (`UI:CreateRaidStepper`) driving CompanionImport's `RaidStart`, `CanInvite`, `CanOrganize`,
   `InviteAll`, `OrganizeGroups`; and 28 check scripts load CompanionExport. To go in C4b (Raids): first move the
   stepper and the invite steps into our Org code (OrgNight's `Import:CanInvite` wrapper folds in), then delete the
-  five files and their checks. Look at two things then: `UI/LootWindow.lua`'s `fromSite` turns nil (hides, as now),
+  five files and their checks. Look at two things then: `Features/Loot/LootWindow.lua`'s `fromSite` turns nil (hides, as now),
   and CompanionImport's `PlainName`, used by `AmzHubGossip` and `JoinRequests` (groups removed in later C3 steps).
-  Guarded spots that stay, as in 3a: `Modules/Digest.lua` (founding, achievement and setup lines), `UI/Dashboard.lua`
-  (the setup card, which `UI/NowWidgets.lua` already hid), `UI/Window.lua` (renown in the title), `UI/RosterFrame.lua`
-  and `UI/MemberDetail.lua` (founder badge, achievement lines), `UI/SettingsPanel.lua` (the founding button),
-  `Core/Core.lua` (the founding letter's timer), `Core/Utils.lua`, `Modules/CommSystem.lua`, `CompanionExport.lua`.
+  Guarded spots that stay, as in 3a: `Features/Now/Digest.lua` (founding, achievement and setup lines), `Features/Now/Dashboard.lua`
+  (the setup card, which `Features/Now/NowWidgets.lua` already hid), `UI/Window.lua` (renown in the title), `Features/Roster/RosterFrame.lua`
+  and `Features/Roster/MemberDetail.lua` (founder badge, achievement lines), `UI/SettingsPanel.lua` (the founding button),
+  `Core/Core.lua` (the founding letter's timer), `Core/Utils.lua`, `Core/CommSystem.lua`, `CompanionExport.lua`.
   Also kept: `founding` and `foundingSelf` in `SyncService`'s domain lists (an old client's messages still pass the
   same checks, then find no handler: `addon/tests/hub_removed.lua`), `founding` in `OFF_UNTIL_TESTED`
   (`test_defaults_and_names` pins that line), the locale keys, the saved keys (`db.founding*`, `db.activation`,
@@ -150,12 +150,12 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   `launch-flags` (it fails on the founding's own line, "founding is off until tested").
 - C3 step 3c (2026-12-13, alliance): `Modules/Alliance.lua`, `AllianceSync.lua`, `AllianceChat.lua`, `AllianceLink.lua`
   and `UI/AlliancePanel.lua` are gone. The guild chat feed's grouping (`groupLog`, `GROUP_WINDOW`) was copied word for
-  word into `UI/CommunityPanel.lua` (admin's choice; `addon/tests/hub_chatfeed.lua`). Guarded spots that stay, as in
+  word into `Features/Guild/CommunityPanel.lua` (admin's choice; `addon/tests/hub_chatfeed.lua`). Guarded spots that stay, as in
   3a and 3b (nothing changes: no guild of ours was ever in an alliance, CA1): `Core/Commands.lua` (the `/amazing ally`
   line, admin's choice, and the allied crafters in `/amazing craft`), `Core/Utils.lua` (the `ally:` key),
-  `Modules/Calendar.lua` (allied events, cross-guild sign-ups and their conflict lines; `_ReceiveSignup` is reached
+  `Features/Raids/Calendar.lua` (allied events, cross-guild sign-ups and their conflict lines; `_ReceiveSignup` is reached
   only through the alliance's `EVT` op, which nothing registers now), `Digest.lua`, `GuildChat.lua`, `LFGBoard.lua`,
-  `Mesh.lua` (the caps' guild and tag), `PugInspector.lua`, `UI/AuditPanel.lua`, `CalendarPanel.lua` (the "Share with
+  `Mesh.lua` (the caps' guild and tag), `PugInspector.lua`, `Features/Raids/AuditPanel.lua`, `CalendarPanel.lua` (the "Share with
   the alliance" box), `CommunityPanel.lua` (an allied guild's tag on a chat line), `CraftFinder.lua`, `GroupsPanel.lua`
   (the scope button), and a comment in `UI/Window.lua`. Also kept: `alliance`, `allyboard`, `allyhide`, `allylink`
   in `SyncService`'s domain lists (an old client's messages find no handler: `addon/tests/hub_removed.lua`, which also
@@ -163,22 +163,22 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   (`test_defaults_and_names` pins that line), the locale keys, and the saved keys (`db.alliance`, `allianceData`,
   `allianceBoard`, `alliancePrefs`, `allianceChatLog`, `allianceHidden`, `allianceLink`, `allianceLinkLearned`,
   `allianceLinkBlocked`, `guildChatAllyLog`, the groups board's `allianceScope`). Not this group: the website's shared
-  bans (`Modules/BanList.lua`, the Management screen, `alliance-bans.lua`) stay with the website link (3b). The probe
+  bans (`Features/Leadership/BanList.lua`, the Management screen, `alliance-bans.lua`) stay with the website link (3b). The probe
   no longer checks `CHANNEL_UI_UPDATE` and `CHAT_MSG_CHANNEL`, which only the alliance registered (63 events).
   `window-shell` keeps its alliance lines after its known first failure, and `whisper-not-found` its scan line that
   counts `Modules/Alliance.lua`'s whispers (line 290), since they never run.
 - C3 step 3d (2026-12-13, recruiting network): `Modules/RecruitmentSystem.lua`, `RecruitEngagement.lua`, `CraftNet.lua`,
   `AmzHubGossip.lua`, `GuildFinder.lua`, `RecruitBeacon.lua`, `JoinRequests.lua`, `RecruitScanner.lua`, `UI/RecruitBeacon.lua`,
-  `UI/GuildFinder.lua`, `UI/JoinRequests.lua` and the Recruitment tab's screen in `UI/RosterFrame.lua` are gone, with the
-  unused Engagement sub-panel (`UI/ManagementPanel.lua`), the recruitment lines and channel-probe button in Raids > Audit >
+  `UI/GuildFinder.lua`, `UI/JoinRequests.lua` and the Recruitment tab's screen in `Features/Roster/RosterFrame.lua` are gone, with the
+  unused Engagement sub-panel (`Features/Leadership/ManagementPanel.lua`), the recruitment lines and channel-probe button in Raids > Audit >
   Sync, the minimap's join requests and ring alert, and the website import's `RecruitDirectory`, `OwnRecruitAd`,
   `SiteJoinRequests`. Left on purpose (admin's choices, DECISIONS 2026-12-13): **Trials has no host**: its screen
   (`AmazingHub:CreateTrialsPanel`, `UI/FeaturePanels.lua`), its registry entry `trials` (`UI/Features.lua`) and its
   Settings checkbox stay, but it opens nowhere, as before; give it a home in C4 (Leadership or Roster). The Now page's
-  **Recruitment card** (`UI/Dashboard.lua` `fillRecruit`, `UI/NowWidgets.lua` `recruit`) stays until C4: removing it
+  **Recruitment card** (`Features/Now/Dashboard.lua` `fillRecruit`, `Features/Now/NowWidgets.lua` `recruit`) stays until C4: removing it
   shifts the card numbers (`test_hub.py` pins the order). Guarded spots that stay: `Core/Commands.lua` (`/amazing
-  recruit`, `autoinvite`, `scout`, `beacon`, `lfg`: they do nothing), `UI/Dashboard.lua` (the card's guarded calls),
-  `UI/Guest.lua` (its wrapper of `OpenGuildFinder`, which now prints "Not in a guild"). Kept for the presence-mesh step:
+  recruit`, `autoinvite`, `scout`, `beacon`, `lfg`: they do nothing), `Features/Now/Dashboard.lua` (the card's guarded calls),
+  `Features/Roster/Guest.lua` (its wrapper of `OpenGuildFinder`, which now prints "Not in a guild"). Kept for the presence-mesh step:
   `Core/Probe.lua`'s `/amazing probe channel` (its button went with the recruitment lines), `WhisperQueue:Realm`,
   `Compat.ConnectedRealms`, `Libs/LibAmzHubMesh.lua`'s `FAMILY` list (it names `AmzHubRecruit` and `AmzHubCraft`, now
   registered by nothing). Also kept: the CommSystem names `WELCOME_INTENT`, `WELCOME_CLAIM`, `RECRUIT_INFO`,
@@ -187,20 +187,20 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   `test_defaults_and_names`), `Core.lua`'s clearing of `guildRecruitment` on the guildless db, the locale keys, and the
   saved keys (per guild: `recruitment`, `guildRecruitment`, `recruitParticipate`, `recruitRelay`, `recruitAds`,
   `recruitBeacon`, `joinRequests`, `myRecruitStats`, `recruitStats`, `recruitScanner`; account-wide: `guildFinder`,
-  `recruitOutbox`, `recruitOutboxWire`, `recruitAudit`). Not this group: `UI/CraftFinder.lua` (Find a Crafter and craft
-  orders; only its realm-wide search went), `Modules/TrialTracker.lua`, `UI/Joined.lua`, GuildLedger's `/gl welcome`. The
+  `recruitOutbox`, `recruitOutboxWire`, `recruitAudit`). Not this group: `Features/Crafts/CraftFinder.lua` (Find a Crafter and craft
+  orders; only its realm-wide search went), `Features/Leadership/TrialTracker.lua`, `Features/Roster/Joined.lua`, GuildLedger's `/gl welcome`. The
   probe no longer checks `WHO_LIST_UPDATE`, which only the scanner registered (62 events). `roster-table` and
   `window-shell` keep their recruitment lines after their known first failures, since they never run.
 - C3 step 3e (2026-12-13, replaced by GuildLedger): `Modules/GuildMap.lua` and `UI/GuildMap.lua` are gone, with their
   check `minimap-dots`, the minimap's setup call for the zone dots, the switched-off Settings box for them, and
-  CommSystem's `MP` handler and login send. **`Modules/GuildChat.lua` stays** (admin's choice, DECISIONS 2026-12-13):
-  only its logging of /g is off (GuildLedger keeps the chat); `UI/CommunityPanel.lua` `CreateGuildChatFeed` (Guild >
+  CommSystem's `MP` handler and login send. **`Features/Guild/GuildChat.lua` stays** (admin's choice, DECISIONS 2026-12-13):
+  only its logging of /g is off (GuildLedger keeps the chat); `Features/Guild/CommunityPanel.lua` `CreateGuildChatFeed` (Guild >
   Chat and the Now page's chat card) uses the rest unguarded. In C4 it moves with the chat feed; its alliance parts
   (`AlliedLog`, `AddAllied`, `Merge`, the guarded `AllianceLink` call in `Send`) and its switched-off logging
   (`Initialize` after `do return end`, `_OnMessage`, `db.guildChatLog`) can go then, together with the checks
   `guild-chat`, `secret-values` and `window-shell` that load it, and the TOC comment above it ("Cross-guild
   federation"). Kept on purpose: `/amazing map`, the minimap menu's Guild Map and Settings' Open world map (they run
-  `UI/LedgerPanel.lua`'s `ToggleGuildMap`, which opens the world map), the CommSystem name `MAP_POS` (code `MP`,
+  `Features/Ledger/LedgerPanel.lua`'s `ToggleGuildMap`, which opens the world map), the CommSystem name `MAP_POS` (code `MP`,
   reserved; nothing handles it: `addon/tests/hub_removed.lua`), the locale keys, and the saved keys (`guildMapPrefs`,
   `mapPeers`). Now called by nothing: `Compat.GetShownMapID`, `SetShownMapID`, `GetWorldMapCanvas`, `GetWorldMapFrame`,
   `GetMapName` (and, with GuildChat's logging off, `Compat.WatchGuildChat`, `IsGuildClub`, `SendGuildStream` are
@@ -210,11 +210,11 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   `Mesh.lua`, `Libs/AceComm-3.0.lua`, `Libs/CallbackHandler-1.0.lua`, `/amazing probe channel` (its part of
   `Core/Probe.lua`, `Probe:Initialize` and the start-list entry, the route and help line) and the check `probe-channel`
   are gone, with `WhisperQueue:Realm` and its realm bucket, the roster's and member detail's mesh reads, and Audit > Sync's
-  mesh line (admin's go, DECISIONS 2026-12-13). The version compare lives on in `Modules/CommSystem.lua` (copied word
-  for word); `UI/RosterFrame.lua` holds a third copy of the same function: one shared helper is for C4. Of what 3d kept
+  mesh line (admin's go, DECISIONS 2026-12-13). The version compare lives on in `Core/CommSystem.lua` (copied word
+  for word); `Features/Roster/RosterFrame.lua` holds a third copy of the same function: one shared helper is for C4. Of what 3d kept
   for this step: `WhisperQueue:Realm` went; `Compat.ConnectedRealms` stays, called by nothing. Kept on purpose: the
   saved keys (`meshPeers`, `alertDismissed`, `probeChannel`, `probeChannelOpen`), the locale keys ("Maupa mesh: …", the
-  probe channel's texts), and the TOC comment above `Modules/GuildChat.lua` ("rides the shared mesh", wrong now; it
+  probe channel's texts), and the TOC comment above `Features/Guild/GuildChat.lua` ("rides the shared mesh", wrong now; it
   goes with GuildChat's move in C4). Now called by nothing: `Compat.JoinChannel`, `ChannelId`, `LeaveChannel` (only the
   channel probe used them); left for C4. `whisper-not-found` keeps its fake `AmzHubMesh` and `AmzHubNet` and its
   `VENDORED` entry for `Modules/AmzHubNet.lua`: it is EXPECTED_FAIL, and the fakes run before its known failure, so

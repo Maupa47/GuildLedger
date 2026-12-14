@@ -7,7 +7,7 @@ the repository root. `AmazingHub/...` means `addon/AmazingHub/...`. Nothing was 
 in item 4 were measured with the hub's own LibSerialize and LibDeflate under lupa, on made-up data.
 
 Short version:
-- The sub-tab needs one patch set (five anchors in `UI/RosterFrame.lua`, each unique). The feature's `subs`, the domain `org`, the member
+- The sub-tab needs one patch set (five anchors in `Features/Roster/RosterFrame.lua`, each unique). The feature's `subs`, the domain `org`, the member
   actions and every wrap can live in our own files.
 - The sign-up can travel inside member data as planned. A 0.8.0 client stores `org` as it is: no checks, no size
   limit.
@@ -24,7 +24,7 @@ Short version:
 
 ## 1. The sub-tab and `/amazing open raids organisation`
 
-**Where it is built.** `AmazingHub:CreateRaidHubPanel` (`AmazingHub/UI/RosterFrame.lua:438-549`):
+**Where it is built.** `AmazingHub:CreateRaidHubPanel` (`AmazingHub/Features/Roster/RosterFrame.lua:438-549`):
 - It makes one panel per sub-tab (`:455-468`). Its local `SUBTABS` list (`:478-484`) sets the order of the buttons.
 - `SetSubTab` (`:489-501`) shows one panel. It refuses an officer-only key for a non-officer, but it accepts any
   other key, **unknown ones included**: an unknown key hides every panel and leaves the tab blank.
@@ -43,7 +43,7 @@ Short version:
 
 ```python
     # --- Raid organisation (docs/dev/archive/organisation-instructions.md, O2) ------------------------------------------
-    ("UI/RosterFrame.lua",
+    ("Features/Roster/RosterFrame.lua",
      "    local SUBTABS = {\n"
      "        { key = \"sessions\",  label = L[\"Sessions\"],   panel = sessPanel,    officerOnly = false },\n",
      "    -- Amazing Hub: Raids > Organisation comes first (hub-extra/OrgPanel.lua)\n"
@@ -53,7 +53,7 @@ Short version:
      "        { key = \"organisation\", label = \"Organisation\", panel = orgPanel, officerOnly = false },\n"
      "        { key = \"sessions\",  label = L[\"Sessions\"],   panel = sessPanel,    officerOnly = false },\n",
      "Raids: the Organisation sub-tab, first"),
-    ("UI/RosterFrame.lua",
+    ("Features/Roster/RosterFrame.lua",
      "        { key = \"raidtools\", label = L[\"Raid Tools\"], panel = rtPanel,      officerOnly = false },\n"
      "    }\n",
      "        { key = \"raidtools\", label = L[\"Raid Tools\"], panel = rtPanel,      officerOnly = false },\n"
@@ -64,7 +64,7 @@ Short version:
      "        if hide[SUBTABS[i].key] then table.remove(SUBTABS, i) end\n"
      "    end\n",
      "Raids: hidden sub-tabs"),
-    ("UI/RosterFrame.lua",
+    ("Features/Roster/RosterFrame.lua",
      "        activeSubTab = key\n"
      "        for _, t in ipairs(subTabBtns) do t:SetActive(t.key == key) end\n",
      "        local known = false -- Amazing Hub: an unknown or hidden key leaves the tab as it is\n"
@@ -73,7 +73,7 @@ Short version:
      "        activeSubTab = key\n"
      "        for _, t in ipairs(subTabBtns) do t:SetActive(t.key == key) end\n",
      "Raids: an unknown sub-tab key changes nothing"),
-    ("UI/RosterFrame.lua",
+    ("Features/Roster/RosterFrame.lua",
      "        if not activeSubTab then\n"
      "            SetSubTab(\"sessions\")\n"
      "        end\n"
@@ -87,7 +87,7 @@ Short version:
      "\n"
      "    SetSubTab(\"organisation\")\n",
      "Raids: Organisation is the default sub-tab"),
-    ("UI/RosterFrame.lua",
+    ("Features/Roster/RosterFrame.lua",
      "        signup:SetShown(used + UI.GAP + signup:GetWidth() + UI.GAP <= w)\n",
      "        signup:SetShown(not hide.signup and used + UI.GAP + signup:GetWidth() + UI.GAP <= w) -- Amazing Hub\n",
      "Raids: the Core Sign-up button follows the hidden list"),
@@ -116,8 +116,8 @@ Notes:
 ## 2. Member data: the wrap, what 0.8.0 does with `org`, where the sign-up lives
 
 **The wrap works from our own file.** The only caller is `CommSystem:BroadcastMyData`
-(`AmazingHub/Modules/CommSystem.lua:533-551`), and it goes through the table:
-`AmazingHub.DataCollector:GetBroadcastData()` (`:549`). The function is `AmazingHub/Modules/DataCollector.lua:710-811`.
+(`AmazingHub/Core/CommSystem.lua:533-551`), and it goes through the table:
+`AmazingHub.DataCollector:GetBroadcastData()` (`:549`). The function is `AmazingHub/Core/DataCollector.lua:710-811`.
 Our patch #43 (ChatTag fields) changes its body. A wrap stacks on top of that:
 
 ```lua
@@ -160,7 +160,7 @@ no per-character file.
 | Scope | Where | Shared by |
 |---|---|---|
 | Per guild | `AmazingHubDB["<guild>-<realm>"]` = `AmazingHub.db` (`Core/Core.lua:169-224`, defaults `:42-95`). Holds `settings`, `profile`, `members`, `myData`, … | every character of the **account** in that guild |
-| Account root | `AmazingHubDB.accountChars`, `altPending`, `altDeclined` (`Modules/AltAutoDetect.lua:30-45`) | every character of the account |
+| Account root | `AmazingHubDB.accountChars`, `altPending`, `altDeclined` (`Features/Roster/AltAutoDetect.lua:30-45`) | every character of the account |
 | Per character | none. Per-character data is keyed by character inside the per-guild db (e.g. `wishlists[charKey]`). | – |
 
 - `db.profile` is therefore account-wide per guild. `prefRoles` (`Core/Core.lua:1572-1586`) is already shared by all
@@ -176,15 +176,15 @@ no per-character file.
    - The new character sends its `org` with a new `at`.
    - The account notes `db.org.moved[oldKey] = at`. The old character sends `org = { v = 1, at, off = true }` the
      next time it logs in.
-   - Until then, receivers that link the two (the same main through `AltRoster:GetMain`, `Modules/AltRoster.lua:18-21`)
+   - Until then, receivers that link the two (the same main through `AltRoster:GetMain`, `Features/Roster/AltRoster.lua:18-21`)
      keep only the newest `at`.
 4. No field naming another character is honoured from the wire. That is the rule "nobody writes another member's
    record".
 
 ## 3. The roster as the hub holds it
 
-There is **no cached roster**. Each reader loops over `GetGuildRosterInfo` itself (`UI/RosterFrame.lua:1186-1196`,
-`Modules/AltRoster.lua:82-94`). Use these:
+There is **no cached roster**. Each reader loops over `GetGuildRosterInfo` itself (`Features/Roster/RosterFrame.lua:1186-1196`,
+`Features/Roster/AltRoster.lua:82-94`). Use these:
 
 | What | Where |
 |---|---|
@@ -192,8 +192,8 @@ There is **no cached roster**. Each reader loops over `GetGuildRosterInfo` itsel
 | Is the roster complete? | `AmazingHub:WholeRoster()` (`Core/Utils.lua:1320-1330`): nil while loading. |
 | Level, class | `GetGuildRosterInfo(i)` values 4 and 11 (`Core/Utils.lua:724-725`, `GetMemberRecord`). The addon's own copy is `db.members[key].level` / `.class`, from that member's broadcast (`DataCollector.lua:85-87`). Prefer the roster; fall back to the broadcast. |
 | Online | value 9 of `GetGuildRosterInfo`. |
-| Last seen | Two sources. `db.members[key].lastUpdate` is the member's own collect time (sender PC clock); `.lastSync` is when this client stored it (`DataCollector.lua:663`). The game's last login is `GuildManager:LastOnlineTime(i)` (our patch, `Modules/GuildManager.lua:55-59`, from `GetGuildRosterLastOnline`, `:223-230`). The roster's "Last seen" uses the later of the two (`tools/rebrand-hub.py` patches "roster rows: the game's last login"). For "seen in the last 14 days", use `max(lastUpdate, LastOnlineTime)`, and online counts as now. |
-| Alt group | `AltRoster:GetMain(key)` over `db.altLinks` (`Modules/AltRoster.lua:18-21`). |
+| Last seen | Two sources. `db.members[key].lastUpdate` is the member's own collect time (sender PC clock); `.lastSync` is when this client stored it (`DataCollector.lua:663`). The game's last login is `GuildManager:LastOnlineTime(i)` (our patch, `Features/Leadership/GuildManager.lua:55-59`, from `GetGuildRosterLastOnline`, `:223-230`). The roster's "Last seen" uses the later of the two (`tools/rebrand-hub.py` patches "roster rows: the game's last login"). For "seen in the last 14 days", use `max(lastUpdate, LastOnlineTime)`, and online counts as now. |
+| Alt group | `AltRoster:GetMain(key)` over `db.altLinks` (`Features/Roster/AltRoster.lua:18-21`). |
 | **Gear level** | `db.members[key].avgIlvl`. On Forever it is `CalculateAvgIlvl(gear)` (`DataCollector.lua:96, 421-437`): the rounded mean of `ilvl` over the **equipped** slots of `AmazingHub.SlotIDs` (`Core/Data.lua:199-217`); empty slots are left out. `Compat.AverageItemLevel` is retail only (`Core/Compat.lua:960-966`). The broadcast also carries `gear[slot].ilvl` (`DataCollector.lua:741-760`). 0 means unknown (cold item cache). |
 
 ## 4. `CommSystem:_Answer`, sizes, budgets, SyncService
@@ -216,7 +216,7 @@ end
 ```
 
 **Serialiser and transport.**
-- `SyncService:Publish` (`Modules/SyncService.lua:190-241`) wraps the data in an envelope
+- `SyncService:Publish` (`Core/SyncService.lua:190-241`) wraps the data in an envelope
   (`v, id, av, dom, act, ts, rev, pv, src, data`) and serialises it with LibSerialize (`AmazingHub-LibSerialize`).
 - `CommSystem:SendMessage` (`CommSystem.lua:210-252`) puts `"SV:"` in front, then runs LibDeflate `CompressDeflate`
   and `EncodeForWoWAddonChannel` (escapes `\000` and `\001`).
@@ -262,7 +262,7 @@ sub-table "5b. Amazing Hub sync, domain `org`" in the same format:
 | `answer` | a member holding a seat | one per click (I'll be there / Can't make it) | NORMAL | 1 message; all 110 seats answering in the first 10 min ≈ 11/min |
 | calendar `event` create/update/cancel (domain `event`, existing) | the publishing officer | one per raid on Publish or a change; re-sent at the stored revision in `_Answer` at most every 10 min (item 5) | BULK | 7 events × 1-3 messages |
 
-**SyncService** (`Modules/SyncService.lua`):
+**SyncService** (`Core/SyncService.lua`):
 - `OFFICER_DOMAINS` (`:33-55`): writes need `IsOfficerByName(sender)` = guild rank ≤ `settings.officerMaxRank`
   (`Core/Core.lua:1238-1241`; own rank `:1088-1094`; default 1, `:52`).
 - `GUILD_ONLY_DOMAINS` (`:59-68`) are domains whose own handlers check rank, but only over GUILD.
@@ -290,7 +290,7 @@ Forever guards on this path:
 
 ## 5. The calendar
 
-- **`Calendar:Create(title, when, size, note, kind, shareAlliance)`** (`Modules/Calendar.lua:482-489`):
+- **`Calendar:Create(title, when, size, note, kind, shareAlliance)`** (`Features/Raids/Calendar.lua:482-489`):
   - Needs `MayCreateEvents()` and `MayCreateKind(kind)` (both true for an officer) and a non-empty `title`
     (`:464-479`).
   - `when` is a UTC epoch.
@@ -301,12 +301,12 @@ Forever guards on this path:
   keeps the RSVPs and publishes `update` with a new revision. **`Cancel(id)`** (`:999-1010`); `Delete(id)` leaves a
   tombstone (`:1054-1065`).
 - **Note length.** The module and the receivers set no cap (`OnSync`, `:1117-1176`, stores `note` as given).
-  - The hub's own editor limits the description to 500 letters (`UI/CalendarPanel.lua:231`) and the title to 60
+  - The hub's own editor limits the description to 500 letters (`Features/Raids/CalendarPanel.lua:231`) and the title to 60
     (`:179`). An officer who opens our event in that editor would cut a longer note.
   - **Keep the note ≤ 500 characters and the title ≤ 60.** A 40 with 28 names is about 500 characters, so list the
     lead, tanks, healers and open seats in full and the damage dealers by name only while it fits; otherwise
     "+N more (Raids > Organisation)".
-  - The note is shown as plain text (`UI/CalendarPanel.lua:675-679`).
+  - The note is shown as plain text (`Features/Raids/CalendarPanel.lua:675-679`).
 - **A member's RSVP on our event works unchanged.**
   - `Calendar:Rsvp(id, status, role)` (`:1068-1081`) accepts any event that is not cancelled, whoever made it.
     `status` is yes/tentative/no; `role` is `TANK`/`HEALER`/`DPS`.
@@ -323,11 +323,11 @@ Forever guards on this path:
   - This is what makes section 9's "a member on an older pack sees the raid there" true. The truth about who
     answered stays in our `plan`.
 - **The "Next raid" widget** (`addon/hub-extra/NowWidgets.lua:328-355`):
-  - It shows `UI.Agora:NextRaid()` (`UI/Agora.lua:73-82`): the earliest event of kind RAID (or no kind) that is not
+  - It shows `UI.Agora:NextRaid()` (`Features/Now/Agora.lua:73-82`): the earliest event of kind RAID (or no kind) that is not
     cancelled and starts after now, **for the whole guild, not the player**.
   - With 7 raids a week it shows whichever raid is next, mine or not, so we need the planned "My raids" widget.
   - Its time is `AmazingHub:LocalDate` = the PC's time zone (`Core/Core.lua:1320-1330`), not server time. The
-    calendar list uses `date()` too (`UI/CalendarPanel.lua:647`).
+    calendar list uses `date()` too (`Features/Raids/CalendarPanel.lua:647`).
 - **Calendar sync on Forever.** The hub's calendar is plain addon messages (domain `event`), so it works on Forever
   outside a lockdown.
   - The game's own calendar is separate: `GameCalendar`, `Compat.CalendarCreateGuildEvent` (`Core/Compat.lua:2547-2560`).
@@ -340,18 +340,18 @@ Forever guards on this path:
 
 | Piece | Still used elsewhere | Hidden, what dangles |
 |---|---|---|
-| **Cores** sub-tab (`UI/CorePanel.lua`, officers only) | `CoreManager` keeps running (`Core/Core.lua:313`); its uses are listed below this table | Nothing breaks: with no cores every lookup returns empty or the guild default. Existing cores stay in the data, their loot rules keep applying in the Loot window (off by default), and the roster's "Core" column stays, empty. `/amazing open raids cores` would blank the tab without the "unknown key" anchor of item 1. |
-| **Core Sign-up** button (`UI/RosterFrame.lua:522-536`), frame (`UI/FeaturePanels.lua:242-338`), `/amazing signup` (`Core/Commands.lua:693-715`) | – | The button must go with the patch (`hide.signup`). `/amazing signup` still opens the frame. With no cores it lists nothing; leave it. |
-| **Raiders** sub-tab (`UI/RaiderPanel.lua`, `Modules/RaiderRoster.lua`) | The roster's Roles column (`UI/RosterFrame.lua:199-210`, `RaiderRoster:EffectiveRoles`); officers answer requests with `RR` (`CommSystem.lua:432-437`) | A member's own roles (`prefRoles`) can still be set in Settings (`UI/SettingsPanel.lua:349`) and at first run (`UI/Onboarding.lua:98`), and the group finder uses them (`Modules/LFGBoard.lua:338`). Officers' overrides lose their screen; the data stays. **Proposal:** Org sets `prefRoles` from the sign-up's roles when it saves (`AmazingHub:SetMyRoles`, `Core/Core.lua:1576-1586`), so the Roles column and the group finder agree with the sign-up. |
+| **Cores** sub-tab (`Features/Raids/CorePanel.lua`, officers only) | `CoreManager` keeps running (`Core/Core.lua:313`); its uses are listed below this table | Nothing breaks: with no cores every lookup returns empty or the guild default. Existing cores stay in the data, their loot rules keep applying in the Loot window (off by default), and the roster's "Core" column stays, empty. `/amazing open raids cores` would blank the tab without the "unknown key" anchor of item 1. |
+| **Core Sign-up** button (`Features/Roster/RosterFrame.lua:522-536`), frame (`UI/FeaturePanels.lua:242-338`), `/amazing signup` (`Core/Commands.lua:693-715`) | – | The button must go with the patch (`hide.signup`). `/amazing signup` still opens the frame. With no cores it lists nothing; leave it. |
+| **Raiders** sub-tab (`Features/Raids/RaiderPanel.lua`, `Features/Raids/RaiderRoster.lua`) | The roster's Roles column (`Features/Roster/RosterFrame.lua:199-210`, `RaiderRoster:EffectiveRoles`); officers answer requests with `RR` (`CommSystem.lua:432-437`) | A member's own roles (`prefRoles`) can still be set in Settings (`UI/SettingsPanel.lua:349`) and at first run (`Features/Tour/Onboarding.lua:98`), and the group finder uses them (`Features/Groups/LFGBoard.lua:338`). Officers' overrides lose their screen; the data stays. **Proposal:** Org sets `prefRoles` from the sign-up's roles when it saves (`AmazingHub:SetMyRoles`, `Core/Core.lua:1576-1586`), so the Roles column and the group finder agree with the sign-up. |
 | Sessions, Audit, Raid Tools | – | Keep them: Sessions reads the raid tracker (item 9); Audit filters by core but works without one. |
 
 Where `CoreManager` is still used:
-- `Modules/RaidTracker.lua:178` (penalties per core), `:585` (`EndNight`), `:807-821` (`DetectCore` tags a night
+- `Features/Raids/RaidTracker.lua:178` (penalties per core), `:585` (`EndNight`), `:807-821` (`DetectCore` tags a night
   with a core).
-- `Modules/LootMaster.lua`, `LootRule.lua:1815`, `Points.lua:165`: per-core loot rule and points.
-- `UI/RosterFrame.lua:270-282`: the "Core" column.
-- `UI/AuditPanel.lua:187`: the core filter.
-- `Modules/Readiness.lua:73-82`: cores in the readiness card.
+- `Features/Loot/LootMaster.lua`, `LootRule.lua:1815`, `Points.lua:165`: per-core loot rule and points.
+- `Features/Roster/RosterFrame.lua:270-282`: the "Core" column.
+- `Features/Raids/AuditPanel.lua:187`: the core filter.
+- `Features/Raids/Readiness.lua:73-82`: cores in the readiness card.
 
 **Proposal (= the default):**
 - Hide **Cores**, **Raiders** and the **Core Sign-up** button. Keep **Sessions**, **Audit** and **Raid Tools**.
@@ -361,7 +361,7 @@ Where `CoreManager` is still used:
 
 ## 7. The invite path
 
-`Modules/CompanionImport.lua` takes a roster table
+`Features/Web/CompanionImport.lua` takes a roster table
 `{ title, instance, members = { { name, group } }, signups = { { name, group, why, invite } } }`.
 Its public steps:
 
@@ -411,7 +411,7 @@ surname joined, plus a `~First` fallback. Use them for the "who is missing" list
 ## 8. The raid week and server dates
 
 - **The week.**
-  - `RaidTracker:ResetOrigin()` (`Modules/RaidTracker.lua:198-201`) picks the region from `Compat.Region()`
+  - `RaidTracker:ResetOrigin()` (`Features/Raids/RaidTracker.lua:198-201`) picks the region from `Compat.Region()`
     (`GetCurrentRegion`, `Core/Compat.lua:97-102`; 3 = `eu`) and a fixed origin (`:188-193`):
     **EU = Wednesday 2005-12-28 04:00 UTC**.
   - `GetWeekNum(ts) = floor((ts - origin) / 604800)` and `WeekStart(n) = origin + n * 604800` (`:208-216`).
