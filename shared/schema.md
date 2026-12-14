@@ -206,7 +206,8 @@ with `GuildLedger.lua`). The companion reads it from the same folder as `sv_path
 off: `[loot] enabled = false`). GuildLedger's own rows and `schema` are unchanged; nothing in the addon changes.
 
 **Where the hub keeps it** (`AmazingHubDB["<Guild>-<Realm>"]`; keys starting with `_` and `_noguild-…` are skipped;
-the guild is matched to GuildLedger's club by name, or the only guild in the spool):
+a realmless `"<Guild>-"` key (pack 0.6) is dropped when a `"<Guild>-<Realm>"` key of the same guild exists, because
+`PackMigrate.lua` copied it there and it is stale (`companion/guildledger/loot.py` `hub_guilds`); the guild is matched to GuildLedger's club by name, or the only guild in the spool):
 
 | Hub data | Fields read |
 |---|---|

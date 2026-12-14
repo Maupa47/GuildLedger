@@ -12,5 +12,10 @@ in Raids and Journal).
 
 **Messages**: hub sync domains `bulletin`, `poll`, `cta`.
 
+**Rules in force** (moved from `docs/dev/archive/HUB_AUDIT.md` section 4 in cleanup C5): GuildLedger is the one addon
+that reads the guild chat history in the background (two readers of the same club history double the requests).
+`GuildChat.lua` keeps no log since C3; the feed reads the server's history only to show it (`GuildChat:Entries`); the
+officers' chat alerts, whose login catch-up reads it too, exist only with the developer addon (Leadership).
+
 **Checks**: `SMOKE_TEST.md` step 6. `GuildChat.lua` keeps no log since C3, but the feed still calls it. Tests:
 `addon/tests/test_hub_guild.py`.

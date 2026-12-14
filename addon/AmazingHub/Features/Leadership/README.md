@@ -15,6 +15,13 @@ tab of its own: it opens nowhere since C3).
 
 **Messages**: hub sync domains `ban`, `discipline`, `modalert`, `reminder`, `guildcfg`; comm type `TR`.
 
+**Rules in force** (decision 7 of 2026-11-24; moved from `docs/dev/archive/HUB_AUDIT.md` in cleanup C5): only with the
+developer addon (`AmazingHubDevFeatures`): the bulk actions, reminders and chat alerts sub-tabs (`ManagementPanel.lua`;
+also `/amazing`'s bulk commands and the member card's bulk button), the chat alert modules (`ModAlerts`, `ModFlood`,
+`Newcomer`: their login catch-up would read the guild chat history next to GuildLedger), reminder whispers
+(`AddonReminder.lua`) and whispered warnings (`Discipline.lua`, `WarnDialog.lua`: without the developer addon a warning
+is only recorded).
+
 **Checks**: Open: `docs/dev/checks/hub.md` (Hub round U3, the Leadership tab). `SMOKE_TEST.md` step 6. the original
 hub's own checks for these modules run in `test_hub.py` (several only with the developer addon, `DEV_ONLY`). Tests:
 `addon/tests/test_hub_leadership.py`.

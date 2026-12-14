@@ -62,6 +62,11 @@ Guards: `addon/tests/test_hub_wraps.py` (the whole hub loaded file by file: what
   first five lines of every file that names them. Nothing writes these in any more: a file that starts to name one
   needs the exact line from `SHADOW_LINES` by hand. Tests: `test_every_direct_chat_call_is_shadowed`,
   `test_raw_addon_sends_only_in_guarded_places` in `addon/tests/test_hub_guard.py`.
+  `Compat.SendWhisper` asks `AllowedOutbound` first; `Compat.SendChannelMessage` and `Compat.JoinPrivateChannel`
+  do nothing (`do return false end`): the hub never writes into or joins a channel.
+- **Which game**: `AmazingHub.Client` (`Core/Compat.lua`) tells TBC Anniversary and retail apart by the project id and
+  the interface together; every other client is WoW: Forever. Never branch on `WOW_PROJECT_ID` alone: Forever has no
+  id of its own and may answer the mainline one (`Client.projectId` is for diagnostics only).
 - **The dev gate**: tools that act for the player only with `AmazingHubDevFeatures` (`AmazingHub.DEV`, set by
   `addon/AmazingHubDev`). `DEV_ONLY` in `test_hub.py` lists the checks that need it.
 - **Wire compatibility**: prefixes (`AmzHub…`, `AMAZINGHUB…`), message formats and `CommSystem.LEGACY_ALT_MAX`

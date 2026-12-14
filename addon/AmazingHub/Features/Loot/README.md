@@ -23,5 +23,19 @@ where they add to a loot screen. Tests: `hub_loot_hooks.lua` (on the whole hub).
 **Messages**: hub sync domains `points`, `guildcfg` (the rule); comm types `LP`, `WL`. The eleven hidden loot models
 stay in the code (decision 5 of 2026-12-01).
 
+**Rules in force** (moved from `docs/dev/archive/LOOT_AUDIT.md` in cleanup C5):
+
+- One rule for everyone: every client's system is "dkp" (a fixed price per item); `LootRule:For` answers the pack's rule
+  for the guild and for every raid team, `LootRule:Night` answers nil; wishlists and priority lists never narrow a roll
+  (`wishlistOnlyMode` false). Every charge and award goes to the guild's points pool.
+- Prices travel only inside the answers' labels ("MS · 30"): at most 24 bytes (`LP.LABEL_MAX`), no `|` or `;`.
+- No cost to enter a roll: `entryCost` and `gpRefIlvl` are held at 0, `Points:ChargeEntry` answers `{}`,
+  `Points:PriceOf` the fixed price.
+- The numbers officers change (`packOsPct`, `packFloor`, `packFloorOut`, `packAtt`, `packItems`) live in the guild
+  pool's config (`points.config`) and travel with the points snapshot. An officer on an older pack replaces the whole
+  config with their own snapshot and drops them, so they are always read with a fallback to `LP.DEFAULTS` (`LP.Get`).
+- An item nobody asked for has no automatic destination (`LootRule:ExceptionFor` answers nil): the master looter decides
+  with a click.
+
 **Checks**: Open: `docs/dev/checks/loot.md` (L1, L2, L3, L5) and the raid evening (L6) in `docs/dev/checks/raids.md`.
 `SMOKE_TEST.md` steps 13 and 14. Tests: `addon/tests/test_hub_loot.py`.
