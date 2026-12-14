@@ -96,9 +96,12 @@ function AmazingHub:ApplyFont() end
 function AmazingHub:SafeCall(fn, ...) return true, fn(...) end
 
 dofile(ADDON .. "/UI/Style/StyleForever.lua")
-dofile(ADDON .. "/UI/Style/StyleKit.lua")
-dofile(ADDON .. "/UI/Style/StyleWire.lua")   -- the look's entry file: it attaches the chrome to the window
+-- The look's entry file attaches the chrome to the window. Without the parts (StyleKit.lua, not loaded here) the frame
+-- is still attached, and the rest of the look reads as not drawn.
+dofile(ADDON .. "/UI/Style/StyleWire.lua")
 local SF = AmazingHub.StyleForever
+check(SF.Card == nil and SF.Wire and SF.Wire.After.Layout and SF.Wire.On() == false and SF.Wire.After.CreateButton == nil,
+  "without the parts: the frame's steps only, and the look reads as not drawn")
 
 -- Modern style: nothing of ours.
 current = window()

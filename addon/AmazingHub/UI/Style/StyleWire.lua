@@ -41,13 +41,27 @@
 local UI = AmazingHub.UI
 local Style = AmazingHub.Style
 local SF = AmazingHub.StyleForever
-if not (UI and Style and SF and SF.Card) then return end
+if not (UI and Style and SF) then return end
 
-local Wire = {}
-SF.Wire = Wire
 -- The step after each function of the hub, by its name (Style:After, Core/Style.lua). Filled below, beside the part it
--- puts on.
-Wire.After = {}
+-- puts on. Until the parts are there (StyleKit.lua, checked below), the look reads as not drawn: Wire.On answers false.
+local Wire = { After = {}, On = function() return false end }
+SF.Wire = Wire
+
+----------------------------------------------------------------------
+-- The window's frame (StyleForever.lua): built once the window is made, placed again after each of its layouts.
+-- Attached first: the frame needs nothing of the parts, as when StyleForever.lua attached it itself.
+----------------------------------------------------------------------
+function Wire.After.Layout(f)
+    AmazingHub:SafeCall(SF.Place, f)
+end
+
+if UI.OnMainWindow then
+    UI:OnMainWindow(function(f) SF.Finish(f) end)
+end
+
+-- Everything else puts on the parts.
+if not SF.Card then return end
 
 local SURFACE_MIN = 26           -- under this a block or an inset is too small for cut corners
 local BUTTON_MIN_W, BUTTON_MIN_H = 20, 17
@@ -420,15 +434,4 @@ function Wire.TabOrder(shown)
     local from = #rest + 1
     for _, tab in ipairs(officers) do rest[#rest + 1] = tab end
     return rest, from
-end
-
-----------------------------------------------------------------------
--- The window's frame (StyleForever.lua): built once the window is made, placed again after each of its layouts.
-----------------------------------------------------------------------
-function Wire.After.Layout(f)
-    AmazingHub:SafeCall(SF.Place, f)
-end
-
-if UI.OnMainWindow then
-    UI:OnMainWindow(function(f) SF.Finish(f) end)
 end
