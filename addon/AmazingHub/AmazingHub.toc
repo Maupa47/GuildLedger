@@ -45,7 +45,7 @@ Core\WhisperQueue.lua
 Core\Commands.lua
 Core\Probe.lua
 
-# Data Modules
+# Data and feature modules (the files once in Modules/; their folders since cleanup C4a)
 Core\SelfTest.lua
 Core\DataCollector.lua
 Core\CommSystem.lua
@@ -128,7 +128,7 @@ Data\GroupActivities.lua
 Features\Groups\Groups.lua
 Features\Groups\PugInspector.lua
 
-# UI
+# UI: the window shell, shared widgets and the features' panels (the files once in UI/)
 UI\Helpers.lua
 UI\Style\StylePreview.lua
 UI\Layout.lua
