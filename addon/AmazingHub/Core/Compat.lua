@@ -2371,6 +2371,13 @@ function Compat.InOurGuild(name)
     return memberSet()[key] == true or memberSet(true)[key] == true
 end
 function Compat.AllowedOutbound(channel, target)
+    -- Guest mode decides first (Features/Roster/Guest.lua; cleanup C4b, it wrapped this before): the whisper to the
+    -- officer it opened is allowed, a guest's guild, officer and whisper lines are not; nil leaves it to the rule below.
+    local G = AmazingHub.Guest
+    if G and G.Outbound then
+        local yes = G.Outbound(channel, target)
+        if yes ~= nil then return yes end
+    end
     if GUILD_ONLY[channel] then return true end
     return channel == "WHISPER" and Compat.InOurGuild(target)
 end

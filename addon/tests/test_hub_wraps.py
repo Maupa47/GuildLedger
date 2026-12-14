@@ -19,14 +19,9 @@ lupa = pytest.importorskip("lupa.lua51")
 
 HUB = T.ADDONS / "AmazingHub"
 
-# file of ours: functions it still changes after another file made them (empty when cleanup C4b is done)
-STILL_WRAPPED: dict[str, set[str]] = {
-    "Features/Roster/Guest.lua": {'CommSystem.HandleBroadcast', 'Compat.AllowedOutbound', 'IsGuildButtonHijacked',
-        'IsOfficer', 'LootHidden', 'MaybeShowOnboarding', 'OpenGuildFinder', 'Org.DB', 'Org.FindMember',
-        'Org.Outgoing', 'Org.Save', 'Org.SetGuest', 'Org.StatusLine', 'Org.Withdraw', 'OrgPlan.Answer',
-        'OrgPlan.Publish', 'PackTour.MaybeStart', 'PackTour.Start', 'RaidSubsHidden', 'ShowOnboarding',
-        'ToggleRoster', 'UI.AllFeatures', 'UI.GetMainWindow', 'UI.IsFeatureAllowed'},
-}
+# file of ours: functions it still changes after another file made them. Empty since cleanup C4b: a step our
+# file needs is called by name from the function itself (.claude/rules/hub.md)
+STILL_WRAPPED: dict[str, set[str]] = {}
 
 
 def _ours() -> list[str]:

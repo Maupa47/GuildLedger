@@ -691,6 +691,8 @@ end
 -- (General) or via /amazing guildbutton, so players can keep the modern Blizzard
 -- guild UI (chat history, news) as the guild button's target and use both.
 function AmazingHub:IsGuildButtonHijacked()
+    local G = AmazingHub.Guest   -- a guest's J is the game's (Features/Roster/Guest.lua; cleanup C4b)
+    if G and G.Is and G.Is() then return false end
     return self:GetSetting("hijackGuildButton") ~= false
 end
 
@@ -770,10 +772,14 @@ end
 -- A character with no guild: the guild finder went with the recruiting network (cleanup C3 step 3d), so
 -- the click says why nothing opens. Guest mode (Features/Roster/Guest.lua) replaces this for a guest.
 function AmazingHub:OpenGuildFinder()
+    local G = AmazingHub.Guest   -- a guest: the raid sign-up (Features/Roster/Guest.lua; cleanup C4b)
+    if G and G.Is and G.Is() then return G.OpenGuildFinder() end
     self:Print(L["|cff888888Not in a guild \226\128\148 addon inactive.|r"])
 end
 
 function AmazingHub:ToggleRoster()
+    local G = AmazingHub.Guest   -- a guest: the window (Features/Roster/Guest.lua; cleanup C4b)
+    if G and G.Is and G.Is() then return G.ToggleRoster() end
     if not self.db then
         self:Print(L["|cff888888Not in a guild \226\128\148 addon inactive.|r"])
         return
@@ -1049,6 +1055,8 @@ end
 -- Permission checks
 ----------------------------------------------------------------------
 function AmazingHub:IsOfficer()
+    local G = AmazingHub.Guest   -- never for a guest (Features/Roster/Guest.lua; cleanup C4b)
+    if G and G.Is and G.Is() then return false end
     if not IsInGuild() then return false end
     local _, _, rankIndex = GetGuildInfo("player")
     if not rankIndex then return false end

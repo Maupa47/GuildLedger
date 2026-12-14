@@ -335,6 +335,8 @@ LP.HIDDEN = {
     lists = true,                                   -- the popup's "Not on your lists"
 }
 function AmazingHub.LootHidden(key)
+    local G = AmazingHub.Guest   -- a guest sees the rules only (Features/Roster/Guest.lua; cleanup C4b)
+    if G and G.Is and G.Is() and G.LootSubHidden(key) then return true end
     if key == "att" then return (LP.Get("minAttendancePct") or 0) <= 0 end   -- shown while a minimum is set
     return LP.HIDDEN[key] == true
 end

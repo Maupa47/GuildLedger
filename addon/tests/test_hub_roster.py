@@ -153,3 +153,11 @@ def test_guests_see_only_the_sign_up_and_reach_the_officers():
 def test_one_name_for_one_player():
     """Features/Roster/Names.lua: whole names in a raid, one balance per name, typed names resolved."""
     assert _run_lua(_luajit(), Path(__file__).with_name("hub_names.lua"), HUB) == "ok"
+
+
+def test_guest_mode_through_the_real_functions():
+    """Cleanup C4b, Roster: the functions guest mode wrapped before ask it by name, on the whole hub loaded in TOC
+    order: a member keeps everything, a guest gets their tabs, quiet chat and their own data."""
+    from test_hub_tour import _whole_hub_with
+
+    assert _whole_hub_with("hub_guest_hooks.lua") == "ok"

@@ -57,7 +57,8 @@ local is = Guest.Is
 ----------------------------------------------------------------------
 -- A guest's data: account-wide, apart from any guild's
 ----------------------------------------------------------------------
-local orgDB = Org.DB
+-- The functions of the raid organisation, the hub's window, commands and chat guard ask guest mode by name
+-- (cleanup C4b, Roster; this file wrapped or replaced them before): each says where.
 function Guest.DB()
     if type(AmazingHubDB) ~= "table" then return nil end
     local g = AmazingHubDB.packGuest
@@ -67,10 +68,8 @@ function Guest.DB()
     end
     return g
 end
-function Org.DB()
-    if is() then return Guest.DB() end
-    local o = orgDB()
-    -- a guest who joined the guild: their sign-up comes along
+-- Org.DB: a guest's own data (Guest.DB); for a member, a guest who joined the guild: their sign-up comes along.
+function Guest.CarryOver(o)
     local g = type(AmazingHubDB) == "table" and AmazingHubDB.packGuest
     if o and type(g) == "table" and type(g.mine) == "table" then
         for key, rec in pairs(g.mine) do
@@ -88,35 +87,25 @@ function Org.DB()
     return o
 end
 
-local outgoing = Org.Outgoing
-function Org.Outgoing() if is() then return nil end return outgoing() end
-
-local find = Org.FindMember
-function Org.FindMember(text)
-    if not is() then return find(text) end
+-- Org.Outgoing: a guest's sign-ups never ride in member data. Org.FindMember for a guest: a guest cannot read our
+-- roster, so a name is taken as typed.
+function Guest.FindMember(text)
     text = type(text) == "string" and text:match("^%s*(.-)%s*$") or ""
-    return #text >= 2 and text or nil   -- a guest cannot read our roster: taken as typed
+    return #text >= 2 and text or nil
 end
 
 local function stamp(rec)
     local _, class = UnitClass("player")
     rec.gc, rec.gl, rec.l, rec.e = class, Org.MyLevel(), nil, nil   -- guests never lead
 end
-local save, withdraw = Org.Save, Org.Withdraw
-function Org.Save(fields)
-    local rec, why = save(fields)
-    if rec and is() then stamp(rec); Guest.Soon() end
-    return rec, why
-end
-function Org.Withdraw()
-    local rec = withdraw()
-    if rec and is() then stamp(rec); Guest.Soon() end
-    return rec
+-- Org.Save and Org.Withdraw, for a guest: the record is stamped with class and level, and goes out soon.
+function Guest.Stamped(rec)
+    stamp(rec)
+    Guest.Soon()
 end
 
-local status = Org.StatusLine
-function Org.StatusLine()
-    if not is() then return status() end
+-- Org.StatusLine for a guest.
+function Guest.StatusLine()
     local mine, key = Org.Mine()
     if not mine then return "You are a guest: fill this in and press Save to raid with <" .. Guest.GUILD .. ">. Their officers keep your sign-up." end
     if mine.off then return "Withdrawn. You will not be planned until you save again." end
@@ -131,12 +120,7 @@ function Org.StatusLine()
     return line
 end
 
-local answer = Plan.Answer
-function Plan.Answer(...)
-    local a, why = answer(...)
-    if a and is() then Guest.Soon() end
-    return a, why
-end
+-- Plan.Answer, for a guest: the answer goes out soon (Guest.Soon).
 
 ----------------------------------------------------------------------
 -- The wire: own prefix, serialized and compressed, in numbered parts
@@ -169,12 +153,12 @@ end
 
 -- The outbound guard lets whispers reach guild members only. The one exception: a message of this file, for the
 -- moment it is handed over. And a guest's hub says nothing in a guild that is not ours.
+-- Compat.AllowedOutbound asks this first: true or false decides, nil leaves it to the guard's own rule.
 local opened
-local allowedOut = Compat.AllowedOutbound
-function Compat.AllowedOutbound(channel, target)
+function Guest.Outbound(channel, target)
     if opened and channel == "WHISPER" and target == opened then return true end
     if is() and (channel == "GUILD" or channel == "OFFICER" or channel == "WHISPER") then return false end
-    return allowedOut(channel, target)
+    return nil
 end
 
 function Guest.ToGroup(t)
@@ -480,24 +464,14 @@ do
     if m then m.guest = true end
 end
 
--- Accepting a guest and publishing a week tell the guests concerned at once.
-local setGuest = Org.SetGuest
-function Org.SetGuest(key, on)
-    local doc, why = setGuest(key, on)
-    if doc then Guest.Push(key) end
-    return doc, why
-end
-local publishPlan = Plan.Publish
-function Plan.Publish(plan)
-    local doc, why = publishPlan(plan)
-    if doc then
-        local n = 0
-        for key in pairs(Org.Guests()) do
-            if n >= 20 then break end
-            if stranger(key) and Guest.Push(key) then n = n + 1 end
-        end
+-- Accepting a guest (Org.SetGuest calls Guest.Push) and publishing a week (Plan.Publish calls Guest.Published) tell
+-- the guests concerned at once.
+function Guest.Published()
+    local n = 0
+    for key in pairs(Org.Guests()) do
+        if n >= 20 then break end
+        if stranger(key) and Guest.Push(key) then n = n + 1 end
     end
-    return doc, why
 end
 
 -- Officers: the points of the guests in the group, into the group, when they changed. One officer speaks: the group's
@@ -573,14 +547,10 @@ function Guest.OnAddonMessage(prefix, msg, channel, sender)
     end
 end
 
--- Member data and the sign-ups in it only from the guild: upstream takes a whispered one from anybody.
-local CS = AmazingHub.CommSystem
-if CS and CS.HandleBroadcast then
-    local base = CS.HandleBroadcast
-    function CS:HandleBroadcast(sender, data, channel)
-        if channel ~= "GUILD" and not Compat.InOurGuild(sender) then return end
-        return base(self, sender, data, channel)
-    end
+-- Member data and the sign-ups in it only from the guild: upstream takes a whispered one from anybody
+-- (CommSystem:HandleBroadcast stops unless this says yes).
+function Guest.FromGuild(sender, channel)
+    return channel == "GUILD" or Compat.InOurGuild(sender) and true or false
 end
 
 ----------------------------------------------------------------------
@@ -588,64 +558,42 @@ end
 ----------------------------------------------------------------------
 Guest.TABS = { raids = true, loot = true }
 
--- object[name] becomes, for a guest, fn; for everybody else it stays what it was.
-local function forGuest(object, name, fn)
-    local base = type(object) == "table" and object[name]
-    if type(base) ~= "function" then return end
-    object[name] = function(...)
-        if is() then return fn(base, ...) end
-        return base(...)
-    end
-end
-local function no() return false end
-local function nothing() end
-
-forGuest(UI, "IsFeatureAllowed", function(base, self, def)
-    return type(def) == "table" and Guest.TABS[def.id] == true and base(self, def)
-end)
-forGuest(UI, "AllFeatures", function(base, self, scope)
+-- For a guest (each asked by the function named, which otherwise goes on as before): UI:IsFeatureAllowed and
+-- UI:AllFeatures keep these tabs only; AmazingHub:ToggleRoster opens the window (upstream opens its guild finder for a
+-- guildless player), OpenGuildFinder the raid sign-up; AmazingHub:IsOfficer and IsGuildButtonHijacked answer false
+-- (J is the game's); the first-run wizard (ShowOnboarding, MaybeShowOnboarding) and the tour (PackTour.Start,
+-- MaybeStart) do not start: their steps wait for tabs a guest does not have; AmazingHub.RaidSubsHidden answers
+-- Guest.RaidSubs(), AmazingHub.LootHidden asks Guest.LootSubHidden.
+function Guest.Tab(def) return type(def) == "table" and Guest.TABS[def.id] == true end
+function Guest.Tabs(list)
     local out = {}
-    for _, def in ipairs(base(self, scope)) do if Guest.TABS[def.id] then out[#out + 1] = def end end
+    for _, def in ipairs(list) do if Guest.TABS[def.id] then out[#out + 1] = def end end
     return out
-end)
-forGuest(AmazingHub, "ToggleRoster", function()
-    if UI.ToggleMain then UI:ToggleMain() end   -- upstream opens its guild finder for a guildless player
-end)
-forGuest(AmazingHub, "OpenGuildFinder", function() if UI.OpenWindow then UI:OpenWindow("raids", "organisation") end end)
-forGuest(AmazingHub, "IsOfficer", no)
-forGuest(AmazingHub, "IsGuildButtonHijacked", no)   -- J is the game's
-forGuest(AmazingHub, "MaybeShowOnboarding", nothing)
-forGuest(AmazingHub, "ShowOnboarding", nothing)
-if AmazingHub.PackTour then   -- its steps wait for tabs a guest does not have
-    forGuest(AmazingHub.PackTour, "Start", no)
-    forGuest(AmazingHub.PackTour, "MaybeStart", nothing)
 end
-forGuest(AmazingHub, "RaidSubsHidden", function()
+function Guest.ToggleRoster() if UI.ToggleMain then UI:ToggleMain() end end
+function Guest.OpenGuildFinder() if UI.OpenWindow then UI:OpenWindow("raids", "organisation") end end
+function Guest.RaidSubs()
     return { cores = true, raiders = true, signup = true, sessions = true, audit = true, raidtools = true }
-end)
-forGuest(AmazingHub, "LootHidden", function(base, key)
-    if key == "sub:accounts" or key == "sub:history" or key == "sub:items" or key == "sub:lists" then return true end
-    return base(key)   -- Rules stay: the Loot tab falls back to them
-end)
+end
+-- Rules stay: the Loot tab falls back to them.
+function Guest.LootSubHidden(key)
+    return key == "sub:accounts" or key == "sub:history" or key == "sub:items" or key == "sub:lists"
+end
 
--- The window always falls back to Now, which a guest does not have: to Raids instead. No search field.
-if UI and UI.GetMainWindow then
-    local get, done = UI.GetMainWindow, false
-    function UI:GetMainWindow(...)
-        local w = get(self, ...)
-        if w and not done then
-            done = true
-            forGuest(w, "SetActiveTab", function(base, self2, key, byUser)
-                if not Guest.TABS[key] then key = "raids" end
-                return base(self2, key, byUser)
-            end)
-            if is() then
-                if w.packSearchBox and w.packSearchBox.Hide then w.packSearchBox:Hide() end
-                if w.UpdateTabVisibility then AmazingHub:SafeCall(w.UpdateTabVisibility, w) end
-            end
+-- The window always falls back to Now, which a guest does not have: to Raids instead (its SetActiveTab, UI/Window.lua,
+-- asks Guest.TabKey). No search field: once the window is made (UI:OnMainWindow; cleanup C4b, it wrapped
+-- UI:GetMainWindow before).
+function Guest.TabKey(key)
+    if is() and not Guest.TABS[key] then return "raids" end
+    return key
+end
+if UI and UI.OnMainWindow then
+    UI:OnMainWindow(function(w)
+        if is() then
+            if w.packSearchBox and w.packSearchBox.Hide then w.packSearchBox:Hide() end
+            if w.UpdateTabVisibility then AmazingHub:SafeCall(w.UpdateTabVisibility, w) end
         end
-        return w
-    end
+    end)
 end
 
 ----------------------------------------------------------------------

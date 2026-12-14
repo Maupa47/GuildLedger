@@ -605,6 +605,8 @@ function Plan.Publish(plan)
     publish("plan", { rev = doc.rev, at = doc.at, by = doc.by, v = clean, ans = Plan.Answers(week) }, "NORMAL")
     o.drafts[week] = nil
     if Org.OnChanged then pcall(Org.OnChanged) end
+    -- guest mode tells the guests at once (Features/Roster/Guest.lua; cleanup C4b, it wrapped this before)
+    if AmazingHub.Guest and AmazingHub.Guest.Published then AmazingHub.Guest.Published() end
     return doc
 end
 
@@ -707,6 +709,9 @@ function Plan.Answer(week, raidId, yes)
     local ev = o and o.events[raidId]
     if Cal and Cal.Rsvp and ev then pcall(Cal.Rsvp, Cal, ev, a, Org.ROLE_KEYS[seat.r]) end
     if Org.OnChanged then pcall(Org.OnChanged) end
+    -- a guest's answer goes out soon (Features/Roster/Guest.lua; cleanup C4b, it wrapped this before)
+    local G = AmazingHub.Guest
+    if G and G.Is and G.Is() then G.Soon() end
     return a
 end
 
