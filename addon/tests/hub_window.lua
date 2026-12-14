@@ -71,7 +71,14 @@ for _, name in ipairs({ "ApplyFont", "Coalesce", "FeatureStartFailed", "GetSetti
   AmazingHub[name] = function() end
 end
 function AmazingHub:Print(m) printed[#printed + 1] = m end
-function AmazingHub:SafeCall(fn, ...) return pcall(fn, ...) end
+-- The guard and the error log, as Core/Core.lua's (tested with the real ones in hub_compat.lua): what failed is kept.
+local caught, recorded = {}, {}
+function AmazingHub:SafeCall(fn, ...)
+  local ok, err = pcall(fn, ...)
+  if not ok then caught[#caught + 1] = tostring(err) end
+  return ok, err
+end
+function AmazingHub:RecordError(msg, stack) recorded[#recorded + 1] = { msg = msg, stack = stack } end
 
 dofile(ADDON .. "/UI/Layout.lua")
 dofile(ADDON .. "/UI/Window.lua")
@@ -123,19 +130,22 @@ check(again.versionText:GetText() == "v9.9.9", "with nothing off, the footer say
 
 -- ── 3. UI:OnMainWindow: what a feature adds to the window once it is made ──
 check(type(UI.OnMainWindow) == "function", "the window offers the hook")
-UI:OnMainWindow(nil)   -- not a function: ignored
+UI:OnMainWindow(nil)   -- not a function (UI.OnMainWindow(fn) with a dot): kept out, and said in the error log
+check(#recorded == 1 and recorded[1].msg == "UI:OnMainWindow needs a function", "a wrong call goes to the error log")
 local ran = {}
 UI:OnMainWindow(function(w) ran[#ran + 1] = { "a", w } end)
 check(#ran == 1 and ran[1][2] == again, "registered when the window is there: runs at once, with it")
 UI:OnMainWindow(function() error("a broken feature") end)
 UI:OnMainWindow(function(w) ran[#ran + 1] = { "c", w } end)
 check(#ran == 2 and ran[2][1] == "c", "one that fails stops none after it")
+check(#caught == 1 and caught[1]:find("a broken feature", 1, true), "its failure goes through the guard")
 ran = {}
 AmazingHub.RosterFrame = nil
 local made = UI:GetMainWindow()
 check(type(made) == "table" and AmazingHub.RosterFrame == made, "a feature that fails does not stop the window")
 check(#ran == 2 and ran[1][1] == "a" and ran[2][1] == "c" and ran[1][2] == made and ran[2][2] == made,
   "each runs once, in the order registered, with the new window")
+check(#caught == 2, "the broken one failed again, through the guard, and stopped nothing")
 check(#hooks(made, "OnShow") == ownHooks + 1, "the ladder's, registered first, ran as well")
 UI:GetMainWindow()
 check(#ran == 2, "and none runs again on the next call")
