@@ -101,16 +101,16 @@ by the hub already (`Core/Compat.lua:1686`). Treat as present but not documented
 - `InitModules` (Core/Core.lua:444) starts every entry of `MODULE_START` (Core/Core.lua:281-392) through
   `StartModule`/`RunStartup` (xpcall, failures recorded, never fatal; Core/Core.lua:515-545). There is **no guild
   gate on the list**: every module starts. Modules gate themselves, mostly with `IsInGuild()` inside timers, e.g.
-  CommSystem (Modules/CommSystem.lua:66, 112-138; `BroadcastMyData` returns at :534), SyncService
-  (`Publish` returns nil when not in a guild, Modules/SyncService.lua:191).
+  CommSystem (Core/CommSystem.lua:66, 112-138; `BroadcastMyData` returns at :534), SyncService
+  (`Publish` returns nil when not in a guild, Core/SyncService.lua:191).
 - `IsInGuild()` gates the roster request (Core/Core.lua:487). `OfficerModules`: `rankKnown()` is true when not in
   a guild (Core/Core.lua:417), `IsOfficer()` is false (Core/Core.lua:1088-1089), so no officer module starts.
-- Onboarding wizard: `MaybeShowOnboarding` returns when not in a guild (UI/Onboarding.lua:260-261).
+- Onboarding wizard: `MaybeShowOnboarding` returns when not in a guild (Features/Tour/Onboarding.lua:260-261).
 - `OnEnterWorld` collects own data (Core/Core.lua:602-631); harmless.
 - `GuildFrameHook` installs the `ToggleGuildFrame` hook; it returns early when not in a guild (Core/Core.lua:679).
 - Upstream's `GetGuildInfo("player")` uses are nil-safe or behind `IsInGuild` (grep of Modules/, UI/, Core/:
-  each is `or ""`, a nil check, or a `select(3, ...) == nil` bail, e.g. Modules/TrialTracker.lua:452,
-  Modules/MemberHistory.lua:651). I found no spot that concatenates a nil guild name.
+  each is `or ""`, a nil check, or a `select(3, ...) == nil` bail, e.g. Features/Leadership/TrialTracker.lua:452,
+  Features/Roster/MemberHistory.lua:651). I found no spot that concatenates a nil guild name.
 - Roster scans: `rosterPass` (Core/Core.lua:635) only runs on `GUILD_ROSTER_UPDATE` / `PLAYER_GUILD_UPDATE`;
   with no guild the loops see `GetNumGuildMembers() == 0`. `Org.Roster()` returns `{}` (hub-extra/Org.lua:411-416).
 - Misbehaviour to expect (not errors):
@@ -158,11 +158,11 @@ by the hub already (`Core/Compat.lua:1686`). Treat as present but not documented
 
 - Registry: `UI.features` / `UI.featureOrder` (UI/FeatureRegistry.lua:10-36). Entries in UI/Features.lua
   (home, roster, raids, loot, recipes, guild, bank, groups, alliance, recruitment, management, web, settings) and
-  UI/LedgerPanel.lua:195.
+  Features/Ledger/LedgerPanel.lua:195.
 - The single gate is `UI:IsFeatureAllowed(def)` (UI/FeatureRegistry.lua:92-106): absent -> enabled -> start
   failure -> host of a sub-feature -> `def.condition()` (overrides `officerOnly`) -> `officerOnly`.
   It is used by the window's tabs (UI/Window.lua:65-67, 317, 418, 444, 461), the Now widgets
-  (hub-extra/NowWidgets.lua:196), the Guild hub's sub-tabs (UI/RosterFrame.lua:2957), the search
+  (hub-extra/NowWidgets.lua:196), the Guild hub's sub-tabs (Features/Roster/RosterFrame.lua:2957), the search
   (hub-extra/SearchBox.lua:217-223, `S.TabShown`), `UI:OpenWindow` (UI/Window.lua:775). The minimap menu uses
   `VisibleFeatures("tab")` -> `AllFeatures` which reads `def.condition` too (UI/FeatureRegistry.lua:53-74,
   UI/Minimap.lua:101).
@@ -174,21 +174,21 @@ by the hub already (`Core/Compat.lua:1686`). Treat as present but not documented
   hidden, `SetActiveTab("home")` returns false (UI/Window.lua:418) and the window shows **no panel**. That needs a
   patch (or keep `home` for guests).
 - Raids sub-tabs: built in `CreateRaidHubPanel` with the Organisation patch (tools/rebrand-hub.py section 10,
-  lines ~1032-1080; output UI/RosterFrame.lua:479-560). Hidden keys come from `AmazingHub.RaidSubsHidden()`
-  (hub-extra/Org.lua:1041-1046), read once when the tab is built (UI/RosterFrame.lua:493-496). Default is
-  "organisation" (UI/RosterFrame.lua:553-557). Note: all sub-panels are still **built** before filtering
-  (UI/RosterFrame.lua:471-476); with no guild they should be empty, unverified.
+  lines ~1032-1080; output Features/Roster/RosterFrame.lua:479-560). Hidden keys come from `AmazingHub.RaidSubsHidden()`
+  (hub-extra/Org.lua:1041-1046), read once when the tab is built (Features/Roster/RosterFrame.lua:493-496). Default is
+  "organisation" (Features/Roster/RosterFrame.lua:553-557). Note: all sub-panels are still **built** before filtering
+  (Features/Roster/RosterFrame.lua:471-476); with no guild they should be empty, unverified.
 - Organisation views: My sign-up, This week, and officer-only Planning, Draft, Raid night
   (hub-extra/OrgPanel.lua:409-414), shown by `IsOfficer()` (:431, :450-451).
-- Loot: sub-tabs rule/accounts/lists/history (UI/LootWindow.lua:1256-1261), hidden through
+- Loot: sub-tabs rule/accounts/lists/history (Features/Loot/LootWindow.lua:1256-1261), hidden through
   `AmazingHub.LootHidden("sub:<key>")` (patch tools/rebrand-hub.py:1088-1098; hub-extra/LootPack.lua:317-320).
   **Trap:** `select()` falls back to `"rule"` when the key is absent, and `select("rule")` runs at build
-  (UI/LootWindow.lua:1294-1298, 1331-1332). Hiding "rule" makes `panels.rule` nil -> error in
+  (Features/Loot/LootWindow.lua:1294-1298, 1331-1332). Hiding "rule" makes `panels.rule` nil -> error in
   `builders.rule(nil)` / `p:Show()`. Either keep Rules for guests (read-only, useful) or patch the fallback to the
   first non-absent sub-tab.
-- Points list: `AmazingHub:BuildLootAccounts` (UI/PointsPanel.lua:72) reads `Points:GetStandings()`
-  (Modules/Points.lua:260-280) = everybody. A guest gets no points data today: the points domain is an
-  officer domain over GUILD only (Modules/SyncService.lua:33, 304-306).
+- Points list: `AmazingHub:BuildLootAccounts` (Features/Loot/PointsPanel.lua:72) reads `Points:GetStandings()`
+  (Features/Loot/Points.lua:260-280) = everybody. A guest gets no points data today: the points domain is an
+  officer domain over GUILD only (Core/SyncService.lua:33, 304-306).
 - Now page: every widget asks `allowed(...)` (hub-extra/NowWidgets.lua:196, 332, 364, 505, 537); with tabs hidden
   most disappear, but upstream cards (event, pulse, chat, ready) are placed regardless.
 - Search box: tab and place rows go through `S.TabShown` (hub-extra/SearchBox.lua:200-212); member rows read the
@@ -196,7 +196,7 @@ by the hub already (`Core/Compat.lua:1686`). Treat as present but not documented
   The "Guided tour" place row has its own action (:193-195) and starts the full tour.
 - Minimap: left click = `ToggleRoster` (guild finder for guildless, see 1); right click lists visible tabs plus
   fixed entries "Guild Map", "Do I know this pug?", "Hide minimap button" (UI/Minimap.lua:101-130).
-- First-run wizard: none for guildless (UI/Onboarding.lua:261); shown for a player in another guild.
+- First-run wizard: none for guildless (Features/Tour/Onboarding.lua:261); shown for a player in another guild.
 - Our tour: `Tour.MaybeStart` needs `IsInGuild()` (hub-extra/Tour.lua:617-619), so no auto start for a guildless
   guest. But `Tour.Restart` (Tour.lua:660-663) via `/amazing tour`, the search row, or the Settings button has
   no guild check. The tour has no close button and steps wait for the player to click tabs
@@ -231,7 +231,7 @@ by the hub already (`Core/Compat.lua:1686`). Treat as present but not documented
   `IsInGuild() and self:IsGuildButtonHijacked()` (Core/Core.lua:676-679).
 - Setting: `settings.hijackGuildButton`, default true (Core/Core.lua:50), read by `IsGuildButtonHijacked`
   (Core/Core.lua:726-728), per guild db (`GetSetting`, Core/Core.lua:1277). Toggles: Settings
-  (UI/SettingsPanel.lua:467-468), wizard (UI/Onboarding.lua:92), `/amazing guildbutton` (Core/Commands.lua:382-383).
+  (UI/SettingsPanel.lua:467-468), wizard (Features/Tour/Onboarding.lua:92), `/amazing guildbutton` (Core/Commands.lua:382-383).
 - Guildless guest: J already goes to the game (IsInGuild false).
 - Guest in another guild: J is taken over (default true in that guild's db).
 - Also: an "Amazing Hub" button is attached to Blizzard's `GuildFrame` and `CommunitiesFrame`
@@ -261,19 +261,19 @@ by the hub already (`Core/Compat.lua:1686`). Treat as present but not documented
   - Used by `GuardedChat` (:2356-2360), `SendAddonMessage` (:2363-2364), `SendAddonMessageNow` (:2372-2373),
     `SendChatMessage` (:1492), chat whisper (:1502), and separately the mesh guard
     (Libs/LibAmzHubMesh.lua:~410-420, patch tools/rebrand-hub.py:126-139; the mesh went in cleanup C3 step 3f) and
-    WhisperBox (UI/WhisperBox.lua:45-47).
+    WhisperBox (Features/Pack/WhisperBox.lua:45-47).
 - So **PARTY and RAID addon messages are already allowed outbound**. What blocks the group route is higher up:
-  - `SyncService:Publish` returns nil when not in a guild (Modules/SyncService.lua:191) and only sends on GUILD
+  - `SyncService:Publish` returns nil when not in a guild (Core/SyncService.lua:191) and only sends on GUILD
     or WHISPER (`opts.target`), never PARTY/RAID (:239-240; `CommSystem:SendRaw` defaults to GUILD,
-    Modules/CommSystem.lua:276-277).
+    Core/CommSystem.lua:276-277).
   - Org is registered as an **officer domain** (hub-extra/Org.lua:990), so `Validate` drops any org envelope
-    not on GUILD, and from a non-officer except `answer`/`want` (Modules/SyncService.lua:300-313;
+    not on GUILD, and from a non-officer except `answer`/`want` (Core/SyncService.lua:300-313;
     hub-extra/Org.lua:991).
   - `IsOfficerByName` reads our guild roster (Core/Core.lua:1238-1260): a guest can never verify an officer.
   - The member's own sign-up rides in the member BROADCAST (hub-extra/Org.lua:996-1012), sent only on GUILD and
-    only when in a guild (Modules/CommSystem.lua:533-534).
+    only when in a guild (Core/CommSystem.lua:533-534).
 - Inbound note (existing gap): `HandleBroadcast` stores a BROADCAST from any sender on **any channel**,
-  including WHISPER and PARTY (Modules/CommSystem.lua:558-578), and the Org wrap then stores its `org` sign-up as
+  including WHISPER and PARTY (Core/CommSystem.lua:558-578), and the Org wrap then stores its `org` sign-up as
   "own" (hub-extra/Org.lua:1004-1011). Nobody sends BROADCAST outside GUILD today, but a guest route must not
   rely on it, and it should be closed.
 
@@ -318,9 +318,9 @@ by the hub already (`Core/Compat.lua:1686`). Treat as present but not documented
 #### Proposed hook
 - Patch 1 (Core/Compat.lua via rebrand-hub.py section 1): `Compat.AddonWhisperAllowed` hook in the two addon
   send functions only.
-- Patch 2 (Modules/SyncService.lua): `Publish` honours `opts.channel` (PARTY/RAID/INSTANCE_CHAT only) and lets
+- Patch 2 (Core/SyncService.lua): `Publish` honours `opts.channel` (PARTY/RAID/INSTANCE_CHAT only) and lets
   one domain list (`SyncService.GROUP_DOMAINS`, filled by hub-extra) through without `IsInGuild`.
-- Patch 3 (Modules/CommSystem.lua:558): `HandleBroadcast` stores only when `channel == "GUILD"` (or the sender is
+- Patch 3 (Core/CommSystem.lua:558): `HandleBroadcast` stores only when `channel == "GUILD"` (or the sender is
   `InOurGuild`). Closes the existing hole before the guest route opens.
 - Everything else (domain, handlers, allow-list contents, budgets) in hub-extra/Org*.lua.
 
@@ -403,7 +403,7 @@ clients untouched.
   buddy** (the roster is empty or the wrong guild's).
 - stores into `db.mine`, mirrors, calls `Org.Store(key, rec, "own", …)`, then rebroadcasts member data
   (`SetMyRoles` / `BroadcastMyData`). `BroadcastMyData` returns at once when `not IsInGuild()`
-  (Modules/CommSystem.lua:533-534), so a guildless guest's sign-up goes nowhere today.
+  (Core/CommSystem.lua:533-534), so a guildless guest's sign-up goes nowhere today.
 - `Cfg()` uses the officers' `cfgDoc` (Org.lua:274-285). A guest never gets it, so it uses defaults
   (`minLevel` default). Fine for G1, but the level rule may drift from the guild's.
 
@@ -475,12 +475,12 @@ level) should compress to one or two chunks (estimate, not measured).
    always pass (`GUILD_ONLY`, Compat.lua:2313). WHISPER only to `Compat.InOurGuild(target)` (Compat.lua:2340-2350:
    `C_GuildInfo.MemberExistsByName` [doc], `IsGuildmate`, roster names). **A guest cannot whisper an officer and
    an officer cannot whisper a guest**: the call returns silently.
-3. `CommSystem:SendMessage(msgType, data, target, priority, kind, channel)` (Modules/CommSystem.lua:210-251):
+3. `CommSystem:SendMessage(msgType, data, target, priority, kind, channel)` (Core/CommSystem.lua:210-251):
    `"<type>:<data>"` → LibDeflate → `S:` single (≤ 250) or `M:<id>:<i>:<n>:` chunks; with `target`, a WHISPER
    through `WhisperQueue` (Core/WhisperQueue.lua; on Forever ~15 parts/min, all parts of a message together,
    CommSystem.lua:236-241, 254-263); else `channel or "GUILD"` (CommSystem.lua:265-279). A `channel` argument of
    `"PARTY"`/`"RAID"` already works through `SendRaw`.
-4. `SyncService:Publish(domain, action, data, opts)` (Modules/SyncService.lua:190-244): envelope
+4. `SyncService:Publish(domain, action, data, opts)` (Core/SyncService.lua:190-244): envelope
    `{ v=2, id, av, dom, act, ts, rev, pv, src, data }`, LibSerialize, CommSystem type `SV`; `opts.target` →
    WHISPER. **Returns nil at once when `not IsInGuild()`** (SyncService.lua:191): a guildless guest cannot
    publish anything. A guest in another guild would publish to **that** guild.
@@ -502,7 +502,7 @@ the channel; the GUILD rule lives in `SyncService:Validate`.
 - Nothing guest-facing can use domain `org`: a guest's client drops any `org` envelope that is not over GUILD,
   and drops officer actions because it has no roster.
 - Existing precedent for the group channel: LootMaster sends on prefix `AmazingHubLM` over `"RAID"`
-  (Modules/LootMaster.lua:43, 1929-1933) and accepts only `RAID`/`RAID_LEADER` (LootMaster.lua:1456).
+  (Features/Loot/LootMaster.lua:43, 1929-1933) and accepts only `RAID`/`RAID_LEADER` (LootMaster.lua:1456).
 - Existing exposure (not new): `HandleBroadcast` (CommSystem.lua:558-578) stores a `BC` from **any** channel;
   `DataCollector:StoreReceivedData` checks only name and class. A stranger in the group or a whisperer can
   already put a member record in. A guest bridge on the same prefix would make PARTY/RAID traffic on that prefix
@@ -608,7 +608,7 @@ alone could not, (c) be chosen as lead, (d) be swapped by `balance`.
   guild cannot fill"; `backups` (606-619) lists members only, guests in a list of their own (so a "Put in" of a
   backup prefers members).
 - With no guests in the input the pass does nothing, so the 30 parity fixtures stay identical
-  (`addon/tests/test_hub.py:1178-1190`, `tools/roster-sim/sim.py fixtures`). The Python prototype
+  (`addon/tests/test_hub_raids.py`, `tools/roster-sim/sim.py fixtures`). The Python prototype
   `tools/roster-sim/solver.py` needs the same `fill_guests` after `solve()` (line 305) and in `solve_repair`
   (line 355), plus guest players in `sim.py` and fixtures with guests so the parity test covers the pass.
 - A "large penalty" instead (e.g. `seat_score - 1000` for a guest) is smaller in lines but wrong: `viable()`
@@ -624,7 +624,7 @@ alone could not, (c) be chosen as lead, (d) be swapped by `balance`.
 - `Night.Roster` (OrgNight.lua:37-48) builds the stepper's roster by name; the hub's stepper may check guild
   membership before inviting (`CompanionImport:CanInvite`, wrapped at OrgNight.lua:206-219): **not checked**.
 - Calendar: `Plan.Publish` → `Plan.SyncEvents` (OrgPlan.lua:410-436) creates **the hub's own** events
-  (`AmazingHub.Calendar:Create`, Modules/Calendar.lua:482), synced in domain `event` over GUILD; a guest never
+  (`AmazingHub.Calendar:Create`, Features/Raids/Calendar.lua:482), synced in domain `event` over GUILD; a guest never
   receives them. The game's calendar event is made from a click through `GameCalendar` →
   `Compat.CalendarCreateGuildEvent` (Compat.lua:2546-2560: `C_Calendar.CreateGuildSignUpEvent`, `AddEvent`).
   API: `C_Calendar.EventInvite(name)` **[doc]** (CalendarDocumentation.lua:365-373), `CanSendInvite` **[doc]**,
@@ -654,7 +654,7 @@ alone could not, (c) be chosen as lead, (d) be swapped by `balance`.
 - Loot messages already use the group channel (prefix `AmazingHubLM`, RAID, LootMaster.lua:1929-1933, 1456), so a
   guest with the pack can answer rolls today (not checked in game).
 
-**Points accounts.** `Points:KeyOf(name)` = `GetPlayerKey(name, GetRealmName())` (Modules/Points.lua:249-252);
+**Points accounts.** `Points:KeyOf(name)` = `GetPlayerKey(name, GetRealmName())` (Features/Loot/Points.lua:249-252);
 `Points:Get(key)` = `standings[key].current` or `startingPoints` (Points.lua:254-257). So a guest with no entry
 shows 30. `Points:OnBossKill` (Points.lua:653-677) and `AwardRaidGroup` (585-609) pay **everyone in the raid**,
 guests included (key from `UnitIdentity`). Points sync is domain `points` (an officer domain, GUILD only,

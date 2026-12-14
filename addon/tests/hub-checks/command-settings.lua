@@ -1,5 +1,5 @@
 -- Settings that only a slash command could change get a screen (issue #59), run against the
--- real Core/Core.lua, Core/Compat.lua and Modules/Mentions.lua.
+-- real Core/Core.lua, Core/Compat.lua and Features/Guild/Mentions.lua.
 --
 -- The screen and the slash commands write through the same functions, so they hold the same rules. (The
 -- Recruitment screen's auto-invite and channel rules went with the recruiting network in cleanup C3 step 3d.)
@@ -40,7 +40,7 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/Mentions.lua")
+dofile(ADDON .. "/Features/Guild/Mentions.lua")
 local M = AmazingHub.Mentions
 local printed = {}
 function AmazingHub:Print(msg) printed[#printed + 1] = tostring(msg) end

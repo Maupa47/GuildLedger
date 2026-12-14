@@ -71,10 +71,10 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/Libs/LibDeflate.lua")
-dofile(ADDON .. "/Modules/CompanionExport.lua")
-dofile(ADDON .. "/Modules/CompanionImport.lua")
-dofile(ADDON .. "/Modules/Milestones.lua")
-dofile(ADDON .. "/Modules/Digest.lua")
+dofile(ADDON .. "/Features/Web/CompanionExport.lua")
+dofile(ADDON .. "/Features/Web/CompanionImport.lua")
+dofile(ADDON .. "/Features/Guild/Milestones.lua")
+dofile(ADDON .. "/Features/Now/Digest.lua")
 function AmazingHub:IsOfficer() return myRank <= 1 end
 function AmazingHub:IsOnGuildDB() return true end
 AmazingHub.SyncService = {

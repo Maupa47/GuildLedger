@@ -1,5 +1,5 @@
 -- The journal (issue #205), run against the real Core/Core.lua, Core/Compat.lua, Core/Utils.lua,
--- Modules/SyncService.lua, Modules/DataCollector.lua and Modules/Journal.lua.
+-- Core/SyncService.lua, Core/DataCollector.lua and Features/Journal/Journal.lua.
 --
 -- Each client writes down what happened to its own character and the guild keeps it. What this
 -- holds: an entry is only ever taken from its subject, over the guild channel; out-of-range
@@ -67,11 +67,11 @@ local function load(game)
   dofile(ADDON .. "/Core/Core.lua")
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Utils.lua")
-  dofile(ADDON .. "/Modules/SyncService.lua")
-  dofile(ADDON .. "/Modules/DataCollector.lua")
-  dofile(ADDON .. "/Modules/Journal.lua")
+  dofile(ADDON .. "/Core/SyncService.lua")
+  dofile(ADDON .. "/Core/DataCollector.lua")
+  dofile(ADDON .. "/Features/Journal/Journal.lua")
   dofile(ADDON .. "/Data/ForeverDungeons.lua")
-  dofile(ADDON .. "/Modules/Milestones.lua")
+  dofile(ADDON .. "/Features/Guild/Milestones.lua")
   AmazingHub.CommSystem = { SendMessage = function(_, _, payload) sent[#sent + 1] = store[tonumber(payload)] end,
     BroadcastMyData = function() end }
   AmazingHub.db = { members = {}, settings = {}, profile = {}, myData = { name = "Chaupa Costa", level = 40 } }

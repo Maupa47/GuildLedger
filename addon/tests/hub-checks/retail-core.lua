@@ -1,5 +1,5 @@
--- The core on retail (issue #184), run against the real Core/Compat.lua, Modules/CoreManager.lua and
--- Modules/RaidTools.lua under a stubbed retail client, and the same files as WoW: Forever and as TBC
+-- The core on retail (issue #184), run against the real Core/Compat.lua, Features/Raids/CoreManager.lua and
+-- Features/Raids/RaidTools.lua under a stubbed retail client, and the same files as WoW: Forever and as TBC
 -- Anniversary.
 --
 -- The core screen's raid-buff coverage was TBC's list and empty everywhere else, so retail showed no
@@ -45,8 +45,8 @@ local function load(game)
   AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }) }
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Utils.lua")
-  dofile(ADDON .. "/Modules/CoreManager.lua")
-  dofile(ADDON .. "/Modules/RaidTools.lua")
+  dofile(ADDON .. "/Features/Raids/CoreManager.lua")
+  dofile(ADDON .. "/Features/Raids/RaidTools.lua")
   AmazingHub.db = { cores = {}, members = {} }
   return AmazingHub.CoreManager, AmazingHub.RaidTools
 end
@@ -117,11 +117,11 @@ local function src(path)
 end
 check(src("UI/FeaturePanels.lua"):find("CM:RoleFor(pClass, f.pickedRole, playerKey)", 1, true),
   "the sign-up window offers the spec's role first")
-local panel = src("UI/CorePanel.lua")
+local panel = src("Features/Raids/CorePanel.lua")
 check(panel:find("AmazingHub.CoreManager:DefaultRole(class, key)", 1, true)
   and panel:find("InferRole(captureGM.class, addGMKey)", 1, true),
   "the core screen's member picker starts a member in their spec's role")
-local cm = src("Modules/CoreManager.lua")
+local cm = src("Features/Raids/CoreManager.lua")
 check(cm:find("self:RoleFor(cls, role, playerKey)", 1, true) and cm:find("self:RoleFor(cls, info.role, playerKey)", 1, true),
   "my own sign-up, and the officer who stores one, ask with the member's key")
 

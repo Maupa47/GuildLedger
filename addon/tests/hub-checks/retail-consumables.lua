@@ -1,6 +1,6 @@
 -- The raid's consumables on retail (issue #187), run against the real Core/Compat.lua,
--- Data/ConsumablesRetail.lua, Modules/ConsumableChecker.lua, Modules/RaidTracker.lua and
--- Modules/Readiness.lua under a stubbed retail client, with a WoW: Forever one and a TBC Anniversary
+-- Data/ConsumablesRetail.lua, Features/Raids/ConsumableChecker.lua, Features/Raids/RaidTracker.lua and
+-- Features/Raids/Readiness.lua under a stubbed retail client, with a WoW: Forever one and a TBC Anniversary
 -- one beside it.
 --
 -- Retail had no consumable check: the TBC table was all there was. It comes with Midnight's flask,
@@ -101,9 +101,9 @@ local function load(game)
   function AmazingHub:IsOfficer() return true end
   AmazingHub.db = { settings = { modules = {} }, members = {}, consumableChecks = { lastResults = {} },
                  raidTracker = { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" } }
-  dofile(ADDON .. "/Modules/ConsumableChecker.lua")
-  dofile(ADDON .. "/Modules/RaidTracker.lua")
-  dofile(ADDON .. "/Modules/Readiness.lua")
+  dofile(ADDON .. "/Features/Raids/ConsumableChecker.lua")
+  dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
+  dofile(ADDON .. "/Features/Raids/Readiness.lua")
   return AmazingHub.ConsumableChecker
 end
 

@@ -1,5 +1,5 @@
 -- Being seen on the LFG board (issue #243), run against the real Core/Core.lua, Core/Compat.lua,
--- Core/Utils.lua and Modules/LFGBoard.lua.
+-- Core/Utils.lua and Features/Groups/LFGBoard.lua.
 --
 -- The notice comes on, once, for everybody who had it off by a default they never chose; a post
 -- from the board reaches guild chat unless the box is off or the client holds chat; and nothing but
@@ -66,7 +66,7 @@ dofile(ADDON .. "/Core/Utils.lua")
 -- it back through the same two calls.
 local passThrough = { Serialize = function(_, t) return t end, Deserialize = function(_, d) return true, d end }
 LibStub = function() return passThrough end
-dofile(ADDON .. "/Modules/LFGBoard.lua")
+dofile(ADDON .. "/Features/Groups/LFGBoard.lua")
 
 local wire = {}
 AmazingHub.CommSystem = {

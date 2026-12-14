@@ -94,7 +94,7 @@ local function load(game)
   dofile(ADDON .. "/Core/Utils.lua")
   dofile(ADDON .. "/Core/Data.lua")
   AmazingHub.ApplyFont = function(_, fs, size) if type(fs) == "table" then rawset(fs, "size", size) end end
-  dofile(ADDON .. "/Modules/CoreManager.lua")
+  dofile(ADDON .. "/Features/Raids/CoreManager.lua")
   AmazingHub.db = { settings = {}, members = {}, altLinks = {}, cores = {}, raidTracker = { sessions = {}, attendance = {} } }
   published, handlers = {}, {}
   AmazingHub.SyncService = { On = function(_, dom, fn) handlers[dom] = fn end,

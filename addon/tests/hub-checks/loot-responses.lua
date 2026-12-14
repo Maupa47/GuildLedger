@@ -1,6 +1,6 @@
 -- How raiders answer a roll (issue #334), run against the real Core/Core.lua, Core/Compat.lua,
--- Core/Utils.lua, Core/Data.lua, Modules/CoreManager.lua, Modules/Points.lua, Modules/LootRule.lua,
--- Modules/LootMaster.lua and UI/FeaturePanels.lua:
+-- Core/Utils.lua, Core/Data.lua, Features/Raids/CoreManager.lua, Features/Loot/Points.lua, Features/Loot/LootRule.lua,
+-- Features/Loot/LootMaster.lua and UI/FeaturePanels.lua:
 --   * a rule's answers are objects (key, label, what each asks for, +1, cost), and a rule with a
 --     malformed one is refused whole; the rules of before come out with MS and OS as they were;
 --   * the loot master sends the buttons (ASK) before the announce every client reads, a client from
@@ -101,10 +101,10 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/Core/Data.lua")
-dofile(ADDON .. "/Modules/CoreManager.lua")
-dofile(ADDON .. "/Modules/Points.lua")
-dofile(ADDON .. "/Modules/LootRule.lua")
-dofile(ADDON .. "/Modules/LootMaster.lua")
+dofile(ADDON .. "/Features/Raids/CoreManager.lua")
+dofile(ADDON .. "/Features/Loot/Points.lua")
+dofile(ADDON .. "/Features/Loot/LootRule.lua")
+dofile(ADDON .. "/Features/Loot/LootMaster.lua")
 AmazingHub.db = { settings = { lootSystem = "rolls" }, members = {}, altLinks = {}, cores = {}, lootHistory = {},
   lootMaster = { awardHistory = {}, dkpMinBid = 10, dkpBidTime = 45 }, points = {},
   raidTracker = { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" } }
@@ -1193,8 +1193,8 @@ LM:CancelRolling()
 -- The answers' editor: the Loot window's Rule tab since issue #346 (it was Settings > Loot). What an
 -- answer asks for is a dropdown there, where it was a button that cycled.
 dofile(ADDON .. "/UI/FeaturePanels.lua")
-dofile(ADDON .. "/UI/LootWindow.lua")
-dofile(ADDON .. "/UI/PointsPanel.lua")
+dofile(ADDON .. "/Features/Loot/LootWindow.lua")
+dofile(ADDON .. "/Features/Loot/PointsPanel.lua")
 AmazingHub.CreateRolePicker = function() return widget() end
 local content = widget()
 local function draw()

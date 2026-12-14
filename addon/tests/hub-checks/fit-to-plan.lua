@@ -1,5 +1,5 @@
 -- Fit the group to the plan (issue #292), run against the real Core/Core.lua, Core/Compat.lua and
--- Modules/CompanionImport.lua on WoW: Forever: who is outside the plan, that the bench and the leader
+-- Features/Web/CompanionImport.lua on WoW: Forever: who is outside the plan, that the bench and the leader
 -- never are, that only the raid leader may take people out, and that the removal goes through Compat.
 --
 --   luajit -e 'ADDON="."' ../tests/hub-checks/fit-to-plan.lua
@@ -53,7 +53,7 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 function AmazingHub:ShowDialog(which, text) shown = { which = which, text = text } end
 dofile(ADDON .. "/Core/Compat.lua")
-dofile(ADDON .. "/Modules/CompanionImport.lua")
+dofile(ADDON .. "/Features/Web/CompanionImport.lua")
 AmazingHub.Print = function() end
 local I = AmazingHub.CompanionImport
 

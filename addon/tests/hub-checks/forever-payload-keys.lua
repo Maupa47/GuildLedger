@@ -76,9 +76,10 @@ local function load(game)
   dofile(ADDON .. "/Core/Core.lua")
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Utils.lua")
-  for _, m in ipairs({ "CommSystem", "RaidTracker", "Points", "AltAutoDetect", "AltSync", "OfficerNotes", "TrialTracker",
-                       "RaiderRoster", "CoreManager" }) do
-    dofile(ADDON .. "/Modules/" .. m .. ".lua")
+  for _, m in ipairs({ "Core/CommSystem", "Features/Raids/RaidTracker", "Features/Loot/Points",
+                       "Features/Roster/AltAutoDetect", "Features/Roster/AltSync", "Features/Roster/OfficerNotes",
+                       "Features/Leadership/TrialTracker", "Features/Raids/RaiderRoster", "Features/Raids/CoreManager" }) do
+    dofile(ADDON .. "/" .. m .. ".lua")
   end
   AmazingHub.db = { settings = {}, members = {}, altLinks = {}, officerNotes = {}, trials = {}, raiders = {}, cores = {},
                 raidTracker = { sessions = {}, attendance = {}, deletedSessions = {} } }
@@ -244,7 +245,7 @@ AmazingHub.db.points = { config = { startingPoints = 100 }, standings = {
 AmazingHub.db.cores = { Main = { members = { [theirs("Cherry Arrow")] = { role = "rdps" } }, signups = { [theirs("Cherry Arrow")] = {} },
                              points = { standings = { [theirs("Cherry Arrow")] = { current = 3, earned = 3, spent = 0 } } } } }
 AmazingHub.DataCollector = nil
-dofile(ADDON .. "/Modules/DataCollector.lua")
+dofile(ADDON .. "/Core/DataCollector.lua")
 AmazingHub.DataCollector:Initialize()
 local db = AmazingHub.db
 check(db.raidTracker.attendance[""][mine("Cherry Arrow")].raids == 4 and db.raidTracker.attendance[""][theirs("Cherry Arrow")] == nil,

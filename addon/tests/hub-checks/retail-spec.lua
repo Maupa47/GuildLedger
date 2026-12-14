@@ -1,5 +1,5 @@
 -- Specs on retail (issue #166), run against the real Core/Compat.lua, Core/Utils.lua and
--- Modules/SpecChecker.lua under a stubbed retail client.
+-- Features/Raids/SpecChecker.lua under a stubbed retail client.
 --
 -- Retail has no talent tabs to count and no classic trees side by side: a character has one spec,
 -- which C_SpecializationInfo names, with its role, in the reader's language. This proves my own
@@ -63,7 +63,7 @@ C_ClassTalents = setmetatable({}, { __index = function() error("a trait tree was
 AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), SelfTest = { Register = function() end } }
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/SpecChecker.lua")
+dofile(ADDON .. "/Features/Raids/SpecChecker.lua")
 function AmazingHub:Print() end
 AmazingHub.db = { members = {} }
 check(AmazingHub.Client.isRetail, "the stub is retail")
@@ -100,7 +100,7 @@ check(SC:GetSpecLabel("Cy-Azralon") == "Blood", "a synced spec is labelled by it
 check(SC:SpecName({ specID = 9999, tree = "Sangue" }) == "Sangue", "an id the client cannot name keeps the sender's name")
 check(SC:SpecName({ tree = "Holy", points = { 41, 5, 15 } }) == "Holy" and SC:SpecName(nil) == nil,
   "a classic spec keeps its tree name")
-local roster = io.open(ADDON .. "/UI/RosterFrame.lua", "rb"):read("*a")
+local roster = io.open(ADDON .. "/Features/Roster/RosterFrame.lua", "rb"):read("*a")
 check(roster:find("AmazingHub.SpecChecker:SpecName(spec)", 1, true) ~= nil, "the roster's spec column reads the same name")
 
 -- ── 5. The inspect brings the item level (issue #184) ──────────────────

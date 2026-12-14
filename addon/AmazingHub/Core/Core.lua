@@ -56,7 +56,7 @@ local DB_DEFAULTS = {
         modules = {
             raidTracker = true,
             lootTracker = true,
-            lootMaster = true,         -- Amazing Hub: on since 0.9.0, the guild's loot system (UI/LootPack.lua)
+            lootMaster = true,         -- Amazing Hub: on since 0.9.0, the guild's loot system (Features/Loot/LootPack.lua)
             consumableChecker = false, -- Amazing Hub: posts results in chat; officers switch it on
             recruitment = false,       -- Amazing Hub: welcome lines / auto-invite; officers switch it on
             trialTracker = true,
@@ -134,7 +134,7 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
         refreshHairlines()
     end
 end)
-do -- Amazing Hub: the core events run guarded (other addons, UI/CompatGuard.lua)
+do -- Amazing Hub: the core events run guarded (other addons, Features/Compat/CompatGuard.lua)
     local raw = eventFrame.GetScript and eventFrame:GetScript("OnEvent")
     if raw then eventFrame:SetScript("OnEvent", function(...) AmazingHub:SafeCall(raw, ...) end) end
 end
@@ -202,7 +202,7 @@ function AmazingHub:ResolveGuildDB()
         AmazingHubDB._dbVersion = 2
     end
 
-    -- Amazing Hub: data the 0.6 hub saved under "<guild>-" (no realm) is copied over once (UI/PackMigrate.lua)
+    -- Amazing Hub: data the 0.6 hub saved under "<guild>-" (no realm) is copied over once (Features/Pack/PackMigrate.lua)
     if guilded and AmazingHub.PackMigrate then
         AmazingHub:SafeCall(AmazingHub.PackMigrate.MergeRealmless, AmazingHub.PackMigrate, dbKey, realmName)
     end
@@ -765,7 +765,7 @@ end
 -- Toggle the Amazing Hub window
 ----------------------------------------------------------------------
 -- A character with no guild: the guild finder went with the recruiting network (cleanup C3 step 3d), so
--- the click says why nothing opens. Guest mode (UI/Guest.lua) replaces this for a guest.
+-- the click says why nothing opens. Guest mode (Features/Roster/Guest.lua) replaces this for a guest.
 function AmazingHub:OpenGuildFinder()
     self:Print(L["|cff888888Not in a guild \226\128\148 addon inactive.|r"])
 end
@@ -854,7 +854,7 @@ end
 -- Returns (ok, errOrResult). Use for event handlers and panel refreshes.
 function AmazingHub:SafeCall(fn, ...)
     if type(fn) ~= "function" then return false end
-    local ok, err, stack -- Amazing Hub: with the stack of what failed (UI/CompatGuard.lua)
+    local ok, err, stack -- Amazing Hub: with the stack of what failed (Features/Compat/CompatGuard.lua)
     if select("#", ...) == 0 then
         ok, err = xpcall(fn, AmazingHub.WithStack)
     else
@@ -870,7 +870,7 @@ function AmazingHub:SafeCall(fn, ...)
 end
 
 -- Amazing Hub (other addons, docs/dev/archive/compat-instructions.md 9.2): the error handler that keeps the stack, a guard
--- that names its feature (and asks the self-repair ladder, UI/CompatLadder.lua, whether the feature runs), a
+-- that names its feature (and asks the self-repair ladder, Features/Compat/CompatLadder.lua, whether the feature runs), a
 -- guard for chat filters (they must return their values), and one hook on HandleModifiedItemClick for every feature.
 function AmazingHub.WithStack(e)
     local Compat = AmazingHub.Compat

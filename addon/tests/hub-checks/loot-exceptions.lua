@@ -1,6 +1,6 @@
 -- Exceptions per item (issue #335), run against the real Core/Core.lua, Core/Compat.lua,
--- Core/Utils.lua, Core/Data.lua, Modules/CoreManager.lua, Modules/RaidTracker.lua, Modules/Points.lua,
--- Modules/LootRule.lua, Modules/LootMaster.lua and UI/FeaturePanels.lua:
+-- Core/Utils.lua, Core/Data.lua, Features/Raids/CoreManager.lua, Features/Raids/RaidTracker.lua, Features/Loot/Points.lua,
+-- Features/Loot/LootRule.lua, Features/Loot/LootMaster.lua and UI/FeaturePanels.lua:
 --   * a rule's exceptions are read whole or the rule is refused;
 --   * each category is recognised from what the client says of the item (recipe, mount, bind on equip,
 --     legendary, below the loot threshold) or from the game's list (tier), and "nobody asked" only at
@@ -96,11 +96,11 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/Core/Data.lua")
-dofile(ADDON .. "/Modules/CoreManager.lua")
-dofile(ADDON .. "/Modules/RaidTracker.lua")
-dofile(ADDON .. "/Modules/Points.lua")
-dofile(ADDON .. "/Modules/LootRule.lua")
-dofile(ADDON .. "/Modules/LootMaster.lua")
+dofile(ADDON .. "/Features/Raids/CoreManager.lua")
+dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
+dofile(ADDON .. "/Features/Loot/Points.lua")
+dofile(ADDON .. "/Features/Loot/LootRule.lua")
+dofile(ADDON .. "/Features/Loot/LootMaster.lua")
 AmazingHub.db = { settings = { lootSystem = "rolls" }, members = {}, altLinks = {}, cores = {}, lootHistory = {},
   lootMaster = { awardHistory = {} }, points = {},
   raidTracker = { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" } }
@@ -535,7 +535,7 @@ local function click(text)
   b.scripts.OnClick(b)
 end
 dofile(ADDON .. "/UI/FeaturePanels.lua")
-dofile(ADDON .. "/UI/LootWindow.lua")
+dofile(ADDON .. "/Features/Loot/LootWindow.lua")
 AmazingHub.CreateRolePicker = function() return widget() end
 AmazingHub.ShowPointsFrame = function() end
 -- The editor is the Loot window's Rule tab since issue #346; the kind, the category and the

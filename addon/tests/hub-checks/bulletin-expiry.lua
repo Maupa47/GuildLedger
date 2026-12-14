@@ -1,7 +1,7 @@
 -- The bulletin on the Now tab and at login, with how long a notice lasts (issue #418), run against
 -- the real Libs/LibStub.lua, Libs/LibSerialize.lua, Core/Core.lua, Core/Compat.lua, Core/Utils.lua,
--- Modules/CommSystem.lua, Modules/SyncService.lua, Modules/Bulletin.lua, Modules/Digest.lua and the
--- data half of UI/Agora.lua under a stubbed client.
+-- Core/CommSystem.lua, Core/SyncService.lua, Features/Guild/Bulletin.lua, Features/Now/Digest.lua and the
+-- data half of Features/Now/Agora.lua under a stubbed client.
 --
 -- An officer picks how long a notice lasts when posting it: some days, or until it is removed. A
 -- notice made before #418 has no end, as "until I close it". The end (`exp`) rides inside the same
@@ -56,15 +56,15 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CommSystem.lua")
-dofile(ADDON .. "/Modules/SyncService.lua")
-dofile(ADDON .. "/Modules/Bulletin.lua")
-dofile(ADDON .. "/Modules/Digest.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
+dofile(ADDON .. "/Core/SyncService.lua")
+dofile(ADDON .. "/Features/Guild/Bulletin.lua")
+dofile(ADDON .. "/Features/Now/Digest.lua")
 AmazingHub.IsOfficer = function() return officer end
 AmazingHub.CommSystem.SendMessage = function(_, t, data) sent[#sent + 1] = { t = t, data = data } end
 AmazingHub.UI = { IsFeatureAllowed = function() return true end, GetFeature = function(_, id) return id end }
 AmazingHub.Colors = setmetatable({}, { __index = function() return { r = 1, g = 1, b = 1 } end })
-dofile(ADDON .. "/UI/Agora.lua")
+dofile(ADDON .. "/Features/Now/Agora.lua")
 local A, B, D = AmazingHub.UI.Agora, AmazingHub.Bulletin, AmazingHub.Digest
 
 local function fresh(db)

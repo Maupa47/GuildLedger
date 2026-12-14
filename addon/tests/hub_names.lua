@@ -1,5 +1,5 @@
--- One name for one player (addon/AmazingHub/UI/Names.lua) against the hub's real Points and LootMaster; the harness of
--- hub_loot.lua. Synthetic names only. Run by addon/tests/test_hub.py.
+-- One name for one player (addon/AmazingHub/Features/Roster/Names.lua) against the hub's real Points and LootMaster; the harness of
+-- hub_loot.lua. Synthetic names only. Run by addon/tests/test_hub_roster.py.
 ADDON = ADDON or "."
 
 local function check(cond, what)
@@ -41,10 +41,10 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CoreManager.lua")
-dofile(ADDON .. "/Modules/Points.lua")
-dofile(ADDON .. "/Modules/LootRule.lua")
-dofile(ADDON .. "/Modules/LootMaster.lua")
+dofile(ADDON .. "/Features/Raids/CoreManager.lua")
+dofile(ADDON .. "/Features/Loot/Points.lua")
+dofile(ADDON .. "/Features/Loot/LootRule.lua")
+dofile(ADDON .. "/Features/Loot/LootMaster.lua")
 AmazingHub.db = { settings = { lootSystem = "rolls", modules = { lootMaster = false } }, members = {}, altLinks = {},
   cores = {}, lootHistory = {}, lootMaster = { awardHistory = {} }, points = {},
   raidTracker = { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" } }
@@ -95,9 +95,9 @@ local roster = {}
 for _, g in ipairs(guild) do roster[K(g[1])] = { name = g[1], class = "MAGE", level = 60, online = true } end
 AmazingHub.Org = { Roster = function() return roster end, DB = function() return { signups = signups } end,
   MyKey = function() return K("Lead Er") end }
-local LP = dofile(ADDON .. "/UI/LootPack.lua")
-dofile(ADDON .. "/UI/LootAlts.lua")
-local N = dofile(ADDON .. "/UI/Names.lua")
+local LP = dofile(ADDON .. "/Features/Loot/LootPack.lua")
+dofile(ADDON .. "/Features/Loot/LootAlts.lua")
+local N = dofile(ADDON .. "/Features/Roster/Names.lua")
 local C, pool = AmazingHub.Compat, AmazingHub.db.points
 officer = true
 pool.config = { startingPoints = 30, cap = 90, itemCost = 30, bossAward = 10 }

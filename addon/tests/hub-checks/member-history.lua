@@ -1,6 +1,6 @@
 -- The member history (issue #425), run against the real Core/Core.lua, Core/Compat.lua, Core/Utils.lua,
--- Modules/CommSystem.lua, Modules/SyncService.lua, Modules/RosterLog.lua, Modules/MemberHistory.lua,
--- Modules/BanList.lua, Modules/PugInspector.lua and Modules/ExportImport.lua under a stubbed client.
+-- Core/CommSystem.lua, Core/SyncService.lua, Features/Roster/RosterLog.lua, Features/Roster/MemberHistory.lua,
+-- Features/Leadership/BanList.lua, Features/Groups/PugInspector.lua and Core/ExportImport.lua under a stubbed client.
 --
 -- Each member's passages (joined, left, how and by whom) and rank changes, kept past the Roster Log's
 -- 90 days, with a ceiling: from the log's live and synced events, from a diff of the whole roster
@@ -106,13 +106,13 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CommSystem.lua")
-dofile(ADDON .. "/Modules/SyncService.lua")
-dofile(ADDON .. "/Modules/RosterLog.lua")
-dofile(ADDON .. "/Modules/MemberHistory.lua")
-dofile(ADDON .. "/Modules/BanList.lua")
-dofile(ADDON .. "/Modules/PugInspector.lua")
-dofile(ADDON .. "/Modules/ExportImport.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
+dofile(ADDON .. "/Core/SyncService.lua")
+dofile(ADDON .. "/Features/Roster/RosterLog.lua")
+dofile(ADDON .. "/Features/Roster/MemberHistory.lua")
+dofile(ADDON .. "/Features/Leadership/BanList.lua")
+dofile(ADDON .. "/Features/Groups/PugInspector.lua")
+dofile(ADDON .. "/Core/ExportImport.lua")
 function AmazingHub:IsOnGuildDB() return true end
 AmazingHub.isGuilded = true
 local CS, SS, RL, MH, BL = AmazingHub.CommSystem, AmazingHub.SyncService, AmazingHub.RosterLog, AmazingHub.MemberHistory, AmazingHub.BanList

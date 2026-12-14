@@ -1,5 +1,5 @@
 -- Guild chat kept for the Guild tab (issue #124), run against the real Core/Core.lua,
--- Core/Compat.lua, Core/Utils.lua and Modules/GuildChat.lua.
+-- Core/Compat.lua, Core/Utils.lua and Features/Guild/GuildChat.lua.
 --
 -- Every line of /g, the player's own included, lands in the guild's own log, the last 200
 -- across sessions; a line the client keeps secret is skipped; Enter sends to /g.
@@ -53,7 +53,7 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/GuildChat.lua")
+dofile(ADDON .. "/Features/Guild/GuildChat.lua")
 AmazingHub.db, AmazingHub.isGuilded = {}, true
 
 local GC = AmazingHub.GuildChat
@@ -322,7 +322,7 @@ C_Club, GetClassInfo, issecretvalue, C_ChatInfo = nil, nil, nil, nil
 -- ── Wired in ────────────────────────────────────────────────────────────
 local function read(path) local f = assert(io.open(ADDON .. "/" .. path, "rb")); local t = f:read("*a"); f:close(); return t end
 local toc = read("AmazingHub.toc")
-local at, ui = toc:find("Modules\\GuildChat.lua", 1, true), toc:find("UI\\CommunityPanel.lua", 1, true)
+local at, ui = toc:find("Features\\Guild\\GuildChat.lua", 1, true), toc:find("Features\\Guild\\CommunityPanel.lua", 1, true)
 check(at and ui and at < ui, "the TOC loads the module, before the panel that shows it")
 check(read("Core/Core.lua"):find('{ "GuildChat" }', 1, true), "and it starts with the others, for every player")
 

@@ -1,6 +1,6 @@
 -- Which kinds of event the ranks below the officers create, and the dungeon's list (issue #308), run against
--- the real Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Modules/CommSystem.lua, Modules/SyncService.lua,
--- Modules/Calendar.lua and Data/ForeverDungeons.lua.
+-- the real Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Core/CommSystem.lua, Core/SyncService.lua,
+-- Features/Raids/Calendar.lua and Data/ForeverDungeons.lua.
 --
 -- Since #283 the guild chooses which ranks create events, but not which kinds: a member who may set up a
 -- dungeon run may set up a raid. The officers now tick the kinds those ranks create, stamped and published
@@ -76,9 +76,9 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CommSystem.lua")
-dofile(ADDON .. "/Modules/SyncService.lua")
-dofile(ADDON .. "/Modules/Calendar.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
+dofile(ADDON .. "/Core/SyncService.lua")
+dofile(ADDON .. "/Features/Raids/Calendar.lua")
 local CS, SS, Cal = AmazingHub.CommSystem, AmazingHub.SyncService, AmazingHub.Calendar
 CS.pendingMessages = CS.pendingMessages or {}
 local sent = {}
@@ -272,7 +272,7 @@ me = "Mem"
 sent = {}
 Cal:PublishMemberKinds()
 check(#sent == 0, "a member never sends it")
-local _, resends = read("Modules/CommSystem.lua"):gsub("AmazingHub%.Calendar:PublishMemberKinds%(%)", "")
+local _, resends = read("Core/CommSystem.lua"):gsub("AmazingHub%.Calendar:PublishMemberKinds%(%)", "")
 check(resends == 2, "on the officers' regular sync and in their answer to a request, next to the ranks")
 
 -- ── 8. The dungeon's list ───────────────────────────────────────────────────
@@ -286,7 +286,7 @@ check(same({ list[1], list[2], list[3], list[4] },
 for _, name in ipairs(list) do check(name ~= "Manor Mistmantle", "a map with no boss to clear is no night to book") end
 check(#list == 16 and list[5] == "Scholomance" and list[16] == "The Deadmines",
   "then the classic ones, as the guild website offers them (#491)")
-local panel = read("UI/CalendarPanel.lua")
+local panel = read("Features/Raids/CalendarPanel.lua")
 check(panel:find("CAL():DungeonChoices()", 1, true) and panel:find('L["Other (type a name)"]', 1, true),
   "the editor's picker is that list and Other, typed")
 check(panel:find("CAL():MayCreateKind(p.kind)", 1, true) and panel:find("CAL():CreatableKinds()", 1, true),

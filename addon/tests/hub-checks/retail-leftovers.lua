@@ -1,5 +1,5 @@
 -- What was left of TBC content where the game has none (issue #184), run against the real Core files,
--- Modules/Resistances.lua, Modules/DataCollector.lua, Modules/ExportImport.lua and the slash router
+-- Features/Raids/Resistances.lua, Core/DataCollector.lua, Core/ExportImport.lua and the slash router
 -- under a stubbed retail client, a WoW: Forever one and a TBC Anniversary one.
 --
 -- Attunements and consumables are absent outside Anniversary and resistance gear is gone from retail
@@ -67,9 +67,9 @@ local function load(game)
   dofile(ADDON .. "/Core/Utils.lua")
   function AmazingHub:IsOfficer() return true end
   AmazingHub.db = { settings = { modules = {} }, members = {}, raidTracker = {} }
-  dofile(ADDON .. "/Modules/DataCollector.lua")
-  dofile(ADDON .. "/Modules/Resistances.lua")
-  dofile(ADDON .. "/Modules/ExportImport.lua")
+  dofile(ADDON .. "/Core/DataCollector.lua")
+  dofile(ADDON .. "/Features/Raids/Resistances.lua")
+  dofile(ADDON .. "/Core/ExportImport.lua")
   dofile(ADDON .. "/Core/Commands.lua")
   local DC = AmazingHub.DataCollector
   DC.CollectGear = function() return {}, false end
@@ -173,7 +173,7 @@ local function src(path)
   f:close()
   return s
 end
-local audit = src("UI/AuditPanel.lua")
+local audit = src("Features/Raids/AuditPanel.lua")
 check(audit:find("local hasAttune, hasCons = AmazingHub.AttunementTracker ~= nil, AmazingHub.ConsumableChecker ~= nil", 1, true)
   and audit:find("if hasAttune then\n?%s*targetBtn = UI:CreateButton") and audit:find('if hasAttune then hcol(L["ATTUNE"]', 1, true)
   and audit:find('if hasCons then hcol(L["CONSUMES"]', 1, true),
@@ -188,9 +188,9 @@ check(fp:find('if AmazingHub.AttunementTracker then[^\n]*\n%s*local hAtt')
   and fp:find("if AmazingHub.AttunementTracker then%s*local attColor = progress.attDelta")
   and fp:find("if AmazingHub.AttunementTracker then%s*local noProgText"),
   "the trials list shows attunements only with the tracker: its header, a trial's progress and the dash")
-check(src("UI/CorePanel.lua"):find('if AmazingHub.ConsumableChecker then\n?%s*penFields%[#penFields %+ 1%] = { key = "NO_CONSUMES"'),
+check(src("Features/Raids/CorePanel.lua"):find('if AmazingHub.ConsumableChecker then\n?%s*penFields%[#penFields %+ 1%] = { key = "NO_CONSUMES"'),
   "a core's penalties offer consumables only with the checker")
-local md = src("UI/MemberDetail.lua")
+local md = src("Features/Roster/MemberDetail.lua")
 check(md:find("if AmazingHub.AttunementTracker then%s*local attColor") and
   md:find('(AmazingHub.AttunementTracker and L["Linked chars share attunements account-wide."])', 1, true),
   "a member's trial and linked characters name attunements only with the tracker")

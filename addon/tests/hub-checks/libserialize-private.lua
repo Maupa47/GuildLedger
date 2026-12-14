@@ -1,6 +1,6 @@
 -- Amazing Hub serializes with its own LibSerialize (issue #87), run against the real Libs/LibStub.lua,
--- Libs/LibSerialize.lua, Core/Core.lua, Core/Compat.lua, Modules/CommSystem.lua and
--- Modules/SyncService.lua.
+-- Libs/LibSerialize.lua, Core/Core.lua, Core/Compat.lua, Core/CommSystem.lua and
+-- Core/SyncService.lua.
 --
 -- LibStub hands every addon the highest minor of a library. DBM-Core embeds LibSerialize 6,
 -- whose number writer starts with `1 / num` to spot -0, and WoW: Forever raises on any division
@@ -83,8 +83,8 @@ Enum = { SendAddonMessageResult = {} }
 AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), VERSION = "test" }
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
-dofile(ADDON .. "/Modules/CommSystem.lua")
-dofile(ADDON .. "/Modules/SyncService.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
+dofile(ADDON .. "/Core/SyncService.lua")
 local sent = {}
 AmazingHub.CommSystem.SendMessage = function(_, t, data) sent[#sent + 1] = { t = t, data = data } end
 AmazingHub.db = { sync = {} }

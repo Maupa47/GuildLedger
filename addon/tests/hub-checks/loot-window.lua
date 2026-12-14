@@ -315,10 +315,10 @@ end
 -- ── 2. The Loot window ──────────────────────────────────────────────────
 local officer = true
 local function loadModules()
-  dofile(ADDON .. "/Modules/CoreManager.lua")
-  dofile(ADDON .. "/Modules/Points.lua")
-  dofile(ADDON .. "/Modules/LootRule.lua")
-  dofile(ADDON .. "/Modules/LootMaster.lua")
+  dofile(ADDON .. "/Features/Raids/CoreManager.lua")
+  dofile(ADDON .. "/Features/Loot/Points.lua")
+  dofile(ADDON .. "/Features/Loot/LootRule.lua")
+  dofile(ADDON .. "/Features/Loot/LootMaster.lua")
   AmazingHub.db = { settings = { lootSystem = "rolls", modules = {} }, members = {}, altLinks = {}, cores = {},
     lootHistory = {}, lootMaster = { awardHistory = {} }, points = {},
     raidTracker = { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" } }
@@ -330,9 +330,9 @@ local function loadModules()
   AmazingHub.LootMasterStatus = function() return "Master Loot: Lead" end   -- Core/Commands.lua's
   dofile(ADDON .. "/UI/FeaturePanels.lua")
   dofile(ADDON .. "/UI/SettingsPanel.lua")
-  dofile(ADDON .. "/UI/LootWindow.lua")
-  dofile(ADDON .. "/UI/PointsPanel.lua")
-  dofile(ADDON .. "/UI/CorePanel.lua")
+  dofile(ADDON .. "/Features/Loot/LootWindow.lua")
+  dofile(ADDON .. "/Features/Loot/PointsPanel.lua")
+  dofile(ADDON .. "/Features/Raids/CorePanel.lua")
   AmazingHub.CreateRolePicker = function(_, parent) return newFrame("Frame", parent) end
   UI_OPENED = nil
   AmazingHub.UI.OpenWindow = function(_, id, sub, filter) UI_OPENED = { id, sub, filter } return true end
@@ -555,15 +555,23 @@ local function lootTab(UI)
     return src
   end
   local WRITES = {
-    { "SetLootSetting(", "UI/LootWindow.lua" }, { "SetLootSystem(", "UI/LootWindow.lua" },
-    { "SetConfigKey(", "UI/PointsPanel.lua" }, { "Points:SetMode(", "UI/PointsPanel.lua" },
-    { "P:SetMode(", "UI/PointsPanel.lua" }, { "wishlistOnlyMode", "UI/LootWindow.lua" },
+    { "SetLootSetting(", "Features/Loot/LootWindow.lua" }, { "SetLootSystem(", "Features/Loot/LootWindow.lua" },
+    { "SetConfigKey(", "Features/Loot/PointsPanel.lua" }, { "Points:SetMode(", "Features/Loot/PointsPanel.lua" },
+    { "P:SetMode(", "Features/Loot/PointsPanel.lua" }, { "wishlistOnlyMode", "Features/Loot/LootWindow.lua" },
   }
   local uiFiles = {}
-  for line in io.popen('ls "' .. ADDON .. '/UI"'):lines() do uiFiles[#uiFiles + 1] = "UI/" .. line end
+  -- Amazing Hub, cleanup C4a: the files that were in UI/ before they moved into folders by feature are the TOC's
+  -- "# UI" part, its Data\ files left out (90 of them).
+  local inUI = false
+  for line in io.lines(ADDON .. "/AmazingHub.toc") do
+    line = line:gsub("\r$", "")
+    if line == "# UI" then inUI = true
+    elseif inUI and line:match("%.lua$") and not line:match("^Data\\") then uiFiles[#uiFiles + 1] = line:gsub("\\", "/") end
+  end
+  check(#uiFiles == 90, "the files once in UI/ are all read: " .. #uiFiles)
   for _, w in ipairs(WRITES) do
     for _, path in ipairs(uiFiles) do
-      if path ~= w[2] and path ~= "UI/LootPack.lua" and path ~= "UI/LootScreens.lua" then   -- Amazing Hub: LootPack saves no setting; LootScreens draws the Rules tab in place of LootWindow
+      if path ~= w[2] and path ~= "Features/Loot/LootPack.lua" and path ~= "Features/Loot/LootScreens.lua" then   -- Amazing Hub: LootPack saves no setting; LootScreens draws the Rules tab in place of LootWindow
         check(not read(path):find(w[1], 1, true), w[1] .. " is written from " .. w[2] .. " alone, not " .. path)
       end
     end
@@ -667,7 +675,7 @@ local function lootTable()
   check(shows(f, "Nobody has it on a list: open a roll."), "the decision says what to do")
   -- No setting lives in the table any more: the wishlist council and the disenchanter are the Rule tab's.
   check(not shows(f, "Wishlist Council") and #buttons(f, ">") == 0, "no wishlist-council box and no disenchanter picker")
-  local src = assert(io.open(ADDON .. "/Modules/LootMaster.lua", "rb")):read("*a")
+  local src = assert(io.open(ADDON .. "/Features/Loot/LootMaster.lua", "rb")):read("*a")
   check(not src:find('SaveCfgKey("wishlistOnlyMode"', 1, true), "nothing in the loot master writes the wishlist-only switch any more")
 
   -- A roll: the candidates in the rule's order, and why.

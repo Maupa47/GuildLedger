@@ -108,11 +108,11 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Data.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/RaidTracker.lua")
-dofile(ADDON .. "/Modules/WishlistSystem.lua")
-dofile(ADDON .. "/Modules/LootRule.lua")
-dofile(ADDON .. "/Modules/CompanionImport.lua")
-dofile(ADDON .. "/Modules/SiteLoot.lua")
+dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
+dofile(ADDON .. "/Features/Loot/WishlistSystem.lua")
+dofile(ADDON .. "/Features/Loot/LootRule.lua")
+dofile(ADDON .. "/Features/Web/CompanionImport.lua")
+dofile(ADDON .. "/Features/Web/SiteLoot.lua")
 AmazingHub.UI = setmetatable({
   GetFeature = function() return nil end,
   CreateButton = function(_, _, t) local b = widget({ label = tostring(t) }); rec.buttons[#rec.buttons + 1] = b; return b end,

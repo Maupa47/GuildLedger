@@ -1,5 +1,5 @@
--- The loot rule (issue #333), run against the real Core/Core.lua, Modules/CoreManager.lua,
--- Modules/LootRule.lua and Modules/LootMaster.lua:
+-- The loot rule (issue #333), run against the real Core/Core.lua, Features/Raids/CoreManager.lua,
+-- Features/Loot/LootRule.lua and Features/Loot/LootMaster.lua:
 --   * every loot system of before, with every combination of the loot settings it read, is a
 --     ready-made rule that puts any set of rollers in the order the code of before did;
 --   * the Master Loot window and the roll's end read the same order;
@@ -57,9 +57,9 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CoreManager.lua")
-dofile(ADDON .. "/Modules/LootRule.lua")
-dofile(ADDON .. "/Modules/LootMaster.lua")
+dofile(ADDON .. "/Features/Raids/CoreManager.lua")
+dofile(ADDON .. "/Features/Loot/LootRule.lua")
+dofile(ADDON .. "/Features/Loot/LootMaster.lua")
 AmazingHub.db = { settings = { lootSystem = "rolls" }, members = {}, altLinks = {}, cores = {}, lootHistory = {},
   lootMaster = { awardHistory = {} },
   raidTracker = { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" } }

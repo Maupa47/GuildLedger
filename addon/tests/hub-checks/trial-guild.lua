@@ -1,5 +1,5 @@
 -- The guild's trial (issue #249), run against the real Core/Core.lua, Core/Compat.lua, Core/Utils.lua,
--- Modules/CommSystem.lua, Modules/SyncService.lua, Modules/RosterLog.lua and Modules/TrialTracker.lua.
+-- Core/CommSystem.lua, Core/SyncService.lua, Features/Roster/RosterLog.lua and Features/Leadership/TrialTracker.lua.
 --
 -- A trial lasted 30 days, hard-coded, was added by hand, and at its end was stamped "expired" on the
 -- client that noticed. Now the length is the guild's (1 to 90 whole days, 30 until an officer chooses,
@@ -110,10 +110,10 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CommSystem.lua")
-dofile(ADDON .. "/Modules/SyncService.lua")
-dofile(ADDON .. "/Modules/RosterLog.lua")
-dofile(ADDON .. "/Modules/TrialTracker.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
+dofile(ADDON .. "/Core/SyncService.lua")
+dofile(ADDON .. "/Features/Roster/RosterLog.lua")
+dofile(ADDON .. "/Features/Leadership/TrialTracker.lua")
 function AmazingHub:IsOnGuildDB() return true end   -- the loaded db is this guild's: Core resolves it at login
 local CS, SS, RL, TT = AmazingHub.CommSystem, AmazingHub.SyncService, AmazingHub.RosterLog, AmazingHub.TrialTracker
 CS.pendingMessages = CS.pendingMessages or {}

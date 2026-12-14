@@ -117,7 +117,7 @@ local function load(retail)
   function AmazingHub:IsOfficer() return true end
   AmazingHub.db = { settings = { modules = {} }, members = {}, lootHistory = {} }
   AmazingHub.CommSystem = { SendMessage = function(_, t, data) sent[#sent + 1] = { t = t, data = data } end }
-  dofile(ADDON .. "/Modules/WishlistSystem.lua")
+  dofile(ADDON .. "/Features/Loot/WishlistSystem.lua")
 end
 
 local function fire(event, ...)

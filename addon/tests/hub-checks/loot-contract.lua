@@ -1,7 +1,7 @@
 -- The addon reads what the site emits (amazinghub-web#516), run against the real Core/Core.lua,
--- Core/Compat.lua, Core/Utils.lua, Core/Data.lua, Modules/CoreManager.lua, Modules/RaidTracker.lua,
--- Modules/Points.lua, Modules/LootRule.lua, Modules/LootMaster.lua, Modules/CompanionImport.lua and
--- Modules/RaidPlan.lua, with the rules the site's fourteen ready-made models emit at their default
+-- Core/Compat.lua, Core/Utils.lua, Core/Data.lua, Features/Raids/CoreManager.lua, Features/Raids/RaidTracker.lua,
+-- Features/Loot/Points.lua, Features/Loot/LootRule.lua, Features/Loot/LootMaster.lua, Features/Web/CompanionImport.lua and
+-- Features/Raids/RaidPlan.lua, with the rules the site's fourteen ready-made models emit at their default
 -- answers (hub-checks/data/loot-rule-models.json, written from apps/web/lib/loot-rule-models.ts):
 --   * every model reads whole and a small roll ends in the order the model documents: since issue #337
 --     the rare systems too (SR+, karma, Suicide Kings, zero-sum, a summed score), each with the effects
@@ -100,16 +100,16 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/Core/Data.lua")
-dofile(ADDON .. "/Modules/CoreManager.lua")
-dofile(ADDON .. "/Modules/RaidTracker.lua")
-dofile(ADDON .. "/Modules/Points.lua")
-dofile(ADDON .. "/Modules/LootRule.lua")
-dofile(ADDON .. "/Modules/LootMaster.lua")
-dofile(ADDON .. "/Modules/LootCouncil.lua")
-dofile(ADDON .. "/Modules/LootTracker.lua")
+dofile(ADDON .. "/Features/Raids/CoreManager.lua")
+dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
+dofile(ADDON .. "/Features/Loot/Points.lua")
+dofile(ADDON .. "/Features/Loot/LootRule.lua")
+dofile(ADDON .. "/Features/Loot/LootMaster.lua")
+dofile(ADDON .. "/Features/Loot/LootCouncil.lua")
+dofile(ADDON .. "/Features/Loot/LootTracker.lua")
 dofile(ADDON .. "/Libs/LibDeflate.lua")
-dofile(ADDON .. "/Modules/CompanionImport.lua")
-dofile(ADDON .. "/Modules/RaidPlan.lua")
+dofile(ADDON .. "/Features/Web/CompanionImport.lua")
+dofile(ADDON .. "/Features/Raids/RaidPlan.lua")
 AmazingHub.db = { settings = { lootSystem = "rolls" }, members = {}, altLinks = {}, cores = {}, lootHistory = {},
   lootMaster = { awardHistory = {} }, points = {},
   raidTracker = { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" } }

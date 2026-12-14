@@ -1,5 +1,5 @@
 -- The Iniciar raide button on screen (issue #400; the site's #603, spec 115): the owner's prompt, the Now tab's next
--- raid and the Web tab, run against the real UI/WebPanel.lua, UI/Agora.lua, Helpers and CompanionImport on
+-- raid and the Web tab, run against the real Features/Web/WebPanel.lua, Features/Now/Agora.lua, Helpers and CompanionImport on
 -- hub-checks/dashboard-layout.lua's stub frames (a method the stub does not know raises) under a WoW: Forever client.
 -- One label and one gate in all three: the step's label, greyed with the reason under it while it cannot run, never
 -- hidden in the prompt; "Raid ready" closes the prompt and is a state elsewhere; the Now tab shows the button only
@@ -65,9 +65,9 @@ LibStub = setmetatable({
   end,
 })
 dofile(ADDON .. "/Libs/LibDeflate.lua")
-dofile(ADDON .. "/Modules/CompanionExport.lua")
-dofile(ADDON .. "/Modules/CompanionImport.lua")
-dofile(ADDON .. "/UI/WebPanel.lua")
+dofile(ADDON .. "/Features/Web/CompanionExport.lua")
+dofile(ADDON .. "/Features/Web/CompanionImport.lua")
+dofile(ADDON .. "/Features/Web/WebPanel.lua")
 local Import, UI = AmazingHub.CompanionImport, AmazingHub.UI
 check(AmazingHub.Client.game == "FOREVER" and AmazingHub.Compat.PlayerName() == "Chaupa Costa", "the stub is Chaupa Costa on WoW: Forever")
 check(type(UI.CreateRaidStepper) == "function" and type(AmazingHub.ShowRaidPrompt) == "function", "the button and the prompt exist")

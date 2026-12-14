@@ -1,5 +1,5 @@
 -- Who may send what (issue #78), run against the real Core/Core.lua, Core/Compat.lua,
--- Core/Utils.lua and Modules/CommSystem.lua.
+-- Core/Utils.lua and Core/CommSystem.lua.
 --
 -- Officer-authored messages were believed from anybody who could reach the addon prefix: a
 -- welcome claim or intent (suppress a new member's welcome, win the tie-break), the loot
@@ -64,7 +64,7 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CommSystem.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
 local CS = AmazingHub.CommSystem
 CS.pendingMessages = CS.pendingMessages or {}
 check(AmazingHub:IsOfficer() and AmazingHub:IsOfficerByName(OFFICER) and not AmazingHub:IsOfficerByName(MEMBER),
@@ -146,10 +146,10 @@ check(sentBefore == 0 and AmazingHub.Recruitment == nil and AmazingHub.RecruitEn
 -- The guild master is the only officer and a member broadcasts over GUILD: the member's data is
 -- stored, the member reads as having the addon, and the Now tab has a last sync. Being the only
 -- officer was never the cause of "sync does nothing"; the drops on the way were silent.
-dofile(ADDON .. "/Modules/DataCollector.lua")
+dofile(ADDON .. "/Core/DataCollector.lua")
 AmazingHub.UI = { IsFeatureAllowed = function() return true end, GetFeature = function(_, id) return id end }
 AmazingHub.Colors = setmetatable({}, { __index = function() return { r = 1, g = 1, b = 1 } end })
-dofile(ADDON .. "/UI/Agora.lua")
+dofile(ADDON .. "/Features/Now/Agora.lua")
 local A = AmazingHub.UI.Agora
 for i = #ROSTER, 1, -1 do ROSTER[i] = nil end
 ROSTER[1], ROSTER[2] = { "Bishop Who", 0 }, { MEMBER, 5 }

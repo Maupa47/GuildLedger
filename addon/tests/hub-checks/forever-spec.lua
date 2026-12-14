@@ -1,5 +1,5 @@
 -- The talent tree on WoW: Forever (issue #41), run against the real Core/Core.lua,
--- Core/Compat.lua, Core/Utils.lua and Modules/SpecChecker.lua under a stubbed client.
+-- Core/Compat.lua, Core/Utils.lua and Features/Raids/SpecChecker.lua under a stubbed client.
 --
 -- Forever has no talent tabs. Each class is one trait tree with the three classic trees
 -- side by side in it, so a Restoration shaman published no spec at all and the site made
@@ -43,7 +43,7 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/SpecChecker.lua")
+dofile(ADDON .. "/Features/Raids/SpecChecker.lua")
 local SpecChecker = AmazingHub.SpecChecker
 AmazingHub.db = { members = {} }
 

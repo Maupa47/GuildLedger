@@ -1,7 +1,7 @@
 -- Somebody with alts removed or gone (issue #426), run against the real Core/Core.lua, Core/Compat.lua,
--- Core/Utils.lua, Modules/CommSystem.lua, Modules/SyncService.lua, Modules/AltSync.lua,
--- Modules/GuildManager.lua, Modules/RosterLog.lua, Modules/BanList.lua, Modules/BulkActions.lua and
--- Modules/AltDeparture.lua, with several clients on one guild channel.
+-- Core/Utils.lua, Core/CommSystem.lua, Core/SyncService.lua, Features/Roster/AltSync.lua,
+-- Features/Leadership/GuildManager.lua, Features/Roster/RosterLog.lua, Features/Leadership/BanList.lua, Features/Leadership/BulkActions.lua and
+-- Features/Roster/AltDeparture.lua, with several clients on one guild channel.
 --
 -- Removing a main with two alts asks the officer who removed them (and only them) about the two, by name
 -- in class colour; "Remove them too" queues the two in Bulk actions and never calls the protected API;
@@ -112,14 +112,14 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Data.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CommSystem.lua")
-dofile(ADDON .. "/Modules/SyncService.lua")
-dofile(ADDON .. "/Modules/AltSync.lua")
-dofile(ADDON .. "/Modules/GuildManager.lua")
-dofile(ADDON .. "/Modules/RosterLog.lua")
-dofile(ADDON .. "/Modules/BanList.lua")
-dofile(ADDON .. "/Modules/BulkActions.lua")
-dofile(ADDON .. "/Modules/AltDeparture.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
+dofile(ADDON .. "/Core/SyncService.lua")
+dofile(ADDON .. "/Features/Roster/AltSync.lua")
+dofile(ADDON .. "/Features/Leadership/GuildManager.lua")
+dofile(ADDON .. "/Features/Roster/RosterLog.lua")
+dofile(ADDON .. "/Features/Leadership/BanList.lua")
+dofile(ADDON .. "/Features/Leadership/BulkActions.lua")
+dofile(ADDON .. "/Features/Roster/AltDeparture.lua")
 AmazingHub.CommSystem.pendingMessages = {}
 AmazingHub.RecordError = function(_, e) errors[#errors + 1] = tostring(e) end
 local CS, SS, AS, BL, BA, AD, RL = AmazingHub.CommSystem, AmazingHub.SyncService, AmazingHub.AltSync, AmazingHub.BanList,

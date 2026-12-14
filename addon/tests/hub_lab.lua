@@ -1,7 +1,7 @@
 -- The compatibility lab (addon/AmazingHubDev/Lab.lua, compat-instructions.md 10) on a fake addon list:
 -- a run switches on exactly the pack, BugSack and the set with dependencies; the smoke run records what each
 -- step left; done gives a verdict; bisect halves a bad set; restore brings the admin's list back exactly.
--- Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
+-- Run by addon/tests/test_hub_compat.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
 local function check(cond, what)

@@ -352,7 +352,7 @@ local function handleCommand(msg)
             AmazingHub:OpenGuildFinder()
         end
     elseif msg == "map" or msg == "guildmap" then
-        -- Anyone: open the world map, where GuildLedger draws the guild (UI/LedgerPanel.lua).
+        -- Anyone: open the world map, where GuildLedger draws the guild (Features/Ledger/LedgerPanel.lua).
         if AmazingHub.ToggleGuildMap then AmazingHub:ToggleGuildMap() end
     elseif msg == "pug" then
         -- Anyone: classify the current party/raid against what AmazingHub knows.
@@ -385,7 +385,7 @@ local function handleCommand(msg)
         else
             AmazingHub:Print("Resistance scan unavailable.")
         end
-    elseif msg == "compat" or msg:match("^compat%s") then -- Amazing Hub: other addons (UI/CompatGuard.lua)
+    elseif msg == "compat" or msg:match("^compat%s") then -- Amazing Hub: other addons (Features/Compat/CompatGuard.lua)
         if AmazingHub.CompatGuard then AmazingHub.CompatGuard.Command((msg:gsub("^compat%s*", ""))) end
     elseif msg == "lab" or msg:match("^lab%s") then -- Amazing Hub: the compatibility lab, developer addon only (AmazingHubDev/Lab.lua)
         if type(AmazingHubDevLab) == "table" then AmazingHubDevLab.Command((msg:gsub("^lab%s*", ""))) else AmazingHub:Print("The lab is part of the developer addon, which is not installed.") end

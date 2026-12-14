@@ -1,4 +1,4 @@
--- The tour (addon/AmazingHub/UI/Tour.lua): a guided first look the player has to go through. Its steps and their
+-- The tour (addon/AmazingHub/Features/Tour/Tour.lua): a guided first look the player has to go through. Its steps and their
 -- order, the gold frame on the step's feature and the box jumping beside it, the steps the player does
 -- themselves (search, tabs, My sign-up), no close button the first time, pause and resume with the window,
 -- the way out of a stuck step, once per account, /amazing tour and /amazing tour skip. Fake frames.
@@ -107,7 +107,7 @@ local cmd = {}
 SlashCmdList = { AMAZINGHUB = function(msg) cmd[#cmd + 1] = msg end }
 AmazingHubDB = {}
 
-local Tour = dofile(ADDON .. "/UI/Tour.lua")
+local Tour = dofile(ADDON .. "/Features/Tour/Tour.lua")
 local function ids()
   local out = {}
   for _, s in ipairs(Tour.Steps()) do out[#out + 1] = s.id end

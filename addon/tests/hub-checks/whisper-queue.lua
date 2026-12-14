@@ -326,7 +326,7 @@ LD.DecompressDeflate = function(_, s) return s end
 AmazingHub.State = AmazingHub.State or {}
 AmazingHub.State.comm = AmazingHub.State.comm or {}
 AmazingHub.PREFIX = AmazingHub.PREFIX or "AmazingHub"
-dofile(ADDON .. "/Modules/CommSystem.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
 local CS = AmazingHub.CommSystem
 local got = {}
 AmazingHub.RecipeTracker = { HandleIncoming = function(_, from, data) got[#got + 1] = { from = from, data = data } end }

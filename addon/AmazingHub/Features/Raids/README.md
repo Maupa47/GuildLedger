@@ -1,0 +1,27 @@
+# Raids
+
+The Raids tab. Members sign up for the week's raids (Organisation > My sign-up); officers plan the week (pool, draft,
+the solver that fills the groups), publish it, run the raid night and close it. Also the hub's calendar and events,
+cores, raiders, attendance, readiness and raid tools, and a card on the screen when something about the raids needs you
+(RaidNews).
+
+**Files, in load order**: the original hub's `CoreManager.lua`, `RaidTracker.lua`, `RaiderRoster.lua`, `GearAudit.lua`,
+`Readiness.lua`, `Resistances.lua`, `RaidPlan.lua`, `Calendar.lua`, `GameCalendar.lua`, `RaidTools.lua`,
+`ConsumableChecker.lua`, `SpecChecker.lua`, `RaidPlanPanel.lua`, `RaiderPanel.lua`, `CalendarPanel.lua`,
+`CorePanel.lua`, `AuditPanel.lua`, `RaidToolsPanel.lua`, `RaidHUD.lua`; ours `OrgSolver.lua`, `Org.lua`, `OrgPool.lua`,
+`OrgPlan.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgWeek.lua`, `OrgNight.lua`, `OrgPanel.lua`, `RaidFixes.lua`,
+`RaidNews.lua`.
+
+**Saved data** (in `AmazingHubDB`, per guild unless said): `cores`, `raidTracker`, `raiders`, `calendar`,
+`attendancePenalties`, `raidLeaderRanks`, `consumableChecks`, and `org` (inside it: `signups`, `mine`, `receipts`,
+`plans`, `news` and the `cfgDoc`, `leadsDoc`, `guestsDoc`, `statsDoc` revisions); account-wide `AmazingHubDB.orgMine`.
+Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
+
+**Messages**: hub sync domains `org` (sign-ups, plan, answers, stats: `shared/schema.md` 5b), `event` (calendar),
+`guildcfg`; comm types `RAID_DATA`, `RAID_DELETE`, `RR`.
+
+**Checks**: `docs/dev/INGAME_TESTS.md`: Raid organisation O1 to O5, Raid evening (O6), Sign-up round 2. `SMOKE_TEST.md`
+steps 10 to 12. Tests: `addon/tests/test_hub_raids.py`.
+
+The raid night's Invite button uses the website link's stepper (`Features/Web/`); cleanup C4b (Raids, last) untangles
+that.

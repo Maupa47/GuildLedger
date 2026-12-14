@@ -82,13 +82,13 @@ local function load(retail)
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Utils.lua")
   AmazingHub.db = { settings = { modules = {} }, members = {}, sync = { rev = {} } }
-  dofile(ADDON .. "/Modules/SyncService.lua")
+  dofile(ADDON .. "/Core/SyncService.lua")
   AmazingHub.SyncService:Initialize()
   AmazingHub.SyncService.Publish = function(_, dom, act, data, opts)
     published[#published + 1] = { dom = dom, act = act, data = data, rev = opts and opts.rev }
     return "id"
   end
-  dofile(ADDON .. "/Modules/Points.lua")
+  dofile(ADDON .. "/Features/Loot/Points.lua")
 end
 
 local function said(text) return table.concat(printed, "\n"):find(text, 1, true) ~= nil end
@@ -143,7 +143,7 @@ check(P:KeyOf("Ana-Gallywix") == "Ana-Gallywix" and P:KeyOf("Bob") == "Bob-TolBa
 check(P:ApplyDecay(50) == 4 and P:Get("Ana-Gallywix") == 15, "decay takes its share of everyone")
 
 -- ── 3. The standings export and the verbs ─────────────────────────────
-dofile(ADDON .. "/Modules/ExportImport.lua")
+dofile(ADDON .. "/Core/ExportImport.lua")
 local Ex = AmazingHub.Exporter
 check(Ex:Has("standings"), "the DKP export is on retail")
 check((Ex:Build("standings", "csv") or ""):find("Ana-Gallywix", 1, true), "and lists the standings")

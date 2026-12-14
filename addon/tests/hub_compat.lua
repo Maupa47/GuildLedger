@@ -1,8 +1,8 @@
 -- Other addons, K3/K4 (docs/dev/archive/compat-instructions.md 9): the guards in the real Core/Core.lua and
 -- Core/Compat.lua
--- (our patches, docs/dev/archive/HUB_PATCHES.md), the black box (UI/CompatGuard.lua), the self-repair ladder
--- (UI/CompatLadder.lua) and the launcher (UI/CompatLauncher.lua), on a stubbed client.
--- Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
+-- (our patches, docs/dev/archive/HUB_PATCHES.md), the black box (Features/Compat/CompatGuard.lua), the self-repair ladder
+-- (Features/Compat/CompatLadder.lua) and the launcher (Features/Compat/CompatLauncher.lua), on a stubbed client.
+-- Run by addon/tests/test_hub_compat.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
 local function check(cond, what)
@@ -82,9 +82,9 @@ AmazingHub.State = AmazingHub.State or {}
 AmazingHub.State.errors = AmazingHub.State.errors or {}
 local printed = {}
 function AmazingHub:Print(m) printed[#printed + 1] = m end
-dofile(ADDON .. "/UI/CompatGuard.lua")
-dofile(ADDON .. "/UI/CompatLadder.lua")
-dofile(ADDON .. "/UI/CompatLauncher.lua")
+dofile(ADDON .. "/Features/Compat/CompatGuard.lua")
+dofile(ADDON .. "/Features/Compat/CompatLadder.lua")
+dofile(ADDON .. "/Features/Compat/CompatLauncher.lua")
 local G, Ladder = AmazingHub.CompatGuard, AmazingHub.Ladder
 AmazingHubDB = {}
 
@@ -93,6 +93,18 @@ local function has(text)
     if r.msg:find(text, 1, true) then return r end
   end
 end
+
+-- ── 0. Which hub file failed: its name, at any depth of folders (cleanup C4a moved files one or two folders down) ──
+check(G.FeatureOf("[Interface/AddOns/AmazingHub/UI/Window.lua]:9: in function <x>") == "Window", "a file in UI/")
+check(G.FeatureOf("[Interface/AddOns/AmazingHub/Features/Raids/AuditPanel.lua]:68: in function "
+  .. "<Interface/AddOns/AmazingHub/Features/Raids/AuditPanel.lua:67>") == "AuditPanel", "a file in Features/<Name>/")
+check(G.FeatureOf("Interface\\AddOns\\AmazingHub\\Features\\Loot\\UI\\LootCouncil.lua:5: oops") == "LootCouncil",
+  "a panel one folder further down, with backslashes")
+check(G.FeatureOf(nil, "Interface/AddOns/AmazingHub/UI/Style/StyleKit.lua:3: x") == "StyleKit", "from the message")
+check(G.FeatureOf("[Interface/AddOns/FarmHud/FarmHud.lua]:803: in function <y>\n"
+  .. "[Interface/AddOns/AmazingHub/Core/Utils.lua]:1: in function <z>") == "Utils", "the first hub line, not another addon")
+check(G.FeatureOf("[Interface/AddOns/FarmHud/FarmHud.lua]:803") == "unknown", "no hub file: unknown")
+check(G.FeatureOf("[Interface/AddOns/AmazingHubDev/Kit.lua]:1") == "unknown", "the developer addon is not the hub")
 
 -- ── 1. SafeCall keeps the stack and saves the record ───────────────────
 local ok, err = AmazingHub:SafeCall(function() error("boom 42 at \"Bob\"") end)

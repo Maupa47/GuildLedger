@@ -1,4 +1,4 @@
--- Raids on retail (issue #166), run against the real Core files and Modules/RaidTracker.lua under a
+-- Raids on retail (issue #166), run against the real Core files and Features/Raids/RaidTracker.lua under a
 -- stubbed retail client and a stubbed WoW: Forever one.
 --
 -- Retail raids are flex (10 to 30) on Normal and Heroic and 20 on Mythic, and a size says nothing
@@ -47,7 +47,7 @@ local function load(retail)
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Utils.lua")
   AmazingHub.db = { settings = { modules = {} }, members = {}, raidTracker = { sessions = {} } }
-  dofile(ADDON .. "/Modules/RaidTracker.lua")
+  dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
   return AmazingHub.RaidTracker
 end
 
@@ -105,7 +105,7 @@ printed = {}
 local okSecret, errSecret = pcall(RT.StartSession, RT, 2912)
 type = realType
 check(okSecret, "a secret difficulty name does not raise: " .. tostring(errSecret))
-local rtSrc = io.open(ADDON .. "/Modules/RaidTracker.lua", "rb"):read("*a")
+local rtSrc = io.open(ADDON .. "/Features/Raids/RaidTracker.lua", "rb"):read("*a")
 local guard, compare = rtSrc:find("IsSecret(difficultyName)", 1, true), rtSrc:find('difficultyName ~= ""', 1, true)
 check(guard and compare and guard < compare, "the secret check comes before the name is compared")
 check(table.concat(printed, " "):find("The Voidspire", 1, true) ~= nil, "and the session still starts")
@@ -164,7 +164,7 @@ AmazingHub.CoreManager = { CoreForGroup = function() return "Core 1", 1, 1 end }
 RT.IsGuildRaid = function() return true end
 RT.RebuildAttendanceFromSessions = function() end
 -- The real module, snapshots included: a snapshot is where detection would take the core back.
-dofile(ADDON .. "/Modules/RaidTracker.lua")
+dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
 RT = AmazingHub.RaidTracker
 RT.IsGuildRaid = function() return true end
 RT.RebuildAttendanceFromSessions = function() end

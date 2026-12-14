@@ -96,8 +96,8 @@ function AmazingHub:Print(...) print(...) end
 dofile(ADDON .. "/Libs/LibDeflate.lua")
 -- The JSON decoder the import reuses came with Core/Utils.lua above (issue #182).
 
-dofile(ADDON .. "/Modules/CompanionExport.lua")
-dofile(ADDON .. "/Modules/CompanionImport.lua")
+dofile(ADDON .. "/Features/Web/CompanionExport.lua")
+dofile(ADDON .. "/Features/Web/CompanionImport.lua")
 
 -- ── run ───────────────────────────────────────────────────────────────
 local raw = io.open(rosterFile):read("*a")

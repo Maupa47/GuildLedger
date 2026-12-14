@@ -59,8 +59,8 @@ function AmazingHub:Print() end
 dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Libs/LibDeflate.lua")
-dofile(ADDON .. "/Modules/CompanionExport.lua")
-dofile(ADDON .. "/Modules/CompanionImport.lua")
+dofile(ADDON .. "/Features/Web/CompanionExport.lua")
+dofile(ADDON .. "/Features/Web/CompanionImport.lua")
 local Import = AmazingHub.CompanionImport
 local LD = LibStub("LibDeflate")
 

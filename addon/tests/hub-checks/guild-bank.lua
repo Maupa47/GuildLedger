@@ -1,5 +1,5 @@
 -- The guild bank (issue #380), run against the real Core/Core.lua, Core/Compat.lua, Core/Utils.lua,
--- Modules/GuildBankPlan.lua and Modules/GuildBank.lua, with the game's bank played by a stub that
+-- Features/Bank/GuildBankPlan.lua and Features/Bank/GuildBank.lua, with the game's bank played by a stub that
 -- moves, merges, splits and locks items as the server does.
 --
 -- The planner always ends, and ends in the order it promised, losing nothing; a picture travels
@@ -326,9 +326,9 @@ local printed = {}
 AmazingHub.Print = function(_, msg) printed[#printed + 1] = msg end
 AmazingHub.Compat.HookTooltip = function() return true end
 
-dofile(ADDON .. "/Modules/GuildBankPlan.lua")
-dofile(ADDON .. "/Modules/GuildBank.lua")
-dofile(ADDON .. "/Modules/GuildBankCleanup.lua")
+dofile(ADDON .. "/Features/Bank/GuildBankPlan.lua")
+dofile(ADDON .. "/Features/Bank/GuildBank.lua")
+dofile(ADDON .. "/Features/Bank/GuildBankCleanup.lua")
 local Plan, Bank = AmazingHub.GuildBankPlan, AmazingHub.GuildBank
 
 local function deliver(msg, sender)

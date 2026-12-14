@@ -1,7 +1,7 @@
 -- The officers' wishlist panel on retail (this repo's #385), run against the real Core, Compat, Data, Style,
--- Utils, WishlistSystem, LootMaster, SiteLoot and UI/RosterFrame.lua under a stubbed retail client.
+-- Utils, WishlistSystem, LootMaster, SiteLoot and Features/Roster/RosterFrame.lua under a stubbed retail client.
 --
--- Retail is personal loot only (ADR-0026): Modules/LootMaster.lua returns before it defines AmazingHub.LootMaster.
+-- Retail is personal loot only (ADR-0026): Features/Loot/LootMaster.lua returns before it defines AmazingHub.LootMaster.
 -- The panel read the priorities through LootMaster:AllPrios() and threw on every repopulate there, for every
 -- guild. This proves it fills on retail from the game's own db.lootPrios (a prio star on a guildmate who has
 -- one), and that the same panel on TBC Anniversary still reads them through LootMaster.
@@ -116,11 +116,11 @@ local function load(retail)
   AmazingHub.db = { settings = { modules = {} }, members = {}, lootHistory = {},
     guildWishlists = { [strlower(key)] = { name = key, class = "MAGE", wishlist = { { itemId = 250001, order = 1 } } } },
     lootPrios = { [250001] = { { name = key, class = "MAGE", order = 1 } } } }
-  dofile(ADDON .. "/Modules/WishlistSystem.lua")
-  dofile(ADDON .. "/Modules/LootRule.lua")
-  dofile(ADDON .. "/Modules/LootMaster.lua")
-  dofile(ADDON .. "/Modules/SiteLoot.lua")
-  dofile(ADDON .. "/UI/RosterFrame.lua")
+  dofile(ADDON .. "/Features/Loot/WishlistSystem.lua")
+  dofile(ADDON .. "/Features/Loot/LootRule.lua")
+  dofile(ADDON .. "/Features/Loot/LootMaster.lua")
+  dofile(ADDON .. "/Features/Web/SiteLoot.lua")
+  dofile(ADDON .. "/Features/Roster/RosterFrame.lua")
 end
 
 for _, retail in ipairs({ true, false }) do

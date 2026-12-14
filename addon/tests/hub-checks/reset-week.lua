@@ -1,5 +1,5 @@
 -- The lockout week is the region's (amazinghub-web#199), run against the real Core/Compat.lua and
--- Modules/RaidTracker.lua under each region the client can answer.
+-- Features/Raids/RaidTracker.lua under each region the client can answer.
 --
 -- The week used to start on Tuesday 00:00 UTC. The game resets each region at its own hour, and the
 -- client's Cfg_Regions table says when: the Americas on Tuesday at 15:00 UTC, Europe on Wednesday at
@@ -48,7 +48,7 @@ local function load()
   function AmazingHub:Print() end
   function AmazingHub:IsOfficer() return true end
   dofile(ADDON .. "/Core/Compat.lua")
-  dofile(ADDON .. "/Modules/RaidTracker.lua")
+  dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
   AmazingHub.CoreManager = { GetPenalties = function() return { LATE = 10, LEFT_EARLY = 10, NO_CONSUMES = 10 } end }
   return AmazingHub.RaidTracker
 end
@@ -147,7 +147,7 @@ check(not panel:find("1136246400", 1, true) and not panel:find("TUESDAY_EPOCH", 
 check(panel:find("AmazingHub.RaidTracker:GetWeekNum(startTime)", 1, true)
   and panel:find("AmazingHub.RaidTracker:WeekStart(weekNum)", 1, true),
   "the raids panel groups sessions by RaidTracker's week")
-check(not src("Modules/RaidTracker.lua"):find("1136246400", 1, true), "nothing counts from Tuesday 00:00 UTC")
+check(not src("Features/Raids/RaidTracker.lua"):find("1136246400", 1, true), "nothing counts from Tuesday 00:00 UTC")
 
 -- ── 8. The self-test compares the table with the client's own count ────
 local cases = {}

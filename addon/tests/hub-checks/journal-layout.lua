@@ -1,6 +1,6 @@
--- Guild > Journal as "Highlights with art" (issue #373): the real UI/JournalPanel.lua on the real
+-- Guild > Journal as "Highlights with art" (issue #373): the real Features/Journal/JournalPanel.lua on the real
 -- Core/Core.lua, Core/Compat.lua, Core/Data.lua, Core/Style.lua, Core/Utils.lua, UI/Helpers.lua,
--- UI/Layout.lua, Data/ForeverDungeons.lua, Data/GroupActivities.lua and Modules/Journal.lua, under a
+-- UI/Layout.lua, Data/ForeverDungeons.lua, Data/GroupActivities.lua and Features/Journal/Journal.lua, under a
 -- stubbed WoW: Forever client, in both interface styles ("amazinghub" and "forever").
 --
 -- This week is three metric chips side by side, with the week's numbers. Each guild first is a card
@@ -171,8 +171,8 @@ local function client(style)
   dofile(ADDON .. "/UI/Layout.lua")
   dofile(ADDON .. "/Data/ForeverDungeons.lua")
   dofile(ADDON .. "/Data/GroupActivities.lua")
-  dofile(ADDON .. "/Modules/Journal.lua")
-  dofile(ADDON .. "/UI/JournalPanel.lua")
+  dofile(ADDON .. "/Features/Journal/Journal.lua")
+  dofile(ADDON .. "/Features/Journal/JournalPanel.lua")
   AmazingHub.SafeCall = function(_, fn, ...) return fn(...) end   -- an error in a redraw fails here, loudly
 end
 

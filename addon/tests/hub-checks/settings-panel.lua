@@ -176,7 +176,7 @@ if STYLE == "forever" then
   AmazingHubDB.style = "forever"
 end
 AmazingHub.Style:Resolve()
-dofile(ADDON .. "/UI/StylePreview.lua")
+dofile(ADDON .. "/UI/Style/StylePreview.lua")
 dofile(ADDON .. "/UI/Helpers.lua")
 dofile(ADDON .. "/UI/Layout.lua")
 dofile(ADDON .. "/UI/FeatureRegistry.lua")

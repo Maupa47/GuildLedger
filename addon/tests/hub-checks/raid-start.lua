@@ -129,8 +129,8 @@ dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 function AmazingHub:Print() end
 dofile(ADDON .. "/Libs/LibDeflate.lua")
-dofile(ADDON .. "/Modules/CompanionExport.lua")
-dofile(ADDON .. "/Modules/CompanionImport.lua")
+dofile(ADDON .. "/Features/Web/CompanionExport.lua")
+dofile(ADDON .. "/Features/Web/CompanionImport.lua")
 local Import, RS, Compat = AmazingHub.CompanionImport, AmazingHub.RaidStart, AmazingHub.Compat
 check(AmazingHub.Client.game == "FOREVER" and AmazingHub.Client.has.surnames, "the stub is a WoW: Forever client")
 check(Compat.PlayerName() == ME, "my name is the whole one, with the surname")

@@ -4,7 +4,9 @@ paths:
   - "addon/AmazingHubDev/**"
   - "tools/make-hub-art.py"
   - "tools/build-catalog.py"
-  - "addon/tests/test_hub.py"
+  - "addon/tests/test_hub*.py"
+  - "addon/tests/hub-checks/**"
+  - "tools/code-map.py"
   - "addon/tests/hub_*.lua"
 ---
 
@@ -21,11 +23,20 @@ and why: `docs/dev/archive/HUB_PATCHES.md` (the retired build script beside it h
 
 ## Layout
 
-`AmazingHub.toc` is the load order: `Libs/`, `Inbox.lua`, `Core/Config.lua`, `Locales/`, the rest of `Core/`,
-then `Modules/` (upstream features) and `UI/` (upstream panels, then ours), with `Data/` files placed just before
-the module or panel that needs them. Our own files are the TOC's last part, under the comment
-`# Amazing Forever Guild Pack (our own files)`; a new one goes there and into `HUB_OURS` in `.luacheckrc` (with luacheck
-installed the lint hook checks only our files, not upstream's; without it, it syntax-checks every Lua file). A file's place in the TOC sequence must not change during the cleanup
+Since cleanup C4a (2026-12-14) one folder per feature: `Features/<Name>/` (Raids, Loot, Roster, Leadership, Crafts,
+Bank, Guild, Journal, Groups, Web, Search, Tour, Now, Ledger, Compat, Pack), each with a `README.md` (what it does, its
+files, saved keys, messages, checks); a panel named like its module sits in the feature's `UI/`. `Core/` is the frame
+(config, data, comms, commands, the guard, probe, self-test), `UI/` the window shell and shared widgets, `UI/Style/`
+the style files; `Libs/`, `Locales/`, `Data/` (generated), `Media/` and `Inbox.lua` (the companion writes it there)
+stay at the top. Old path to new: `docs/dev/archive/C4-moves.md`. Read `docs/dev/CODE_MAP.md` before searching and
+rerun `python tools/code-map.py` after changing a Lua file or the TOC.
+
+`AmazingHub.toc` is the load order: `Libs/`, `Inbox.lua`, `Core/Config.lua`, `Locales/`, the rest of `Core/`, then
+the original hub's feature files and panels (the folders interleave), with `Data/` files placed just before the file
+that needs them. Our own files are the TOC's last part, under the comment `# Amazing Forever Guild Pack (our own
+files)`; a new one goes there and into `HUB_OURS` in `.luacheckrc` (by path; with luacheck installed the lint hook
+checks only our files, not upstream's; without it, it syntax-checks every Lua file). The pack zip leaves out the
+feature READMEs (`tools/package-collector.ps1`). A file's place in the TOC sequence must not change during the cleanup
 until C4b, and then only with a test that loads it in the new order.
 
 ## Must hold
@@ -36,7 +47,7 @@ until C4b, and then only with a test that loads it in the new order.
   `SendChatMessage`, `JoinChannelByName`, `JoinTemporaryChannel`, `ChatFrame_OpenChat`, `ChatFrame_SendTell` in the
   first five lines of every file that names them. Nothing writes these in any more: a file that starts to name one
   needs the exact line from `SHADOW_LINES` by hand. Tests: `test_every_direct_chat_call_is_shadowed`,
-  `test_raw_addon_sends_only_in_guarded_places` in `addon/tests/test_hub.py`.
+  `test_raw_addon_sends_only_in_guarded_places` in `addon/tests/test_hub_guard.py`.
 - **The dev gate**: tools that act for the player only with `AmazingHubDevFeatures` (`AmazingHub.DEV`, set by
   `addon/AmazingHubDev`). `DEV_ONLY` in `test_hub.py` lists the checks that need it.
 - **Wire compatibility**: prefixes (`AmzHub…`, `AMAZINGHUB…`), message formats and `CommSystem.LEGACY_ALT_MAX`

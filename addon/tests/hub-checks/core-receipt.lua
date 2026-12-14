@@ -196,9 +196,9 @@ local function load(game)
   AmazingHub.db = { settings = { companion = true, officerMaxRank = 1 }, members = {}, altLinks = {}, cores = {},
                  raidTracker = { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" } }
   dofile(ADDON .. "/Libs/LibDeflate.lua")
-  dofile(ADDON .. "/Modules/CompanionExport.lua")
-  dofile(ADDON .. "/Modules/CompanionImport.lua")
-  dofile(ADDON .. "/Modules/CoreManager.lua")
+  dofile(ADDON .. "/Features/Web/CompanionExport.lua")
+  dofile(ADDON .. "/Features/Web/CompanionImport.lua")
+  dofile(ADDON .. "/Features/Raids/CoreManager.lua")
   AmazingHub.SyncService = {
     On = function(_, domain, fn) handlers[domain] = fn end,
     Publish = function(_, domain, act, data) sent[#sent + 1] = { domain = domain, act = act, data = data } end,

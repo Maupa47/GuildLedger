@@ -1,6 +1,6 @@
 -- The member list's columns, each reader's own (issue #178, spec
 -- docs/superpowers/specs/2026-10-18-roster-columns-design.md), run against the real
--- Modules/RosterColumns.lua.
+-- Features/Roster/RosterColumns.lua.
 --
 -- The default is the list as it always was; a column turned on goes to the end; Member is never in
 -- the list; a column this reader cannot use is skipped but kept; and anything stored that is not a
@@ -21,7 +21,7 @@ local function check(cond, what)
 end
 
 AmazingHub, AmazingHubDB = {}, {}
-dofile(ADDON .. "/Modules/RosterColumns.lua")
+dofile(ADDON .. "/Features/Roster/RosterColumns.lua")
 local RC = AmazingHub.RosterColumns
 
 local OFFERED = { level = true, class = true, avgIlvl = true, race = true, lastSeen = true,

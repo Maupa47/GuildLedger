@@ -1,6 +1,6 @@
--- The Forever look's components (addon/AmazingHub/UI/StyleKit.lua) and the kit
+-- The Forever look's components (addon/AmazingHub/UI/Style/StyleKit.lua) and the kit
 -- page that shows them (addon/AmazingHubDev/Kit.lua), on fake frames: once with the game's art, once on a
--- client that has none of it. Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder.
+-- client that has none of it. Run by addon/tests/test_hub_style.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
 local function check(cond, what)
@@ -63,8 +63,8 @@ AmazingHub = {
 }
 function AmazingHub:ApplyFont() end
 
-dofile(ADDON .. "/UI/StyleForever.lua")
-dofile(ADDON .. "/UI/StyleKit.lua")
+dofile(ADDON .. "/UI/Style/StyleForever.lua")
+dofile(ADDON .. "/UI/Style/StyleKit.lua")
 local SF = AmazingHub.StyleForever
 dofile(ADDON .. "/../AmazingHubDev/Kit.lua")
 

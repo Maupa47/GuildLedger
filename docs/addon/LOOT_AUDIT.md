@@ -20,7 +20,7 @@ Legend for "how to reach":
    guards). **A core's own loot system and rule do travel**, as the `core.roster` action `loot`, with no
    retail guard. This is a nuance that section 3 item 1 does not mention.
 2. **Every core has its own points pool by default.** This is not an option. `CoreManager:GetPointsDB`
-   (`Modules/CoreManager.lua:857-891`) creates `core.points` the first time a core's pool is read. The raid's
+   (`Features/Raids/CoreManager.lua:857-891`) creates `core.points` the first time a core's pool is read. The raid's
    active core is detected from the roster (`CoreManager:GetActiveName` → `RaidTracker:GetCurrentGroup`,
    `:491-496`). Once the organisation work creates raid teams, charges and awards split per team unless L1
    forces the guild pool. Cores also override the loot settings (`lmField`, `:609-620`).
@@ -28,16 +28,16 @@ Legend for "how to reach":
    `AmazingHub.LootRule.Night` (→ nil). `LootRule:Active` calls both as `self:` methods, and
    `AmazingHub:GetLootSystem` calls `LR:Night()`. Add `AmazingHub.BaseLootSystem` → `"dkp"`.
    `LootSystemsHere` is optional. All of these are called as methods, so wraps from our own file take effect.
-   **The rule alone is not enough.** In a non-"whole" rule (`LootRule:PlaysWhole`, `Modules/LootRule.lua:853`
+   **The rule alone is not enough.** In a non-"whole" rule (`LootRule:PlaysWhole`, `Features/Loot/LootRule.lua:853`
    is false for dkp), `LootMaster:AnnounceItem` still checks the officers' priority lists and the wishlists. A
    tie on a saved wishlist starts a *restricted* roll that only the tied players may join
-   (`Modules/LootMaster.lua:1017-1083`). L1 must also neutralise `LootMaster.ResolvePrioList`,
+   (`Features/Loot/LootMaster.lua:1017-1083`). L1 must also neutralise `LootMaster.ResolvePrioList`,
    `ResolveWishlistCouncil` and `PrioListFor`, plus `wishlistOnlyMode` (all **M**).
-4. **The floor comparison** is `fails = (c.dkp or 0) < f.min` (`Modules/LootRule.lua:1416`). "Floor −30 = at
+4. **The floor comparison** is `fails = (c.dkp or 0) < f.min` (`Features/Loot/LootRule.lua:1416`). "Floor −30 = at
    −30 or below no more items" therefore needs `min = floor + 1` (−29). This works because every balance is a
    whole number: every delta is floored or rounded where it is made.
 5. **The popup** (item 5) shows the balance ("Points: N.") only when the *raider's own* rule spends points
-   (`Modules/LootMaster.lua:4009`, `:3004-3013`). Today a raider on the default `rolls` sees no balance. After
+   (`Features/Loot/LootMaster.lua:4009`, `:3004-3013`). Today a raider on the default `rolls` sees no balance. After
    L1 every raider sees it. **It never shows a price.** The labels of the answer buttons travel on the wire,
    though (`LootRule:Encode`, `:1083-1104`, up to 24 bytes, no `|` or `;`). A pack rule whose responses are
    labelled "MS · 30" / "OS · 15" puts the price on every raider's popup, older packs included, with no
@@ -48,8 +48,8 @@ Legend for "how to reach":
    rule* (`settings.lootRule`, `:2011-2036`). That rule is not shared on Forever, and the L1 wrap ignores
    it. The pack needs its own shared storage for special items (see section 3).
 8. **Two rules for charging that the pack must close.** (a) The charge on an award happens only when the
-   master looter is an officer (`Modules/LootMaster.lua:2331-2332`). (b) `Points:ChargeEntry` charges
-   *everyone who asked* whenever the pool's `entryCost` > 0 (`:2335-2343`, `Modules/Points.lua:822-857`).
+   master looter is an officer (`Features/Loot/LootMaster.lua:2331-2332`). (b) `Points:ChargeEntry` charges
+   *everyone who asked* whenever the pool's `entryCost` > 0 (`:2335-2343`, `Features/Loot/Points.lua:822-857`).
    This is independent of the rule. A saved `entryCost`, or `gpRefIlvl` > 0, which changes the price by slot
    (`Points:PriceOf`, `:791-805`), must be forced to 0 by the pack.
 
@@ -58,7 +58,7 @@ Legend for "how to reach":
 Verdicts follow decisions 1-5 of the instructions and the L2/L3 tables. "keep" means unchanged. "change"
 means kept with a new text or behaviour.
 
-### 1.1 Loot window frame (`UI/LootWindow.lua`)
+### 1.1 Loot window frame (`Features/Loot/LootWindow.lua`)
 
 | Control | Built by | Verdict | How to reach |
 |---|---|---|---|
@@ -70,7 +70,7 @@ means kept with a new text or behaviour.
 `AmazingHub:CreateLootWindow` is itself **R**: `Features.lua:36` calls it as a method. A wrapper can call the
 original and then walk the frame. A one-line patch of `SUBS` is cleaner.
 
-### 1.2 Loot > Rule (`AmazingHub:RefreshLootRuleTab`, `UI/LootWindow.lua:698-813`)
+### 1.2 Loot > Rule (`AmazingHub:RefreshLootRuleTab`, `Features/Loot/LootWindow.lua:698-813`)
 
 This tab is **R** as a whole: it is called as a method at `:706` and `:1271`. Its helpers `drawModels`,
 `settingsLabels` and `drawLootSettings` are locals, so they cannot be wrapped one by one. L3 rebuilds this
@@ -88,9 +88,9 @@ builder: the rules card, plus the settings for officers.
 | "2 · SETTINGS OF THE MODEL" | `:769-780` | change → "settings" of L3 |
 | Roll duration (sec) | `drawLootSettings` `:669` | keep ("time to answer") |
 | Min attendance % for MS | `:670` | keep (L3), but see section 2 |
-| Auto-announce loot when ML opens loot window | `:671` | hide. It only decides whether the loot table opens (`OnLootOpened` `Modules/LootMaster.lua:708`). The pack should treat it as on |
+| Auto-announce loot when ML opens loot window | `:671` | hide. It only decides whether the loot table opens (`OnLootOpened` `Features/Loot/LootMaster.lua:708`). The pack should treat it as on |
 | Wishlist Auto-Council | `:673` | hide, and ignore the saved value (section 2) |
-| Attendance tiebreaker / Penalize Players Who Received Items This Lockout | `:674-675` | hide. They do nothing in dkp: `FromLegacy` returns at `Modules/LootRule.lua:1153`, before it reads them at `:1225-1227` |
+| Attendance tiebreaker / Penalize Players Who Received Items This Lockout | `:674-675` | hide. They do nothing in dkp: `FromLegacy` returns at `Features/Loot/LootRule.lua:1153`, before it reads them at `:1225-1227` |
 | Min bid / Bid duration | `:677-680` | hide (shown only for bid models anyway) |
 | Loot threshold | `:681-692` | keep |
 | Disenchanter / Bank character | `:693-694` | keep |
@@ -104,9 +104,9 @@ builder: the rules card, plus the settings for officers.
 | "This model spends points…" + Open Accounts | `:781-790` | change ("Points") |
 | "HOW PLAYERS WILL READ IT" (`LR:Describe`) | `:793-809` | change → rules card (L3) |
 
-### 1.3 Loot > Accounts, the points screen (`AmazingHub:BuildLootAccounts`, `UI/PointsPanel.lua:72-587`)
+### 1.3 Loot > Accounts, the points screen (`AmazingHub:BuildLootAccounts`, `Features/Loot/PointsPanel.lua:72-587`)
 
-The builder is **R** (called as a method at `UI/LootWindow.lua:1276`). The field list `NUMBER_FIELDS`
+The builder is **R** (called as a method at `Features/Loot/LootWindow.lua:1276`). The field list `NUMBER_FIELDS`
 (`:51-70`) and the settings page `drawSettings` (`:445-565`) are file locals and closures. Hiding single rows
 needs a **P**: one filter hook in the `NUMBER_FIELDS` loop (`:486`), the Mode block (`:474-485`) and
 Apply Decay. The alternative is replacing the whole builder. Two existing patches (TableSort, section 6) live
@@ -135,13 +135,13 @@ inside it.
 | OTHER REASONS TO EARN POINTS (list, Remove, Reason, Points, Per week, Add reason) | `:528-563` | keep (add "Standby", decision D) |
 | (new) Off-spec price in %, debt floor | — | add (L1 item 4, L3) |
 
-### 1.4 Loot > Lists (`buildLists`, `UI/LootWindow.lua:819-1000`, local)
+### 1.4 Loot > Lists (`buildLists`, `Features/Loot/LootWindow.lua:819-1000`, local)
 
 The verdict for the whole sub-tab is **hide** (see 1.1). It contains: Wishlists `:825`, Soft Reserves `:827`,
-the officers' wishlist panel with "My Wishlist" and Manage prios (`UI/RosterFrame.lua:2307-2320`), Import from
+the officers' wishlist panel with "My Wishlist" and Manage prios (`Features/Roster/RosterFrame.lua:2307-2320`), Import from
 softres.it `:847`, and Clear `:849`.
 
-### 1.5 Loot > History (`buildHistory`, `UI/LootWindow.lua:1170-1240`)
+### 1.5 Loot > History (`buildHistory`, `Features/Loot/LootWindow.lua:1170-1240`)
 
 History `:1176`, Equity `:1178`, Export `:1180` and the master looter's status line `:1184` are all
 **keep**. Offer `:1108-1119` is retail-only.
@@ -161,7 +161,7 @@ History `:1176`, Equity `:1178`, Export `:1180` and the master looter's status l
 | Diagnostics: Test Roll Tracker (sample rows carry prio and wishlist) | `:987-1001` | keep | — |
 | Diagnostics: Test Loot Frame | `:1002-1010` | keep | — |
 
-### 1.7 Loot table = roll window (one frame: `LootMaster:BuildLootTable` `Modules/LootMaster.lua:3212`, `RefreshRollFrame` `:3522`; both **M**)
+### 1.7 Loot table = roll window (one frame: `LootMaster:BuildLootTable` `Features/Loot/LootMaster.lua:3212`, `RefreshRollFrame` `:3522`; both **M**)
 
 | Control | Built at | Verdict | How |
 |---|---|---|---|
@@ -179,9 +179,9 @@ History `:1176`, Equity `:1178`, Export `:1180` and the master looter's status l
 | **Award** / "Award to %s" | `:3388-3415`, `:3769` | keep | — |
 | End now / Open Roll / **Disenchant** (tooltip) / Cancel | `:3391-3466` | keep | — |
 | Restricted roll, council result frame | `StartRestrictedRoll` `:1248`, `ShowCouncilResultFrame` `:1305` | unreachable after the L1 wraps | **M** |
-| Loot council vote (`UI/LootCouncil.lua`) | — | unreachable (dkp has no council) | — |
+| Loot council vote (`Features/Loot/UI/LootCouncil.lua`) | — | unreachable (dkp has no council) | — |
 
-### 1.8 Raider's popup (`LootMaster:ShowRollPopup`, `Modules/LootMaster.lua:2914-3101`, **M**)
+### 1.8 Raider's popup (`LootMaster:ShowRollPopup`, `Features/Loot/LootMaster.lua:2914-3101`, **M**)
 
 | Control | Built at | Verdict | How |
 |---|---|---|---|
@@ -201,20 +201,20 @@ History `:1176`, Equity `:1178`, Export `:1180` and the master looter's status l
 | `/amazing open wishlist` | `Commands.lua:867-882` → `UI/Window.lua:739` | one line | same |
 | `/amazing softres` | **no such verb in 1.40.** Only the pattern in `RETAIL_ABSENT` (`:203`); today it answers "Unknown command" and opens the roster | one line | same |
 | `AmazingHub:ShowWishlistFrame` | `UI/FeaturePanels.lua:2044` | answer the line | **M** |
-| Wishlist lines on item tooltips | `Wishlist:HookTooltips` `Modules/WishlistSystem.lua:526-558`, which calls `self:GetItemInterest` | hide | **M**: `Wishlist.GetItemInterest` → `{}` (this also empties `InterestFor`, `ResolveWishlistCouncil` and `Standing`) |
-| Wishlist lines in the roster tooltip; wishlist section of member detail | `UI/RosterFrame.lua:2259-2270`; `UI/MemberDetail.lua:623-640` | hide | **M**: `Wishlist.ListFor` → nil. **Not in section 3 item 12** |
+| Wishlist lines on item tooltips | `Wishlist:HookTooltips` `Features/Loot/WishlistSystem.lua:526-558`, which calls `self:GetItemInterest` | hide | **M**: `Wishlist.GetItemInterest` → `{}` (this also empties `InterestFor`, `ResolveWishlistCouncil` and `Standing`) |
+| Wishlist lines in the roster tooltip; wishlist section of member detail | `Features/Roster/RosterFrame.lua:2259-2270`; `Features/Roster/MemberDetail.lua:623-640` | hide | **M**: `Wishlist.ListFor` → nil. **Not in section 3 item 12** |
 | Search box: an item result opens the wishlist | `hub-extra/SearchBox.lua:90-94` | change (bank or nothing) | own file |
 | Import from Discord (wishlist window) | rebrand patch `UI/FeaturePanels.lua` | unreachable once the window is | — |
-| `[SR] Soft reserved by` line on announce | `AnnounceSoftReserves` `Modules/LootMaster.lua:1234-1246` | hide | **M**: `SoftRes.GetInRaidReserves` and `GetReserves` → `{}` |
-| Roster column DKP | `UI/RosterFrame.lua:284-287` (offered when `LootSystemShowsDKP`) | keep. It becomes available to every player after L1 | — |
-| Raids > Cores: sub-tab "Rule" | `UI/CorePanel.lua:288-293`, `BuildRule` `:672-700` | hide | **P** (`TABS` is a local in a closure) or **W** (`tb.key`) |
-| Raids > Cores: points pool | `UI/CorePanel.lua:226-230` | **no in-game setting exists.** Only a label for a group that uses its parent's pool (`pointsPool`, set from the Discord tree, `Modules/CoreManager.lua:1861`) | L1 forces the guild pool (section 4) |
+| `[SR] Soft reserved by` line on announce | `AnnounceSoftReserves` `Features/Loot/LootMaster.lua:1234-1246` | hide | **M**: `SoftRes.GetInRaidReserves` and `GetReserves` → `{}` |
+| Roster column DKP | `Features/Roster/RosterFrame.lua:284-287` (offered when `LootSystemShowsDKP`) | keep. It becomes available to every player after L1 | — |
+| Raids > Cores: sub-tab "Rule" | `Features/Raids/CorePanel.lua:288-293`, `BuildRule` `:672-700` | hide | **P** (`TABS` is a local in a closure) or **W** (`tb.key`) |
+| Raids > Cores: points pool | `Features/Raids/CorePanel.lua:226-230` | **no in-game setting exists.** Only a label for a group that uses its parent's pool (`pointsPool`, set from the Discord tree, `Features/Raids/CoreManager.lua:1861`) | L1 forces the guild pool (section 4) |
 | Discord `/wish`, `/wishlist` | `bot/guildledger_bot/community/lootcmds.py:114-188` | L4 | — |
 
 ## 2. Do the loot settings reach other officers on Forever?
 
-**No.** The path is `LootMaster:SetLootSetting` (`Modules/LootMaster.lua:170-198`) →
-`CoreManager:SetLootConfigKey(key, value, "")` (`Modules/CoreManager.lua:746-756`). That function writes
+**No.** The path is `LootMaster:SetLootSetting` (`Features/Loot/LootMaster.lua:170-198`) →
+`CoreManager:SetLootConfigKey(key, value, "")` (`Features/Raids/CoreManager.lua:746-756`). That function writes
 `core.lootMaster[key]` or `db.lootMaster[key]` and publishes nothing. No `guildcfg` or `core.roster` action
 carries these keys: the list of all `guildcfg` publishers has no loot settings in it. Along the rest of the
 path, every guard on Forever stops the sharing:
@@ -222,8 +222,8 @@ path, every guard on Forever stops the sharing:
 | Guard | Where | On Forever |
 |---|---|---|
 | `AmazingHub:PublishLootSystem` / `OnLootSystemSync` | `Core/Core.lua:1517-1540` (`not self.Client.isRetail` at `:1518`, `:1527`) | return. The guild's system stays each client's own |
-| `LootRule:Publish` / `OnSync` | `Modules/LootRule.lua:1781-1803` (`:1782`, `:1791`) | return. `settings.lootRule` stays local |
-| `CoreManager:PublishLoot` / `OnLootSync` | `Modules/CoreManager.lua:708-744` | **no guard.** A core's own system and rule travel between officers |
+| `LootRule:Publish` / `OnSync` | `Features/Loot/LootRule.lua:1781-1803` (`:1782`, `:1791`) | return. `settings.lootRule` stays local |
+| `CoreManager:PublishLoot` / `OnLootSync` | `Features/Raids/CoreManager.lua:708-744` | **no guard.** A core's own system and rule travel between officers |
 | `Client.isRetail` | `Core/Compat.lua:23-24` | false (interface 16001 < 100000) |
 
 The master looter's client alone ranks and prices. Raiders' clients only draw buttons from the `ASK` wire,
@@ -248,7 +248,7 @@ disenchanter and bank as they are, and tell the raid leads to set them alike.
 
 ## 3. Exception categories (decision E)
 
-The rule's `exceptions` (`Modules/LootRule.lua:599-652`, `:722-785`) hold up to 20 entries. Each has
+The rule's `exceptions` (`Features/Loot/LootRule.lua:599-652`, `:722-785`) hold up to 20 entries. Each has
 `on = { items?, boss?, cat?, raid? }`, where all the named keys must match, and either `to = "bank"|"de"` (no
 roll, nobody pays) or `set` (swaps the blocks filters, responses, order, decide, effects). The most specific
 entry wins: item id, then boss, then category, then raid. `on.cat` takes **one** value.
@@ -293,7 +293,7 @@ An item the client has not read yet is played by the general rule (`:977-986`).
 
 Path on the master looter's client:
 
-1. `LootMaster:AnnounceItem` (`Modules/LootMaster.lua:937`) → `AmazingHub.LootRule:Active()` (`:953`) and
+1. `LootMaster:AnnounceItem` (`Features/Loot/LootMaster.lua:937`) → `AmazingHub.LootRule:Active()` (`:953`) and
    `AmazingHub:GetLootSystem()` (`:954`). Both are stored on `activeLoot` (`rule`, `system`). From then on,
    `LootMaster:Rule()` and `System()` (`:215-223`) return them for this item.
 2. `LootRule:Active` (`LootRule.lua:1283-1288`): `self:Night()` (the site roster's rule, `:1338-1365`), else
@@ -321,7 +321,7 @@ Path on the master looter's client:
 `AmazingHub.LootRule.Night` → nil. Reasons:
 
 - `Active` reaches both through `self:` (`:1284`, `:1287`). The UI reads `LR:For(scope)` directly
-  (`UI/LootWindow.lua:148`, `:735`, `:774`; `UI/PointsPanel.lua:85`; `UI/CorePanel.lua:681`;
+  (`Features/Loot/LootWindow.lua:148`, `:735`, `:774`; `Features/Loot/PointsPanel.lua:85`; `Features/Raids/CorePanel.lua:681`;
   `UI/FeaturePanels.lua:151`). `Stamp`, `SavedAt`, `IsCustom` and `Draft` follow.
 - Add `AmazingHub.BaseLootSystem` → `"dkp"`. Then `GetLootSystem` (the stored `system`, the announce line,
   `LootSystemUsesPoints` and its charge gate `LootMaster.lua:2331`, `PriceOf`'s system, feature conditions
@@ -334,7 +334,7 @@ Path on the master looter's client:
   the core table `AmazingHub`). A wrap installed at file load from `LootPack.lua`, which comes after the hub in
   the TOC, is in place before any module calls it.
 
-To force the guild pool (L1 item 8), wrap `Points.ActiveCore` → `""` (`Modules/Points.lua:110`, also used by
+To force the guild pool (L1 item 8), wrap `Points.ActiveCore` → `""` (`Features/Loot/Points.lua:110`, also used by
 `MakeEntry` for the entry's `core` tag), `Points.PoolOf` → `""` (`:155`), `Points.GetDB` →
 `CoreManager:GetPointsDB("")` (`:83`, also covers `InCore`/`InPool` scopes), and `LootMaster.ActiveCore` /
 `LootPool` → `""` / `""` (`LootMaster.lua:231-249`). Do **not** wrap `Points.GetDBForCore`. A snapshot for a
@@ -375,10 +375,10 @@ numbers: awards are floored (`SetConfigKey` `Points.lua:566`, `AwardRow` `:546`)
 |---|---|---|
 | "chat-posting modules start off" (`Core/Core.lua`) | `lootMaster = true,\n consumableChecker = true,\n recruitment = true,` → `lootMaster = false, …` (`rebrand-hub.py:155-160`; result `Core/Core.lua:60`) | **change** (L1 item 6): leave `lootMaster` on; keep the other two lines. Existing installs saved `false` (defaults are copied into the saved file, `Core.lua:42-67`, `:214-216`), hence the one-time switch |
 | "Raids, Loot, Trials tabs off until switched on" (`Core/Core.lua`, `IsFeatureEnabled`) | `if OFF_UNTIL_TESTED[id] and …` (`:161-169`; result `Core.lua:1355-1358`) | keep the patch. L1 only removes `loot` from `OFF_BY_DEFAULT` in `hub-extra/PackTweaks.lua:17` (and its text `:28`) |
-| "shift-click: loot master" (`Modules/LootMaster.lua`) | `hooksecurefunc("HandleModifiedItemClick", function(_, itemLocation)` (`:578-581`) | keep. Alt + click calls `LootMaster:RollFromBagClick` by method (`LootMaster.lua:371`), so the officer-only wrap needs no new patch |
-| "Loot equity: …" ×3 (`UI/LootWindow.lua`) | equity count text, "dry", "well-fed" (`:610-615`) | keep (History > Equity stays) |
+| "shift-click: loot master" (`Features/Loot/LootMaster.lua`) | `hooksecurefunc("HandleModifiedItemClick", function(_, itemLocation)` (`:578-581`) | keep. Alt + click calls `LootMaster:RollFromBagClick` by method (`LootMaster.lua:371`), so the officer-only wrap needs no new patch |
+| "Loot equity: …" ×3 (`Features/Loot/LootWindow.lua`) | equity count text, "dry", "well-fed" (`:610-615`) | keep (History > Equity stays) |
 | "wishlist window: Import from Discord" (`UI/FeaturePanels.lua`) | `f.syncBtn = syncBtn\n` (`:729-737`) | **unnecessary** once the wishlist window is unreachable. It is harmless and can stay (hide, never delete) |
-| "DKP standings headings are sort buttons", "DKP standings sorted by the chosen column" (`UI/PointsPanel.lua`) | `:738-761` | keep while the hub builds the standings. If L3 replaces `BuildLootAccounts`, the new builder must call `TableSort` itself, and these two become unnecessary |
+| "DKP standings headings are sort buttons", "DKP standings sorted by the chosen column" (`Features/Loot/PointsPanel.lua`) | `:738-761` | keep while the hub builds the standings. If L3 replaces `BuildLootAccounts`, the new builder must call `TableSort` itself, and these two become unnecessary |
 | Outbound guards: `Compat.AllowedOutbound`, `GuardedChat`, SHADOW of `SendChatMessage` in `LootMaster.lua` (its first two lines) | `:60-125`, `:1062-1078` | keep. RAID and RAID_WARNING are allowed (`GUILD_ONLY`, `:64`) |
 | `tools/site-loot.lua` fixtures (3 in `PATCHES`, 2 in `PATCHES_ALL`) | `:203-206`, `:1042-1044` | keep (tests of `SiteLoot`) |
 
@@ -398,7 +398,7 @@ New patches L2 likely needs, each because the target is a local: `SUBS` (`LootWi
 | 5 | **Confirmed**: defaults `Points.lua:173-186`; `CONFIG_NUMBERS`/`PERCENTS`/`SWITCHES` `:555-561`; `SetConfigKey` officer-only, refuses unknown keys, calls `BroadcastSnapshot` `:563-582`; snapshot `:1555-1576` (`config = pool.config`, `:1568`); `OnSync` `pool.config = d.config` (`:1526`). **Additions:** `decayRound` is a further accepted key (`:575`). `SetConfigKey` clamps every number to ≥ 0 (`:567`), so a negative floor cannot be stored through it (the own setter is needed anyway) |
 | 6 | **Confirmed** (`ApplyEntry` `:309-358`, `s.current + e.delta` at `:323`, no floor) |
 | 7 | **Confirmed** (`Adjust` `:497-515`, `AwardRaidGroup` `:585-609`; charge gate `LootMaster.lua:2331-2332`; `IsOfficer` `Core.lua:1088-1094`; `guildcfg`/`officers` published with no retail guard `:1124-1128`). **Addition:** the award charge is skipped silently when the master looter is no officer |
-| 8 | **Confirmed** (`Points:OnBossKill` `:653-674`). It is also reached only through `RaidTracker:OnEncounterEnd` with a tracked raid session (`Modules/RaidTracker.lua:722-744`) |
+| 8 | **Confirmed** (`Points:OnBossKill` `:653-674`). It is also reached only through `RaidTracker:OnEncounterEnd` with a tracked raid session (`Features/Raids/RaidTracker.lua:722-744`) |
 | 9 | **Confirmed** (`rebrand-hub.py:155-169`, `PackTweaks.lua:17`). The module flag is read live (`LootMaster:IsModuleEnabled` `:266-277`), and when the flag is off the module is first initialised on switch-on (`SetEnabled` `:383-395`) |
 | 10 | **Confirmed.** The editors sit inside section 2, and an officer sees them only there. There is no editor for the main order: only "Another order" inside exceptions |
 | 11 | Answered in section 2: the settings do **not** reach other officers |
@@ -424,7 +424,7 @@ Exact keys in the pool's `config`, as written by the hub:
 
 **Unknown keys travel:** `BroadcastSnapshot` sends `config = pool.config` as is (`Points.lua:1568`). `OnSync`
 replaces it whole with `if d.config then pool.config = d.config end` (`:1526`), when the revision is newer
-(`ShouldApply`, `:1524`). The domain `points` is an officer domain over GUILD (`Modules/SyncService.lua:33-34`,
+(`ShouldApply`, `:1524`). The domain `points` is an officer domain over GUILD (`Core/SyncService.lua:33-34`,
 `:303-313`), so **raiders' clients receive it too**, and the keys `packOsPct` and `packFloor` would reach
 them. The own setter writes `pool.config.packOsPct` (or `packFloor`) directly, then calls
 `Points:BroadcastSnapshot("")`. For `""`, `ownerOf("")` is `""`, which resolves to the guild pool

@@ -1,5 +1,5 @@
 -- Birthdays and join anniversaries (issue #428), run against the real Core/Core.lua, Core/Compat.lua,
--- Core/Utils.lua, Modules/SyncService.lua, Modules/Calendar.lua and Modules/Birthdays.lua.
+-- Core/Utils.lua, Core/SyncService.lua, Features/Raids/Calendar.lua and Features/Guild/Birthdays.lua.
 --
 -- What this holds: a birthday is a day and a month, read in the language's order; 29/02 falls on 28/02
 -- in a year with none, by the same rule the calendar's yearly dates use; a birthday set on one
@@ -74,9 +74,9 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/SyncService.lua")
-dofile(ADDON .. "/Modules/Calendar.lua")
-dofile(ADDON .. "/Modules/Birthdays.lua")
+dofile(ADDON .. "/Core/SyncService.lua")
+dofile(ADDON .. "/Features/Raids/Calendar.lua")
+dofile(ADDON .. "/Features/Guild/Birthdays.lua")
 local G = AmazingHub
 G.CommSystem = { SendMessage = function(_, _, payload) sent[#sent + 1] = store[tonumber(payload)] end }
 G.db = { members = {}, settings = {}, firstSeen = {}, altLinks = {}, calendar = { events = {}, deleted = {} } }
@@ -335,7 +335,7 @@ function CreateFrame()
   return f
 end
 local function fire(ev, ...) for _, fn in ipairs(scripts) do fn(nil, ev, ...) end end
-dofile(ADDON .. "/Modules/GameCalendar.lua")
+dofile(ADDON .. "/Features/Raids/GameCalendar.lua")
 local GC = G.GameCalendar
 local inGame, announced, printed = {}, {}, {}
 G.Compat.CalendarAvailable = function() return true end

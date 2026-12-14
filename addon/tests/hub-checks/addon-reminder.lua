@@ -1,6 +1,6 @@
 -- Without AmazingHub: the officers' list and the reminder (issue #422), run against the real Core/Core.lua,
--- Core/Compat.lua, Core/Utils.lua, Modules/GuildManager.lua, Modules/Discipline.lua and
--- Modules/AddonReminder.lua under a stubbed client.
+-- Core/Compat.lua, Core/Utils.lua, Features/Leadership/GuildManager.lua, Features/Leadership/Discipline.lua and
+-- Features/Leadership/AddonReminder.lua under a stubbed client.
 --
 -- The list is who this client never heard AmazingHub from (oneself aside), longest first, filtered by name,
 -- rank, online and "reminded recently"; one click whispers one member the filled text, on the click;
@@ -95,10 +95,10 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/Core/WhisperQueue.lua")
-dofile(ADDON .. "/Modules/CompanionImport.lua")
-dofile(ADDON .. "/Modules/GuildManager.lua")
-dofile(ADDON .. "/Modules/Discipline.lua")
-dofile(ADDON .. "/Modules/AddonReminder.lua")
+dofile(ADDON .. "/Features/Web/CompanionImport.lua")
+dofile(ADDON .. "/Features/Leadership/GuildManager.lua")
+dofile(ADDON .. "/Features/Leadership/Discipline.lua")
+dofile(ADDON .. "/Features/Leadership/AddonReminder.lua")
 
 -- The officers' channel: what this client publishes, and what reaches it.
 local published = {}

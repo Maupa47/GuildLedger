@@ -55,9 +55,9 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/CommSystem.lua")
-dofile(ADDON .. "/Modules/AltAutoDetect.lua")
-dofile(ADDON .. "/Modules/AltSync.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
+dofile(ADDON .. "/Features/Roster/AltAutoDetect.lua")
+dofile(ADDON .. "/Features/Roster/AltSync.lua")
 local CS, AD = AmazingHub.CommSystem, AmazingHub.AltAutoDetect
 CS.pendingMessages = CS.pendingMessages or {}
 CS.SendMessage = function() end

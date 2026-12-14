@@ -1,7 +1,7 @@
 -- The loot council and the record of every award (issue #336), run against the real Core/Core.lua,
--- Core/Compat.lua, Core/Utils.lua, Core/Data.lua, Modules/CoreManager.lua, Modules/RaidTracker.lua,
--- Modules/Points.lua, Modules/LootRule.lua, Modules/LootMaster.lua, Modules/LootCouncil.lua,
--- Modules/LootTracker.lua, Modules/CompanionExport.lua, UI/FeaturePanels.lua and UI/LootCouncil.lua:
+-- Core/Compat.lua, Core/Utils.lua, Core/Data.lua, Features/Raids/CoreManager.lua, Features/Raids/RaidTracker.lua,
+-- Features/Loot/Points.lua, Features/Loot/LootRule.lua, Features/Loot/LootMaster.lua, Features/Loot/LootCouncil.lua,
+-- Features/Loot/LootTracker.lua, Features/Web/CompanionExport.lua, UI/FeaturePanels.lua and Features/Loot/UI/LootCouncil.lua:
 --   * who is on the council: by guild rank, read off this client's own roster, and by name;
 --   * the vote: opened by the master looter's client when the answers close, the candidates in the
 --     rule's order, one vote a member (a new one replaces the old), a candidate who does not vote on
@@ -103,15 +103,15 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/Core/Data.lua")
-dofile(ADDON .. "/Modules/CoreManager.lua")
-dofile(ADDON .. "/Modules/RaidTracker.lua")
-dofile(ADDON .. "/Modules/Points.lua")
-dofile(ADDON .. "/Modules/LootRule.lua")
-dofile(ADDON .. "/Modules/LootMaster.lua")
-dofile(ADDON .. "/Modules/LootCouncil.lua")
-dofile(ADDON .. "/Modules/LootTracker.lua")
+dofile(ADDON .. "/Features/Raids/CoreManager.lua")
+dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
+dofile(ADDON .. "/Features/Loot/Points.lua")
+dofile(ADDON .. "/Features/Loot/LootRule.lua")
+dofile(ADDON .. "/Features/Loot/LootMaster.lua")
+dofile(ADDON .. "/Features/Loot/LootCouncil.lua")
+dofile(ADDON .. "/Features/Loot/LootTracker.lua")
 dofile(ADDON .. "/Libs/LibDeflate.lua")
-dofile(ADDON .. "/Modules/CompanionExport.lua")
+dofile(ADDON .. "/Features/Web/CompanionExport.lua")
 local function freshDb(system)
   return { settings = { lootSystem = system or "rolls" }, members = {}, altLinks = {}, cores = {}, lootHistory = {},
     lootMaster = { awardHistory = {} }, points = {},
@@ -856,8 +856,8 @@ local function click(text)
   b.scripts.OnClick(b)
 end
 dofile(ADDON .. "/UI/FeaturePanels.lua")
-dofile(ADDON .. "/UI/LootWindow.lua")
-dofile(ADDON .. "/UI/LootCouncil.lua")
+dofile(ADDON .. "/Features/Loot/LootWindow.lua")
+dofile(ADDON .. "/Features/Loot/UI/LootCouncil.lua")
 
 -- The rule editor's Council section, in the Loot window's Rule tab (issue #346). Who decides is one
 -- of three: a dropdown (it was three buttons).

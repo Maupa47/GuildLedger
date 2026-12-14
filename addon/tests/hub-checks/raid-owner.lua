@@ -75,8 +75,8 @@ local function boot(client)
   dofile(ADDON .. "/Core/Compat.lua")
   function AmazingHub:Print() end
   dofile(ADDON .. "/Libs/LibDeflate.lua")
-  dofile(ADDON .. "/Modules/CompanionExport.lua")
-  dofile(ADDON .. "/Modules/CompanionImport.lua")
+  dofile(ADDON .. "/Features/Web/CompanionExport.lua")
+  dofile(ADDON .. "/Features/Web/CompanionImport.lua")
   return AmazingHub.CompanionImport
 end
 

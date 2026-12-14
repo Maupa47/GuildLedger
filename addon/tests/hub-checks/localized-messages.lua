@@ -1,5 +1,5 @@
 -- Localized system messages read back into their arguments (issue #160), run against the real
--- Core/Utils.lua and Modules/RosterLog.lua.
+-- Core/Utils.lua and Features/Roster/RosterLog.lua.
 --
 -- A client's global strings are format strings, and German numbers its arguments:
 -- "%1$s wurde von %2$s aus der Gilde geworfen." The roster log turned only "%s" into a capture,
@@ -24,7 +24,7 @@ end
 AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }) }
 function strtrim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/RosterLog.lua")
+dofile(ADDON .. "/Features/Roster/RosterLog.lua")
 local R = AmazingHub.RosterLog
 local M = function(msg, fmt) return AmazingHub:MatchFormat(msg, fmt) end
 

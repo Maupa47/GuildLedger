@@ -46,8 +46,8 @@ local function load(retail)
               SelfTest = { Register = function() end } }
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Data.lua")
-  dofile(ADDON .. "/Modules/RaidTools.lua")
-  dofile(ADDON .. "/Modules/CoreManager.lua")
+  dofile(ADDON .. "/Features/Raids/RaidTools.lua")
+  dofile(ADDON .. "/Features/Raids/CoreManager.lua")
 end
 
 local NEW = { "DEATHKNIGHT", "DEMONHUNTER", "MONK", "EVOKER" }

@@ -1,5 +1,5 @@
 -- Which planned raid a night is, by map id, in each game's own table (issue #291), run against the
--- real Core/Core.lua, Core/Compat.lua and Modules/RaidTracker.lua, once as each game.
+-- real Core/Core.lua, Core/Compat.lua and Features/Raids/RaidTracker.lua, once as each game.
 --
 -- WoW: Forever reuses Classic's map ids: its Onyxia's Lair is map 249, and map 534 there is not TBC's
 -- Hyjal Summit. A Forever night stamped with TBC's "hyjal" would be matched to nothing, or to the
@@ -53,7 +53,7 @@ local function load(game)
   AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), VERSION = "test" }
   dofile(ADDON .. "/Core/Core.lua")
   dofile(ADDON .. "/Core/Compat.lua")
-  dofile(ADDON .. "/Modules/RaidTracker.lua")
+  dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
   AmazingHub.db = { raidTracker = {}, settings = {} }
   AmazingHub.SafeCall = function(_, fn, ...) return fn(...) end
   asked = nil

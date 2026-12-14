@@ -85,7 +85,7 @@ local function load(db)
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Utils.lua")
   dofile(ADDON .. "/Core/Data.lua")
-  dofile(ADDON .. "/Modules/SyncService.lua")
+  dofile(ADDON .. "/Core/SyncService.lua")
   AmazingHub.db = db or { settings = {}, members = {} }
   -- Who is an officer by name; the transport is not the question here.
   AmazingHub.IsOfficerByName = function(_, name) return officers[(name or ""):match("^([^-]+)")] == true end
@@ -94,7 +94,7 @@ local function load(db)
   AmazingHub.SyncService.On = function(_, dom, fn) handlers[dom] = fn end
   AmazingHub.UI = setmetatable({ CreateButton = function() return widget() end, OpenWindow = function(_, id, sub)
     published[#published + 1] = { opened = id .. "/" .. tostring(sub) } end }, { __index = function() return function() return widget() end end })
-  dofile(ADDON .. "/Modules/CallToArms.lua")
+  dofile(ADDON .. "/Features/Guild/CallToArms.lua")
   AmazingHub.CallToArms:Initialize()
   SlashCmdList = {}
   dofile(ADDON .. "/Core/Commands.lua")

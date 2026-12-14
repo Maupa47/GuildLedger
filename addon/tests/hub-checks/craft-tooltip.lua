@@ -1,5 +1,5 @@
 -- The short crafter list of an item tooltip (issue #389), run against the real
--- Modules/RecipeTracker.lua: with 900 members the list ran off the screen. At most three names:
+-- Features/Crafts/RecipeTracker.lua: with 900 members the list ran off the screen. At most three names:
 -- the online crafters, or when nobody is online the offline ones seen most recently; the rest as
 -- one count.
 --
@@ -18,7 +18,7 @@ local function check(cond, what)
 end
 
 AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }) }
-dofile(ADDON .. "/Modules/RecipeTracker.lua")
+dofile(ADDON .. "/Features/Crafts/RecipeTracker.lua")
 local RT = AmazingHub.RecipeTracker
 
 local function crafters(n)

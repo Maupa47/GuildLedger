@@ -1,7 +1,7 @@
 -- Officers' tools on the notes (issue #429, epic #423 group F), run against the real Core/Core.lua,
--- Core/Compat.lua, Core/Utils.lua, Core/WhisperQueue.lua, Modules/GuildManager.lua, Modules/RosterLog.lua,
--- Modules/MemberHistory.lua, Modules/MemberMarks.lua, Modules/NoteDates.lua, Modules/BulkActions.lua and
--- Modules/ChatTweaks.lua under a stubbed TBC Anniversary client.
+-- Core/Compat.lua, Core/Utils.lua, Core/WhisperQueue.lua, Features/Leadership/GuildManager.lua, Features/Roster/RosterLog.lua,
+-- Features/Roster/MemberHistory.lua, Features/Leadership/MemberMarks.lua, Features/Leadership/NoteDates.lua, Features/Leadership/BulkActions.lua and
+-- Features/Roster/ChatTweaks.lua under a stubbed TBC Anniversary client.
 --
 --   * The date parser: dd/mm/yy, dd.mm.yyyy, yyyy-mm-dd, "Joined: ...", day and month by the language or
 --     the officer's choice, a number above 12 deciding, impossible days refused.
@@ -122,13 +122,13 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/Core/WhisperQueue.lua")
-dofile(ADDON .. "/Modules/GuildManager.lua")
-dofile(ADDON .. "/Modules/RosterLog.lua")
-dofile(ADDON .. "/Modules/MemberHistory.lua")
-dofile(ADDON .. "/Modules/MemberMarks.lua")
-dofile(ADDON .. "/Modules/NoteDates.lua")
-dofile(ADDON .. "/Modules/BulkActions.lua")
-dofile(ADDON .. "/Modules/ChatTweaks.lua")
+dofile(ADDON .. "/Features/Leadership/GuildManager.lua")
+dofile(ADDON .. "/Features/Roster/RosterLog.lua")
+dofile(ADDON .. "/Features/Roster/MemberHistory.lua")
+dofile(ADDON .. "/Features/Leadership/MemberMarks.lua")
+dofile(ADDON .. "/Features/Leadership/NoteDates.lua")
+dofile(ADDON .. "/Features/Leadership/BulkActions.lua")
+dofile(ADDON .. "/Features/Roster/ChatTweaks.lua")
 function AmazingHub:IsOnGuildDB() return true end
 AmazingHub.isGuilded = true
 AmazingHub.Compat.PlayerName = function() return "Arthas" end
@@ -419,7 +419,7 @@ check(tips[1] == "Nickname: Bobby" and tips[2] == "On the safe list (tag in the 
 
 -- The history log's tags have keys of their own: L["Back"] is the navigation's ("上一步", "Zurück").
 do
-  local f = assert(io.open(ADDON .. "/UI/ManagementPanel.lua", "rb"))
+  local f = assert(io.open(ADDON .. "/Features/Leadership/ManagementPanel.lua", "rb"))
   local src = f:read("*a")
   f:close()
   check(src:find('back    = { txt = L["Back from inactivity"]', 1, true)

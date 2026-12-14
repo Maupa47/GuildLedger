@@ -96,10 +96,10 @@ local PRINTED = {}
 function AmazingHub:Print(msg) PRINTED[#PRINTED + 1] = msg end
 function AmazingHub:SafeCall(fn, ...) return true, fn(...) end
 dofile(ADDON .. "/Libs/LibDeflate.lua")
-dofile(ADDON .. "/Modules/CompanionExport.lua")
-dofile(ADDON .. "/Modules/CompanionImport.lua")
-dofile(ADDON .. "/Modules/RaidPlan.lua")
-dofile(ADDON .. "/Modules/Digest.lua")
+dofile(ADDON .. "/Features/Web/CompanionExport.lua")
+dofile(ADDON .. "/Features/Web/CompanionImport.lua")
+dofile(ADDON .. "/Features/Raids/RaidPlan.lua")
+dofile(ADDON .. "/Features/Now/Digest.lua")
 local Import, RS, Plan, Digest = AmazingHub.CompanionImport, AmazingHub.RaidStart, AmazingHub.RaidPlan, AmazingHub.Digest
 check(AmazingHub.Client.game == "FOREVER" and AmazingHub.Compat.PlayerName() == "Chaupa Costa", "the stub is Chaupa Costa on WoW: Forever")
 for _, fn in ipairs({ "OnLogin", "PromptedAtLogin", "PromptedSet", "Due", "Click", "AskGuildRoster" }) do

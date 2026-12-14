@@ -1,6 +1,6 @@
 -- One key per member on WoW: Forever, whatever realm the sender's client answers (issue #95),
--- run against the real Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Modules/CommSystem.lua,
--- Modules/DataCollector.lua and Modules/PugInspector.lua.
+-- run against the real Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Core/CommSystem.lua,
+-- Core/DataCollector.lua and Features/Groups/PugInspector.lua.
 --
 -- Forever has no realms that set players apart: a name is unique in its region, and the guild
 -- roster gives none. Yet GetRealmName() answers a name, and not the same one for everybody in a
@@ -65,14 +65,14 @@ local function load(game)
   dofile(ADDON .. "/Core/Core.lua")
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Utils.lua")
-  dofile(ADDON .. "/Modules/CommSystem.lua")
-  dofile(ADDON .. "/Modules/DataCollector.lua")
-  dofile(ADDON .. "/Modules/PugInspector.lua")
+  dofile(ADDON .. "/Core/CommSystem.lua")
+  dofile(ADDON .. "/Core/DataCollector.lua")
+  dofile(ADDON .. "/Features/Groups/PugInspector.lua")
   AmazingHub.db = { members = {}, settings = {} }
   return function(t) return LibStub("AmazingHub-LibSerialize"):Serialize(t) end
 end
 
--- The roster frame's own key for a roster line (UI/RosterFrame.lua BuildMemberList).
+-- The roster frame's own key for a roster line (Features/Roster/RosterFrame.lua BuildMemberList).
 local function rosterKey(name)
   local displayName = name:match("^([^-]+)") or name
   local realm = name:match("-(.+)$") or GetRealmName()
@@ -198,12 +198,12 @@ noRealm({
 check(AmazingHub:GetPlayerKey("Cherry Arrow") == "Cherry Arrow-" .. OLD, "no realm: a member keys on the realm this character had")
 check(AmazingHub:ResolveGuildDB() and AmazingHub.guildKey == "Filhos da Horda-" .. OLD and AmazingHub.db.settings.onboarded,
   "no realm: the guild's db is the one saved before, with what it held")
-dofile(ADDON .. "/Modules/AltAutoDetect.lua")
+dofile(ADDON .. "/Features/Roster/AltAutoDetect.lua")
 AmazingHub.AltAutoDetect:RecordSelf()
 local chars = AmazingHubDB.accountChars
 check(chars["Chaupa Costa-" .. OLD].realm == OLD and chars["Chaupa Costa-" .. OLD].ts == 1791000000,
   "no realm: recording this character keeps the realm it had")
-dofile(ADDON .. "/Modules/CraftOrders.lua")
+dofile(ADDON .. "/Features/Crafts/CraftOrders.lua")
 check(AmazingHub.CraftOrders.NameOf("Cherry Arrow-" .. OLD) == "Cherry Arrow", "no realm: a craft order whispers the name alone")
 
 noRealm(chars)

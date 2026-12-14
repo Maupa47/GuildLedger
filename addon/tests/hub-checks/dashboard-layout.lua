@@ -1,5 +1,5 @@
--- The Now tab as the approved sketch (issue #377, Agora.dc.html), run against the real UI/Agora.lua
--- and UI/Dashboard.lua on the real Core/Core.lua, Core/Compat.lua, Core/Data.lua, Core/Style.lua,
+-- The Now tab as the approved sketch (issue #377, Agora.dc.html), run against the real Features/Now/Agora.lua
+-- and Features/Now/Dashboard.lua on the real Core/Core.lua, Core/Compat.lua, Core/Data.lua, Core/Style.lua,
 -- Core/Utils.lua, UI/Helpers.lua and UI/Layout.lua under a stub frame API, in both interface styles:
 -- "amazinghub" on a TBC Anniversary client and "forever" on a WoW: Forever one.
 --
@@ -232,9 +232,9 @@ function kit.client(opts)
   UI.IsFeatureAllowed = function() return true end
   kit.opened = nil
   UI.OpenWindow = function(_, tab, sub, filter) kit.opened = { tab, sub, filter } end
-  dofile(ADDON .. "/UI/Agora.lua")
-  dofile(ADDON .. "/UI/Dashboard.lua")
-  -- The chat card's feed is UI/CommunityPanel.lua's, tested with Guild > Chat (hub-checks/window-shell.lua).
+  dofile(ADDON .. "/Features/Now/Agora.lua")
+  dofile(ADDON .. "/Features/Now/Dashboard.lua")
+  -- The chat card's feed is Features/Guild/CommunityPanel.lua's, tested with Guild > Chat (hub-checks/window-shell.lua).
   kit.feeds, kit.feedRefreshed = {}, 0
   function AmazingHub:CreateGuildChatFeed(parent)
     kit.feeds[#kit.feeds + 1] = parent

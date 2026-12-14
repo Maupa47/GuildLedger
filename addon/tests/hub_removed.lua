@@ -1,6 +1,6 @@
 -- Messages of features the cleanup removed (docs/dev/cleanup-instructions.md, C3 step 3, item 4), run against the
--- real Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Modules/SyncService.lua, Modules/CommSystem.lua and
--- Modules/LootMaster.lua on a WoW: Forever stub client.
+-- real Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Core/SyncService.lua, Core/CommSystem.lua and
+-- Features/Loot/LootMaster.lua on a WoW: Forever stub client.
 --
 -- A client of the last release can still send them. What this holds: each one is dropped without an error,
 -- nothing is saved and nothing is sent back, while a domain that still has a handler is delivered on the same path.
@@ -69,7 +69,7 @@ AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), 
 dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
-dofile(ADDON .. "/Modules/SyncService.lua")
+dofile(ADDON .. "/Core/SyncService.lua")
 local G = AmazingHub
 G.CommSystem = { SendMessage = function(_, _, payload) sent[#sent + 1] = store[tonumber(payload)] end }
 G.db = { members = {}, settings = {}, profile = {} }
@@ -149,12 +149,12 @@ check(#sent == sentBefore, "and nothing was sent back")
 -- The allied guilds' own whispers rode the mesh's prefix AmzHubAlly: with the presence mesh below (C3 step 3f).
 
 -- ── The recruiting network (C3 step 3d) ────────────────────────────────────
--- Its four CommSystem codes, through the real Modules/CommSystem.lua: the message is read as far as its type, which
+-- Its four CommSystem codes, through the real Core/CommSystem.lua: the message is read as far as its type, which
 -- nothing handles any more, and goes no further.
 LibStub("LibDeflate").DecodeForWoWAddonChannel = function(_, s) return s end
 LibStub("LibDeflate").DecompressDeflate = function(_, s) return s end
 G.CommSystem = nil
-dofile(ADDON .. "/Modules/CommSystem.lua")
+dofile(ADDON .. "/Core/CommSystem.lua")
 local CS = G.CommSystem
 CS.pendingMessages = CS.pendingMessages or {}
 local commSent = 0
@@ -175,7 +175,7 @@ check(#errors == 0 and keys(G.db) == before and commSent == 0, "and nothing was 
 
 
 -- ── The hub's own guild map (C3 step 3e) ────────────────────────────────────
--- Its CommSystem code, through the same real Modules/CommSystem.lua: read as far as its type, and no further.
+-- Its CommSystem code, through the same real Core/CommSystem.lua: read as far as its type, and no further.
 before = keys(G.db)
 check(CS.MSG_TYPES.MAP_POS == "MP", "MP stays reserved under its name")
 for _, dist in ipairs({ "GUILD", "WHISPER", "PARTY" }) do
@@ -215,7 +215,7 @@ end
 check(scanned > 100, "the scan read the TOC's files (" .. scanned .. ")")
 
 -- 2. Should one arrive anyway (another addon of the player's could register the name), the hub's addon-message
---    listeners take only their own prefix: the guild sync's (the real Modules/CommSystem.lua, as the game calls it),
+--    listeners take only their own prefix: the guild sync's (the real Core/CommSystem.lua, as the game calls it),
 --    the loot master's and guest mode's.
 local listener
 function CreateFrame()
@@ -238,7 +238,7 @@ for prefix, payload in pairs(MESH) do
     check(G.State.comm.recvKind == "none", prefix .. " (" .. dist .. ") is not read by the guild sync")
   end
 end
-dofile(ADDON .. "/Modules/LootMaster.lua")
+dofile(ADDON .. "/Features/Loot/LootMaster.lua")
 local LM = G.LootMaster
 check(LM.PREFIX == "AmazingHubLM", "the loot master keeps its own prefix")
 for prefix, payload in pairs(MESH) do
@@ -246,7 +246,7 @@ for prefix, payload in pairs(MESH) do
     check(pcall(LM.OnAddonMessage, LM, prefix, payload, dist, "Old Member"), prefix .. " (" .. dist .. ") to the loot master raises no error")
   end
 end
--- Guest mode's listener (UI/Guest.lua Guest.OnAddonMessage) returns on its first line for any prefix but AmzHubGuest;
+-- Guest mode's listener (Features/Roster/Guest.lua Guest.OnAddonMessage) returns on its first line for any prefix but AmzHubGuest;
 -- it needs the whole raid organiser to load, so its own checks cover it.
 check(#errors == 0 and keys(G.db) == before and #sent == sentBefore and commSent == 0, "and changes nothing")
 

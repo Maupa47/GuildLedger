@@ -1,5 +1,5 @@
--- Amazing Hub's Ledger tab (addon/AmazingHub/UI/LedgerPanel.lua) with fake frames
--- and a fake GuildLedgerAPI. Run by addon/tests/test_hub.py with ADDON = the AmazingHub folder. Raises on failure.
+-- Amazing Hub's Ledger tab (addon/AmazingHub/Features/Ledger/LedgerPanel.lua) with fake frames
+-- and a fake GuildLedgerAPI. Run by addon/tests/test_hub_ledger.py with ADDON = the AmazingHub folder. Raises on failure.
 ADDON = ADDON or "."
 
 local function check(cond, what)
@@ -74,7 +74,7 @@ AmazingHub.Logger = { debug = false }
 function GetTime() return clock end
 local typed
 SlashCmdList = { AMAZINGHUB = function(msg) typed = msg; AmazingHub:Print("answer to " .. msg) end }
-dofile(ADDON .. "/UI/PackTweaks.lua")
+dofile(ADDON .. "/Features/Pack/PackTweaks.lua")
 
 -- Chat messages: quiet by default; answers to commands and clicks always show
 AmazingHub:Print("v0.5.3 by Maupa loaded")
@@ -122,7 +122,7 @@ do
   check(AmazingHub:IsFeatureEnabled("trials") == false, "off before the saved settings load too")
 end
 
-dofile(ADDON .. "/UI/LedgerPanel.lua")
+dofile(ADDON .. "/Features/Ledger/LedgerPanel.lua")
 
 local function visible()
   local out = {}

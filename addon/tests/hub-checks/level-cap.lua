@@ -43,8 +43,8 @@ local function load(game)
   AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), VERSION = "test" }
   dofile(ADDON .. "/Core/Core.lua")
   dofile(ADDON .. "/Core/Compat.lua")
-  dofile(ADDON .. "/Modules/GuildAnalytics.lua")
-  dofile(ADDON .. "/Modules/Milestones.lua")
+  dofile(ADDON .. "/Features/Roster/GuildAnalytics.lua")
+  dofile(ADDON .. "/Features/Guild/Milestones.lua")
   AmazingHub.db = { milestones = { events = {} } }
   return AmazingHub
 end

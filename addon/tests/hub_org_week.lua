@@ -1,6 +1,6 @@
--- Raid organisation O4 (addon/AmazingHub/UI/OrgPlan.lua and OrgDraft.lua's Propose):
+-- Raid organisation O4 (addon/AmazingHub/Features/Raids/OrgPlan.lua and OrgDraft.lua's Propose):
 -- a draft from the solver, hand edits and the rule check, Publish and the calendar events, answers, backups,
--- Put in, keep groups, the catch-up of plans. Synthetic names only. Run by addon/tests/test_hub.py.
+-- Put in, keep groups, the catch-up of plans. Synthetic names only. Run by addon/tests/test_hub_raids.py.
 ADDON = ADDON or "."
 
 local function check(cond, what)
@@ -65,15 +65,15 @@ function AmazingHub:IsOfficerByName(sender) return officers[sender:match("^([^-]
 function AmazingHub:SafeCall(fn, ...) return pcall(fn, ...) end
 function AmazingHub:ShowDialog() end
 
-dofile(ADDON .. "/UI/OrgSolver.lua")
-dofile(ADDON .. "/UI/Org.lua")
-dofile(ADDON .. "/UI/OrgPool.lua")
-dofile(ADDON .. "/UI/OrgPlan.lua")
-dofile(ADDON .. "/UI/OrgDraft.lua")
+dofile(ADDON .. "/Features/Raids/OrgSolver.lua")
+dofile(ADDON .. "/Features/Raids/Org.lua")
+dofile(ADDON .. "/Features/Raids/OrgPool.lua")
+dofile(ADDON .. "/Features/Raids/OrgPlan.lua")
+dofile(ADDON .. "/Features/Raids/OrgDraft.lua")
 local leaderOrAssist = false
 AmazingHub.Compat.IsLeaderOrAssist = function() return leaderOrAssist end
 AmazingHub.CompanionImport = { CanInvite = function() return false, "The web companion is off." end }
-dofile(ADDON .. "/UI/OrgNight.lua")
+dofile(ADDON .. "/Features/Raids/OrgNight.lua")
 local Org, Plan = AmazingHub.Org, AmazingHub.OrgPlan
 local K = function(name) return name .. "-Realm" end
 

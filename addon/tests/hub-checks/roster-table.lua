@@ -1,7 +1,7 @@
 -- The member list's columns on the real table (issue #178, spec
 -- docs/superpowers/specs/2026-10-18-roster-columns-design.md), run against the real Core/Core.lua,
 -- Core/Compat.lua, Core/Data.lua, Core/Style.lua, Core/Utils.lua, UI/Helpers.lua, UI/Layout.lua,
--- Modules/RosterColumns.lua, Modules/GearAudit.lua and UI/RosterFrame.lua under a stub frame API.
+-- Features/Roster/RosterColumns.lua, Features/Raids/GearAudit.lua and Features/Roster/RosterFrame.lua under a stub frame API.
 -- hub-checks/roster-columns.lua tests the stored choice on its own.
 --
 -- The default table is the one there always was. The Columns panel and a right click on the header
@@ -191,9 +191,9 @@ AmazingHub.Style:Resolve()
 dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/UI/Helpers.lua")
 dofile(ADDON .. "/UI/Layout.lua")
-dofile(ADDON .. "/Modules/RosterColumns.lua")
-dofile(ADDON .. "/Modules/GearAudit.lua")
-dofile(ADDON .. "/UI/RosterFrame.lua")
+dofile(ADDON .. "/Features/Roster/RosterColumns.lua")
+dofile(ADDON .. "/Features/Raids/GearAudit.lua")
+dofile(ADDON .. "/Features/Roster/RosterFrame.lua")
 
 local function key(n) return AmazingHub:GetPlayerKey(n, "Firemaw") end
 local ANA, BETO, CAIO, DORA = key("Ana"), key("Beto"), key("Caio"), key("Dora")

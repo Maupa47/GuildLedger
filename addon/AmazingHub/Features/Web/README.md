@@ -1,0 +1,17 @@
+# Web
+
+The link to the guild website through the companion: export for the site, the roster and raids the site sends back
+(written into `Inbox.lua` by the companion), the site's loot lists. The Web tab is hidden in the pack (`PackTweaks`).
+
+**Files, in load order**: the original hub's `CompanionExport.lua`, `CompanionImport.lua`, `SiteLoot.lua`,
+`WebPanel.lua`.
+
+**Saved data** (in `AmazingHubDB`, per guild unless said): `siteLoot`, `companionRaids`, `raidPrompted`; account-wide
+`AmazingHubDB.__companion`, `__companionAt`, `__companionSelf`. It exports `readyMinIlvlAt` (Raids owns it).
+
+**Messages**: none of its own on the wire.
+
+**Checks**: `docs/dev/INGAME_TESTS.md`: Cleanup C3 step 3b (CW1 to CW11).
+
+Kept in C3 because the raid night's Invite button uses it (DECISIONS.md 2026-12-12); cleanup C4b (Raids) decides.
+`Inbox.lua` stays at the hub's root: the companion writes it there.

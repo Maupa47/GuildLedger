@@ -1,5 +1,5 @@
--- The officers' chat alerts on screen (issues #404, #405): the real UI/ModAlerts.lua and
--- Modules/ModAlerts.lua under generic frame stubs. The alert window and the Leadership sub-tabs build,
+-- The officers' chat alerts on screen (issues #404, #405): the real Features/Leadership/UI/ModAlerts.lua and
+-- Features/Leadership/ModAlerts.lua under generic frame stubs. The alert window and the Leadership sub-tabs build,
 -- draw the alerts and the rules, reuse their rows across repaints, draw nothing off screen, and their
 -- buttons reach the module (Warn hands the line to #403).
 --
@@ -89,10 +89,10 @@ function AmazingHub.Finite(v) return tonumber(v) end
 local warned
 function AmazingHub:ShowWarnDialog(key, name, opts) warned = { key = key, name = name, opts = opts } end
 
-dofile(ADDON .. "/Modules/ModAlerts.lua")
-dofile(ADDON .. "/Modules/ModFlood.lua")
-dofile(ADDON .. "/Modules/Newcomer.lua")
-dofile(ADDON .. "/UI/ModAlerts.lua")
+dofile(ADDON .. "/Features/Leadership/ModAlerts.lua")
+dofile(ADDON .. "/Features/Leadership/ModFlood.lua")
+dofile(ADDON .. "/Features/Leadership/Newcomer.lua")
+dofile(ADDON .. "/Features/Leadership/UI/ModAlerts.lua")
 local M, F = AmazingHub.ModAlerts, AmazingHub.ModFlood
 M:Initialize()
 F:Initialize()

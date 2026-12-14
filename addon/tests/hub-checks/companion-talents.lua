@@ -1,6 +1,6 @@
 -- The talents and the random suffix the companion export carries (issue #399), run against the real
--- Core/Compat.lua, Core/Data.lua, Core/Utils.lua, Modules/SpecChecker.lua and
--- Modules/DataCollector.lua under a stubbed WoW: Forever client, then an Anniversary and a retail one.
+-- Core/Compat.lua, Core/Data.lua, Core/Utils.lua, Features/Raids/SpecChecker.lua and
+-- Core/DataCollector.lua under a stubbed WoW: Forever client, then an Anniversary and a retail one.
 --
 -- A character is more than its item ids: an "of the Monkey" cloak has its stats in the suffix, and
 -- the tree is what the character does with them. Talents go by the game's own talent id
@@ -101,8 +101,8 @@ local function load(game)
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Data.lua")
   dofile(ADDON .. "/Core/Utils.lua")
-  dofile(ADDON .. "/Modules/SpecChecker.lua")
-  dofile(ADDON .. "/Modules/DataCollector.lua")
+  dofile(ADDON .. "/Features/Raids/SpecChecker.lua")
+  dofile(ADDON .. "/Core/DataCollector.lua")
   AmazingHub.db = { members = {} }
 end
 

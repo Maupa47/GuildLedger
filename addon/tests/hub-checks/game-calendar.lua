@@ -1,5 +1,5 @@
 -- A raid planned on the site, in the game's own calendar (amazinghub-web specs/075, amazinghub#263), run
--- against the real Modules/GameCalendar.lua.
+-- against the real Features/Raids/GameCalendar.lua.
 --
 -- What decides it: the event the addon makes from a raid (a title the game takes, at most 31 letters
 -- and never cut through an accented one; a description that keeps the raid's mark whole), which game
@@ -24,7 +24,7 @@ end
 local NOW = 1793998800   -- 2026-11-06 21:00 UTC
 function GetServerTime() return NOW end
 AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }) }
-dofile(ADDON .. "/Modules/GameCalendar.lua")
+dofile(ADDON .. "/Features/Raids/GameCalendar.lua")
 local G = AmazingHub.GameCalendar
 
 local function utf8len(s) local _, n = s:gsub("[^\128-\191]", ""); return n end

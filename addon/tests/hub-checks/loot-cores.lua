@@ -1,7 +1,7 @@
 -- Each core with its own loot system, rule and accounts (issue #338), run against the real
--- Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Core/Data.lua, Modules/CoreManager.lua,
--- Modules/RaidTracker.lua, Modules/Points.lua, Modules/LootRule.lua, Modules/LootMaster.lua,
--- UI/FeaturePanels.lua and UI/CorePanel.lua:
+-- Core/Core.lua, Core/Compat.lua, Core/Utils.lua, Core/Data.lua, Features/Raids/CoreManager.lua,
+-- Features/Raids/RaidTracker.lua, Features/Loot/Points.lua, Features/Loot/LootRule.lua, Features/Loot/LootMaster.lua,
+-- UI/FeaturePanels.lua and Features/Raids/CorePanel.lua:
 --   * the loot system and the rule in force are the raid's active core's, and with no core the guild's:
 --     the core's own rule, else its own loot system, else the guild's rule, else the guild's system;
 --   * a core that chose nothing follows the guild, and the `lootMethod` of before changes nothing;
@@ -91,11 +91,11 @@ dofile(ADDON .. "/Core/Core.lua")
 dofile(ADDON .. "/Core/Compat.lua")
 dofile(ADDON .. "/Core/Utils.lua")
 dofile(ADDON .. "/Core/Data.lua")
-dofile(ADDON .. "/Modules/CoreManager.lua")
-dofile(ADDON .. "/Modules/RaidTracker.lua")
-dofile(ADDON .. "/Modules/Points.lua")
-dofile(ADDON .. "/Modules/LootRule.lua")
-dofile(ADDON .. "/Modules/LootMaster.lua")
+dofile(ADDON .. "/Features/Raids/CoreManager.lua")
+dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
+dofile(ADDON .. "/Features/Loot/Points.lua")
+dofile(ADDON .. "/Features/Loot/LootRule.lua")
+dofile(ADDON .. "/Features/Loot/LootMaster.lua")
 AmazingHub.db = { settings = { lootSystem = "rolls" }, members = {}, altLinks = {}, cores = {}, lootHistory = {},
   lootMaster = { awardHistory = {} }, points = {},
   raidTracker = { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" } }
@@ -518,7 +518,7 @@ local function click(text)
 end
 dofile(ADDON .. "/UI/FeaturePanels.lua")
 dofile(ADDON .. "/UI/SettingsPanel.lua")
-dofile(ADDON .. "/UI/LootWindow.lua")
+dofile(ADDON .. "/Features/Loot/LootWindow.lua")
 AmazingHub.CreateRolePicker = function() return widget() end
 AmazingHub.ShowPointsFrame = function() end
 
@@ -571,7 +571,7 @@ check(CM:GetLootSystem("Gamma") == nil, "Follow the guild is a click too")
 
 -- The core's screen keeps one line: what the core plays, and the way to the Loot window (its Rule tab,
 -- since issue #346; it was the Config tab's).
-dofile(ADDON .. "/UI/CorePanel.lua")
+dofile(ADDON .. "/Features/Raids/CorePanel.lua")
 widgets, buttons, dropdowns = {}, {}, {}
 local coresPanel = widget()
 drew, problem = pcall(AmazingHub.CreateCoresPanel, AmazingHub, coresPanel)
@@ -589,7 +589,7 @@ for _, sys in ipairs(AmazingHub:LootSystemsHere()) do
 end
 check(not button("Follow the guild") and not button("Roll") and not button("Import") and not button("Clear List")
   and not button("Edit this core's loot rule"), "the selector, the rule's window and the TMB paste are gone from it")
-local src = assert(io.open(ADDON .. "/UI/CorePanel.lua", "rb")):read("*a")
+local src = assert(io.open(ADDON .. "/Features/Raids/CorePanel.lua", "rb")):read("*a")
 check(not src:find("lootMethod", 1, true) and not src:find("METHOD_CYCLE", 1, true), "nothing in the panel saves the loot method of before")
 
 print(("loot-cores: %d checks passed"):format(checks))

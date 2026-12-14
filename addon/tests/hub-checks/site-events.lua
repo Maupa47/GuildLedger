@@ -81,10 +81,10 @@ AmazingHub.SyncService = {
 dofile(ADDON .. "/Libs/LibDeflate.lua")
 local LibDeflate = LibStub("LibDeflate")
 
-dofile(ADDON .. "/Modules/CompanionExport.lua")
-dofile(ADDON .. "/Modules/CompanionImport.lua")
-dofile(ADDON .. "/Modules/Calendar.lua")
-dofile(ADDON .. "/Modules/GameCalendar.lua")
+dofile(ADDON .. "/Features/Web/CompanionExport.lua")
+dofile(ADDON .. "/Features/Web/CompanionImport.lua")
+dofile(ADDON .. "/Features/Raids/Calendar.lua")
+dofile(ADDON .. "/Features/Raids/GameCalendar.lua")
 local Import, Cal, GC = AmazingHub.CompanionImport, AmazingHub.Calendar, AmazingHub.GameCalendar
 local events = Cal:GetEvents()
 

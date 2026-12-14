@@ -1,5 +1,5 @@
 -- The groups being formed (issue #341), run against the real Core/Core.lua, Core/Compat.lua,
--- Core/Utils.lua, Data/GroupActivities.lua, Modules/LFGBoard.lua and Modules/Groups.lua.
+-- Core/Utils.lua, Data/GroupActivities.lua, Features/Groups/LFGBoard.lua and Features/Groups/Groups.lua.
 --
 -- A leader's listing is theirs alone and is sanitised on the way in; a request for a spot reaches
 -- the leader alone, and only from a guildmate; the spot closes when the player joins, and with none
@@ -65,8 +65,8 @@ dofile(ADDON .. "/Data/GroupActivities.lua")
 
 local passThrough = { Serialize = function(_, t) return t end, Deserialize = function(_, d) return true, d end }
 LibStub = function() return passThrough end
-dofile(ADDON .. "/Modules/LFGBoard.lua")
-dofile(ADDON .. "/Modules/Groups.lua")
+dofile(ADDON .. "/Features/Groups/LFGBoard.lua")
+dofile(ADDON .. "/Features/Groups/Groups.lua")
 
 local TYPES = { LFG = "LG", LFG_GROUP = "GF", LFG_JOIN = "GJ" }
 local wire = {}
@@ -470,7 +470,7 @@ check(AmazingHub.db.lfgBoard[key("Bea")] ~= nil, "the guild channel's is a guild
 
 -- The codes on the wire are nobody else's
 do
-  local fh = assert(io.open(ADDON .. "/Modules/CommSystem.lua", "rb"))
+  local fh = assert(io.open(ADDON .. "/Core/CommSystem.lua", "rb"))
   local src = fh:read("*a")
   fh:close()
   local seen = {}
@@ -482,7 +482,7 @@ do
   for code in src:gmatch('msgType == "(%w%w)"') do
     check(code ~= "GF" and code ~= "GJ", "no older branch already takes " .. code)
   end
-  local other = assert(io.open(ADDON .. "/Modules/WishlistSystem.lua", "rb")):read("*a")
+  local other = assert(io.open(ADDON .. "/Features/Loot/WishlistSystem.lua", "rb")):read("*a")
   check(other:find('SendMessage("LP"', 1, true) and not seen.LP, "LP stays the wishlist's loot prio")
 end
 

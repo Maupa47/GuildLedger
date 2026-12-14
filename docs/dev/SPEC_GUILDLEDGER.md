@@ -162,7 +162,7 @@ indented line, no abbreviations or codes; timing only with debug on.
 - **Silent by default** (2026-11-13): nothing in chat unless the player types a `/gl` command; errors are
   counted for `/gl status` and printed only with `/gl debug on`. Later unasked lines go through `ns.Notice`
   (shown only with `/gl messages on`, opts.messages; 2026-11-15). Amazing Hub gates its own chat lines the same
-  way (addon/AmazingHub/UI/PackTweaks.lua, setting chatMessages). Reports of what is sent and received (relay rounds,
+  way (addon/AmazingHub/Features/Pack/PackTweaks.lua, setting chatMessages). Reports of what is sent and received (relay rounds,
   history found) go through `ns.Info`, shown only in developer mode (`/gl dev on`, opts.dev, or debug; 2026-11-17).
   Exception wanted by the admin (2026-11-18): the login greeting with the guild's message of the day
   (`Welcome.lua`, on by default, `/gl welcome off`).
@@ -283,7 +283,7 @@ The host. Its address and login are not in the repository: `[deploy] ssh` in the
 Clone into `/vendor-ref/` (git-ignored) and consult before writing any WoW API call:
 
 - **Blizzard UI source, Forever branch** — authoritative: `git clone --depth 1 --branch forever --filter=blob:none --sparse https://github.com/Gethe/wow-ui-source.git` then `git sparse-checkout set Interface/AddOns/Blizzard_APIDocumentationGenerated Interface/AddOns/Blizzard_Communities`. `ClubDocumentation.lua`, `ChatInfoDocumentation.lua`, `GuildInfoDocumentation.lua`, `DiscordDocumentation.lua` list every documented function, event, argument and `Secret*` flag. `Blizzard_Communities` shows how Blizzard's own guild window uses them.
-- **GuildOS** (MIT) `https://github.com/danielcosta42/GuildOS` — `Core/Compat.lua` (search `GuildChatHistory`, `GuildChatStreams`, `IsSecret`, `InChatLockdown`), `Modules/GuildChat.lua`, `Modules/RosterLog.lua` (system-message parsing, 5 s event IDs), `Core/Utils.lua` (`MatchFormat`, `WholeRoster`), `docs/forever/README.md` (measured Forever behaviour), `tools/secret-values.lua` (how to unit-test secret handling under plain Lua).
+- **GuildOS** (MIT) `https://github.com/danielcosta42/GuildOS` — `Core/Compat.lua` (search `GuildChatHistory`, `GuildChatStreams`, `IsSecret`, `InChatLockdown`), `Features/Guild/GuildChat.lua`, `Features/Roster/RosterLog.lua` (system-message parsing, 5 s event IDs), `Core/Utils.lua` (`MatchFormat`, `WholeRoster`), `docs/forever/README.md` (measured Forever behaviour), `tools/secret-values.lua` (how to unit-test secret handling under plain Lua).
 - **DOINK** (MIT) `https://github.com/ryan-flan/DOINK` — `companion/` is a working SavedVariables-watcher that posts to a webhook.
 - In game: `/api C_Club` and `/api C_GuildInfo` print the client's own documentation.
 

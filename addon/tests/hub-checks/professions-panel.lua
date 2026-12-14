@@ -168,12 +168,12 @@ AmazingHub.ProfCatalog = {
     [9951] = { 164, 210, 230, 7999, 1, 0, 210, 0, 0, 2, 0, 2598, { 2835, 9 } },
   },
 }
-dofile(ADDON .. "/Modules/Professions.lua")
-dofile(ADDON .. "/Modules/ProfDirectory.lua")
-dofile(ADDON .. "/UI/ProfessionsPanel.lua")
+dofile(ADDON .. "/Features/Crafts/Professions.lua")
+dofile(ADDON .. "/Features/Crafts/ProfDirectory.lua")
+dofile(ADDON .. "/Features/Crafts/ProfessionsPanel.lua")
 -- The opened recipe's block and the orders it places (issue #389).
-dofile(ADDON .. "/Modules/CraftOrders.lua")
-dofile(ADDON .. "/UI/CraftOrdersPanel.lua")
+dofile(ADDON .. "/Features/Crafts/CraftOrders.lua")
+dofile(ADDON .. "/Features/Crafts/CraftOrdersPanel.lua")
 local P = AmazingHub.Professions
 local ME, BOB, CID = P.OwnKey(), AmazingHub:GetPlayerKey("Bob"), AmazingHub:GetPlayerKey("Cid")
 AmazingHub.db = { members = {}, recipes = {}, professions = {

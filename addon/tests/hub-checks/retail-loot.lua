@@ -108,9 +108,9 @@ local function load(retail)
   function AmazingHub:IsOfficer() return true end
   AmazingHub.db = { settings = { modules = {} }, members = {},
                  raidTracker = { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" } }
-  dofile(ADDON .. "/Modules/RaidTracker.lua")
-  dofile(ADDON .. "/Modules/LootTracker.lua")
-  dofile(ADDON .. "/Modules/LootEquity.lua")
+  dofile(ADDON .. "/Features/Raids/RaidTracker.lua")
+  dofile(ADDON .. "/Features/Loot/LootTracker.lua")
+  dofile(ADDON .. "/Features/Loot/LootEquity.lua")
   realSnapshot = AmazingHub.RaidTracker.TakeSnapshot
   AmazingHub.RaidTracker.TakeSnapshot = function() end
 end
@@ -290,7 +290,7 @@ check(total == 11 and rows["Ana-Gallywix"].total == 3 and rows["Ana-Azralon"].to
   and rows["Chaupa-TolBarad"].total == 4, "equity counts each player, two namesakes apart")
 check(rows["Ana-Gallywix"].epics == 3 and rows["Ana-Azralon"].epics == 0, "and their epics")
 
-dofile(ADDON .. "/Modules/ExportImport.lua")
+dofile(ADDON .. "/Core/ExportImport.lua")
 local Ex = AmazingHub.Exporter
 check(Ex:Has("loot") and Ex:Has("equity"), "the loot and equity exports are on retail")
 local csv = Ex:Build("loot", "csv")
@@ -298,7 +298,7 @@ check(csv:find("Voidforged Helm", 1, true) and csv:find("Ana-Gallywix", 1, true)
   "the loot export lists the personal items")
 check(Ex:Build("equity", "csv"):find("Ana-Gallywix", 1, true), "and the equity export")
 
-dofile(ADDON .. "/Modules/Digest.lua")
+dofile(ADDON .. "/Features/Now/Digest.lua")
 AmazingHub.Digest:Initialize()
 local digest = table.concat(AmazingHub.Digest:Build(NOW - 3600), "\n")
 check(digest:find("11 item(s) looted", 1, true), "the digest says how many items were looted: " .. digest)

@@ -23,4 +23,4 @@ paths:
 - Texts the player sees in the hub go through `AmazingHub.L`; add the key to `Locales/enUS.lua` only.
 - Before using a client function new to this repo: hard rule 1 in `CLAUDE.md`.
 - Tests: `python -m pytest addon/tests -q`; the harness is `addon/tests/game.py` + `wowstub.lua`, the hub's
-  Lua checks are `addon/tests/hub_*.lua` run from `test_hub.py`.
+  Lua checks are `addon/tests/hub_*.lua`, run from `test_hub.py` and `test_hub_<feature>.py`.

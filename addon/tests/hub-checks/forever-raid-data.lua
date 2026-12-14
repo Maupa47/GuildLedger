@@ -1,5 +1,5 @@
 -- TBC raid data shown on WoW: Forever (issue #92), run against the real Core/Core.lua,
--- Core/Compat.lua, Modules/Calendar.lua and Modules/CoreManager.lua, once as each game.
+-- Core/Compat.lua, Features/Raids/Calendar.lua and Features/Raids/CoreManager.lua, once as each game.
 --
 -- The calendar offered 10, 25 or 40 with 25 as the default, so a Forever guild could not
 -- plan its 20-player raid; the core screen listed TBC's raid buffs, which the site's Forever
@@ -47,8 +47,8 @@ local function load(game)
   AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), VERSION = "test" }
   dofile(ADDON .. "/Core/Core.lua")
   dofile(ADDON .. "/Core/Compat.lua")
-  dofile(ADDON .. "/Modules/Calendar.lua")
-  dofile(ADDON .. "/Modules/CoreManager.lua")
+  dofile(ADDON .. "/Features/Raids/Calendar.lua")
+  dofile(ADDON .. "/Features/Raids/CoreManager.lua")
   AmazingHub.db = { settings = {}, cores = {} }
   AmazingHub.Calendar:Initialize()
   return AmazingHub.Calendar, AmazingHub.CoreManager
@@ -116,13 +116,13 @@ end
 local function code(path)
   return (read(path):gsub("%-%-%[(=*)%[.-%]%1%]", ""):gsub("%-%-[^\n]*", ""))
 end
-local panel = code("UI/CalendarPanel.lua")
+local panel = code("Features/Raids/CalendarPanel.lua")
 check(panel:find("local SIZES%s*=%s*AmazingHub%.Client%.raidSizes"), "the calendar's size button cycles through the game's sizes")
 -- No 25 left as a size anywhere in the calendar's code: every one is the game's default now.
-for _, path in ipairs({ "UI/CalendarPanel.lua", "Modules/Calendar.lua" }) do
+for _, path in ipairs({ "Features/Raids/CalendarPanel.lua", "Features/Raids/Calendar.lua" }) do
   check(not code(path):find("%f[%d]25%f[%D]"), path .. " holds no 25 of its own: sizes come from the game")
 end
-check(read("UI/CorePanel.lua"):find('if #comp.buffStatus > 0 then%s+y = MakeSectionHeader%(rightContent, L%["Raid Buffs"%]'),
+check(read("Features/Raids/CorePanel.lua"):find('if #comp.buffStatus > 0 then%s+y = MakeSectionHeader%(rightContent, L%["Raid Buffs"%]'),
   "the core screen leaves out the Raid Buffs section when the game has none")
 
 print(("forever-raid-data: %d checks passed"):format(checks))

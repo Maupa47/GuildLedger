@@ -83,7 +83,7 @@ end
 
 -- And the professions the roster stores by their English name and shows through L[name]
 -- (issue #114): every RegisterProf in DataCollector.
-for name in (read(ADDON .. "/Modules/DataCollector.lua") or ""):gmatch('RegisterProf%("([^"]+)"') do
+for name in (read(ADDON .. "/Core/DataCollector.lua") or ""):gmatch('RegisterProf%("([^"]+)"') do
   if not used[name] then used[name] = true; nUsed = nUsed + 1 end
 end
 

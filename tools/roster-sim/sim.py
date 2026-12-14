@@ -145,7 +145,7 @@ def two_weeks(n, runs, stay, seed=5000):
 
 
 def fixtures(out_dir, count=30, seed=7000):
-    """Made-up guilds as JSON for the Lua solver's tests (addon/tests/test_hub.py): the players, and the
+    """Made-up guilds as JSON for the Lua solver's tests (addon/tests/test_hub_raids.py): the players, and the
     prototype's plain solve of each (plan and value)."""
     import os
     os.makedirs(out_dir, exist_ok=True)
