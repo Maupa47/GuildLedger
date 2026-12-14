@@ -1450,8 +1450,10 @@ round). The two-client test (current CurseForge version and new build online tog
 ## Cleanup C4a: the hub's files in folders by feature (2026-12-14)
 
 On the build from branch `cleanup/c4a-moves`. 159 files of `AmazingHub` moved into `Features/<Name>/`, `Core/`,
-`UI/` and `UI/Style/` (table: `docs/dev/archive/C4-moves.md`); no file changed and the load order is the same, so
-nothing in the game should look or behave differently.
+`UI/` and `UI/Style/` (table: `docs/dev/archive/C4-moves.md`); the load order is the same, so nothing in the game
+should look or behave differently. One code change: the error log reads the failing file's name from a path with more
+folders now (`Features/Compat/CompatGuard.lua`, `FeatureOf`); CF7 checks that the game shows such paths in full
+(stock Lua 5.1 cuts a file path to its last 52 characters; the longest hub path is 50 with `AmazingHub/`).
 
 | # | Do | Expect |
 |---|---|---|
@@ -1461,3 +1463,4 @@ nothing in the game should look or behave differently.
 | CF4 | Out of combat type `/amazing probe` | "Missing: … of 61 events." as in CP4 |
 | CF5 | Run the whole `docs/dev/SMOKE_TEST.md` round | every step as written there |
 | CF6 | Type `/amazing errors` | nothing new since login |
+| CF7 | Type `/amazing compat test Raids` (needs AmazingHubDev, ticked in CF2), then `/amazing errors` | "Recorded a test error in Raids."; in the list a kind "Raids" with "compat test: a made-up error in Raids" and below it a line with `Interface/AddOns/AmazingHub/Features/Compat/CompatGuard.lua` written in full. If it starts with `...` instead, tell Claude (long paths are cut in this client). Then type `/amazing compat reset` to clear the test entry |

@@ -84,7 +84,7 @@ def build() -> str:
            "proof.** After changing a Lua file or a TOC run `python tools/code-map.py` (`tools/tests/test_code_map.py` "
            "fails while the map is out of date). One section per folder; `#n` is the file's place in its TOC's load "
            "order (files of different folders interleave). Each feature folder of the hub has a `README.md` (saved "
-           "data, messages, checks). Libraries, translations and generated data are listed with their size only.", ""]
+           "data, messages, checks). Libraries, translations and generated data are listed by name only.", ""]
     for addon, what in ADDONS:
         out += [f"## {addon}: {what}", ""]
         folder = ROOT / "addon" / addon
@@ -95,8 +95,8 @@ def build() -> str:
             parent = rel.rsplit("/", 1)[0] if "/" in rel else ""
             top = parent.split("/")[0]
             if top in NOT_OPENED:
-                kb = (folder / rel).stat().st_size / 1024
-                sections.setdefault(top, []).append(f"#{n} `{rel.split('/', 1)[1]}` ({kb:.0f} KB)")
+                # by name only: a byte size would change with line endings and with every new translation
+                sections.setdefault(top, []).append(f"#{n} `{rel.split('/', 1)[1]}`")
                 continue
             if rel == "Inbox.lua" and addon == "AmazingHub":  # the companion overwrites it: never opened
                 sections.setdefault("", []).append(f"- #{n} `Inbox.lua` \u00b7 the companion's drop box (it overwrites "

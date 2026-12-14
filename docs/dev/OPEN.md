@@ -237,3 +237,7 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   (`Features/Compat/CompatGuard.lua`) include the file path from the error stack, so after updating, an old error from a
   moved file shows once more as a new kind in `/amazing errors` and the compat report; `FeatureOf` still names the file
   (fixed in C4a for any folder depth, `hub_compat.lua` section 0).
+  Three expected-fail checks of the original hub stop early at a file C3 deleted (`window-shell.lua` loads
+  `Modules/AllianceChat.lua` and `UI/AchievementsPanel.lua`, `roster-table.lua` `Modules/RecruitmentSystem.lua`,
+  `dashboard-countdown.lua` `UI/AchievementsPanel.lua`), so what follows in them never runs, the moved paths included:
+  drop those loads in C4b and update the baseline with what they then show.
