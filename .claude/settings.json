@@ -19,7 +19,7 @@
       "Read(./addon/AmazingHub/Data/ProfCatalogForever.lua)",
       "Read(./addon/AmazingHub/Data/ProfCatalogRetail.lua)",
       "Read(./addon/**/Media/**)",
-      "Read(./docs/dev/COMPAT_CORPUS.md)",
+      "Read(./docs/dev/compat/COMPAT_CORPUS.md)",
       "Read(./dist/**)"
     ]
   },
