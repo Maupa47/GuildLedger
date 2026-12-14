@@ -1,6 +1,6 @@
 # Cleanup baseline (phase C0)
 
-The state before the cleanup, to compare every later commit with (docs/dev/cleanup-instructions.md section 4).
+The state before the cleanup, to compare every later commit with (docs/dev/archive/cleanup-instructions.md section 4).
 Measured on 2026-12-10 at the tag `pre-cleanup` = commit `7cfb7f8` (pack 0.9.6, which is 0.9.5 plus "officers are guild ranks
 0 to 3"); Windows 11, Python 3.12.10, pytest 9.0.3, lupa 2.8.
 

@@ -48,7 +48,7 @@ More: `README.md` (overview, settings files). What runs now and what is next: `S
   (C_Club, chat lockdown, Secret Values, roster). Old comments "CLAUDE.md 5.7" mean its section 5.7.
 - `docs/dev/API_FINDINGS.md`: what was measured in game. `docs/dev/checks/<feature>.md`: open in-game checks by id
   (finished rounds: `docs/dev/archive/checks-done-2026.md`).
-- `docs/dev/cleanup-instructions.md`: the running cleanup (phases C0 to C6). `docs/dev/SMOKE_TEST.md`: 15-minute round.
+- `docs/dev/archive/cleanup-instructions.md`: the finished cleanup (phases C0 to C6, done 2026-12-14). `docs/dev/SMOKE_TEST.md`: 15-minute round.
 
 ## Hard rules
 

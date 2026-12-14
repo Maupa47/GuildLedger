@@ -1,6 +1,6 @@
 # Smoke test: does the pack still work?
 
-One account, at most 15 minutes. Run it after a cleanup phase (docs/dev/cleanup-instructions.md) or before a release.
+One account, at most 15 minutes. Run it after a larger change (as after each cleanup phase, docs/dev/archive/cleanup-instructions.md) or before a release.
 It only looks for things that broke; it does not test everything.
 
 Write `ok` in the last column, or what you saw instead. If a Lua error appears: copy its text, note the row, go on.

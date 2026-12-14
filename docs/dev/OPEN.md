@@ -111,7 +111,7 @@ had open and this file did not list:
 
 ## Cleanup leftovers
 
-Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instructions.md` section 5 item 8).
+Things a cleanup phase left on purpose, with the reason (`docs/dev/archive/cleanup-instructions.md` section 5 item 8).
 
 - C1 (2026-12-12), **closed in C2**: the old `docs/dev/<name>-instructions.md` paths in Lua comments now read
   `docs/dev/archive/…`. Kept on purpose: "CLAUDE.md 2/5.x" in 12 GuildLedger comments and 2 test docstrings (`CLAUDE.md`

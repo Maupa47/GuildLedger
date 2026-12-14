@@ -24,7 +24,8 @@ the expected result.
 - `docs/dev/checks/<feature>.md`: the open in-game rounds, one file per feature (list: `docs/dev/checks/README.md`);
   a round whose checks all passed moves whole to `docs/dev/archive/checks-done-2026.md`. `SMOKE_TEST.md`, `TEST_NOW.md`,
   `QUESTIONS.md`, `API_FINDINGS.md`, `DATABASE.md`, `catalog-changes/`.
-- `docs/dev/cleanup-instructions.md`: the running cleanup; `cleanup-baseline.md` its test baseline.
+- `docs/dev/archive/cleanup-instructions.md`: the finished cleanup (C0 to C6, 2026-12-09 to 2026-12-14); `docs/dev/cleanup-baseline.md`
+  its test baseline, still in use (`addon/tests/hub_baseline.py`).
 - The hub's feature READMEs (`addon/AmazingHub/Features/<Name>/README.md`): what the feature does and the rules
   still in force for it (moved there from the audits in cleanup C5).
 - `docs/addon/CURSEFORGE.md`: the pack's page text, changelogs and release steps.
