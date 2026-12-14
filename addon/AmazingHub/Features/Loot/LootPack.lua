@@ -177,7 +177,7 @@ end
 ----------------------------------------------------------------------
 -- The steps. The hub's loot functions ask for them by name, each behind `if AmazingHub.LootPack then`, so without
 -- this file the hub is upstream again (cleanup C4b, Loot; until then this file wrapped those functions). Where:
--- Features/Loot/README.md "Called by other files".
+-- Features/Loot/README.md "Joined to the rest".
 ----------------------------------------------------------------------
 -- 1. Every client answers "dkp" (L1 item 2): AmazingHub:BaseLootSystem answers LP.DEFAULTS.system, and
 --    AmazingHub:LootSystemsHere hands its list to LP.SystemsHere.

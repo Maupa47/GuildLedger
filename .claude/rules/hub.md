@@ -46,8 +46,10 @@ after a widget builder, the paint, the palette or the window's layout: that func
 the look's one entry file; never wrap one of them again (`UI:CreateInput` runs the search's "×" first, then the look).
 **No file of ours wraps or replaces another file's function** (cleanup C4b, done 2026-12-14): a function that needs a
 step of one of our features calls it by name at the same point, guarded by `if AmazingHub.<Name> and
-AmazingHub.<Name>.<Step> then` (the original hub's checks load files without ours); a function with several exits keeps
-its body as a file-local and calls the step after it. Each feature's `README.md` ("Joined to the rest") lists its calls.
+AmazingHub.<Name>.<Step> then` or, as in most calls, `if AmazingHub.<Name> then` (a feature's table is whole once its
+file has loaded; the original hub's checks load files without ours); a function with several exits keeps its body as a
+file-local and calls the step after it. Each feature's `README.md` ("Joined to the rest"; Pack's "Called by other
+files") lists its calls.
 Guards: `addon/tests/test_hub_wraps.py` (the whole hub loaded file by file: what a later file changes; and the text check
 `wrappers_in` over every feature folder).
 

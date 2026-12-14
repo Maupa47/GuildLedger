@@ -3,7 +3,7 @@
 The whole hub is loaded in TOC order (test_toc_load's loader on toc_stub.lua). Before and after each of our own files
 (the TOC's last part) every function reachable from `AmazingHub` (three levels deep) and `SlashCmdList` is noted; one
 that was there before the file and is another function after it was wrapped or replaced by that file. Cleanup C4b
-moves each such step into the function itself, called by name (Features/<Name>/README.md "Called by other files").
+moves each such step into the function itself, called by name (Features/<Name>/README.md "Joined to the rest"; Pack's says "Called by other files").
 `STILL_WRAPPED` lists what is left while the work runs; it ends empty.
 """
 
