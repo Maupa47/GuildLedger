@@ -299,3 +299,5 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   gets the result list under the title-row box guest mode hid (`PackSearch.Open` fills the hidden box; for Roster's
   step: fall back to the original search window, or nothing, for a guest); and `Wire.Input` would take the top and
   bottom margins of a multi-line field whose hint says "search" (none exists).
+  Order on the window's OnShow, changed and harmless: the tour's hook now comes before ServerClock's (it came after);
+  the tour's only schedules its start 0.3 seconds later, the clock's only updates its text.
