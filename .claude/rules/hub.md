@@ -40,8 +40,11 @@ feature READMEs (`tools/package-collector.ps1`). A file's place in the TOC seque
 until C4b, and then only with a test that loads it in the new order.
 
 Something a feature adds to the main window once it is made registers with `UI:OnMainWindow(fn)` (`UI/Window.lua`,
-cleanup C4b): never wrap `UI:GetMainWindow` again. Five old wrappers remain until their feature's C4b step
-(`SearchBox`, `StyleForever`, `ServerClock`, `Tour`, `Guest`; `docs/dev/OPEN.md` Cleanup leftovers).
+cleanup C4b): never wrap `UI:GetMainWindow` again. Four old wrappers remain until their feature's C4b step
+(`SearchBox`, `ServerClock`, `Tour`, `Guest`; `docs/dev/OPEN.md` Cleanup leftovers). The Classic look's own step
+after a widget builder, the paint, the palette or the window's layout: that function ends with
+`Style:After("<its name>", ...)` (`Core/Style.lua`), which runs `Wire.After[<its name>]` in `UI/Style/StyleWire.lua`,
+the look's one entry file; never wrap one of them again (the `UI:CreateInput` wrappers wait for Search's step).
 
 ## Must hold
 

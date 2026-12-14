@@ -256,3 +256,16 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   `window-shell.lua` never reaches its load of `Modules/AllianceChat.lua` (line 1336); it ends at line 388, its first
   failed check (the slash commands renamed to `/amazing`, #120; `check` exits the script), so it never builds a window.
   The new `addon/tests/hub_window.lua` builds the real window instead.
+- C4b step 2, Style (2026-12-14): the Classic look's steps after the widget builders (`UI/Helpers.lua`), `Style:Paint`,
+  `AmazingHub:RepointColors` and the window's layout run through `Style:After` (`Core/Style.lua`) into `Wire.After`
+  (`UI/Style/StyleWire.lua`, the look's one entry file). Left for the Search step: the two wrappers of `UI:CreateInput`,
+  `Features/Search/ClearBox.lua`'s (the ×, margins 6 and 22) and StyleWire's (the magnifier, margins 22 and 6, set last);
+  fold both into `Helpers:CreateInput` together, in that order. Seen on the way, older than the cleanup (0.8.0): in the
+  Classic look a search field's right margin is 6, so long text runs under the ×; that fold can give it 22 on both
+  sides. Four of our files still wrap `UI:GetMainWindow` now (SearchBox, ServerClock, Tour, Guest). The Classic frame's
+  step runs before SearchBox's since (the title row is the same: `hub_window.lua` section 4) and before the
+  self-repair's footer mark, as in 0.9.6 (the window lays itself out again when it opens). Also wrapping from outside,
+  for their own steps: `Features/Pack/SettingsPlus.lua` (the Settings frame's `F.Layout`) and the `CreateCheckbox` wrap
+  named in `docs/addon/HUB_AUDIT.md`. `StyleProbe.lua` is in the developer addon; `loot-window.lua` counts 89 files in
+  the TOC's `# UI` part (the probe left; the headings still wait). `COMPAT_SURFACE.md` was regenerated: its sections 7
+  and 8 carry line numbers that `--check` skips by design, and had drifted since C4a.
