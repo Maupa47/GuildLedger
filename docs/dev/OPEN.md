@@ -1,11 +1,12 @@
 # What is not tested, not measured or not built yet
 
-Written 2026-12-05 (after 0.9.0 was committed). The checks themselves are in `docs/dev/INGAME_TESTS.md` under the
-names given here; `STATUS.md` says what each part is. Tick a line off by writing its result into INGAME_TESTS.md.
+Written 2026-12-05 (after 0.9.0 was committed). The checks themselves are in `docs/dev/checks/<feature>.md` under the
+names given here (list: [checks/README.md](checks/README.md)); `STATUS.md` says what each part is. Tick a line off by
+writing its result into the round; a finished round moves to `docs/dev/archive/checks-done-2026.md`.
 
 ## 1. Before the first raid (Friday 2026-12-11)
 
-**Run "Raid evening" (RE-1 to RE-20) in INGAME_TESTS.md; it stands for most rows below.** Guide: docs/addon/RAID_GUIDE.md.
+**Run "Raid evening" (RE-1 to RE-20) in checks/raids.md; it stands for most rows below.** Guide: docs/addon/RAID_GUIDE.md.
 
 Needs other players; the admin alone has checked what one account can.
 
@@ -78,13 +79,13 @@ with the changelogs of every version not uploaded yet. All officers update befor
 
 ## 8. Guest mode (built for 0.9.3 on 2026-12-08, not tested in game)
 
-Checks P11-1 to P11-12 (docs/dev/INGAME_TESTS.md); P11-1 to P11-4 need only a character outside the guild.
+Checks P11-1 to P11-12 (docs/dev/checks/roster.md); P11-1 to P11-4 need only a character outside the guild.
 Not measured on Forever: addon messages in a party, hidden whispers between players of different guilds, how names
 with a surname must be written there, the loot popup for a guest, the invite step for a guest.
 
 ## 9. Item and recipe database (built for 0.9.4 on 2026-12-08, not tested in game)
 
-Checks B0-1 to B6-2 (docs/dev/INGAME_TESTS.md). Drop sources are empty until the first raid or dungeon. **Deploy the
+Checks B0-1 to B6-2 (docs/dev/checks/crafts.md). Drop sources are empty until the first raid or dungeon. **Deploy the
 bot before the companion 0.9.4 is released.** Not built: the comparison with a loot addon (B8, optional) and a CI job
 that checks for new game data by itself (ask the admin first). Decision D (members share drops in game): yes, built (DropShare.lua).
 
@@ -95,10 +96,10 @@ had open and this file did not list:
 
 | What | Checks or where |
 |---|---|
-| 0.9.2: hub whispers open the hub's own box, member picker "I would like to raid with", tour fixes | P10-1 to P10-10 (INGAME_TESTS.md) |
+| 0.9.2: hub whispers open the hub's own box, member picker "I would like to raid with", tour fixes | P10-1 to P10-10 (checks/hub.md) |
 | 0.9.5: closed nights, who is left out, data editor `/amzfix`, raids only for those seated, date order, short alt tag | C10 to C14 in `docs/dev/TEST_NOW.md` (not the community round's C10 to C14) |
 | 0.9.6: officers are ranks 0 to 3 | C15 in `docs/dev/TEST_NOW.md` |
-| Community round, the rest | C0 to C18 (INGAME_TESTS.md, "Community round 0.7.0"); section 3 lists C9, C13 to C18 |
+| Community round, the rest | C0 to C18 (checks/discord.md, "Community round 0.7.0"); section 3 lists C9, C13 to C18 |
 | Other addons in game | K-1 to K-7 |
 | Bot on the server is 0.9.0, the GitHub release is v0.9.0: deploy the bot (`tools/deploy.ps1`), then push the tag of the current version so the officers' companions update | `docs/collection/ADMIN.md` |
 | Officers: `/collector invite` for the two officers (the bot needs *Manage Webhooks* in `#gl-ingest`) | ADMIN.md section 3 |
@@ -223,7 +224,7 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   still names `UnitIsGhost`, which only the mesh read (harmless: it only reports whether the client has it).
 - C3 step 5 (2026-12-14, docs; C3 is done): `.claude/settings.json` still denies reading
   `addon/AmazingHub/Data/ProfCatalogRetail.lua`, deleted in 3a; harmless, and only the admin edits permissions
-  (`/permissions`). `docs/addon/GUEST_AUDIT.md` and `LOOT_AUDIT.md` still name files C3 deleted (`GuildFinder`,
+  (`/permissions`). `docs/dev/archive/GUEST_AUDIT.md` and `LOOT_AUDIT.md` still name files C3 deleted (`GuildFinder`,
   `LibAmzHubMesh`, `TradeCouncil`): history, left for C5, which moves the audits to the archive.
 - C4a (2026-12-14, moves only; table `docs/dev/archive/C4-moves.md`): `Features/Roster/Look.lua` (appearance read in the
   barber's chair) loads but nothing calls it: C4b. No test file of ours yet for Bank, Journal, Groups, Web (the
@@ -266,7 +267,7 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   step runs before SearchBox's since (the title row is the same: `hub_window.lua` section 4) and before the
   self-repair's footer mark, as in 0.9.6 (the window lays itself out again when it opens). Also wrapping from outside,
   for their own steps: `Features/Pack/SettingsPlus.lua` (the Settings frame's `F.Layout`) and the `CreateCheckbox` wrap
-  named in `docs/addon/HUB_AUDIT.md` (**both closed in C4b step 3**, below). `StyleProbe.lua` is in the developer addon; `loot-window.lua` counts 89 files in
+  named in `docs/dev/archive/HUB_AUDIT.md` (**both closed in C4b step 3**, below). `StyleProbe.lua` is in the developer addon; `loot-window.lua` counts 89 files in
   the TOC's `# UI` part (the probe left; the headings still wait). `COMPAT_SURFACE.md` was regenerated: its sections 7
   and 8 carry line numbers that `--check` skips by design, and had drifted since C4a.
 - C4b step 3, Pack (2026-12-14): Pack wraps no function any more; its 13 wrappers became a call by name inside the
@@ -282,7 +283,7 @@ Things a cleanup phase left on purpose, with the reason (`docs/dev/cleanup-instr
   `HandleModifiedItemClick` and `ChatEdit_InsertLink`, the Web tab hidden and Trials off by default (PackTweaks).
   Still wrapping from outside, for their own steps: LootPack's and Tour's `/amazing` commands, the four
   `UI:GetMainWindow` wrappers (SearchBox, ServerClock, Tour, Guest) and the two `UI:CreateInput` wrappers (Search).
-  `docs/addon/HUB_AUDIT.md` still describes the old wrappers (history; C5).
+  `docs/dev/archive/HUB_AUDIT.md` still describes the old wrappers (history; C5).
 - C4b steps 4 and 5, Search and Tour (2026-12-14, one pull request at the admin's request): they wrap no function
   any more. Search: `UI:CreateInput` (`UI/Helpers.lua`) ends with the × and then the Classic look's step, in the old
   order (closes step 2's `UI:CreateInput` leftover); the title-row box registers with `UI:OnMainWindow`, so it is fitted

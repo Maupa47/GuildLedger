@@ -23,5 +23,5 @@ where they add to a loot screen. Tests: `hub_loot_hooks.lua` (on the whole hub).
 **Messages**: hub sync domains `points`, `guildcfg` (the rule); comm types `LP`, `WL`. The eleven hidden loot models
 stay in the code (decision 5 of 2026-12-01).
 
-**Checks**: `docs/dev/INGAME_TESTS.md`: Loot L1, L2, L3, L5, Raid evening (L6). `SMOKE_TEST.md` steps 13 and 14. Tests:
-`addon/tests/test_hub_loot.py`.
+**Checks**: Open: `docs/dev/checks/loot.md` (L1, L2, L3, L5) and the raid evening (L6) in `docs/dev/checks/raids.md`.
+`SMOKE_TEST.md` steps 13 and 14. Tests: `addon/tests/test_hub_loot.py`.

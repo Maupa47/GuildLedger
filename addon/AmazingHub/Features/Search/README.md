@@ -13,5 +13,5 @@ last); the title-row box registers with `UI:OnMainWindow`; `Search:Show` (`Searc
 
 **Messages**: none.
 
-**Checks**: `docs/dev/INGAME_TESTS.md`: Hub round H (H2, H3), CT2 to CT7. `SMOKE_TEST.md` steps 7 to 9. Tests:
-`addon/tests/test_hub_search.py` (`hub_search_hooks.lua`: on the whole hub).
+**Checks**: Passed: `docs/dev/archive/checks-done-2026.md`: Hub round H (H2, H3), CT2 to CT7. `SMOKE_TEST.md` steps 7 to
+9. Tests: `addon/tests/test_hub_search.py` (`hub_search_hooks.lua`: on the whole hub).

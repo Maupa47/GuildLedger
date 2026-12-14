@@ -44,7 +44,7 @@ that file's section 5.7); the finished plans are in [archive/](archive/). Add a 
   GuildOS author before publishing (decision 4). Sections 7–8 (Phase 9 fork, Phase 10 bridge) apply again; pack
   version with the hub: 0.5.0.
 
-Hub decisions of 2026-11-14 ([HUB_AUDIT.md](../addon/HUB_AUDIT.md) "Decisions"): folder `AmazingHub`, title
+Hub decisions of 2026-11-14 ([HUB_AUDIT.md](archive/HUB_AUDIT.md) "Decisions"): folder `AmazingHub`, title
 "Amazing Hub", slash `/amazing`; posting features off by default, officers can enable; the hub's own chat log,
 roster log and map off (GuildLedger's are used); nothing in game says GuildOS or its author (hub by "Maupa"); pack
 version 0.5.0.

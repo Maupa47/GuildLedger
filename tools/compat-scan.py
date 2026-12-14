@@ -1,10 +1,10 @@
 """Where the pack touches what other addons also touch (docs/dev/archive/compat-instructions.md, phases K0 to K2).
 
-    python tools/compat-scan.py --self              writes docs/dev/COMPAT_SURFACE.md (our own surface, K1)
+    python tools/compat-scan.py --self              writes docs/dev/compat/COMPAT_SURFACE.md (our own surface, K1)
     python tools/compat-scan.py --self --check      exit 1 when sections 2 to 6 of that file are out of date
-    python tools/compat-scan.py --manifest DIR      writes docs/dev/COMPAT_CORPUS.md for a snapshot (K0)
+    python tools/compat-scan.py --manifest DIR      writes docs/dev/compat/COMPAT_CORPUS.md for a snapshot (K0)
     python tools/compat-scan.py --corpus DIR        scans a snapshot and crosses it with our surface (K2,
-                                                    tools/compat_corpus.py; part 2 of docs/dev/COMPAT_REPORT.md)
+                                                    tools/compat_corpus.py; part 2 of docs/dev/compat/COMPAT_REPORT.md)
 
 Regular expressions over comment-stripped Lua, standard library only. Where a pattern is ambiguous the line goes
 under "unsure" instead of being guessed. The precise list of globals (every read and write, inside functions too)
@@ -21,8 +21,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDONS = {"GuildLedger": ROOT / "addon" / "GuildLedger", "AmazingHub": ROOT / "addon" / "AmazingHub"}
-SURFACE = ROOT / "docs" / "dev" / "COMPAT_SURFACE.md"
-CORPUS = ROOT / "docs" / "dev" / "COMPAT_CORPUS.md"
+SURFACE = ROOT / "docs" / "dev" / "compat" / "COMPAT_SURFACE.md"
+CORPUS = ROOT / "docs" / "dev" / "compat" / "COMPAT_CORPUS.md"
 OWN_PREFIXES = ("AmazingHub", "AmzHub", "GuildLedger", "AMAZINGHUB", "GUILDLEDGER", "BINDING_HEADER_AMAZINGHUB",
                 "BINDING_NAME_AMAZINGHUB")
 # Blizzard frames another addon may also script: a SetScript or HookScript on one of these is listed as a hook.
@@ -348,7 +348,7 @@ def run_self(check: bool) -> int:
     if check:
         old = SURFACE.read_text("utf-8") if SURFACE.is_file() else ""
         if checked_part(old) != checked_part(text):
-            print("docs/dev/COMPAT_SURFACE.md is out of date: run python tools/compat-scan.py --self", file=sys.stderr)
+            print("docs/dev/compat/COMPAT_SURFACE.md is out of date: run python tools/compat-scan.py --self", file=sys.stderr)
             return 1
         return 0
     SURFACE.write_text(text, "utf-8", newline="\n")

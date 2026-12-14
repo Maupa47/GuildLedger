@@ -1,5 +1,5 @@
 """After an in-game lab round (docs/dev/archive/compat-instructions.md 10 and 11): read what the round left on disk and
-write one report per run to docs/dev/compat-runs/<date>-<set>.md.
+write one report per run to docs/dev/compat/compat-runs/<date>-<set>.md.
 
 Reads, for the admin's account: AmazingHubDev.lua (the lab's runs, AmazingHubDevDB.lab), AmazingHub.lua (the hub's
 error records), GuildLedger.lua (GuildLedger's), BugGrabber.lua (every error BugSack showed) and Logs/taint.log
@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / "companion"))
 from guildledger import detect  # noqa: E402
 from guildledger.svparse import as_dict, as_list, parse_file  # noqa: E402
 
-OUT = ROOT / "docs" / "dev" / "compat-runs"
+OUT = ROOT / "docs" / "dev" / "compat" / "compat-runs"
 OURS = ("AmazingHub", "GuildLedger")
 GUID = re.compile(r"(Player|Creature|Pet|GameObject|Vehicle|Item)-[0-9A-Fa-f-]+")
 QUOTED = re.compile(r"\"[^\"]*\"")

@@ -4,7 +4,7 @@
 -- Since WoW: Forever's patch of 2026-11-21 the client answers no realm name. The pack's 0.6 hub then saved the
 -- guild's data under "<guild>-" (no realm). From 0.7 the hub finds the realm again (from the account's characters)
 -- and opens "<guild>-<realm>", where the data from before 21/11 is. MergeRealmless copies what was saved under
--- "<guild>-" over, once per guild (admin's decision 2026-11-24, docs/addon/HUB_AUDIT.md 10.5):
+-- "<guild>-" over, once per guild (admin's decision 2026-11-24, docs/dev/archive/HUB_AUDIT.md 10.5):
 --   - no "<guild>-<realm>" yet: a copy of the whole table;
 --   - both: what the target lacks is copied; a value both have takes the "<guild>-" one (it is the newer);
 --     lists (1..n) get the entries the target does not have yet, appended at the end;

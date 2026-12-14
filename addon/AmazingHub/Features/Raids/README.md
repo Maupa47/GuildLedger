@@ -26,6 +26,6 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
 **Messages**: hub sync domains `org` (sign-ups, plan, answers, stats: `shared/schema.md` 5b), `event` (calendar),
 `guildcfg`; comm types `RAID_DATA`, `RAID_DELETE`, `RR`.
 
-**Checks**: `docs/dev/INGAME_TESTS.md`: Raid organisation O1 to O5, Raid evening (O6), Sign-up round 2.
-`SMOKE_TEST.md` steps 10 to 12. Tests: `addon/tests/test_hub_raids.py`. The raid night's Invite button still uses the
-website link's stepper (`Features/Web/`, `docs/dev/OPEN.md`).
+**Checks**: Open: `docs/dev/checks/raids.md` (raid organisation O1 to O5, the raid evening O6),
+`docs/dev/checks/discord.md` (Sign-up round 2). `SMOKE_TEST.md` steps 10 to 12. Tests: `addon/tests/test_hub_raids.py`.
+The raid night's Invite button still uses the website link's stepper (`Features/Web/`, `docs/dev/OPEN.md`).

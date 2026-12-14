@@ -87,4 +87,4 @@ instances (expected: nothing sent inside instances).
 
 ## Item and recipe database (0.9.4, 2026-12-08): checked in the docs, not yet in game
 
-What the game files hold and which functions are used: docs/addon/DATABASE_AUDIT.md. To measure: B0-1 to B0-6.
+What the game files hold and which functions are used: docs/dev/archive/DATABASE_AUDIT.md. To measure: B0-1 to B0-6.

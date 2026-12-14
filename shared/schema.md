@@ -144,7 +144,7 @@ disk, no chat output). New kinds (map, link) must add their row here before code
 
 These go through the **hub's** channel (prefix `AMAZINGHUB`, `SyncService:Publish`: LibSerialize, LibDeflate,
 230-byte chunks 0.1 s apart through ChatThrottleLib), not through `Comms.lua`. Sizes measured in
-docs/addon/ORG_AUDIT.md item 4. Over GUILD (WoW: Forever has no officer addon channel): every member's hub
+docs/dev/archive/ORG_AUDIT.md item 4. Over GUILD (WoW: Forever has no officer addon channel): every member's hub
 receives the bytes, only officers act on `relay`. Every row is sent since O5. `cfg` and
 `leads` are accepted only from officers (SyncService's officer check and Org.lua's own).
 

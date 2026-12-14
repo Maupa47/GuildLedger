@@ -38,7 +38,7 @@ Lab.MANUAL = {
 }
 local ALL = { 1, 2, 3, 4, 5, 6, 7, 9 }
 
--- The sets (compat-instructions.md 11, with the folder names of the corpus, docs/dev/COMPAT_CORPUS.md). A name
+-- The sets (compat-instructions.md 11, with the folder names of the corpus, docs/dev/compat/COMPAT_CORPUS.md). A name
 -- ending in * takes every installed folder that starts with it. Addons doing the same job run in separate sets.
 Lab.SETS = {
     { id = "S0", label = "baseline: the pack alone", addons = {}, manual = ALL },

@@ -1,6 +1,6 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - raid organisation, data and sync (Amazing Forever Guild Pack; our own file, not upstream)
--- docs/dev/archive/organisation-instructions.md section 8, phase O2; the hub's side in docs/addon/ORG_AUDIT.md.
+-- docs/dev/archive/organisation-instructions.md section 8, phase O2; the hub's side in docs/dev/archive/ORG_AUDIT.md.
 --   A sign-up is the character's own: it rides in that character's member data as the field `org`
 --   (DataCollector:GetBroadcastData), so nobody can write another member's sign-up. Per character
 --   (admin, 2026-12-01): every character of the account may have its own.

@@ -18,8 +18,9 @@ item is, where it drops (seen by members and shared), what a trainer teaches.
 
 **Messages**: hub sync domain `drop` (which boss drops what: `shared/schema.md` 5); comm type `RC` (recipes).
 
-**Checks**: `docs/dev/INGAME_TESTS.md`: 0.9.4 the item and recipe database, Hub round H (H9 materials). `SMOKE_TEST.md`
-steps 8 and 15. Tests: `addon/tests/test_hub_crafts.py`.
+**Checks**: Open: `docs/dev/checks/crafts.md` (0.9.4 the item and recipe database). Passed:
+`docs/dev/archive/checks-done-2026.md`: Hub round H (H9 materials). `SMOKE_TEST.md` steps 8 and 15. Tests:
+`addon/tests/test_hub_crafts.py`.
 
 The generated catalogues sit in `Data/` (`ItemCatalog`, `RecipeLearn`, `ItemSources`, `ProfCatalogForever`;
 `docs/dev/DATABASE.md`); the TOC loads each just before the file that needs it.

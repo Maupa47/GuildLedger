@@ -78,4 +78,4 @@ Guards: `addon/tests/test_hub_wraps.py` (the whole hub loaded file by file: what
 those sets is `docs/dev/cleanup-baseline.md`; a check that starts to pass or fail on its own is a behaviour change.
 
 Reading: search `Locales/*.lua` for a key (edit only `enUS.lua`); never open `Libs/`, `Media/` or `Data/` whole.
-How the hub differs from GuildOS: `docs/dev/archive/HUB_PATCHES.md` (every patch), `docs/addon/HUB_AUDIT.md` (why).
+How the hub differs from GuildOS: `docs/dev/archive/HUB_PATCHES.md` (every patch), `docs/dev/archive/HUB_AUDIT.md` (why, history).

@@ -1,6 +1,7 @@
 # Tests before the first raid (Friday 2026-12-11): raid roster and loot
 
-Write after "Result:" `ok`, or what you saw instead. The codes in brackets are the rows in INGAME_TESTS.md.
+Write after "Result:" `ok`, or what you saw instead. The codes in brackets are the rows in the check lists
+(`docs/dev/checks/`; until cleanup C5 one file, INGAME_TESTS.md).
 
 ## 0. Install (5 minutes)
 
@@ -107,7 +108,7 @@ that boss, for you and for the helper.
 
 ## D. Friday, in the raid
 
-RE-9 to RE-19 in [INGAME_TESTS.md](INGAME_TESTS.md): they need a real raid.
+RE-9 to RE-19 in [checks/raids.md](checks/raids.md): they need a real raid.
 
 ## C. The list of 2026-12-09
 

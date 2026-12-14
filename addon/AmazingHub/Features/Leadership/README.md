@@ -15,6 +15,6 @@ tab of its own: it opens nowhere since C3).
 
 **Messages**: hub sync domains `ban`, `discipline`, `modalert`, `reminder`, `guildcfg`; comm type `TR`.
 
-**Checks**: `docs/dev/INGAME_TESTS.md`: Hub round U3 (the Leadership tab). `SMOKE_TEST.md` step 6. the original hub's
-own checks for these modules run in `test_hub.py` (several only with the developer addon, `DEV_ONLY`). Tests:
+**Checks**: Open: `docs/dev/checks/hub.md` (Hub round U3, the Leadership tab). `SMOKE_TEST.md` step 6. the original
+hub's own checks for these modules run in `test_hub.py` (several only with the developer addon, `DEV_ONLY`). Tests:
 `addon/tests/test_hub_leadership.py`.

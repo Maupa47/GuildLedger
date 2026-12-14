@@ -14,5 +14,6 @@ OnShow step registers with `UI:OnMainWindow`; `AmazingHub:ShowOnboarding` (`Onbo
 
 **Messages**: none.
 
-**Checks**: `docs/dev/INGAME_TESTS.md`: 0.9.0 before distributing (the tour), CT8 to CT11. `SMOKE_TEST.md` steps 17 and 18. Tests:
+**Checks**: Open: `docs/dev/checks/hub.md` (0.9.0 before distributing: the tour). Passed:
+`docs/dev/archive/checks-done-2026.md`: CT8 to CT11. `SMOKE_TEST.md` steps 17 and 18. Tests:
 `addon/tests/test_hub_tour.py` (`hub_tour_hooks.lua`: on the whole hub).

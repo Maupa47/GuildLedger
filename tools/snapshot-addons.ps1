@@ -5,7 +5,7 @@
   copies out. Leaves out our own folders (GuildLedger, AmazingHub*, GLMeterProbe) and Blizzard_*. GLMeterProbe
   left the repository in cleanup C3 step 4; it stays skipped because a copy of it can remain in the AddOns folder.
   Also unpacks any .zip in vendor-ref\addons-zips\ next to the copy (addons downloaded by hand, not installed).
-  Then writes docs\dev\COMPAT_CORPUS.md (python tools\compat-scan.py --manifest).
+  Then writes docs\dev\compat\COMPAT_CORPUS.md (python tools\compat-scan.py --manifest).
 .EXAMPLE
   .\tools\snapshot-addons.ps1
   .\tools\snapshot-addons.ps1 -AddOnsDir "E:\Games\World of Warcraft\_forever_\Interface\AddOns"

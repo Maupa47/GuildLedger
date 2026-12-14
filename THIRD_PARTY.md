@@ -5,7 +5,7 @@
 Amazing Hub is based on **GuildOS 1.40.0** (commit `1f9fa9d`) by Chehul (danielcosta42),
 https://github.com/danielcosta42/GuildOS, and maintained on our own since 2026-12-09: renamed (so it never shares data, globals or
 message prefixes with a real GuildOS install), messages limited to the own guild, group and guild members, and
-some features off by default (see `docs/addon/HUB_AUDIT.md`; every change to GuildOS's files is listed in
+some features off by default (see `docs/dev/archive/HUB_AUDIT.md`; every change to GuildOS's files is listed in
 `docs/dev/archive/HUB_PATCHES.md`). All credit for the hub's features goes to the GuildOS
 author.
 
