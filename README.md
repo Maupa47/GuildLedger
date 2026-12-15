@@ -41,7 +41,7 @@ collector upload.
 | `bot/guildledger_bot/community/` | 3 | the bot's community side: sign-up, link, `/setup`, roles and role menus, character forum, lookups |
 | `bot/` | 2+3 | `__main__.py`, `client.py`, `config.py`, `store.py` (shared), `config.example.toml`, server files in `bot/deploy/` |
 | `shared/` | all | `schema.md`: data formats and ID/merge rules shared by addon, companion and bot; `catalog/`: the item and recipe catalog (generated) |
-| `tools/` | — | `install.ps1` (put the addons into the game), `package-collector.ps1` (build both zips), `deploy.ps1` (update the server), `build-catalog.py` (item database), `make-hub-art.py` (the hub's textures), `code-map.py` (`docs/dev/CODE_MAP.md`), `luacheck-baseline.py` (+ `luacheck-baseline.txt`: CI fails on a new luacheck warning), `compat-scan.py`, `compat_corpus.py`, `compat-collect.py`, `snapshot-addons.ps1` (other addons: `docs/dev/compat/`), `roster-sim/` (the raid planner in Python) |
+| `tools/` | — | `install.ps1` (put the addons into the game), `package-collector.ps1` (build both zips), `deploy.ps1` (update the server), `build-catalog.py` (item database), `make-hub-art.py` (the hub's textures), `code-map.py` (`docs/dev/CODE_MAP.md`), `luacheck-baseline.py` (+ `luacheck-baseline.txt`: CI fails on a new luacheck warning), `compat-scan.py`, `compat_corpus.py`, `compat-collect.py`, `snapshot-addons.ps1` (other addons: `docs/dev/compat/`), `roster-sim/` (the raid planner in Python), `ui-preview/` (the hub's window as a picture without the game: [README](tools/ui-preview/README.md)) |
 | `docs/addon/` | 1 | the player README and `RAID_GUIDE.md` (both shipped in the zip), CurseForge text and publishing |
 | `docs/collection/` | 2 | admin guide (the officer guide `COLLECTOR.md` is in `companion/`, it ships in every package) |
 | `docs/discord/` | 3 | the server admin guide (`SERVER.md`) and the members' guide (`MEMBERS.md`) |
@@ -65,6 +65,7 @@ the real files are git-ignored because they hold secrets.
 pip install pytest lupa discord.py
 python -m pytest addon/tests companion/tests bot/tests tools/tests
 powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -Copy           # the addons into the game
+python tools/ui-preview/preview.py roster                                 # a tab as a picture, no game
 powershell -ExecutionPolicy Bypass -File .\tools\package-collector.ps1   # dist\ zips
 ```
 
