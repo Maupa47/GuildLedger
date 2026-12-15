@@ -170,7 +170,14 @@ heard), up to 40 items not in the pack. At most 20 messages an hour per client; 
 guests neither send nor keep. Receivers check every field and take at most 200 items an hour from one sender.
 
 Loot L3: the officers' special items are `packItems` (`{ { id, to = "bank"|"de" } }`, at most 40) in the guild pool's
-config, sent with the existing points snapshot (no new message).
+config, sent with the existing points snapshot (no new message). Since 0.11.0 (admin, 2026-12-15) also `packDE` and `packBank`: the
+guild's disenchanters and bank characters, lists of names (at most 10 each, 2-48 characters, no `|`); an item for one
+goes to the first on the list who is in the raid group, else the first. The old per-PC `lootMaster.disenchanter` and
+`bank` stay and count only while the list is empty.
+
+Loot history entries (`lootHistory`, this client's own) may carry `rolls` since 0.11.0: `{ { n = name, k = answer key, r =
+roll } }`, at most 40, on the newest 200 entries (like `why`). Built from the `ROLL` echoes every raider's hub already
+hears (prefix `AmazingHubLM`, no new message); the companion's `loot` rows do not read it.
 
 `guest` (a member's hub passes a guest's sign-up and answers on; the only guest kind members may send): 2-6 s after
 hearing it in the group, not when another member did; the same state at most once a minute, at most 10 per 5 min per
@@ -299,9 +306,18 @@ at, by, plan JSON, answers JSON, uploaded)`, `raid_stats(guild, rev, at, by, sta
 D4 (professions) and D5 (bank); the ledger goes to an officers' channel only. The raid records are kept whole (JSON as
 the hub wrote them), so a later pack can read them back whatever it adds (admin, 2026-12-04).
 
+**Plan format** (`org.plans[week].v`, `plan` kind and `raidplan` row): `week`, `mode`, `raids` (`id`, `size`, `gid`, `night`,
+`lead`, `seats` = `{ k, r }`, `second`, `of`), `reasons`, `ev`. Since 0.11.0 (admin, 2026-12-15) a raid may carry `st` (its own
+start hour 0-23 server time, where most of its members can come; without it `cfg.slotHour`) and `xt` (1-3: hours it could
+run longer with all of them, for officers). An older client drops both when it reads the plan, so a plan republished by
+an officer on an older pack loses them (its calendar events go back to the guild's time); the bytes stay within the
+`plan` row's budget (two small numbers per raid). The draft's own marks (`pin`, `lock`, `pins`) never travel.
+
 **Sign-up format** (`org.signups[key].rec`, docs/dev/archive/organisation-instructions.md 8 A): `v` (1), `at`, `ok`, `r`
 (roles "THD" in order), `l`, `e` (true: reserve lead), `s` (raids 1/2/4 added), `n`, `w` (7 states from the reset day), `d` (dates), `b`, `off`,
-`f` (first signed up, unix seconds; kept through changes, new after a withdrawal; without it `at` counts).
+`f` (first signed up, unix seconds; kept through changes, new after a withdrawal; without it `at` counts). `h` (0.11.0,
+admin 2026-12-15: the hours a player can raid, "FFTT" server time, from FF to TT o'clock, TT at or before FF = the next
+day, one window for all days; odd values are dropped, the sign-up stays; older clients keep it as a future field).
 Compatibility rules (Org.lua): a reader takes any `v` ≥ 1 by these fields; plain fields it does not know (up to 8,
 numbers, booleans, text ≤ 60) are kept and passed on, so an older client never drops what a newer one added. A new
 meaning for an existing field needs a new field name instead. The account's own sign-ups are also kept in

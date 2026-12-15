@@ -202,4 +202,29 @@ Org._ResetSync(); timers = {}
 handlers.org({ act = "want", data = { l = { "plan9" } } }, "Ann Tank-Realm")
 check(#timers == 0, "unknown want ignored")
 
+-- Raids last 3 hours (admin, 2026-12-15): a stored 2 reads as 3; an officer's client writes 3 for the guild, once.
+do
+  local db = AmazingHub.db.org
+  IsInGuild = nil
+  db.cfgDoc = { rev = 50, at = 1, by = "Old", v = { tries = 20, showRaiders = true, hours = 2 } }   -- from a 0.10.0 officer
+  check(Org.Cfg().hours == 3, "a stored 2 shows as 3 (20:00 to 23:00)")
+  check(not Org.HoursToThree(), "outside a guild nothing is written")
+  IsInGuild = function() return true end
+  check(Org.HoursToThree() and db.cfgDoc.v.hours == 3 and db.cfgDoc.v.showRaiders == true and db.cfgDoc.rev > 50,
+    "any officer's client writes 3, the rest kept")
+  db.cfgDoc = { rev = 60, at = 2, by = "Old", v = { tries = 20, hours = 2 } }
+  check(not Org.HoursToThree() and db.cfgDoc.v.hours == 2 and Org.Cfg().hours == 3, "once per character; still shown as 3")
+  Org.SetCfg({ tries = 20, hours = 2 })
+  check(db.cfgDoc.v.hours == 3, "an officer cannot save fewer than 3 hours")
+  Org.SetCfg({ tries = 20, hours = 4 })
+  check(Org.Cfg().hours == 4, "a longer raid can be set")
+  db.hours3 = nil
+  check(not Org.HoursToThree() and db.hours3, "4 stored: nothing to change")
+  db.hours3 = nil
+  db.cfgDoc = { rev = 70, at = 3, by = "Old", v = { tries = 20 } }
+  check(Org.HoursToThree() and db.cfgDoc.v.hours == 3, "settings without a length: 3 is written (0.10.0 clients default to 2)")
+  db.hours3, db.cfgDoc = nil, nil
+  check(not Org.HoursToThree() and not db.hours3, "no settings arrived yet: wait, try again later")
+  IsInGuild = nil
+end
 print("ok")

@@ -132,7 +132,8 @@ local function formOf(mine)
     if type(mine) == "table" and not mine.off then
         local d = {}
         for k, v in pairs(mine.d or {}) do d[k] = v end
-        return { r = mine.r, l = mine.l, e = mine.e, s = mine.s, n = mine.n, w = mine.w, d = next(d) and d or nil, b = mine.b }
+        return { r = mine.r, l = mine.l, e = mine.e, s = mine.s, n = mine.n, w = mine.w, d = next(d) and d or nil, b = mine.b,
+            h = mine.h }
     end
     return { r = "", l = nil, s = 0, n = 2, w = "NNNNNNN", d = nil, b = nil }
 end
@@ -195,7 +196,8 @@ local function buildMine(panel)
         refresh()
     end
     y = y + 28
-    local roleHint = keep(text("Click the roles in the order you like them. Tanks and healers name a second role too.",
+    local ROLE_HINT = "Click the roles in the order you like them. Tanks and healers: a second role gives you more seats."
+    local roleHint = keep(text(ROLE_HINT,
         11, colour("label", 0.7, 0.7, 0.7)))
     y = y + 20
     local reserve = keep(UI:CreateCheckbox(content, "Reserve raid lead: I can lead in an emergency, when nobody else can"))
@@ -235,7 +237,7 @@ local function buildMine(panel)
     y = y + 30
 
     -- The week.
-    section("My week (raids " .. (Plan and Plan.TimeLabel and Plan.TimeLabel(Org.Cfg()) or "20:00 to 22:00 server time") .. ")")
+    section("My week (raids " .. (Plan and Plan.TimeLabel and Plan.TimeLabel(Org.Cfg()) or "from 20:00 server time") .. ")")
     local dayBtns = {}
     -- Two rows (four days, then three): "Wed · Backup only" needs room (admin, 2026-12-04).
     for i = 1, 7 do
@@ -251,6 +253,42 @@ local function buildMine(panel)
     y = y + 56
     keep(text("Each click steps a day: Want, Can, Backup only, No. The week starts on the reset day.", 11,
         colour("label", 0.7, 0.7, 0.7)))
+    y = y + 26
+
+    -- Raid hours (admin, 2026-12-15): one window for all days, server time. The raid's time is set where most of
+    -- its members can come; the hours never decide who gets a seat.
+    keep(text("I can raid from", 12))
+    local fromDD = keep(UI:CreateDropdown(content, 120, 22))
+    fromDD:SetPoint("TOPLEFT", LEFT + 110, -y + 3)
+    local toLabel = keep(UI:CreateText(content, "to", 12))
+    toLabel:SetPoint("TOPLEFT", LEFT + 240, -y)
+    local toDD = keep(UI:CreateDropdown(content, 90, 22))
+    toDD:SetPoint("TOPLEFT", LEFT + 262, -y + 3)
+    -- The first choice names the guild's raid time itself ("20:00 to 23:00", admin 2026-12-15); refresh keeps it current.
+    local hourOpts, fromOpts = {}, { { value = -1, text = Plan.TimeLabel(Org.Cfg(), nil, true):gsub(" server time$", "") } }
+    for h = 0, 23 do
+        hourOpts[#hourOpts + 1] = { value = h, text = string.format("%02d:00", h) }
+        fromOpts[#fromOpts + 1] = { value = h, text = string.format("%02d:00", h) }
+    end
+    fromDD:SetOptions(fromOpts)
+    toDD:SetOptions(hourOpts)
+    fromDD.onSelect = function(_, v)
+        if v == -1 then
+            form.h = nil
+        else
+            local _, len = Org.HoursOf(form.h)
+            form.h = Org.HoursKey(v, v + math.max(len or 0, Org.Cfg().hours))
+        end
+        refresh()
+    end
+    toDD.onSelect = function(_, v)
+        local from = Org.HoursOf(form.h)
+        if from == nil then from = (v - Org.Cfg().hours) % 24 end
+        form.h = from ~= v and Org.HoursKey(from, v) or nil
+        refresh()
+    end
+    y = y + 30
+    local hoursHint = keep(text("", 11, colour("label", 0.7, 0.7, 0.7)))
     y = y + 26
 
     -- Single dates: the next six weeks.
@@ -369,6 +407,27 @@ local function buildMine(panel)
             raidBoxes[raid.bit].checkbox:SetChecked(math.floor((form.s or 0) / raid.bit) % 2 == 1)
         end
         nights:SetValue(form.n)
+        local guildTime = Plan.TimeLabel(cfg, nil, true):gsub(" server time$", "")
+        fromOpts[1].text = guildTime
+        fromDD:SetOptions(fromOpts)
+        -- One role as a tank or healer is allowed (admin, 2026-12-15), with a warning.
+        if form.r == "T" or form.r == "H" then
+            roleHint:SetText("|cffffd100Only one role: you get a raid seat less often. A second role raises your chances.|r")
+        else
+            roleHint:SetText(ROLE_HINT)
+        end
+        local hFrom, hLen = Org.HoursOf(form.h)
+        fromDD:SetValue(hFrom or -1)
+        toDD:SetValue(hFrom and (hFrom + hLen) % 24 or nil)
+        toDD:SetShown(hFrom ~= nil)
+        toLabel:SetShown(hFrom ~= nil)
+        if hFrom and hLen < cfg.hours then
+            hoursHint:SetText(string.format("|cffffd100A raid lasts %d hours: with less than that you rarely fit one.|r", cfg.hours))
+        elseif hFrom then
+            hoursHint:SetText("Server time, every day you raid. The raid's time is set where most of its members can come.")
+        else
+            hoursHint:SetText(string.format("Server time. The guild raids %s; pick your own hours only if they differ.", guildTime))
+        end
 
         local n = Org.WeekNum(type(GetServerTime) == "function" and GetServerTime() or time())
         local keys, first = Org.WeekKeys(n)

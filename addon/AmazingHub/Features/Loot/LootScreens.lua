@@ -227,7 +227,7 @@ local function drawSettings(content, y, redraw)
     local cfg = LM:LootSettings("")
     y = title(content, "SETTINGS FOR OFFICERS", y)
     y = packField(content, "Attendance for main spec (%):", "minAttendancePct", y, x, 1, "0 = off. Shared with all officers")
-    y = text(content, "The next four are saved on this PC only: every raid lead sets the same.", y + 4, 0, 11, C.textSoft) + 2
+    y = text(content, "The next two are saved on this PC only: every raid lead sets the same.", y + 4, 0, 11, C.textSoft) + 2
 
     local function saved(key)
         return function(v)
@@ -251,17 +251,39 @@ local function drawSettings(content, y, redraw)
     dd.lootKey = "lootThreshold"
     dd.onSelect = function(_, q) LM:SetLootSetting("lootThreshold", q, "") end
     y = y + FIELD
-    -- a player: picked from the list, or typed and kept in the proper spelling
-    for _, e in ipairs({ { "Disenchanter:", "disenchanter" }, { "Bank character:", "bank" } }) do
-        local keep, names = saved(e[2]), AmazingHub.Names
-        local function save(v)
-            v = strtrim(tostring(v or ""))
-            return keep(v ~= "" and names and names.Resolve(v) or v)
+    -- 2026-12-15 (admin): disenchanters and bank characters are lists for the whole guild; an item goes to the first
+    -- one who is in the raid. A name is picked from the guild or typed, and kept in its proper spelling.
+    for _, e in ipairs({ { "DISENCHANTERS", "de", "Bound items nobody wants go to the first of them who is in the raid." },
+        { "BANK CHARACTERS", "bank", "Recipes and items to sell go to the first of them who is in the raid (else the first)." } }) do
+        y = title(content, e[1], y)
+        y = text(content, e[3] .. " Shared with all officers.", y, 0, 11, C.textSoft) + 4
+        for _, n in ipairs(LP.Names(e[2])) do
+            text(content, n, y + 4)
+            local del = UI:CreateButton(content, "Remove", 70, 22)
+            del:SetPoint("TOPRIGHT", 0, -y)
+            del.packName = e[2] .. ":" .. n
+            del:SetScript("OnClick", function() LP.SetName(e[2], n, false); redraw() end)
+            y = y + FIELD
         end
-        local box = field(content, e[1], y, x, cfg[e[2]] or "", 160, false, save)
-        box.lootKey = e[2]
-        if names then names.Attach(box, save) end
+        local names = AmazingHub.Names
+        local box = UI:CreateInput(content, 220, 22, { max = 48, placeholder = "a character's name" })
+        box:SetPoint("TOPLEFT", 0, -y)
+        box.packNameBox = e[2]
+        local function add()
+            local v = strtrim(tostring(box:GetText() or ""))
+            local ok, why = LP.SetName(e[2], v ~= "" and names and names.Resolve(v) or v, true)
+            if ok then redraw() else AmazingHub:Print(why) end
+        end
+        if names then names.Attach(box) end
+        local addBtn = UI:CreateButton(content, "Add", 70, 22)
+        addBtn:SetPoint("LEFT", box, "RIGHT", 6, 0)
+        addBtn.packNameAdd = e[2]
+        addBtn:SetScript("OnClick", add)
         y = y + FIELD
+        local old = cfg[e[2] == "de" and "disenchanter" or "bank"]
+        if #LP.Names(e[2]) == 0 and type(old) == "string" and old ~= "" then
+            y = text(content, string.format("Until the list has a name, this PC's old setting counts: %s.", old), y, 0, 11, C.textSoft) + 4
+        end
     end
 
     y = title(content, "SPECIAL ITEMS", y)
@@ -383,6 +405,85 @@ function LS.RollFrame(lm)
         end
         f.decision:SetText((f.decision:GetText() or "") .. " " .. line)
     end
+end
+
+----------------------------------------------------------------------
+-- An item's answers and rolls (admin, 2026-12-15): clicking an item in Loot > History shows who answered main or
+-- off spec and what they rolled, for everybody. The entry's `rolls` come from LootMaster (HeardRollsFor,
+-- OwnRollsFor).
+----------------------------------------------------------------------
+LS.ANSWER_NAMES = { MS = "main spec", OS = "off spec", PASS = "pass" }
+
+-- The lines of an entry's rolls (pure), or nil when it has none: "Ann, main spec, 87 (won)". Not numbered: a raider's
+-- hub knows the answers and rolls, not the points the winner was also picked by.
+function LS.RollLines(entry)
+    local rolls = type(entry) == "table" and entry.rolls
+    if type(rolls) ~= "table" or #rolls == 0 then return nil end
+    local lines = {}
+    for _, r in ipairs(rolls) do
+        if type(r) == "table" and type(r.n) == "string" then
+            local answer = LS.ANSWER_NAMES[r.k] or tostring(r.k or "?")
+            local won = entry.player and (r.n == entry.player or r.n:match("^[^-]+") == entry.player) and " (won)" or ""
+            lines[#lines + 1] = string.format("%s, %s%s%s", r.n, answer,
+                type(r.r) == "number" and (", " .. r.r) or "", won)
+        end
+    end
+    return #lines > 0 and lines or nil
+end
+
+local rollsFrame
+function LS.ShowRolls(entry)
+    local lines = LS.RollLines(entry)
+    if not lines then return false end
+    if not rollsFrame then
+        local WHITE, W, PAD = "Interface\\Buttons\\WHITE8x8", 360, 12
+        local f = CreateFrame("Frame", "AmazingHubLootRolls", UIParent, "BackdropTemplate")
+        f:SetSize(W, 200)
+        f:SetPoint("CENTER")
+        f:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = UI:Edge(f) })
+        f:SetBackdropColor(C.popup.r, C.popup.g, C.popup.b, 1)
+        UI:StylePopup(f)
+        f:SetFrameStrata("DIALOG")
+        f:SetClampedToScreen(true)
+        f:EnableMouse(true)
+        f:SetMovable(true)
+        f:RegisterForDrag("LeftButton")
+        f:SetScript("OnDragStart", f.StartMoving)
+        f:SetScript("OnDragStop", f.StopMovingOrSizing)
+        table.insert(UISpecialFrames, "AmazingHubLootRolls")
+        local close = UI:CreateCloseButton(f)
+        close:SetPoint("TOPRIGHT", -6, -6)
+        close:SetScript("OnClick", function() f:Hide() end)
+        f.title = UI:CreateText(f, "", 14, C.text.r, C.text.g, C.text.b)
+        f.title:SetPoint("TOPLEFT", PAD, -PAD)
+        f.title:SetWidth(W - 2 * PAD - 20)
+        f.title:SetJustifyH("LEFT")
+        f.sub = UI:CreateText(f, "", 11, C.textSoft.r, C.textSoft.g, C.textSoft.b)
+        f.sub:SetPoint("TOPLEFT", PAD, -(PAD + 20))
+        f.sub:SetWidth(W - 2 * PAD)
+        f.sub:SetJustifyH("LEFT")
+        f.sub:SetWordWrap(true)
+        f.body = UI:CreateText(f, "", 12, C.text.r, C.text.g, C.text.b)
+        f.body:SetPoint("TOPLEFT", f.sub, "BOTTOMLEFT", 0, -8)
+        f.body:SetWidth(W - 2 * PAD)
+        f.body:SetJustifyH("LEFT")
+        f.body:SetWordWrap(true)
+        f.card = UI:CreateButton(f, "Item card", 110, 22)
+        f.card:SetPoint("BOTTOMLEFT", PAD, PAD)
+        f.pad = PAD
+        rollsFrame = f
+    end
+    local f = rollsFrame
+    f.title:SetText(entry.itemName or entry.itemLink or "?")
+    f.sub:SetText(string.format("%d answered. Given to %s. The winner: main spec first, then the most points, then the roll.",
+        #lines, tostring(entry.player or "?")))
+    f.body:SetText(table.concat(lines, "\n"))
+    local id = type(entry.itemLink) == "string" and tonumber(entry.itemLink:match("item:(%d+)"))
+    f.card:SetShown(id ~= nil and AmazingHub.ItemCard ~= nil)
+    f.card:SetScript("OnClick", function() f:Hide(); if id and AmazingHub.ItemCard then AmazingHub.ItemCard.Show(id) end end)
+    f:SetHeight(f.pad * 2 + 28 + math.ceil(f.sub:GetStringHeight() or 28) + math.ceil(f.body:GetStringHeight() or (#lines * 14)) + 12 + 22)
+    f:Show()
+    return true
 end
 
 -- The raid's line for somebody who has too few points, in words (LootMaster:BlockedLine asks this first), or nil.

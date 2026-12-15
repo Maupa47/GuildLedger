@@ -20,7 +20,10 @@ tooltip reads call `Readable`, `TradePartner` `WholeName`; `LootMaster`'s trade 
 
 **Saved data** (in `AmazingHubDB`, per guild unless said): `cores`, `raidTracker`, `raiders`, `calendar`,
 `attendancePenalties`, `raidLeaderRanks`, `consumableChecks`, and `org` (inside it: `signups`, `mine`, `receipts`,
-`plans`, `news` and the `cfgDoc`, `leadsDoc`, `guestsDoc`, `statsDoc` revisions); account-wide `AmazingHubDB.orgMine`.
+`plans`, `news` (with `weekly`, the raid week of the last Thursday question), `hours3` (the guild master's client
+set raids to 3 hours once) and the `cfgDoc`, `leadsDoc`, `guestsDoc`, `statsDoc` revisions); account-wide
+`AmazingHubDB.orgMine`. A draft's raid may carry `lock` (kept whole, never sent); a sign-up `h` (raid hours), a
+published raid `st` and `xt` (its own start hour, how much longer it could run): `shared/schema.md` 8.
 Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
 
 **Messages**: hub sync domains `org` (sign-ups, plan, answers, stats: `shared/schema.md` 5b), `event` (calendar),
@@ -46,6 +49,11 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
 - Raid days, weeks and times are on the server's clock: `GetServerTime()` plus the realm offset (`Org.Today`,
   `Org.DateKey`, `Org.ServerClock`) or `Compat.EpochOfRealm`; never `date()` in local time.
 
-**Checks**: Open: `docs/dev/checks/raids.md` (raid organisation O1 to O5, the raid evening O6),
+- Raid hours (admin, 2026-12-15) never decide who is seated: the solver knows nothing of time; `Plan.SetWindows` sets
+  each raid's window after seating, and again on every look at the draft as seats change by hand.
+- A raid kept whole (`lock`) never reaches the solver: `Plan.ApplyLocks` marks its members busy that night and size
+  beforehand, `Plan.Renumber` keeps its group number free, Propose puts it back as it was.
+
+**Checks**: Open: `docs/dev/checks/raids.md` (raid organisation O1 to O5, the raid evening O6, RW),
 `docs/dev/checks/discord.md` (Sign-up round 2). `SMOKE_TEST.md` steps 10 to 12. Tests: `addon/tests/test_hub_raids.py`.
 The raid night's Invite button still uses the website link's stepper (`Features/Web/`, `docs/dev/OPEN.md`).

@@ -48,9 +48,9 @@ end
 function LootTracker:PruneWhy()
     local kept = 0
     for _, e in ipairs(AmazingHub.db.lootHistory or {}) do
-        if e.why ~= nil then
+        if e.why ~= nil or e.rolls ~= nil then   -- the answers and rolls too (admin, 2026-12-15)
             kept = kept + 1
-            if kept > WHY_KEEP then e.why = nil end
+            if kept > WHY_KEEP then e.why, e.rolls = nil, nil end
         end
     end
 end

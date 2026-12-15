@@ -6,11 +6,9 @@ specification are in [SPEC_GUILDLEDGER.md](SPEC_GUILDLEDGER.md) (until 2026-12-1
 "CLAUDE.md 5.7" below means that file's section 5.7); the finished plans are in [archive/](archive/). Add a dated row
 to the log whenever the admin decides something, then its line in the summary.
 
-## What holds today (summary, as of 2026-12-14)
+## What holds today (summary, as of 2026-12-15)
 
-A reading of the dated log below, by topic; each line names the dates of its decisions. If this summary and a dated
-row ever differ, the row wins. A row that a later one replaced says "Replaced by …". A new decision gets its dated
-row first, then its line here.
+The dated log below, by topic, with dates; a dated row beats this line. New decision: dated row first, then here.
 
 **The pack and the collection**
 - One pack, *Amazing Forever Guild Pack*, MIT. Folders, saved data and commands keep their names: `GuildLedger`
@@ -29,9 +27,9 @@ row first, then its line here.
 - Tools that act for the player (group posts in /g, auto-invite, bulk rank changes, add-on reminders, chat alerts,
   bank cleanup, warning whispers) exist only with the admin's `AmazingHubDev` addon (2026-11-24, decision 7). One
   exception: a craft order to one crafter also whispers them, from the player's own Send click (2026-11-26).
-- The hub's own guild chat log, roster log and map stay off; GuildLedger's are used (2026-11-14).
-- Officers are guild ranks 0 to 3 (2026-12-10). Self-claimed and officer-entered alt links count the same
-  (2026-11-24); short alt tags are on by default (2026-12-09, 2026-12-10); the same name is the same player (2026-12-09).
+- The hub's own chat log, roster log and map stay off, GuildLedger's are used (2026-11-14). Officers: ranks 0 to 3
+  (2026-12-10). Own and officer alt links count the same (2026-11-24); short alt tags on (2026-12-09, 12-10); the
+  same name is the same player (2026-12-09).
 - The website link (`Inbox.lua`, `Features/Web/`, `Features/Roster/Look.lua`) stays; its tab stays hidden (2026-12-14).
 - The look is a stock Forever window with our own plain art (2026-11-26, redesign rows); side tabs (D2) are not
   decided. The Now page is only widgets; the player picks which, how many per row and their order (2026-11-26).
@@ -49,14 +47,17 @@ row first, then its line here.
 - Points belong to the player; all their characters share one balance; an officer confirms each alt once (2026-12-08).
 - Raid leads have an officer rank. The Loot tab and Loot Master show for every player; the loot table opens by itself
   only for officers. Unclaimed items go where the master looter clicks: bind-on-equip and recipes to the bank
-  character, bound items to the disenchanter.
+  character, bound items to the disenchanter; both are guild-wide lists, the first one in the raid gets it; when the
+  rolling ends the answers and rolls are kept in the loot history of the raid's members with the pack (2026-12-15).
 
 **Raids** (2026-12-01 Raids 1 to 22; later rows)
 - Sign-up in the addon, per character: level 58 to sign up, 60 to be seated; valid while confirmed in 21 days and
-  seen in 14. One to three roles (tank or healer names a second), availability per weekday and per date, the raids
+  seen in 14. One to three roles (tank or healer alone is warned, 2026-12-15), availability per weekday and per date, the raids
   wanted and the nights at most. Sign-up data outlives changes: kept whole in the archive (2026-12-04).
-- The raid week runs Wednesday to Tuesday, raids 20:00 to 22:00 server time, published normally on Friday; times are
-  also shown in the player's own time (2026-12-09).
+- The raid week runs Wednesday to Tuesday, raids 3 hours from 20:00 server time, published normally on Friday; times are
+  also shown in the player's own time (2026-12-09). A sign-up gives the hours a player can raid; each raid's window
+  goes where most of its members can come, hours never decide seats; a raid can be kept whole; Thursday's card asks
+  level 60s whether their sign-up is still right; moved players learn it from the card (2026-12-15).
 - Planning: the 40 first, then the 20s, then the 10s; seats per size; published only with 60, 90 and 90 % of the
   seats from the guild; five classes in a 10 and an empty tank seat weighs 40 (2026-12-09); whoever sat out last
   week first, then first come, first served (2026-12-08); raids are drafted without a lead too, with a "reserve
@@ -83,9 +84,8 @@ row first, then its line here.
   roles itself. Class roles and the new sign-up stay off until `/setup` switches them on (2026-12-08, F2 to F5).
 
 **The cleanup and releases**
-- The cleanup ran in phases C0 to C6 (`docs/dev/archive/cleanup-instructions.md`, 2026-12-09 to 14), a pull request per
-  step from `main` (2026-12-12); removed features' saved data stays. 0.10.0 is the first release with it (2026-12-10),
-  its own step after C6; since C6 CI fails on a new luacheck warning (per file and kind), no Graphify (2026-12-14).
+- Cleanup C0 to C6 done (2026-12-09 to 14, `docs/dev/archive/cleanup-instructions.md`), removed features' saved data
+  stays; 0.10.0 is its first release; CI fails on a new luacheck warning (per file and kind), no Graphify (2026-12-14).
 
 ## The dated log
 
@@ -206,7 +206,7 @@ Ask each at the phase named; until answered use the default and say so in `STATU
 | 2026-12-01 | Loot 7: points belong to the player, not the character; all of a player's characters share one balance (phase L5) | docs/dev/archive/loot-instructions.md 2 |
 | 2026-12-01 | Loot defaults until the admin says otherwise: the Loot tab and Loot Master on for every player (reverses 2026-11-14 for this module); the loot table opens by itself only for officers | docs/dev/archive/loot-instructions.md 2 |
 | 2026-12-01 | Raids 1: raid sign-up happens in the addon; Discord comes later | docs/dev/archive/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 2: a raider names one to three roles in order; whoever names tank or healer must name a second role | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 2: a raider names one to three roles in order; whoever names tank or healer must name a second role (Replaced by 2026-12-15, the second row: one role is allowed, with a warning) | docs/dev/archive/organisation-instructions.md 2 |
 | 2026-12-01 | Raids 3: "I can lead a raid" is a tick an officer approves; every raid needs one approved lead. **Partly replaced by 2026-12-09: raids are drafted without a lead too, and a reserve lead leads when no approved one is in the raid** | docs/dev/archive/organisation-instructions.md 2 |
 | 2026-12-01 | Raids 4: a raider picks the raids they want (10, 20, 40) and how many nights a week at most | docs/dev/archive/organisation-instructions.md 2 |
 | 2026-12-01 | Raids 5: availability per weekday: want, can, backup only, no; a single date can override the weekday either way | docs/dev/archive/organisation-instructions.md 2 |
@@ -281,3 +281,5 @@ Ask each at the phase named; until answered use the default and say so in `STATU
 | 2026-12-14 | The website link stays, the admin's words: "all tests passed, i would say keep the website link, what do you recommend?"; Claude recommended the same. It replaces part 2 of the decision of 2026-12-12 (the five files were to go after C4b Raids): the inventory showed that far more than the Raid night's Invite button stands on them (`/amazing roster` and `raid start`, the Now page's raid button, the login raid prompt, the pasted cores, Discipline's Discord warnings, the shared bans, the wishlist's site loot) and about 25 checks test them. `Inbox.lua`, `Features/Web/`, `Features/Roster/Look.lua` stay as they are; the Web tab stays hidden (PackTweaks, `OFF_UNTIL_TESTED`) | `docs/dev/OPEN.md` Cleanup leftovers (C4b, the rest) |
 | 2026-12-14 | Cleanup C5 (the docs), the admin's go for the plan with Claude's four recommendations ("go do as recommended"): (1) check rounds with no result ever written down (phase 7, test round 2, the 0.4 pack round, the 0.5.4 Bridge round) are archived under "No result recorded"; (2) C3 step 3a's CG1 to CG7 likewise, covered by the C3 closing SMOKE_TEST of 2026-12-14; (3) the read block on `COMPAT_CORPUS.md` in `.claude/settings.json` moves with the file to `docs/dev/compat/`; (4) the rules for the whole hub go into `.claude/rules/hub.md`: the guard's whisper and channel functions and "never branch on `WOW_PROJECT_ID`". Claude's choices, told to the admin: the third rule of (4), raid days on the server's clock, went into the Raids README instead, because 18 other hub files use local time (`date()`) and it holds for the raid organisation only; C4's entry moved from `STATUS.md` to `archive/DONE-2026.md`, as C3's did; `COMPAT_SURFACE.md` regenerated (only its stale line numbers changed); `TEST_NOW.md` and `QUESTIONS.md` stay in `docs/dev/` (still open) | `docs/dev/checks/README.md`, `docs/dev/archive/checks-done-2026.md`, `docs/dev/OPEN.md` Cleanup leftovers (C5) |
 | 2026-12-14 | Cleanup C6 (keep it clean), the admin's answers ("do as you recommend"): (1) the luacheck baseline counts warnings per file and per kind, not per line (warnings about globals also per name), so moving code breaks nothing and a new warning fails CI (a lower count asks for `--update`, so the baseline stays tight); today's warnings are allowed, the hub's upstream files, `Core/` and `AmazingHubDev` are linted too, luacheck 1.2.0 is pinned in CI; (2) Graphify is not installed and not used: `docs/dev/CODE_MAP.md` (C4a) does its job, no comparison run; (3) release 0.10.0 is its own step after C6 is merged: Claude prepares version, changelog and package, the admin runs the two-client test first, then bot, tag, CurseForge. C6 was built on `cleanup/c5-docs` while PR #20 was still open and is moved onto `main` before its pull request (rule of 2026-12-12) | docs/dev/archive/cleanup-instructions.md 7 C6 |
+| 2026-12-15 | Raid and loot wishes after 0.10.0, the admin's answers to Claude's plan ("we build everything right now": all six on one branch, one pull request, one in-game round): (1) a proposed raid can be kept whole ("keep this raid"): its members stay as they are, the planner fills the other raids around them and officers still change the kept raid by hand; (2) players moved after publishing learn it from the Raid News card as today, no whisper; officers see who a new publish moves before they confirm; (3) when an item's rolling ends, every answer (main spec or off spec) and roll is published and stored with the loot history: clicking an item there shows them, for everybody; (4) the rarity setting stays; disenchanters and bank characters become one list each for the whole guild ("its just a list"), checked against the raid group when an item is given; (5) raid hours: the base raid is 3 hours (was 2) for everybody; at sign-up a player gives from which hour to which hour they can raid, one window for all days; after seating, each raid's 3-hour window is set where the most of its members can come, and officers see a note when the raid could run longer; hours never decide who is seated; (6) every Thursday the Raid News card asks every level 60 character of the guild whether their raid sign-up is still right (in game only, no chat, no Discord). Claude's reading where the answers left it open: officers edit the two lists, like the special items; with no disenchanter of the list in the raid nothing is given (the master looter is told), a bank item then goes to the first of the list; rolls are kept by the raid members who run the hub, from the award on, and "for everybody" means every raid member with the pack, who opens the history (players who were not in the raid have no record of them); "keep this raid" is per raid and ends with Publish | addon/AmazingHub/Features/Raids/, Features/Loot/, docs/dev/checks/raids.md, docs/dev/checks/loot.md |
+| 2026-12-15 | After testing the 0.11.0 build (admin: "otherwise all features work"): (1) the guild's base raid time is 20:00 to 23:00 server time, and the sign-up says those hours instead of "the guild's time"; (2) a tank or healer may sign up with that one role; the form warns that a single role gets a raid seat less often (replaces Raids 2 of 2026-12-01 in part); (3) Planning's sign-up list must be readable: the status no longer overlaps the next row; then (admin: "text at roster in a line, not on new rows") the status stays on one line; (4) "we are raiding for 3 hours": some places still said 20:00 to 22:00 (the officers' stored settings said 2): a stored 1 or 2 now reads as 3, officers cannot save less than 3, and any officer's client (not only the guild master's) writes 3 for the guild once | addon/AmazingHub/Features/Raids/OrgPanel.lua, Org.lua, OrgPlanning.lua |

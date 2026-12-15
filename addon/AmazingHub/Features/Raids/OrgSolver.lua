@@ -313,7 +313,7 @@ local function solve_size(ctx, players, size, todo, pinned, keep, first_gid)
         left[#left + 1] = g
         if g + 1 > next_gid then next_gid = g + 1 end
     end
-    if first_gid ~= nil then next_gid = first_gid end
+    if first_gid ~= nil and first_gid > next_gid then next_gid = first_gid end
     while true do
         local best
         -- Raids that carry a pin are formed first, then new ones (the prototype let a new raid outbid a pinned
@@ -381,7 +381,9 @@ local function balance(rosters, max_steps)
                         local p, rp = a.members[i][1], a.members[i][2]
                         for j = 1, #b.members do
                             local q, rq = b.members[j][1], b.members[j][2]
-                            local skip = rp ~= rq or p.lead or q.lead
+                            local fx = a.ctx.fixed   -- pinned raiders stay (admin, 2026-12-15)
+                            local skip = rp ~= rq or p.lead or q.lead or fx[a.size .. ":" .. a.gid .. ":" .. tostring(p.id)]
+                                or fx[b.size .. ":" .. b.gid .. ":" .. tostring(q.id)]
                                 or (p.reserve and not a.has_lead) or (q.reserve and not b.has_lead)
                                 or (p.buddy ~= nil and a.ids[p.buddy]) or (q.buddy ~= nil and b.ids[q.buddy])
                             if not skip and a.night ~= b.night then
@@ -495,7 +497,7 @@ local function prepare(input)
     ctx.all, ctx.players, ctx.byId = all, seatable, byId
     -- pins
     local pins = input.pins or {}
-    ctx.pinNights, ctx.keep, ctx.todo = {}, {}, {}
+    ctx.pinNights, ctx.keep, ctx.todo, ctx.fixed = {}, {}, {}, {}
     local function noteGid(size, gid)
         ctx.todo[size] = ctx.todo[size] or {}
         if not indexOf(ctx.todo[size], gid) then table.insert(ctx.todo[size], gid) end
@@ -510,6 +512,7 @@ local function prepare(input)
             ctx.keep[s.size] = ctx.keep[s.size] or {}
             ctx.keep[s.size][s.gid] = ctx.keep[s.size][s.gid] or {}
             table.insert(ctx.keep[s.size][s.gid], { p, s.role })
+            ctx.fixed[s.size .. ":" .. s.gid .. ":" .. tostring(p.id)] = true
             noteGid(s.size, s.gid)
         end
     end
@@ -557,9 +560,10 @@ local function solve_repair(ctx)
     local out = {}
     for _, size in ipairs(ctx.order) do
         local scarce = scarcity(ctx, ctx.players, size)
-        local rosters, top = {}, -1
+        local rosters, top, todo, had = {}, -1, {}, {}
         for _, old in ipairs(ctx.last[size] or {}) do
             if old.gid > top then top = old.gid end
+            had[old.gid] = true
             local keep = {}
             for _, m in ipairs((ctx.keep[size] or {})[old.gid] or {}) do keep[#keep + 1] = m end
             for _, m in ipairs(old.members) do keep[#keep + 1] = m end
@@ -569,7 +573,9 @@ local function solve_repair(ctx)
                 rosters[#rosters + 1] = r
             end
         end
-        local more = solve_size(ctx, ctx.players, size, nil, nil, nil, top + 1)
+        -- new raids that carry a pin keep it in keep groups too (admin, 2026-12-15; it was dropped)
+        for _, gid in ipairs(ctx.todo[size] or {}) do if not had[gid] then todo[#todo + 1] = gid end end
+        local more = solve_size(ctx, ctx.players, size, todo, ctx.pinNights[size], ctx.keep[size], top + 1)
         for _, r in ipairs(more) do rosters[#rosters + 1] = r end
         out[size] = rosters
     end

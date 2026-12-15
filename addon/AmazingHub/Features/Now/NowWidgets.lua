@@ -372,7 +372,7 @@ OWN.myraids = { has = function() return AmazingHub.OrgPlan ~= nil and allowed("r
             local first = Org.WeekFirstDay(week)
             for _, s in ipairs(Plan.Mine(week).seats) do
                 local raid = s.raid
-                if Plan.When(week, raid.night, cfg) + cfg.hours * 3600 >= t then
+                if Plan.When(week, raid.night, cfg, raid) + cfg.hours * 3600 >= t then
                     local _, m, d = Org.CivilFromDays(first + raid.night - 1)
                     local a = s.answer and s.answer.a
                     list[#list + 1] = { text = string.format("%s, %s %02d.%02d", Plan.RaidTitle(raid),

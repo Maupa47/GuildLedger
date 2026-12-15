@@ -1,6 +1,6 @@
 # Raiding with Amazing Hub
 
-Needs pack 0.9.5 or newer. Everything is in the guild window: type `/amazing`.
+Needs pack 0.11.0 or newer (raid hours, kept raids, rolls in the history; the rest works from 0.9.5). Everything is in the guild window: type `/amazing`.
 
 - [Raiders](#raiders): sign up, answer, get loot (a text to post in Discord)
 - [Raid lead and loot master](#raid-lead-and-loot-master): the evening, step by step
@@ -14,8 +14,8 @@ Post this in Discord:
 > **How raiding works**
 > Install or update **Amazing Forever Guild Pack** (CurseForge), then type `/amazing` in game.
 >
-> **1. Sign up** (once; from level 58, seated at 60): **Raids > Organisation > My sign-up**. Click your roles in order (tanks and healers name a second one), the raids you want, how many nights, and your days. **Save**. Sign up early: when there are too many, whoever signed up first gets the seat.
-> **2. Look at your week**: **Raids > Organisation > This week**. Press **I'll be there** or **Can't make it**.
+> **1. Sign up** (once; from level 58, seated at 60): **Raids > Organisation > My sign-up**. Click your roles in order (tanks and healers: a second role gets you a seat more often), the raids you want, how many nights, your days, and from which hour to which hour you can raid. **Save**. Raids last 3 hours; each raid starts when most of its members can come. Sign up early: when there are too many, whoever signed up first gets the seat.
+> **2. Look at your week**: **Raids > Organisation > This week**. Press **I'll be there** or **Can't make it**. Every Thursday the Raid News card asks whether your sign-up is still right: **Still right**, or **Open** to change it.
 > **3. Be online** before the start, and not in another group. You get an invite.
 >
 > **Loot**
@@ -24,7 +24,7 @@ Post this in Discord:
 > • You start with 30 points. Each boss gives 10, each raid night 20. You can hold 90.
 > • Nobody goes below -30: you need at least 0 points to ask for MS, and -10 for OS.
 > • All your characters share your points. Raiding on an alt? Log in once on each character, type `/amazing myalts`, press **Link**, and tell an officer.
-> • Your points and all rules: `/amazing`, **Loot > Rules**.
+> • Your points and all rules: `/amazing`, **Loot > Rules**. Who asked for an item and what they rolled: **Loot > History**, click the item.
 
 ## Raid lead and loot master
 
@@ -35,7 +35,8 @@ bosses pay points only when the leader is an officer, and only an officer's loot
 
 1. **Loot > Points**: press **Sync**. One officer does it, whose points are up to date (normally last raid's leader).
 2. **Loot > Points > Alts**: confirm the raiding alts, if the button shows a number.
-3. **Loot > Rules**, at the bottom: type the **Disenchanter** and the **Bank character** (saved on your PC only).
+3. **Loot > Rules**, at the bottom: the guild's **Disenchanters** and **Bank characters** (one list for all officers).
+   An item goes to the first of them who is in the raid; with no disenchanter in the raid nothing is given.
 4. **Raids > Organisation > Raid night**: press **Start raid** (or **Invite**). Each click does one step: invite, make
    a raid, invite the rest, arrange the groups. The lines below say who is missing.
 5. Set the game's loot method to **Master Looter**.
@@ -66,8 +67,10 @@ A raid week starts on Wednesday. Normally the next week is published on Friday e
 1. **Raids > Organisation > Planning**: pick the week. The gold line says what limits the raids. **Approve lead** for
    whoever may lead. In Draft, **No raids on** closes a night for that week (press it before Propose). Under the raids, Draft lists who has no raid at all that week (with the reason), and who has no 10 or no 20 and can look for a group. Accepted guests are listed too, marked [guest], so those left over can form a group together. Without one, a reserve lead leads; without that, the raid is planned with no lead yet (in red). **Accept guest** for players outside the guild.
 2. **Draft**: the same week, **Propose**. Change what you like: click a seat to take somebody out or pin them,
-   **Add ...** to put somebody in, the menu for the night. Red lines name broken rules.
-3. **Publish**. Each raid appears in the calendar and in *This week* of the players seated in it; nobody else sees it. Officers see the whole plan in *This week*.
+   **Add ...** to put somebody in, the menu for the night. Red lines name broken rules. Tick **keep this raid as it
+   is** on a raid you like, then **Propose again**: that raid keeps its night and its members, the rest is planned anew.
+3. **Publish**. When you change a published week, the dialog first lists who is moved, no longer seated or newly
+   seated; they see it on their Raid News card. Each raid appears in the calendar and in *This week* of the players seated in it; nobody else sees it. Officers see the whole plan in *This week*.
 4. During the week: **This week** shows who can't make it. **Put in ...** lists the raiders who are free.
 
 Change a published week: **Draft > Change the published plan**, then **Publish** again.

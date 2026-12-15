@@ -63,6 +63,8 @@ LootMaster.rollFormat        = nil    -- the localized RANDOM_ROLL_RESULT, set i
 LootMaster.disenchanter      = ""     -- runtime cache; persisted to AmazingHub.db.lootMaster.disenchanter
 LootMaster.pendingAsk        = nil    -- a raider's side: the ASK heard, waiting for its ANNOUNCE
 LootMaster.heard             = nil    -- a raider's side: { sender, sid, spec, link } of the roll being answered
+LootMaster.heardRolls        = nil    -- a raider's side: { link, order, rows = { [name] = { k, r } } } of that roll
+LootMaster.ROLLS_KEEP        = 40     -- answers kept with a loot history entry (admin, 2026-12-15)
 
 local ASK_WINDOW = 5          -- seconds an ASK waits for the ANNOUNCE it came with
 local NOTE_MAX = 60           -- bytes of a note an answer carries
@@ -1524,6 +1526,9 @@ function LootMaster:OnAddonMessage(prefix, msg, channel, sender)
             end
 
             if ask then self.heard = { sender = sender, sid = ask.sid, spec = ask.spec, link = link } end
+            -- every answer of this roll, as the loot master echoes it: kept with the award (admin, 2026-12-15)
+            self.heardRolls = { link = link, sid = ask and ask.sid, order = {}, rows = {} }
+            for i, r in ipairs(ask and ask.spec and ask.spec.responses or {}) do self.heardRolls.order[r.key] = i end
             self:ShowRollPopup(link, duration, itemId, ask and ask.spec)
         end
 
@@ -1571,6 +1576,7 @@ function LootMaster:OnAddonMessage(prefix, msg, channel, sender)
                     raid       = awardRaid or "",
                     instanceID = 0,
                     fromML     = true,
+                    rolls      = self:HeardRollsFor(link),   -- what this client heard of the roll (admin, 2026-12-15)
                 })
             end
         end
@@ -2051,6 +2057,49 @@ local function isSelf(name)
     return AmazingHub.Client.has.surnames and name:match("^%S+") == me:match("^%S+") or false
 end
 
+-- The answers of a roll, kept with its loot history entry (admin, 2026-12-15: everybody sees who answered
+-- main or off spec and what they rolled, by clicking the item in Loot > History). { { n = name, k = answer
+-- key, r = roll or nil } }, at most ROLLS_KEEP, in the order the winner was picked from; nil when there were none.
+-- `rows` = the loot master's sorted results; else what a raider's client heard for `link`.
+function LootMaster:HeardRollsFor(link)
+    local hr = self.heardRolls
+    if not (hr and hr.link == link) then return nil end
+    local list = {}
+    for name, row in pairs(hr.rows) do list[#list + 1] = { n = name, k = row.k, r = row.r } end
+    table.sort(list, function(a, b)
+        local oa, ob = hr.order[a.k] or 99, hr.order[b.k] or 99
+        if oa ~= ob then return oa < ob end
+        if (a.r or -1) ~= (b.r or -1) then return (a.r or -1) > (b.r or -1) end
+        return a.n < b.n
+    end)
+    self.heardRolls = nil   -- one award per roll
+    return LootMaster.KeepRolls(list)
+end
+
+function LootMaster.KeepRolls(list)
+    if type(list) ~= "table" or #list == 0 then return nil end
+    local out = {}
+    for i = 1, math.min(#list, LootMaster.ROLLS_KEEP) do out[i] = list[i] end
+    return out
+end
+
+-- The loot master's own: the roll's rows in the order the rule put them (or as answered, before the end).
+function LootMaster:OwnRollsFor(link)
+    local active = self.activeLoot
+    if not (active and active.link == link) then return nil end
+    local rows = active.sortedResults
+    if not rows then
+        rows = {}
+        for _, r in pairs(self.rolls or {}) do if r.rollType ~= "PASS" then rows[#rows + 1] = r end end
+        table.sort(rows, function(a, b) return (a.roll or -1) > (b.roll or -1) end)
+    end
+    local list = {}
+    for _, r in ipairs(rows) do
+        if r.name then list[#list + 1] = { n = r.name, k = r.rollType, r = tonumber(r.roll) } end
+    end
+    return LootMaster.KeepRolls(list)
+end
+
 -- A raider's side: what the loot master did with an answer. Read only from the loot master whose
 -- roll this client is answering; it shows, and changes nothing a roll is decided by.
 function LootMaster:OnAnswerEcho(cmd, rest, sender)
@@ -2069,6 +2118,14 @@ function LootMaster:OnAnswerEcho(cmd, rest, sender)
     local label = key
     for _, r in ipairs(heard.spec.responses) do
         if r.key == key then label = r.label end
+    end
+    local hr = self.heardRolls
+    if hr and hr.sid == sid then
+        if cmd == "ROLL" or (cmd == "ACK" and key ~= "PASS") then
+            hr.rows[name] = { k = key, r = cmd == "ROLL" and number or nil }
+        elseif cmd == "ACK" then
+            hr.rows[name] = nil   -- passed after answering
+        end
     end
     if cmd == "ROLL" then
         reply(string.format(L["You rolled |cff00ff00%d|r (%s) for %s"], number, label, heard.link or L["item"]))
@@ -2334,6 +2391,7 @@ function LootMaster:AwardLootNow(playerName, silent, free)
         local itemName = AmazingHub.Compat.GetItemInfo(itemLink)
         AmazingHub.LootTracker:RecordMLAward({
             why        = self:AwardWhy(playerName, rule, free),
+            rolls      = self:OwnRollsFor(itemLink),   -- every answer and roll (admin, 2026-12-15)
             itemLink   = itemLink,
             itemName   = itemName or "",
             quality    = itemQuality,
@@ -4140,6 +4198,11 @@ end
 -- Disenchanter: designated player who receives unwanted items to DE
 ----------------------------------------------------------------------
 function LootMaster:GetDisenchanter()
+    -- the guild's list first: whoever of it is in the raid (Features/Loot/LootPack.lua; admin, 2026-12-15)
+    local LP = AmazingHub.LootPack
+    local picked = LP and LP.Pick and LP.Pick("de")
+    if picked then return picked end
+    if picked == false then return "" end   -- the list has names, none in the raid: nobody (LootPack.Missing says so)
     return self:GetCfg().disenchanter or self.disenchanter or ""
 end
 
@@ -4170,6 +4233,9 @@ end
 -- The bank character (issue #335): who receives an item an exception sends "to the bank". Kept with
 -- the loot settings, beside the disenchanter.
 function LootMaster:GetBank()
+    local LP = AmazingHub.LootPack
+    local picked = LP and LP.Pick and LP.Pick("bank")   -- the guild's list first (admin, 2026-12-15)
+    if picked then return picked end
     return self:GetCfg().bank or ""
 end
 
@@ -4208,6 +4274,9 @@ function LootMaster:SendToDestination(exception, itemLink, lootSlot, itemId, rea
     local toBank = exception.to == "bank"
     local name = toBank and self:GetBank() or self:GetDisenchanter()
     if not name or name == "" then
+        local LP = AmazingHub.LootPack
+        local missing = not toBank and LP and LP.Missing and LP.Missing("de")
+        if missing then AmazingHub:Print("|cffFF4444" .. missing .. "|r"); if not reason then self.activeLoot = nil end; return false end
         AmazingHub:Print("|cffFF4444" .. (toBank and L["No bank character set."] or L["No disenchanter set."]) .. "|r "
             .. L["Configure it in the Loot Master options."])
         if not reason then self.activeLoot = nil end
@@ -4235,7 +4304,9 @@ end
 function LootMaster:SendToDisenchanter(itemLink, lootSlot, itemId, reason)
     local deName = self:GetDisenchanter()
     if not deName or deName == "" then
-        AmazingHub:Print("|cffFF4444" .. L["No disenchanter set."] .. "|r " .. L["Configure it in the Loot Master options."])
+        local LP = AmazingHub.LootPack
+        local missing = LP and LP.Missing and LP.Missing("de")
+        AmazingHub:Print("|cffFF4444" .. (missing or (L["No disenchanter set."] .. "|r " .. L["Configure it in the Loot Master options."])) .. (missing and "|r" or ""))
         return
     end
 

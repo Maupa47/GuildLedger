@@ -24,12 +24,16 @@ local function dateLabel(days)
     local _, m, d = Org.CivilFromDays(days)
     return string.format("%s %02d.%02d", Org.WeekdayName(days), d, m)
 end
-local function timeLabel(cfg)
-    local endMin = cfg.slotHour * 60 + cfg.slotMinute + cfg.hours * 60
+-- "20:00 to 23:00 server time" (and the player's own time): the raid's own window when it has one (raid.st,
+-- admin 2026-12-15), else the guild's. `bare` leaves the player's own time out (the draft's narrow cards).
+local function timeLabel(cfg, raid, bare)
+    local hour = Plan.StartHour and Plan.StartHour(cfg, raid) or cfg.slotHour
+    local startMin = hour * 60 + cfg.slotMinute
+    local endMin = startMin + cfg.hours * 60
     local clock = AmazingHub.ServerClock
-    return string.format("%02d:%02d to %02d:%02d server time", cfg.slotHour, cfg.slotMinute,
+    return string.format("%02d:%02d to %02d:%02d server time", hour, cfg.slotMinute,
         math.floor(endMin / 60) % 24, endMin % 60)
-        .. (clock and clock.Yours and clock.Yours(cfg.slotHour * 60 + cfg.slotMinute, endMin) or "")
+        .. ((not bare and clock and clock.Yours and clock.Yours(startMin, endMin)) or "")
 end
 Plan.TimeLabel = timeLabel
 
@@ -97,15 +101,15 @@ function AmazingHub:CreateOrgWeek(frame)
             if plan then
                 any = true
                 y = y + title((week == Plan.WeeksNow()[1] and "This week" or "Next week") .. ", from " .. dateLabel(first), y)
-                y = y + line(string.format("Published by %s. Raids run %s.", tostring(doc.by), timeLabel(cfg)), LEFT, y, 740,
-                    GREY, 11) + 8
+                y = y + line(string.format("Published by %s. Raids run %d hours, from %s unless a raid says otherwise.",
+                    tostring(doc.by), cfg.hours, timeLabel(cfg):match("^(%d+:%d+)") or "20:00"), LEFT, y, 740, GREY, 11) + 8
                 local mine = Plan.Mine(week)
                 -- my raids
                 for _, s in ipairs(mine.seats) do
                     local raid = s.raid
                     y = y + line(raidTitle(raid), LEFT, y, 500, WHITE, 13) + 2
                     y = y + line(string.format("%s, %s. Lead: %s. Your role: %s.", dateLabel(first + raid.night - 1),
-                        timeLabel(cfg), raid.lead and Plan.short(raid.lead) or "none", Plan.ROLE_NAMES[s.role]), LEFT, y) + 4
+                        timeLabel(cfg, raid), raid.lead and Plan.short(raid.lead) or "none", Plan.ROLE_NAMES[s.role]), LEFT, y) + 4
                     local a = s.answer and s.answer.a
                     button("I'll be there", LEFT, y, 120, function()
                         Plan.Answer(week, raid.id, true); refresh()

@@ -108,6 +108,70 @@ function LP.SetItem(id, to)
     return true
 end
 
+-- Disenchanters and bank characters (admin, 2026-12-15): one list each for the whole guild, set by officers, in the
+-- guild pool's config (packDE, packBank: names, at most NAMES_MAX), sent with the points snapshot like packItems.
+-- An item for them goes to the first one on the list who is in the raid group, else the first one on the list.
+LP.NAMES_MAX = 10
+LP.NAME_KEYS = { de = "packDE", bank = "packBank" }
+local function goodName(n) return type(n) == "string" and #n >= 2 and #n <= 48 and not n:find("[%c|]") end
+function LP.Names(kind)
+    local key, cfg, out, seen = LP.NAME_KEYS[kind], guildConfig(), {}, {}
+    for _, n in ipairs(key and cfg and type(cfg[key]) == "table" and cfg[key] or {}) do
+        if goodName(n) and not seen[n:lower()] and #out < LP.NAMES_MAX then
+            seen[n:lower()] = true
+            out[#out + 1] = n
+        end
+    end
+    return out
+end
+
+-- Officers: add a name to a list (at its end) or (add = false) take it off.
+function LP.SetName(kind, name, add)
+    if not (AmazingHub.IsOfficer and AmazingHub:IsOfficer()) then return nil, "Only officers can change the loot numbers." end
+    local key = LP.NAME_KEYS[kind]
+    if not key then return nil, "unknown" end
+    name = type(name) == "string" and name:match("^%s*(.-)%s*$") or ""
+    if not goodName(name) then return nil, "Type a character's name." end
+    local cfg = guildConfig()
+    if not cfg then return nil, "The points are not loaded yet." end
+    local list = {}
+    for _, n in ipairs(LP.Names(kind)) do if n:lower() ~= name:lower() then list[#list + 1] = n end end
+    if add ~= false then
+        if #list >= LP.NAMES_MAX then return nil, "The list is full: remove a name first." end
+        list[#list + 1] = name
+    end
+    cfg[key] = list
+    local P = points()
+    if P and P.BroadcastSnapshot then pcall(P.BroadcastSnapshot, P, "") end
+    return true
+end
+
+-- Who gets an item for the disenchanter ("de") or the bank ("bank"): the first on the list in the raid group (this
+-- client's player counts). Nobody of the list in the raid: the bank's first name (the item waits for a trade); for
+-- the disenchanter false, nothing is given (admin, 2026-12-15: they must be in the raid). nil when the list is empty.
+function LP.Pick(kind)
+    local names = LP.Names(kind)
+    if #names == 0 then return nil end
+    local C = AmazingHub.Compat
+    local members = C and C.GroupRoster and (C.GroupRoster()) or {}
+    local me = C and C.PlayerName and C.PlayerName()
+    for _, n in ipairs(names) do
+        if n == me then return n end
+        local key = AmazingHub.GetPlayerKey and AmazingHub:GetPlayerKey(n)
+        if key and ((C and C.InGroup and C.InGroup(members, key)) or members[key]) then return n end
+    end
+    if kind == "de" then return false end
+    return names[1]
+end
+
+-- The loot master's line when a list has names but none fits (LootMaster's "No disenchanter set."), or nil.
+function LP.Missing(kind)
+    if kind == "de" and #LP.Names("de") > 0 and LP.Pick("de") == false then
+        return "Nobody on the guild's disenchanter list is in the raid: nothing was given."
+    end
+    return nil
+end
+
 -- The price of an item in force: the guild's fixed price (no price by slot or by item).
 function LP.Price()
     local c = guildConfig()

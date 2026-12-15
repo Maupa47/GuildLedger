@@ -153,4 +153,42 @@ check(#later == 1 and later[1][1] == 2, "an officer's applied entry: the guests 
 A.IsOfficer = isOfficer
 undo16()
 
+-- ── 6. The answers and rolls go with the loot history entry (admin, 2026-12-15) ──
+do
+  local LINK = "|cffa335ee|Hitem:28770::::::::60:::::|h[Nathrezim Mindblade]|h|r"
+  local undoA = select(2, spy(LM, "IsMasterLooter", function() return false end))
+  local undoB = select(2, spy(LM, "IsFromMasterLooter", function() return true end))
+  local undoC = select(2, spy(LM, "ShowRollPopup"))
+  local recorded, undoD = spy(A.LootTracker, "RecordMLAward")
+  local wasOfficer = A.IsOfficerByName
+  A.IsOfficerByName = function() return true end
+  local function hear(msg) LM:OnAddonMessage(LM.PREFIX, msg, "RAID", "Mel-Realm") end   -- not this client (Lead)
+  hear("ASK|B1|30,-,0,1;MS=r;OS=r")
+  hear("ANNOUNCE|" .. LINK .. "|30|28770|0")
+  check(LM.heard and LM.heard.sid == "B1", "a raider hears the roll")
+  hear("ROLL|B1|Cid|OS|99")
+  hear("ROLL|B1|Ann|MS|12")
+  hear("ROLL|B1|Bo|MS|87")
+  hear("ROLL|ZZ|Eve|MS|100")   -- another roll's
+  hear("ROLL|B1|Dan|MS|50")
+  hear("ACK|B1|Dan|PASS")   -- answered, then passed
+  hear("AWARD|Bo|28770|4|Barrow Deeps|" .. LINK)
+  local e = recorded[1] and recorded[1][2]
+  check(e and e.player == "Bo" and type(e.rolls) == "table" and #e.rolls == 3, "the award keeps the three answers")
+  check(e.rolls[1].n == "Bo" and e.rolls[1].k == "MS" and e.rolls[1].r == 87 and e.rolls[2].n == "Ann"
+    and e.rolls[3].n == "Cid" and e.rolls[3].k == "OS", "main spec first, then the roll")
+  local lines = LS.RollLines(e)
+  check(lines[1] == "Bo, main spec, 87 (won)" and lines[3] == "Cid, off spec, 99", "the lines: " .. tostring(lines[1]))
+  check(LS.RollLines({ player = "Bo" }) == nil, "no rolls kept: no lines (the item card opens)")
+  hear("AWARD|Bo|28770|4|Barrow Deeps|" .. LINK)
+  check(recorded[2] and recorded[2][2].rolls == nil, "one award per roll")
+  -- the loot master's own: its rows in the order the rule put them
+  LM.activeLoot = { link = LINK, sortedResults = { { name = "Bo", rollType = "MS", roll = 87 }, { name = "Ann", rollType = "MS", roll = 12 } } }
+  local own = LM:OwnRollsFor(LINK)
+  check(#own == 2 and own[1].n == "Bo" and own[2].r == 12 and LM:OwnRollsFor("other") == nil, "the loot master keeps its sorted rows")
+  LM.activeLoot = nil
+  A.IsOfficerByName = wasOfficer
+  undoA(); undoB(); undoC(); undoD()
+end
+
 return "ok"

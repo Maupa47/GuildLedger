@@ -245,4 +245,37 @@ local again = S.Start({ players = list, seed = 42 })
 while not again:Step() do end
 check(key(again:Result()) == key(again:Result()), "the result can be read twice")
 
+-- Keep groups keeps a new raid's pinned night too (it was dropped before 2026-12-15).
+do
+  local a, b = {}, {}
+  for i, p in ipairs(ten("WWCNNNN")) do p.id = "K" .. p.id; a[i] = p end
+  for i, p in ipairs(ten("WWCNNNN")) do p.id = "N" .. p.id; b[i] = p end
+  local all, members = {}, {}
+  for _, p in ipairs(a) do all[#all + 1] = p; members[#members + 1] = { p.id, p.roles[1] } end
+  for _, p in ipairs(b) do all[#all + 1] = p end
+  local res = S.Solve({ players = all, mode = "keep", last = { [10] = { { gid = 0, night = 1, members = members } } },
+    pins = { nights = { [10] = { [1] = 3 } } } })
+  local nights = {}
+  for _, r in ipairs(res.raids) do nights[r.gid] = r.night end
+  check(nights[0] == 1 and nights[1] == 3, "last week's group on Wednesday, the new pinned one on Friday: " .. tostring(nights[1]))
+end
+
+-- Pinned raiders stay where they were pinned: evening out the gear never swaps them away.
+do
+  local function twenty()
+    local l = {}
+    for _, g in ipairs({ "X", "Y" }) do
+      for _, p in ipairs(ten("WNNNNNN")) do p.id = g .. p.id; l[#l + 1] = p end
+    end
+    return l
+  end
+  local l = twenty()
+  for _, p in ipairs(l) do if p.id == "XDpsA" or p.id == "XDpsB" then p.ilvl = 100 end end
+  local pins = { seats = { { id = "XDpsA", size = 10, gid = 0, role = "D" }, { id = "XDpsB", size = 10, gid = 0, role = "D" } } }
+  local res = S.SolvePlain({ players = l, pins = pins, seed = 2 })
+  local where = {}
+  for _, r in ipairs(res.raids) do for _, s in ipairs(r.seats) do where[s.id] = r.gid end end
+  check(where.XDpsA == 0 and where.XDpsB == 0, "both pinned raiders stay in group 1: " .. tostring(where.XDpsA) .. "/" .. tostring(where.XDpsB))
+end
+
 print("ok")

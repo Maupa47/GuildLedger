@@ -9,7 +9,7 @@ Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OP
 | | Where | State |
 |---|---|---|
 | **Part 1: addon pack** | | |
-| Players | CurseForge "Amazing Forever Guild Pack" | 0.9.6 |
+| Players | CurseForge "Amazing Forever Guild Pack" | 0.10.0 (uploaded by the admin, 2026-12-15) |
 | Code | `main` on GitHub `Maupa47/GuildLedger` (public); CI runs every test on push | 0.10.0 once the release pull request is merged (the cleanup C0 to C6 included); tag `pre-cleanup` marks 0.9.6 |
 | **Part 2: collection system** | | |
 | Bot | the VPS (`<server>` = `[deploy] ssh` in `bot\config.toml`), systemd `guildledger-bot` | 0.9.0 |
@@ -25,16 +25,17 @@ bot then holds chat 60 s before posting.
 
 ## Next steps (in order)
 
-1. **Release 0.10.0**, the first with the cleanup (C0 to C6 done, PR #1 to #21:
-   [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md)): prepared on `release/0.10.0` (version number,
-   changelog, package), pull request open; the two-client test passed (RV1 to RV6, 2026-12-15). The admin merges,
-   then deploys the bot (`.\tools\deploy.ps1`), pushes the tag `v0.10.0` (never before the bot is deployed) and
-   uploads the pack to CurseForge.
-2. **Officers:** `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
-3. **In-game checks still open** for 0.9.2 to 0.9.6, raids, loot, guests and the item database:
+1. **Release 0.10.0** is on CurseForge (2026-12-15); its pull request #22 (`release/0.10.0`) still waits for the
+   admin's merge, then the bot deploy (`.\tools\deploy.ps1`) and the tag `v0.10.0` if not done yet.
+2. **Raid and loot wishes** (decision 2026-12-15, branch `feature/raid-loot-wishes`, built on `release/0.10.0`): keep a
+   raid whole, who a change moves, raid hours (3 hours, a window per raid), the Thursday sign-up question, rolls in
+   the loot history, disenchanter and bank lists. In-game rounds RW, RW2 and L7 passed (2026-12-15). Test build 0.11.0 (version set, changelog in `docs/addon/CURSEFORGE.md`)
+   installed on the admin's PC with `install.ps1 -Copy` (2026-12-15); next: release 0.11.0 after PR #22.
+3. **Officers:** `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
+4. **In-game checks still open** for 0.9.2 to 0.9.6, raids, loot, guests and the item database:
    [docs/dev/OPEN.md](docs/dev/OPEN.md) sections 1, 8, 9 and 10.
-4. **Discord checks** after the deploy: OPEN.md section 3. Monitoring webhook for `#gl-ops`.
-5. Raid bugs come first: fixed on `main`, released from there.
+5. **Discord checks** after the deploy: OPEN.md section 3. Monitoring webhook for `#gl-ops`.
+6. Raid bugs come first: fixed on `main`, released from there.
 
 ## Known limits
 

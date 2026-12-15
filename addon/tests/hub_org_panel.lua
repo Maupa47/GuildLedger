@@ -124,7 +124,9 @@ panel = obj(nil, "Panel")
 AmazingHub:CreateOrgPanel(panel)
 check(find("Save").shown, "the form at level 60")
 find("Healer").scripts.OnClick()
+check(findText("Only one role: you get a raid seat less often"), "a healer alone is warned")
 find("Damage").scripts.OnClick()
+check(not findText("Only one role") and findText("a second role gives you more seats"), "two roles: the plain hint")
 check(find("1 · Healer") and find("2 · Damage"), "roles show their order")
 local days = {}
 for _, o in ipairs(all) do
@@ -148,9 +150,26 @@ end
 check(dateBtn and dateBtn.enabled, "a date six weeks ahead is offered")
 dateBtn.scripts.OnClick(dateBtn)
 check(dateBtn.label.text == "24.12 W" and dateBtn.selected, "a date override is marked")
+-- raid hours (admin, 2026-12-15)
+local fromDD, toDD
+for _, o in ipairs(all) do
+  local opts = rawget(o, "options")
+  if opts and opts[1] and opts[1].text == "20:00 to 23:00" then fromDD = o end
+  if opts and opts[1] and opts[1].text == "00:00" and #opts == 24 then toDD = o end
+end
+check(fromDD and toDD and fromDD.value == -1 and findText("The guild raids 20:00 to 23:00"), "hours: the guild's time, by its hours, at first")
+fromDD.onSelect(fromDD, 18)
+check(toDD.value == 21, "from 18:00: to 21:00 (a raid's length) at first")
+toDD.onSelect(toDD, 1)
+check(toDD.value == 1, "to 01:00, past midnight")
+toDD.onSelect(toDD, 19)
+check(findText("rarely fit"), "a window shorter than a raid warns")
+toDD.onSelect(toDD, 23)
+local Plan = AmazingHub.OrgPlan
+check(Plan.TimeLabel({ hours = 3, slotHour = 20, slotMinute = 0 }, { st = 17 }, true) == "17:00 to 20:00 server time", "a raid's own time")
 find("Save").scripts.OnClick()
 local mine = Org.Mine()
-check(mine and mine.r == "HD" and mine.s == 2 and mine.w == "WCNNNNN" and mine.d["20261224"] == "W",
+check(mine and mine.h == "1823" and mine.r == "HD" and mine.s == 2 and mine.w == "WCNNNNN" and mine.d["20261224"] == "W",
   "saved: " .. tostring(mine and mine.w))
 check(findText("Not received by an officer yet"), "the status line")
 check(find("Withdraw").shown and not find("Still right").shown, "withdraw shown, still right only after 14 days")

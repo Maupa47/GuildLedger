@@ -50,6 +50,7 @@ function Plan.Propose(week, mode, done, progress)
     input.mode = mode
     input.last = mode == "keep" and Plan.LastForSolver(week) or nil
     input.pins = Plan.SolverPins(old)
+    local kept = Plan.ApplyLocks(input, old)   -- raids kept whole (admin, 2026-12-15)
     input.seed = week
     local run = Solver.Start(input)
     local function step()
@@ -58,8 +59,13 @@ function Plan.Propose(week, mode, done, progress)
         if progress then progress(run.done, run.total) end
         if not finished and C_Timer and C_Timer.After then C_Timer.After(0, step); return end
         if not finished then while not run:Step() do end end
-        local draft = Plan.FromResult(run:Result(), week, mode)
+        local draft = Plan.FromResult(Plan.Renumber(run:Result(), kept), week, mode)
         draft.pins = old and old.pins or nil
+        -- raids kept whole come back as they were (admin, 2026-12-15); the solver planned around them
+        for _, raid in ipairs(old and old.raids or {}) do
+            if raid.lock and not Plan.RaidOf(draft, raid.id) then table.insert(draft.raids, Plan.Copy(raid)) end
+        end
+        Plan.SortRaids(draft.raids)
         for _, raid in ipairs(draft.raids) do
             local before = old and Plan.RaidOf(old, raid.id)
             if before and before.pin and before.night == raid.night then raid.pin = true end
@@ -68,6 +74,9 @@ function Plan.Propose(week, mode, done, progress)
             end
         end
         Plan.FillGuests(draft, Plan.WithoutClosed(built.guests, closed), cfg)
+        local byId = {}
+        for _, p in ipairs(built.all) do byId[p.id] = p end
+        Plan.SetWindows(draft, byId, cfg)
         if o then o.drafts[week] = draft end
         if done then done(draft) end
     end
@@ -131,7 +140,7 @@ function AmazingHub:CreateOrgDraft(frame)
         dayBtns[i] = b
     end
     y = y + 30
-    local propose = UI:CreateButton(content, "Propose", 130, 24)
+    local propose = UI:CreateButton(content, "Propose", 180, 24)
     propose:SetPoint("TOPLEFT", LEFT, -y)
     if UI.SetButtonVariant then UI:SetButtonVariant(propose, "primary") end
     local publishBtn = UI:CreateButton(content, "Publish", 130, 24)
@@ -234,6 +243,10 @@ function AmazingHub:CreateOrgDraft(frame)
         local msg = string.format("Publish %d raids with %d seats for the week from %s?", #draft.raids, seats,
             dateLabel(Org.WeekFirstDay(week)))
         if total > 0 then msg = msg .. string.format("\n%d rule problems are marked in red.", total) end
+        -- 2026-12-15 (admin): a change to a published plan names who it moves
+        local before = Plan.Published(week)
+        local changes = before and Plan.ChangesText(Plan.Changes(before, draft)) or ""
+        if changes ~= "" then msg = msg .. "\n\n" .. changes .. "\n" end
         msg = msg .. "\nEvery raid becomes a calendar event."
         AmazingHub:ShowDialog("AMAZINGHUB_ORG_PUBLISH", msg, nil, { go = function()
             local doc, why = Plan.Publish(draft)
@@ -262,7 +275,7 @@ function AmazingHub:CreateOrgDraft(frame)
             UI:SetSelected(b, closed[i] == true)
         end
         local draft, pub = current(), Plan.Published(week)
-        propose.label:SetText(draft and "Propose again (pins kept)" or "Propose")
+        propose.label:SetText(draft and "Propose again (pins stay)" or "Propose")
         propose:SetEnabled(not busy)
         publishBtn:SetShown(draft ~= nil)
         discard:SetShown(draft ~= nil)
@@ -291,6 +304,7 @@ function AmazingHub:CreateOrgDraft(frame)
             local col, rowTop, rowH = 0, yy, 0
             local byId = {}
             for _, p in ipairs(built.all) do byId[p.id] = p end
+            if draft then Plan.SetWindows(draft, byId, cfg) end   -- hand edits change who can come when
             for _, raid in ipairs(plan.raids) do
                 local x, cy = LEFT + col * (CARD_W + 8), rowTop
                 aText(string.format("%s \194\183 group %d", Plan.raidName(raid.size), raid.gid + 1), x, cy, CARD_W, 1, 0.82, 0, 12)
@@ -302,8 +316,11 @@ function AmazingHub:CreateOrgDraft(frame)
                         Plan.SetNight(draft, raid.id, v, true); save()
                     end)
                     dd:SetValue(raid.night)
-                    aCheck("pin night", x + 116, cy, raid.pin, function(v) raid.pin = v and true or nil; save() end)
+                    aCheck("pin night", x + 116, cy, raid.pin or raid.lock, function(v) raid.pin = v and true or nil; save() end)
                     aButton("Drop", x + 210, cy, 46, function() Plan.DropRaid(draft, raid.id, leads); save() end)
+                    cy = cy + 22
+                    -- 2026-12-15 (admin): keep this raid with its members; Propose again plans the rest around it
+                    aCheck("keep this raid as it is", x, cy, raid.lock, function(v) Plan.SetLock(draft, raid.id, v); save() end)
                 else
                     aText(dateLabel(Org.WeekFirstDay(week) + raid.night - 1), x, cy, CARD_W)
                 end
@@ -311,6 +328,16 @@ function AmazingHub:CreateOrgDraft(frame)
                 aText("Lead: " .. (raid.lead and (Plan.short(raid.lead) .. (not leads[raid.lead] and Plan.IsReserve(raid.lead) and " (reserve)" or ""))
                     or "|cffff4040none yet|r"), x, cy, CARD_W, colour("label", 0.7, 0.7, 0.7))
                 cy = cy + 16
+                -- raid hours (admin, 2026-12-15): the window, who can come, and a note when it could run longer
+                local win = Plan.Window(raid, byId, cfg)
+                aText(string.format("%s, %d of %d can come", Plan.TimeLabel(cfg, raid, true), win.fit, win.total),
+                    x, cy, CARD_W, colour("label", 0.7, 0.7, 0.7))
+                cy = cy + 16
+                if win.xt > 0 then
+                    aText(string.format("Could run %d hour%s longer: all of them can stay.", win.xt, win.xt > 1 and "s" or ""),
+                        x, cy, CARD_W, colour("success", 0.3, 0.9, 0.3))
+                    cy = cy + 16
+                end
                 local order = { T = 1, H = 2, D = 3 }
                 local seats = Plan.Copy(raid.seats)
                 table.sort(seats, function(a, b)

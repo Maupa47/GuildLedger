@@ -14,7 +14,9 @@ and the loot council vote run in a raid.
 `Floor`, `Refusal`, `RefuseAward`, `GuildPointsDB`, `Cfg`, `Officer`, `NotHere`, `Command`, `ApplyDefaults`), then
 `LootScreens` (`RuleTab`, `LootTable`, `RollFrame`, `Blocked`, `RaidEndOn`), `LootAlts` (`OwnerKey`, `Entry`,
 `Earning`, `Applying`, `PayingOnce`, `PayingTonight`, `Rows`, `Synced`), and Roster's `Names` and Crafts' `ItemCard`
-where they add to a loot screen. Tests: `hub_loot_hooks.lua` (on the whole hub).
+where they add to a loot screen. Since 2026-12-15: `LootMaster` asks `LootPack.Pick`/`Missing` for the disenchanter and
+bank character and keeps the rolls (`HeardRollsFor`, `OwnRollsFor`) on the history entry; `LootWindow`'s history row
+calls `LootScreens.ShowRolls`. Tests: `hub_loot_hooks.lua` (on the whole hub).
 
 **Saved data** (in `AmazingHubDB`, per guild unless said): `lootHistory`, `lootMaster`, `points`, `lootPrios`,
 `guildWishlists`, `wishlists`, `softRes` (with `softRes.distributed`). Settings: `packLoot`, `lootRuleAt`,
@@ -31,11 +33,17 @@ stay in the code (decision 5 of 2026-12-01).
 - Prices travel only inside the answers' labels ("MS · 30"): at most 24 bytes (`LP.LABEL_MAX`), no `|` or `;`.
 - No cost to enter a roll: `entryCost` and `gpRefIlvl` are held at 0, `Points:ChargeEntry` answers `{}`,
   `Points:PriceOf` the fixed price.
-- The numbers officers change (`packOsPct`, `packFloor`, `packFloorOut`, `packAtt`, `packItems`) live in the guild
+- The numbers officers change (`packOsPct`, `packFloor`, `packFloorOut`, `packAtt`, `packItems`, and since 2026-12-15
+  the disenchanters and bank characters `packDE`, `packBank`: the first one in the raid gets the item; no disenchanter
+  in the raid gives nothing, the bank falls back to the first of its list) live in the guild
   pool's config (`points.config`) and travel with the points snapshot. An officer on an older pack replaces the whole
   config with their own snapshot and drops them, so they are always read with a fallback to `LP.DEFAULTS` (`LP.Get`).
 - An item nobody asked for has no automatic destination (`LootRule:ExceptionFor` answers nil): the master looter decides
   with a click.
 
-**Checks**: Open: `docs/dev/checks/loot.md` (L1, L2, L3, L5) and the raid evening (L6) in `docs/dev/checks/raids.md`.
+- Every answer and roll of an awarded item is kept with its loot history entry (`rolls`, admin 2026-12-15): the
+  master looter's own sorted rows, every raider's hub what it heard in the `ROLL` echoes; no new message. Loot >
+  History shows them on a click (`LootScreens.ShowRolls`).
+
+**Checks**: Open: `docs/dev/checks/loot.md` (L1, L2, L3, L5, L7) and the raid evening (L6) in `docs/dev/checks/raids.md`.
 `SMOKE_TEST.md` steps 13 and 14. Tests: `addon/tests/test_hub_loot.py`.

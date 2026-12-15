@@ -68,13 +68,15 @@ A guild window with:
   members' dots: round or square, size, outline, a colour per class; *Chat → Guild chat* sets the tag others see
   in front of your guild chat lines ("My own tag"); *Interface → UI scale* from 60 % to 140 %.
 - **Raids** (*Raids → Organisation*); the whole evening step by step: `RAID_GUIDE.md`:
-  - *My sign-up*: your roles in order (tank and healer need a second role), the raids you want, how many nights a
-    week, your week (click a day: Want, Can, Backup only, No) and single dates for the next six weeks. **Save**.
+  - *My sign-up*: your roles in order (a tank or healer with no second role is warned: fewer seats), the raids you want, how many nights a
+    week, your week (click a day: Want, Can, Backup only, No) and single dates for the next six weeks, and from which hour to which hour you can raid (one window for all
+    days; empty = the guild's time). **Save**.
     The line under it says when an officer received it. Each of your characters has its own sign-up; from level 58.
-  - *This week*: your raids (night, 20:00 to 22:00 server time, lead, your role). Click **I'll be there** or
+  - *This week*: your raids (night, start time (3 hours, from 20:00 unless the raid says otherwise), lead, your role). Click **I'll be there** or
     **Can't make it** (the raid lead then puts a backup in). Where you are a backup and why you got no raid.
   - Officers: *Planning* (the sign-ups in numbers, nights against roles, settings, approve raid leads), *Draft*
-    (**Propose**, change seats by hand, **Publish**: one calendar event per raid), *Raid night* (**Start raid**
+    (**Propose**, change seats by hand, *keep this raid as it is* to keep a raid whole while the rest is proposed again,
+    **Publish**: one calendar event per raid; the dialog names who a change moves), *Raid night* (**Start raid**
     invites the seated raiders step by step, who is missing, **Close the night** counts who came).
   - Guests: players outside the guild who raid with you can install the pack; they see only the raids and the loot
     rules. An officer accepts them once in *Planning*.

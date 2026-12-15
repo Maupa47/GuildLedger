@@ -1104,3 +1104,79 @@ release (RV2 excepted: note what you see).
 
 Result: RV1 to RV6 all passed (admin, 2026-12-15: "all tests passed", on the `release/0.10.0` build; RV1:
 "Amazing Hub 0.10.0, GuildLedger 0.10.0, client 1.60.1.71427").
+
+## Loot L7: rolls in the loot history, disenchanter and bank lists for the guild (2026-12-15)
+
+An officer (master looter) and at least one raider, both with the new pack:
+`powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -Copy`, restart the game, `/console scriptErrors 1` or
+BugSack. A raid group with master loot.
+
+| # | Do | Expect |
+|---|---|---|
+| L7-1 | officer: Loot > Rules, SETTINGS FOR OFFICERS | "The next two are saved on this PC only" (proves the new build); no "Disenchanter:" or "Bank character:" field any more; two new parts DISENCHANTERS and BANK CHARACTERS, each with a name box and **Add**; "List items from:" is still there |
+| L7-2 | officer: type a guild member's name under DISENCHANTERS (pick it from the list), **Add**; add a second one; add a bank character | the names are listed with **Remove** |
+| L7-3 | another officer: Loot > Rules | the same names, without doing anything (they travel with the points) |
+| L7-4 | master looter: an item nobody answers for → **Disenchant** | the item goes to the first disenchanter **who is in the raid**; with the first one not in the group, the second one gets it |
+| L7-4b | master looter: remove from the raid (or take off the list) every disenchanter, then an item nobody answers for → **Disenchant** | nothing is given; chat says "Nobody on the guild's disenchanter list is in the raid: nothing was given." |
+| L7-5 | master looter: an item nobody answers → **To the guild bank** | goes to the bank character on the list who is in the raid, else to the first (queued for trade) |
+| L7-6 | announce an item; two or three raiders answer main or off spec; award it | as before: the winner gets it, points as before |
+| L7-7 | a raider (not the master looter): Loot > History, click that item | a small window: the item, "N answered. Given to <winner>.", a line "The winner: main spec first, then the most points, then the roll.", then "<name>, main spec, 87 (won)", "…, off spec, …" (main spec answers first); a player who answered and then passed is not listed |
+| L7-8 | the master looter: the same click | the same list, in the order the winner was picked |
+| L7-9 | **Item card** in that window; and click an older item (from before this pack) | the item card opens as before |
+| L7-10 | the same as before: a raider on pack 0.10.0 | can answer and gets the item as before |
+| L7-11 | BugSack during all of the above | no new Lua error |
+
+Result: all passed (admin, 2026-12-15: "otherwise all features work", on the 0.11.0 build installed with
+install.ps1 -Copy). L7-10 (a raider on 0.10.0) needs a second PC and was not reported separately.
+
+## Raids RW: raid hours, keep a raid, who a change moves, the Thursday question (2026-12-15)
+
+Two accounts: A (a member, level 60) and B (an officer; for RW-12 the guild master). Install on both:
+`powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -Copy`, restart the game, `/console scriptErrors 1` or
+BugSack. A week with sign-ups (at least one 10 fills) and, for RW-5 to RW-9, no plan published for next week yet.
+
+| # | Do | Expect |
+|---|---|---|
+| RW-1 | A: Raids > Organisation > My sign-up | under "My week" a new line "I can raid from [the guild's time]"; below it "Server time. Without hours you are planned for the guild's time, 20:00 to 23:00 server time." (proves the new build: 3 hours, not 2) |
+| RW-2 | A: "I can raid from" → 18:00 | a "to" box appears with 21:00 |
+| RW-3 | A: "to" → 19:00 | a gold line "A raid lasts 3 hours: with less than that you rarely fit one." |
+| RW-4 | A: "to" → 23:00, **Save**; `/reload`; open My sign-up again | still 18:00 to 23:00 |
+| RW-5 | B: Raids > Organisation > Planning > Draft, Next week, **Propose** | each raid card shows a line "HH:00 to HH:00 server time, N of M can come"; with nobody's hours given it says 20:00 to 23:00 |
+| RW-6 | B: on one raid card tick **keep this raid as it is**; in that raid open one seat's menu → **Take out** | the raid has one seat less; "pin night" is ticked too |
+| RW-7 | B: **Propose again (pins stay)** | the kept raid is exactly as before (the same people, the seat you took out still empty, nobody added); the other raids are made again and none of the kept raid's people is in another raid that night |
+| RW-8 | B: untick **keep this raid as it is**, **Propose again** | that raid is filled up again like the others |
+| RW-9 | B: **Publish**, confirm | the dialog has no "Moved" lines (first publish); published |
+| RW-10 | B: **Change the published plan**; move one raider to another group (seat menu → Move to group N) or swap two; **Publish** | the dialog lists "Moved (1): <name>: Wed 10 group 1 (damage) -> Wed 10 group 2 (damage)" (or the swap's two) and "They see it on their Raid News card." |
+| RW-11 | A (if A was moved): within 30 seconds, or after the next login | the Raid News card: "Your seat changed: …" or "You have a seat: …" / "You no longer have this seat: …" |
+| RW-12 | the guild master (officer) online with the new pack, wait about 10 minutes, then B: Planning > Settings | "Raids last (hours)" says 3 (it was 2); A's Raids > This week says "Raids run 3 hours, from 20:00 …". If it still says 2: has an officer ever pressed Save there? If not, press **Save** once |
+| RW-13 | A: Raids > This week, a seat in a raid whose window moved (for example all members gave 18:00 to 23:00) | the raid's line shows its own time (e.g. "18:00 to 21:00 server time"); the calendar event of that raid starts at that hour |
+| RW-14 | B on a raid card where everyone's hours go past the raid | a green line "Could run N hours longer: all of them can stay." |
+| RW-15 | A on a Thursday (or later in the raid week), level 60, logged in 30 seconds | the Raid News card: "Weekly check: is your raid sign-up still right? Press Still right, or Open to change it." with a **Still right** button |
+| RW-16 | A: **Still right**; `/reload` | the card is gone and does not come back this raid week; My sign-up's status line shows a fresh time |
+| RW-17 | a level 60 character without a sign-up, Thursday or later | the card: "Weekly check: you are not signed up for raids. Press Open to sign up."; Open lands on My sign-up |
+| RW-18 | a character below 60, and a guest | no weekly card |
+| RW-19 | the same as before: a member on pack 0.10.0 in the guild | still sees the published plan in This week (at the guild's time) and can answer; their sign-up is relayed as before |
+| RW-20 | BugSack during all of the above | no new Lua error |
+
+Result: all features work (admin, 2026-12-15, on the 0.11.0 build installed with install.ps1 -Copy). Seen beside it:
+Planning's sign-up list ran each "Status" text into the next rows, unreadable (screenshot). The admin also asked for
+the guild's time to show as 20:00 to 23:00 and a warning instead of a refusal for a tank or healer with one role:
+fixed, re-checks in RW2. The rows with a 0.10.0 client (RW-19) need a second PC and were not reported separately.
+
+## Raids RW2: the guild's hours in the sign-up, one role with a warning, a readable sign-up list (2026-12-15)
+
+`powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -Copy`, restart the game, BugSack on.
+
+| # | Do | Expect |
+|---|---|---|
+| RW2-1 | A: Raids > Organisation > My sign-up, "I can raid from" | the first choice reads "20:00 to 23:00" (no longer "the guild's time"); with it chosen the line below says "Server time. The guild raids 20:00 to 23:00; pick your own hours only if they differ." |
+| RW2-2 | A: roles: click only **Tank** (or only **Healer**) | a gold line "Only one role: you get a raid seat less often. A second role raises your chances."; **Save** works and the sign-up is received by an officer |
+| RW2-3 | A: click **Damage** as well | the gold line goes back to the plain hint "… Tanks and healers: a second role gives you more seats." |
+| RW2-4 | B: Raids > Organisation > Planning, the list of sign-ups | the **Approve lead** / **Accept guest** buttons stand before the Status column; each status is one line ("signed up 04.12; seated 1, came 0, yes 1, no 0 (late 0), no-show 1"), ending in "…" if the window is too narrow; nothing runs into the next row |
+| RW2-4b | B: make the window wider (drag its corner) | more of a long status shows, still on one line |
+| RW2-4c | A and B: My sign-up ("The guild raids …"), Raids > This week ("Raids run 3 hours …", each raid's time), the Now page's raid widget, Planning > Settings "Raids last (hours)" | everywhere 3 hours, 20:00 to 23:00; nowhere 22:00 |
+| RW2-4d | B: Planning > Settings, "Raids last (hours)" 2, **Save** | it shows 3 again (a raid is at least 3 hours) |
+| RW2-5 | BugSack during all of the above | no new Lua error |
+
+Result: all passed (admin, 2026-12-15: "tests passed", on the 0.11.0 build installed with install.ps1 -Copy,
+after the one-line status and the 3-hour fix: RW2-4 to RW2-4d as written).

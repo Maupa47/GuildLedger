@@ -192,15 +192,72 @@ function Plan.Title(raid)
     return #t > Plan.TITLE_MAX and t:sub(1, Plan.TITLE_MAX) or t
 end
 
--- The night's start as UTC: the night's server date at slotHour:slotMinute.
-function Plan.When(week, night, cfg)
+-- The raid's start hour: its own window (raid.st, admin 2026-12-15) or the guild's slotHour.
+function Plan.StartHour(cfg, raid)
+    local st = type(raid) == "table" and raid.st
+    if type(st) == "number" and st >= 0 and st <= 23 then return st end
+    return cfg.slotHour
+end
+
+-- The night's start as UTC: the night's server date at the raid's start hour (slotHour without one) and slotMinute.
+-- An hour before slotHour (an early raid) is still that night; a window from midnight on counts as the next day.
+function Plan.When(week, night, cfg, raid)
+    local hour = Plan.StartHour(cfg, raid)
     local days = Org.WeekFirstDay(week) + night - 1
+    if hour < 6 and cfg.slotHour >= 12 then days = days + 1 end   -- 00:00 to 05:00 belong to the evening before
     local y, m, d = Org.CivilFromDays(days)
     local C = AmazingHub.Compat
     if C and C.EpochOfRealm then
-        return C.EpochOfRealm({ year = y, month = m, day = d, hour = cfg.slotHour, minute = cfg.slotMinute })
+        return C.EpochOfRealm({ year = y, month = m, day = d, hour = hour, minute = cfg.slotMinute })
     end
-    return days * 86400 + cfg.slotHour * 3600 + cfg.slotMinute * 60
+    return days * 86400 + hour * 3600 + cfg.slotMinute * 60
+end
+
+-- Raid hours (admin, 2026-12-15): after seating, the raid's `cfg.hours` window goes where the most of its members
+-- can come; the hours never decide who is seated. A member without hours in the sign-up fits only the guild's own
+-- time (slotHour). Ties go to the start nearest slotHour. `byId` = pool entries by key (their `rec.h`).
+-- Returns { st = start hour, fit = members who can come, total = seats, xt = hours it could run longer with all
+-- of them (0 to Plan.EXTRA_MAX) }.
+Plan.EXTRA_MAX = 3
+function Plan.Window(raid, byId, cfg)
+    local L, D = cfg.hours, cfg.slotHour
+    local spans = {}
+    for _, s in ipairs(raid.seats or {}) do
+        local p = byId and byId[s.k]
+        local from, len = Org.HoursOf(p and p.rec and p.rec.h)
+        spans[#spans + 1] = from and { from, len } or false
+    end
+    local function fits(span, st, len)
+        if not span then return st == D and len <= L end
+        return (st - span[1]) % 24 + len <= span[2]
+    end
+    local function count(st, len)
+        local n = 0
+        for _, span in ipairs(spans) do if fits(span, st, len) then n = n + 1 end end
+        return n
+    end
+    local function dist(h) local x = math.abs(h - D) % 24; return math.min(x, 24 - x) end
+    local best, bestN = D, count(D, L)
+    for h = 0, 23 do
+        local n = count(h, L)
+        if n > bestN or (n == bestN and (dist(h) < dist(best) or (dist(h) == dist(best) and h < best))) then
+            best, bestN = h, n
+        end
+    end
+    local xt = 0
+    if bestN > 0 then
+        while xt < Plan.EXTRA_MAX and count(best, L + xt + 1) == bestN do xt = xt + 1 end
+    end
+    return { st = best, fit = bestN, total = #spans, xt = xt }
+end
+
+-- Every raid of a plan gets its window (Propose, and each look at the draft, as seats change by hand).
+function Plan.SetWindows(plan, byId, cfg)
+    for _, raid in ipairs(plan.raids or {}) do
+        local w = Plan.Window(raid, byId, cfg)
+        raid.st = w.st ~= cfg.slotHour and w.st or nil   -- the guild's own time needs no field
+        raid.xt = w.xt > 0 and w.xt or nil
+    end
 end
 
 ----------------------------------------------------------------------
@@ -323,18 +380,90 @@ function Plan.Unpin(draft, raidId, key)
     if i then raid.seats[i].pin = nil end
 end
 
--- The solver's pins from a draft (Propose again keeps them).
+-- A raid kept whole (admin, 2026-12-15): Propose again leaves its night and its members as they are and plans
+-- the rest around it; officers still change it by hand. Kept in the draft only (raid.lock), like the pins.
+function Plan.SetLock(draft, raidId, on)
+    local raid = raidOf(draft, raidId)
+    if not raid then return false end
+    raid.lock = on and true or nil
+    return true
+end
+
+-- The solver's pins from a draft (Propose again keeps them). A kept raid needs none: Plan.ApplyLocks.
 function Plan.SolverPins(draft)
     local pins = { nights = {}, seats = {} }
     if type(draft) ~= "table" then return pins end
+    local locked = {}
     for _, raid in ipairs(draft.raids or {}) do
-        if raid.pin then
+        if raid.lock then
+            locked[raid.id] = true
+        elseif raid.pin then
             pins.nights[raid.size] = pins.nights[raid.size] or {}
             pins.nights[raid.size][raid.gid] = raid.night
         end
     end
-    for _, p in pairs(draft.pins or {}) do pins.seats[#pins.seats + 1] = Plan.Copy(p) end
+    for id, p in pairs(draft.pins or {}) do
+        if not locked[tostring(id):match("^(.-)|") or ""] then pins.seats[#pins.seats + 1] = Plan.Copy(p) end
+    end
     return pins
+end
+
+-- Raids kept whole, before the solver: their members are busy that night and have that size, so the solver plans
+-- the rest around them (it never sees the kept raids; Propose puts them back). In keep groups, last week's group
+-- with a kept raid's number is not formed again. Changes `input` (players copied, never the pool's own entries);
+-- returns the kept numbers { [size] = { [gid] = true } } for Plan.Renumber.
+function Plan.ApplyLocks(input, draft)
+    local busy, gids = {}, {}
+    for _, raid in ipairs(type(draft) == "table" and draft.raids or {}) do
+        if raid.lock then
+            gids[raid.size] = gids[raid.size] or {}
+            gids[raid.size][raid.gid] = true
+            for _, s in ipairs(raid.seats) do
+                local b = busy[s.k] or { nights = {}, sizes = {}, n = 0 }
+                busy[s.k] = b
+                if not b.nights[raid.night] then b.nights[raid.night], b.n = true, b.n + 1 end
+                b.sizes[raid.size] = true
+            end
+        end
+    end
+    if not next(gids) then return gids end
+    local players = {}
+    for i, p in ipairs(input.players or {}) do
+        local b = busy[p.id]
+        if b then
+            local c, a, sizes = {}, {}, {}
+            for k, v in pairs(p) do c[k] = v end
+            for n = 1, 7 do a[n] = b.nights[n] and "N" or p.avail:sub(n, n) end
+            for _, size in ipairs(p.sizes or {}) do if not b.sizes[size] then sizes[#sizes + 1] = size end end
+            c.avail, c.sizes, c.max_nights = table.concat(a), sizes, math.max(0, (p.max_nights or 0) - b.n)
+            p = c
+        end
+        players[i] = p
+    end
+    input.players = players
+    for size, list in pairs(input.last or {}) do
+        for i = #list, 1, -1 do
+            if gids[size] and gids[size][list[i].gid] then table.remove(list, i) end
+        end
+    end
+    return gids
+end
+
+-- A solver raid that took a kept raid's number gets the next free one.
+function Plan.Renumber(result, gids)
+    for size, taken in pairs(gids or {}) do
+        local used = {}
+        for g in pairs(taken) do used[g] = true end
+        for _, r in ipairs(result.raids or {}) do if r.size == size and not taken[r.gid] then used[r.gid] = true end end
+        for _, r in ipairs(result.raids or {}) do
+            if r.size == size and taken[r.gid] then
+                local g = 0
+                while used[g] do g = g + 1 end
+                r.gid, used[g] = g, true
+            end
+        end
+    end
+    return result
 end
 
 -- Candidates to add to a raid: free that night (want, can, backup only), no seat that night or in that size,
@@ -448,7 +577,7 @@ function Plan.FillGuests(draft, guests, cfg)
         end
     end
     for _, r in ipairs(draft.raids) do
-        for _, role in ipairs({ "T", "H", "D" }) do
+        for _, role in ipairs(r.lock and {} or { "T", "H", "D" }) do   -- a kept raid keeps its members as they are
             while true do
                 local _, open = Plan.Counts(r, cfg)
                 if open[role] <= 0 then break end
@@ -562,7 +691,7 @@ function Plan.SyncEvents(plan, oldPlan, cfg)
     if not Cal or not o then return 0 end
     local events, done, keep = Cal.GetEvents and Cal:GetEvents() or {}, 0, {}
     for _, raid in ipairs(plan.raids) do
-        local title, when, note = Plan.Title(raid), Plan.When(plan.week, raid.night, cfg), Plan.Note(raid, cfg)
+        local title, when, note = Plan.Title(raid), Plan.When(plan.week, raid.night, cfg, raid), Plan.Note(raid, cfg)
         local id = o.events[raid.id]
         local e = id and events[id]
         if e and not e.canceled then
@@ -593,7 +722,10 @@ function Plan.Publish(plan)
     local held = o.plans[week]
     local clean = Plan.Copy(plan)
     clean.pins = nil
-    for _, r in ipairs(clean.raids) do for _, s in ipairs(r.seats) do s.pin = nil end end
+    for _, r in ipairs(clean.raids) do
+        r.lock = nil   -- a draft's own mark, not sent
+        for _, s in ipairs(r.seats) do s.pin = nil end
+    end
     local doc = { rev = ((type(held) == "table" and held.rev) or 0) + 1, at = serverNow(),
         by = short(Org.MyKey()), v = clean }
     o.plans[week] = doc
@@ -608,6 +740,67 @@ function Plan.Publish(plan)
     -- guest mode tells the guests at once (Features/Roster/Guest.lua; cleanup C4b, it wrapped this before)
     if AmazingHub.Guest and AmazingHub.Guest.Published then AmazingHub.Guest.Published() end
     return doc
+end
+
+-- Who a new publish changes for, against the plan published before (admin, 2026-12-15: the moved players learn it
+-- from their Raid News card; officers see the list before they confirm). Returns { moved = { { key, from, to } },
+-- out = { key }, new = { key } }; from/to = "Wed 10 group 1 (tank)" style labels. Empty without an old plan.
+function Plan.Changes(old, new)
+    local out = { moved = {}, out = {}, new = {} }
+    if type(old) ~= "table" or type(new) ~= "table" then return out end
+    local function label(r, role)
+        local day = Org.DAYS and Org.DAYS[r.night] or ("night " .. tostring(r.night))
+        return string.format("%s %d group %d (%s)", day, r.size, (r.gid or 0) + 1, Plan.ROLE_NAMES[role] or "?")
+    end
+    local function seatsOf(plan)
+        local m = {}
+        for _, r in ipairs(plan.raids or {}) do
+            for _, s in ipairs(r.seats or {}) do
+                m[s.k] = m[s.k] or {}
+                m[s.k][r.size] = { id = r.id, night = r.night, role = s.r, text = label(r, s.r) }
+            end
+        end
+        return m
+    end
+    local a, b = seatsOf(old), seatsOf(new)
+    local keys, seen = {}, {}
+    for k in pairs(a) do if not seen[k] then seen[k] = true; keys[#keys + 1] = k end end
+    for k in pairs(b) do if not seen[k] then seen[k] = true; keys[#keys + 1] = k end end
+    table.sort(keys)
+    for _, k in ipairs(keys) do
+        for _, size in ipairs({ 40, 20, 10 }) do
+            local x, y = a[k] and a[k][size], b[k] and b[k][size]
+            if x and not y then
+                out.out[#out.out + 1] = { key = k, from = x.text }
+            elseif y and not x then
+                out.new[#out.new + 1] = { key = k, to = y.text }
+            elseif x and y and (x.id ~= y.id or x.night ~= y.night or x.role ~= y.role) then
+                out.moved[#out.moved + 1] = { key = k, from = x.text, to = y.text }
+            end
+        end
+    end
+    return out
+end
+
+-- The publish dialog's lines about Plan.Changes, at most `max` names per kind ("" when nothing changes).
+function Plan.ChangesText(ch, max)
+    max = max or 8
+    local lines = {}
+    local function names(list, fmt)
+        if #list == 0 then return end
+        local parts = {}
+        for i = 1, math.min(#list, max) do parts[#parts + 1] = fmt(list[i]) end
+        if #list > max then parts[#parts + 1] = string.format("+%d more", #list - max) end
+        return table.concat(parts, ", ")
+    end
+    local m = names(ch.moved, function(e) return short(e.key) .. ": " .. e.from .. " -> " .. e.to end)
+    local o = names(ch.out, function(e) return short(e.key) end)
+    local n = names(ch.new, function(e) return short(e.key) end)
+    if m then lines[#lines + 1] = string.format("Moved (%d): %s", #ch.moved, m) end
+    if o then lines[#lines + 1] = string.format("No longer seated (%d): %s", #ch.out, o) end
+    if n then lines[#lines + 1] = string.format("Newly seated (%d): %s", #ch.new, n) end
+    if #lines == 0 then return "" end
+    return table.concat(lines, "\n") .. "\nThey see it on their Raid News card."
 end
 
 -- A plan as it may travel: checked shape and caps; nil when anything is off.
@@ -625,7 +818,10 @@ function Plan.Validate(v)
         end
         out.raids[#out.raids + 1] = { id = r.id, size = r.size, gid = r.gid, night = r.night,
             lead = type(r.lead) == "string" and AmazingHub:LocalMemberKey(r.lead) or nil, seats = seats,
-            second = r.second == true or nil, of = type(r.of) == "string" and r.of or nil }
+            second = r.second == true or nil, of = type(r.of) == "string" and r.of or nil,
+            -- the raid's own start hour and how much longer it could run (admin, 2026-12-15)
+            st = (type(r.st) == "number" and r.st == floor(r.st) and r.st >= 0 and r.st <= 23) and r.st or nil,
+            xt = (type(r.xt) == "number" and r.xt == floor(r.xt) and r.xt >= 1 and r.xt <= Plan.EXTRA_MAX) and r.xt or nil }
     end
     if type(v.reasons) == "table" then
         for k, bySize in pairs(v.reasons) do
@@ -673,7 +869,15 @@ local function onPlan(env, sender)
     local v = Plan.Validate(d.v)
     if not v then return end
     Org.NoteHeard("p" .. v.week)
-    if Org.DocNewer(o.plans[v.week], d) then
+    -- An officer on pack 0.10.0 passes the same plan on without the raids' own hours (st, xt): at the same revision
+    -- and time, the copy that has them wins (admin, 2026-12-15).
+    local held = o.plans[v.week]
+    local function timed(plan)
+        for _, r in ipairs(type(plan) == "table" and plan.raids or {}) do if r.st or r.xt then return true end end
+        return false
+    end
+    local sameButTimed = type(held) == "table" and held.rev == d.rev and held.at == d.at and timed(v) and not timed(held.v)
+    if Org.DocNewer(held, d) or sameButTimed then
         o.plans[v.week] = { rev = d.rev, at = d.at, by = type(d.by) == "string" and d.by:sub(1, 48) or short(sender), v = v }
         for id, ev in pairs(v.ev or {}) do o.events[id] = ev end
     end

@@ -114,9 +114,15 @@ for i, t in ipairs(bad) do check(Org.Validate(rec(t)) == nil, "out of range #" .
 local many = {}
 for i = 1, 21 do many[Org.KeyOfDays(Org.Today() + i)] = "N" end
 check(Org.Validate(rec({ d = many })) == nil, "more than 20 dates")
-check(select(2, Org.Validate(rec({ r = "T" }))) == "second role", "tank without a second role is refused")
-check(select(2, Org.Validate(rec({ r = "H" }))) == "second role", "healer without a second role is refused")
+check(Org.Validate(rec({ r = "T" })), "a tank alone is fine since 2026-12-15 (the form warns)")
+check(Org.Validate(rec({ r = "H" })), "a healer alone is fine")
 check(Org.Validate(rec({ r = "D" })), "damage alone is fine")
+-- Raid hours (admin, 2026-12-15): "FFTT" server time, past midnight allowed; odd ones are dropped, the sign-up stays.
+check(Org.Validate(rec({ h = "1823" })).h == "1823" and Org.Validate(rec({ h = "2002" })).h == "2002", "hours kept")
+local hf, hl = Org.HoursOf("2002")
+check(hf == 20 and hl == 6 and Org.HoursOf("1818") == nil and Org.HoursOf("2500") == nil and Org.HoursOf(18) == nil, "hours read")
+check(Org.Validate(rec({ h = "2500" })) and Org.Validate(rec({ h = "2500" })).h == nil, "odd hours dropped, the sign-up stays")
+check(Org.HoursKey(22, 25) == "2201" and Org.DEFAULTS.hours == 3, "a key past midnight; raids last 3 hours")
 local clean = Org.Validate(rec({ extra = "x", later = 3, nested = { 1 }, bad = "a|cff", d = { ["20261212"] = "N" } }))
 check(clean.extra == "x" and clean.later == 3 and clean.nested == nil and clean.bad == nil and clean.d["20261212"] == "N",
   "plain fields of a later version are kept, tables and codes are not")
@@ -149,8 +155,8 @@ myLevel = 57
 local ok, why = Org.Save({ r = "TD", s = 1, n = 2, w = "WWNNNNN" })
 check(ok == nil and why:find("Sign%-up opens at level 58"), "level 57 cannot save")
 myLevel = 60
-ok, why = Org.Save({ r = "T", s = 1, n = 2, w = "WWNNNNN" })
-check(ok == nil and why:find("second role"), "tank alone cannot save")
+ok, why = Org.Save({ r = "T", s = 1, n = 2, w = "WWNNNNN", b = "Nobody Here" })
+check(ok == nil and why:find("not on the guild"), "a tank alone may save (refused here only for the buddy)")
 ok, why = Org.Save({ r = "TD", s = 1, n = 2, w = "WWNNNNN", b = "Nobody Here" })
 check(ok == nil and why:find("not on the guild"), "unknown buddy")
 check(Org.StatusLine() == "Not signed up yet.", "status before saving")
@@ -199,7 +205,7 @@ bc("Ann Tester", 60, rec({ at = NOW - 500, r = "D" }))
 check(AmazingHub.db.org.signups["Ann Tester-Realm"].rec.r == "TD", "an older sign-up does not replace a newer one")
 bc("Ann Tester", 60, rec({ at = NOW - 50, r = "D" }))
 check(AmazingHub.db.org.signups["Ann Tester-Realm"].rec.r == "D", "the newest wins")
-bc("Ann Tester", 60, rec({ r = "T" }))
+bc("Ann Tester", 60, rec({ r = "TT" }))
 check(AmazingHub.db.org.signups["Ann Tester-Realm"].rec.r == "D", "an invalid sign-up changes nothing")
 
 -- A 0.8.0-shaped record without org changes nothing.
@@ -226,6 +232,11 @@ local a = AmazingHub.db.org.signups["Ann Tester-Realm"]
 check(a.rec.r == "HD" and a.src == "relay" and a.by == "Cid Officer", "a newer relay is taken, and says who passed it on")
 bc("Ann Tester", 60, rec({ at = NOW - 10, r = "HD" }))
 check(AmazingHub.db.org.signups["Ann Tester-Realm"].src == "own", "the own copy of the same time takes over from the relay")
+-- raid hours travel the whole way (admin, 2026-12-15): member data, an officer's copy, a relay
+bc("Ann Tester", 60, rec({ at = NOW - 9, r = "HD", h = "1823" }))
+check(AmazingHub.db.org.signups["Ann Tester-Realm"].rec.h == "1823", "the hours arrive with the member data")
+handlers.org({ act = "relay", data = { l = { { k = "Dee Hours-Realm", r = rec({ at = NOW - 9, h = "2002" }) } } } }, "Cid Officer-Realm")
+check(AmazingHub.db.org.signups["Dee Hours-Realm"] == nil or AmazingHub.db.org.signups["Dee Hours-Realm"].rec.h == "2002", "and with a relay")
 handlers.org({ act = "relay", data = { l = { { k = "Bob Low-Realm", r = rec() } } } }, "Cid Officer-Realm")
 check(AmazingHub.db.org.signups["Bob Low-Realm"] == nil, "a relayed sign-up below level 58 is refused")
 officer = false
@@ -245,6 +256,9 @@ check(AmazingHub.CommSystem:_Answer() == "answered", "the hub's answer still run
 check(#timers == 1, "relay scheduled after the answer")
 timers[1]()
 check(#published == 2 and published[1].act == "relay" and #published[1].data.l >= 2 and published[2].act == "digest", "relay and digest sent")
+local relayedH
+for _, e in ipairs(published[1].data.l) do if e.k == "Ann Tester-Realm" then relayedH = e.r and e.r.h end end
+check(relayedH == "1823", "an officer's relay passes the hours on")
 check(Org.SendRelay() == 0, "not again within 10 minutes")
 clock = NOW + 4 * 86400
 check(Org.SendRelay() == 0, "nothing stored in the last 3 days: nothing to relay")
@@ -268,6 +282,10 @@ check(Org.StatusLine():find("^Withdrawn"), "status after withdrawing")
 AmazingHubDB = { ["Test Guild-Realm"] = AmazingHub.db }
 Org.Save({ r = "TD", s = 1, n = 2, w = "WWNNNNN" })
 local savedAt = Org.Mine().at
+check(Org.Save({ r = "TD", s = 1, n = 2, w = "WWNNNNN", h = "1923" }).h == "1923"
+  and AmazingHub.DataCollector:GetBroadcastData().org.h == "1923", "my own hours ride in the member data")
+check(Org.StillRight().h == "1923", "Still right keeps the hours")
+savedAt = Org.Mine().at
 check(AmazingHubDB.orgMine["Test Guild-Realm"]["Me Myself-Realm"].at == savedAt, "mirrored account-wide")
 AmazingHub.db = { profile = {}, members = {} }          -- /amazing reset: the guild's data starts empty
 AmazingHubDB["Test Guild-Realm"] = AmazingHub.db
