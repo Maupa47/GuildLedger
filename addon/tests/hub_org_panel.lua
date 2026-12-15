@@ -164,13 +164,16 @@ local fromDD, toDD
 for _, o in ipairs(all) do
   local opts = rawget(o, "options")
   if opts and opts[1] and opts[1].text == "20:00 to 23:00" then fromDD = o end
-  if opts and opts[1] and opts[1].text == "00:00" and #opts == 24 then toDD = o end
+  if opts and opts[1] and opts[1].text == "10:00" and opts[24] and opts[24].text == "09:00" and #opts == 24 then toDD = o end
 end
 check(fromDD and toDD and fromDD.value == -1 and findText("The guild raids 20:00 to 23:00"), "hours: the guild's time, by its hours, at first")
 fromDD.onSelect(fromDD, 18)
 check(toDD.value == 21, "from 18:00: to 21:00 (a raid's length) at first")
 toDD.onSelect(toDD, 1)
 check(toDD.value == 1, "to 01:00, past midnight")
+fromDD.onSelect(fromDD, 2)
+check(findText("^02:00 is after midnight: for Friday that is the night from Friday to Saturday%.$"), "a start after midnight is explained")
+fromDD.onSelect(fromDD, 18)
 toDD.onSelect(toDD, 19)
 check(findText("rarely fit"), "a window shorter than a raid warns")
 toDD.onSelect(toDD, 23)

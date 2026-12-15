@@ -134,7 +134,7 @@ local function formOf(mine)
         local d = {}
         for k, v in pairs(mine.d or {}) do d[k] = v end
         return { r = mine.r, l = mine.l, e = mine.e, s = mine.s, n = mine.n, w = mine.w, d = next(d) and d or nil, b = mine.b,
-            h = mine.h }
+            b2 = mine.b2, b3 = mine.b3, h = mine.h }
     end
     return { r = "", l = nil, s = 0, n = 2, w = "NNNNNNN", d = nil, b = nil }
 end
@@ -270,7 +270,7 @@ local function buildMine(panel)
     toDD:SetPoint("TOPLEFT", LEFT + 262, -y + 3)
     -- The first choice names the guild's raid time itself ("20:00 to 23:00", admin 2026-12-15); refresh keeps it current.
     local hourOpts, fromOpts = {}, { { value = -1, text = Plan.TimeLabel(Org.Cfg(), nil, true):gsub(" server time$", "") } }
-    for h = 0, 23 do
+    for _, h in ipairs(Org.DayHours()) do   -- 10:00 to 09:00 (admin, 2026-12-15)
         hourOpts[#hourOpts + 1] = { value = h, text = string.format("%02d:00", h) }
         fromOpts[#fromOpts + 1] = { value = h, text = string.format("%02d:00", h) }
     end
@@ -325,31 +325,38 @@ local function buildMine(panel)
     local fewHint = keep(text("", 12, colour("gold", 1, 0.82, 0)))
     y = y + 26
 
-    -- A friend.
+    -- Friends: up to three (admin, 2026-12-15).
     section("I would like to raid with")
-    local buddy = keep(UI:CreateInput(content, 220, 22, { max = Org.NAME_MAX, placeholder = "type a guild member's name" }))
-    buddy:SetPoint("TOPLEFT", LEFT, -y)
-    -- 0.9.2 (admin, 2026-12-05): the name is picked from the guild's members as you type, and shown once it is one
-    local buddyLine = keep(UI:CreateText(content, "", 12))
-    buddyLine:SetPoint("LEFT", buddy, "RIGHT", 12, 0)
-    buddyLine:SetJustifyH("LEFT")
-    local picker = Pick.Make(content, buddy, function(name)
-        form.b = name
-        buddy:SetText(name)
-        buddy:ClearFocus()
-        refresh()
-    end)
-    buddy:HookScript("OnTextChanged", function(self, user)
-        form.b = self:GetText()
-        if user then picker.Fill(self:GetText()) end
-        Pick.Describe(buddyLine, form.b)
-    end)
-    buddy:HookScript("OnEditFocusLost", function()
-        -- after a click on a name has landed
-        if AmazingHub.Compat and AmazingHub.Compat.After then AmazingHub.Compat.After(0.2, picker.Close) else picker.Close() end
-    end)
-    buddy:HookScript("OnEnterPressed", function() picker.TakeFirst() end)
-    y = y + 36
+    local buddies = {}
+    for i, field in ipairs(Org.BUDDY_FIELDS) do
+        local box = keep(UI:CreateInput(content, 220, 22, { max = Org.NAME_MAX,
+            placeholder = i == 1 and "type a guild member's name" or "another one, if you like" }))
+        box:SetPoint("TOPLEFT", LEFT, -y)
+        -- 0.9.2 (admin, 2026-12-05): the name is picked from the guild's members as you type, and shown once it is one
+        local line = keep(UI:CreateText(content, "", 12))
+        line:SetPoint("LEFT", box, "RIGHT", 12, 0)
+        line:SetJustifyH("LEFT")
+        local picker = Pick.Make(content, box, function(name)
+            form[field] = name
+            box:SetText(name)
+            box:ClearFocus()
+            refresh()
+        end)
+        box:HookScript("OnTextChanged", function(self, user)
+            form[field] = self:GetText()
+            if user then picker.Fill(self:GetText()) end
+            Pick.Describe(line, form[field])
+        end)
+        box:HookScript("OnEditFocusLost", function()
+            -- after a click on a name has landed
+            if AmazingHub.Compat and AmazingHub.Compat.After then AmazingHub.Compat.After(0.2, picker.Close) else picker.Close() end
+        end)
+        box:HookScript("OnEnterPressed", function() picker.TakeFirst() end)
+        buddies[i] = { box = box, line = line, field = field }
+        y = y + 26
+    end
+    keep(text("A wish, not a promise. With more than one name, each of them counts less.", 11, colour("label", 0.7, 0.7, 0.7)))
+    y = y + 26
 
     -- Save, confirm, withdraw.
     local save = keep(UI:CreateButton(content, "Save", 110, 24))
@@ -400,7 +407,7 @@ local function buildMine(panel)
     if UI.MakeResponsive then UI:MakeResponsive(panel, function() layout(); refresh() end) end
 
     save:SetScript("OnClick", function()
-        buddy:ClearFocus()
+        for _, b in ipairs(buddies) do b.box:ClearFocus() end
         local saved, why = Org.Save(form)
         form.note = saved and nil or why
         if saved then form = formOf(saved) end
@@ -460,6 +467,8 @@ local function buildMine(panel)
         toLabel:SetShown(hFrom ~= nil)
         if hFrom and hLen < cfg.hours then
             hoursHint:SetText(string.format("|cffffd100A raid lasts %d hours: with less than that you rarely fit one.|r", cfg.hours))
+        elseif hFrom and hFrom < Org.DAY_START then
+            hoursHint:SetText(string.format("%02d:00 is after midnight: for Friday that is the night from Friday to Saturday.", hFrom))
         elseif hFrom then
             hoursHint:SetText("Server time, every day you raid. The raid's time is set where most of its members can come.")
         else
@@ -488,8 +497,11 @@ local function buildMine(panel)
         end
         local good = Org.GoodNights({ w = form.w, d = form.d }, keys)
         fewHint:SetText(good < 3 and "With three or more nights we can place you much more easily." or "")
-        if buddy:GetText() ~= (form.b or "") and not buddy:HasFocus() then buddy:SetText(form.b or "") end
-        Pick.Describe(buddyLine, form.b)
+        for _, b in ipairs(buddies) do
+            local name = form[b.field] or ""
+            if b.box:GetText() ~= name and not b.box:HasFocus() then b.box:SetText(name) end
+            Pick.Describe(b.line, name)
+        end
 
         local signed = mine and not mine.off
         still:SetShown(signed and (GetServerTime() - (mine.ok or mine.at)) > cfg.stillRightDays * 86400 or false)

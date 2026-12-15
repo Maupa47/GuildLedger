@@ -68,7 +68,7 @@ roster = {
   { "Eve Low", 57, "ROGUE" }, { "Fay Stale", 60, "HUNTER" }, { "Gus Away", 60, "SHAMAN", 3, false }, { "Hal Off", 60, "MAGE" },
 }
 local signups = {
-  ["Ann Tank-Realm"] = su("TD", { b = "bob heal" }),
+  ["Ann Tank-Realm"] = su("TD", { b = "bob heal", b2 = "Left Guild", b3 = "Cy Lead" }),
   ["Bob Heal-Realm"] = su("HD", { d = { ["20261218"] = "N" } }),
   ["Cy Lead-Realm"] = su("TH", { l = true }),
   ["Dot Young-Realm"] = su("D"),
@@ -94,7 +94,8 @@ check(#built.stale == 2 and built.withdrawn == 1 and #built.gone == 1, "stale (u
 local by = {}
 for _, p in ipairs(built.pool) do by[p.name] = p end
 check(by["Cy Lead"].lead and not by["Ann Tank"].lead, "an approved offer is a lead")
-check(by["Ann Tank"].buddy == "Bob Heal-Realm" and by["Ann Tank"].ilvl == 61, "buddy by key, gear from member data")
+check(#by["Ann Tank"].buddies == 2 and by["Ann Tank"].buddies[1] == "Bob Heal-Realm"
+  and by["Ann Tank"].buddies[2] == "Cy Lead-Realm" and not by["Bob Heal"].buddies and by["Ann Tank"].ilvl == 61, "buddy by key, gear from member data")
 check(by["Bob Heal"].avail == "WCNNWCB" and by["Bob Heal"].avail:sub(3, 3) == "N", "the week's states")
 check(by["Ann Tank"].sizes[1] == 10 and #by["Ann Tank"].sizes == 3, "raids from the bits")
 -- a date override in the planned week beats the weekday

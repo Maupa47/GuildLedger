@@ -200,11 +200,12 @@ function Plan.StartHour(cfg, raid)
 end
 
 -- The night's start as UTC: the night's server date at the raid's start hour (slotHour without one) and slotMinute.
--- An hour before slotHour (an early raid) is still that night; a window from midnight on counts as the next day.
+-- The start hour says which day it is (admin, 2026-12-15): a raid's day runs from 10:00 to 09:59 (Org.DAY_START), so an
+-- earlier start than that is the night after it.
 function Plan.When(week, night, cfg, raid)
     local hour = Plan.StartHour(cfg, raid)
     local days = Org.WeekFirstDay(week) + night - 1
-    if hour < 6 and cfg.slotHour >= 12 then days = days + 1 end   -- 00:00 to 05:00 belong to the evening before
+    if hour < Org.DAY_START and cfg.slotHour >= Org.DAY_START then days = days + 1 end
     local y, m, d = Org.CivilFromDays(days)
     local C = AmazingHub.Compat
     if C and C.EpochOfRealm then

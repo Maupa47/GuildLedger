@@ -26,7 +26,7 @@ S.WEIGHTS = {
     can = 3,              -- seated on a day marked "can"
     role = { 4, 2, 0 },   -- first, second, third choice of role
     satout = 8,           -- sat out last week: placed first
-    buddy = 5,            -- "I'd like to raid with ..." is in the group
+    buddy = 5,            -- everybody they "would like to raid with" is in the group; one of two names: half of it
     class_missing = 20,   -- a new class while a 10 has fewer than CLASS_CUT classes
     class_extra = 3,      -- a new class above six
     scarce = 6,           -- a possible tank or healer used up as damage while those are short
@@ -80,13 +80,13 @@ end
 -- Players: the solver's own copies, with solve state (nights, placed)
 ----------------------------------------------------------------------
 -- In: { id, cls, roles = {"T","D"}, lead, sizes = {10, 20}, max_nights, avail = "WCNNWCB", ilvl, satout,
---       buddy = id, level }. Unknown or bad fields fall back to harmless values.
+--       buddies = { id, ... } (or buddy = id), level }. Unknown or bad fields fall back to harmless values.
 local function makePlayer(src)
     local p = {
         id = src.id, cls = src.cls or "?", roles = {}, lead = src.lead and true or false,
         reserve = src.reserve and not src.lead and true or false, sizes = {},
         max_nights = tonumber(src.max_nights) or 0, avail = {}, ilvl = tonumber(src.ilvl) or 0,
-        satout = src.satout and true or false, buddy = src.buddy, level = tonumber(src.level),
+        satout = src.satout and true or false, buddies = src.buddies or { src.buddy }, level = tonumber(src.level),
         signed = tonumber(src.signed), nights = {}, nightCount = 0, placed = {}, out = {},
     }
     for _, r in ipairs(src.roles or {}) do
@@ -177,6 +177,13 @@ local function eligible(p, size, night, gid)
 end
 S.eligible = eligible
 
+-- The share (0 to 1) of a player's friends in roster `r`: three names are worth what one is (admin, 2026-12-15).
+function S.friends(p, r)
+    local n = 0
+    for _, id in ipairs(p.buddies) do if id ~= p.id and r.ids[id] then n = n + 1 end end
+    return n > 0 and n / #p.buddies or 0
+end
+
 local function seat_score(ctx, p, role, r, scarce)
     local W = ctx.W
     local s = (p.avail[r.night] == "W") and W.want or W.can
@@ -189,7 +196,7 @@ local function seat_score(ctx, p, role, r, scarce)
             s = s + 1
         end
     end
-    if p.buddy ~= nil and r.ids[p.buddy] then s = s + W.buddy end
+    s = s + W.buddy * S.friends(p, r)
     if role == "D" and scarce then
         if hasRole(p, "T") and scarce.T then s = s - W.scarce end
         if hasRole(p, "H") and scarce.H then s = s - W.scarce end
@@ -385,7 +392,7 @@ local function balance(rosters, max_steps)
                             local skip = rp ~= rq or p.lead or q.lead or fx[a.size .. ":" .. a.gid .. ":" .. tostring(p.id)]
                                 or fx[b.size .. ":" .. b.gid .. ":" .. tostring(q.id)]
                                 or (p.reserve and not a.has_lead) or (q.reserve and not b.has_lead)
-                                or (p.buddy ~= nil and a.ids[p.buddy]) or (q.buddy ~= nil and b.ids[q.buddy])
+                                or S.friends(p, a) > 0 or S.friends(q, b) > 0
                             if not skip and a.night ~= b.night then
                                 if p.nights[b.night] or q.nights[a.night] then
                                     skip = true

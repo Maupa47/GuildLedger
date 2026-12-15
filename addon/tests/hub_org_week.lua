@@ -506,6 +506,11 @@ do
   local base = Plan.When(WEEK, 1, hcfg)
   check(Plan.When(WEEK, 1, hcfg, { st = 19 }) == base - 3600, "an hour earlier")
   check(Plan.When(WEEK, 1, hcfg, { st = 1 }) == base + 5 * 3600, "01:00 is after midnight")
+  -- the start hour says which day it is: 10:00 to 09:00 (admin, 2026-12-15)
+  check(Plan.When(WEEK, 1, hcfg, { st = 10 }) == base - 10 * 3600, "10:00 is the same day")
+  check(Plan.When(WEEK, 1, hcfg, { st = 9 }) == base + 13 * 3600, "09:00 is the night after it")
+  local hours = Org.DayHours()
+  check(#hours == 24 and hours[1] == 10 and hours[14] == 23 and hours[15] == 0 and hours[24] == 9, "the hours' order")
   AmazingHub.Compat.EpochOfRealm = epoch
   local v = Plan.Validate({ week = WEEK, raids = { { id = "a", size = 10, gid = 0, night = 1, seats = {}, st = 17, xt = 2 },
     { id = "b", size = 10, gid = 1, night = 2, seats = {}, st = 24, xt = 9 } } })

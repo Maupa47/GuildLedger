@@ -45,6 +45,15 @@ function Pool.Build(signups, roster, members, leads, cfg, keys, now, accepted)
         local short = m.name and (m.name:match("^([^-]+)") or m.name)
         if short then nameToKey[short:lower()] = key end
     end
+    -- the members somebody would like to raid with, by key (admin, 2026-12-15: up to three)
+    local function buddiesOf(rec)
+        local keys
+        for _, name in ipairs({ rec.b or false, rec.b2 or false, rec.b3 or false }) do
+            local k = name and nameToKey[name:lower()]
+            if k then keys = keys or {}; keys[#keys + 1] = k end
+        end
+        return keys
+    end
     for key, e in pairs(signups or {}) do
         local rec = type(e) == "table" and e.rec
         local m = roster and roster[key]
@@ -56,7 +65,7 @@ function Pool.Build(signups, roster, members, leads, cfg, keys, now, accepted)
         elseif not m and rec.gc and next(roster or {}) then   -- a guest: class and level are in the sign-up
             local entry = { id = key, name = name, cls = rec.gc, roles = rolesOf(rec.r), lead = false, offered = false,
                 sizes = sizesOf(rec.s), max_nights = rec.n, ilvl = 0, level = rec.gl, satout = false, rec = rec,
-                buddyName = rec.b, guest = true, avail = "", signed = O.SignedAt(rec) }
+                guest = true, avail = "", signed = O.SignedAt(rec) }
             for i = 1, 7 do entry.avail = entry.avail .. O.StateOn(rec, i, keys[i]) end
             if accepted and accepted[key] then
                 if type(rec.gl) ~= "number" or rec.gl < cfg.minLevel then
@@ -86,7 +95,7 @@ function Pool.Build(signups, roster, members, leads, cfg, keys, now, accepted)
                 id = key, name = name, cls = m.class or "?", roles = rolesOf(rec.r), lead = (rec.l and leads[key]) and true or false,
                 offered = rec.l and true or false, reserve = rec.e == true and not rec.l, sizes = sizesOf(rec.s), max_nights = rec.n, avail = w,
                 ilvl = (type(mem) == "table" and tonumber(mem.avgIlvl)) or 0, level = m.level, satout = false,
-                buddy = rec.b and nameToKey[rec.b:lower()] or nil, buddyName = rec.b, rec = rec,
+                buddies = buddiesOf(rec), rec = rec,
                 signed = O.SignedAt(rec),
             }
         end

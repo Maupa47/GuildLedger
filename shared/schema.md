@@ -150,7 +150,7 @@ receives the bytes, only officers act on `relay`. Every row is sent since O5. `c
 
 | Kind | Sender | When | Priority | Worst case, whole guild |
 |---|---|---|---|---|
-| `org` field in the member data `BC` (no new kind; O2) | each character with a sign-up | with its member broadcast: every 300 s, on a save, when answering a request (≥ 120 s apart) | BULK | +1 chunk per broadcast (≈ 75 B on the wire); 110 raiders ≤ 22 extra/min; 1 000 signed up ≤ 200/min |
+| `org` field in the member data `BC` (no new kind; O2) | each character with a sign-up | with its member broadcast: every 300 s, on a save, when answering a request (≥ 120 s apart) | BULK | +1 chunk per broadcast (≈ 75 B on the wire; ≈ 120 B with three names to raid with, 0.12.0); 110 raiders ≤ 22 extra/min; 1 000 signed up ≤ 200/min |
 | `seen` receipt (O2) | officers | at most once a minute per officer, only when sign-ups new to it were stored; ≤ 20 keys per message | BULK | 1–2 messages per officer per minute; 5 officers ≤ 10/min; usually 0 |
 | `relay` sign-ups (O2) | officers | after answering a request for data (`CommSystem:_Answer`, ≥ 120 s apart), at most every 10 min per officer; only sign-ups stored in the last 3 days, ≤ 60 per message | BULK | 60 sign-ups ≈ 2 KB ≈ 9 chunks; 5 officers ≤ 5 relays per 10 min |
 | `digest` (O3) | officers | with their answer to a request for data (`_Answer`, ≥ 120 s apart per officer), with the relay | BULK | 1 message (revisions of `cfg` and `leads`, count and checksum of sign-ups); 5 officers ≤ 2.5/min |
@@ -308,7 +308,8 @@ the hub wrote them), so a later pack can read them back whatever it adds (admin,
 
 **Plan format** (`org.plans[week].v`, `plan` kind and `raidplan` row): `week`, `mode`, `raids` (`id`, `size`, `gid`, `night`,
 `lead`, `seats` = `{ k, r }`, `second`, `of`), `reasons`, `ev`. Since 0.11.0 (admin, 2026-12-15) a raid may carry `st` (its own
-start hour 0-23 server time, where most of its members can come; without it `cfg.slotHour`) and `xt` (1-3: hours it could
+start hour 0-23 server time, where most of its members can come; without it `cfg.slotHour`; since 0.12.0 a raid's day runs
+from 10:00 to 09:59, so 00 to 09 are the night after `night`, before that only 00 to 05) and `xt` (1-3: hours it could
 run longer with all of them, for officers). An older client drops both when it reads the plan, so a plan republished by
 an officer on an older pack loses them (its calendar events go back to the guild's time); the bytes stay within the
 `plan` row's budget (two small numbers per raid). The draft's own marks (`pin`, `lock`, `pins`) never travel.
@@ -318,6 +319,9 @@ an officer on an older pack loses them (its calendar events go back to the guild
 `f` (first signed up, unix seconds; kept through changes, new after a withdrawal; without it `at` counts). `h` (0.11.0,
 admin 2026-12-15: the hours a player can raid, "FFTT" server time, from FF to TT o'clock, TT at or before FF = the next
 day, one window for all days; odd values are dropped, the sign-up stays; older clients keep it as a future field).
+`b2`, `b3` (0.12.0, admin 2026-12-15): the second and third guild member the player would like to raid with, as `b` (names,
+2-48 characters; an odd one is dropped, the sign-up stays). An older client keeps and passes them on, but its Propose counts
+`b` alone.
 Compatibility rules (Org.lua): a reader takes any `v` ≥ 1 by these fields; plain fields it does not know (up to 8,
 numbers, booleans, text ≤ 60) are kept and passed on, so an older client never drops what a newer one added. A new
 meaning for an existing field needs a new field name instead. The account's own sign-ups are also kept in

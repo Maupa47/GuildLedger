@@ -118,6 +118,7 @@ function Org.WeekdayName(days) return WEEKDAYS[(days + 4) % 7 + 1] end   -- 1970
 -- Fields this version reads; any other plain field a later version adds is kept as it came (FUTURE_*), so a
 -- sign-up passed on by an older client loses nothing (admin, 2026-12-04: the data must outlive changes).
 local KNOWN = { v = true, at = true, ok = true, r = true, l = true, s = true, n = true, w = true, d = true, b = true, off = true,
+    b2 = true, b3 = true,   -- b2, b3: the second and third member to raid with (admin, 2026-12-15)
     e = true,    -- e: reserve lead, for emergencies (admin 2026-12-09)
     f = true,    -- f: first signed up (first come, first served; admin 2026-12-08)
     h = true }   -- h: the hours I can raid, "FFTT" server time, one window for all days (admin, 2026-12-15)
@@ -143,6 +144,14 @@ function Org.HoursOf(h)
     local from, to = tonumber(h:sub(1, 2)), tonumber(h:sub(3, 4))
     if from > 23 or to > 23 or from == to then return nil end
     return from, (to - from) % 24
+end
+-- The hours in the order of a raid's day: from 10:00 to 09:00 (admin, 2026-12-15). The start hour says which day it
+-- is: one before DAY_START is the night after that day's evening.
+Org.DAY_START = 10
+function Org.DayHours()
+    local out = {}
+    for i = 0, 23 do out[i + 1] = (Org.DAY_START + i) % 24 end
+    return out
 end
 function Org.HoursKey(from, to) return string.format("%02d%02d", from % 24, to % 24) end
 
@@ -187,10 +196,24 @@ function Org.Validate(rec)
     if b ~= nil then
         if type(b) ~= "string" or #b < 2 or #b > Org.NAME_MAX or b:find("[%c|]") then return nil, "buddy" end
     end
+    local function name(x)   -- an odd further name is dropped, the sign-up stays
+        return type(x) == "string" and #x >= 2 and #x <= Org.NAME_MAX and not x:find("[%c|]") and x or nil
+    end
     local f = whole(rec.f, 1500000000, rec.at) and rec.f or nil   -- an odd one is dropped: `at` counts instead
     local e = rec.e == true and not rec.l or nil
     local h = Org.HoursOf(rec.h) and rec.h or nil   -- odd hours are dropped: the guild's time counts instead
-    return keepFuture(rec, { v = rec.v, at = rec.at, ok = ok, r = r, l = rec.l, e = e, s = rec.s, n = rec.n, w = rec.w, d = d, b = b, f = f, h = h })
+    return keepFuture(rec, { v = rec.v, at = rec.at, ok = ok, r = r, l = rec.l, e = e, s = rec.s, n = rec.n, w = rec.w, d = d, b = b,
+        b2 = name(rec.b2), b3 = name(rec.b3), f = f, h = h })
+end
+
+-- The members a sign-up would like to raid with: a list of at most 3 names.
+Org.BUDDY_FIELDS = { "b", "b2", "b3" }
+function Org.Buddies(rec)
+    local out = {}
+    for _, f in ipairs(Org.BUDDY_FIELDS) do
+        if type(rec) == "table" and type(rec[f]) == "string" and rec[f] ~= "" then out[#out + 1] = rec[f] end
+    end
+    return out
 end
 
 -- The dates from `todayDays` on: past ones are dropped (organisation-instructions 8 A).
@@ -525,18 +548,22 @@ function Org.Save(fields)
     local rec = {
         v = Org.VERSION, at = now, ok = now, r = fields.r, l = fields.l and true or nil,
         e = fields.e and not fields.l or nil, s = fields.s, n = fields.n,
-        w = fields.w, d = Org.DropPast(fields.d, Org.Today()), b = fields.b,
+        w = fields.w, d = Org.DropPast(fields.d, Org.Today()),
         h = Org.HoursOf(fields.h) and fields.h or nil,
         f = math.min(Org.SignedAt(db.mine[key]) or now, now),
     }
     if type(rec.r) ~= "string" or rec.r == "" then return nil, "Pick at least one role." end
     if not rec.s or rec.s < 1 then return nil, "Tick at least one raid." end
-    if rec.b ~= nil and rec.b ~= "" then
-        local found = Org.FindMember(rec.b)
-        if not found then return nil, "\"" .. rec.b .. "\" is not on the guild's member list." end
-        rec.b = found
-    else
-        rec.b = nil
+    local seen, at = {}, 0   -- each name once, without gaps; the own name counts for nothing
+    for _, typed in ipairs(Org.Buddies(fields)) do
+        if typed:find("%S") then
+            local found = Org.FindMember(typed)
+            if not found then return nil, "\"" .. typed .. "\" is not on the guild's member list." end
+            if not seen[found] and found ~= shortName(key) then
+                seen[found], at = true, at + 1
+                rec[Org.BUDDY_FIELDS[at]] = found
+            end
+        end
     end
     local clean, why = Org.Validate(rec)
     if not clean then return nil, "This sign-up cannot be saved (" .. tostring(why) .. ")." end

@@ -130,6 +130,27 @@ res = S.Solve({ players = list })
 local b = res.backups[1]
 check(#b == 2 and b[1].id == "Spare2" and b[2].id == "Spare" and b[2].state == "B", "backups for Wednesday")
 
+-- 10b. Up to three members to raid with (admin, 2026-12-15): each counts its share, all three are worth one name.
+do
+  local roster = { ids = { Lead = true, Tank = true, DpsC = true } }
+  check(S.friends({ buddies = { "Lead" } }, roster) == 1 and S.friends({ buddies = { "Away" } }, roster) == 0, "one name: all or nothing")
+  check(S.friends({ buddies = { "Lead", "Tank", "DpsC" } }, roster) == 1, "three names, all there: worth what one is")
+  check(math.abs(S.friends({ buddies = { "Lead", "Away", "Gone" } }, roster) - 1 / 3) < 1e-9, "one of three there: a third")
+  check(S.friends({ buddies = {} }, roster) == 0, "no name")
+  -- who gets the last seat: eleven raiders for a 10, two mages alike but for the friend
+  local function last(friend, friends)
+    local l = ten()
+    l[#l + 1] = P("DpsG", "Mage", { "D" })
+    l[5].signed, l[10].signed, l[11].signed = 1, 1, 1
+    l[11].buddy, l[11].buddies = friend, friends
+    return seatsOf(S.Solve({ players = l, seed = 3 }).raids[1]).DpsG
+  end
+  check(last() == nil, "without a friend the eleventh sits out")
+  check(last("Lead") == "D", "a friend in the raid tips it")
+  check(last(nil, { "Away", "Lead", "Gone" }) == "D", "the second of three names counts too")
+  check(last("DpsG") == nil, "the own name counts nothing")
+end
+
 -- 11. The same seed gives the same week; stepping gives what Solve gives.
 local function key(res2)
   local parts = {}
