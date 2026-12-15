@@ -140,19 +140,28 @@ Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
 
 ```
 RAIDS
-- Raids last 3 hours now (were 2). In My sign-up you can say from which hour to which hour you can raid; each
-  raid starts at the hour most of its players can come, and your raid card shows that time.
-- Every Thursday the Raid News card asks whether your raid sign-up is still right: Still right, or Open.
-- Tanks and healers may sign up with that one role; the form says a second role gets you a seat more often.
-- Planning's sign-up list: the status no longer runs into the next row.
-- Officers: in Draft, "keep this raid as it is" keeps a raid with its players while Propose again plans the rest.
-- Officers: before publishing a changed week, the dialog lists who is moved, no longer seated or newly seated.
-- Officers: a raid's card says when all its players could stay longer.
+- Raids last 3 hours now, from 20:00 to 23:00 server time (were 2 hours).
+- My sign-up: say from which hour to which hour you can raid (one window for all days). Each raid starts at
+  the hour most of its players can come, and your raid card shows that time.
+- Tanks and healers may sign up with only that role; the form warns that a second role gets you a seat
+  more often.
+- Every Thursday the Raid News card asks whether your sign-up is still right: press Still right, or Open
+  to change it.
+- Officers, Draft: tick "keep this raid as it is" and press Propose again: that raid keeps its night and its
+  players, the rest is planned anew.
+- Officers: before you publish a changed week, the dialog lists who is moved, no longer seated or newly
+  seated. They see it on their Raid News card.
+- Officers: a raid's card says how many can come, and when all of them could stay longer.
+- Officers, Planning: each sign-up's status fits on one line and no longer runs into the next rows.
 
 LOOT
-- Loot > History: click an item to see who asked for it (main or off spec), every roll and who won.
-- Disenchanters and bank characters are one list each for the whole guild (Loot > Rules, officers): an item goes
-  to the first of them who is in the raid.
+- Loot > History: click an item to see who asked for it (main spec or off spec), every roll and who won.
+- Disenchanters and bank characters are one list each for the whole guild (Loot > Rules, set by officers).
+  An item goes to the first of them who is in the raid; with no disenchanter in the raid, nothing is given.
+
+GOOD TO KNOW
+- Officers: please update. A player on 0.10.0 still shows raids as 2 hours until an officer on 0.11.0 has
+  been online, and does not see a tank or healer who signed up with one role.
 ```
 
 ## Changelog for 0.10.0

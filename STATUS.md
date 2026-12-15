@@ -29,9 +29,8 @@ bot then holds chat 60 s before posting.
    admin's merge, then the bot deploy (`.\tools\deploy.ps1`) and the tag `v0.10.0` if not done yet.
 2. **Raid and loot wishes** (decision 2026-12-15, branch `feature/raid-loot-wishes`, built on `release/0.10.0`): keep a
    raid whole, who a change moves, raid hours (3 hours, a window per raid), the Thursday sign-up question, rolls in
-   the loot history, disenchanter and bank lists. In-game rounds RW (`docs/dev/checks/raids.md`) and L7
-   (`docs/dev/checks/loot.md`) open. Test build 0.11.0 (version set, changelog in `docs/addon/CURSEFORGE.md`)
-   installed on the admin's PC with `install.ps1 -Copy` (2026-12-15); after the rounds, release 0.11.0.
+   the loot history, disenchanter and bank lists. In-game rounds RW, RW2 and L7 passed (2026-12-15). Test build 0.11.0 (version set, changelog in `docs/addon/CURSEFORGE.md`)
+   installed on the admin's PC with `install.ps1 -Copy` (2026-12-15); next: release 0.11.0 after PR #22.
 3. **Officers:** `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
 4. **In-game checks still open** for 0.9.2 to 0.9.6, raids, loot, guests and the item database:
    [docs/dev/OPEN.md](docs/dev/OPEN.md) sections 1, 8, 9 and 10.

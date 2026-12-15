@@ -13,7 +13,7 @@ the round with the id. The 15-minute round after every change is [../SMOKE_TEST.
 | [hub.md](hub.md) | rounds across the hub: U3 (H13, H17, H18 and U3c), 0.9.0 before distributing (P9), 0.9.2 fixes (P10) |
 | [now.md](now.md) | Now page as widgets: W12 and round W-b (W13 to W17) |
 | [compat.md](compat.md) | other addons K3 and K4 (K-5 to K-7) |
-| [raids.md](raids.md) | raid organisation O1 to O5, the raid evening (L6 and O6, with the loot round), RW (raid hours, keep a raid, who moves, the Thursday question), RW2 (re-checks: the guild's hours, one role, the sign-up list) |
+| [raids.md](raids.md) | raid organisation O1 to O5, the raid evening (L6 and O6, with the loot round) |
 | [loot.md](loot.md) | loot L1, L2, L3, L5 (the raid evening's loot round is in raids.md) |
 | [roster.md](roster.md) | 0.9.3 guests (P11) |
 | [crafts.md](crafts.md) | 0.9.4 the item and recipe database (B0 to B6) |

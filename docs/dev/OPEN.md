@@ -108,11 +108,11 @@ had open and this file did not list:
 | Officers: `/collector invite` for the two officers (the bot needs *Manage Webhooks* in `#gl-ingest`) | ADMIN.md section 3 |
 | Monitoring: `#gl-ops` webhook (`[ops] webhook` is empty) | ADMIN.md section 5 |
 
-## 11. Raid and loot wishes (built 2026-12-15, tested 2026-12-15 on the 0.11.0 build)
+## 11. Raid and loot wishes (built and tested in game 2026-12-15, 0.11.0)
 
 | What | Checks or where |
 |---|---|
-| Keep a raid whole, who a change moves, raid hours, the Thursday question: RW and L7 passed (admin, 2026-12-15); the re-checks after the admin's three changes | RW2-1 to RW2-5 (checks/raids.md) |
+| Rounds RW, RW2 and L7 all passed (admin, 2026-12-15, 0.11.0 build); still open: a client of 0.10.0 beside 0.11.0 (needs a second PC) | docs/dev/archive/checks-done-2026.md |
 | Raids are 3 hours: this version reads a stored 2 as 3; an officer's client of this version writes 3 into the officers' settings once (when they arrive, or after answering a member), so 0.10.0 clients show 3 too; until then a 0.10.0 client shows 20:00 to 22:00. A guild where no officer ever saved the settings has none to change: there clients of 0.10.0 still say 2 until an officer saves them once | RW-12 |
 | A plan republished by an officer on pack 0.10.0 drops each raid's own start hour (`st`): its calendar events go back to the guild's time. All officers should update | shared/schema.md 8 |
 | A raid whose hours run past midnight (window starting 00:00 to 05:00) is dated the next day in the calendar; not seen in game | RW-13 |
