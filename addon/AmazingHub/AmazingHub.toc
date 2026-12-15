@@ -203,6 +203,7 @@ Features\Raids\OrgPlan.lua
 Features\Raids\OrgPlanning.lua
 Features\Raids\OrgDraft.lua
 Features\Raids\OrgWeek.lua
+Features\Raids\NightLoot.lua
 Features\Raids\OrgNight.lua
 Features\Raids\OrgPanel.lua
 Features\Loot\LootPack.lua
@@ -216,6 +217,7 @@ Data\RecipeLearn.lua
 Features\Crafts\RecipeSkill.lua
 Features\Crafts\TrainerSeen.lua
 Features\Crafts\DropSeen.lua
+Features\Loot\RaidDrops.lua
 Data\ItemSources.lua
 Features\Crafts\ItemDB.lua
 Features\Crafts\ItemCard.lua

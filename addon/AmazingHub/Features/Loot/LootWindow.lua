@@ -1182,6 +1182,52 @@ end
 ----------------------------------------------------------------------
 -- The History tab: the loot history and the equity, as the officers' Loot tab had them.
 ----------------------------------------------------------------------
+-- Amazing Hub: everything that dropped in raids, green and better, with who got it (Features/Loot/RaidDrops.lua;
+-- admin, 2026-12-15). `night` = one raid day, nil = all; at most DROP_ROWS rows.
+local DROP_ROWS = 300
+function AmazingHub:RefreshLootDrops(content, countText, header, night)
+    local all = AmazingHub.RaidDrops.List(night)
+    countText:SetText(#all .. L[" items tracked"])
+    local layout = UI:ResolveColumns(HISTORY_COLS, math.max(1, content:GetWidth() or 0), 6)
+    placeHeader(header, { item = L["ITEM"], player = L["PLAYER"], raid = "BOSS", date = L["DATE"] }, layout)
+    hideRowsFrom(content, 1)
+    local shown = math.min(#all, DROP_ROWS)
+    for i = 1, shown do
+        local d = all[i]
+        local row = tableRow(content, i, { "item", "player", "raid", "date" })
+        placeCells(row, layout)
+        local link = "item:" .. d.it
+        local q = AmazingHub.QualityColors[d.q or 1] or AmazingHub.QualityColors[1]
+        row.cells.item:SetText((AmazingHub.Compat.GetItemInfo(link) or d.l or link) .. (d.c and (" x" .. d.c) or ""))
+        row.cells.item:SetTextColor(q.r, q.g, q.b)
+        local member = d.w and AmazingHub.db.members[AmazingHub:GetPlayerKey(d.w)]
+        local pr, pg, pb = C.textSoft.r, C.textSoft.g, C.textSoft.b
+        if member and member.class then pr, pg, pb = AmazingHub:GetClassColor(member.class) end
+        row.cells.player:SetText(d.w or "not seen")
+        row.cells.player:SetTextColor(pr, pg, pb)
+        row.cells.raid:SetText((d.b and d.b ~= "") and d.b or (d.n or ""))
+        row.cells.raid:SetTextColor(C.textSoft.r, C.textSoft.g, C.textSoft.b)
+        row.cells.date:SetText(AmazingHub:DateText(d.t or 0, " %H:%M"))
+        row.cells.date:SetTextColor(C.textSoft.r, C.textSoft.g, C.textSoft.b)
+        row:EnableMouse(true)
+        row:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetHyperlink(link)
+            GameTooltip:Show()
+            self:SetBackdropColor(C.rowHover.r, C.rowHover.g, C.rowHover.b, C.rowHover.a)
+        end)
+        row:SetScript("OnLeave", function(self)
+            GameTooltip:Hide()
+            self:SetBackdropColor(self.bg.r, self.bg.g, self.bg.b, self.bg.a or 0.4)
+        end)
+        row:SetScript("OnMouseUp", function() if AmazingHub.ItemCard then AmazingHub.ItemCard.Show(d.it) end end)
+    end
+    if #all == 0 then
+        emptyLine(content, "Nothing yet. In a raid, every green item or better that drops is listed here with who got it.")
+    end
+    content:SetHeight(math.max(22, shown * 22))
+end
+
 local function buildHistory(panel)
     -- Flush with the sub-tab bar's left edge, GAP under it (#371).
     local holder = CreateFrame("Frame", nil, panel)
@@ -1194,11 +1240,22 @@ local function buildHistory(panel)
     eqBtn:SetPoint("LEFT", histBtn, "RIGHT", 6, 0)
     local exportBtn = UI:CreateButton(holder, L["Export"], 90, 22)
     exportBtn:SetPoint("LEFT", eqBtn, "RIGHT", 6, 0)
-    if AmazingHub.LootHidden and AmazingHub.LootHidden("equity") then -- Amazing Hub: the history alone
-        histBtn:Hide()
+    -- Amazing Hub: the awards, and everything that dropped (Features/Loot/RaidDrops.lua)
+    local dropsBtn, nightDD = AmazingHub.RaidDrops and UI:CreateButton(holder, "All drops", 90, 22), nil
+    if AmazingHub.LootHidden and AmazingHub.LootHidden("equity") then
+        histBtn:SetShown(dropsBtn ~= nil)
+        if dropsBtn then histBtn.label:SetText("Awarded") end
         eqBtn:Hide()
         exportBtn:ClearAllPoints()
-        exportBtn:SetPoint("TOPLEFT", 0, 0)
+        if dropsBtn then exportBtn:SetPoint("LEFT", dropsBtn, "RIGHT", 6, 0) else exportBtn:SetPoint("TOPLEFT", 0, 0) end
+        if dropsBtn then dropsBtn:SetPoint("LEFT", histBtn, "RIGHT", 6, 0) end
+    elseif dropsBtn then
+        dropsBtn:SetPoint("LEFT", exportBtn, "RIGHT", 6, 0)
+    end
+    if dropsBtn then
+        nightDD = UI:CreateDropdown(holder, 210, 22)
+        nightDD:SetPoint("LEFT", dropsBtn, "RIGHT", 6, 0)
+        nightDD:Hide()
     end
     exportBtn:SetScript("OnClick", function() AmazingHub:ShowExportPopup(L["Loot Export"], AmazingHub:ExportLoot()) end)
     local countText = UI:CreateText(holder, "", 11, C.textSoft.r, C.textSoft.g, C.textSoft.b)
@@ -1237,6 +1294,9 @@ local function buildHistory(panel)
     local historyView = view(viewTop)
     local equityView = view(viewTop)
     equityView:Hide()
+    local dropsView = dropsBtn and view(viewTop)
+    if dropsView then dropsView:Hide() end
+    local night   -- the raid day shown under All drops; nil = all
 
     local current = "history"
     local function show(which)
@@ -1246,6 +1306,26 @@ local function buildHistory(panel)
         UI:SetSelected(histBtn, which == "history")
         UI:SetSelected(eqBtn, which == "equity")
         lmText:SetText(AmazingHub:LootMasterStatus() or "")
+        if dropsView then   -- Amazing Hub
+            local onDrops = which == "drops"
+            dropsView:SetShown(onDrops)
+            UI:SetSelected(dropsBtn, onDrops)
+            nightDD:SetShown(onDrops)
+            exportBtn:SetShown(not onDrops)
+            if onDrops then
+                lmText:SetText("Seen by this PC while you were in the raid. Nothing of it is sent to anybody.")
+                local opts, known = { { value = 0, text = "All raid nights" } }, false
+                for _, n in ipairs(AmazingHub.RaidDrops.Nights()) do
+                    opts[#opts + 1] = { value = n.key, text = string.format("%s.%s: %d items", n.key:sub(7, 8), n.key:sub(5, 6), n.n) }
+                    if n.key == night then known = true end
+                end
+                if not known then night = nil end
+                nightDD:SetOptions(opts)
+                nightDD:SetValue(night or 0)
+                AmazingHub:RefreshLootDrops(dropsView.content, countText, dropsView.header, night)
+                return
+            end
+        end
         if which == "history" then
             AmazingHub:RefreshLootPanel(historyView.content, countText, historyView.header)
         else
@@ -1254,6 +1334,11 @@ local function buildHistory(panel)
     end
     histBtn:SetScript("OnClick", function() show("history") end)
     eqBtn:SetScript("OnClick", function() show("equity") end)
+    if dropsBtn then
+        dropsBtn:SetScript("OnClick", function() show("drops") end)
+        nightDD.onSelect = function(_, v) night = v ~= 0 and v or nil; show("drops") end
+        AmazingHub.ShowLootHistoryPage = show   -- the raid night's Loot page opens one of them
+    end
     panel:SetScript("OnShow", function() show(current) end)
     panel.ShowView = show
     UI:MakeResponsive(holder, function() if panel:IsVisible() then show(current) end end)

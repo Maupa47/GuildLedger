@@ -237,6 +237,25 @@ do
   AmazingHub.Wishlist, AmazingHub.Client.game = catalog, game
 end
 
+-- Loot > History > All drops (admin, 2026-12-15), on the real window
+do
+  local RD = AmazingHub.RaidDrops
+  local rows = { { t = 500, it = 41, q = 4, l = "Blade of Tests", b = "First", w = "Anna", c = 2 }, { t = 400, it = 42, q = 2, l = "Green Helm", n = "Cave" } }
+  local asked
+  AmazingHub.RaidDrops = { List = function(night) asked = night; return night and { rows[2] } or rows end,
+    Nights = function() return { { key = "20261216", n = 1, raid = "Cave" } } end }
+  local win = lootWindow()
+  win.SelectSub("history")
+  local p = win.panels.history
+  check(shows(p, "Awarded") and shows(p, "All drops"), "two pages of the history")
+  click(p, "All drops")
+  check(shows(p, "Blade of Tests x2") and shows(p, "Anna") and shows(p, "Green Helm") and shows(p, "not seen"), "the drops and who has them")   -- the boss column needs a wider window
+  check(not shows(p, "Export"), "no export of the drops")
+  AmazingHub.ShowLootHistoryPage("history")
+  check(shows(p, "Export") and not shows(p, "Green Helm"), "back to the awards")
+  AmazingHub.RaidDrops = RD
+end
+
 -- the commands answer one line and open nothing
 printed = {}
 for _, cmd in ipairs({ "wish", "wish add 123", "softres", "open wishlist", "open loot lists" }) do

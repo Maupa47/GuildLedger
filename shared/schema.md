@@ -293,6 +293,11 @@ instance_id, instance, kind, encounter_id, encounter, npc, item_id, item_name, q
 uploaded)`, and in the bot `item_sources` (worked out from `loot`, `raids` and `drops`;
 `bot/guildledger_bot/collection/sources.py`).
 
+**`raidDrops`** (0.12.0, admin 2026-12-15; `Features/Loot/RaidDrops.lua`), in the hub's guild data, on this PC only (not sent, not
+uploaded): every item of green quality or better that dropped in a raid, a ring of 1 500, newest last: `{ t (server time), i
+(instance ID), n (its name), e (encounter ID, 0 none), b (boss), it (item ID), q (quality; missing until the client knows the
+item), l (the item's name as seen), w (who got it; missing: nobody seen yet), c (count above 1) }`.
+
 **`shared/catalog/seen.json`** (`/catalog export`, merged by `tools/build-catalog.py --seen`): `version` 1, `trainer
 {spell: skill}`, `instances {id: {name, kind}}`, `encounters {id: {name, instance}}`, `sources [{item, instance,
 encounter (0 = none), count, first, last, exact}]`, `items [{id, name, quality}]` (seen, but not in the game files).
