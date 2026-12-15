@@ -196,7 +196,8 @@ local function buildMine(panel)
         refresh()
     end
     y = y + 28
-    local roleHint = keep(text("Click the roles in the order you like them. Tanks and healers name a second role too.",
+    local ROLE_HINT = "Click the roles in the order you like them. Tanks and healers: a second role gives you more seats."
+    local roleHint = keep(text(ROLE_HINT,
         11, colour("label", 0.7, 0.7, 0.7)))
     y = y + 20
     local reserve = keep(UI:CreateCheckbox(content, "Reserve raid lead: I can lead in an emergency, when nobody else can"))
@@ -263,7 +264,8 @@ local function buildMine(panel)
     toLabel:SetPoint("TOPLEFT", LEFT + 240, -y)
     local toDD = keep(UI:CreateDropdown(content, 90, 22))
     toDD:SetPoint("TOPLEFT", LEFT + 262, -y + 3)
-    local hourOpts, fromOpts = {}, { { value = -1, text = "the guild's time" } }
+    -- The first choice names the guild's raid time itself ("20:00 to 23:00", admin 2026-12-15); refresh keeps it current.
+    local hourOpts, fromOpts = {}, { { value = -1, text = Plan.TimeLabel(Org.Cfg(), nil, true):gsub(" server time$", "") } }
     for h = 0, 23 do
         hourOpts[#hourOpts + 1] = { value = h, text = string.format("%02d:00", h) }
         fromOpts[#fromOpts + 1] = { value = h, text = string.format("%02d:00", h) }
@@ -405,6 +407,15 @@ local function buildMine(panel)
             raidBoxes[raid.bit].checkbox:SetChecked(math.floor((form.s or 0) / raid.bit) % 2 == 1)
         end
         nights:SetValue(form.n)
+        local guildTime = Plan.TimeLabel(cfg, nil, true):gsub(" server time$", "")
+        fromOpts[1].text = guildTime
+        fromDD:SetOptions(fromOpts)
+        -- One role as a tank or healer is allowed (admin, 2026-12-15), with a warning.
+        if form.r == "T" or form.r == "H" then
+            roleHint:SetText("|cffffd100Only one role: you get a raid seat less often. A second role raises your chances.|r")
+        else
+            roleHint:SetText(ROLE_HINT)
+        end
         local hFrom, hLen = Org.HoursOf(form.h)
         fromDD:SetValue(hFrom or -1)
         toDD:SetValue(hFrom and (hFrom + hLen) % 24 or nil)
@@ -415,7 +426,7 @@ local function buildMine(panel)
         elseif hFrom then
             hoursHint:SetText("Server time, every day you raid. The raid's time is set where most of its members can come.")
         else
-            hoursHint:SetText(string.format("Server time. Without hours you are planned for the guild's time, %s.", Plan.TimeLabel(cfg, nil, true)))
+            hoursHint:SetText(string.format("Server time. The guild raids %s; pick your own hours only if they differ.", guildTime))
         end
 
         local n = Org.WeekNum(type(GetServerTime) == "function" and GetServerTime() or time())

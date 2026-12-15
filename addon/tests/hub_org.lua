@@ -114,8 +114,8 @@ for i, t in ipairs(bad) do check(Org.Validate(rec(t)) == nil, "out of range #" .
 local many = {}
 for i = 1, 21 do many[Org.KeyOfDays(Org.Today() + i)] = "N" end
 check(Org.Validate(rec({ d = many })) == nil, "more than 20 dates")
-check(select(2, Org.Validate(rec({ r = "T" }))) == "second role", "tank without a second role is refused")
-check(select(2, Org.Validate(rec({ r = "H" }))) == "second role", "healer without a second role is refused")
+check(Org.Validate(rec({ r = "T" })), "a tank alone is fine since 2026-12-15 (the form warns)")
+check(Org.Validate(rec({ r = "H" })), "a healer alone is fine")
 check(Org.Validate(rec({ r = "D" })), "damage alone is fine")
 -- Raid hours (admin, 2026-12-15): "FFTT" server time, past midnight allowed; odd ones are dropped, the sign-up stays.
 check(Org.Validate(rec({ h = "1823" })).h == "1823" and Org.Validate(rec({ h = "2002" })).h == "2002", "hours kept")
@@ -155,8 +155,8 @@ myLevel = 57
 local ok, why = Org.Save({ r = "TD", s = 1, n = 2, w = "WWNNNNN" })
 check(ok == nil and why:find("Sign%-up opens at level 58"), "level 57 cannot save")
 myLevel = 60
-ok, why = Org.Save({ r = "T", s = 1, n = 2, w = "WWNNNNN" })
-check(ok == nil and why:find("second role"), "tank alone cannot save")
+ok, why = Org.Save({ r = "T", s = 1, n = 2, w = "WWNNNNN", b = "Nobody Here" })
+check(ok == nil and why:find("not on the guild"), "a tank alone may save (refused here only for the buddy)")
 ok, why = Org.Save({ r = "TD", s = 1, n = 2, w = "WWNNNNN", b = "Nobody Here" })
 check(ok == nil and why:find("not on the guild"), "unknown buddy")
 check(Org.StatusLine() == "Not signed up yet.", "status before saving")
@@ -205,7 +205,7 @@ bc("Ann Tester", 60, rec({ at = NOW - 500, r = "D" }))
 check(AmazingHub.db.org.signups["Ann Tester-Realm"].rec.r == "TD", "an older sign-up does not replace a newer one")
 bc("Ann Tester", 60, rec({ at = NOW - 50, r = "D" }))
 check(AmazingHub.db.org.signups["Ann Tester-Realm"].rec.r == "D", "the newest wins")
-bc("Ann Tester", 60, rec({ r = "T" }))
+bc("Ann Tester", 60, rec({ r = "TT" }))
 check(AmazingHub.db.org.signups["Ann Tester-Realm"].rec.r == "D", "an invalid sign-up changes nothing")
 
 -- A 0.8.0-shaped record without org changes nothing.

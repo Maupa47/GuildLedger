@@ -180,4 +180,21 @@ BugSack. A week with sign-ups (at least one 10 fills) and, for RW-5 to RW-9, no 
 | RW-19 | the same as before: a member on pack 0.10.0 in the guild | still sees the published plan in This week (at the guild's time) and can answer; their sign-up is relayed as before |
 | RW-20 | BugSack during all of the above | no new Lua error |
 
+Result: all features work (admin, 2026-12-15, on the 0.11.0 build installed with install.ps1 -Copy). Seen beside it:
+Planning's sign-up list ran each "Status" text into the next rows, unreadable (screenshot). The admin also asked for
+the guild's time to show as 20:00 to 23:00 and a warning instead of a refusal for a tank or healer with one role:
+fixed, re-checks in RW2. The rows with a 0.10.0 client (RW-19) need a second PC and were not reported separately.
+
+## Raids RW2: the guild's hours in the sign-up, one role with a warning, a readable sign-up list (2026-12-15)
+
+`powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -Copy`, restart the game, BugSack on.
+
+| # | Do | Expect |
+|---|---|---|
+| RW2-1 | A: Raids > Organisation > My sign-up, "I can raid from" | the first choice reads "20:00 to 23:00" (no longer "the guild's time"); with it chosen the line below says "Server time. The guild raids 20:00 to 23:00; pick your own hours only if they differ." |
+| RW2-2 | A: roles: click only **Tank** (or only **Healer**) | a gold line "Only one role: you get a raid seat less often. A second role raises your chances."; **Save** works and the sign-up is received by an officer |
+| RW2-3 | A: click **Damage** as well | the gold line goes back to the plain hint "… Tanks and healers: a second role gives you more seats." |
+| RW2-4 | B: Raids > Organisation > Planning, the list of sign-ups | each "Status" sits in its own row: "signed up 04.12" (and lead or guest words) on top, "seated 1, came 0, yes 1, no 0 (late 0), no-show 1" below it; rows with a long status are taller, nothing overlaps |
+| RW2-5 | BugSack during all of the above | no new Lua error |
+
 Result: (pending)

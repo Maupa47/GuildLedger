@@ -68,7 +68,7 @@ A guild window with:
   members' dots: round or square, size, outline, a colour per class; *Chat → Guild chat* sets the tag others see
   in front of your guild chat lines ("My own tag"); *Interface → UI scale* from 60 % to 140 %.
 - **Raids** (*Raids → Organisation*); the whole evening step by step: `RAID_GUIDE.md`:
-  - *My sign-up*: your roles in order (tank and healer need a second role), the raids you want, how many nights a
+  - *My sign-up*: your roles in order (a tank or healer with no second role is warned: fewer seats), the raids you want, how many nights a
     week, your week (click a day: Want, Can, Backup only, No) and single dates for the next six weeks, and from which hour to which hour you can raid (one window for all
     days; empty = the guild's time). **Save**.
     The line under it says when an officer received it. Each of your characters has its own sign-up; from level 58.

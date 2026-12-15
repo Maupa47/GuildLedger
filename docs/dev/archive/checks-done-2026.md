@@ -1104,3 +1104,27 @@ release (RV2 excepted: note what you see).
 
 Result: RV1 to RV6 all passed (admin, 2026-12-15: "all tests passed", on the `release/0.10.0` build; RV1:
 "Amazing Hub 0.10.0, GuildLedger 0.10.0, client 1.60.1.71427").
+
+## Loot L7: rolls in the loot history, disenchanter and bank lists for the guild (2026-12-15)
+
+An officer (master looter) and at least one raider, both with the new pack:
+`powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -Copy`, restart the game, `/console scriptErrors 1` or
+BugSack. A raid group with master loot.
+
+| # | Do | Expect |
+|---|---|---|
+| L7-1 | officer: Loot > Rules, SETTINGS FOR OFFICERS | "The next two are saved on this PC only" (proves the new build); no "Disenchanter:" or "Bank character:" field any more; two new parts DISENCHANTERS and BANK CHARACTERS, each with a name box and **Add**; "List items from:" is still there |
+| L7-2 | officer: type a guild member's name under DISENCHANTERS (pick it from the list), **Add**; add a second one; add a bank character | the names are listed with **Remove** |
+| L7-3 | another officer: Loot > Rules | the same names, without doing anything (they travel with the points) |
+| L7-4 | master looter: an item nobody answers for → **Disenchant** | the item goes to the first disenchanter **who is in the raid**; with the first one not in the group, the second one gets it |
+| L7-4b | master looter: remove from the raid (or take off the list) every disenchanter, then an item nobody answers for → **Disenchant** | nothing is given; chat says "Nobody on the guild's disenchanter list is in the raid: nothing was given." |
+| L7-5 | master looter: an item nobody answers → **To the guild bank** | goes to the bank character on the list who is in the raid, else to the first (queued for trade) |
+| L7-6 | announce an item; two or three raiders answer main or off spec; award it | as before: the winner gets it, points as before |
+| L7-7 | a raider (not the master looter): Loot > History, click that item | a small window: the item, "N answered. Given to <winner>.", a line "The winner: main spec first, then the most points, then the roll.", then "<name>, main spec, 87 (won)", "…, off spec, …" (main spec answers first); a player who answered and then passed is not listed |
+| L7-8 | the master looter: the same click | the same list, in the order the winner was picked |
+| L7-9 | **Item card** in that window; and click an older item (from before this pack) | the item card opens as before |
+| L7-10 | the same as before: a raider on pack 0.10.0 | can answer and gets the item as before |
+| L7-11 | BugSack during all of the above | no new Lua error |
+
+Result: all passed (admin, 2026-12-15: "otherwise all features work", on the 0.11.0 build installed with
+install.ps1 -Copy). L7-10 (a raider on 0.10.0) needs a second PC and was not reported separately.

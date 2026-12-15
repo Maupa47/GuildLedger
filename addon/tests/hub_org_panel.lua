@@ -124,7 +124,9 @@ panel = obj(nil, "Panel")
 AmazingHub:CreateOrgPanel(panel)
 check(find("Save").shown, "the form at level 60")
 find("Healer").scripts.OnClick()
+check(findText("Only one role: you get a raid seat less often"), "a healer alone is warned")
 find("Damage").scripts.OnClick()
+check(not findText("Only one role") and findText("a second role gives you more seats"), "two roles: the plain hint")
 check(find("1 · Healer") and find("2 · Damage"), "roles show their order")
 local days = {}
 for _, o in ipairs(all) do
@@ -152,10 +154,10 @@ check(dateBtn.label.text == "24.12 W" and dateBtn.selected, "a date override is 
 local fromDD, toDD
 for _, o in ipairs(all) do
   local opts = rawget(o, "options")
-  if opts and opts[1] and opts[1].text == "the guild's time" then fromDD = o end
+  if opts and opts[1] and opts[1].text == "20:00 to 23:00" then fromDD = o end
   if opts and opts[1] and opts[1].text == "00:00" and #opts == 24 then toDD = o end
 end
-check(fromDD and toDD and fromDD.value == -1 and findText("planned for the guild's time"), "hours: the guild's time at first")
+check(fromDD and toDD and fromDD.value == -1 and findText("The guild raids 20:00 to 23:00"), "hours: the guild's time, by its hours, at first")
 fromDD.onSelect(fromDD, 18)
 check(toDD.value == 21, "from 18:00: to 21:00 (a raid's length) at first")
 toDD.onSelect(toDD, 1)

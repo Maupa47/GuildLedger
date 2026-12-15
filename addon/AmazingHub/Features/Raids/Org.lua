@@ -160,7 +160,7 @@ function Org.Validate(rec)
     for i = 1, #r do
         if r:find(r:sub(i, i), i + 1, true) then return nil, "roles" end
     end
-    if #r == 1 and r ~= "D" then return nil, "second role" end   -- decision 2
+    -- A tank or healer alone is fine since 2026-12-15 (admin; decision 2 asked for a second role): the form warns.
     if rec.l ~= nil and rec.l ~= true then return nil, "lead" end
     if not whole(rec.s, 1, 7) then return nil, "raids" end
     if not whole(rec.n, 1, 7) then return nil, "nights" end
@@ -526,7 +526,6 @@ function Org.Save(fields)
         f = math.min(Org.SignedAt(db.mine[key]) or now, now),
     }
     if type(rec.r) ~= "string" or rec.r == "" then return nil, "Pick at least one role." end
-    if #rec.r == 1 and rec.r ~= "D" then return nil, "Tanks and healers name a second role too." end
     if not rec.s or rec.s < 1 then return nil, "Tick at least one raid." end
     if rec.b ~= nil and rec.b ~= "" then
         local found = Org.FindMember(rec.b)

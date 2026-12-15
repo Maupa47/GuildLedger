@@ -143,6 +143,8 @@ RAIDS
 - Raids last 3 hours now (were 2). In My sign-up you can say from which hour to which hour you can raid; each
   raid starts at the hour most of its players can come, and your raid card shows that time.
 - Every Thursday the Raid News card asks whether your raid sign-up is still right: Still right, or Open.
+- Tanks and healers may sign up with that one role; the form says a second role gets you a seat more often.
+- Planning's sign-up list: the status no longer runs into the next row.
 - Officers: in Draft, "keep this raid as it is" keeps a raid with its players while Propose again plans the rest.
 - Officers: before publishing a changed week, the dialog lists who is moved, no longer seated or newly seated.
 - Officers: a raid's card says when all its players could stay longer.

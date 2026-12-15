@@ -301,7 +301,7 @@ function AmazingHub:CreateOrgPlanning(frame)
             local status = e.status ~= "" and (lead ~= "" and (e.status .. ", " .. lead) or e.status) or lead
             local Night = AmazingHub.OrgNight
             local counts = Night and Night.Line(e.key) or ""
-            if counts ~= "" then status = status ~= "" and (status .. "; " .. counts) or counts end
+            if counts ~= "" then status = status ~= "" and (status .. "\n" .. counts) or counts end
             local signed = Org.SignedAt(e.rec)
             if signed then
                 local _, mo, dy = Org.CivilFromDays(math.floor(signed / 86400))
@@ -309,11 +309,14 @@ function AmazingHub:CreateOrgPlanning(frame)
                 status = status ~= "" and (since .. "; " .. status) or since
             end
             local vals = { e.name, e.cls, table.concat(roles, " > "), table.concat(sizes, ", "), tostring(e.rec.n), e.week, status }
+            local rowH = ROW_H   -- a row is as tall as its longest cell: the status runs to two or three lines (admin, 2026-12-15)
             for col, fs in ipairs(r.cells) do
                 fs:ClearAllPoints()
                 fs:SetPoint("TOPLEFT", fs.x, -yy)
                 fs:SetText(vals[col])
                 fs:Show()
+                local h = fs.GetStringHeight and fs:GetStringHeight()
+                if type(h) == "number" and h + 6 > rowH then rowH = math.ceil(h) + 6 end
             end
             r.button:ClearAllPoints()
             r.button:SetPoint("TOPLEFT", r.button.x, -yy + 2)
@@ -330,7 +333,7 @@ function AmazingHub:CreateOrgPlanning(frame)
             else
                 r.button:Hide()
             end
-            yy = yy + ROW_H
+            yy = yy + rowH
         end
         for i = #entries + 1, #rows do
             for _, fs in ipairs(rows[i].cells) do fs:Hide() end

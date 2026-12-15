@@ -10,14 +10,14 @@ The exact global reads and writes come from the compiled code (`test_compat.py`)
 ### GuildLedger
 
 - Interface: `16001`
-- Version: `0.10.0`
+- Version: `0.11.0`
 - SavedVariables: `GuildLedgerDB`
 - files loaded: 13 (0 XML)
 
 ### AmazingHub
 
 - Interface: `16001`
-- Version: `0.10.0`
+- Version: `0.11.0`
 - SavedVariables: `AmazingHubDB`
 - OptionalDeps: `GuildLedger, AmazingHubDev`
 - files loaded: 194 (0 XML)
@@ -1453,17 +1453,17 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Raids/OrgNight.lua:256 (frame script)
 - AmazingHub/Features/Raids/OrgPanel.lua:100 (frame script)
 - AmazingHub/Features/Raids/OrgPanel.lua:185 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:246 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:305 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:336 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:341 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:343 (timer)
-- AmazingHub/Features/Raids/OrgPanel.lua:345 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:363 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:370 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:375 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:507 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:520 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:247 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:307 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:338 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:343 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:345 (timer)
+- AmazingHub/Features/Raids/OrgPanel.lua:347 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:365 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:372 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:377 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:518 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:531 (frame script)
 - AmazingHub/Features/Loot/LootScreens.lua:215 (hook body)
 - AmazingHub/Features/Loot/LootScreens.lua:217 (hook body)
 - AmazingHub/Features/Loot/LootScreens.lua:265 (frame script)
