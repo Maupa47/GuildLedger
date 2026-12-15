@@ -139,6 +139,7 @@ had open and this file did not list:
 |---|---|
 | Rounds OF (sign-ups and draft) and PS (points between officers) | docs/dev/checks/raids.md, docs/dev/checks/loot.md |
 | All officers must update together: an officer on 0.11.0 who changes a loot setting still sends their whole list of points and overwrites the others on 0.11.0; clients of 0.12.0 merge it and lose nothing | PS-8 |
+| A loot setting changed by an officer on 0.11.0 may not reach the officers on 0.12.0 (its revision counter is too low); change it again on 0.12.0. Tried on this PC with the real code of both versions: points stay, no error | RX8 |
 | Points that were already overwritten on every officer's PC do not come back; an officer corrects them by hand (Loot > Points) | known limit |
 | Only the balances catch up. The list of point movements and the loot history have no catch-up: who was offline does not see those lines | known limit |
 | Two officers who each missed a different award of the same player: the row with more earned and spent wins, the other award is missing from it | known limit; correct by hand |

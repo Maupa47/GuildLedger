@@ -16,7 +16,9 @@ and the loot council vote run in a raid.
 `Earning`, `Applying`, `PayingOnce`, `PayingTonight`, `Rows`, `Synced`), and Roster's `Names` and Crafts' `ItemCard`
 where they add to a loot screen. Since 2026-12-15: `LootMaster` asks `LootPack.Pick`/`Missing` for the disenchanter and
 bank character and keeps the rolls (`HeardRollsFor`, `OwnRollsFor`) on the history entry; `LootWindow`'s history row
-calls `LootScreens.ShowRolls`. Tests: `hub_loot_hooks.lua` (on the whole hub).
+calls `LootScreens.ShowRolls`. Since 2026-12-16: `Points:OnSync` hands the action `rows` to `PointsSync.OnRows`; `PointsSync` joins
+the raid organisation's digest (`Org.DigestParts`, `Org.DigestChecks`, `Org.Answerers.pts`); `LootAlts.Separate` sends the alt's row with
+`PointsSync.SendRows`. Tests: `hub_loot_hooks.lua` (on the whole hub).
 
 **Saved data** (in `AmazingHubDB`, per guild unless said): `lootHistory`, `lootMaster`, `points`, `lootPrios`,
 `guildWishlists`, `wishlists`, `softRes` (with `softRes.distributed`), `raidDrops`. Settings: `packLoot`, `lootRuleAt`,
@@ -39,7 +41,8 @@ stay in the code (decision 5 of 2026-12-01).
   pool's config (`points.config`) and travel with the points snapshot. An officer on an older pack replaces the whole
   config with their own snapshot and drops them, so they are always read with a fallback to `LP.DEFAULTS` (`LP.Get`).
 - The guild's points are merged, never replaced (`Points:MergeStandings`; admin, 2026-12-16): per player the row with more
-  earned and spent wins; only a press on Sync decides ties. A changed setting travels without points. Officers compare
+  earned and spent wins (with a fixed price both only grow: an undo adds to earned, a decay to spent; code that ever
+  lowers one breaks this rule); only a press on Sync decides ties. A changed setting travels without points. Officers compare
   their lists in the `org` digest (`pts`) and send each other what is missing (`PointsSync.lua`, action `rows`,
   `shared/schema.md` 5b). EPGP and named cores (both hidden) are still replaced whole. Not caught up: the list of movements, the loot history.
 - An item nobody asked for has no automatic destination (`LootRule:ExceptionFor` answers nil): the master looter decides

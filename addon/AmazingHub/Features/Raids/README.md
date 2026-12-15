@@ -13,7 +13,8 @@ cores, raiders, attendance, readiness and raid tools, and a card on the screen w
 `RaidNews.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): `DataCollector:GetBroadcastData` ends with `Org.Broadcasting`,
-`StoreReceivedData` hands over to `Org.Storing`, `CommSystem:_Answer` ends with `Org.Answered`, `Calendar:GetUpcoming`
+`StoreReceivedData` hands over to `Org.Storing`, `CommSystem:_Answer` ends with `Org.Answered`, `CommSystem:FullSync` (the Sync
+button) calls `Org.SyncNow`, `Calendar:GetUpcoming`
 with `OrgPlan.Upcoming`; `CompanionImport:CanInvite` asks `OrgNight.CanInvite` first. `RaidFixes`: `Core/Compat.lua`'s
 tooltip reads call `Readable`, `TradePartner` `WholeName`; `LootMaster`'s trade events hand over to `TradeShow` and
 `TradeAccepted`. Tests: `hub_raids_hooks.lua` (on the whole hub).

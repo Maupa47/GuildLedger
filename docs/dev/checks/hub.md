@@ -225,6 +225,9 @@ Stop at the first check that differs and do not release.
 | RX3 | B: Raids > Organisation > My sign-up, change a night, Save; the officer looks in Planning. Then A changes a night and adds a second name to raid with | both changes show within a minute; B's hub shows no error |
 | RX4 | The officer: Loot > Points: Award 1 point to the other character (Reason "Other (type it)", text: test), then Charge 1 | the other character sees +1 within a minute, then the old balance |
 | RX5 | A (officer): Leadership > Addons and look | B's line says "not known (pack 0.11.0)" |
-| RX6 | Both: `/amazing errors` | no new error; the known "result 9" and "tried UNKNOWN()" lines (OPEN.md section 2) do not count |
+| RX7 | A (officer): Loot > Points > Account settings: change "Off spec pays", save; then set it back | B's points are all as before; B's Loot > Rules shows the number; no error on B |
+| RX8 | only if B is an officer: B changes "Off spec pays", saves | A's points are all as before. A may keep the old number (known: the officer must update); set it back on A |
+| RX9 | A (officer): Raids > Organisation > Planning, **Edit** beside B, change a day, Save | A sees the change; B's own My sign-up still shows the old one (known) and no error |
+| RX6 | Last, both: `/amazing errors` | no new error; the known "result 9" and "tried UNKNOWN()" lines (OPEN.md section 2) do not count |
 
 Result: (pending)

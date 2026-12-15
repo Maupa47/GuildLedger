@@ -1,6 +1,6 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - raid organisation, officers correct sign-ups (Amazing Forever Guild Pack 0.12.0; our own file)
---   Admin, 2026-12-16: an officer may change a member's sign-up ("if they fucked up signup") and take a member out of
+--   Admin, 2026-12-16: an officer may change a member's sign-up (when they got it wrong) and take a member out of
 --   the sign-up. It is an ordinary sign-up with a newer time and the officer's name in `x`, passed on as officers pass
 --   sign-ups on already (domain "org", action "relay", shared/schema.md 5b), so older officers take it too. The
 --   member's own hub adopts it, says on "My sign-up" who changed it, and from then on sends the changed one. The newest

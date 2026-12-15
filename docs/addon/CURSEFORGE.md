@@ -125,7 +125,8 @@ Known limits:
 
 Members' guild chat is shared only with the guild's own officers' collectors, which archive it for the guild.
 Positions on the world map are shared only with guild members looking at the same zone and are never stored.
-A raid sign-up (roles, raids, the nights and hours that suit you) is shared with your guild's members and officers, and the
+A raid sign-up (roles, raids, the nights and hours that suit you, whom you would like to raid with, competitive or relaxed) is shared
+with your guild's members and officers; an officer can correct or remove it, and you see who did. The
 officers' collectors keep it for the guild so it survives updates; withdraw it at any time.
 The hub tells your guild whether DBM or BigWigs runs (with its version) and which look you use, so officers can help before
 a raid; no other addon is named.

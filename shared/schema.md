@@ -145,16 +145,17 @@ disk, no chat output). New kinds (map, link) must add their row here before code
 These go through the **hub's** channel (prefix `AMAZINGHUB`, `SyncService:Publish`: LibSerialize, LibDeflate,
 230-byte chunks 0.1 s apart through ChatThrottleLib), not through `Comms.lua`. Sizes measured in
 docs/dev/archive/ORG_AUDIT.md item 4. Over GUILD (WoW: Forever has no officer addon channel): every member's hub
-receives the bytes, only officers act on `relay`. Every row is sent since O5. `cfg` and
+receives the bytes, only officers store a `relay`; since 0.12.0 a member's client also takes an officer's change of its
+own sign-up from it (`x`, section 8). Every row is sent since O5. `cfg` and
 `leads` are accepted only from officers (SyncService's officer check and Org.lua's own).
 
 | Kind | Sender | When | Priority | Worst case, whole guild |
 |---|---|---|---|---|
-| `org` field in the member data `BC` (no new kind; O2) | each character with a sign-up | with its member broadcast: every 300 s, on a save, when answering a request (≥ 120 s apart) | BULK | +1 chunk per broadcast (≈ 75 B on the wire; ≈ 120 B with three names to raid with, 0.12.0); 110 raiders ≤ 22 extra/min; 1 000 signed up ≤ 200/min |
+| `org` field in the member data `BC` (no new kind; O2) | each character with a sign-up | with its member broadcast: every 300 s, on a save, when answering a request (≥ 120 s apart) | BULK | +1 chunk per broadcast (≈ 75 B on the wire; ≈ 120 B with three names to raid with, 0.12.0; `m` + 5 B, `x` + the officer's name, only on a sign-up an officer changed); 110 raiders ≤ 22 extra/min; 1 000 signed up ≤ 200/min |
 | `setup` field in the member data `BC` (no new kind; 0.12.0, admin 2026-12-15): `{ l = "c"\|"m" (Classic or Modern look), a = { dbm = version, bw = version } }`; `a` empty = neither DBM nor BigWigs runs, `a` or `setup` missing = not known; a version ≤ 24 printable characters; nothing about any other addon | every client | with its member broadcast, as `org` | BULK | ≈ 30 B, no chunk of its own; older clients keep it unread |
 | `seen` receipt (O2) | officers | at most once a minute per officer, only when sign-ups new to it were stored; ≤ 20 keys per message | BULK | 1–2 messages per officer per minute; 5 officers ≤ 10/min; usually 0 |
 | `relay` sign-ups (O2) | officers | after answering a request for data (`CommSystem:_Answer`, ≥ 120 s apart), at most every 10 min per officer; only sign-ups stored in the last 3 days, ≤ 60 per message | BULK | 60 sign-ups ≈ 2 KB ≈ 9 chunks; 5 officers ≤ 5 relays per 10 min |
-| `digest` (O3) | officers | with their answer to a request for data (`_Answer`, ≥ 120 s apart per officer), with the relay | BULK | 1 message (revisions of `cfg` and `leads`, count and checksum of sign-ups); 5 officers ≤ 2.5/min |
+| `digest` (O3) | officers | with their answer to a request for data (`_Answer`, ≥ 120 s apart per officer), with the relay | BULK | 1 message (revisions of `cfg` and `leads`, count and checksum of sign-ups); 5 officers ≤ 2.5/min. Since 0.12.0 (admin, 2026-12-16) also 6 s after the officer's own press on Sync, ≤ 1 per 30 s per officer |
 | `want` (O3) | a client missing what a digest names (`su` = sign-ups: officers only) | 1–5 s after the digest, not when it heard the same `want` or the answer meanwhile; the same thing ≤ 1 per 5 min per client | BULK | ~20/min at most (bounded by logins); usually one per digest that names something new |
 | `cfg`, `leads` (O3) | officers | on change; as the answer to a `want`: 1–5 s later, by one officer (the others stand down when they hear it), the same thing ≤ 1 per minute per officer | NORMAL | 1–2 messages each |
 | `relay` with `all` (O3) | officers | the answer to a `want su`: every sign-up held, ≤ 60 per message, ≤ 1 per minute per officer | BULK | 110 sign-ups ≈ 2 messages of ≈ 9 chunks |
