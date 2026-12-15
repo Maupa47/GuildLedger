@@ -1114,6 +1114,9 @@ function AmazingHub:RefreshLootPanel(content, countText, header)
             self:SetBackdropColor(self.bg.r, self.bg.g, self.bg.b, self.bg.a or 0.4)
         end or nil)
         row:SetScript("OnMouseUp", entry.itemLink and function() -- Amazing Hub: the item's card
+            -- the answers and rolls first when they were kept (admin, 2026-12-15); the card is one click on
+            local LS = AmazingHub.LootScreens
+            if LS and LS.ShowRolls and LS.ShowRolls(entry) then return end
             local id = tonumber(entry.itemLink:match("item:(%d+)"))
             if id and AmazingHub.ItemCard then AmazingHub.ItemCard.Show(id) end
         end or nil)

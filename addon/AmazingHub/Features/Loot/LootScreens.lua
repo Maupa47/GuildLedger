@@ -385,6 +385,80 @@ function LS.RollFrame(lm)
     end
 end
 
+----------------------------------------------------------------------
+-- An item's answers and rolls (admin, 2026-12-15): clicking an item in Loot > History shows who answered main or
+-- off spec and what they rolled, for everybody. The entry's `rolls` come from LootMaster (HeardRollsFor,
+-- OwnRollsFor).
+----------------------------------------------------------------------
+LS.ANSWER_NAMES = { MS = "main spec", OS = "off spec", PASS = "pass" }
+
+-- The lines of an entry's rolls (pure), or nil when it has none: "1. Ann, main spec, 87 (won)".
+function LS.RollLines(entry)
+    local rolls = type(entry) == "table" and entry.rolls
+    if type(rolls) ~= "table" or #rolls == 0 then return nil end
+    local lines = {}
+    for i, r in ipairs(rolls) do
+        if type(r) == "table" and type(r.n) == "string" then
+            local answer = LS.ANSWER_NAMES[r.k] or tostring(r.k or "?")
+            local won = entry.player and (r.n == entry.player or r.n:match("^[^-]+") == entry.player) and " (won)" or ""
+            lines[#lines + 1] = string.format("%d. %s, %s%s%s", i, r.n, answer,
+                type(r.r) == "number" and (", " .. r.r) or "", won)
+        end
+    end
+    return #lines > 0 and lines or nil
+end
+
+local rollsFrame
+function LS.ShowRolls(entry)
+    local lines = LS.RollLines(entry)
+    if not lines then return false end
+    if not rollsFrame then
+        local WHITE, W, PAD = "Interface\\Buttons\\WHITE8x8", 360, 12
+        local f = CreateFrame("Frame", "AmazingHubLootRolls", UIParent, "BackdropTemplate")
+        f:SetSize(W, 200)
+        f:SetPoint("CENTER")
+        f:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = UI:Edge(f) })
+        f:SetBackdropColor(C.popup.r, C.popup.g, C.popup.b, 1)
+        UI:StylePopup(f)
+        f:SetFrameStrata("DIALOG")
+        f:SetClampedToScreen(true)
+        f:EnableMouse(true)
+        f:SetMovable(true)
+        f:RegisterForDrag("LeftButton")
+        f:SetScript("OnDragStart", f.StartMoving)
+        f:SetScript("OnDragStop", f.StopMovingOrSizing)
+        table.insert(UISpecialFrames, "AmazingHubLootRolls")
+        local close = UI:CreateCloseButton(f)
+        close:SetPoint("TOPRIGHT", -6, -6)
+        close:SetScript("OnClick", function() f:Hide() end)
+        f.title = UI:CreateText(f, "", 14, C.text.r, C.text.g, C.text.b)
+        f.title:SetPoint("TOPLEFT", PAD, -PAD)
+        f.title:SetWidth(W - 2 * PAD - 20)
+        f.title:SetJustifyH("LEFT")
+        f.sub = UI:CreateText(f, "", 11, C.textSoft.r, C.textSoft.g, C.textSoft.b)
+        f.sub:SetPoint("TOPLEFT", PAD, -(PAD + 20))
+        f.body = UI:CreateText(f, "", 12, C.text.r, C.text.g, C.text.b)
+        f.body:SetPoint("TOPLEFT", PAD, -(PAD + 40))
+        f.body:SetWidth(W - 2 * PAD)
+        f.body:SetJustifyH("LEFT")
+        f.body:SetWordWrap(true)
+        f.card = UI:CreateButton(f, "Item card", 110, 22)
+        f.card:SetPoint("BOTTOMLEFT", PAD, PAD)
+        f.pad = PAD
+        rollsFrame = f
+    end
+    local f = rollsFrame
+    f.title:SetText(entry.itemName or entry.itemLink or "?")
+    f.sub:SetText(string.format("%d answered. Given to %s.", #lines, tostring(entry.player or "?")))
+    f.body:SetText(table.concat(lines, "\n"))
+    local id = type(entry.itemLink) == "string" and tonumber(entry.itemLink:match("item:(%d+)"))
+    f.card:SetShown(id ~= nil and AmazingHub.ItemCard ~= nil)
+    f.card:SetScript("OnClick", function() f:Hide(); if id and AmazingHub.ItemCard then AmazingHub.ItemCard.Show(id) end end)
+    f:SetHeight(f.pad * 2 + 40 + math.ceil(f.body:GetStringHeight() or (#lines * 14)) + 12 + 22)
+    f:Show()
+    return true
+end
+
 -- The raid's line for somebody who has too few points, in words (LootMaster:BlockedLine asks this first), or nil.
 function LS.Blocked(name, f, c)
     if type(f) == "table" and f.k == "points" and type(f.min) == "number" then
