@@ -74,11 +74,11 @@ The full sheet, open and answered: [QUESTIONS.md](QUESTIONS.md).
 
 - **Discord server tags:** a bot cannot give Discord's own guild tags; it could reward wearing one with a role. Wanted?
 
-## 7. Releasing 0.9.4 (contains 0.9.1 to 0.9.3)
+## 7. Releasing
 
-In this order: commit and push; deploy the bot (`tools/deploy.ps1`); push the tag `v0.9.4` (the officers' companions then
-update themselves: never before the bot is deployed); upload `dist\Amazing-Forever-Guild-Pack-0.9.4.zip` to CurseForge
-with the changelogs of every version not uploaded yet. All officers update before the first raid.
+Nothing waits: 0.11.0 is out everywhere (2026-12-15). The order for the next one: merge; deploy the bot
+(`tools/deploy.ps1`); push the tag (the officers' companions then update themselves: never before the bot is
+deployed); upload the Pack zip to CurseForge. Details: the skill `release-pack`.
 
 ## 8. Guest mode (built for 0.9.3 on 2026-12-08, not tested in game)
 
@@ -104,7 +104,6 @@ had open and this file did not list:
 | 0.9.6: officers are ranks 0 to 3 | C15 in `docs/dev/TEST_NOW.md` |
 | Community round, the rest | C0 to C18 (checks/discord.md, "Community round 0.7.0"); section 3 lists C9, C13 to C18 |
 | Other addons in game | K-1 to K-7 |
-| Bot on the server is 0.9.0, the GitHub release is v0.9.0: deploy the bot (`tools/deploy.ps1`), then push the tag of the current version so the officers' companions update | `docs/collection/ADMIN.md` |
 | Officers: `/collector invite` for the two officers (the bot needs *Manage Webhooks* in `#gl-ingest`) | ADMIN.md section 3 |
 | Monitoring: `#gl-ops` webhook (`[ops] webhook` is empty) | ADMIN.md section 5 |
 
