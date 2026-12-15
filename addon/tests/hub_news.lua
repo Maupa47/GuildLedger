@@ -1,5 +1,6 @@
 -- The raid news card (addon/AmazingHub/Features/Raids/RaidNews.lua). Synthetic names only. Run by addon/tests/test_hub_raids.py.
 local function check(c, what) if not c then error("FAIL: " .. what, 0) end end
+local level, mine, isGuest
 local seats, officer, setting, db = {}, false, nil, { signups = {} }
 local plan, answers, guests = { raids = {} }, {}, {}
 AmazingHub = { UI = {}, Compat = {}, IsOfficer = function() return officer end, GetSetting = function() return setting end,
@@ -37,5 +38,27 @@ check(#l == 2 and l[1] == "Ann Brook can't make it: Onyxia, Fri 11.12." and l[2]
 N.Commit(s); check(#diff() == 0, "once for officers")
 officer = false; l, s = diff(); N.Commit(s); officer = true
 check(#diff() == 0, "a rank not known yet forgets nothing")
+
+-- The weekly question (admin, 2026-12-15): Thursday on, level 60 guild characters, once per raid week.
+officer, level, mine, isGuest = false, 59, nil, false
+AmazingHub.Org.MyLevel = function() return level end
+AmazingHub.Org.Mine = function() return mine end
+AmazingHub.Guest.Is = function() return isGuest end
+check(#diff() == 0, "under 60: no question")
+level = 60
+l, s, v = diff()
+check(#l == 1 and l[1]:find("not signed up") and v == "mine" and s.still == false, "60 and not signed up: " .. tostring(l[1]))
+mine = { r = "D" }
+l, s = diff()
+check(#l == 1 and l[1]:find("still right") and s.still == true and s.weekly == 1, "signed up: Still right")
+N.Commit(s); check(#diff() == 0, "once a week")
+AmazingHub.OrgPlan.WeeksNow = function() return { 2 } end
+check(#diff() == 1, "again the next week")
+AmazingHub.Org.Today = function() return 99 end
+check(#diff() == 0, "not on Wednesday")
+AmazingHub.Org.Today = function() return 100 end
+isGuest = true; check(#diff() == 0, "not for guests"); isGuest = false
+mine = { off = true }; l = diff(); check(l[1]:find("not signed up"), "withdrawn counts as not signed up")
+
 setting = false; check(not N.On(), "switched off")
 return "ok"

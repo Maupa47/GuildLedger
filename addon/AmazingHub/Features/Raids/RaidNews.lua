@@ -3,6 +3,8 @@
 -- own file, not upstream; admin, 2026-12-09). Also the guild's Discord invitation.
 --   Raiders and guests: a new seat, a changed or lost seat, a seat not answered yet (once per login).
 --   Officers: a seated player who cannot come, a guest waiting to be accepted.
+--   Every level 60 guild character, once a raid week from Thursday on: is the raid sign-up still right (admin,
+--   2026-12-15; in game only).
 -- What was shown is remembered per character when the card is clicked, so nothing is missed by logging out. Never in
 -- combat or during the tour; Settings > Chat switches it off. Nothing goes into chat.
 -- Loads after Guest.lua.
@@ -45,6 +47,25 @@ local function title(raid)
     return Plan.RaidTitle and Plan.RaidTitle(raid) or Plan.raidName(raid.size)
 end
 
+-- The weekly question (admin, 2026-12-15): from Thursday on (the raid week's second day), once per raid week and
+-- character, every guild character at the seat level. Returns the line and whether "Still right" fits, or nil.
+News.WEEKLY_FROM = 2   -- the raid week's day: 1 = Wednesday (the reset), 2 = Thursday
+function News.Weekly(m)
+    local level = Org.MyLevel and Org.MyLevel() or 0
+    local cfg = Org.Cfg and Org.Cfg()
+    if level < ((cfg and cfg.seatLevel) or 60) then return nil end
+    local G = AmazingHub.Guest
+    if G and G.Is and G.Is() then return nil end   -- guests: not of the guild
+    local week = Plan.WeeksNow()[1]
+    local first = select(2, Org.WeekKeys(week))
+    if type(first) ~= "number" or Org.Today() < first + News.WEEKLY_FROM - 1 or m.weekly == week then return nil end
+    local mine = Org.Mine and Org.Mine()
+    if type(mine) == "table" and not mine.off then
+        return "Weekly check: is your raid sign-up still right? Press Still right, or Open to change it.", true, week
+    end
+    return "Weekly check: you are not signed up for raids. Press Open to sign up.", false, week
+end
+
 -- The lines to show, and the state to remember once they were seen. view = the screen the Open button opens.
 function News.Diff()
     local m = memory()
@@ -79,6 +100,11 @@ function News.Diff()
     end
     table.sort(lost)
     for _, t in ipairs(lost) do lines[#lines + 1] = t end
+    local weekly, still, week = News.Weekly(m)
+    if weekly then
+        if #lines == 0 then view = "mine" end
+        lines[#lines + 1] = weekly
+    end
     if officer() then
         local mine, more = #lines, {}
         local function tell(id, text)
@@ -111,7 +137,7 @@ function News.Diff()
         if mine == 0 and #more > 0 then view = "planning" end
     end
     if not officer() then seen = m.seen end   -- the rank may not be known yet
-    return lines, { seats = seats, seen = seen, asked = asked }, view
+    return lines, { seats = seats, seen = seen, asked = asked, weekly = week, still = still }, view
 end
 
 -- The player has seen it.
@@ -119,6 +145,7 @@ function News.Commit(state)
     local m = memory()
     if not (m and state) then return end
     m.seats, m.seen = state.seats, state.seen
+    if state.weekly then m.weekly = state.weekly end
     for id in pairs(state.asked) do reminded[id] = true end
 end
 function News._Reset() reminded = {} end
@@ -166,6 +193,14 @@ local function build()
         local function select() local p = AmazingHub.OrgPanelFrame; if p and p.SelectView then p.SelectView(view) end end
         if Compat.After then Compat.After(0.1, function() AmazingHub:SafeCall(select) end) else select() end
     end)
+    -- the weekly question's answer: the sign-up is saved again as it is (Org.StillRight)
+    f.still = UI:CreateButton(f, "Still right", 110, 24)
+    f.still:SetPoint("BOTTOM", 0, PAD)
+    f.still:SetScript("OnClick", function()
+        f:Hide()
+        News.Commit(f.state)
+        if Org.StillRight then AmazingHub:SafeCall(Org.StillRight) end
+    end)
     f.ok = UI:CreateButton(f, "OK", 110, 24)
     f.ok:SetPoint("BOTTOMRIGHT", -PAD, PAD)
     f.ok:SetScript("OnClick", function() f:Hide(); News.Commit(f.state) end)
@@ -190,6 +225,7 @@ function News.Check()
     for i = 1, math.min(#lines, News.LINES) do shown[i] = lines[i] end
     if #lines > News.LINES then shown[#shown + 1] = string.format("and %d more.", #lines - News.LINES) end
     card.state, card.view = state, view
+    card.still:SetShown(state and state.still and true or false)
     card.body:SetText(table.concat(shown, "\n"))
     card:SetHeight(PAD * 2 + 24 + math.ceil(card.body:GetStringHeight() or 14) + 12 + 24)
     card:Show()
