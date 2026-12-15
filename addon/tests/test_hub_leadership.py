@@ -3,7 +3,9 @@ Split from test_hub.py in cleanup C4a; shared helpers and the hub-wide tests sta
 
 from __future__ import annotations
 
-from test_hub import HUB, _luajit
+from pathlib import Path
+
+from test_hub import HUB, _luajit, _run_lua
 
 
 def test_rank_arrows_only_below_your_own_rank():
@@ -24,3 +26,8 @@ def test_rank_arrows_only_below_your_own_rank():
     end)()""")
     # rank 2 (you) may move 3 down, 4 and 5 up; 3 cannot go up to your rank; 5 is the lowest: no demote
     assert out == "0 1 2 3D 4PD 5P falsefalse"
+
+
+def test_officers_see_raid_addons_and_the_look():
+    """Admin, 2026-12-15 (hub_setup.lua): who runs DBM or BigWigs, and how many wear Classic or Modern."""
+    assert _run_lua(_luajit(), Path(__file__).with_name("hub_setup.lua"), HUB) == "ok"

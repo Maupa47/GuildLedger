@@ -740,6 +740,8 @@ function DataCollector:GetBroadcastData()
         -- clearing it reaches the receivers' key-by-key merge too
         chatTag = AmazingHub.ChatTag and (AmazingHub.ChatTag.Mine()) or nil,
         chatTagOff = AmazingHub.ChatTag and AmazingHub.ChatTag.Off(),
+        -- Amazing Hub: which raid addon runs, Classic or Modern (Features/Leadership/PlayerSetup.lua)
+        setup = AmazingHub.PlayerSetup and AmazingHub.PlayerSetup.Mine() or nil,
     }
 
     -- Serialize gear with just essential info

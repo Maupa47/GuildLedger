@@ -124,3 +124,8 @@ def test_classic_look_on_the_real_widgets():
     Classic style's own step run after everything the factory does (hub_classic.lua; cleanup C4b, Style)."""
     lj = _luajit()
     assert _run_lua(lj, Path(__file__).with_name("hub_classic.lua"), HUB) == "ok"
+
+
+def test_modern_looks_colours_can_be_chosen_and_stay_readable():
+    """Admin, 2026-12-15 (hub_colours.lua): UI/Style/ModernColours.lua."""
+    assert _run_lua(_luajit(), Path(__file__).with_name("hub_colours.lua"), HUB) == "ok"

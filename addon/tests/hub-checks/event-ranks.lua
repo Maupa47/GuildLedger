@@ -207,4 +207,18 @@ for _, order in ipairs({ { o2, e2 }, { e2, o2 } }) do
   check(AmazingHub.db.settings.officerMaxRank == 2, "the real officer change holds whatever arrives first")
 end
 
+-- ── 6. Amazing Hub: ranks 0 to 3 are the officers; a rank 3 officer creates events, a rank 4 does not ──
+ROSTER[#ROSTER + 1] = { "Three", 3 }
+ROSTER[#ROSTER + 1] = { "Four", 4 }
+client("Three")
+AmazingHub.db.settings.officerMaxRank = 3
+check(AmazingHub:IsOfficer() and AmazingHub:MayCreateEvents(), "a rank 3 officer creates events")
+client("Four")
+AmazingHub.db.settings.officerMaxRank = 3
+check(not AmazingHub:MayCreateEvents(), "rank 4 is no officer and creates none")
+client("Mem")
+AmazingHub.db.settings.officerMaxRank = 3
+check(SS:Validate(env("create"), "Three", "GUILD"), "and the guild's clients take the rank 3 officer's event")
+check(not SS:Validate(env("create"), "Four", "GUILD"), "but not a rank 4 member's")
+
 print(string.format("event-ranks: %d checks passed", checks))

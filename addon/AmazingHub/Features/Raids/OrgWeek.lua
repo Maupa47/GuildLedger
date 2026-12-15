@@ -44,6 +44,9 @@ end
 Plan.RaidTitle = raidTitle
 
 function AmazingHub:CreateOrgWeek(frame)
+    -- the colours of the look in use: this file loads before the look is chosen (Core/Style.lua, Style:Resolve)
+    GREY[1], GREY[2], GREY[3] = colour("label", 0.7, 0.7, 0.7)
+    GOLD[1], GOLD[2], GOLD[3] = colour("gold", 1, 0.82, 0)
     local scroll, content = UI:CreateScrollFrame(frame, "AmazingHubOrgWeekScroll")
     scroll:SetPoint("TOPLEFT", 0, -UI.GAP)
     scroll:SetPoint("BOTTOMRIGHT", -(UI.SCROLL_GUTTER or 26), 4)

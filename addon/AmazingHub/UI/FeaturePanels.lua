@@ -1254,7 +1254,7 @@ function AmazingHub:ShowExportChooser()
     f:SetSize(390, 300)
     f:SetPoint("CENTER")
     f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = AmazingHub.UI:Edge(f) })
-    f:SetBackdropColor(0.058, 0.058, 0.075, 0.98)
+    f:SetBackdropColor(C.dialog.r, C.dialog.g, C.dialog.b, 0.98)
     f:SetBackdropBorderColor(C.border.r, C.border.g, C.border.b, C.border.a)
     UI:StylePopup(f)
     f:SetFrameStrata("DIALOG")
@@ -1322,7 +1322,7 @@ function AmazingHub:ShowExportPopup(titleStr, text)
         edgeFile = "Interface\\Buttons\\WHITE8x8",
         edgeSize = AmazingHub.UI:Edge(f),
     })
-    f:SetBackdropColor(0.058, 0.058, 0.075, 0.98)
+    f:SetBackdropColor(C.dialog.r, C.dialog.g, C.dialog.b, 0.98)
     f:SetBackdropBorderColor(C.border.r, C.border.g, C.border.b, C.border.a)
     UI:StylePopup(f)
     f:SetFrameStrata("DIALOG")
@@ -1386,7 +1386,7 @@ function AmazingHub:ShowSoftResImportPopup()
         edgeFile = "Interface\\Buttons\\WHITE8x8",
         edgeSize = AmazingHub.UI:Edge(f),
     })
-    f:SetBackdropColor(0.058, 0.058, 0.075, 0.98)
+    f:SetBackdropColor(C.dialog.r, C.dialog.g, C.dialog.b, 0.98)
     f:SetBackdropBorderColor(C.border.r, C.border.g, C.border.b, C.border.a)
     UI:StylePopup(f)
     f:SetFrameStrata("DIALOG")
@@ -1459,7 +1459,7 @@ function AmazingHub:ShowImportPopup()
         edgeFile = "Interface\\Buttons\\WHITE8x8",
         edgeSize = AmazingHub.UI:Edge(f),
     })
-    f:SetBackdropColor(0.058, 0.058, 0.075, 0.98)
+    f:SetBackdropColor(C.dialog.r, C.dialog.g, C.dialog.b, 0.98)
     f:SetBackdropBorderColor(C.border.r, C.border.g, C.border.b, C.border.a)
     UI:StylePopup(f)
     f:SetFrameStrata("DIALOG")
@@ -1586,7 +1586,7 @@ local function BuildWishlistFrame()
         edgeFile = "Interface\\Buttons\\WHITE8x8",
         edgeSize = AmazingHub.UI:Edge(f),
     })
-    f:SetBackdropColor(0.058, 0.058, 0.075, 0.98)
+    f:SetBackdropColor(C.dialog.r, C.dialog.g, C.dialog.b, 0.98)
     f:SetBackdropBorderColor(C.border.r, C.border.g, C.border.b, C.border.a)
     UI:StylePopup(f)
     f:SetFrameStrata("HIGH")
@@ -2188,7 +2188,7 @@ local function BuildPrioModal()
         edgeFile = "Interface\\Buttons\\WHITE8x8",
         edgeSize = AmazingHub.UI:Edge(f),
     })
-    f:SetBackdropColor(0.058, 0.058, 0.075, 0.98)
+    f:SetBackdropColor(C.dialog.r, C.dialog.g, C.dialog.b, 0.98)
     f:SetBackdropBorderColor(C.border.r, C.border.g, C.border.b, C.border.a)   -- a popup's line, not gold (#371)
     UI:StylePopup(f)
     f:SetFrameStrata("DIALOG")

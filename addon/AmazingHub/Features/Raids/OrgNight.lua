@@ -229,6 +229,11 @@ local LEFT = 4
 
 -- Two pages (admin, 2026-12-15): Raid (when, where, with whom) and Loot (NightLoot.lua).
 function AmazingHub:CreateOrgNight(frame)
+    -- the colours of the look in use: this file loads before the look is chosen (Core/Style.lua, Style:Resolve)
+    for t, name in pairs({ [GREY] = "label", [GOLD] = "gold" }) do
+        local c = Cc[name]
+        if type(c) == "table" then t[1], t[2], t[3] = c.r, c.g, c.b end
+    end
     local pages, page, showPage = {}, "raid", nil
     local function newPage(key, label, i)
         local f = CreateFrame("Frame", nil, frame)
@@ -357,6 +362,19 @@ function AmazingHub:CreateOrgNight(frame)
                         for _, x in ipairs(missing) do table.insert(x.online and on or off, x.name) end
                         if #on > 0 then y = y + line("Missing, online: " .. table.concat(on, ", "), LEFT + 12, y, 728) + 2 end
                         if #off > 0 then y = y + line("Missing, offline: " .. table.concat(off, ", "), LEFT + 12, y, 728, GREY) + 2 end
+                        y = y + 4
+                    end
+                    local PS = AmazingHub.PlayerSetup   -- DBM or BigWigs (admin, 2026-12-15)
+                    if PS then
+                        local keys = {}
+                        for _, s in ipairs(Night.Holders(raid, answers[raid.id])) do keys[#keys + 1] = s.k end
+                        local none, unknown = PS.Without(keys)
+                        for _, e in ipairs({ { "No raid addon (DBM or BigWigs): ", none }, { "Raid addon not known: ", unknown } }) do
+                            local names = {}
+                            for i, k in ipairs(e[2]) do names[i] = short(k) end
+                            table.sort(names)
+                            if #names > 0 then y = y + line(e[1] .. table.concat(names, ", "), LEFT + 12, y, 728, GREY, 11) + 2 end
+                        end
                         y = y + 4
                     end
                     if stats.closed and stats.closed[raid.id] then

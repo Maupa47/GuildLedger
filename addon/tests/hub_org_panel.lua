@@ -246,6 +246,11 @@ check(made == 1 and findText("^Published%. Members see it"), "published with one
 find("Raid night").scripts.OnClick()
 check(find("Invite") or find("Start raid"), "the invite button")
 check(findText("^Missing, online: "), "who is missing")
+-- DBM or BigWigs (Features/Leadership/PlayerSetup.lua): who has none, and of whom it is not known
+AmazingHub.PlayerSetup = { Without = function(keys) return { keys[1] }, {} end }
+find("Raid night").scripts.OnClick()
+check(findText("^No raid addon %(DBM or BigWigs%): "), "who runs no raid addon")
+check(not findText("^Raid addon not known"), "nobody unknown: no line")
 find("Close the night").scripts.OnClick()
 check(findText("^Closed Barrow Deeps"), "closed: " .. tostring((findText("^Closed") or {}).text))
 check(AmazingHub.db.org.statsDoc and AmazingHub.db.org.statsDoc.rev == 1, "the counts are kept")

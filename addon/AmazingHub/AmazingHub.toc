@@ -192,6 +192,7 @@ Features\Now\NowWidgets.lua
 UI\Style\StyleForever.lua
 UI\Style\StyleKit.lua
 UI\Style\StyleWire.lua
+UI\Style\ModernColours.lua
 Features\Compat\CompatGuard.lua
 Features\Compat\CompatLadder.lua
 Features\Compat\CompatLauncher.lua
@@ -225,3 +226,4 @@ Features\Crafts\DropShare.lua
 Features\Raids\RaidFixes.lua
 Features\Roster\Names.lua
 Features\Raids\RaidNews.lua
+Features\Leadership\PlayerSetup.lua
