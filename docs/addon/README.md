@@ -71,12 +71,12 @@ A guild window with:
   - *My sign-up*: your roles in order (a tank or healer with no second role is warned: fewer seats), the raids you want, how many nights a
     week, your week (click a day: Want, Can, Backup only, No) and single dates for the next six weeks, and from which hour to which hour you can raid (one window for all
     days, from 10:00 to 09:00; empty = the guild's time), and up to three members you would like to raid with (the more names,
-    the less each one counts). **Save**.
-    The line under it says when an officer received it. Each of your characters has its own sign-up; from level 58.
+    the less each one counts), and whether you like your raids competitive or relaxed (both or neither: any group is fine). **Save**.
+    The line under it says when an officer received it, or that an officer changed or removed it (save again if that is wrong). Each of your characters has its own sign-up; from level 58.
   - *This week*: your raids (night, start time (3 hours, from 20:00 unless the raid says otherwise), lead, your role). Click **I'll be there** or
     **Can't make it** (the raid lead then puts a backup in). Where you are a backup and why you got no raid.
-  - Officers: *Planning* (the sign-ups in numbers, nights against roles, settings, approve raid leads), *Draft*
-    (**Propose**, change seats by hand, *keep this raid as it is* to keep a raid whole while the rest is proposed again,
+  - Officers: *Planning* (the sign-ups in numbers, **Edit** and **Remove** beside each one, nights against roles, settings, approve raid leads), *Draft*
+    (**Propose**, change seats by hand, **Add a raid ...** for another group or a second night, *keep this raid as it is* to keep a raid whole while the rest is proposed again,
     **Publish**: one calendar event per raid; the dialog names who a change moves), *Raid night* (**Start raid**
     invites the seated raiders step by step, who is missing, who runs no raid addon, **Close the night** counts who came;
     its *Loot* page has the loot table, your group's points and what dropped tonight).

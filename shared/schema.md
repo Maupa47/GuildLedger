@@ -158,6 +158,7 @@ receives the bytes, only officers act on `relay`. Every row is sent since O5. `c
 | `want` (O3) | a client missing what a digest names (`su` = sign-ups: officers only) | 1–5 s after the digest, not when it heard the same `want` or the answer meanwhile; the same thing ≤ 1 per 5 min per client | BULK | ~20/min at most (bounded by logins); usually one per digest that names something new |
 | `cfg`, `leads` (O3) | officers | on change; as the answer to a `want`: 1–5 s later, by one officer (the others stand down when they hear it), the same thing ≤ 1 per minute per officer | NORMAL | 1–2 messages each |
 | `relay` with `all` (O3) | officers | the answer to a `want su`: every sign-up held, ≤ 60 per message, ≤ 1 per minute per officer | BULK | 110 sign-ups ≈ 2 messages of ≈ 9 chunks |
+| `relay` of one sign-up (no new kind; 0.12.0, admin 2026-12-16): an officer changed it or took the member off (`x` = the officer) | officers | at once, per click on Save or Remove in Planning; again 2–10 s after the member's own older sign-up is heard (they were offline), not when another officer sent it meanwhile, ≤ 3 per member and session, 15 min apart | NORMAL; again: BULK | 1 chunk each (≈ 80–120 B). The member's client (0.12.0) adopts it only from an officer, only when it is newer and dated ≤ 10 min ahead; a client up to 0.11.0 does not adopt it and keeps showing the old one, officers of any version store it |
 | `plan` (O4) | officers and raid leads (officer rank) | on Publish and every change (Put in); as the answer to a `want p<week>`: 1–5 s later by one officer, ≤ 1 per minute per week; carries the answers held | NORMAL | 7–11 chunks per send (7 raids, 110 seats) plus ~1 chunk of answers |
 | `answer` (O4) | a member holding a seat | one per click (I'll be there / Can't make it); also the calendar's own `rsvp` for that event | NORMAL | 110 seats answering in 10 min ≈ 11/min (+ the same in `rsvp`) |
 | calendar `event` update (domain `event`, existing; O4) | officers | the plan's events again at their stored revision, with the answer to a request for data, ≤ 1 per 10 min per officer | BULK | 7 events × 1–3 chunks per 10 min per officer |
@@ -325,6 +326,11 @@ from 10:00 to 09:59, so 00 to 09 are the night after `night`, before that only 0
 run longer with all of them, for officers). An older client drops both when it reads the plan, so a plan republished by
 an officer on an older pack loses them (its calendar events go back to the guild's time); the bytes stay within the
 `plan` row's budget (two small numbers per raid). The draft's own marks (`pin`, `lock`, `pins`) never travel.
+Since 0.12.0 (admin, 2026-12-16) a raid may carry `hand` (true: a group an officer added by hand, whose players may hold a
+seat in that size already); without it an older client shows the raid as any other. A second night made in the draft is the same
+`second`/`of` raid as before (`id` = first night's id + "-2").
+**Officers' settings** (`cfg`): `w_style` (0.12.0; -50 to 50, 6 by default; 0 = off): how strongly Propose puts players of the
+same style together. An older client drops it; without it the default counts.
 
 **Sign-up format** (`org.signups[key].rec`, docs/dev/archive/organisation-instructions.md 8 A): `v` (1), `at`, `ok`, `r`
 (roles "THD" in order), `l`, `e` (true: reserve lead), `s` (raids 1/2/4 added), `n`, `w` (7 states from the reset day), `d` (dates), `b`, `off`,
@@ -334,6 +340,9 @@ day, one window for all days; odd values are dropped, the sign-up stays; older c
 `b2`, `b3` (0.12.0, admin 2026-12-15): the second and third guild member the player would like to raid with, as `b` (names,
 2-48 characters; an odd one is dropped, the sign-up stays). An older client keeps and passes them on, but its Propose counts
 `b` alone.
+`m` (0.12.0, admin 2026-12-16): how the player likes to raid, "C" competitive, "R" relaxed, "CR" both; missing or both = no
+preference. `x` (0.12.0): the name of the officer who changed the sign-up, or with `off` took the player off it; the player's
+next own Save drops it. Odd values of both are dropped, the sign-up stays. Older clients keep and pass both on as future fields.
 Compatibility rules (Org.lua): a reader takes any `v` ≥ 1 by these fields; plain fields it does not know (up to 8,
 numbers, booleans, text ≤ 60) are kept and passed on, so an older client never drops what a newer one added. A new
 meaning for an existing field needs a new field name instead. The account's own sign-ups are also kept in

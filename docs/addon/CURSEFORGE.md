@@ -95,8 +95,8 @@ channel. Lines an officer has received are deleted from your copy right away.
 
 ## 🛡️ For guild officers
 
-- **Raids → Organisation:** *Planning* (the sign-ups in numbers, what limits the raids, approving raid leads, all
-  settings), *Draft* (**Propose**, change seats by hand, **Publish**), *Raid night* (invite, who is missing or
+- **Raids → Organisation:** *Planning* (the sign-ups in numbers, correct or remove a sign-up, what limits the raids,
+  approving raid leads, all settings), *Draft* (**Propose**, change seats or add a raid by hand, **Publish**), *Raid night* (invite, who is missing or
   runs no raid addon, tonight's loot, **Close the night** counts who came).
 - **Loot:** award and charge points, the raid's boss kills pay by themselves; the numbers (price, off-spec share,
   cap, floor) are the guild's and reach every officer.
@@ -153,6 +153,8 @@ RAIDS
   and you have no seat.
 - Officers, Raid night: who tanks, heals and deals damage at a glance, who runs neither DBM nor BigWigs, and a
   second page for the loot: loot table, rules, your group's points and what dropped tonight.
+- My sign-up: say whether you like your raids competitive or relaxed. Players who like the same are put together
+  where it fits.
 
 LOOT
 - Loot > History > All drops: every green or better item your PC saw drop in a raid, night by night, with the
@@ -166,9 +168,15 @@ LOOK
 - Modern: choose the base and the accent colour yourself (Settings > Interface > Your colours).
 
 OFFICERS
+- Planning: correct a member's sign-up (Edit) or take them off it (Remove). The member sees who did it, and what
+  they save afterwards counts.
+- Draft: hand a seat to somebody else in one click, change a player's role, see both roles of everybody who named
+  two, and add a raid or a second night by hand.
 - Leadership > Addons and look: who runs DBM or BigWigs, and how many use Classic or Modern.
 
 FIXED
+- Loot points: changing a loot setting no longer overwrites other officers' points, a second officer's settings
+  are no longer ignored, and points you missed while offline arrive after you log in.
 - "Since your last login" no longer repeats what happened while you were online.
 - The sign-up fits a narrow window, the loot rules follow when you resize, scroll bar arrows are whole.
 - Modern: pop-ups stand out from the window behind them, links and tabs no longer run into each other.
@@ -176,7 +184,7 @@ FIXED
   shows.
 
 GOOD TO KNOW
-- Officers: please update. An officer on 0.11.0 plans with the first of the three names only, and dates a raid
+- Officers: please all update together. An officer on 0.11.0 can still overwrite the points of others on 0.11.0, plans with the first of the three names only, and dates a raid
   that starts between 06:00 and 09:00 a day too early.
 - The addon tells your guild whether DBM or BigWigs runs and which look you use. No other addon is named.
 ```

@@ -66,3 +66,22 @@ L5-1 to L5-5 alone as an officer with an alt in the guild; L5-6 to L5-8 with oth
 | L5-6 | another officer (0.9.4): Loot > Points | the same list and points, without doing anything |
 | L5-7 | in a raid on the alt: a boss dies; win an item | the main's points +10, then minus the price; the loot table showed the main's balance |
 | L5-8 | after a collector's `/reload`, bot deployed: `/dkp character:<alt>` | "<alt> shares the points of <main> ..." |
+
+## Loot PS: points between officers (2026-12-16)
+
+Two **officers**, A and B, both with the new build (close the game, `.\tools\install.ps1 -Copy`, start it,
+`/console scriptErrors 1`), and any guild member **C** whose points you may change by 1. Write down C's points on both PCs first.
+
+| # | Do | Expect |
+|---|---|---|
+| PS-1 | A and B online. A: Loot > Points, Who: C, reason Other, 1 point, **Award** | B's list shows C with +1 within a minute |
+| PS-2 | B logs out. A: Award C 1 point more. B logs in, waits three minutes, opens Loot > Points | B's list shows the same points for C as A's, without anybody pressing Sync |
+| PS-3 | B logs out. A: Award C 1 point. B (A still online) logs in and at once opens Account settings, changes "Off spec pays", saves; wait three minutes | A's list still has C's new points; both PCs show the same points and B's new number |
+| PS-4 | B: set the number back, save | A shows the old number again; no points changed |
+| PS-5 | A: press **Sync** in Loot > Points | B's list stays the same (both had everything) |
+| PS-6 | A: Charge C 3 points ("test") | C is back at the number written down, on both PCs |
+| PS-7 | same as before: in a raid a boss dies, led by an officer | each raider +10 once, on both officers' PCs |
+| PS-8 | an officer on 0.11.0, if there is one, opens Loot > Points | no error; their list takes over new awards. Do not let them change settings or press Sync: update them first |
+| PS-9 | both: `/amazing errors`, BugSack | nothing new |
+
+Result: (pending)

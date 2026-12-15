@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-15. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
+Last updated: 2026-12-16. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
 Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OPEN.md). Finished work:
 [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md).
 
@@ -36,7 +36,9 @@ bot then holds chat 60 s before posting.
 
 6. **0.12.0 is prepared, not released** (branch `feature/notes-december`; the December notes, admin, 2026-12-15): three names to raid with, hours
    10:00 to 09:00, raid loot page and drop list, alt tags, login window, raid addons and look for officers, Modern's
-   colours, the bot's raid posts. Waiting for rounds ND, V1 and RX (docs/dev/checks/hub.md); DR (docs/dev/checks/discord.md) after the bot is deployed.
+   colours, the bot's raid posts; since 2026-12-16 points that no longer overwrite each other, officers correct sign-ups, competitive or
+   relaxed, the draft by hand (OPEN.md section 13). **All officers update together.** Waiting for rounds ND, V1 and RX
+   (docs/dev/checks/hub.md), OF (raids.md) and PS (loot.md); DR (docs/dev/checks/discord.md) after the bot is deployed.
 
 ## Known limits
 

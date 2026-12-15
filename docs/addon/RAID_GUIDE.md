@@ -14,7 +14,7 @@ Post this in Discord:
 > **How raiding works**
 > Install or update **Amazing Forever Guild Pack** (CurseForge), then type `/amazing` in game.
 >
-> **1. Sign up** (once; from level 58, seated at 60): **Raids > Organisation > My sign-up**. Click your roles in order (tanks and healers: a second role gets you a seat more often), the raids you want, how many nights, your days, from which hour to which hour you can raid, and up to three members you would like to raid with. **Save**. Raids last 3 hours; each raid starts when most of its members can come. Sign up early: when there are too many, whoever signed up first gets the seat.
+> **1. Sign up** (once; from level 58, seated at 60): **Raids > Organisation > My sign-up**. Click your roles in order (tanks and healers: a second role gets you a seat more often), the raids you want, how many nights, your days, from which hour to which hour you can raid, up to three members you would like to raid with, and whether you like it competitive or relaxed. **Save**. Raids last 3 hours; each raid starts when most of its members can come. Sign up early: when there are too many, whoever signed up first gets the seat.
 > **2. Look at your week**: **Raids > Organisation > This week**. Press **I'll be there** or **Can't make it**. Every Thursday the Raid News card asks whether your sign-up is still right: **Still right**, or **Open** to change it.
 > **3. Be online** before the start, and not in another group. You get an invite.
 >
@@ -33,7 +33,8 @@ bosses pay points only when the leader is an officer, and only an officer's loot
 
 ### Before the raid
 
-1. **Loot > Points**: press **Sync**. One officer does it, whose points are up to date (normally last raid's leader).
+1. **Loot > Points**: look whether the points are right. Officers' lists catch up by themselves within three minutes of
+   logging in, when an officer who has the newer points is online. All officers need pack 0.12.0 for that.
 2. **Loot > Points > Alts**: confirm the raiding alts, if the button shows a number.
 3. **Loot > Rules**, at the bottom: the guild's **Disenchanters** and **Bank characters** (one list for all officers).
    An item goes to the first of them who is in the raid; with no disenchanter in the raid nothing is given.
@@ -66,8 +67,11 @@ A raid week starts on Wednesday. Normally the next week is published on Friday e
 
 1. **Raids > Organisation > Planning**: pick the week. The gold line says what limits the raids. **Approve lead** for
    whoever may lead. In Draft, **No raids on** closes a night for that week (press it before Propose). Under the raids, Draft lists who has no raid at all that week (with the reason), and who has no 10 or no 20 and can look for a group. Accepted guests are listed too, marked [guest], so those left over can form a group together. Without one, a reserve lead leads; without that, the raid is planned with no lead yet (in red). **Accept guest** for players outside the guild.
-2. **Draft**: the same week, **Propose**. Change what you like: click a seat to take somebody out or pin them,
-   **Add ...** to put somebody in, the menu for the night. Red lines name broken rules. Tick **keep this raid as it
+   In the list of sign-ups, **Edit** beside a name corrects a member's sign-up, **Remove** takes them off it. They see who did
+   it; what they save afterwards counts. Somebody removed stays in a plan you already published until you change it.
+2. **Draft**: the same week, **Propose**. Change what you like: click a seat to take somebody out, pin them, let them play
+   their other role, or pick who takes the seat under **Replace with**; **+ tank**, **+ healer**, **+ damage** put somebody in; the menu for the night.
+   **Add a raid ...** makes another group or a second night: pick it and the night, **Add**, then fill it. Red lines name broken rules. Tick **keep this raid as it
    is** on a raid you like, then **Propose again**: that raid keeps its night and its members, the rest is planned anew.
 3. **Publish**. When you change a published week, the dialog first lists who is moved, no longer seated or newly
    seated; they see it on their Raid News card. Each raid appears in the calendar and in *This week* of the players seated in it; nobody else sees it. Officers see the whole plan in *This week*.
@@ -85,7 +89,7 @@ Only one officer drafts a week: a draft is on that officer's PC until it is publ
 | A boss gave no points | Loot > Points > **Award Raid**, once, by one officer |
 | The night gave no 20 points | Account settings: is "Pay the raid-end awards" ticked? Then *Who*, **Other**, 20, **Award** per raider |
 | A raider gets no loot window | Answer for them (After a boss, 3). Later: update the pack; Settings > Modules > Loot Master ticked |
-| Two officers see different points | The one with the right numbers presses **Sync** |
+| Two officers see different points | Wait three minutes with both online; still different: the one with the right (higher) numbers presses **Sync**. Both on pack 0.12.0? |
 | An alt has its own points | Loot > Points > **Alts** > **Confirm** |
 | The invite step stops | Invite by hand; the rest works the same |
 | A Lua error | Write down what you clicked; `/amazing compat` shows it |

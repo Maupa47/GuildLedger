@@ -150,3 +150,29 @@ L1-7, L1-8, L3-6 to L3-9, L5-7, O4, O5, B0-6, B4-1, B5-6 and D1 to D5.
 | RE-20 | after | a collector `/reload`s; ~15 minutes later look in Discord | `/dkp` matches the game; `/loot` names the bosses; `/catalog status` shows sources; the loot channel (if set up) has each item once and one summary |
 
 Result: (pending)
+
+## Raids OF: correct a sign-up, competitive or relaxed, the draft by hand (2026-12-16)
+
+Two players with the new build: **A** (a member, level 58 or higher) and **B** (an officer). On both PCs close the game,
+`.\tools\install.ps1 -Copy`, start it, `/console scriptErrors 1`. B does not press Publish in this round, except in OF-13.
+
+| # | Do | Expect |
+|---|---|---|
+| OF-1 | A: `/amazing`, Raids > Organisation > My sign-up. Under "How I like to raid" tick **Competitive**, press **Save** | saved; after closing and opening the hub the box is still ticked |
+| OF-2 | B: Raids > Organisation > Planning, scroll to the list of sign-ups | A's status begins with "competitive"; the numbers above count A under "Like it competitive" |
+| OF-3 | B: press **Edit** beside A, change one day and one role, press Save | you are back at the list; A's status ends with "changed by <B>" |
+| OF-4 | A: look at My sign-up within a minute | the changed day and role are there, and "Officer <B> changed your sign-up on 16.12. ..." |
+| OF-5 | B: press **Remove** beside A, confirm | A is gone from the list of valid sign-ups; if A has a seat in a published plan, the note names that raid |
+| OF-6 | A: look at My sign-up, then press **Save** | first "Officer <B> removed your sign-up ..."; after Save B sees A again, without "changed by" |
+| OF-7 | A logs out. B: Edit A's sign-up, Save. A logs in and waits three minutes | A's My sign-up shows B's change |
+| OF-8 | B: Draft, a week without a plan, **Propose** | under each raid with such players "Like to raid: N competitive, N relaxed"; a seat reads like "T  Ana +D (W)" when the player named two roles |
+| OF-9 | B: click a seat, pick a name under **Replace with:** | that player has the seat, the old one is out; nothing else moved |
+| OF-10 | B: click the seat of a player with two roles, pick **Play as ...** | the player stays in the raid, in the other role |
+| OF-11 | B: open **+ tank**, **+ healer**, **+ damage** under a raid with free players | a player who named two of these roles is in both lists |
+| OF-12 | B: in **Add a raid ...** pick "Second night of ...", a night in the list beside it, leave "with the same players" ticked, press **Add** | a new raid on that night with the players who can come; a line says how many cannot. Add somebody with "+ damage": who sits in group 1 is marked "already in group 1" |
+| OF-13 | B: Add a raid again, "Another 10 (...)", a night, Add; fill one seat; press **Propose again**. Only if the plan is real: Publish | the added raids are still there with their players |
+| OF-14 | a member on 0.11.0, if there is one: B edits their sign-up | B sees the change; the member's own window still shows the old sign-up (known) and no error |
+| OF-15 | same as before: A presses I'll be there in This week; B opens Raid night | both work as before |
+| OF-16 | both: `/amazing errors`, BugSack | nothing new |
+
+Result: (pending)

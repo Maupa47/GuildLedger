@@ -133,6 +133,19 @@ had open and this file did not list:
 | The calendar's "New Event" as an officer (admin's note): the code lets ranks 0 to 3 create events since 0.9.6, before that only ranks 0 and 1; tested now for rank 3. Possible cause left: a client where somebody once set the officer ranks keeps that older number (it was stamped and travels) until an officer sets it again in Settings > Guild rules; only the guild master's client sends 3 by itself, and only when its own number differs. If it still fails in game: which button, which message, which ranks are ticked? | ND-17 |
 | A Discord message to players who are moved after publishing: not decided (today: the Raid News card) | DECISIONS 2026-12-15 |
 
+## 13. Sync, sign-ups and the draft (built 2026-12-16 for 0.12.0, not tested in game)
+
+| What | Checks or where |
+|---|---|
+| Rounds OF (sign-ups and draft) and PS (points between officers) | docs/dev/checks/raids.md, docs/dev/checks/loot.md |
+| All officers must update together: an officer on 0.11.0 who changes a loot setting still sends their whole list of points and overwrites the others on 0.11.0; clients of 0.12.0 merge it and lose nothing | PS-8 |
+| Points that were already overwritten on every officer's PC do not come back; an officer corrects them by hand (Loot > Points) | known limit |
+| Only the balances catch up. The list of point movements and the loot history have no catch-up: who was offline does not see those lines | known limit |
+| Two officers who each missed a different award of the same player: the row with more earned and spent wins, the other award is missing from it | known limit; correct by hand |
+| A member on 0.11.0 does not see an officer's change on their own "My sign-up"; officers see the changed one, until the member saves or confirms the old one | OF-14 |
+| A player taken off the sign-up stays in plans already published, until an officer changes the plan; the note under the list names the raids | OF-5 |
+| luacheck did not run on the PC this was built on (not installed); CI runs it on the pull request. A new warning there must be fixed before merging | tools/luacheck-baseline.py |
+
 ## Cleanup leftovers
 
 Things a cleanup phase left on purpose, with the reason (`docs/dev/archive/cleanup-instructions.md` section 5 item 8).

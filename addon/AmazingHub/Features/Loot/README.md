@@ -6,7 +6,7 @@ and the loot council vote run in a raid.
 
 **Files, in load order**: the original hub's `WishlistSystem.lua`, `SoftResSystem.lua`, `LootTracker.lua`,
 `LootRule.lua`, `LootMaster.lua`, `LootCouncil.lua`, `Points.lua`, `LootEquity.lua`, `LootWindow.lua`,
-`PointsPanel.lua`, `UI/LootCouncil.lua`; ours `WishImport.lua`, `LootPack.lua`, `LootScreens.lua`, `LootAlts.lua`, `RaidDrops.lua`.
+`PointsPanel.lua`, `UI/LootCouncil.lua`; ours `WishImport.lua`, `LootPack.lua`, `LootScreens.lua`, `LootAlts.lua`, `PointsSync.lua`, `RaidDrops.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): the hub's loot functions (`Core.lua`, `LootRule.lua`,
 `LootMaster.lua`, `Points.lua`, `SoftResSystem.lua`, `WishlistSystem.lua`, `CoreManager.lua`, `LootWindow.lua`,
@@ -38,6 +38,10 @@ stay in the code (decision 5 of 2026-12-01).
   in the raid gives nothing, the bank falls back to the first of its list) live in the guild
   pool's config (`points.config`) and travel with the points snapshot. An officer on an older pack replaces the whole
   config with their own snapshot and drops them, so they are always read with a fallback to `LP.DEFAULTS` (`LP.Get`).
+- The guild's points are merged, never replaced (`Points:MergeStandings`; admin, 2026-12-16): per player the row with more
+  earned and spent wins; only a press on Sync decides ties. A changed setting travels without points. Officers compare
+  their lists in the `org` digest (`pts`) and send each other what is missing (`PointsSync.lua`, action `rows`,
+  `shared/schema.md` 5b). EPGP and named cores (both hidden) are still replaced whole. Not caught up: the list of movements, the loot history.
 - An item nobody asked for has no automatic destination (`LootRule:ExceptionFor` answers nil): the master looter decides
   with a click.
 
@@ -48,5 +52,5 @@ stay in the code (decision 5 of 2026-12-01).
   admin, 2026-12-15): from the loot window (`DropSeen.lua` calls `RaidDrops.FromWindow`) and the game's loot lines
   (`CHAT_MSG_LOOT`), one row per item. Shown in Loot > History > All drops and on Raid night's Loot page.
 
-**Checks**: Open: `docs/dev/checks/hub.md` (ND), `docs/dev/checks/loot.md` (L1, L2, L3, L5, L7) and the raid evening (L6) in `docs/dev/checks/raids.md`.
-`SMOKE_TEST.md` steps 13 and 14. Tests: `addon/tests/test_hub_loot.py`.
+**Checks**: Open: `docs/dev/checks/hub.md` (ND), `docs/dev/checks/loot.md` (L1, L2, L3, L5, PS) and the raid evening (L6) in `docs/dev/checks/raids.md`.
+`SMOKE_TEST.md` steps 13 and 14. Tests: `addon/tests/test_hub_loot.py`, `test_hub_points_sync.py`.
