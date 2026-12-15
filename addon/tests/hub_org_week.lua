@@ -209,11 +209,33 @@ local pinned = false
 for _, s in ipairs(draft.raids[1].seats) do if s.k == K("Dps Six") and s.pin then pinned = true end end
 check(pinned, "propose again keeps the pinned seat")
 
+-- A raid kept whole (admin, 2026-12-15): changed by hand, Propose again leaves it exactly as it is.
+do
+  local o = Plan.DB()
+  local held = Plan.Copy(draft)
+  local id = draft.raids[1].id
+  check(Plan.SetLock(draft, id, true) and draft.raids[1].lock, "keep the raid")
+  check(Plan.TakeOut(draft, id, K("Dps One"), Org.Leads()), "an officer takes one out of the kept raid")
+  check(#Plan.SolverPins(draft).locked == 1 and #Plan.SolverPins(draft).locked[1].members == 9, "the kept raid goes to the solver whole")
+  local again
+  Plan.Propose(WEEK, "fresh", function(d) again = d end)
+  check(#again.raids == 1 and again.raids[1].lock and #again.raids[1].seats == 9, "the kept raid stays with its 9 members")
+  local has = false
+  for _, s in ipairs(again.raids[1].seats) do if s.k == K("Dps One") or s.k == K("Spare Heal") then has = true end end
+  check(not has, "nobody is added to a kept raid")
+  -- unkept, Propose again fills it as before
+  Plan.SetLock(again, again.raids[1].id, false)
+  o.drafts[WEEK] = held
+  draft = held
+end
+
 -- 3. Publish: the plan to the guild and one calendar event per raid; a second publish updates it.
 published = {}
+Plan.SetLock(draft, draft.raids[1].id, true)
 local doc = Plan.Publish(draft)
 check(doc and doc.rev == 1 and cal.created == 1 and cal.updated == 0, "published, one event created")
 local p1 = published[#published]
+check(p1.data.v.raids[1].lock == nil, "a kept mark does not travel")
 check(p1.act == "plan" and p1.data.v.raids[1].seats[1].pin == nil and p1.data.v.ev[draft.raids[1].id] == "E1", "the plan travels with the event id, no pins")
 check(Plan.DB().drafts[WEEK] == nil, "the draft is gone after publishing")
 local ev = events.E1

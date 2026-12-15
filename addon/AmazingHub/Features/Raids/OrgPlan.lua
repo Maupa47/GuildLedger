@@ -323,17 +323,35 @@ function Plan.Unpin(draft, raidId, key)
     if i then raid.seats[i].pin = nil end
 end
 
--- The solver's pins from a draft (Propose again keeps them).
+-- A raid kept whole (admin, 2026-12-15): Propose again leaves its night and its members as they are and plans
+-- the rest around it; officers still change it by hand. Kept in the draft only (raid.lock), like the pins.
+function Plan.SetLock(draft, raidId, on)
+    local raid = raidOf(draft, raidId)
+    if not raid then return false end
+    raid.lock = on and true or nil
+    return true
+end
+
+-- The solver's pins from a draft (Propose again keeps them). A kept raid goes whole into pins.locked; its own
+-- night and seat pins are not needed then.
 function Plan.SolverPins(draft)
-    local pins = { nights = {}, seats = {} }
+    local pins = { nights = {}, seats = {}, locked = {} }
     if type(draft) ~= "table" then return pins end
+    local locked = {}
     for _, raid in ipairs(draft.raids or {}) do
-        if raid.pin then
+        if raid.lock then
+            locked[raid.id] = true
+            local members = {}
+            for _, s in ipairs(raid.seats) do members[#members + 1] = { s.k, s.r } end
+            pins.locked[#pins.locked + 1] = { size = raid.size, gid = raid.gid, night = raid.night, members = members }
+        elseif raid.pin then
             pins.nights[raid.size] = pins.nights[raid.size] or {}
             pins.nights[raid.size][raid.gid] = raid.night
         end
     end
-    for _, p in pairs(draft.pins or {}) do pins.seats[#pins.seats + 1] = Plan.Copy(p) end
+    for id, p in pairs(draft.pins or {}) do
+        if not locked[tostring(id):match("^(.-)|") or ""] then pins.seats[#pins.seats + 1] = Plan.Copy(p) end
+    end
     return pins
 end
 
@@ -448,7 +466,7 @@ function Plan.FillGuests(draft, guests, cfg)
         end
     end
     for _, r in ipairs(draft.raids) do
-        for _, role in ipairs({ "T", "H", "D" }) do
+        for _, role in ipairs(r.lock and {} or { "T", "H", "D" }) do   -- a kept raid keeps its members as they are
             while true do
                 local _, open = Plan.Counts(r, cfg)
                 if open[role] <= 0 then break end
@@ -593,7 +611,10 @@ function Plan.Publish(plan)
     local held = o.plans[week]
     local clean = Plan.Copy(plan)
     clean.pins = nil
-    for _, r in ipairs(clean.raids) do for _, s in ipairs(r.seats) do s.pin = nil end end
+    for _, r in ipairs(clean.raids) do
+        r.lock = nil   -- a draft's own mark, not sent
+        for _, s in ipairs(r.seats) do s.pin = nil end
+    end
     local doc = { rev = ((type(held) == "table" and held.rev) or 0) + 1, at = serverNow(),
         by = short(Org.MyKey()), v = clean }
     o.plans[week] = doc

@@ -3,7 +3,9 @@
 -- docs/dev/archive/organisation-instructions.md section 7, phase O1. A port of tools/roster-sim/solver.py, function by
 -- function and with its names; where the two differ, the prototype is right. Not ported: the weight `stay` and
 -- `old_gids` (kept groups replaced them). New here: the level reason, pinning a raider to a raid and role or
--- out of one, and running the tries one at a time (OrgSolver.Start / run:Step) so the window stays usable.
+-- out of one, a raid kept whole (pins.locked: its members are busy that night and in that size, its number is
+-- taken; the raid itself is not in the result, the draft puts it back), and running the tries one at a time
+-- (OrgSolver.Start / run:Step) so the window stays usable.
 -- Pure: plain tables in, plain tables out; no game call, no frame, no saved data, no global but the module.
 ----------------------------------------------------------------------
 local S = {}
@@ -110,6 +112,18 @@ end
 
 local function reset(players)
     for _, p in ipairs(players) do p.nights, p.nightCount, p.placed = {}, 0, {} end
+end
+
+-- A raid kept whole (admin, 2026-12-15): its members count as seated that night and in that size before
+-- anything else is formed, so the rest of the week is planned around them.
+local function applyLocked(ctx)
+    for _, lk in ipairs(ctx.locked) do
+        for _, m in ipairs(lk.members) do
+            local p, role = m[1], m[2]
+            addNight(p, lk.night)
+            p.placed[lk.size] = { lk.gid, lk.night, role }
+        end
+    end
 end
 
 ----------------------------------------------------------------------
@@ -313,7 +327,7 @@ local function solve_size(ctx, players, size, todo, pinned, keep, first_gid)
         left[#left + 1] = g
         if g + 1 > next_gid then next_gid = g + 1 end
     end
-    if first_gid ~= nil then next_gid = first_gid end
+    if first_gid ~= nil and first_gid > next_gid then next_gid = first_gid end
     while true do
         local best
         -- Raids that carry a pin are formed first, then new ones (the prototype let a new raid outbid a pinned
@@ -334,6 +348,8 @@ local function solve_size(ctx, players, size, todo, pinned, keep, first_gid)
         end
         if best == nil then break end
         if best.gid == nil then
+            local taken = ctx.lockedGids[size]
+            while taken and taken[next_gid] do next_gid = next_gid + 1 end
             best.gid = next_gid
             next_gid = next_gid + 1
         else
@@ -381,7 +397,10 @@ local function balance(rosters, max_steps)
                         local p, rp = a.members[i][1], a.members[i][2]
                         for j = 1, #b.members do
                             local q, rq = b.members[j][1], b.members[j][2]
+                            local fixed = a.ctx.fixed
                             local skip = rp ~= rq or p.lead or q.lead
+                                or (fixed and (fixed[a.size .. ":" .. a.gid .. ":" .. tostring(p.id)]
+                                    or fixed[b.size .. ":" .. b.gid .. ":" .. tostring(q.id)]))
                                 or (p.reserve and not a.has_lead) or (q.reserve and not b.has_lead)
                                 or (p.buddy ~= nil and a.ids[p.buddy]) or (q.buddy ~= nil and b.ids[q.buddy])
                             if not skip and a.night ~= b.night then
@@ -474,7 +493,8 @@ end
 ----------------------------------------------------------------------
 -- The input, checked once: { players, templates, weights, minFill, order, seatLevel, mode = "fresh"|"keep",
 -- last = { [size] = { { gid, night, members = { { id, role } } } } }, pins = { nights = { [size] = { [gid] = night } },
--- seats = { { id, size, gid, role } }, out = { { id, size, gid } } }, tries, jitter, seed, balance }
+-- seats = { { id, size, gid, role } }, out = { { id, size, gid } }, locked = { { size, gid, night, members = { { id,
+-- role } } } } }, tries, jitter, seed, balance }
 local function prepare(input)
     local ctx = {
         T = input.templates or S.TEMPLATES, W = input.weights or S.WEIGHTS, minFill = input.minFill or S.MIN_FILL,
@@ -495,7 +515,20 @@ local function prepare(input)
     ctx.all, ctx.players, ctx.byId = all, seatable, byId
     -- pins
     local pins = input.pins or {}
-    ctx.pinNights, ctx.keep, ctx.todo = {}, {}, {}
+    ctx.pinNights, ctx.keep, ctx.todo, ctx.fixed = {}, {}, {}, {}
+    ctx.locked, ctx.lockedGids = {}, {}
+    for _, lk in ipairs(pins.locked or {}) do
+        if type(lk) == "table" and lk.size and lk.gid ~= nil and tonumber(lk.night) then
+            local members = {}
+            for _, m in ipairs(lk.members or {}) do
+                local p = byId[m[1] or m.id]
+                if p then members[#members + 1] = { p, m[2] or m.role } end
+            end
+            ctx.locked[#ctx.locked + 1] = { size = lk.size, gid = lk.gid, night = tonumber(lk.night), members = members }
+            ctx.lockedGids[lk.size] = ctx.lockedGids[lk.size] or {}
+            ctx.lockedGids[lk.size][lk.gid] = true
+        end
+    end
     local function noteGid(size, gid)
         ctx.todo[size] = ctx.todo[size] or {}
         if not indexOf(ctx.todo[size], gid) then table.insert(ctx.todo[size], gid) end
@@ -510,6 +543,7 @@ local function prepare(input)
             ctx.keep[s.size] = ctx.keep[s.size] or {}
             ctx.keep[s.size][s.gid] = ctx.keep[s.size][s.gid] or {}
             table.insert(ctx.keep[s.size][s.gid], { p, s.role })
+            ctx.fixed[s.size .. ":" .. s.gid .. ":" .. tostring(p.id)] = true   -- balance() leaves a pinned raider
             noteGid(s.size, s.gid)
         end
     end
@@ -521,7 +555,12 @@ local function prepare(input)
             noteGid(o.size, o.gid)   -- the raid keeps its number, so "kept out of it" can apply
         end
     end
-    for _, list in pairs(ctx.todo) do table.sort(list) end
+    for size, list in pairs(ctx.todo) do   -- a kept raid's number is not formed again
+        for i = #list, 1, -1 do
+            if ctx.lockedGids[size] and ctx.lockedGids[size][list[i]] then table.remove(list, i) end
+        end
+        table.sort(list)
+    end
     -- last week's raids, as players of this pool (keep groups)
     ctx.last = {}
     for size, raids in pairs(input.last or {}) do
@@ -541,6 +580,7 @@ end
 
 local function solve(ctx)
     reset(ctx.players)
+    applyLocked(ctx)
     local out = {}
     for _, size in ipairs(ctx.order) do
         local rosters = solve_size(ctx, ctx.players, size, ctx.todo[size], ctx.pinNights[size], ctx.keep[size])
@@ -554,22 +594,34 @@ end
 -- filled. New raids are formed from whoever is left.
 local function solve_repair(ctx)
     reset(ctx.players)
+    applyLocked(ctx)
     local out = {}
     for _, size in ipairs(ctx.order) do
         local scarce = scarcity(ctx, ctx.players, size)
         local rosters, top = {}, -1
+        local lastGids = {}
         for _, old in ipairs(ctx.last[size] or {}) do
             if old.gid > top then top = old.gid end
-            local keep = {}
-            for _, m in ipairs((ctx.keep[size] or {})[old.gid] or {}) do keep[#keep + 1] = m end
-            for _, m in ipairs(old.members) do keep[#keep + 1] = m end
-            local r = build_roster(ctx, ctx.players, size, old.night, old.gid, scarce, keep)
-            if r and r:viable() then
-                commit(r)
-                rosters[#rosters + 1] = r
+            lastGids[old.gid] = true
+            -- a raid kept whole in the draft: last week's group with that number is not formed again
+            if not (ctx.lockedGids[size] and ctx.lockedGids[size][old.gid]) then
+                local keep = {}
+                for _, m in ipairs((ctx.keep[size] or {})[old.gid] or {}) do keep[#keep + 1] = m end
+                for _, m in ipairs(old.members) do keep[#keep + 1] = m end
+                local r = build_roster(ctx, ctx.players, size, old.night, old.gid, scarce, keep)
+                if r and r:viable() then
+                    commit(r)
+                    rosters[#rosters + 1] = r
+                end
             end
         end
-        local more = solve_size(ctx, ctx.players, size, nil, nil, nil, top + 1)
+        for gid in pairs(ctx.lockedGids[size] or {}) do if gid > top then top = gid end end
+        -- new raids that carry a pin (a night or a seat) keep it here too (it was dropped in keep groups)
+        local todo = {}
+        for _, gid in ipairs(ctx.todo[size] or {}) do
+            if not lastGids[gid] then todo[#todo + 1] = gid end
+        end
+        local more = solve_size(ctx, ctx.players, size, todo, ctx.pinNights[size], ctx.keep[size], top + 1)
         for _, r in ipairs(more) do rosters[#rosters + 1] = r end
         out[size] = rosters
     end

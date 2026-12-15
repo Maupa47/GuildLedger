@@ -60,6 +60,11 @@ function Plan.Propose(week, mode, done, progress)
         if not finished then while not run:Step() do end end
         local draft = Plan.FromResult(run:Result(), week, mode)
         draft.pins = old and old.pins or nil
+        -- raids kept whole come back as they were (admin, 2026-12-15); the solver planned around them
+        for _, raid in ipairs(old and old.raids or {}) do
+            if raid.lock and not Plan.RaidOf(draft, raid.id) then table.insert(draft.raids, Plan.Copy(raid)) end
+        end
+        Plan.SortRaids(draft.raids)
         for _, raid in ipairs(draft.raids) do
             local before = old and Plan.RaidOf(old, raid.id)
             if before and before.pin and before.night == raid.night then raid.pin = true end
@@ -131,7 +136,7 @@ function AmazingHub:CreateOrgDraft(frame)
         dayBtns[i] = b
     end
     y = y + 30
-    local propose = UI:CreateButton(content, "Propose", 130, 24)
+    local propose = UI:CreateButton(content, "Propose", 180, 24)
     propose:SetPoint("TOPLEFT", LEFT, -y)
     if UI.SetButtonVariant then UI:SetButtonVariant(propose, "primary") end
     local publishBtn = UI:CreateButton(content, "Publish", 130, 24)
@@ -262,7 +267,7 @@ function AmazingHub:CreateOrgDraft(frame)
             UI:SetSelected(b, closed[i] == true)
         end
         local draft, pub = current(), Plan.Published(week)
-        propose.label:SetText(draft and "Propose again (pins kept)" or "Propose")
+        propose.label:SetText(draft and "Propose again (pins stay)" or "Propose")
         propose:SetEnabled(not busy)
         publishBtn:SetShown(draft ~= nil)
         discard:SetShown(draft ~= nil)
@@ -302,8 +307,11 @@ function AmazingHub:CreateOrgDraft(frame)
                         Plan.SetNight(draft, raid.id, v, true); save()
                     end)
                     dd:SetValue(raid.night)
-                    aCheck("pin night", x + 116, cy, raid.pin, function(v) raid.pin = v and true or nil; save() end)
+                    aCheck("pin night", x + 116, cy, raid.pin or raid.lock, function(v) raid.pin = v and true or nil; save() end)
                     aButton("Drop", x + 210, cy, 46, function() Plan.DropRaid(draft, raid.id, leads); save() end)
+                    cy = cy + 22
+                    -- 2026-12-15 (admin): keep this raid with its members; Propose again plans the rest around it
+                    aCheck("keep this raid as it is", x, cy, raid.lock, function(v) Plan.SetLock(draft, raid.id, v); save() end)
                 else
                     aText(dateLabel(Org.WeekFirstDay(week) + raid.night - 1), x, cy, CARD_W)
                 end
