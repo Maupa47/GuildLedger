@@ -701,6 +701,7 @@ end
 Org.LEADS_MAX = 200
 Org.WANT_GAP = 300        -- a client asks for the same thing at most every 5 minutes
 Org.ANSWER_GAP = 60       -- an officer answers the same thing at most once a minute
+Org.WANT_MAX = 6          -- things asked for in one message
 Org.KINDS = { cfg = true, leads = true, guests = true, stats = true, su = true }   -- and "p<week>", a published plan (OrgPlan.lua)
 Org.DAYS = { "Wed", "Thu", "Fri", "Sat", "Sun", "Mon", "Tue" }   -- the raid week from the reset day
 -- Filled by OrgPlan.lua: digest parts and checks, answerers for "p<week>", handlers for more actions, and what
@@ -911,7 +912,11 @@ function Org.FireWant()
     end
     pendingWant = {}
     table.sort(list)
-    if #list > 0 then publish("want", { l = list }, "BULK") end
+    for i = 1, #list, Org.WANT_MAX do   -- a receiver reads WANT_MAX names of one message
+        local part = {}
+        for j = i, math.min(i + Org.WANT_MAX - 1, #list) do part[#part + 1] = list[j] end
+        publish("want", { l = part }, "BULK")
+    end
     return list
 end
 
@@ -967,6 +972,8 @@ function Org.FireAnswer(kind)
         if not (Org.Answerers.p and Org.Answerers.p(kind)) then return false end
     elseif kind == "su" then
         Org.SendAllSignups()
+    elseif Org.Answerers[kind] then
+        if not Org.Answerers[kind](kind) then return false end
     else
         local doc = db[kind .. "Doc"]
         if type(doc) ~= "table" then return false end
@@ -993,13 +1000,14 @@ local function onWant(env, sender)
     local l = type(env.data) == "table" and env.data.l
     if type(l) ~= "table" then return end
     local now, db = serverNow(), Org.DB()
-    for i = 1, math.min(#l, 6) do
+    for i = 1, math.min(#l, Org.WANT_MAX) do
         local kind = l[i]
         if Org.ValidKind(kind) then
             heardWant[kind] = now
             if isOfficer() and db then
                 local have
                 if kind == "su" then have = next(db.signups) ~= nil
+                elseif Org.Answerers[kind] then have = true   -- "pts": Features/Loot/PointsSync.lua
                 elseif Org.KINDS[kind] then have = type(db[kind .. "Doc"]) == "table"
                 else
                     local w = tonumber(kind:match("^p(%d+)$"))
@@ -1026,6 +1034,20 @@ end
 
 -- Another officer sent `kind`: a pending answer for it stands down (OrgPlan.lua calls this for plans).
 function Org.NoteHeard(kind) heard[kind] = serverNow() end
+
+-- The window's Sync button (CommSystem:FullSync): what was asked for lately may be asked for again, and an officer also
+-- says what they hold, so whoever lacks it asks and whoever has more sends it. At most every 30 seconds.
+Org.SYNC_GAP = 30
+local syncedAt = -1e9
+function Org.SyncNow()
+    local now, C = serverNow(), compat()
+    if now - syncedAt < Org.SYNC_GAP then return false end
+    syncedAt = now
+    lastWant = {}
+    if AmazingHub.PointsSync then AmazingHub.PointsSync.AskAgain() end
+    if isOfficer() and C.After then C.After(6, function() AmazingHub:SafeCall(Org.SendDigest) end) end
+    return true
+end
 
 -- Tests only: forget the timers' state between cases.
 function Org._ResetSync()

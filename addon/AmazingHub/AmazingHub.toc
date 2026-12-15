@@ -210,6 +210,7 @@ Features\Raids\OrgPanel.lua
 Features\Loot\LootPack.lua
 Features\Loot\LootScreens.lua
 Features\Loot\LootAlts.lua
+Features\Loot\PointsSync.lua
 Features\Tour\Tour.lua
 Features\Roster\Guest.lua
 Data\ItemCatalog.lua

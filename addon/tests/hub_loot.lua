@@ -223,6 +223,9 @@ do
   check(LA.Share(pending) == 0 and P:Get(main) == 70, "confirmed twice: nothing more")
 
   -- another client, with no alt links and another realm in its keys, ends the same
+  check(sent[1].data.standings == nil, "a changed setting sends nobody's points (2026-12-16)")
+  sent = {}
+  P:BroadcastSnapshot("", true)   -- the Points page's Sync button
   local snap, there = sent[1].data, AmazingHub.db.points
   local copy = { config = snap.config, standings = {} }
   for k, v in pairs(snap.standings) do copy.standings[(k:gsub("%-.*$", "-Elsewhere"))] = v end
@@ -249,6 +252,9 @@ do
   -- an officer's older client sends a snapshot with the alt's row again
   P:OnSync({ act = "snapshot", rev = 101, data = { core = "", mode = "dkp", config = pool.config,
     standings = { [main] = rec(70), [alt] = rec(40) } } })
+  check(P:Get(main) == 70 and pool.standings[alt] == nil, "it has heard less: nothing changes")
+  P:OnSync({ act = "snapshot", rev = 102, data = { core = "", mode = "dkp", config = pool.config,
+    standings = { [main] = rec(70, 400), [alt] = rec(40, 10) } } })
   check(P:Get(main) == 80 and pool.standings[alt] == nil, "folded into the owner's row")
 
   local rows = P:GetStandings()

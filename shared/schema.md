@@ -161,6 +161,8 @@ receives the bytes, only officers act on `relay`. Every row is sent since O5. `c
 | `plan` (O4) | officers and raid leads (officer rank) | on Publish and every change (Put in); as the answer to a `want p<week>`: 1–5 s later by one officer, ≤ 1 per minute per week; carries the answers held | NORMAL | 7–11 chunks per send (7 raids, 110 seats) plus ~1 chunk of answers |
 | `answer` (O4) | a member holding a seat | one per click (I'll be there / Can't make it); also the calendar's own `rsvp` for that event | NORMAL | 110 seats answering in 10 min ≈ 11/min (+ the same in `rsvp`) |
 | calendar `event` update (domain `event`, existing; O4) | officers | the plan's events again at their stored revision, with the answer to a request for data, ≤ 1 per 10 min per officer | BULK | 7 events × 1–3 chunks per 10 min per officer |
+| `pts` in the `digest` (no new kind; 0.12.0, admin 2026-12-16): `{ r = revision of the loot settings, n = rows, s = everything earned and spent, h = checksum }` | officers | in every digest | BULK | ≈ 25 B. Who has less asks (`want` `pts`, as any want), an officer who has more answers unasked; the same difference at most 4 times a session per client, 5 min apart |
+| points `rows` (domain `points`; 0.12.0, admin 2026-12-16): `{ r = revision, s = { [key] = { current, earned, spent, class } }, t = the sum when these are all rows }` | officers | the answer to a `want pts`, after the `snapshot` at its stored revision: 1–5 s later, by one officer (the others stand down when they hear as much), ≤ 1 per minute; one row when an alt is separated | BULK | 60 rows per message, ≈ 2 KB ≈ 9 chunks; 110 raiders 2 messages. Nothing when all have the same. Merged per player: the row with the higher `earned + spent` wins, nothing is ever replaced by less. Clients up to 0.11.0 ignore it |
 | `stats` (O5) | officers and raid leads | on Close the night (≤ one per raid night), and as the answer to a `want stats` (one officer, ≤ 1 per minute) | NORMAL | ~4 chunks for 110 raiders |
 
 **Domain `drop`** (0.9.4, Features/Crafts/DropShare.lua; admin 2026-12-08): which boss drops what, GUILD only, BULK. Data
@@ -169,6 +171,10 @@ receives the bytes, only officers act on `relay`. Every row is sent since O5. `c
 corpse and none once the drop is known. `list`: about once an hour for the whole guild (3600-4500 s after the last one
 heard), up to 40 items not in the pack. At most 20 messages an hour per client; never in a lockdown or a boss fight;
 guests neither send nor keep. Receivers check every field and take at most 200 items an hour from one sender.
+
+Points `snapshot` since 0.12.0 (admin, 2026-12-16): a changed loot setting sends it **without** `standings` (a client up
+to 0.11.0 then keeps its own; with them it replaces its whole list). With them only from the Points page's Sync button and
+in EPGP mode; a client since 0.12.0 merges them player by player. `core = ""` counts its revision under `points`.
 
 Loot L3: the officers' special items are `packItems` (`{ { id, to = "bank"|"de" } }`, at most 40) in the guild pool's
 config, sent with the existing points snapshot (no new message). Since 0.11.0 (admin, 2026-12-15) also `packDE` and `packBank`: the

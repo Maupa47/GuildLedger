@@ -837,6 +837,8 @@ function CommSystem:FullSync()
 
     -- Request fresh data from all online guild members, answered within NOW_GAP (issue #324)
     self:RequestAllData(true)
+    -- Amazing Hub: raids, sign-ups and points too, also when they were asked for a moment ago (Features/Raids/Org.lua)
+    if AmazingHub.Org and AmazingHub.Org.SyncNow then AmazingHub.Org.SyncNow() end
 
     if not AmazingHub:IsOfficer() then
         AmazingHub:Print(L["Syncing data with guild..."])
