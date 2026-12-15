@@ -170,7 +170,14 @@ heard), up to 40 items not in the pack. At most 20 messages an hour per client; 
 guests neither send nor keep. Receivers check every field and take at most 200 items an hour from one sender.
 
 Loot L3: the officers' special items are `packItems` (`{ { id, to = "bank"|"de" } }`, at most 40) in the guild pool's
-config, sent with the existing points snapshot (no new message).
+config, sent with the existing points snapshot (no new message). Since 0.11.0 (admin, 2026-12-15) also `packDE` and `packBank`: the
+guild's disenchanters and bank characters, lists of names (at most 10 each, 2-48 characters, no `|`); an item for one
+goes to the first on the list who is in the raid group, else the first. The old per-PC `lootMaster.disenchanter` and
+`bank` stay and count only while the list is empty.
+
+Loot history entries (`lootHistory`, this client's own) may carry `rolls` since 0.11.0: `{ { n = name, k = answer key, r =
+roll } }`, at most 40, on the newest 200 entries (like `why`). Built from the `ROLL` echoes every raider's hub already
+hears (prefix `AmazingHubLM`, no new message); the companion's `loot` rows do not read it.
 
 `guest` (a member's hub passes a guest's sign-up and answers on; the only guest kind members may send): 2-6 s after
 hearing it in the group, not when another member did; the same state at most once a minute, at most 10 per 5 min per

@@ -4194,6 +4194,10 @@ end
 -- Disenchanter: designated player who receives unwanted items to DE
 ----------------------------------------------------------------------
 function LootMaster:GetDisenchanter()
+    -- the guild's list first: whoever of it is in the raid (Features/Loot/LootPack.lua; admin, 2026-12-15)
+    local LP = AmazingHub.LootPack
+    local picked = LP and LP.Pick and LP.Pick("de")
+    if picked then return picked end
     return self:GetCfg().disenchanter or self.disenchanter or ""
 end
 
@@ -4224,6 +4228,9 @@ end
 -- The bank character (issue #335): who receives an item an exception sends "to the bank". Kept with
 -- the loot settings, beside the disenchanter.
 function LootMaster:GetBank()
+    local LP = AmazingHub.LootPack
+    local picked = LP and LP.Pick and LP.Pick("bank")   -- the guild's list first (admin, 2026-12-15)
+    if picked then return picked end
     return self:GetCfg().bank or ""
 end
 

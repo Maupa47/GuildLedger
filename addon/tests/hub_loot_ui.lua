@@ -40,7 +40,7 @@ for _, who in ipairs({ true, false }) do
     role .. ": the rules card and the own points")
   check(shows(rule, "SETTINGS FOR OFFICERS") == who and #tagged(rule, "packItemBox") == (who and 1 or 0), role .. ": settings for officers only")
   if who then
-    for _, key in ipairs({ "rollDuration", "lootThreshold", "disenchanter", "bank" }) do
+    for _, key in ipairs({ "rollDuration", "lootThreshold" }) do
       check(#tagged(rule, "lootKey", key) == 1, "officer: kept on Rules: " .. key)
     end
     check(#tagged(rule, "packKey", "minAttendancePct") == 1, "officer: the shared attendance minimum")
@@ -50,6 +50,16 @@ for _, who in ipairs({ true, false }) do
     check(LP.Rule().exceptions[1].on.items[1] == 777 and shows(rule, "to the bank character"), "in the rule and on the list")
     click(rule, "Remove")
     check(#LP.Items() == 0 and #LP.Rule().exceptions == 1, "taken off again")
+    -- disenchanters and bank characters: one list each for the guild (admin, 2026-12-15)
+    check(#tagged(rule, "packNameBox", "de") == 1 and #tagged(rule, "packNameBox", "bank") == 1, "officer: the two lists")
+    tagged(rule, "packNameBox", "de")[1].text = "Dora"
+    local addDe = tagged(rule, "packNameAdd", "de")[1]
+    addDe.scripts.OnClick(addDe)
+    check(LP.Names("de")[1] == "Dora" and AmazingHub.db.points.config.packDE[1] == "Dora", "a disenchanter added for the guild")
+    local del = tagged(rule, "packName", "de:Dora")
+    check(#del == 1, "listed with a Remove button")
+    del[1].scripts.OnClick(del[1])
+    check(#LP.Names("de") == 0, "and removed")
     for _, key in ipairs({ "autoAnnounce", "wishlistOnlyMode", "attTiebreaker", "recvPenalty" }) do
       check(#tagged(rule, "lootKey", key) == 0, "officer: hidden switch: " .. key)
     end
@@ -135,6 +145,24 @@ check(LP.SetItem(5, "bank") == nil and #LP.Items() == 0, "a member changes nothi
 officer = true
 AmazingHub.db.points.config.packItems = { { id = "x", to = "bank" }, { id = 5, to = "mars" }, 7, { id = 9, to = "de" } }
 check(#LP.Items() == 1 and LP.Items()[1].id == 9, "a list from the network is checked")
+-- the lists of names (admin, 2026-12-15): checked as they came, the first one in the raid gets the item
+AmazingHub.db.points.config.packDE = { "Dora", 5, "x|cff", "dora", "Ezra", "Finn" }
+check(table.concat(LP.Names("de"), ",") == "Dora,Ezra,Finn", "a name list from the network is checked")
+local C = AmazingHub.Compat
+local roster, inGroup, pname = C.GroupRoster, C.InGroup, C.PlayerName
+C.GroupRoster = function() return { [AmazingHub:GetPlayerKey("Ezra")] = true } end
+C.InGroup = function(m, k) return m[k] == true end
+check(LP.Pick("de") == "Ezra", "the first one in the raid")
+C.GroupRoster = function() return {} end
+check(LP.Pick("de") == "Dora", "nobody in the raid: the first on the list")
+C.PlayerName = function() return "Finn" end
+check(LP.Pick("de") == "Finn", "the loot master themself counts")
+C.GroupRoster, C.InGroup, C.PlayerName = roster, inGroup, pname
+check(LP.Pick("bank") == nil and AmazingHub.LootMaster:GetDisenchanter() == LP.Pick("de"), "an empty list picks nobody; the loot master asks the list")
+officer = false
+check(LP.SetName("de", "Gil", true) == nil, "a member changes no list")
+officer = true
+AmazingHub.db.points.config.packDE = nil
 AmazingHub.db.points.config.packItems = nil
 check(AmazingHub:DefaultLootScope() == "", "always the guild's pool")
 

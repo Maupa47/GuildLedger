@@ -227,7 +227,7 @@ local function drawSettings(content, y, redraw)
     local cfg = LM:LootSettings("")
     y = title(content, "SETTINGS FOR OFFICERS", y)
     y = packField(content, "Attendance for main spec (%):", "minAttendancePct", y, x, 1, "0 = off. Shared with all officers")
-    y = text(content, "The next four are saved on this PC only: every raid lead sets the same.", y + 4, 0, 11, C.textSoft) + 2
+    y = text(content, "The next two are saved on this PC only: every raid lead sets the same.", y + 4, 0, 11, C.textSoft) + 2
 
     local function saved(key)
         return function(v)
@@ -251,17 +251,39 @@ local function drawSettings(content, y, redraw)
     dd.lootKey = "lootThreshold"
     dd.onSelect = function(_, q) LM:SetLootSetting("lootThreshold", q, "") end
     y = y + FIELD
-    -- a player: picked from the list, or typed and kept in the proper spelling
-    for _, e in ipairs({ { "Disenchanter:", "disenchanter" }, { "Bank character:", "bank" } }) do
-        local keep, names = saved(e[2]), AmazingHub.Names
-        local function save(v)
-            v = strtrim(tostring(v or ""))
-            return keep(v ~= "" and names and names.Resolve(v) or v)
+    -- 2026-12-15 (admin): disenchanters and bank characters are lists for the whole guild; an item goes to the first
+    -- one who is in the raid. A name is picked from the guild or typed, and kept in its proper spelling.
+    for _, e in ipairs({ { "DISENCHANTERS", "de", "Bound items nobody wants go to the first of them who is in the raid." },
+        { "BANK CHARACTERS", "bank", "Recipes and items to sell go to the first of them who is in the raid (else the first)." } }) do
+        y = title(content, e[1], y)
+        y = text(content, e[3] .. " Shared with all officers.", y, 0, 11, C.textSoft) + 4
+        for _, n in ipairs(LP.Names(e[2])) do
+            text(content, n, y + 4)
+            local del = UI:CreateButton(content, "Remove", 70, 22)
+            del:SetPoint("TOPRIGHT", 0, -y)
+            del.packName = e[2] .. ":" .. n
+            del:SetScript("OnClick", function() LP.SetName(e[2], n, false); redraw() end)
+            y = y + FIELD
         end
-        local box = field(content, e[1], y, x, cfg[e[2]] or "", 160, false, save)
-        box.lootKey = e[2]
-        if names then names.Attach(box, save) end
+        local names = AmazingHub.Names
+        local box = UI:CreateInput(content, 220, 22, { max = 48, placeholder = "a character's name" })
+        box:SetPoint("TOPLEFT", 0, -y)
+        box.packNameBox = e[2]
+        local function add()
+            local v = strtrim(tostring(box:GetText() or ""))
+            local ok, why = LP.SetName(e[2], v ~= "" and names and names.Resolve(v) or v, true)
+            if ok then redraw() else AmazingHub:Print(why) end
+        end
+        if names then names.Attach(box) end
+        local addBtn = UI:CreateButton(content, "Add", 70, 22)
+        addBtn:SetPoint("LEFT", box, "RIGHT", 6, 0)
+        addBtn.packNameAdd = e[2]
+        addBtn:SetScript("OnClick", add)
         y = y + FIELD
+        local old = cfg[e[2] == "de" and "disenchanter" or "bank"]
+        if #LP.Names(e[2]) == 0 and type(old) == "string" and old ~= "" then
+            y = text(content, string.format("Until the list has a name, this PC's old setting counts: %s.", old), y, 0, 11, C.textSoft) + 4
+        end
     end
 
     y = title(content, "SPECIAL ITEMS", y)
