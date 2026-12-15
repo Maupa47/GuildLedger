@@ -65,6 +65,7 @@ online together) passed on 2026-12-15 as round RV1 to RV6 (`archive/checks-done-
 | Part | What | Notes |
 |---|---|---|
 | Sign-up 2 | built, **off until `/setup signup state:on`**; safe to deploy | docs/discord/SERVER.md 3, round S0 to S20 |
+| UI preview | compare `tools/ui-preview/` with the game once: in-game screenshots of Now, Roster, Raids (also at 600 px wide) and Loot into `tools/ui-preview/ingame/`; Claude then tunes the preview where it differs. Its first run found at 600 px: footer link "Classic Guild UI" over "Server time", the sign-up's "I can lead a raid" label cut, the week buttons past the edge (unconfirmed in game) | tools/ui-preview/README.md |
 | Tour | the guided tour | built for 0.9.1 (2026-12-05); checks P9-1 to P9-1k |
 | Leadership > Audit Log | fix: every refresh makes new rows and only hides the old ones (`ManagementPanel.lua` `BuildLogSub`, `ClearContent`), until `{ content:GetChildren() }` overflows the stack; reuse the rows as Ranks does (`MakeVirtualList`, #371) | `/amazing compat`: "ManagementPanel ×7, stack overflow", last 2026-12-14 18:06, on a cleanup build; the same code is in 0.9.6 (the cleanup did not change it), the removed Engagement tab had the same fault (1426× on 7/11) |
 

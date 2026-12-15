@@ -16,3 +16,7 @@ build/
 *.lock
 state.json
 .autostart-asked
+
+# UI preview: in-game screenshots stay local (real names and chat)
+tools/ui-preview/ingame/*
+!tools/ui-preview/ingame/README.md
