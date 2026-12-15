@@ -438,4 +438,22 @@ check(not joined:find("in two 10s") and not joined:find("nights a week"), "a sec
 check(Plan.Title(second):find("second night$"), "its title says so")
 check(Night.AddSecond(WEEK, raid9.id, 3) == nil, "only one second night")
 
+-- Who a new publish moves (admin, 2026-12-15): the officer sees the names before confirming.
+do
+  local old = { raids = { { id = "w-10-0", size = 10, gid = 0, night = 1, seats = { { k = K("A"), r = "T" }, { k = K("B"), r = "D" }, { k = K("C"), r = "D" } } },
+                          { id = "w-10-1", size = 10, gid = 1, night = 2, seats = { { k = K("D"), r = "H" } } } } }
+  local new = Plan.Copy(old)
+  new.raids[1].seats[2] = nil                         -- B is out
+  table.insert(new.raids[2].seats, { k = K("C"), r = "D" }); table.remove(new.raids[1].seats, 2)   -- C to group 2
+  new.raids[2].seats[1].r = "D"                       -- D heals no more
+  table.insert(new.raids[1].seats, { k = K("E"), r = "D" })   -- E is new
+  local ch = Plan.Changes(old, new)
+  check(#ch.moved == 2 and #ch.out == 1 and #ch.new == 1, "two moved, one out, one new: " .. #ch.moved .. "/" .. #ch.out .. "/" .. #ch.new)
+  check(ch.out[1].key == K("B") and ch.new[1].key == K("E"), "out B, new E")
+  local text = Plan.ChangesText(ch)
+  check(text:find("C: Wed 10 group 1 %(damage%) %-> Thu 10 group 2 %(damage%)") and text:find("D: Thu 10 group 2 %(healer%) %-> Thu 10 group 2 %(damage%)")
+    and text:find("No longer seated %(1%): B") and text:find("Newly seated %(1%): E") and text:find("Raid News card"), "the dialog text: " .. text)
+  check(Plan.ChangesText(Plan.Changes(old, Plan.Copy(old))) == "", "no change, no lines")
+  check(next(Plan.Changes(nil, new).moved) == nil, "a first publish lists nobody")
+end
 print("ok")

@@ -239,6 +239,10 @@ function AmazingHub:CreateOrgDraft(frame)
         local msg = string.format("Publish %d raids with %d seats for the week from %s?", #draft.raids, seats,
             dateLabel(Org.WeekFirstDay(week)))
         if total > 0 then msg = msg .. string.format("\n%d rule problems are marked in red.", total) end
+        -- 2026-12-15 (admin): a change to a published plan names who it moves
+        local before = Plan.Published(week)
+        local changes = before and Plan.ChangesText(Plan.Changes(before, draft)) or ""
+        if changes ~= "" then msg = msg .. "\n\n" .. changes .. "\n" end
         msg = msg .. "\nEvery raid becomes a calendar event."
         AmazingHub:ShowDialog("AMAZINGHUB_ORG_PUBLISH", msg, nil, { go = function()
             local doc, why = Plan.Publish(draft)

@@ -631,6 +631,67 @@ function Plan.Publish(plan)
     return doc
 end
 
+-- Who a new publish changes for, against the plan published before (admin, 2026-12-15: the moved players learn it
+-- from their Raid News card; officers see the list before they confirm). Returns { moved = { { key, from, to } },
+-- out = { key }, new = { key } }; from/to = "Wed 10 group 1 (tank)" style labels. Empty without an old plan.
+function Plan.Changes(old, new)
+    local out = { moved = {}, out = {}, new = {} }
+    if type(old) ~= "table" or type(new) ~= "table" then return out end
+    local function label(r, role)
+        local day = Org.DAYS and Org.DAYS[r.night] or ("night " .. tostring(r.night))
+        return string.format("%s %d group %d (%s)", day, r.size, (r.gid or 0) + 1, Plan.ROLE_NAMES[role] or "?")
+    end
+    local function seatsOf(plan)
+        local m = {}
+        for _, r in ipairs(plan.raids or {}) do
+            for _, s in ipairs(r.seats or {}) do
+                m[s.k] = m[s.k] or {}
+                m[s.k][r.size] = { id = r.id, night = r.night, role = s.r, text = label(r, s.r) }
+            end
+        end
+        return m
+    end
+    local a, b = seatsOf(old), seatsOf(new)
+    local keys, seen = {}, {}
+    for k in pairs(a) do if not seen[k] then seen[k] = true; keys[#keys + 1] = k end end
+    for k in pairs(b) do if not seen[k] then seen[k] = true; keys[#keys + 1] = k end end
+    table.sort(keys)
+    for _, k in ipairs(keys) do
+        for _, size in ipairs({ 40, 20, 10 }) do
+            local x, y = a[k] and a[k][size], b[k] and b[k][size]
+            if x and not y then
+                out.out[#out.out + 1] = { key = k, from = x.text }
+            elseif y and not x then
+                out.new[#out.new + 1] = { key = k, to = y.text }
+            elseif x and y and (x.id ~= y.id or x.night ~= y.night or x.role ~= y.role) then
+                out.moved[#out.moved + 1] = { key = k, from = x.text, to = y.text }
+            end
+        end
+    end
+    return out
+end
+
+-- The publish dialog's lines about Plan.Changes, at most `max` names per kind ("" when nothing changes).
+function Plan.ChangesText(ch, max)
+    max = max or 8
+    local lines = {}
+    local function names(list, fmt)
+        if #list == 0 then return end
+        local parts = {}
+        for i = 1, math.min(#list, max) do parts[#parts + 1] = fmt(list[i]) end
+        if #list > max then parts[#parts + 1] = string.format("+%d more", #list - max) end
+        return table.concat(parts, ", ")
+    end
+    local m = names(ch.moved, function(e) return short(e.key) .. ": " .. e.from .. " -> " .. e.to end)
+    local o = names(ch.out, function(e) return short(e.key) end)
+    local n = names(ch.new, function(e) return short(e.key) end)
+    if m then lines[#lines + 1] = string.format("Moved (%d): %s", #ch.moved, m) end
+    if o then lines[#lines + 1] = string.format("No longer seated (%d): %s", #ch.out, o) end
+    if n then lines[#lines + 1] = string.format("Newly seated (%d): %s", #ch.new, n) end
+    if #lines == 0 then return "" end
+    return table.concat(lines, "\n") .. "\nThey see it on their Raid News card."
+end
+
 -- A plan as it may travel: checked shape and caps; nil when anything is off.
 function Plan.Validate(v)
     if type(v) ~= "table" or type(v.week) ~= "number" or type(v.raids) ~= "table" or #v.raids > Plan.MAX_RAIDS then return nil end
