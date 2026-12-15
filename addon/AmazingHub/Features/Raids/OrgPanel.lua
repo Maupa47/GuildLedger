@@ -1,7 +1,8 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - Raids > Organisation, the screens (Amazing Forever Guild Pack; our own file, not upstream)
 -- docs/dev/archive/organisation-instructions.md section 9. Phase O2: "My sign-up" (this character's raid sign-up).
--- "This week" and "Planning" follow in O3/O4. Data and sync: Org.lua.
+-- "This week" and "Planning" follow in O3/O4. Data and sync: Org.lua. The same form corrects a member's sign-up for an
+-- officer (Planning's "Edit", admin 2026-12-16; OrgFix.lua).
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local C = AmazingHub.Colors or {}
@@ -134,20 +135,25 @@ local function formOf(mine)
         local d = {}
         for k, v in pairs(mine.d or {}) do d[k] = v end
         return { r = mine.r, l = mine.l, e = mine.e, s = mine.s, n = mine.n, w = mine.w, d = next(d) and d or nil, b = mine.b,
-            b2 = mine.b2, b3 = mine.b3, h = mine.h }
+            b2 = mine.b2, b3 = mine.b3, h = mine.h, m = mine.m, at = mine.at }
     end
-    return { r = "", l = nil, s = 0, n = 2, w = "NNNNNNN", d = nil, b = nil }
+    return { r = "", l = nil, s = 0, n = 2, w = "NNNNNNN", d = nil, b = nil, at = type(mine) == "table" and mine.at or nil }
 end
 
--- My sign-up (O2). Returns its refresh.
-local function buildMine(panel)
-    local scroll, content = UI:CreateScrollFrame(panel, "AmazingHubOrgScroll")
+-- My sign-up (O2). With `E` = { key = a member's, done = function(note) } the same form for an officer who corrects that
+-- member's sign-up (admin, 2026-12-16). Returns its refresh, and a function that starts the form anew.
+local function buildMine(panel, E)
+    local scroll, content = UI:CreateScrollFrame(panel, E and "AmazingHubOrgEditScroll" or "AmazingHubOrgScroll")
+    local function record()
+        if not E then return Org.Mine() end
+        return E.key and AmazingHub.OrgFix.Held(E.key) or nil, E.key
+    end
     scroll:SetPoint("TOPLEFT", 0, -UI.GAP)
     scroll:SetPoint("BOTTOMRIGHT", -(UI.SCROLL_GUTTER or 26), 4)
     if UI.BindScrollChildWidth then UI:BindScrollChildWidth(scroll, content) end
     content:SetHeight(900)
 
-    local form = formOf(Org.Mine())
+    local form = formOf((record()))
     local refresh
     local widgets = {}   -- everything below the level line, hidden below the sign-up level
     local function keep(w) widgets[#widgets + 1] = w; return w end
@@ -169,7 +175,7 @@ local function buildMine(panel)
     end
 
     -- Head: whose sign-up this is, and the time rule.
-    local title = UI:CreateSectionTitle(content, "My raid sign-up", true)
+    local title = UI:CreateSectionTitle(content, E and "Correct a sign-up" or "My raid sign-up", true)
     title:SetPoint("TOPLEFT", LEFT, -y)
     y = y + 22
     local who = text("", 12, colour("label", 0.7, 0.7, 0.7))
@@ -212,6 +218,25 @@ local function buildMine(panel)
         refresh()
     end
     y = y + 30
+
+    -- How they like to raid (admin, 2026-12-16): one of the two pulls players of the same kind into one group.
+    section("How I like to raid")
+    local styleBoxes = {}
+    for i, s in ipairs({ { "C", "Competitive" }, { "R", "Relaxed" } }) do
+        local cb = keep(UI:CreateCheckbox(content, s[2]))
+        cb:SetPoint("TOPLEFT", LEFT + (i - 1) * 130, -y)
+        cb.checkbox.onChanged = function(_, on)
+            local other = s[1] == "C" and "R" or "C"
+            local has = (form.m or ""):find(other, 1, true) ~= nil
+            form.m = on and (has and "CR" or s[1]) or (has and other or nil)
+            refresh()
+        end
+        styleBoxes[s[1]] = cb
+    end
+    y = y + 22
+    keep(text("Players who like the same are put together where it fits. Both or neither: any group is fine.", 11,
+        colour("label", 0.7, 0.7, 0.7)))
+    y = y + 26
 
     -- Raids.
     section("Raids I want")
@@ -408,9 +433,11 @@ local function buildMine(panel)
 
     save:SetScript("OnClick", function()
         for _, b in ipairs(buddies) do b.box:ClearFocus() end
-        local saved, why = Org.Save(form)
+        local saved, why
+        if E then saved, why = AmazingHub.OrgFix.Save(E.key, form) else saved, why = Org.Save(form) end
         form.note = saved and nil or why
         if saved then form = formOf(saved) end
+        if saved and E then E.done("Saved and sent: " .. (E.key:match("^([^-]+)") or E.key) .. "'s sign-up."); return end
         refresh()
     end)
     still:SetScript("OnClick", function()
@@ -419,18 +446,25 @@ local function buildMine(panel)
         refresh()
     end)
     withdraw:SetScript("OnClick", function()
+        if E then E.done(""); return end   -- "Cancel"
         if Org.Withdraw() then form = formOf(nil) end
         refresh()
     end)
 
     function refresh()
         local cfg = Org.Cfg()
-        local mine, key = Org.Mine()
-        local level = Org.MyLevel()
+        local mine, key = record()
+        -- an officer changed it meanwhile: the form shows what counts now (admin, 2026-12-16)
+        if not E and mine and mine.x and form.at ~= mine.at then form = formOf(mine) end
+        local held = E and key and Org.Roster()[key]
+        local level = E and (held and held.level or cfg.seatLevel) or Org.MyLevel()
         local name = key and (key:match("^([^-]+)") or key) or "this character"
-        who:SetText("For " .. name .. ". Each of your characters has its own sign-up.")
+        who:SetText(E and ("For " .. name .. ". They see that you changed it; what they save afterwards counts.")
+            or ("For " .. name .. ". Each of your characters has its own sign-up."))
         local open = level >= cfg.minLevel
-        if open then
+        if E then
+            levelLine:SetText("")
+        elseif open then
             levelLine:SetText(level < cfg.seatLevel
                 and string.format("You can sign up now; you are seated once you reach level %d.", cfg.seatLevel) or "")
         else
@@ -447,6 +481,7 @@ local function buildMine(panel)
         end
         lead.checkbox:SetChecked(form.l and true or false)
         reserve.checkbox:SetChecked(form.e and true or false)
+        for letter, cb in pairs(styleBoxes) do cb.checkbox:SetChecked((form.m or ""):find(letter, 1, true) ~= nil) end
         for _, raid in ipairs(Org.RAIDS) do
             raidBoxes[raid.bit].checkbox:SetChecked(math.floor((form.s or 0) / raid.bit) % 2 == 1)
         end
@@ -508,11 +543,22 @@ local function buildMine(panel)
         withdraw:SetShown(signed and true or false)
         status:SetText(Org.StatusLine())
         note:SetText(form.note or "")
+        if E then
+            still:Hide()
+            withdraw.label:SetText("Cancel")
+            withdraw:Show()
+            withdraw:ClearAllPoints()
+            withdraw:SetPoint("LEFT", save, "RIGHT", 8, 0)
+            status:SetText("")
+        end
     end
 
     panel:HookScript("OnShow", function() AmazingHub:SafeCall(refresh) end)   -- unsaved choices stay
     AmazingHub:SafeCall(refresh)
-    return refresh
+    return refresh, function()
+        form = formOf((record()))
+        if scroll.SetVerticalScroll then scroll:SetVerticalScroll(0) end
+    end
 end
 
 -- Raids > Organisation: a bar with the views (My sign-up; Planning for officers, OrgPlanning.lua).
@@ -537,7 +583,9 @@ function AmazingHub:CreateOrgPanel(panel)
     }
     local builders = { week = "CreateOrgWeek", planning = "CreateOrgPlanning", draft = "CreateOrgDraft",
         night = "CreateOrgNight" }
-    views[1].refresh = buildMine(views[1].frame)
+    views[1].refresh = (buildMine(views[1].frame))
+    -- A member's sign-up for an officer: no button of its own, opened and left by Planning's "Edit".
+    local edit = { frame = view(), E = {} }
     for _, v in ipairs(views) do
         local make = builders[v.key] and AmazingHub[builders[v.key]]
         if make then v.refresh = make(AmazingHub, v.frame) end
@@ -552,13 +600,26 @@ function AmazingHub:CreateOrgPanel(panel)
         for _, v in ipairs(views) do
             if v.officers and not AmazingHub:IsOfficer() and v.key == key then key = "mine" end
         end
+        if key == "edit" and not (AmazingHub:IsOfficer() and edit.E.key) then key = "planning" end
         active = key
+        edit.frame:SetShown(key == "edit")
+        if key == "edit" then AmazingHub:SafeCall(edit.refresh) end
         for _, v in ipairs(views) do
             local on = v.key == key
             v.frame:SetShown(on)
             if v.button then UI:SetSelected(v.button, on) end
             if on and v.refresh then AmazingHub:SafeCall(v.refresh) end
         end
+    end
+    function panel.EditSignup(key)
+        edit.E.key = key
+        if not edit.refresh then edit.refresh, edit.start = buildMine(edit.frame, edit.E) else edit.start() end
+        select("edit")
+    end
+    function edit.E.done(note)
+        edit.E.key = nil
+        panel.planningNote = note   -- OrgPlanning.lua shows it over the list
+        select("planning")
     end
     for _, v in ipairs(views) do
         local b = UI:CreateButton(bar, v.label, 110, 22)

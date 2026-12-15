@@ -65,7 +65,7 @@ function Pool.Build(signups, roster, members, leads, cfg, keys, now, accepted)
         elseif not m and rec.gc and next(roster or {}) then   -- a guest: class and level are in the sign-up
             local entry = { id = key, name = name, cls = rec.gc, roles = rolesOf(rec.r), lead = false, offered = false,
                 sizes = sizesOf(rec.s), max_nights = rec.n, ilvl = 0, level = rec.gl, satout = false, rec = rec,
-                guest = true, avail = "", signed = O.SignedAt(rec) }
+                guest = true, avail = "", signed = O.SignedAt(rec), style = O.StyleOf(rec) }
             for i = 1, 7 do entry.avail = entry.avail .. O.StateOn(rec, i, keys[i]) end
             if accepted and accepted[key] then
                 if type(rec.gl) ~= "number" or rec.gl < cfg.minLevel then
@@ -95,7 +95,7 @@ function Pool.Build(signups, roster, members, leads, cfg, keys, now, accepted)
                 id = key, name = name, cls = m.class or "?", roles = rolesOf(rec.r), lead = (rec.l and leads[key]) and true or false,
                 offered = rec.l and true or false, reserve = rec.e == true and not rec.l, sizes = sizesOf(rec.s), max_nights = rec.n, avail = w,
                 ilvl = (type(mem) == "table" and tonumber(mem.avgIlvl)) or 0, level = m.level, satout = false,
-                buddies = buddiesOf(rec), rec = rec,
+                buddies = buddiesOf(rec), rec = rec, style = O.StyleOf(rec),
                 signed = O.SignedAt(rec),
             }
         end
@@ -117,7 +117,7 @@ end
 -- for four 10s"). Counts only raiders at the seat level; those below are counted apart.
 function Pool.Numbers(built, cfg)
     local n = { signed = 0, stale = #built.stale, low = #built.low, below = 0, first = { T = 0, H = 0, D = 0 },
-        tank = 0, heal = 0, leads = 0, offered = 0, reserve = 0, wants = { [10] = 0, [20] = 0, [40] = 0 } }
+        tank = 0, heal = 0, leads = 0, offered = 0, reserve = 0, competitive = 0, relaxed = 0, wants = { [10] = 0, [20] = 0, [40] = 0 } }
     for _, p in ipairs(built.pool) do
         if type(p.level) == "number" and p.level < cfg.seatLevel then
             n.below = n.below + 1
@@ -129,6 +129,7 @@ function Pool.Numbers(built, cfg)
             if has(p.roles, "H") then n.heal = n.heal + 1 end
             if p.lead then n.leads = n.leads + 1 elseif p.offered then n.offered = n.offered + 1
             elseif p.reserve then n.reserve = n.reserve + 1 end
+            if p.style == "C" then n.competitive = n.competitive + 1 elseif p.style == "R" then n.relaxed = n.relaxed + 1 end
             for _, s in ipairs(p.sizes) do n.wants[s] = n.wants[s] + 1 end
         end
     end
@@ -194,7 +195,7 @@ function Pool.SolverSettings(cfg)
         weights = { want = cfg.w_want, can = cfg.w_can, role = { cfg.w_role1, cfg.w_role2, cfg.w_role3 },
             satout = cfg.w_satout, buddy = cfg.w_buddy, class_missing = cfg.w_class_missing,
             class_extra = cfg.w_class_extra, scarce = cfg.w_scarce, seat_missing = cfg.w_seat_missing,
-            tank_missing = cfg.w_tank_missing },
+            tank_missing = cfg.w_tank_missing, style = cfg.w_style },
         classCut = cfg.classCut,
         tries = cfg.tries, seatLevel = cfg.seatLevel,
     }

@@ -45,6 +45,11 @@ end
 
 
 class Guild:
+    """Clients with the real sync code, joined by a made-up channel; test_hub_org_fix.py uses it too."""
+
+    FILES = ("Core/SyncService.lua", "Features/Loot/Points.lua", "Features/Raids/OrgSolver.lua",
+             "Features/Raids/Org.lua", "Features/Raids/OrgFix.lua", "Features/Loot/PointsSync.lua")
+
     def __init__(self, **officers: bool):
         self.lj = _luajit()
         self.clients = {}
@@ -52,8 +57,7 @@ class Guild:
             lua = self.lj.LuaRuntime(unpack_returned_tuples=True)
             lua.execute(STUB)
             lua.globals().ME, lua.globals().OFFICER = name + " Test", officer
-            for f in ("Core/SyncService.lua", "Features/Loot/Points.lua", "Features/Raids/OrgSolver.lua",
-                      "Features/Raids/Org.lua", "Features/Loot/PointsSync.lua"):
+            for f in self.FILES:
                 lua.execute((HUB / f).read_text("utf-8"))
             lua.execute(SETUP)
             self.clients[name] = lua

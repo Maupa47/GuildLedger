@@ -162,7 +162,6 @@ function AmazingHub:CreateOrgWeek(frame)
                                             list[#list + 1] = { value = c.key, text = string.format("%s%s (%s)", c.name, c.guest and " [guest]" or "", Org.STATE_NAMES[c.state]) }
                                         end
                                     end
-                                    if #list >= 20 then break end
                                 end
                                 return list
                             end

@@ -299,4 +299,55 @@ do
   check(where.XDpsA == 0 and where.XDpsB == 0, "both pinned raiders stay in group 1: " .. tostring(where.XDpsA) .. "/" .. tostring(where.XDpsB))
 end
 
+-- Competitive and relaxed players (admin, 2026-12-16): the weight puts the same kind together, never empties a seat,
+-- and changes nothing where nobody said.
+do
+  local function guild(styles)
+    local list = {}
+    for g = 1, 2 do
+      for i, p in ipairs(ten("WWNNNNN")) do
+        p.id = g .. p.id
+        p.style = styles and ((i + g) % 2 == 0 and "C" or "R") or nil
+        p.ilvl = 50 + (i * 7 + g * 3) % 11
+        list[#list + 1] = p
+      end
+    end
+    return list
+  end
+  local function weights(style)
+    local w = {}
+    for k, v in pairs(S.WEIGHTS) do w[k] = v end
+    w.style = style
+    return w
+  end
+  local styleOf = {}
+  for _, p in ipairs(guild(true)) do styleOf[p.id] = p.style end
+  local function mixed(res)   -- how many sit with the other kind: 0 = sorted, 10 = half and half
+    local n = 0
+    for _, r in ipairs(res.raids) do
+      local c = 0
+      for _, s in ipairs(r.seats) do if styleOf[s.id] == "C" then c = c + 1 end end
+      n = n + math.min(c, #r.seats - c)
+    end
+    return n
+  end
+  local function seats(res) local n = 0; for _, r in ipairs(res.raids) do n = n + #r.seats end; return n end
+  local function text(res)
+    local out = {}
+    for _, r in ipairs(res.raids) do for _, s in ipairs(r.seats) do out[#out + 1] = r.gid .. s.id .. s.role end end
+    return table.concat(out, " ")
+  end
+  local off = S.Solve({ players = guild(true), seed = 5, weights = weights(0) })
+  local on = S.Solve({ players = guild(true), seed = 5, weights = weights(6) })
+  check(seats(on) == 20 and #on.raids == 2, "both raids full with the weight: " .. seats(on))
+  check(mixed(on) < mixed(off) and mixed(on) <= 4, "the same kind together: " .. mixed(on) .. " instead of " .. mixed(off) .. " in the other kind's raid")
+  local apart = S.Solve({ players = guild(true), seed = 5, weights = weights(-20) })
+  check(mixed(apart) >= mixed(on) and seats(apart) == 20, "a weight below zero mixes them")
+  check(text(S.Solve({ players = guild(), seed = 5, weights = weights(6) })) == text(S.Solve({ players = guild(), seed = 5, weights = weights(0) })),
+    "nobody said: the same plan")
+  local one = ten()
+  for i, p in ipairs(one) do p.style = i % 2 == 0 and "C" or "R" end
+  check(seats(S.Solve({ players = one, seed = 1, weights = weights(50) })) == 10, "one mixed raid stays full, whatever the weight")
+end
+
 print("ok")
