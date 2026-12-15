@@ -12,6 +12,7 @@ import discord as dpy
 from discord import app_commands
 
 from .common import NO_MENTIONS, esc, reply
+from .raidpost import DEFAULT_START, parse_start
 from .onboarding_ui import GATE_TEXT, GATE_TEXT_OLD, gate_view
 from .rolemenus import GROUPS
 from .rolemenus_ui import PANEL_TEXT, panel_view
@@ -213,6 +214,31 @@ def register_setup(bot: "LedgerBot") -> None:
             lines.append("Ledger off.")
         await reply(inter, "\n".join(lines))
 
+    @setup.command(name="raids", description="The channel where the bot posts the raids once they are published")
+    @app_commands.describe(channel="One message per published week, kept up to date. Empty: off",
+                           usual_start="When raids start unless the plan says otherwise, server time (default 20:00)")
+    async def raids(inter: dpy.Interaction, channel: dpy.TextChannel | None = None, usual_start: str = DEFAULT_START):
+        start = parse_start(usual_start)
+        if start is None:
+            await reply(inter, "The start needs a time like `20:00`.")
+            return
+        await save("raids.channel", channel.id if channel else None)
+        await save("raids.start", f"{start[0]:02d}:{start[1]:02d}")
+        if channel is None:
+            await reply(inter, "Raid posts off (messages stay).")
+            return
+        lines = [f"Raids: {channel.mention}. This week's and later published raids appear within a few minutes; a week"
+                 " published again is updated, with a short message about what changed. Nobody is pinged.",
+                 "The bot hears of a published week once a collector's game has saved it: after they log out or type"
+                 " `/reload`."]
+        me = inter.guild.me if inter.guild else None
+        if me is not None:
+            p = channel.permissions_for(me)
+            if not (p.view_channel and p.send_messages and p.read_message_history):
+                lines.append("**Warning:** I cannot write there yet. I need View Channel, Send Messages and Read Message"
+                             " History in that channel.")
+        await reply(inter, "\n".join(lines))
+
     @setup.command(name="armory", description="Armory address with {name}; empty = no armory links")
     async def armory(inter: dpy.Interaction, url: str | None = None):
         if url and "{name}" not in url:
@@ -291,6 +317,7 @@ def register_setup(bot: "LedgerBot") -> None:
             f"**Nicknames:** {'main character' if s.get('nickname', bot.cfg.set_nickname) else 'left alone'}",
             f"**First link announced in:** {ch('announce.channel')}",
             f"**Profession forum:** {ch('professions.forum')}",
+            f"**Published raids:** {ch('raids.channel')}; usual start {s.get('raids.start') or DEFAULT_START}",
             f"**Guild bank:** {ch('bank.channel')}; ledger (officers): {ch('bank.ledger')}",
             "**Counter channels:** " + (", ".join(f"<#{i}>" for i in s["counters.channels"].values())
                                         if isinstance(s.get("counters.channels"), dict) and s["counters.channels"]
