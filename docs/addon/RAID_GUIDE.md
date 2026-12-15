@@ -1,6 +1,6 @@
 # Raiding with Amazing Hub
 
-Needs pack 0.9.5 or newer. Everything is in the guild window: type `/amazing`.
+Needs pack 0.11.0 or newer (raid hours, kept raids, rolls in the history; the rest works from 0.9.5). Everything is in the guild window: type `/amazing`.
 
 - [Raiders](#raiders): sign up, answer, get loot (a text to post in Discord)
 - [Raid lead and loot master](#raid-lead-and-loot-master): the evening, step by step

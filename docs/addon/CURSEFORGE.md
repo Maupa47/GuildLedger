@@ -124,7 +124,7 @@ Known limits:
 
 Members' guild chat is shared only with the guild's own officers' collectors, which archive it for the guild.
 Positions on the world map are shared only with guild members looking at the same zone and are never stored.
-A raid sign-up (roles, raids, the nights that suit you) is shared with your guild's members and officers, and the
+A raid sign-up (roles, raids, the nights and hours that suit you) is shared with your guild's members and officers, and the
 officers' collectors keep it for the guild so it survives updates; withdraw it at any time.
 If one of the two addons catches an error, it tells the guild's officers' collectors which part failed, the
 addon versions and up to three other addon names involved — never chat, names or anything you typed — at most
@@ -134,6 +134,23 @@ three times a session.
 
 Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS* — thank you!
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
+```
+
+## Changelog for 0.11.0
+
+```
+RAIDS
+- Raids last 3 hours now (were 2). In My sign-up you can say from which hour to which hour you can raid; each
+  raid starts at the hour most of its players can come, and your raid card shows that time.
+- Every Thursday the Raid News card asks whether your raid sign-up is still right: Still right, or Open.
+- Officers: in Draft, "keep this raid as it is" keeps a raid with its players while Propose again plans the rest.
+- Officers: before publishing a changed week, the dialog lists who is moved, no longer seated or newly seated.
+- Officers: a raid's card says when all its players could stay longer.
+
+LOOT
+- Loot > History: click an item to see who asked for it (main or off spec), every roll and who won.
+- Disenchanters and bank characters are one list each for the whole guild (Loot > Rules, officers): an item goes
+  to the first of them who is in the raid.
 ```
 
 ## Changelog for 0.10.0
