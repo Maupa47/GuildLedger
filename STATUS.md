@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-14. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
+Last updated: 2026-12-15. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
 Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OPEN.md). Finished work:
 [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md).
 
@@ -10,7 +10,7 @@ Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OP
 |---|---|---|
 | **Part 1: addon pack** | | |
 | Players | CurseForge "Amazing Forever Guild Pack" | 0.9.6 |
-| Code | `main` on GitHub `Maupa47/GuildLedger` (public); CI runs every test on push | 0.9.6; tag `pre-cleanup` marks it |
+| Code | `main` on GitHub `Maupa47/GuildLedger` (public); CI runs every test on push | 0.10.0 once the release pull request is merged (the cleanup C0 to C6 included); tag `pre-cleanup` marks 0.9.6 |
 | **Part 2: collection system** | | |
 | Bot | the VPS (`<server>` = `[deploy] ssh` in `bot\config.toml`), systemd `guildledger-bot` | 0.9.0 |
 | Companion release | GitHub release (officers' companions update from it) | `v0.9.0` |
@@ -25,22 +25,16 @@ bot then holds chat 60 s before posting.
 
 ## Next steps (in order)
 
-1. **Cleanup** ([docs/dev/archive/cleanup-instructions.md](docs/dev/archive/cleanup-instructions.md)): C0 to C5
-   merged (PR #1 to #20; what each phase did: [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md)). C6
-   (keep it clean: luacheck in CI with a baseline of today's warnings, tests for the hub's layout and file sizes, the rule for new work in `CLAUDE.md`, four skills in `.claude/skills/`, the plan
-   moved to the archive; Graphify skipped) on `cleanup/c6-keep-clean`: no in-game checks (no file the game runs
-   changes), pull request open. Once it is merged the cleanup is done. Questions A to C ran on their defaults:
-   the hidden loot models stay, GLMeterProbe went in C3 step 4, the large hub files stay whole (question C may be
-   asked again with a concrete seam per file).
-2. **Release 0.10.0**, the first with C2 to C6 (its own step after C6 is merged; skill `release-pack`): Claude
-   prepares the version number, changelog and package; the admin runs the two-client test (OPEN.md section 4) first,
+1. **Release 0.10.0**, the first with the cleanup (C0 to C6 done, PR #1 to #21:
+   [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md)): prepared on `release/0.10.0` (version number,
+   changelog, package), pull request open; the two-client test passed (RV1 to RV6, 2026-12-15). The admin merges,
    then deploys the bot (`.\tools\deploy.ps1`), pushes the tag `v0.10.0` (never before the bot is deployed) and
    uploads the pack to CurseForge.
-3. **Officers:** `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
-4. **In-game checks still open** for 0.9.2 to 0.9.6, raids, loot, guests and the item database:
+2. **Officers:** `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
+3. **In-game checks still open** for 0.9.2 to 0.9.6, raids, loot, guests and the item database:
    [docs/dev/OPEN.md](docs/dev/OPEN.md) sections 1, 8, 9 and 10.
-5. **Discord checks** after the deploy: OPEN.md section 3. Monitoring webhook for `#gl-ops`.
-6. Raid bugs come first: fixed on `main`, released from there, then merged into the open cleanup branch.
+4. **Discord checks** after the deploy: OPEN.md section 3. Monitoring webhook for `#gl-ops`.
+5. Raid bugs come first: fixed on `main`, released from there.
 
 ## Known limits
 

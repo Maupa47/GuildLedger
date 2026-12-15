@@ -83,7 +83,6 @@ A guild window with:
   characters of a player share one balance: link yours with `/amazing myalts`, an officer confirms. Officers award
   and charge points there. *Items*: raids, bosses and what the guild saw them drop. Click an item (also in the
   search, the bank or *History*) for its card: where it drops, who crafts it, the bank's stock, who won it.
-- **Trials**: off by default; tick it in *Settings → Modules* if your guild uses it
 - **Tour**: the first time you open the hub a guided tour leads you through the important places, ending on the raid
   sign-up (about a minute; closing the hub pauses it); `/amazing tour` again.
 
@@ -97,8 +96,8 @@ The window looks like the game's own windows (**Classic**); *Settings → Interf
 
 Your own professions and recipes are read automatically and shared with guild members who also have the hub.
 The hub talks only to your guild, your group or a guild member: never in public channels, /say or /yell.
-Features that post in chat (welcome lines, loot announcements, consumable checks, `!note`) are off until an
-officer switches them on.
+Features that post in chat (loot announcements, consumable checks, `!note`) are off until an officer switches
+them on.
 
 ## For officers: becoming a collector
 

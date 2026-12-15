@@ -57,10 +57,8 @@ by A1 to A22, which passed; the damage meter probe was deleted unrun in C3 step 
 rounds with no result recorded were archived as they are (phase 7, test round 2, the pack round, the Bridge round,
 C3 step 3a's CG1 to CG7: admin's go), in `archive/checks-done-2026.md`.
 
-Cleanup C3's closing round (cleanup-instructions C3, "In game (admin)"): SMOKE_TEST passed on 2026-12-14, but the
-two-client test was never reported: one character on the current CurseForge version (0.9.6) and one on the cleaned
-build, online together in the guild; roster, raid sign-up and loot points must still sync both ways. Run it before
-the first release with the cleanup (0.10.0).
+Cleanup C3's closing round: SMOKE_TEST passed on 2026-12-14; the two-client test (0.9.6 and the cleaned build
+online together) passed on 2026-12-15 as round RV1 to RV6 (`archive/checks-done-2026.md`, "Release 0.10.0").
 
 ## 5. Still to build
 
@@ -68,6 +66,7 @@ the first release with the cleanup (0.10.0).
 |---|---|---|
 | Sign-up 2 | built, **off until `/setup signup state:on`**; safe to deploy | docs/discord/SERVER.md 3, round S0 to S20 |
 | Tour | the guided tour | built for 0.9.1 (2026-12-05); checks P9-1 to P9-1k |
+| Leadership > Audit Log | fix: every refresh makes new rows and only hides the old ones (`ManagementPanel.lua` `BuildLogSub`, `ClearContent`), until `{ content:GetChildren() }` overflows the stack; reuse the rows as Ranks does (`MakeVirtualList`, #371) | `/amazing compat`: "ManagementPanel ×7, stack overflow", last 2026-12-14 18:06, on a cleanup build; the same code is in 0.9.6 (the cleanup did not change it), the removed Engagement tab had the same fault (1426× on 7/11) |
 
 ## 6. Questions waiting for an answer
 
