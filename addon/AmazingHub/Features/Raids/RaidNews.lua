@@ -1,7 +1,8 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - a card on the screen when something about the raids needs you (Amazing Forever Guild Pack 0.9.4; our
 -- own file, not upstream; admin, 2026-12-09). Also the guild's Discord invitation.
---   Raiders and guests: a new seat, a changed or lost seat, a seat not answered yet (once per login).
+--   Raiders and guests: a new seat, a changed or lost seat, another start time of their raid, a seat not answered yet
+--   (once per login). Who signed up and got no seat: once, when the week's raids are published (admin, 2026-12-15).
 --   Officers: a seated player who cannot come, a guest waiting to be accepted.
 --   Every level 60 guild character, once a raid week from Thursday on: is the raid sign-up still right (admin,
 --   2026-12-15; in game only).
@@ -27,7 +28,8 @@ function News.On() return not AmazingHub.GetSetting or AmazingHub:GetSetting("pa
 ----------------------------------------------------------------------
 local reminded = {}     -- [seat] = already asked for this session
 
--- This character's memory: { seats = { [raid id] = { x, d, t } }, seen = { [officer line] = true } }.
+-- This character's memory: { seats = { [raid id] = { x, d, t, st = start hour } }, seen = { [officer line] = true },
+-- told = { [week] = true: whether there is a seat was said } }. A seat remembered before 0.12.0 has no `st`.
 local function memory()
     local db, key = Org.DB(), Org.MyKey()
     if not (db and key) then return nil end
@@ -36,6 +38,7 @@ local function memory()
     if type(m) ~= "table" then m = {}; db.news[key] = m end
     if type(m.seats) ~= "table" then m.seats = {} end
     if type(m.seen) ~= "table" then m.seen = {} end
+    if type(m.told) ~= "table" then m.told = {} end
     return m
 end
 
@@ -66,25 +69,60 @@ function News.Weekly(m)
     return "Weekly check: you are not signed up for raids. Press Open to sign up.", false, week
 end
 
+-- The week is published and this character, signed up by then, has no seat in it: the line, or nil (admin, 2026-12-15).
+-- Only while a raid of the week is still to come.
+function News.NoSeat(week, first, mineOf)
+    local G = AmazingHub.Guest
+    if G and G.Is and G.Is() then return nil end
+    local plan, doc = Plan.Published(week)
+    local rec = Org.Mine and Org.Mine()
+    local signed = type(rec) == "table" and Org.SignedAt and Org.SignedAt(rec)
+    if not plan or not doc or not signed or type(doc.at) ~= "number" or signed > doc.at then return nil end
+    local ahead = false
+    for _, raid in ipairs(plan.raids or {}) do if first + raid.night - 1 >= Org.Today() then ahead = true end end
+    if not ahead then return nil end
+    local whys, known = {}, {}
+    for _, r in ipairs(mineOf.reasons or {}) do
+        if not known[r.why] then known[r.why] = true; whys[#whys + 1] = r.why end
+    end
+    local backups = #(mineOf.backup or {})
+    return string.format("The raids of the week from %s are set. You have no seat this time%s.%s", dayText(first),
+        #whys > 0 and " (" .. table.concat(whys, "; ") .. ")" or "",
+        backups > 0 and string.format(" You are a backup for %d of them.", backups) or "")
+end
+
 -- The lines to show, and the state to remember once they were seen. view = the screen the Open button opens.
 function News.Diff()
     local m = memory()
     if not m then return {}, nil end
     local today, lines, view = Org.Today(), {}, "week"
-    local seats, seen, asked = {}, {}, {}
+    local seats, seen, asked, told = {}, {}, {}, {}
+    local cfg = Org.Cfg and Org.Cfg() or {}
     for _, w in ipairs(Plan.WeeksNow()) do
         local first = select(2, Org.WeekKeys(w))
-        for _, s in ipairs(Plan.Mine(w).seats) do
+        local mineOf = Plan.Mine(w)
+        told[w] = m.told[w] or #mineOf.seats > 0 or nil
+        if not told[w] then
+            local line = News.NoSeat(w, first, mineOf)
+            if line then lines[#lines + 1] = line; told[w] = true end
+        end
+        for _, s in ipairs(mineOf.seats) do
             local days = first + s.raid.night - 1
             if days >= today then
                 local id = s.raid.id
-                local text = string.format("%s, %s, as %s", title(s.raid), dayText(days), Org.ROLE_NAMES[s.role] or s.role)
-                seats[id] = { x = s.raid.night .. s.role, d = days, t = text }
+                local st = Plan.StartHour and Plan.StartHour(cfg, s.raid) or nil
+                local function clock(hour) return string.format("%02d:%02d", hour, cfg.slotMinute or 0) end
+                local text = string.format("%s, %s%s, as %s", title(s.raid), dayText(days), st and " at " .. clock(st) or "",
+                    Org.ROLE_NAMES[s.role] or s.role)
+                seats[id] = { x = s.raid.night .. s.role, d = days, t = text, st = st }
                 local old = m.seats[id]
                 if not old then
                     lines[#lines + 1] = "You have a seat: " .. text .. "." .. (s.answer and "" or " Please answer.")
                 elseif old.x ~= seats[id].x then
                     lines[#lines + 1] = "Your seat changed: " .. text .. "." .. (s.answer and "" or " Please answer.")
+                elseif st and old.st and old.st ~= st then
+                    lines[#lines + 1] = "New start time: " .. text .. " (it was " .. clock(old.st) .. " server time)."
+                        .. (s.answer and "" or " Please answer.")
                 elseif not s.answer and not reminded[id] then
                     lines[#lines + 1] = "Please answer: " .. text .. "."
                 end
@@ -137,14 +175,14 @@ function News.Diff()
         if mine == 0 and #more > 0 then view = "planning" end
     end
     if not officer() then seen = m.seen end   -- the rank may not be known yet
-    return lines, { seats = seats, seen = seen, asked = asked, weekly = week, still = still }, view
+    return lines, { seats = seats, seen = seen, asked = asked, told = told, weekly = week, still = still }, view
 end
 
 -- The player has seen it.
 function News.Commit(state)
     local m = memory()
     if not (m and state) then return end
-    m.seats, m.seen = state.seats, state.seen
+    m.seats, m.seen, m.told = state.seats, state.seen, state.told
     if state.weekly then m.weekly = state.weekly end
     for id in pairs(state.asked) do reminded[id] = true end
 end
