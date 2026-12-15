@@ -27,7 +27,7 @@ bot then holds chat 60 s before posting.
 
 1. **Release 0.10.0**, the first with the cleanup (C0 to C6 done, PR #1 to #21:
    [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md)): prepared on `release/0.10.0` (version number,
-   changelog, package), pull request open. The admin runs the two-client test (OPEN.md section 4) first, merges,
+   changelog, package), pull request open; the two-client test passed (RV1 to RV6, 2026-12-15). The admin merges,
    then deploys the bot (`.\tools\deploy.ps1`), pushes the tag `v0.10.0` (never before the bot is deployed) and
    uploads the pack to CurseForge.
 2. **Officers:** `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
