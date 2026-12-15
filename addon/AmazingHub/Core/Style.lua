@@ -384,9 +384,14 @@ local function paint(self, frame, role)
         if art.kind == "nine" then return self:_PaintNine(frame, art, role) end
         if role == "titlebar" then self:_PaintFlat(frame, role) end   -- the band behind the art
         if role == "input" then
-            local c = roleColor(role)
-            frame:SetBackdrop({ bgFile = WHITE })
-            frame:SetBackdropColor(c.r, c.g, c.b, 1)
+            -- Amazing Hub: the dark fill stands a little inside the art; as large as the field it showed as black
+            -- corners behind the art's round ones (2026-12-15).
+            local c, fill = roleColor(role), frame.__inputFill or frame:CreateTexture(nil, "BACKGROUND")
+            frame.__inputFill = fill
+            fill:SetTexture(WHITE)
+            fill:SetPoint("TOPLEFT", 4, -3)
+            fill:SetPoint("BOTTOMRIGHT", -4, 3)
+            fill:SetVertexColor(c.r, c.g, c.b, 1)
         end
         self:_PaintThree(frame, art, role == "titlebar" and "ARTWORK" or "BORDER")
         return "art"

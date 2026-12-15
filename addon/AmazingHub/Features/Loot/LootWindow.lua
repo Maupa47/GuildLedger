@@ -1293,12 +1293,17 @@ function AmazingHub:CreateLootWindow(container, _mainFrame)
             local scroll, content = UI:CreateScrollFrame(p, "AmazingHubLootRuleScroll")
             scroll:SetPoint("TOPLEFT", 0, -GAP)
             scroll:SetPoint("BOTTOMRIGHT", SCROLL_R, GAP)
-            UI:BindScrollChildWidth(scroll, content)
+            local fitWidth = UI:BindScrollChildWidth(scroll, content)
             content.openSub = function(sub, scope) select(sub, scope) end
             p.content = content
             p.Draw = function(scope) AmazingHub:RefreshLootRuleTab(content, scope) end
             p:SetScript("OnShow", function() p.Draw(content.__lootScope) end)
-            UI:MakeResponsive(scroll, function() if p:IsVisible() then p.Draw(content.__lootScope) end end)
+            -- MakeResponsive takes the scroll frame's OnSizeChanged over from BindScrollChildWidth, so the
+            -- child's width is set here first; without it the page kept its width while the window was dragged.
+            UI:MakeResponsive(scroll, function()
+                if fitWidth then fitWidth() end
+                if p:IsVisible() then p.Draw(content.__lootScope) end
+            end)
         end,
         accounts = function(p)
             AmazingHub:BuildLootAccounts(p)

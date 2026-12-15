@@ -37,6 +37,7 @@ SF.DEPTH = { card = 1, page = 0.92, well = 0.55 }
 -- overrides for Forever): the background starts 21 px under the top and 2 px in from the other sides;
 -- the title is 5 px under the top; the portrait is 62 px at (-5, 7); the close button 28 px at (0, 3).
 local BG_TOP, BG_SIDE = 21, 2
+local UNDER_TOP, UNDER_SIDE = 0, 6   -- the dark under page and title: clear of the frame's round corners
 local TITLE_Y = 5
 local PORTRAIT, PORTRAIT_X = 62, -5
 -- The guild's tabard in the ring, as the game's own guild window places it (Blizzard_Communities/
@@ -142,6 +143,13 @@ local function build(f)
     -- The page.
     ch.page = SF.Material(f, SF.PARCHMENT, { tint = SF.DEPTH.page, sub = 1,
         left = BG_SIDE, right = BG_SIDE, top = BG_TOP, bottom = BG_SIDE })
+
+    -- The dark under the page and under the title, clear of the frame's round corners.
+    ch.under = f:CreateTexture(nil, "BACKGROUND", nil, -8)
+    ch.under:SetTexture("Interface\\Buttons\\WHITE8x8")
+    ch.under:SetPoint("TOPLEFT", UNDER_SIDE, -UNDER_TOP)
+    ch.under:SetPoint("BOTTOMRIGHT", -UNDER_SIDE, BG_SIDE)
+    ch.under:SetVertexColor(C.bg.r, C.bg.g, C.bg.b, 1)
 
     -- A soft shade toward the frame, so the page does not end flat against the metal.
     ch.vignette = {}
@@ -262,6 +270,14 @@ function SF.Place(f)
     local ch = f.__amzChrome
     if not (ch and ch.art) then return end
     local isBar = f.band == "bar"
+    -- The window's own square fill stood out behind the frame's round corners (2026-12-15): it shows only folded to
+    -- the bar, where there is no frame. Unfolded, a fill inside the frame is under the page instead. Asked at each
+    -- layout, because the window paints its fill again when it is unfolded (Style:_PaintNine).
+    if f.GetBackdropColor and f.SetBackdropColor then
+        local r, g, b = f:GetBackdropColor()
+        if r then f:SetBackdropColor(r, g, b, isBar and 1 or 0) end
+    end
+    if ch.under then ch.under:SetShown(not isBar) end
     ch.art:SetShown(not isBar)
     ch.band:SetShown(not isBar)
     ch.page:SetShown(not isBar)

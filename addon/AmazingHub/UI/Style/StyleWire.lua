@@ -101,6 +101,38 @@ local function tinted(r, g, b)
     return math.max(r, g, b) - math.min(r, g, b) > 0.08
 end
 
+-- Our art reaches past some elements (a title's bar, a number's box). One put at its parent's very
+-- corner moves in by that much, else a scroll area cuts the art off there.
+-- `move(point, x, y)` gives the new offsets; a point on anything but the parent's same edge is handed on untouched.
+local function movePoint(region, parent, move)
+    local set = region.SetPoint
+    region.SetPoint = function(self, point, rel, relPoint, x, y, ...)
+        if type(rel) == "number" then
+            return set(self, point, parent, point, move(point, rel, relPoint or 0))
+        elseif rel == nil then
+            return set(self, point, parent, point, move(point, 0, 0))
+        elseif rel == parent and relPoint == point then
+            return set(self, point, parent, point, move(point, x or 0, y or 0))
+        elseif y ~= nil then
+            return set(self, point, rel, relPoint, x, y, ...)
+        elseif relPoint ~= nil and x == nil then
+            return set(self, point, rel, relPoint)
+        end
+        return set(self, point, rel, relPoint or point, x or 0, 0)
+    end
+end
+
+-- A piece higher than its box is shrunk to it with its line, and the card's (128 px high) thin line all but vanished on
+-- a low box such as the Roster's figures (2026-12-15). Under LOW a card at rest wears the button's piece (32 px),
+-- darkened to the card's tone.
+local LOW = 64
+local function cardPiece(art, piece, height)
+    local P = SF.PIECES
+    local low = height < LOW and ((piece == P.card.rest and P.button.rest) or (piece == P.card.hover and P.button.hover)) or nil
+    SF.Piece(art, low or piece)
+    if low then art:SetVertexColor(0.85, 0.82, 0.8, 1) else art:SetVertexColor(1, 1, 1, 1) end
+end
+
 ----------------------------------------------------------------------
 -- Surfaces
 ----------------------------------------------------------------------
@@ -125,7 +157,16 @@ local function surface(frame, pieces, role)
                 edge = { c.line.r, c.line.g, c.line.b, 1 } }
     frame.__amzWire = w
     local fill, edge = frame.SetBackdropColor, frame.SetBackdropBorderColor
+    local lowBefore
+    local function dress()
+        if pieces.rest then cardPiece(art, pieces[w.state], frame:GetHeight() or 0) end
+    end
     local function apply()
+        local low = (frame:GetHeight() or 0) < LOW
+        if low ~= lowBefore then
+            lowBefore = low
+            dress()
+        end
         local big = (frame:GetWidth() or 0) >= SURFACE_MIN and (frame:GetHeight() or 0) >= SURFACE_MIN
         local worn = big and not w.flat
         art:SetShown(worn)
@@ -149,7 +190,7 @@ local function surface(frame, pieces, role)
                     or (near(c.label, r, g, b) or near(c.text, r, g, b) or near(c.lineHi, r, g, b)) and "hover" or "rest"
                 if state ~= w.state then
                     w.state = state
-                    SF.Piece(art, pieces[state])
+                    dress()
                 end
             end
             apply()
@@ -217,7 +258,7 @@ function Wire.Button(btn, state)
     btn:SetBackdropColor(0, 0, 0, 0)
     btn:SetBackdropBorderColor(0, 0, 0, 0)
     w.mark:SetVertexColor(c.gold.r, c.gold.g, c.gold.b, 1)
-    w.mark:SetShown(chosen and state ~= "disabled")
+    w.mark:SetShown(chosen and state ~= "disabled" and not btn.__state)   -- an answer has its own line (SetStateLine)
     -- Gold at rest, white when hovered or chosen; a colour the screen gave the label (danger, a class) stays.
     local ink = btn.baseLabelColor
     local own = variant == "danger" or (ink and not near(c.text, ink[1], ink[2], ink[3]) and not near(c.gold, ink[1], ink[2], ink[3]))
@@ -245,11 +286,31 @@ end
 ----------------------------------------------------------------------
 -- Section titles: the leather bar behind the title, in place of the rule above it.
 ----------------------------------------------------------------------
+-- The bar reaches BAR_PAD left of its title and BAR_OVER above it. The screens put a title at their content's very
+-- corner, where a scroll area cuts both off (2026-12-15: no angled corners on the left, the first bar cut at its top),
+-- so a title held by its own parent's edge moves in by that much: the bar then starts at the edge itself.
+-- In a scroll area the bar stops BAR_END short of the content, clear of the scroll bar's arrow.
+local BAR_H, BAR_PAD, BAR_OVER, BAR_END = 22, 8, 4, 4
+
+local function inScroll(frame)
+    for _ = 1, 3 do
+        if not frame then return false end
+        if frame.GetObjectType and frame:GetObjectType() == "ScrollFrame" then return true end
+        frame = frame.GetParent and frame:GetParent()
+    end
+    return false
+end
+
 function Wire.SectionTitle(parent, fs)
+    movePoint(fs, parent, function(point, x, y)
+        if point:find("LEFT", 1, true) then x = math.max(x, BAR_PAD) end
+        if point:find("TOP", 1, true) then y = math.min(y, -BAR_OVER) end
+        return x, y
+    end)
     local bar = parent:CreateTexture(nil, "BACKGROUND", nil, 2)
-    bar:SetPoint("LEFT", fs, "LEFT", -8, 0)
-    bar:SetPoint("RIGHT", parent, "RIGHT", 0, 0)
-    bar:SetHeight(22)
+    bar:SetPoint("LEFT", fs, "LEFT", -BAR_PAD, 0)
+    bar:SetPoint("RIGHT", parent, "RIGHT", inScroll(parent) and -BAR_END or 0, 0)
+    bar:SetHeight(BAR_H)
     SF.Piece(bar, SF.PIECES.header)
     if fs.rule then fs.rule:SetAlpha(0) end
     fs.bar = bar
@@ -271,7 +332,13 @@ function Wire.Chip(chip)
     local art = chip:CreateTexture(nil, "BACKGROUND")
     art:SetPoint("TOPLEFT", -5, 4)      -- chips stand 12 px apart: further out, one covered its neighbour's line
     art:SetPoint("BOTTOMRIGHT", 5, -4)
-    SF.Piece(art, SF.PIECES.card.rest)
+    cardPiece(art, SF.PIECES.card.rest, chip:GetHeight() or 0)
+    -- A row of chips starts at its parent's corner: the whole row moves in, so its gaps stay even; down only as far as
+    -- the box needs at the very top.
+    movePoint(chip, chip:GetParent(), function(point, x, y)
+        if point == "TOPLEFT" then return x + 5, math.min(y, -4) end
+        return x, y
+    end)
     if chip.rule then chip.rule:SetAlpha(0) end
     local c = C()
     if chip.label then chip.label:SetTextColor(c.gold.r, c.gold.g, c.gold.b) end

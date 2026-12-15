@@ -748,6 +748,7 @@ function AmazingHub:CreateCalendarSub(panel)
                     local b = UI:CreateButton(child, text, 64, 18)
                     b:SetPoint("LEFT", anchor, "RIGHT", xoff, 0)
                     UI:SetSelected(b, mine and mine.status == status)
+                    if UI.SetStateLine then UI:SetStateLine(b, mine and mine.status == status and UI.ANSWER_STATE[status] or nil) end
                     b:SetScript("OnClick", function() CAL():Rsvp(id, status, roleBtn.role) end)
                     return b
                 end

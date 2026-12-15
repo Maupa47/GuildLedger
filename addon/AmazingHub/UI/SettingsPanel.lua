@@ -426,7 +426,8 @@ PAGES.interface = function(F)
         local cur = AmazingHub:GetSetting("uiScale") or 1
         for _, e in ipairs(scaleBtns) do
             local pct = string.format("%d%%", e.v * 100 + 0.5)
-            e.b.label:SetText(math.abs(cur - e.v) < 0.01 and ("|cffFFD700" .. pct .. "|r") or pct)
+            e.b.label:SetText(pct)
+            UI:SetSelected(e.b, math.abs(cur - e.v) < 0.01)   -- Amazing Hub: gold text alone did not show in Classic
         end
     end)
     F:Row(scaleRow, { wide = true, place = function(_, w)
@@ -1159,9 +1160,17 @@ function AmazingHub:CreateSettingsPanel(parent, _mainFrame)
     end
     parent.SelectSub = selectSub   -- deep links: /amazing open settings <page>
 
+    -- Amazing Hub: measured at every layout and one frame after every show, not once while it is built: the first
+    -- time a font is used the game may still answer with another font's width, and the tabs came out too narrow.
+    local function flowTabs()
+        for _, t in ipairs(tabList) do
+            t:SetWidth(math.max(TAB_MIN, math.ceil(t.label:GetStringWidth()) + TAB_PAD))
+        end
+        UI:FlowBar(bar, tabList, { gap = 4, rowGap = 4, rowH = TAB_H })
+    end
+
     for _, s in ipairs(SUBS) do
         local t = UI:CreateTab(bar, s.label, TAB_MIN, true)
-        t:SetWidth(math.max(TAB_MIN, math.ceil(t.label:GetStringWidth()) + TAB_PAD))
         t:SetScript("OnClick", function() selectSub(s.key) end)
         tabs[s.key] = t
         tabList[#tabList + 1] = t
@@ -1172,12 +1181,15 @@ function AmazingHub:CreateSettingsPanel(parent, _mainFrame)
         scroll:Hide()
         parent.subPanels[s.key] = info
     end
-    UI:FlowBar(bar, tabList, { gap = 4, rowGap = 4, rowH = TAB_H })
+    flowTabs()
 
-    parent:SetScript("OnShow", function() selectSub(parent.activeSub) end)
+    parent:SetScript("OnShow", function()
+        selectSub(parent.activeSub)
+        C_Timer.After(0, flowTabs)
+    end)
     UI:MakeResponsive(parent, function(_, w)
         bar:SetWidth(math.max(TAB_MIN, w - 20))
-        UI:FlowBar(bar, tabList, { gap = 4, rowGap = 4, rowH = TAB_H })
+        flowTabs()
         local info = parent.subPanels[parent.activeSub]
         if info and info.form then info.form:Layout(info.content:GetWidth()) end
     end)

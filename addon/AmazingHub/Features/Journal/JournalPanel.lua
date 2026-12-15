@@ -170,7 +170,8 @@ function AmazingHub:CreateJournalPanel(parent)
     local function heading(fs, y, first)
         if not first then y = y + SECTION_SPACE end
         place(fs, y)
-        return y + (fs:GetStringHeight() or 14) + GAP
+        -- Amazing Hub: the Classic look's first bar stands lower (StyleWire.lua) and the number boxes under it reach up.
+        return y + (fs:GetStringHeight() or 14) + GAP + (first and fs.bar and 8 or 0)
     end
 
     -- A line across the content, wrapped.

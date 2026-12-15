@@ -30,6 +30,9 @@ bot then holds chat 60 s before posting.
    [docs/dev/OPEN.md](docs/dev/OPEN.md) sections 1, 8, 9 and 10.
 3. **Discord checks**, now that the bot is deployed: OPEN.md section 3. Monitoring webhook for `#gl-ops`.
 4. Raid bugs come first: fixed on `main`, released from there.
+5. The UI preview was compared with the game in both looks (2026-12-15). The hub display faults found on
+   the way and by the admin are fixed, the sign-up's answers have colours; not released, waiting for the in-game
+   round V1 (docs/dev/checks/hub.md).
 
 ## Known limits
 

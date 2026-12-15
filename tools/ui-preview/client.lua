@@ -9,7 +9,9 @@
 -- that the game's templates would make is nil, as on a client without it.
 --
 -- The host (hub.py) supplies three functions before this file runs:
---   __measure(fontFile, size, text) -> width in pixels, from the real font file
+--   __measure(fontFile, size, text) -> width in units, by the rule measured in game (ttf.py)
+--   __wrap(fontFile, size, text, width) -> the number of lines, and the text with its line breaks in place
+--   __lineheight(size) -> the height of one line
 --   __err(message)                  an error in a script handler or timer
 --   __chat(message)                 a line printed to the chat frame
 
@@ -20,6 +22,8 @@ local EVENTS = {}          -- event -> { [frame] = true }
 local TIMERS = {}
 local NOW = 1000
 local MISSING = {}         -- method name -> calls (methods that do nothing here)
+local FRAME = 1            -- the frame being drawn: goes up whenever time passes
+local SCROLLS = {}         -- scroll frames with a scroll bar
 
 local function noop() end
 local REGION_KINDS = { Texture = true, FontString = true, Line = true, MaskTexture = true }
@@ -134,8 +138,8 @@ local function rect(self)
         local ax = L + (R - L) * hpos(p[3]) + p[4]
         local ay = B + (T - B) * vpos(p[3]) + p[5]
         local h, v = hpos(p[1]), vpos(p[1])
-        if h == 0 then l = ax elseif h == 1 then r = ax else cx = ax end
-        if v == 0 then b = ay elseif v == 1 then t = ay else cy = ay end
+        if h == 0 then l = ax elseif h == 1 then r = ax else cx = cx or ax end
+        if v == 0 then b = ay elseif v == 1 then t = ay else cy = cy or ay end   -- two anchors ask for two middles: the first one counts (seen in game)
       end
     end
   end
@@ -269,7 +273,9 @@ function Region:SetBackdropBorderColor(r, g, b, a) self.__bdBorder = { r, g, b, 
 function Region:GetBackdropBorderColor() local c = self.__bdBorder or { 1, 1, 1, 1 }; return c[1], c[2], c[3], c[4] end
 
 -- ── textures ───────────────────────────────────────────────────────────
-function Region:SetTexture(file)
+function Region:SetTexture(file, wrapH, wrapV)
+  self.__repeat = wrapH == "REPEAT" or wrapV == "REPEAT"
+  self.__slice = nil
   self.__tex = file; self.__color = nil; self.__atlas = nil
   return true
 end
@@ -282,6 +288,11 @@ function Region:GetVertexColor() local c = self.__vertex or { 1, 1, 1, 1 }; retu
 function Region:SetTexCoord(...) self.__coord = { ... } end
 function Region:SetDesaturated(v) self.__desat = v and true or false end
 function Region:SetBlendMode(m) self.__blend = m end
+function Region:SetTextureSliceMargins(l, t, rr, b) self.__slice = { l, t, rr, b } end
+function Region:SetTextureSliceMode(m) self.__sliceMode = m end
+function Region:SetGradient(orientation, from, to)
+  self.__gradient = { orientation, from.r, from.g, from.b, from.a or 1, to.r, to.g, to.b, to.a or 1 }
+end
 
 -- ── text ───────────────────────────────────────────────────────────────
 local DEFAULT_FONT = "Fonts\\FRIZQT__.TTF"
@@ -293,10 +304,16 @@ local function fontObject(name, file, size, color)
   return o
 end
 
-function Region:SetText(s) self.__text = s ~= nil and tostring(s) or nil end
+function Region:SetText(s)
+  local old = self.__text
+  self.__text = s ~= nil and tostring(s) or nil
+  if self.__kind == "EditBox" and (old or "") ~= (self.__text or "") then fire(self, "OnTextChanged", false) end
+end
 function Region:GetText() return self.__text end
 function Region:SetFormattedText(fmt, ...) self.__text = string.format(fmt, ...) end
 function Region:SetFont(file, size, flags)
+  local was = self.__font
+  if not was or was[1] ~= file or was[2] ~= size then self.__fontFrame = FRAME end
   self.__font = { file, size, flags or "" }
   return true
 end
@@ -328,33 +345,37 @@ function Region:CanWordWrap() return self.__wrap ~= false end
 function Region:SetMaxLines(n) self.__maxLines = n end
 function Region:SetShadowOffset(x, y) self.__shadow = { x, y } end
 function Region:SetSpacing(s) self.__spacing = s end
+-- In the frame a text gets an addon's font file, the game may still answer with its own font's width (measured
+-- 2026-12-15: the Modern look's footer links and Settings sub-tabs were exactly that narrow right after the switch to
+-- Modern, and right later: probably only until the font is loaded). Always the bad case here; README.md.
 function Region:GetStringWidth()
   local file, size = self:GetFont()
+  if self.__fontFrame == FRAME and type(file) == "string" and file:find("AddOns", 1, true) then file = DEFAULT_FONT end
   return __measure(file, size, self.__text or "")
 end
 Region.GetUnboundedStringWidth = Region.GetStringWidth
-function Region:GetLineHeight() local _, size = self:GetFont(); return (size or 12) * 1.2 end
--- Lines the text takes: its own line breaks, plus wrapping when its width is fixed (word wrap is on by default).
-function Region:GetNumLines()
-  local text = self.__text or ""
-  if text == "" then return 0 end
-  local lines = 1
-  for _ in text:gmatch("\n") do lines = lines + 1 end
-  -- The width from the anchors; asked while the height is being worked out, so only once at a time.
+function Region:GetLineHeight() local _, size = self:GetFont(); return __lineheight(size or 12) end
+-- The width a text wraps at: its own, or its anchors'; nil when it has none (then only its own breaks count).
+local function wrapWidth(self)
   local w = self.__w
+  -- The width from the anchors; asked while the height is being worked out, so only once at a time.
   if #self.__points >= 2 and not self.__inLines then
     self.__inLines = true
     local l, _, r = rect(self)
     self.__inLines = nil
     if l and r - l > 0 then w = r - l end
   end
-  if w and w > 0 and self.__wrap ~= false then
-    local need = math.ceil(self:GetStringWidth() / w - 0.001)
-    if need > lines then lines = need end
-  end
-  if self.__maxLines and self.__maxLines > 0 and lines > self.__maxLines then lines = self.__maxLines end
-  return lines
+  return w and w > 0 and self.__wrap ~= false and w or nil
 end
+-- The text with the line breaks the game puts in (word wrap is on by default), and how many lines that is.
+function Region:__broken()
+  local text = self.__text or ""
+  if text == "" then return "", 0 end
+  local file, size = self:GetFont()
+  local lines, broken = __wrap(file, size, text, wrapWidth(self) or 1e6, self.__maxLines or 0)
+  return broken, lines
+end
+function Region:GetNumLines() return (select(2, self:__broken())) end
 function Region:GetStringHeight()
   local n = self:GetNumLines()
   return n == 0 and 0 or n * self:GetLineHeight() + (n - 1) * (self.__spacing or 0)
@@ -394,14 +415,29 @@ Region.SetHighlightTexture = textureSlot("__highlightTex", "HIGHLIGHT", true)
 Region.SetDisabledTexture = textureSlot("__disabledTex", "ARTWORK", true)
 Region.SetCheckedTexture = textureSlot("__checkedTex", "OVERLAY", true)
 Region.SetDisabledCheckedTexture = textureSlot("__disabledCheckedTex", "OVERLAY", true)
+local function atlasSlot(setter, key)
+  return function(self, atlas)
+    setter(self, nil)
+    self[key]:SetAtlas(atlas)
+  end
+end
+Region.SetNormalAtlas = atlasSlot(Region.SetNormalTexture, "__normalTex")
+Region.SetPushedAtlas = atlasSlot(Region.SetPushedTexture, "__pushedTex")
+Region.SetHighlightAtlas = atlasSlot(Region.SetHighlightTexture, "__highlightTex")
+Region.SetDisabledAtlas = atlasSlot(Region.SetDisabledTexture, "__disabledTex")
 function Region:GetNormalTexture() return self.__normalTex end
 function Region:GetPushedTexture() return self.__pushedTex end
 function Region:GetHighlightTexture() return self.__highlightTex end
 function Region:GetDisabledTexture() return self.__disabledTex end
 function Region:GetCheckedTexture() return self.__checkedTex end
-function Region:SetEnabled(v) self.__disabled = not v end
-function Region:Enable() self.__disabled = false end
-function Region:Disable() self.__disabled = true end
+function Region:SetEnabled(v)
+  local off = not v
+  if off == (self.__disabled or false) then return end
+  self.__disabled = off
+  fire(self, off and "OnDisable" or "OnEnable")
+end
+function Region:Enable() self:SetEnabled(true) end
+function Region:Disable() self:SetEnabled(false) end
 function Region:IsEnabled() return not self.__disabled end
 function Region:SetChecked(v)
   self.__checked = v and true or false
@@ -409,9 +445,17 @@ function Region:SetChecked(v)
 end
 function Region:GetChecked() return self.__checked or false end
 function Region:Click(button) fire(self, "OnClick", button or "LeftButton", false) end
-function Region:SetMinMaxValues(a, b) self.__min, self.__max = a, b end
+function Region:SetMinMaxValues(a, b)
+  local changed = self.__min ~= a or self.__max ~= b
+  self.__min, self.__max = a, b
+  if changed then fire(self, "OnMinMaxChanged", a, b) end
+end
 function Region:GetMinMaxValues() return self.__min or 0, self.__max or 1 end
-function Region:SetValue(v) self.__value = v end
+function Region:SetValue(v)
+  local changed = self.__value ~= v
+  self.__value = v
+  if changed then fire(self, "OnValueChanged", v) end
+end
 function Region:GetValue() return self.__value or 0 end
 function Region:SetStatusBarTexture(file)
   local t = self:GetStatusBarTexture()
@@ -446,6 +490,8 @@ function Region:GetHorizontalScrollRange()
 end
 function Region:GetCursorPosition() return 0 end
 function Region:HasFocus() return false end
+function Region:SetTextInsets(l, r, t, b) self.__textInsets = { l or 0, r or 0, t or 0, b or 0 } end
+function Region:SetMultiLine(on) self.__multiLine = on ~= false end
 function Region:GetNumLetters() return #(self.__text or "") end
 function Region:IsMouseOver() return false end
 function Region:IsMouseEnabled() return false end
@@ -519,9 +565,6 @@ TEMPLATES.UIPanelScrollFrameTemplate = function(f)
   bar:SetPoint("TOPLEFT", f, "TOPRIGHT", 6, -16)
   bar:SetPoint("BOTTOMLEFT", f, "BOTTOMRIGHT", 6, 16)
   bar:SetWidth(16)
-  local track = bar:CreateTexture(nil, "BACKGROUND")
-  track:SetAllPoints(bar)
-  track:SetAtlas("blizzard:ScrollBar")
   bar.ScrollUpButton = CreateFrame("Button", nil, bar)
   bar.ScrollUpButton:SetPoint("BOTTOM", bar, "TOP")
   bar.ScrollUpButton:SetSize(16, 16)
@@ -533,7 +576,9 @@ TEMPLATES.UIPanelScrollFrameTemplate = function(f)
   bar.ThumbTexture:SetPoint("TOP")
   bar.ThumbTexture:SetAtlas("blizzard:ScrollThumb")
   bar.GetThumbTexture = function(self) return self.ThumbTexture end
+  bar.__scripts.OnValueChanged = function(_, v) f:SetVerticalScroll(v) end
   f.ScrollBar = bar
+  SCROLLS[#SCROLLS + 1] = f
 end
 TEMPLATES.FauxScrollFrameTemplate = TEMPLATES.UIPanelScrollFrameTemplate
 TEMPLATES.InputBoxTemplate = function(f)
@@ -579,6 +624,19 @@ function CreateFrame(kind, name, parent, template)
   return f
 end
 
+-- The game's metal window frame (NineSlice.lua). One part here, drawn by page.py in the colours and thicknesses
+-- measured in game, with the ring for the guild's emblem or without.
+NineSliceUtil = {
+  GetLayout = function(name)
+    if name == "PortraitFrameTemplate" or name == "ButtonFrameTemplateNoPortrait" then return { name = name } end
+  end,
+  ApplyLayout = function(frame, layout)
+    local t = frame:CreateTexture(nil, "OVERLAY")
+    t:SetAllPoints(frame)
+    t:SetAtlas(layout.name == "PortraitFrameTemplate" and "preview:metal-ring" or "preview:metal")
+  end,
+}
+
 UIParent = new("Frame", nil, "UIParent")
 WorldFrame = new("Frame", nil, "WorldFrame")
 UIParent.__w, UIParent.__h = SCREEN_W, SCREEN_H
@@ -601,6 +659,8 @@ STANDARD_TEXT_FONT = DEFAULT_FONT
 
 GameTooltip = CreateFrame("GameTooltip", "GameTooltip", UIParent)
 ItemRefTooltip = CreateFrame("GameTooltip", "ItemRefTooltip", UIParent)
+Minimap = CreateFrame("Minimap", "Minimap", UIParent)      -- there, but out of the picture
+Minimap.__shown = false
 DEFAULT_CHAT_FRAME = CreateFrame("Frame", "ChatFrame1", UIParent)
 DEFAULT_CHAT_FRAME.__shown = false
 function DEFAULT_CHAT_FRAME.AddMessage(_, msg) __chat(tostring(msg)) end
@@ -631,12 +691,14 @@ end
 -- Let `seconds` of game time pass: timers and tickers run in order (at most 5000 runs).
 function PREVIEW.advance(seconds)
   local target = NOW + seconds
+  FRAME = FRAME + 1
   for _ = 1, 5000 do
     table.sort(TIMERS, function(a, b) return a.at < b.at end)
     local t = TIMERS[1]
     if not t or t.at > target then break end
     table.remove(TIMERS, 1)
     NOW = t.at
+    FRAME = FRAME + 1
     if not t.cancelled then
       local ok, err = pcall(t.fn, t.handle)
       if not ok then __err("timer: " .. tostring(err)) end
@@ -650,12 +712,19 @@ function PREVIEW.advance(seconds)
   NOW = target
 end
 -- The game sends OnSizeChanged when a frame's size changes; here, once per call, to every shown frame with one.
+local function scrollPass()      -- the game tells a scroll bar how far its content reaches past the view
+  for _, f in ipairs(SCROLLS) do
+    if f:IsVisible() then f.ScrollBar:SetMinMaxValues(0, f:GetVerticalScrollRange()) end
+  end
+end
 function PREVIEW.sizePass()
+  scrollPass()
   for _, f in ipairs(ALL) do
     if (f.__scripts.OnSizeChanged or f.__hooks.OnSizeChanged) and f:IsVisible() then
       fire(f, "OnSizeChanged", f:GetWidth(), f:GetHeight())
     end
   end
+  scrollPass()
 end
 function PREVIEW.all() return ALL end
 function PREVIEW.missing() return MISSING end
