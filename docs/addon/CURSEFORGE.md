@@ -140,11 +140,11 @@ Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
 ```
 
-## Changelog for 0.12.0
+## Changelog for 0.13.0
 
 ```
 OFFICERS: PLEASE ALL UPDATE TOGETHER
-- Loot points no longer overwrite each other, but only between officers on 0.12.0. Until everybody has it,
+- Loot points no longer overwrite each other, but only between officers on 0.13.0. Until everybody has it,
   don't press Sync on the Points page and don't change loot settings on an older version.
 
 RAID SIGN-UP

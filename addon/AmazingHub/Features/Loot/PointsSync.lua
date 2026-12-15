@@ -1,5 +1,5 @@
 ----------------------------------------------------------------------
--- Amazing Hub - points that were missed (Amazing Forever Guild Pack 0.12.0; our own file, not upstream)
+-- Amazing Hub - points that were missed (Amazing Forever Guild Pack 0.13.0; our own file, not upstream)
 --   An award is sent once, so a player who was offline never got it, and the window's Sync did not help (admin,
 --   2026-12-16). Officers now say in their digest (Features/Raids/Org.lua) how the points stand: the settings'
 --   revision, the number of rows, the sum of everything earned and spent, and a checksum. Whoever has less asks ("want pts"); an

@@ -2,7 +2,7 @@
 -- Amazing Hub - Raids > Organisation > Planning, first half (Amazing Forever Guild Pack; our own file)
 -- docs/dev/archive/organisation-instructions.md section 9 "Planning", phase O3: the week to plan, the pool in numbers
 -- and its bottleneck, nights against roles, the officers' settings, and the list of sign-ups with approving
--- leads. Since 0.12.0 (admin, 2026-12-16) each member's sign-up has "Edit" (the form of OrgPanel.lua) and "Remove"
+-- leads. Since 0.13.0 (admin, 2026-12-16) each member's sign-up has "Edit" (the form of OrgPanel.lua) and "Remove"
 -- (OrgFix.lua). Propose, the draft and Publish follow in O4. Officers only. Data: Org.lua; numbers: OrgPool.lua.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI

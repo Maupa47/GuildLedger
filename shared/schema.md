@@ -145,26 +145,26 @@ disk, no chat output). New kinds (map, link) must add their row here before code
 These go through the **hub's** channel (prefix `AMAZINGHUB`, `SyncService:Publish`: LibSerialize, LibDeflate,
 230-byte chunks 0.1 s apart through ChatThrottleLib), not through `Comms.lua`. Sizes measured in
 docs/dev/archive/ORG_AUDIT.md item 4. Over GUILD (WoW: Forever has no officer addon channel): every member's hub
-receives the bytes, only officers store a `relay`; since 0.12.0 a member's client also takes an officer's change of its
+receives the bytes, only officers store a `relay`; since 0.13.0 a member's client also takes an officer's change of its
 own sign-up from it (`x`, section 8). Every row is sent since O5. `cfg` and
 `leads` are accepted only from officers (SyncService's officer check and Org.lua's own).
 
 | Kind | Sender | When | Priority | Worst case, whole guild |
 |---|---|---|---|---|
-| `org` field in the member data `BC` (no new kind; O2) | each character with a sign-up | with its member broadcast: every 300 s, on a save, when answering a request (≥ 120 s apart) | BULK | +1 chunk per broadcast (≈ 75 B on the wire; ≈ 120 B with three names to raid with, 0.12.0; `m` + 5 B, `x` + the officer's name, only on a sign-up an officer changed); 110 raiders ≤ 22 extra/min; 1 000 signed up ≤ 200/min |
-| `setup` field in the member data `BC` (no new kind; 0.12.0, admin 2026-12-15): `{ l = "c"\|"m" (Classic or Modern look), a = { dbm = version, bw = version } }`; `a` empty = neither DBM nor BigWigs runs, `a` or `setup` missing = not known; a version ≤ 24 printable characters; nothing about any other addon | every client | with its member broadcast, as `org` | BULK | ≈ 30 B, no chunk of its own; older clients keep it unread |
+| `org` field in the member data `BC` (no new kind; O2) | each character with a sign-up | with its member broadcast: every 300 s, on a save, when answering a request (≥ 120 s apart) | BULK | +1 chunk per broadcast (≈ 75 B on the wire; ≈ 120 B with three names to raid with, 0.13.0; `m` + 5 B, `x` + the officer's name, only on a sign-up an officer changed); 110 raiders ≤ 22 extra/min; 1 000 signed up ≤ 200/min |
+| `setup` field in the member data `BC` (no new kind; 0.13.0, admin 2026-12-15): `{ l = "c"\|"m" (Classic or Modern look), a = { dbm = version, bw = version } }`; `a` empty = neither DBM nor BigWigs runs, `a` or `setup` missing = not known; a version ≤ 24 printable characters; nothing about any other addon | every client | with its member broadcast, as `org` | BULK | ≈ 30 B, no chunk of its own; older clients keep it unread |
 | `seen` receipt (O2) | officers | at most once a minute per officer, only when sign-ups new to it were stored; ≤ 20 keys per message | BULK | 1–2 messages per officer per minute; 5 officers ≤ 10/min; usually 0 |
 | `relay` sign-ups (O2) | officers | after answering a request for data (`CommSystem:_Answer`, ≥ 120 s apart), at most every 10 min per officer; only sign-ups stored in the last 3 days, ≤ 60 per message | BULK | 60 sign-ups ≈ 2 KB ≈ 9 chunks; 5 officers ≤ 5 relays per 10 min |
-| `digest` (O3) | officers | with their answer to a request for data (`_Answer`, ≥ 120 s apart per officer), with the relay | BULK | 1 message (revisions of `cfg` and `leads`, count and checksum of sign-ups); 5 officers ≤ 2.5/min. Since 0.12.0 (admin, 2026-12-16) also 6 s after the officer's own press on Sync, ≤ 1 per 30 s per officer |
+| `digest` (O3) | officers | with their answer to a request for data (`_Answer`, ≥ 120 s apart per officer), with the relay | BULK | 1 message (revisions of `cfg` and `leads`, count and checksum of sign-ups); 5 officers ≤ 2.5/min. Since 0.13.0 (admin, 2026-12-16) also 6 s after the officer's own press on Sync, ≤ 1 per 30 s per officer |
 | `want` (O3) | a client missing what a digest names (`su` = sign-ups: officers only) | 1–5 s after the digest, not when it heard the same `want` or the answer meanwhile; the same thing ≤ 1 per 5 min per client | BULK | ~20/min at most (bounded by logins); usually one per digest that names something new |
 | `cfg`, `leads` (O3) | officers | on change; as the answer to a `want`: 1–5 s later, by one officer (the others stand down when they hear it), the same thing ≤ 1 per minute per officer | NORMAL | 1–2 messages each |
 | `relay` with `all` (O3) | officers | the answer to a `want su`: every sign-up held, ≤ 60 per message, ≤ 1 per minute per officer | BULK | 110 sign-ups ≈ 2 messages of ≈ 9 chunks |
-| `relay` of one sign-up (no new kind; 0.12.0, admin 2026-12-16): an officer changed it or took the member off (`x` = the officer) | officers | at once, per click on Save or Remove in Planning; again 2–10 s after the member's own older sign-up is heard (they were offline), not when another officer sent it meanwhile, ≤ 3 per member and session, 15 min apart | NORMAL; again: BULK | 1 chunk each (≈ 80–120 B). The member's client (0.12.0) adopts it only from an officer, only when it is newer and dated ≤ 10 min ahead; a client up to 0.11.0 does not adopt it and keeps showing the old one, officers of any version store it |
+| `relay` of one sign-up (no new kind; 0.13.0, admin 2026-12-16): an officer changed it or took the member off (`x` = the officer) | officers | at once, per click on Save or Remove in Planning; again 2–10 s after the member's own older sign-up is heard (they were offline), not when another officer sent it meanwhile, ≤ 3 per member and session, 15 min apart | NORMAL; again: BULK | 1 chunk each (≈ 80–120 B). The member's client (0.13.0) adopts it only from an officer, only when it is newer and dated ≤ 10 min ahead; a client up to 0.11.0 does not adopt it and keeps showing the old one, officers of any version store it |
 | `plan` (O4) | officers and raid leads (officer rank) | on Publish and every change (Put in); as the answer to a `want p<week>`: 1–5 s later by one officer, ≤ 1 per minute per week; carries the answers held | NORMAL | 7–11 chunks per send (7 raids, 110 seats) plus ~1 chunk of answers |
 | `answer` (O4) | a member holding a seat | one per click (I'll be there / Can't make it); also the calendar's own `rsvp` for that event | NORMAL | 110 seats answering in 10 min ≈ 11/min (+ the same in `rsvp`) |
 | calendar `event` update (domain `event`, existing; O4) | officers | the plan's events again at their stored revision, with the answer to a request for data, ≤ 1 per 10 min per officer | BULK | 7 events × 1–3 chunks per 10 min per officer |
-| `pts` in the `digest` (no new kind; 0.12.0, admin 2026-12-16): `{ r = revision of the loot settings, n = rows, s = everything earned and spent, h = checksum }` | officers | in every digest | BULK | ≈ 25 B. Who has less asks (`want` `pts`, as any want), an officer who has more answers unasked; the same difference at most 4 times a session per client, 5 min apart |
-| points `rows` (domain `points`; 0.12.0, admin 2026-12-16): `{ r = revision, s = { [key] = { current, earned, spent, class } }, t = the sum when these are all rows }` | officers | the answer to a `want pts`, after the `snapshot` at its stored revision: 1–5 s later, by one officer (the others stand down when they hear as much), ≤ 1 per minute; one row when an alt is separated | BULK | 60 rows per message, ≈ 2 KB ≈ 9 chunks; 110 raiders 2 messages. Nothing when all have the same. Merged per player: the row with the higher `earned + spent` wins, nothing is ever replaced by less. Clients up to 0.11.0 ignore it |
+| `pts` in the `digest` (no new kind; 0.13.0, admin 2026-12-16): `{ r = revision of the loot settings, n = rows, s = everything earned and spent, h = checksum }` | officers | in every digest | BULK | ≈ 25 B. Who has less asks (`want` `pts`, as any want), an officer who has more answers unasked; the same difference at most 4 times a session per client, 5 min apart |
+| points `rows` (domain `points`; 0.13.0, admin 2026-12-16): `{ r = revision, s = { [key] = { current, earned, spent, class } }, t = the sum when these are all rows }` | officers | the answer to a `want pts`, after the `snapshot` at its stored revision: 1–5 s later, by one officer (the others stand down when they hear as much), ≤ 1 per minute; one row when an alt is separated | BULK | 60 rows per message, ≈ 2 KB ≈ 9 chunks; 110 raiders 2 messages. Nothing when all have the same. Merged per player: the row with the higher `earned + spent` wins, nothing is ever replaced by less. Clients up to 0.11.0 ignore it |
 | `stats` (O5) | officers and raid leads | on Close the night (≤ one per raid night), and as the answer to a `want stats` (one officer, ≤ 1 per minute) | NORMAL | ~4 chunks for 110 raiders |
 
 **Domain `drop`** (0.9.4, Features/Crafts/DropShare.lua; admin 2026-12-08): which boss drops what, GUILD only, BULK. Data
@@ -174,9 +174,9 @@ corpse and none once the drop is known. `list`: about once an hour for the whole
 heard), up to 40 items not in the pack. At most 20 messages an hour per client; never in a lockdown or a boss fight;
 guests neither send nor keep. Receivers check every field and take at most 200 items an hour from one sender.
 
-Points `snapshot` since 0.12.0 (admin, 2026-12-16): a changed loot setting sends it **without** `standings` (a client up
+Points `snapshot` since 0.13.0 (admin, 2026-12-16): a changed loot setting sends it **without** `standings` (a client up
 to 0.11.0 then keeps its own; with them it replaces its whole list). With them only from the Points page's Sync button and
-in EPGP mode; a client since 0.12.0 merges them player by player. `core = ""` counts its revision under `points`.
+in EPGP mode; a client since 0.13.0 merges them player by player. `core = ""` counts its revision under `points`.
 
 Loot L3: the officers' special items are `packItems` (`{ { id, to = "bank"|"de" } }`, at most 40) in the guild pool's
 config, sent with the existing points snapshot (no new message). Since 0.11.0 (admin, 2026-12-15) also `packDE` and `packBank`: the
@@ -302,7 +302,7 @@ instance_id, instance, kind, encounter_id, encounter, npc, item_id, item_name, q
 uploaded)`, and in the bot `item_sources` (worked out from `loot`, `raids` and `drops`;
 `bot/guildledger_bot/collection/sources.py`).
 
-**`raidDrops`** (0.12.0, admin 2026-12-15; `Features/Loot/RaidDrops.lua`), in the hub's guild data, on this PC only (not sent, not
+**`raidDrops`** (0.13.0, admin 2026-12-15; `Features/Loot/RaidDrops.lua`), in the hub's guild data, on this PC only (not sent, not
 uploaded): every item of green quality or better that dropped in a raid, a ring of 1 500, newest last: `{ t (server time), i
 (instance ID), n (its name), e (encounter ID, 0 none), b (boss), it (item ID), q (quality; missing until the client knows the
 item), l (the item's name as seen), w (who got it; missing: nobody seen yet), c (count above 1) }`.
@@ -322,15 +322,15 @@ the hub wrote them), so a later pack can read them back whatever it adds (admin,
 
 **Plan format** (`org.plans[week].v`, `plan` kind and `raidplan` row): `week`, `mode`, `raids` (`id`, `size`, `gid`, `night`,
 `lead`, `seats` = `{ k, r }`, `second`, `of`), `reasons`, `ev`. Since 0.11.0 (admin, 2026-12-15) a raid may carry `st` (its own
-start hour 0-23 server time, where most of its members can come; without it `cfg.slotHour`; since 0.12.0 a raid's day runs
+start hour 0-23 server time, where most of its members can come; without it `cfg.slotHour`; since 0.13.0 a raid's day runs
 from 10:00 to 09:59, so 00 to 09 are the night after `night`, before that only 00 to 05) and `xt` (1-3: hours it could
 run longer with all of them, for officers). An older client drops both when it reads the plan, so a plan republished by
 an officer on an older pack loses them (its calendar events go back to the guild's time); the bytes stay within the
 `plan` row's budget (two small numbers per raid). The draft's own marks (`pin`, `lock`, `pins`) never travel.
-Since 0.12.0 (admin, 2026-12-16) a raid may carry `hand` (true: a group an officer added by hand, whose players may hold a
+Since 0.13.0 (admin, 2026-12-16) a raid may carry `hand` (true: a group an officer added by hand, whose players may hold a
 seat in that size already); without it an older client shows the raid as any other. A second night made in the draft is the same
 `second`/`of` raid as before (`id` = first night's id + "-2").
-**Officers' settings** (`cfg`): `w_style` (0.12.0; -50 to 50, 6 by default; 0 = off): how strongly Propose puts players of the
+**Officers' settings** (`cfg`): `w_style` (0.13.0; -50 to 50, 6 by default; 0 = off): how strongly Propose puts players of the
 same style together. An older client drops it; without it the default counts.
 
 **Sign-up format** (`org.signups[key].rec`, docs/dev/archive/organisation-instructions.md 8 A): `v` (1), `at`, `ok`, `r`
@@ -338,11 +338,11 @@ same style together. An older client drops it; without it the default counts.
 `f` (first signed up, unix seconds; kept through changes, new after a withdrawal; without it `at` counts). `h` (0.11.0,
 admin 2026-12-15: the hours a player can raid, "FFTT" server time, from FF to TT o'clock, TT at or before FF = the next
 day, one window for all days; odd values are dropped, the sign-up stays; older clients keep it as a future field).
-`b2`, `b3` (0.12.0, admin 2026-12-15): the second and third guild member the player would like to raid with, as `b` (names,
+`b2`, `b3` (0.13.0, admin 2026-12-15): the second and third guild member the player would like to raid with, as `b` (names,
 2-48 characters; an odd one is dropped, the sign-up stays). An older client keeps and passes them on, but its Propose counts
 `b` alone.
-`m` (0.12.0, admin 2026-12-16): how the player likes to raid, "C" competitive, "R" relaxed, "CR" both; missing or both = no
-preference. `x` (0.12.0): the name of the officer who changed the sign-up, or with `off` took the player off it; the player's
+`m` (0.13.0, admin 2026-12-16): how the player likes to raid, "C" competitive, "R" relaxed, "CR" both; missing or both = no
+preference. `x` (0.13.0): the name of the officer who changed the sign-up, or with `off` took the player off it; the player's
 next own Save drops it. Odd values of both are dropped, the sign-up stays. Older clients keep and pass both on as future fields.
 Compatibility rules (Org.lua): a reader takes any `v` ≥ 1 by these fields; plain fields it does not know (up to 8,
 numbers, booleans, text ≤ 60) are kept and passed on, so an older client never drops what a newer one added. A new

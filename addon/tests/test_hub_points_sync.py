@@ -176,7 +176,7 @@ def test_a_second_officers_setting_is_not_dropped():
     g.do("B", 'P:SetConfigKey("cap", 77)')
     g.settle("A", "B")
     assert g.clients["A"].eval("AmazingHub.db.points.config.cap") == 77
-    # what a client saved before 0.12.0 under the old place counts on
+    # what a client saved before 0.13.0 under the old place counts on
     g.do("B", 'AmazingHub.db.sync.rev = { ["points:"] = { standings = 40 }, points = { standings = 2 } }')
     g.do("B", 'P:SetConfigKey("cap", 78)')
     assert g.clients["B"].eval("OUT[1].rev") == 41

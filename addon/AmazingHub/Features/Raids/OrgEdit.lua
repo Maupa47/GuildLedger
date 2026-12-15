@@ -1,5 +1,5 @@
 ----------------------------------------------------------------------
--- Amazing Hub - raid organisation, a draft by hand (Amazing Forever Guild Pack 0.12.0; our own file, not upstream)
+-- Amazing Hub - raid organisation, a draft by hand (Amazing Forever Guild Pack 0.13.0; our own file, not upstream)
 --   Admin, 2026-12-16: "replacing members on draft roster needs to be more easy, sometimes people with 2 roles dont
 --   show up as with both roles" and "manually able add a second night and filling it out as officer".
 --   Every role a player named is a choice of its own; a seat is handed to somebody else in one step; a seated player's

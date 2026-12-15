@@ -1,6 +1,6 @@
 # Raiding with Amazing Hub
 
-Needs pack 0.12.0 or newer (three names to raid with, the raid night's Loot page; raid hours and kept raids from 0.11.0; the rest works from 0.9.5). Everything is in the guild window: type `/amazing`.
+Needs pack 0.13.0 or newer (three names to raid with, the raid night's Loot page; raid hours and kept raids from 0.11.0; the rest works from 0.9.5). Everything is in the guild window: type `/amazing`.
 
 - [Raiders](#raiders): sign up, answer, get loot (a text to post in Discord)
 - [Raid lead and loot master](#raid-lead-and-loot-master): the evening, step by step
@@ -34,7 +34,7 @@ bosses pay points only when the leader is an officer, and only an officer's loot
 ### Before the raid
 
 1. **Loot > Points**: look whether the points are right. Officers' lists catch up by themselves within three minutes of
-   logging in, when an officer who has the newer points is online. All officers need pack 0.12.0 for that.
+   logging in, when an officer who has the newer points is online. All officers need pack 0.13.0 for that.
 2. **Loot > Points > Alts**: confirm the raiding alts, if the button shows a number.
 3. **Loot > Rules**, at the bottom: the guild's **Disenchanters** and **Bank characters** (one list for all officers).
    An item goes to the first of them who is in the raid; with no disenchanter in the raid nothing is given.
@@ -89,7 +89,7 @@ Only one officer drafts a week: a draft is on that officer's PC until it is publ
 | A boss gave no points | Loot > Points > **Award Raid**, once, by one officer |
 | The night gave no 20 points | Account settings: is "Pay the raid-end awards" ticked? Then *Who*, **Other**, 20, **Award** per raider |
 | A raider gets no loot window | Answer for them (After a boss, 3). Later: update the pack; Settings > Modules > Loot Master ticked |
-| Two officers see different points | Wait three minutes with both online; still different: the one with the right (higher) numbers presses **Sync**. Both on pack 0.12.0? |
+| Two officers see different points | Wait three minutes with both online; still different: the one with the right (higher) numbers presses **Sync**. Both on pack 0.13.0? |
 | An alt has its own points | Loot > Points > **Alts** > **Confirm** |
 | The invite step stops | Invite by hand; the rest works the same |
 | A Lua error | Write down what you clicked; `/amazing compat` shows it |

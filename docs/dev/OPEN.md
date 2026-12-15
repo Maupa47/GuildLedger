@@ -78,7 +78,7 @@ The full sheet, open and answered: [QUESTIONS.md](QUESTIONS.md).
 
 ## 7. Releasing
 
-0.12.0 is prepared (2026-12-15), not released: rounds ND, V1 and RX (docs/dev/checks/hub.md) first. The order: merge; deploy the bot
+0.13.0 is prepared (2026-12-15), not released: rounds ND, V1 and RX (docs/dev/checks/hub.md) first. The order: merge; deploy the bot
 (`tools/deploy.ps1`); push the tag (the officers' companions then update themselves: never before the bot is
 deployed); upload the Pack zip to CurseForge. Details: the skill `release-pack`.
 
@@ -119,7 +119,7 @@ had open and this file did not list:
 | A raid whose hours run past midnight (window starting 00:00 to 05:00) is dated the next day in the calendar; not seen in game | RW-13 |
 | A tank or healer with one role (allowed since the second 2026-12-15 row): a client of 0.10.0 refuses such a sign-up, so an officer on 0.10.0 does not see it. All officers should update | RW2-2 |
 
-## 12. The December notes (built 2026-12-15 for 0.12.0, not tested in game)
+## 12. The December notes (built 2026-12-15 for 0.13.0, not tested in game)
 
 | What | Checks or where |
 |---|---|
@@ -133,13 +133,13 @@ had open and this file did not list:
 | The calendar's "New Event" as an officer (admin's note): the code lets ranks 0 to 3 create events since 0.9.6, before that only ranks 0 and 1; tested now for rank 3. Possible cause left: a client where somebody once set the officer ranks keeps that older number (it was stamped and travels) until an officer sets it again in Settings > Guild rules; only the guild master's client sends 3 by itself, and only when its own number differs. If it still fails in game: which button, which message, which ranks are ticked? | ND-17 |
 | A Discord message to players who are moved after publishing: not decided (today: the Raid News card) | DECISIONS 2026-12-15 |
 
-## 13. Sync, sign-ups and the draft (built 2026-12-16 for 0.12.0; short in-game round passed the same day)
+## 13. Sync, sign-ups and the draft (built 2026-12-16 for 0.13.0; short in-game round passed the same day)
 
 | What | Checks or where |
 |---|---|
 | Rounds OF (sign-ups and draft) and PS (points between officers) | docs/dev/checks/raids.md, docs/dev/checks/loot.md |
-| All officers must update together: an officer on 0.11.0 who changes a loot setting still sends their whole list of points and overwrites the others on 0.11.0; clients of 0.12.0 merge it and lose nothing | PS-8 |
-| A loot setting changed by an officer on 0.11.0 may not reach the officers on 0.12.0 (its revision counter is too low); change it again on 0.12.0. Tried on this PC with the real code of both versions: points stay, no error | RX8 |
+| All officers must update together: an officer on 0.11.0 who changes a loot setting still sends their whole list of points and overwrites the others on 0.11.0; clients of 0.13.0 merge it and lose nothing | PS-8 |
+| A loot setting changed by an officer on 0.11.0 may not reach the officers on 0.13.0 (its revision counter is too low); change it again on 0.13.0. Tried on this PC with the real code of both versions: points stay, no error | RX8 |
 | Points that were already overwritten on every officer's PC do not come back; an officer corrects them by hand (Loot > Points) | known limit |
 | Only the balances catch up. The list of point movements and the loot history have no catch-up: who was offline does not see those lines | known limit |
 | Two officers who each missed a different award of the same player: the row with more earned and spent wins, the other award is missing from it | known limit; correct by hand |

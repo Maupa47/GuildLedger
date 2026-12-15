@@ -1,5 +1,5 @@
 ----------------------------------------------------------------------
--- Amazing Hub - everything that drops in a raid (Amazing Forever Guild Pack 0.12.0; our own file, not upstream)
+-- Amazing Hub - everything that drops in a raid (Amazing Forever Guild Pack 0.13.0; our own file, not upstream)
 -- Admin, 2026-12-15: "raid keeps track of all items that get dropped", green (uncommon) and better. The loot history
 -- holds only what the loot master awarded; this list holds every item, trash included, and who got it.
 -- Two sources, joined so that an item is one row:

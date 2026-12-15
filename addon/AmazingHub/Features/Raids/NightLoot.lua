@@ -1,5 +1,5 @@
 ----------------------------------------------------------------------
--- Amazing Hub - the raid night's Loot page (Amazing Forever Guild Pack 0.12.0; our own file, not upstream)
+-- Amazing Hub - the raid night's Loot page (Amazing Forever Guild Pack 0.13.0; our own file, not upstream)
 -- Admin, 2026-12-15: "raidnight tab, quick overview when where with whom and second tab for quick overview/access to
 -- the loot system". Raids > Organisation > Raid night has two pages: Raid (OrgNight.lua) and this one: who loots, the
 -- ways into the loot system, the points of everybody in the group, what dropped tonight and who got it.

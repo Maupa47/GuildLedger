@@ -29,7 +29,7 @@ function News.On() return not AmazingHub.GetSetting or AmazingHub:GetSetting("pa
 local reminded = {}     -- [seat] = already asked for this session
 
 -- This character's memory: { seats = { [raid id] = { x, d, t, st = start hour } }, seen = { [officer line] = true },
--- told = { [week] = true: whether there is a seat was said } }. A seat remembered before 0.12.0 has no `st`.
+-- told = { [week] = true: whether there is a seat was said } }. A seat remembered before 0.13.0 has no `st`.
 local function memory()
     local db, key = Org.DB(), Org.MyKey()
     if not (db and key) then return nil end

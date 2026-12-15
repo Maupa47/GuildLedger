@@ -3,7 +3,7 @@
 -- docs/dev/archive/organisation-instructions.md section 8, phase O2; the hub's side in docs/dev/archive/ORG_AUDIT.md.
 --   A sign-up is the character's own: it rides in that character's member data as the field `org`
 --   (DataCollector:GetBroadcastData). Per character (admin, 2026-12-01): every character of the account may have its
---   own. Only the member and, since 0.12.0 (admin, 2026-12-16), an officer may change it (OrgFix.lua).
+--   own. Only the member and, since 0.13.0 (admin, 2026-12-16), an officer may change it (OrgFix.lua).
 --   Officers pass sign-ups on (domain "org", action "relay") and confirm what they stored ("seen"),
 --   which the member's screen shows as "Received by <officer>".
 --   Raids > Organisation is the first sub-tab; Cores, Raiders and the Core Sign-up button are hidden

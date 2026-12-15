@@ -178,7 +178,7 @@ only the roles of that menu, never any other role. Roles with moderator permissi
   **officers only**: the bot warns when everyone can see it, and posts only lines that arrive after it was set.
   The bot needs Send Messages and Read Message History in both. The picture comes from Amazing Hub: it is as
   new as the last time a member with the hub opened the bank. Members ask with `/bank item:`.
-- **Published raids (0.12.0):** `/setup raids channel:#raids`. One message per published week: each raid with its date and
+- **Published raids (0.13.0):** `/setup raids channel:#raids`. One message per published week: each raid with its date and
   time (shown in every reader's own time), the raid lead and how many seats are open. When the officers publish the
   week again, the message is updated and a short second one says what changed. Nobody is pinged. `rosters:True` also
   lists who sits in which raid; without it there are no names, because in game a roster shows only to those seated in
