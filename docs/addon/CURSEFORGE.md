@@ -143,50 +143,53 @@ Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
 ## Changelog for 0.12.0
 
 ```
-RAIDS
-- My sign-up: name up to three members you would like to raid with. The more names, the less each
-  one counts.
-- The raid hours you can choose start at 10:00 and end at 09:00. An hour after midnight counts for the evening
-  before, and the form says so.
-- The days on your sign-up have colours: Want green, Can yellow, Backup orange, No red. Going, Tentative and
-  Absent in the calendar have them too.
-- The Raid News card also tells you when your raid starts at another time, and once when the week is published
-  and you have no seat.
-- Officers, Raid night: who tanks, heals and deals damage at a glance, who runs neither DBM nor BigWigs, and a
-  second page for the loot: loot table, rules, your group's points and what dropped tonight.
-- My sign-up: say whether you like your raids competitive or relaxed. Players who like the same are put together
-  where it fits.
+OFFICERS: PLEASE ALL UPDATE TOGETHER
+- Loot points no longer overwrite each other, but only between officers on 0.12.0. Until everybody has it,
+  don't press Sync on the Points page and don't change loot settings on an older version.
 
-LOOT
-- Loot > History > All drops: every green or better item your PC saw drop in a raid, night by night, with the
-  boss and who got it. Kept on your PC only.
+RAID SIGN-UP
+- Say whether you like your raids competitive or relaxed. Players who like the same are put together where it fits.
+- Name up to three members you would like to raid with. The more names, the less each one counts.
+- Raid hours can start at 10:00 and end at 09:00. An hour after midnight counts for the evening before, and the
+  form says so.
+- The days have colours: Want green, Can yellow, Backup orange, No red. Going, Tentative and Absent in the calendar
+  have them too.
+- The Raid News card also tells you when your raid starts at another time, and once when the week is published and
+  you have no seat.
 
-GUILD CHAT
-- Short alt tags are on again for everybody. Your own tag can only use letters of your main's name, in
-  their order. You can still switch it off afterwards.
-
-LOOK
-- Modern: choose the base and the accent colour yourself (Settings > Interface > Your colours).
-
-OFFICERS
+RAID PLANNING (OFFICERS)
 - Planning: correct a member's sign-up (Edit) or take them off it (Remove). The member sees who did it, and what
   they save afterwards counts.
-- Draft: hand a seat to somebody else in one click, change a player's role, see both roles of everybody who named
-  two, and add a raid or a second night by hand.
+- Draft: hand a seat to somebody else in one step, or let a player play their other role. Players who named two
+  roles show up with both.
+- Draft: add another group or a second night by hand, empty or with the same players.
+- Raid night: who tanks, heals and deals damage at a glance, who runs neither DBM nor BigWigs, and a second page
+  for the loot: loot table, rules, your group's points and what dropped tonight.
 - Leadership > Addons and look: who runs DBM or BigWigs, and how many use Classic or Modern.
 
+LOOT
+- Points you missed while offline arrive by themselves, usually within three minutes of logging in, when an
+  officer who has them is online.
+- Loot > History > All drops: every green or better item your PC saw drop in a raid, night by night, with the boss
+  and who got it. Kept on your PC only.
+
+GUILD CHAT AND LOOK
+- Short alt tags are on again for everybody. Your own tag can only use letters of your main's name, in their
+  order. You can still switch it off afterwards.
+- Modern look: choose the base and the accent colour yourself (Settings > Interface > Your colours).
+
 FIXED
-- Loot points: changing a loot setting no longer overwrites other officers' points, a second officer's settings
-  are no longer ignored, and points you missed while offline arrive after you log in.
+- Changing a loot setting no longer replaces everybody's points with that officer's list.
+- A loot setting changed by a second officer is no longer ignored.
 - "Since your last login" no longer repeats what happened while you were online.
 - The sign-up fits a narrow window, the loot rules follow when you resize, scroll bar arrows are whole.
 - Modern: pop-ups stand out from the window behind them, links and tabs no longer run into each other.
-- Classic: whole section bars, clear lines around number boxes, no black corners, and the chosen UI scale
-  shows.
+- Classic: whole section bars, clear lines around number boxes, no black corners, and the chosen UI scale shows.
 
 GOOD TO KNOW
-- Officers: please all update together. An officer on 0.11.0 can still overwrite the points of others on 0.11.0, plans with the first of the three names only, and dates a raid
-  that starts between 06:00 and 09:00 a day too early.
+- An officer still on 0.11.0 plans with the first of the three names only, and dates a raid that starts between
+  06:00 and 09:00 a day too early.
+- A member still on 0.11.0 does not see it when an officer corrects their sign-up.
 - The addon tells your guild whether DBM or BigWigs runs and which look you use. No other addon is named.
 ```
 

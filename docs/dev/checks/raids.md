@@ -175,4 +175,4 @@ Two players with the new build: **A** (a member, level 58 or higher) and **B** (
 | OF-15 | same as before: A presses I'll be there in This week; B opens Raid night | both work as before |
 | OF-16 | both: `/amazing errors`, BugSack | nothing new |
 
-Result: (pending)
+Result: the admin tested the build on 2026-12-16 with the short round of five checks ("okay tested and it works"): OF-1 to OF-5, OF-9 and OF-12 in short form. The other rows were not reported one by one.

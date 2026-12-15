@@ -34,11 +34,12 @@ bot then holds chat 60 s before posting.
    the way and by the admin are fixed, the sign-up's answers have colours; not released, waiting for the in-game
    round V1 (docs/dev/checks/hub.md).
 
-6. **0.12.0 is prepared, not released** (branch `feature/notes-december`; the December notes, admin, 2026-12-15): three names to raid with, hours
+6. **0.12.0 is built, not released** (package and changelog ready 2026-12-16; branch `feature/notes-december`; the December notes, admin, 2026-12-15): three names to raid with, hours
    10:00 to 09:00, raid loot page and drop list, alt tags, login window, raid addons and look for officers, Modern's
    colours, the bot's raid posts; since 2026-12-16 points that no longer overwrite each other, officers correct sign-ups, competitive or
-   relaxed, the draft by hand (OPEN.md section 13). **All officers update together.** Waiting for rounds ND, V1 and RX
-   (docs/dev/checks/hub.md), OF (raids.md) and PS (loot.md); DR (docs/dev/checks/discord.md) after the bot is deployed.
+   relaxed, the draft by hand (OPEN.md section 13). **All officers update together.** The short round of five
+   checks passed (admin, 2026-12-16). Not reported: ND, V1 and the two-version round RX (docs/dev/checks/hub.md). Order: merge, deploy
+   the bot, tag `v0.12.0`, CurseForge; DR (docs/dev/checks/discord.md) after the bot is deployed.
 
 ## Known limits
 

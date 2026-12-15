@@ -84,4 +84,4 @@ Two **officers**, A and B, both with the new build (close the game, `.\tools\ins
 | PS-8 | an officer on 0.11.0, if there is one, opens Loot > Points | no error; their list takes over new awards. Do not let them change settings or press Sync: update them first |
 | PS-9 | both: `/amazing errors`, BugSack | nothing new |
 
-Result: (pending)
+Result: the admin tested the build on 2026-12-16 with the short round of five checks ("okay tested and it works"): PS-2. The other rows were not reported one by one.

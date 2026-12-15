@@ -133,7 +133,7 @@ had open and this file did not list:
 | The calendar's "New Event" as an officer (admin's note): the code lets ranks 0 to 3 create events since 0.9.6, before that only ranks 0 and 1; tested now for rank 3. Possible cause left: a client where somebody once set the officer ranks keeps that older number (it was stamped and travels) until an officer sets it again in Settings > Guild rules; only the guild master's client sends 3 by itself, and only when its own number differs. If it still fails in game: which button, which message, which ranks are ticked? | ND-17 |
 | A Discord message to players who are moved after publishing: not decided (today: the Raid News card) | DECISIONS 2026-12-15 |
 
-## 13. Sync, sign-ups and the draft (built 2026-12-16 for 0.12.0, not tested in game)
+## 13. Sync, sign-ups and the draft (built 2026-12-16 for 0.12.0; short in-game round passed the same day)
 
 | What | Checks or where |
 |---|---|
