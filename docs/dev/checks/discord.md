@@ -80,3 +80,19 @@ rank that is not protected). T starts without any role. If T is linked from an e
 | S20 | C9 and C13 to C18 from the community round above | as written there |
 
 Result: (pending)
+## Round DR: the bot posts published raids (2026-12-15) - after deploying the bot
+
+Set-up: the new bot is deployed; a text channel for the raids where the bot may View Channel, Send Messages and Read
+Message History.
+
+| # | Do | Expect |
+|---|---|---|
+| DR-1 | `/setup show` | "Published raids: not set": nothing is posted until you choose a channel |
+| DR-2 | `/setup raids channel:#your-channel` | the answer names the channel and says "Without names"; a warning if the bot cannot write there |
+| DR-3 | Wait five minutes with a published week in the archive | one message for the week: each raid with date and time (in your own time zone), lead, seats taken and open; nobody is pinged, no player names except the lead |
+| DR-4 | Compare the dates and times with Raids > This week in game, also one raid that starts after midnight | the same |
+| DR-5 | In game: move one raid to another night, Publish; `/reload` on a collector's PC; wait five minutes | the same message is updated; a second, short message says what changed |
+| DR-6 | `/setup raids channel:#your-channel rosters:True`, wait five minutes | the message now lists tanks, healers and damage; after the next change it also says who moved |
+| DR-7 | `/setup raids` without a channel | "Raid posts off"; nothing more is posted |
+
+Result: (pending)

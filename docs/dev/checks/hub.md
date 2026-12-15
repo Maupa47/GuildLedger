@@ -182,3 +182,32 @@ Set-up: `.\tools\install.ps1 -Copy`, restart the game, `/console scriptErrors 1`
 | VX3 | BugSack | no new Lua error |
 
 Result: (pending)
+## Hub round ND: the December notes (2026-12-15)
+
+Set-up: `.\tools\install.ps1 -Copy`, restart the game, `/console scriptErrors 1` or BugSack. "Officer" = rank 0 to 3.
+ND-8 to ND-13 need a raid group; ND-12 needs a second player.
+
+| # | Do | Expect |
+|---|---|---|
+| ND-1 | Play a few minutes (somebody crafts, joins or loots something), log out to the character screen, log in again at once | the window "since your last login" does not open, or shows only what happened while you were out; nothing from before your logout |
+| ND-2 | Look at guild chat after the first login with this version | every alt's line has the short tag of its main again, yours too, also if you had switched it off before |
+| ND-3 | Settings > Chat > My own tag: type a few letters of your main's name in their order (a main called Floyd Mainchar could take `Flom`), Save | it is taken; your next guild line shows it to others with this version |
+| ND-4 | Type letters that are not in that order (for Floyd Mainchar `molF`), Save | a sentence says why it is not taken; the old tag stays |
+| ND-5 | Switch your tag off, `/reload` | it stays off (the reset happens only once) |
+| ND-6 | Raids > Organisation > My sign-up: fill one, two, then all three boxes of "I would like to raid with", Save, `/reload` | all three are as saved; a name twice is kept once; an empty box in the middle closes up |
+| ND-7 | The same page, the hours: open "from" | the list starts at 10:00 and ends at 09:00; choosing 02:00 shows the line "02:00 is after midnight: for Friday that is the night from Friday to Saturday." |
+| ND-8 | Officer: Raids > Organisation > Raid night with a published raid | two buttons, Raid and Loot. Raid: when, lead, who tanks, heals and deals damage, who is missing |
+| ND-9 | Officer: press Loot there | your master looter line, five buttons (Loot table, Points, Loot rules, Loot history, All drops), the points of your group, what dropped tonight |
+| ND-10 | Press each of the five buttons | each opens its place; no Lua error |
+| ND-11 | In a raid: loot a boss, then Loot > History > All drops | every green, blue and epic item is there once, with the boss and the time; no grey or white one |
+| ND-12 | In the same raid: another player gets an item while you stand near, then far away | All drops names the player who got it; write down whether it worked near and far, and whether the surname is there |
+| ND-13 | Choose a raid night in the drop-down there | only that night's items |
+| ND-14 | Officer, with DBM or BigWigs running: Leadership > Addons and look | your own line names the addon and its version; members on older packs say "not known"; the line "Look: ... Classic, ... Modern" counts each player once |
+| ND-15 | Switch DBM and BigWigs off, `/reload`, the same page; then Raid night | your line says "no raid addon"; in a raid you are seated in, your name stands after "No raid addon" |
+| ND-16 | Settings > Interface > Modern, Reload. Then Settings > Interface > Your colours: click Base colour, move the wheel, press Okay; the same with Accent colour; press Reload | the small preview changes while you move; after the reload the whole window has the colours and all text is readable. "Back to the original colours" and Reload: as before. Cancel in the wheel: nothing changes |
+| ND-17 | Officer of rank 2 or 3: Guild > Calendar | the button "New Event" is there; an event made with it shows for another member too. If the button is missing: Settings > Guild rules > "Who is an officer in Amazing Hub", write down which ranks are ticked; an officer who still sees the ticks ticks the rank there once and the whole guild gets it |
+| ND-18 | Officer: publish a week, then change one raid's start hour and publish again | a player in that raid gets the Raid News card with the new time |
+| ND-19 | A signed-up player without a seat, after the week is published | the card says once that the week is published and they have no seat |
+| ND-20 | BugSack / `/amazing debug` | no new Lua error |
+
+Result: (pending)

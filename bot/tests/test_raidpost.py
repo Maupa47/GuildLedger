@@ -192,7 +192,7 @@ def test_setup_raids_saves_and_warns(tmp_path, monkeypatch):
     assert "needs a time" in said[-1] and not bot._settings.get("raids.channel")
     asyncio.run(cmd(inter, channel=ch, usual_start="19.30"))
     assert bot._settings.get("raids.channel") == 7 and bot._settings.get("raids.start") == "19:30"
-    assert "cannot write there" in said[-1]
+    assert "cannot write there" in said[-1] and "start at 19:30" in said[-1]
     may.send_messages = True
     asyncio.run(cmd(inter, channel=ch))
     assert "Without names" in said[-1] and bot._settings.get("raids.names") is False
@@ -201,3 +201,27 @@ def test_setup_raids_saves_and_warns(tmp_path, monkeypatch):
     assert "Warning" not in said[-1] and bot._settings.get("raids.start") == "20:00"
     asyncio.run(cmd(inter))
     assert "off" in said[-1] and not bot._settings.get("raids.channel")
+
+
+def test_a_plan_as_the_addon_saves_it_reaches_the_post(tmp_path):
+    """The whole way: the saved file, the collector's spool, the upload rows, the bot's archive, the message."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "companion" / "tests"))
+    from hub_fixture import FIX
+    from test_hubdata import org_lua
+
+    from guildledger import hubdata
+    from guildledger.svparse import parse, parse_file
+    lua = org_lua().replace('["night"] = 1,', '["night"] = 2, ["st"] = 1, ["lead"] = "Offi Cer-Forever",')
+    spool = Archive(tmp_path / "spool.db")
+    spool.import_sv(parse_file(str(FIX / "basic.lua")), "Testa Collector")
+    hubdata.import_hub(spool.db, parse(lua), spool.guild_names(), "Testa Collector")
+    g = next(iter(spool.guild_names()))
+    rows = [json.loads(json.dumps(r)) for k, r in hubdata.pending(spool.db, g) if k == "raidplan"]
+    a = Archive(tmp_path / "bot.db")
+    hubdata.merge(a.db, g, "raidplan", rows, "Testa Collector")
+    b = Board(a, TZ, now=lambda: raidpost.WEEK_ORIGIN + 1094 * 604800)
+    [(row, w, _)] = b.plan(5, USUAL, True)
+    text = "\n".join(w.messages)
+    assert "Barrow Deeps (10), group 1" in text and f"<t:{when(1094, 2, 1, USUAL, TZ)}:F>" in text
+    assert "Lead: Offi Cer" in text and "Healers (1): Alia Testwood" in text and "1 seated, 9 seats open" in text

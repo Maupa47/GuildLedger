@@ -9,8 +9,8 @@ the round with the id. The 15-minute round after every change is [../SMOKE_TEST.
 | File | Open rounds |
 |---|---|
 | [collection.md](collection.md) | loot outside the game (D0 to D8), easy collector setup (E1 to E8) |
-| [discord.md](discord.md) | community round 0.7.0 (C0 to C18), sign-up 2 F0, sign-up round 2 (S0 to S20) |
-| [hub.md](hub.md) | rounds across the hub: U3 (H13, H17, H18 and U3c), 0.9.0 before distributing (P9), 0.9.2 fixes (P10), V1 display faults and answer colours |
+| [discord.md](discord.md) | community round 0.7.0 (C0 to C18), sign-up 2 F0, sign-up round 2 (S0 to S20), DR the bot's raid posts |
+| [hub.md](hub.md) | rounds across the hub: U3 (H13, H17, H18 and U3c), 0.9.0 before distributing (P9), 0.9.2 fixes (P10), V1 display faults and answer colours, ND the December notes |
 | [now.md](now.md) | Now page as widgets: W12 and round W-b (W13 to W17) |
 | [compat.md](compat.md) | other addons K3 and K4 (K-5 to K-7) |
 | [raids.md](raids.md) | raid organisation O1 to O5, the raid evening (L6 and O6, with the loot round) |

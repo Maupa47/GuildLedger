@@ -234,6 +234,7 @@ def register_setup(bot: "LedgerBot") -> None:
                  " published again is updated, with a short message about what changed. Nobody is pinged.",
                  "**With** the names of who sits in which raid: everyone who sees the channel can read them." if rosters
                  else "Without names: raids, times, leads and open seats (`rosters:True` adds who sits where).",
+                 f"Raids without a time of their own start at {start[0]:02d}:{start[1]:02d} server time (`usual_start`).",
                  "The bot hears of a published week once a collector's game has saved it: after they log out or type"
                  " `/reload`."]
         me = inter.guild.me if inter.guild else None

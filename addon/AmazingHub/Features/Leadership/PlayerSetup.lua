@@ -143,7 +143,7 @@ function AmazingHub.BuildSetupSub(_, panel)
         return fs
     end
     text(11, -24, C.silver):SetText("Which raid addon (DBM or BigWigs) runs for whom, and which look of the hub they use. Only "
-        .. "members whose pack is 0.12.0 or newer say it.")
+        .. "members whose pack is newer than 0.11.0 say it.")
     local looks = text(12, -56, C.text)
     local filter = UI:CreateDropdown(panel, 210, 22)
     filter:SetPoint("TOPLEFT", 0, -78)

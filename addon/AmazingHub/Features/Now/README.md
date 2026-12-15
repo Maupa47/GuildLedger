@@ -13,6 +13,9 @@ whole hub).
 **Saved data** (in `AmazingHubDB`, per guild unless said): `digest`. Settings: `nowOrder`, `nowSpan` (which widgets, in
 what order, how wide).
 
+**The login window** tells what is new since the last logout (`Digest.lua`, `OnLogout`; admin, 2026-12-15), not since the last
+time it was shown. After a crash no logout is seen, so that session's news can come once more.
+
 **Messages**: none of its own; reads what other features keep.
 
 **Checks**: Open: `docs/dev/checks/now.md` (Now page as widgets: W12, round W-b). `SMOKE_TEST.md` steps 5, 6 and 9.

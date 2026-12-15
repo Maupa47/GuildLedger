@@ -18,7 +18,8 @@ The dated log below, by topic, with dates; a dated row beats this line. New deci
 - GuildLedger has two roles, member and collector (2026-11-13). Hidden addon messages on the guild channel only for
   uses with a budget in `shared/schema.md` 5 (2026-11-13).
 - Silent by default: nothing in chat the player did not ask for (2026-11-13, 11-15, 11-17); the one exception is the
-  login greeting with the message of the day (2026-11-18). Map sharing is on by default; positions are never stored
+  login greeting with the message of the day (2026-11-18); the login window: news since the last logout (2026-12-15).
+  Map sharing is on by default; positions are never stored
   (2026-11-14, decision 6).
 
 **The hub**
@@ -28,7 +29,8 @@ The dated log below, by topic, with dates; a dated row beats this line. New deci
   bank cleanup, warning whispers) exist only with the admin's `AmazingHubDev` addon (2026-11-24, decision 7). One
   exception: a craft order to one crafter also whispers them, from the player's own Send click (2026-11-26).
 - The hub's own chat log, roster log and map stay off, GuildLedger's are used (2026-11-14). Officers: ranks 0 to 3
-  (2026-12-10). Own and officer alt links count the same (2026-11-24); short alt tags on (2026-12-09, 12-10); the
+  (2026-12-10). Own and officer alt links count the same (2026-11-24); short alt tags on, own tag
+  only from the main's letters in order (2026-12-09, 12-15); the
   same name is the same player (2026-12-09).
 - The website link (`Inbox.lua`, `Features/Web/`, `Features/Roster/Look.lua`) stays; its tab stays hidden (2026-12-14).
 - The look is a stock Forever window with our own plain art (2026-11-26, redesign rows); side tabs (D2) are not
@@ -49,6 +51,7 @@ The dated log below, by topic, with dates; a dated row beats this line. New deci
   only for officers. Unclaimed items go where the master looter clicks: bind-on-equip and recipes to the bank
   character, bound items to the disenchanter; both are guild-wide lists, the first one in the raid gets it; when the
   rolling ends the answers and rolls are kept in the loot history of the raid's members with the pack (2026-12-15).
+  Every green or better drop of a raid is kept on each raider's own PC (2026-12-15).
 
 **Raids** (2026-12-01 Raids 1 to 22; later rows)
 - Sign-up in the addon, per character: level 58 to sign up, 60 to be seated; valid while confirmed in 21 days and
@@ -57,7 +60,8 @@ The dated log below, by topic, with dates; a dated row beats this line. New deci
 - The raid week runs Wednesday to Tuesday, raids 3 hours from 20:00 server time, published normally on Friday; times are
   also shown in the player's own time (2026-12-09). A sign-up gives the hours a player can raid; each raid's window
   goes where most of its members can come, hours never decide seats; a raid can be kept whole; Thursday's card asks
-  level 60s whether their sign-up is still right; moved players learn it from the card (2026-12-15).
+  level 60s whether their sign-up is still right; moved players learn it from the card (2026-12-15). A raid's day
+  runs 10:00 to 09:59; up to three names to raid with; officers see who runs DBM or BigWigs (2026-12-15).
 - Planning: the 40 first, then the 20s, then the 10s; seats per size; published only with 60, 90 and 90 % of the
   seats from the guild; five classes in a 10 and an empty tank seat weighs 40 (2026-12-09); whoever sat out last
   week first, then first come, first served (2026-12-08); raids are drafted without a lead too, with a "reserve
@@ -81,13 +85,13 @@ The dated log below, by topic, with dates; a dated row beats this line. New deci
 **Discord** (2026-12-01 sign-up 2; 2026-12-08)
 - No role per character; one class role for the main's class; a named but unlinked member gets voice and the guild
   chat channel only; "I am a guest" gives the Guest role; existing members keep what they have; the bot makes title
-  roles itself. Class roles and the new sign-up stay off until `/setup` switches them on (2026-12-08, F2 to F5).
+  roles itself. `/setup raids` posts published raids, without names by default (2026-12-15). Class roles and the new sign-up stay off until `/setup` switches them on (2026-12-08, F2 to F5).
 
 **The cleanup and releases**
 - Cleanup C0 to C6 done (2026-12-09 to 14, `docs/dev/archive/cleanup-instructions.md`), removed features' saved data
   stays; 0.10.0 is its first release; CI fails on a new luacheck warning (per file and kind), no Graphify (2026-12-14).
 - UI changes are looked at first in the UI preview (`tools/ui-preview/`, skill `ui-preview`); the game stays the final
-  word; check both looks, Classic and Modern; in-game screenshots stay local, never committed (2026-12-15).
+  word; check both looks, Classic and Modern (its colours are the player's choice); in-game screenshots stay local, never committed (2026-12-15).
 
 ## The dated log
 
@@ -288,3 +292,4 @@ Ask each at the phase named; until answered use the default and say so in `STATU
 | 2026-12-15 | UI preview, the admin's words: "when something touches the ui its quite the annoying process of testing [...] it would really make it easier if u could see and check things yourself", then on Claude's recommendation (build our own on the tests' Lua setup; UIForever, wow-ui-sim, wow-ui-harness and the browser sandboxes checked and not chosen) "yeah build it into the repo". `tools/ui-preview/` runs the real hub against a fake client and a made-up guild and writes a picture, an HTML page and a report of layout problems; standard library plus lupa, the picture with the Chrome or Edge already installed; skill `.claude/skills/ui-preview`. Claude's choices, told to the admin: the in-game reference screenshots go in `tools/ui-preview/ingame/`, kept out of git because they show real names and chat (hard rule 8), and are copied there from the game's Screenshots folder (a picture pasted into the chat cannot be saved to a file); the preview opens the window on Now first and then the tab, as a player does; the game stays the final word for every UI change (the in-game round is still written) | tools/ui-preview/README.md, .claude/skills/ui-preview/SKILL.md |
 | 2026-12-15 | UI preview compared with the game once (admin: "i wanna work on calssic and modern look so both need to be checked and updated"): both looks are checked for every UI change; the preview draws Classic unless `--style modern` is given. Hub faults found on the way waited for the admin's go (given the same day, next row) |
 | 2026-12-15 | Hub display faults, the admin's answers: fix all found but one; the title's online count may be cut in a narrow window ("its okay, smth needs to be cut off if it makes it narrower"). Sign-up answers get a coloured line at the button's foot ("want is green, can is yellow, backup orange and no red", "distinguishable but not to crazy", "applies for all related buttons"): one table, `UI.STATE_COLOURS`, for the sign-up's weekdays and single dates. Claude's choices with it, open to a no: the same colours for Going / Tentative / Absent (calendar, Now); every Modern popup takes the popup colour, not only the question that had none; the line fades to both ends over a faint light; a single date has a line only when it differs from its weekday; the two lead boxes stand one under the other; a narrow day button says "Backup" |
+| 2026-12-15 | The December notes, the admin's go ("build those things") with answers: (1) every item that drops in a raid is kept, "maybe not every item, just green and upwards"; (2) the login window tells what is new "since the last login"; (3) short alt tags "are on again (override if someone turned it off or changed tag)", and an own tag "can only be formed from the letter in the same order as in first and second name"; buttons and the Discord ID note are to be ignored. From the notes themselves: up to three names in "I would like to raid with" (the more names, the less each counts); a raid's hours run from 10:00 to 09:00 and the start hour names the day; the Raid News card also tells of a changed start time and of a published week without a seat; Raid night gets a second page for the loot; officers see who runs DBM or BigWigs and how many use Classic or Modern; Modern's base and accent colour by colour wheel; the bot posts published raids. Claude's choices, open to a no: the tag is checked against the main's name; the drop list stays on each PC, 1,500 items, nothing sent; the raid addons and the look travel in the member data and only officers have a page for them; a chosen base colour always stays dark and the accent light enough to read, both used after a reload; the Discord post is off until `/setup raids`, pings nobody and shows no names unless `rosters:True`, because a published raid's roster shows only to those seated in it (2026-12-09). Not decided: a Discord message to moved players (still only the card) | branch `feature/notes-december`; docs/dev/checks/hub.md round ND, discord.md round DR |

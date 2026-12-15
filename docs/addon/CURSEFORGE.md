@@ -126,6 +126,8 @@ Members' guild chat is shared only with the guild's own officers' collectors, wh
 Positions on the world map are shared only with guild members looking at the same zone and are never stored.
 A raid sign-up (roles, raids, the nights and hours that suit you) is shared with your guild's members and officers, and the
 officers' collectors keep it for the guild so it survives updates; withdraw it at any time.
+The hub tells your guild whether DBM or BigWigs runs (with its version) and which look you use, so officers can help before
+a raid; no other addon is named.
 If one of the two addons catches an error, it tells the guild's officers' collectors which part failed, the
 addon versions and up to three other addon names involved — never chat, names or anything you typed — at most
 three times a session.
@@ -134,6 +136,40 @@ three times a session.
 
 Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS* — thank you!
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
+```
+
+## Changelog for 0.12.0 (draft, not released)
+
+```
+RAIDS
+- My sign-up: name up to three members you would like to raid with. The more names, the less each
+  one counts.
+- Raid hours run from 10:00 to 09:00 now. A start after midnight belongs to the evening before, and the form
+  says so.
+- The Raid News card also tells you when your raid starts at another time, and once when the week is published
+  and you have no seat.
+- Officers, Raid night: who tanks, heals and deals damage at a glance, who runs neither DBM nor BigWigs, and a
+  second page for the loot: loot table, rules, your group's points and what dropped tonight.
+
+LOOT
+- Loot > History > All drops: every green or better item your PC saw drop in a raid, night by night, with the
+  boss and who got it. Kept on your PC only.
+
+GUILD CHAT
+- Short alt tags are on again for everybody. Your own tag can only use letters of your main's name, in
+  their order. You can still switch it off afterwards.
+
+LOOK
+- Modern: choose the base and the accent colour yourself (Settings > Interface > Your colours).
+
+OFFICERS
+- Leadership > Addons and look: who runs DBM or BigWigs, and how many use Classic or Modern.
+
+FIXED
+- "Since your last login" no longer repeats what happened while you were online.
+
+GOOD TO KNOW
+- Officers: please update. An officer on 0.11.0 plans with the first of the three names only.
 ```
 
 ## Changelog for 0.11.0

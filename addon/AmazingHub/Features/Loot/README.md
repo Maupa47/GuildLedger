@@ -6,7 +6,7 @@ and the loot council vote run in a raid.
 
 **Files, in load order**: the original hub's `WishlistSystem.lua`, `SoftResSystem.lua`, `LootTracker.lua`,
 `LootRule.lua`, `LootMaster.lua`, `LootCouncil.lua`, `Points.lua`, `LootEquity.lua`, `LootWindow.lua`,
-`PointsPanel.lua`, `UI/LootCouncil.lua`; ours `WishImport.lua`, `LootPack.lua`, `LootScreens.lua`, `LootAlts.lua`.
+`PointsPanel.lua`, `UI/LootCouncil.lua`; ours `WishImport.lua`, `LootPack.lua`, `LootScreens.lua`, `LootAlts.lua`, `RaidDrops.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): the hub's loot functions (`Core.lua`, `LootRule.lua`,
 `LootMaster.lua`, `Points.lua`, `SoftResSystem.lua`, `WishlistSystem.lua`, `CoreManager.lua`, `LootWindow.lua`,
@@ -19,7 +19,7 @@ bank character and keeps the rolls (`HeardRollsFor`, `OwnRollsFor`) on the histo
 calls `LootScreens.ShowRolls`. Tests: `hub_loot_hooks.lua` (on the whole hub).
 
 **Saved data** (in `AmazingHubDB`, per guild unless said): `lootHistory`, `lootMaster`, `points`, `lootPrios`,
-`guildWishlists`, `wishlists`, `softRes` (with `softRes.distributed`). Settings: `packLoot`, `lootRuleAt`,
+`guildWishlists`, `wishlists`, `softRes` (with `softRes.distributed`), `raidDrops`. Settings: `packLoot`, `lootRuleAt`,
 `rollDuration`.
 
 **Messages**: hub sync domains `points`, `guildcfg` (the rule); comm types `LP`, `WL`. The eleven hidden loot models
@@ -44,6 +44,9 @@ stay in the code (decision 5 of 2026-12-01).
 - Every answer and roll of an awarded item is kept with its loot history entry (`rolls`, admin 2026-12-15): the
   master looter's own sorted rows, every raider's hub what it heard in the `ROLL` echoes; no new message. Loot >
   History shows them on a click (`LootScreens.ShowRolls`).
+- Everything green or better that drops in a raid is kept on this PC only (`RaidDrops.lua`, `db.raidDrops`, a ring of 1,500;
+  admin, 2026-12-15): from the loot window (`DropSeen.lua` calls `RaidDrops.FromWindow`) and the game's loot lines
+  (`CHAT_MSG_LOOT`), one row per item. Shown in Loot > History > All drops and on Raid night's Loot page.
 
-**Checks**: Open: `docs/dev/checks/loot.md` (L1, L2, L3, L5, L7) and the raid evening (L6) in `docs/dev/checks/raids.md`.
+**Checks**: Open: `docs/dev/checks/hub.md` (ND), `docs/dev/checks/loot.md` (L1, L2, L3, L5, L7) and the raid evening (L6) in `docs/dev/checks/raids.md`.
 `SMOKE_TEST.md` steps 13 and 14. Tests: `addon/tests/test_hub_loot.py`.

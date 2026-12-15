@@ -23,6 +23,9 @@ sub-tabs. Tests: `hub_guest_hooks.lua` (on the whole hub).
 **Messages**: hub sync domain `audit`; comm type `SELF_ALT`; guest mode's own prefix `AmzHubGuest` (`shared/schema.md`
 5, the one exception to "nothing leaves the guild").
 
+**Chat tags** (admin, 2026-12-15): an own tag holds only letters of the main's name, in their order (`ChatTag.Fits`, checked when
+saved and when shown); one that does not fit is ignored and the short tag shows.
+
 **Rules in force** for guest mode (moved from `docs/dev/archive/GUEST_AUDIT.md` in cleanup C5):
 
 - Member data (with its sign-ups) is stored only when it came over GUILD or from a guild member (`Guest.FromGuild`,

@@ -9,7 +9,7 @@ cores, raiders, attendance, readiness and raid tools, and a card on the screen w
 `Readiness.lua`, `Resistances.lua`, `RaidPlan.lua`, `Calendar.lua`, `GameCalendar.lua`, `RaidTools.lua`,
 `ConsumableChecker.lua`, `SpecChecker.lua`, `RaidPlanPanel.lua`, `RaiderPanel.lua`, `CalendarPanel.lua`,
 `CorePanel.lua`, `AuditPanel.lua`, `RaidToolsPanel.lua`, `RaidHUD.lua`; ours `OrgSolver.lua`, `Org.lua`, `OrgPool.lua`,
-`OrgPlan.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgWeek.lua`, `OrgNight.lua`, `OrgPanel.lua`, `RaidFixes.lua`,
+`OrgPlan.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgWeek.lua`, `NightLoot.lua`, `OrgNight.lua`, `OrgPanel.lua`, `RaidFixes.lua`,
 `RaidNews.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): `DataCollector:GetBroadcastData` ends with `Org.Broadcasting`,
@@ -51,9 +51,15 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
 
 - Raid hours (admin, 2026-12-15) never decide who is seated: the solver knows nothing of time; `Plan.SetWindows` sets
   each raid's window after seating, and again on every look at the draft as seats change by hand.
+- A raid's day runs from 10:00 to 09:59 (`Org.DAY_START`, `Org.DayHours`, `Plan.When`; admin, 2026-12-15): an earlier start hour is
+  the night after. The bot's raid posts work dates out the same way (`bot/guildledger_bot/community/raidpost.py`, one test for both).
+- "I would like to raid with" holds up to three members (`b`, `b2`, `b3`); together they weigh what one name
+  alone does, shared equally (`OrgSolver.lua`, `S.friends`). An older officer's pack reads only `b`.
+- Raid night has two pages, Raid and Loot (`NightLoot.lua`, which only shows and opens what Loot owns); the Raid page asks
+  `PlayerSetup.Without` who runs no raid addon.
 - A raid kept whole (`lock`) never reaches the solver: `Plan.ApplyLocks` marks its members busy that night and size
   beforehand, `Plan.Renumber` keeps its group number free, Propose puts it back as it was.
 
 **Checks**: Open: `docs/dev/checks/raids.md` (raid organisation O1 to O5, the raid evening O6, RW),
-`docs/dev/checks/discord.md` (Sign-up round 2). `SMOKE_TEST.md` steps 10 to 12. Tests: `addon/tests/test_hub_raids.py`.
+`docs/dev/checks/discord.md` (Sign-up round 2, DR), `docs/dev/checks/hub.md` (ND). `SMOKE_TEST.md` steps 10 to 12. Tests: `addon/tests/test_hub_raids.py`.
 The raid night's Invite button still uses the website link's stepper (`Features/Web/`, `docs/dev/OPEN.md`).

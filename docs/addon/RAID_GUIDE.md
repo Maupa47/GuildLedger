@@ -14,7 +14,7 @@ Post this in Discord:
 > **How raiding works**
 > Install or update **Amazing Forever Guild Pack** (CurseForge), then type `/amazing` in game.
 >
-> **1. Sign up** (once; from level 58, seated at 60): **Raids > Organisation > My sign-up**. Click your roles in order (tanks and healers: a second role gets you a seat more often), the raids you want, how many nights, your days, and from which hour to which hour you can raid. **Save**. Raids last 3 hours; each raid starts when most of its members can come. Sign up early: when there are too many, whoever signed up first gets the seat.
+> **1. Sign up** (once; from level 58, seated at 60): **Raids > Organisation > My sign-up**. Click your roles in order (tanks and healers: a second role gets you a seat more often), the raids you want, how many nights, your days, from which hour to which hour you can raid, and up to three members you would like to raid with. **Save**. Raids last 3 hours; each raid starts when most of its members can come. Sign up early: when there are too many, whoever signed up first gets the seat.
 > **2. Look at your week**: **Raids > Organisation > This week**. Press **I'll be there** or **Can't make it**. Every Thursday the Raid News card asks whether your sign-up is still right: **Still right**, or **Open** to change it.
 > **3. Be online** before the start, and not in another group. You get an invite.
 >

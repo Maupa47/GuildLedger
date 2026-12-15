@@ -56,4 +56,22 @@ AmazingHubDB.modern = { base = { r = 2, g = 0, b = 0 }, accent = "red" }
 check(T.Get("base") == nil and T.Get("accent") == nil, "checked when read")
 AmazingHubDB.modern = 7
 check(T.Get("base") == nil, "not a table")
+
+-- the real way at login: the saved look and colours, Core/Style.lua's Resolve (Core.lua calls it), no Apply by hand
+local function login(saved)
+  AmazingHub = { L = setmetatable({}, { __index = function(_, k) return k end }), Dialogs = {}, Print = function() end }
+  function AmazingHub:RecordError() end
+  C_Texture = { GetAtlasInfo = function() return {} end }   -- the client has the Classic art
+  AmazingHubDB = saved
+  dofile(ADDON .. "/Core/Data.lua")
+  dofile(ADDON .. "/Core/Style.lua")
+  dofile(ADDON .. "/UI/Style/ModernColours.lua")
+  AmazingHub.Style:Resolve()
+  return AmazingHub.Colors, AmazingHub.Style
+end
+local mine = { base = { r = 0, g = 0.4, b = 0.1 }, accent = { r = 0.2, g = 0.6, b = 1 } }
+local M, S = login({ style = "amazinghub", modern = mine })
+check(S:Current() == "amazinghub" and M.bg.g > M.bg.r and M.gold.b > M.gold.r and not S.Tint.Waiting(), "Modern: used at login")
+local K, SK = login({ style = "forever", modern = mine })
+check(SK:Current() == "forever" and K.gold.r == 1 and K.gold.b == 0 and K.bg.r > K.bg.b, "Classic: not touched")
 return "ok"

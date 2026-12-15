@@ -119,6 +119,20 @@ had open and this file did not list:
 | A raid whose hours run past midnight (window starting 00:00 to 05:00) is dated the next day in the calendar; not seen in game | RW-13 |
 | A tank or healer with one role (allowed since the second 2026-12-15 row): a client of 0.10.0 refuses such a sign-up, so an officer on 0.10.0 does not see it. All officers should update | RW2-2 |
 
+## 12. The December notes (built 2026-12-15 for 0.12.0, not tested in game)
+
+| What | Checks or where |
+|---|---|
+| Rounds ND (the hub) and DR (the bot's raid posts) | docs/dev/checks/hub.md, docs/dev/checks/discord.md |
+| Not measured: do the loot lines of other raid members (`CHAT_MSG_LOOT`) reach us in a raid, from how far, and is the name in them the first name or with the surname? Without them the drop list holds what this player's own loot window showed, with "not seen" for who got it | ND-12 |
+| Not measured: `C_AddOns.IsAddOnLoaded` with DBM's and BigWigs' folder names (`DBM-Core`, `BigWigs`) on this client | ND-14 |
+| After a game crash or a killed client no logout is seen, so the login window can tell that session's news once more | known limit |
+| Officers on 0.11.0: they plan with the first of the three names only, and date a raid starting 06:00 to 09:00 a day early. All officers should update | shared/schema.md 8 |
+| A member on 0.11.0 who had switched their tag off keeps it off until they update | ND-5 |
+| Modern's colours: the game's own art and a few small text boxes keep their colour | ND-16 |
+| The calendar's "New Event" as an officer (admin's note): the code lets ranks 0 to 3 create events since 0.9.6, before that only ranks 0 and 1; tested now for rank 3. Possible cause left: a client where somebody once set the officer ranks keeps that older number (it was stamped and travels) until an officer sets it again in Settings > Guild rules; only the guild master's client sends 3 by itself, and only when its own number differs. If it still fails in game: which button, which message, which ranks are ticked? | ND-17 |
+| A Discord message to players who are moved after publishing: not decided (today: the Raid News card) | DECISIONS 2026-12-15 |
+
 ## Cleanup leftovers
 
 Things a cleanup phase left on purpose, with the reason (`docs/dev/archive/cleanup-instructions.md` section 5 item 8).

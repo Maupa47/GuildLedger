@@ -8,7 +8,8 @@ and sorting a table by its column heading.
 `Links.lua`, `WhisperBox.lua`.
 
 **Saved data** (in `AmazingHubDB`, per guild unless said): `chatTweaks` (with Roster); account-wide
-`AmazingHubDB._packRealmMerged`. Settings: `packChatDefaults`; it reads the window's `settings.window`.
+`AmazingHubDB._packRealmMerged`. Settings: `packChatDefaults` (4 since 2026-12-15: the
+short alt tags switched on once more for everybody, own tags cleared); it reads the window's `settings.window`.
 
 **Messages**: none.
 

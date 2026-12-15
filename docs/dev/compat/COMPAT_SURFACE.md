@@ -1524,13 +1524,13 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Roster/Names.lua:272 (frame script)
 - AmazingHub/Features/Raids/RaidNews.lua:208 (frame script)
 - AmazingHub/Features/Raids/RaidNews.lua:209 (frame script)
-- AmazingHub/Features/Raids/RaidNews.lua:226 (frame script)
-- AmazingHub/Features/Raids/RaidNews.lua:237 (frame script)
-- AmazingHub/Features/Raids/RaidNews.lua:244 (frame script)
-- AmazingHub/Features/Raids/RaidNews.lua:284 (frame script)
-- AmazingHub/Features/Raids/RaidNews.lua:289 (frame script)
-- AmazingHub/Features/Raids/RaidNews.lua:290 (frame script)
-- AmazingHub/Features/Raids/RaidNews.lua:309 (event script)
+- AmazingHub/Features/Raids/RaidNews.lua:227 (frame script)
+- AmazingHub/Features/Raids/RaidNews.lua:238 (frame script)
+- AmazingHub/Features/Raids/RaidNews.lua:245 (frame script)
+- AmazingHub/Features/Raids/RaidNews.lua:285 (frame script)
+- AmazingHub/Features/Raids/RaidNews.lua:291 (frame script)
+- AmazingHub/Features/Raids/RaidNews.lua:292 (frame script)
+- AmazingHub/Features/Raids/RaidNews.lua:311 (event script)
 
 Unsure:
 
