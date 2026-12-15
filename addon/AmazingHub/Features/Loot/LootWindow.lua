@@ -1185,7 +1185,7 @@ end
 -- Amazing Hub: everything that dropped in raids, green and better, with who got it (Features/Loot/RaidDrops.lua;
 -- admin, 2026-12-15). `night` = one raid day, nil = all; at most DROP_ROWS rows.
 local DROP_ROWS = 300
-function AmazingHub:RefreshLootDrops(content, countText, header, night)
+function AmazingHub.RefreshLootDrops(content, countText, header, night)
     local all = AmazingHub.RaidDrops.List(night)
     countText:SetText(#all .. L[" items tracked"])
     local layout = UI:ResolveColumns(HISTORY_COLS, math.max(1, content:GetWidth() or 0), 6)
@@ -1322,7 +1322,7 @@ local function buildHistory(panel)
                 if not known then night = nil end
                 nightDD:SetOptions(opts)
                 nightDD:SetValue(night or 0)
-                AmazingHub:RefreshLootDrops(dropsView.content, countText, dropsView.header, night)
+                AmazingHub.RefreshLootDrops(dropsView.content, countText, dropsView.header, night)
                 return
             end
         end

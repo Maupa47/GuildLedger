@@ -414,7 +414,7 @@ addon/AmazingHub/Features/Loot/WishlistSystem.lua W113 strlower 5
 addon/AmazingHub/Features/Loot/WishlistSystem.lua W212 10
 addon/AmazingHub/Features/Now/Agora.lua W212 8
 addon/AmazingHub/Features/Now/Dashboard.lua W212 1
-addon/AmazingHub/Features/Now/Digest.lua W212 3
+addon/AmazingHub/Features/Now/Digest.lua W212 2
 addon/AmazingHub/Features/Pack/PackMigrate.lua W212 1
 addon/AmazingHub/Features/Raids/AuditPanel.lua W212 1
 addon/AmazingHub/Features/Raids/Calendar.lua W212 14

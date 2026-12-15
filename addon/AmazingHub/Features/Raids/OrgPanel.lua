@@ -498,9 +498,9 @@ local function buildMine(panel)
         local good = Org.GoodNights({ w = form.w, d = form.d }, keys)
         fewHint:SetText(good < 3 and "With three or more nights we can place you much more easily." or "")
         for _, b in ipairs(buddies) do
-            local name = form[b.field] or ""
-            if b.box:GetText() ~= name and not b.box:HasFocus() then b.box:SetText(name) end
-            Pick.Describe(b.line, name)
+            local with = form[b.field] or ""
+            if b.box:GetText() ~= with and not b.box:HasFocus() then b.box:SetText(with) end
+            Pick.Describe(b.line, with)
         end
 
         local signed = mine and not mine.off

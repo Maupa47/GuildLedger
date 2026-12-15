@@ -47,12 +47,12 @@ function Pool.Build(signups, roster, members, leads, cfg, keys, now, accepted)
     end
     -- the members somebody would like to raid with, by key (admin, 2026-12-15: up to three)
     local function buddiesOf(rec)
-        local keys
+        local found
         for _, name in ipairs({ rec.b or false, rec.b2 or false, rec.b3 or false }) do
             local k = name and nameToKey[name:lower()]
-            if k then keys = keys or {}; keys[#keys + 1] = k end
+            if k then found = found or {}; found[#found + 1] = k end
         end
-        return keys
+        return found
     end
     for key, e in pairs(signups or {}) do
         local rec = type(e) == "table" and e.rec

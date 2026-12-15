@@ -130,7 +130,7 @@ end
 ----------------------------------------------------------------------
 -- Leadership > Addons and look (ManagementPanel.lua builds its sub-tabs by name)
 ----------------------------------------------------------------------
-function AmazingHub:BuildSetupSub(panel)
+function AmazingHub.BuildSetupSub(_, panel)
     local UI, C = AmazingHub.UI, AmazingHub.Colors
     local refresh
     local title = UI:CreateSectionTitle(panel, "ADDONS AND LOOK", true)
