@@ -5,8 +5,11 @@ in plain words. Measured with the real font files; a line within a pixel or two 
 """
 from __future__ import annotations
 
+from dataclasses import replace
+
 from hub import Scene
 
+METAL = 6            # the Classic look's metal frame and its buttons stand this far out of the window, as in game
 SLACK = 1.5          # pixels: rounding, and the small differences between this measure and the game's
 
 
@@ -39,6 +42,10 @@ def _visible(box, clip) -> tuple[float, float, float, float] | None:
 
 def find_problems(scene: Scene) -> list[dict]:
     problems: list[dict] = []
+    if scene.window and any((e.get("atlas") or "").startswith("preview:metal") for e in scene.items):
+        w = scene.window
+        scene = replace(scene, window={"x": w["x"] - METAL, "y": w["y"] - 2 * METAL, "w": w["w"] + 2 * METAL,
+                                       "h": w["h"] + 3 * METAL})
     texts = [e for e in scene.items if e["kind"] == "FontString" and e.get("text")]
     shown = []
     for e in texts:

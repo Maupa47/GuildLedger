@@ -26,7 +26,6 @@ MONO = str(hub.FONT_DIR / "IBMPlexMono-Regular.ttf")
 def test_widths_come_from_the_font_file():
     assert ttf.measure(SANS, 12, "") == 0
     assert ttf.measure(SANS, 12, "MMMM") > ttf.measure(SANS, 12, "iiii") > 0
-    assert ttf.measure(SANS, 24, "Roster") == pytest.approx(2 * ttf.measure(SANS, 12, "Roster"))
     # a monospaced font: every letter as wide as the next
     assert ttf.measure(MONO, 10, "iiii") == pytest.approx(ttf.measure(MONO, 10, "MMMM"))
 
@@ -41,7 +40,37 @@ def test_colour_codes_and_links_take_no_room():
 def test_a_font_path_the_game_was_given_finds_the_file():
     assert hub.font_file("Interface\\AddOns\\AmazingHub\\Media\\Fonts\\IBMPlexMono-Medium.ttf").name == \
         "IBMPlexMono-Medium.ttf"
-    assert hub.font_file("Fonts\\FRIZQT__.TTF") == hub.STAND_IN_FONT
+    assert hub.font_file("Fonts\\FRIZQT__.TTF") == ttf.GAME_FONT
+    assert ttf.measure(ttf.GAME_FONT, 12, "Roster") > 0
+
+
+# The rules below were measured on the game's own screenshots on 2026-12-15 (tools/ui-preview/README.md).
+def test_every_letter_takes_whole_pixels_and_one_more():
+    px = ttf.pixel_size(12, 1.98)
+    assert px == 24
+    letter = int(ttf.load(SANS).share("M") * px) + 1
+    assert ttf.measure(SANS, 12, "MMMM", 1.98) == pytest.approx((4 * letter - 1) / 1.98)
+    # so a small screen gets wider text: the pixel added is a larger share of the letter
+    assert ttf.measure(SANS, 11, "Server time", 1.0) > ttf.measure(SANS, 11, "Server time", 1.98)
+
+
+def test_a_line_is_as_high_as_its_font_size():
+    assert ttf.line_height(12, 1.0) == 12
+    assert ttf.line_height(11, 1.98) == pytest.approx(22 / 1.98)
+
+
+def test_text_breaks_at_spaces_and_keeps_its_colour_codes():
+    width = ttf.measure(SANS, 12, "Molten Core")
+    assert ttf.wrap(SANS, 12, "|cffFFD700Molten Core Friday|r", width) == ["|cffFFD700Molten Core", "Friday|r"]
+    assert ttf.wrap(SANS, 12, "a|nb", 500) == ["a", "b"]
+    assert len(ttf.wrap(SANS, 12, "M" * 40, width)) > 1        # a word too long for a line breaks inside
+
+
+def test_an_inline_texture_takes_the_size_it_asks_for():
+    arrow = "|TInterface\\BUTTONS\\Arrow-Up-Up:14:20|t"
+    assert ttf.icon_size(arrow, 10) == (20, 14)
+    assert ttf.icon_size("|TInterface\\x|t", 10) == (10, 10)
+    assert ttf.measure(SANS, 10, arrow, 1.0) == pytest.approx(19)
 
 
 # ── art ───────────────────────────────────────────────────────────────────
@@ -163,3 +192,93 @@ def test_the_made_up_guild_uses_no_real_names():
     """CLAUDE.md hard rule 8: synthetic data only."""
     world = (ROOT / "tools" / "ui-preview" / "world.lua").read_text("utf-8")
     assert 'name = "Testa"' in world and "Member%02d-Forever" in world
+
+
+# ── both looks, and what the game's screenshots showed (2026-12-15) ───────
+def _open(**opt):
+    pytest.importorskip("lupa.lua51")
+    return hub.render_scene(hub.Options(**opt))
+
+
+def _label(scene, text):
+    return next(e for e in scene.items if e["kind"] == "FontString" and e["text"] == text)
+
+
+@pytest.mark.parametrize("style", ["classic", "modern"])
+def test_both_looks_open_every_tab(style):
+    import preview
+    for tab in preview.ALL_TABS:
+        scene = _open(tab=tab, style=style)
+        assert scene.errors == [], (style, tab)
+    metal = [e for e in scene.items if str(e.get("atlas")).startswith("preview:metal")]
+    assert bool(metal) == (style == "classic")
+
+
+def test_a_text_measured_right_after_it_got_an_addon_font_has_the_game_fonts_width():
+    lua = pytest.importorskip("lupa.lua51").LuaRuntime(unpack_returned_tuples=True)
+    g = lua.globals()
+    g.__measure = lambda file, size, text: ttf.measure(str(hub.font_file(file)), size, str(text or ""))
+    g.__lineheight = ttf.line_height
+    g.__err = g.__chat = lambda m: pytest.fail(str(m))
+    g.PREVIEW_SCREEN_W, g.PREVIEW_SCREEN_H = 1600, 900
+    lua.execute((ROOT / "tools" / "ui-preview" / "client.lua").read_text("utf-8"))
+    first, later = lua.execute("""
+        local fs = CreateFrame("Frame", nil, UIParent):CreateFontString()
+        fs:SetFont("Interface\\\\AddOns\\\\AmazingHub\\\\Media\\\\Fonts\\\\IBMPlexMono-Regular.ttf", 11, "")
+        fs:SetText("Classic Guild UI")
+        local first = fs:GetStringWidth()
+        PREVIEW.advance(1)
+        return first, fs:GetStringWidth()""")
+    assert first == pytest.approx(ttf.measure(ttf.GAME_FONT, 11, "Classic Guild UI"))
+    assert later == pytest.approx(ttf.measure(MONO, 11, "Classic Guild UI"))
+
+
+def test_of_two_anchors_that_ask_for_two_middles_the_first_counts():
+    """The Classic look's section bars: LEFT on their title, RIGHT on the page; in game they lie behind the title."""
+    scene = _open(tab="raids")
+    title = _label(scene, "Raids I want")
+    bars = [e for e in scene.items if str(e.get("tex")).endswith("piece-bar.tga")]
+    assert any(abs((b["y"] + b["h"] / 2) - (title["y"] + title["h"] / 2)) < 1 for b in bars)
+
+
+def test_sliced_art_gets_smaller_in_a_box_smaller_than_its_picture(tmp_path):
+    art = page.Art(tmp_path / "art")
+    tex = "Interface\\AddOns\\AmazingHub\\Media\\piece-card.tga"      # 128 x 128, 12 px kept at each side
+    part = {"w": 300, "h": 32, "tex": tex, "slice": [12, 12, 12, 12], "alpha": 1}
+    assert "border-width:3.000px 3.000px 3.000px 3.000px" in page._texture(part, "", "", art)
+    part["h"] = 200
+    assert "border-width:12.000px" in page._texture(part, "", "", art)
+
+
+def test_what_is_typed_in_a_field_is_drawn():
+    scene = _open(tab="loot", height=839)
+    assert any(e["path"].endswith(".text") and e["text"] == "30" for e in scene.items)
+
+
+def test_the_window_opens_at_the_size_asked_for():
+    wide = [e for e in _open(tab="loot", width=1168).items if str(e.get("tex")).endswith("piece-bar.tga")]
+    assert wide and max(b["w"] for b in wide) > 1050
+
+
+def test_the_picture_shows_the_window_and_the_colours_the_game_makes(roster, tmp_path):
+    left, top, w, h = page.view(roster)
+    assert 1000 <= w < 1080 and 620 <= h < 700          # the window and a margin, not the whole screen
+    assert left <= roster.window["x"] and top <= roster.window["y"]
+    html = page.build(roster, page.Art(tmp_path / "art"))
+    assert f'exponent="{1 / 1.2:.4f}"' in html
+
+
+def test_a_screenshot_is_cut_to_size(tmp_path):
+    import struct
+    import zlib
+
+    import browser
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    rows = b"".join(b"\0" + bytes([y, 0, 0]) * 4 for y in range(3))        # 4 x 3 pixels, RGB
+    png = tmp_path / "shot.png"
+    png.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 4, 3, 8, 2, 0, 0, 0))
+                    + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+    browser.crop(png, 2, 2)
+    assert struct.unpack(">II", png.read_bytes()[16:24]) == (2, 2)

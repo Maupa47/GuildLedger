@@ -15,8 +15,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 ADDONS = ROOT / "addon"
 FONT_DIR = ADDONS / "AmazingHub" / "Media" / "Fonts"
-# The game's own fonts (Friz Quadrata, Arial Narrow) are not in the repository: IBM Plex Sans stands in.
-STAND_IN_FONT = FONT_DIR / "IBMPlexSans-Regular.ttf"
+STYLES = {"classic": "forever", "modern": "amazinghub"}     # the hub's two looks, as AmazingHubDB.style names them
 
 
 @dataclass
@@ -26,6 +25,9 @@ class Options:
     width: int | None = None           # the window's size; None: the hub's default (1000 x 620)
     height: int | None = None
     screen: tuple[int, int] = (1600, 900)
+    style: str = "classic"             # the hub's look: classic (its default) or modern
+    scale: float = ttf.SCALE           # screen pixels per unit: the game rounds letters to whole pixels, so it matters
+    gamma: float = 1.2                 # the game's Gamma setting (the admin's PC: 1.2); 1 leaves the colours as written
     member: bool = False               # a plain member instead of an officer
     dev: bool = False                  # also load the admin's AmazingHubDev addon
     before: list[str] = field(default_factory=list)   # Lua run after login, before the window opens
@@ -40,16 +42,18 @@ class Scene:
     chat: list[str]
     missing: dict[str, int]
     screen: tuple[int, int]
+    scale: float = ttf.SCALE
+    gamma: float = 1.0
 
 
-def font_file(game_path: str | None) -> Path:
-    """The file behind a font path the addon gave the game."""
+def font_file(game_path: str | None) -> Path | str:
+    """The file behind a font path the addon gave the game; ttf.GAME_FONT for the game's own fonts."""
     if game_path and "AddOns" in game_path:
         rel = game_path.replace("\\", "/").split("AddOns/", 1)[1]
         p = ADDONS / rel
         if p.is_file():
             return p
-    return STAND_IN_FONT
+    return ttf.GAME_FONT
 
 
 def toc_files(addon: str) -> list[Path]:
@@ -134,11 +138,12 @@ for _, r in ipairs(PREVIEW.all()) do
         e.fixed = (#r.__points >= 2) or (r.__w ~= nil and r.__w > 0)
         e.need = r:GetStringWidth(); e.lines = r:GetNumLines(); e.lineH = r:GetLineHeight()
         e.maxLines = r.__maxLines
+        e.broken = e.wrap and e.fixed and (r:__broken()) or nil
         if not e.text or e.text == "" or e.w <= 0 and not e.fixed then e = nil end
       elseif REGION[r.__kind] then
         e.tex = r.__tex ~= nil and tostring(r.__tex) or nil
         e.atlas = r.__atlas; e.color = col(r.__color); e.vertex = col(r.__vertex); e.coord = r.__coord
-        e.desat = r.__desat
+        e.desat = r.__desat; e.slice = r.__slice; e.tiled = r.__repeat; e.blend = r.__blend; e.gradient = r.__gradient
         if r.__bar then        -- a status bar's fill covers its value's share of the bar
           local lo, hi = r.__bar:GetMinMaxValues()
           local share = hi > lo and math.max(0, math.min(1, (r.__bar:GetValue() - lo) / (hi - lo))) or 0
@@ -154,6 +159,17 @@ for _, r in ipairs(PREVIEW.all()) do
         e = nil
       end
       if e then out[#out + 1] = e end
+      if r.__kind == "EditBox" and (r.__text or "") ~= "" then       -- what is typed into a field
+        local file, size = r:GetFont()
+        local ins = r.__textInsets or { 0, 0, 0, 0 }
+        local many = r.__multiLine
+        out[#out + 1] = { id = r.__id, kind = "FontString", path = path(r) .. ".text", x = l + ins[1], y = H - t + ins[3],
+          w = rr - l - ins[1] - ins[2], h = t - b - ins[3] - ins[4], clip = clip(r), strata = STRATA[r:GetFrameStrata()] or 3,
+          level = level(r), layer = 4, sub = 0, alpha = r:GetEffectiveAlpha(), window = inWindow(r), text = r.__text,
+          font = file, size = size or 12, color = col({ r:GetTextColor() }), jh = r.__jh or "LEFT",
+          jv = many and "TOP" or "MIDDLE", wrap = many or false, fixed = true, need = __measure(file, size, r.__text),
+          lines = 1, lineH = __lineheight(size or 12) }
+      end
     end
   end
 end
@@ -183,7 +199,16 @@ def render_scene(opt: Options) -> Scene:
     chat: list[str] = []
     lua = lupa.LuaRuntime(unpack_returned_tuples=True)
     g = lua.globals()
-    g.__measure = lambda file, size, text: ttf.measure(str(font_file(file)), size, str(text or ""))
+    g.__measure = lambda file, size, text: ttf.measure(str(font_file(file)), size, str(text or ""), opt.scale)
+    g.__lineheight = lambda size: ttf.line_height(size, opt.scale)
+
+    def wrap(file, size, text, width, most):
+        lines = ttf.wrap(str(font_file(file)), size, str(text), width, opt.scale)
+        if most and len(lines) > most:
+            lines = lines[:int(most)]
+            lines[-1] += "..."
+        return len(lines), "\n".join(lines)
+    g.__wrap = wrap
     g.__err = lambda m: errors.append(str(m))
     g.__chat = lambda m: chat.append(str(m))
     g.PREVIEW_SCREEN_W, g.PREVIEW_SCREEN_H = opt.screen
@@ -224,7 +249,7 @@ def render_scene(opt: Options) -> Scene:
                 errors.append(f"loading {p.relative_to(ROOT).as_posix()}: {err}")
 
     # A returning player: the tour and the first-run wizard are done (Features/Tour/).
-    step("AmazingHubDB = AmazingHubDB or {}; AmazingHubDB.packTour = 99")
+    step(f"AmazingHubDB = AmazingHubDB or {{}}; AmazingHubDB.packTour = 99; AmazingHubDB.style = '{STYLES[opt.style]}'")
     for addon in addons:
         step(f"PREVIEW.fire('ADDON_LOADED', '{addon}')")
     step("PREVIEW.fire('PLAYER_LOGIN')")
@@ -238,17 +263,17 @@ def render_scene(opt: Options) -> Scene:
         # As a player does: the window opens (on Now) and lays itself out over a frame, then the tab is clicked.
         # Opening straight onto a tab on the very first open is a path of its own (/amazing points); --before
         # code can still take it.
+        # The raid news card (the weekly sign-up question) is answered first: it would lie over the window.
+        step("if AmazingHubRaidNews and AmazingHubRaidNews:IsShown() then AmazingHubRaidNews.ok:Click() end")
         step("AmazingHub.UI:ToggleMain()")
-        step("PREVIEW.advance(1)")
+        if opt.width or opt.height:                # the size a player left it at; a drag while a tab is open: --after
+            step(f"AmazingHub.RosterFrame:SetSize({opt.width or 1000}, {opt.height or 620})")
+        step("PREVIEW.advance(11)")                # past the title bar's first 10-second refresh
         step("PREVIEW.sizePass()")
         step("PREVIEW.advance(1)")
         sub = _lua_str(opt.sub) if opt.sub else "nil"
         step(f"if not AmazingHub.UI:OpenWindow({_lua_str(opt.tab)}, {sub}) then "
              f"error('the hub refused to open tab {opt.tab} (see chat)') end", f"opening tab {opt.tab}")
-        if opt.width or opt.height:
-            w = opt.width or 1000
-            h = opt.height or 620
-            step(f"AmazingHub.RosterFrame:SetSize({w}, {h})")
         step("PREVIEW.advance(2)")
         step("PREVIEW.sizePass()")
         for code in opt.after:
@@ -260,6 +285,10 @@ def render_scene(opt: Options) -> Scene:
                           "do o[#o + 1] = k .. ': ' .. tostring(v) end table.sort(o) return o")
     errors += [f"hub start-up failed: {line}" for line in _plain(startup) or []]
     items, win = lua.execute(DUMP)
+    items = _plain(items) or []
+    for e in items:
+        if e["kind"] == "FontString":       # the width its widest line takes in game: page.py draws it that wide
+            e["drawn"] = ttf.measure(str(font_file(e.get("font"))), e["size"], e.get("broken") or e["text"], opt.scale)
     missing = {k: int(v) for k, v in (_plain(lua.eval("PREVIEW.missing()")) or {}).items()}
-    return Scene(items=_plain(items) or [], window=_plain(win), errors=errors, chat=chat, missing=missing,
-                 screen=opt.screen)
+    return Scene(items=items, window=_plain(win), errors=errors, chat=chat, missing=missing,
+                 screen=opt.screen, scale=opt.scale, gamma=opt.gamma)

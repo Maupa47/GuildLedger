@@ -4,6 +4,8 @@
     python tools/ui-preview/preview.py raids --width 600         narrow window (the resize ladder)
     python tools/ui-preview/preview.py loot --sub accounts       a sub-tab
     python tools/ui-preview/preview.py --all                     every tab an officer sees
+    python tools/ui-preview/preview.py roster --style modern     the Modern look (default: Classic, as in the game)
+    python tools/ui-preview/preview.py roster --scale 1          a small screen: one pixel per unit
     python tools/ui-preview/preview.py roster --member           as a plain member
     python tools/ui-preview/preview.py roster --after "AmazingHub.RosterFrame.tabs[3]:Click()"
 
@@ -26,14 +28,15 @@ import hub  # noqa: E402
 import page  # noqa: E402
 
 DEFAULT_OUT = hub.ROOT / "build" / "ui-preview"
-ALL_TABS = ["home", "roster", "raids", "loot", "recipes", "guild", "groups", "management", "ledger", "settings"]
+ALL_TABS = ["home", "roster", "raids", "loot", "recipes", "bank", "guild", "groups", "management", "ledger", "settings"]
 
 
 def report(name: str, opt: hub.Options, scene: hub.Scene, problems: list[dict]) -> str:
     lines = [f"Amazing Hub preview: {name}",
              f"tab {opt.tab}" + (f" > {opt.sub}" if opt.sub else "") +
              f", window {opt.width or 'default'} x {opt.height or 'default'}, "
-             f"{'member' if opt.member else 'officer'}{', with AmazingHubDev' if opt.dev else ''}",
+             f"{'member' if opt.member else 'officer'}{', with AmazingHubDev' if opt.dev else ''}, "
+             f"{opt.style} look, {opt.scale:g} px per unit",
              f"{len(scene.items)} parts drawn",
              "", f"LUA ERRORS ({len(scene.errors)})"]
     lines += scene.errors or ["none"]
@@ -57,7 +60,7 @@ def run(opt: hub.Options, name: str, out: Path, shot: bool = True) -> tuple[hub.
     if shot:
         try:
             png = out / f"{name}.png"
-            browser.screenshot(html_path, png, opt.screen)
+            browser.screenshot(html_path, png, page.view(scene)[2:], scale=opt.scale)
         except (FileNotFoundError, RuntimeError) as e:
             print(f"no picture: {e}", file=sys.stderr)
             png = None
@@ -71,6 +74,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--width", type=int)
     ap.add_argument("--height", type=int)
     ap.add_argument("--screen", default="1600x900", help="screen size, WIDTHxHEIGHT")
+    ap.add_argument("--style", choices=sorted(hub.STYLES), default="classic", help="the hub's look (default classic)")
+    ap.add_argument("--scale", type=float, default=hub.ttf.SCALE,
+                    help="screen pixels per unit (default: the admin's PC; 1 for a small screen)")
+    ap.add_argument("--gamma", type=float, default=1.2, help="the game's Gamma setting (default: the admin's PC, 1.2)")
     ap.add_argument("--member", action="store_true", help="a plain member instead of an officer")
     ap.add_argument("--dev", action="store_true", help="also load the admin's AmazingHubDev addon")
     ap.add_argument("--before", action="append", default=[], help="Lua to run before the window opens")
@@ -84,10 +91,11 @@ def main(argv: list[str] | None = None) -> int:
     failed = False
     for tab in (ALL_TABS if a.all else [a.tab]):
         opt = hub.Options(tab=tab, sub=a.sub, width=a.width, height=a.height, screen=(sw, sh), member=a.member,
-                          dev=a.dev, before=a.before, after=a.after)
+                          style=a.style, scale=a.scale, gamma=a.gamma, dev=a.dev, before=a.before, after=a.after)
         name = a.name if (a.name and not a.all) else "-".join(
             p for p in [tab, a.sub, f"{a.width}x{a.height or 620}" if a.width or a.height else None,
-                        "member" if a.member else None] if p)
+                        "member" if a.member else None, "modern" if a.style == "modern" else None,
+                        f"scale{a.scale:g}" if a.scale != hub.ttf.SCALE else None] if p)
         scene, problems, png = run(opt, name, a.out, shot=not a.no_picture)
         failed = failed or bool(scene.errors)
         target = png or a.out / f"{name}.html"
