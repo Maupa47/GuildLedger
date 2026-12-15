@@ -236,7 +236,7 @@ local function buildMine(panel)
     y = y + 30
 
     -- The week.
-    section("My week (raids " .. (Plan and Plan.TimeLabel and Plan.TimeLabel(Org.Cfg()) or "20:00 to 22:00 server time") .. ")")
+    section("My week (raids " .. (Plan and Plan.TimeLabel and Plan.TimeLabel(Org.Cfg()) or "from 20:00 server time") .. ")")
     local dayBtns = {}
     -- Two rows (four days, then three): "Wed · Backup only" needs room (admin, 2026-12-04).
     for i = 1, 7 do

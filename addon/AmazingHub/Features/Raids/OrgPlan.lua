@@ -869,7 +869,15 @@ local function onPlan(env, sender)
     local v = Plan.Validate(d.v)
     if not v then return end
     Org.NoteHeard("p" .. v.week)
-    if Org.DocNewer(o.plans[v.week], d) then
+    -- An officer on pack 0.10.0 passes the same plan on without the raids' own hours (st, xt): at the same revision
+    -- and time, the copy that has them wins (admin, 2026-12-15).
+    local held = o.plans[v.week]
+    local function timed(plan)
+        for _, r in ipairs(type(plan) == "table" and plan.raids or {}) do if r.st or r.xt then return true end end
+        return false
+    end
+    local sameButTimed = type(held) == "table" and held.rev == d.rev and held.at == d.at and timed(v) and not timed(held.v)
+    if Org.DocNewer(held, d) or sameButTimed then
         o.plans[v.week] = { rev = d.rev, at = d.at, by = type(d.by) == "string" and d.by:sub(1, 48) or short(sender), v = v }
         for id, ev in pairs(v.ev or {}) do o.events[id] = ev end
     end

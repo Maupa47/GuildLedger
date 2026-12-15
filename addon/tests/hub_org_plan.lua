@@ -214,6 +214,11 @@ do
   check(Org.HoursToThree() and Org.Cfg().hours == 3 and Org.Cfg().showRaiders == true, "the guild master's client: 3, the rest kept")
   Org.SetCfg({ tries = 20, showRaiders = true, hours = 2 })
   check(not Org.HoursToThree() and Org.Cfg().hours == 2, "once only: an officer may set 2 again")
+  AmazingHub.db.org.hours3 = nil
+  Org.SetCfg({ tries = 20 })
+  check(Org.HoursToThree() and AmazingHub.db.org.cfgDoc.v.hours == 3, "settings without a length: 3 is written (0.10.0 clients default to 2)")
+  AmazingHub.db.org.hours3, AmazingHub.db.org.cfgDoc = nil, nil
+  check(not Org.HoursToThree() and not AmazingHub.db.org.hours3, "no settings arrived yet: wait, try again later")
   IsInGuild, GetGuildInfo = nil, nil
 end
 print("ok")

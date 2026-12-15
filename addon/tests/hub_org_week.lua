@@ -345,6 +345,21 @@ handlers.org({ act = "plan", data = published[1].data }, "Heal Two-Realm")
 check(Plan.Published(WEEK) == nil, "a plan from a member is ignored")
 handlers.org({ act = "plan", data = published[1].data }, "Dee Officer-Realm")
 check(Plan.Published(WEEK) and Plan.Answers(WEEK)[rid][K("Heal One")].a == "yes", "plan and answers received")
+-- the same plan from an officer on pack 0.10.0 (no raid hours) first, then with them: the copy with them wins
+do
+  local full = Plan.Copy(published[1].data)
+  full.v.raids[1].st = 18
+  local bare = Plan.Copy(published[1].data)
+  o.plans[WEEK] = nil
+  handlers.org({ act = "plan", data = bare }, "Dee Officer-Realm")
+  check(Plan.Published(WEEK).raids[1].st == nil, "the bare copy first")
+  handlers.org({ act = "plan", data = full }, "Dee Officer-Realm")
+  check(Plan.Published(WEEK).raids[1].st == 18, "the same revision with hours replaces it")
+  handlers.org({ act = "plan", data = bare }, "Dee Officer-Realm")
+  check(Plan.Published(WEEK).raids[1].st == 18, "and a bare copy never takes them away again")
+  o.plans[WEEK] = nil
+  handlers.org({ act = "plan", data = published[1].data }, "Dee Officer-Realm")
+end
 check(Plan.Validate({ week = 1, raids = { { id = "x", size = 15, gid = 0, night = 1, seats = {} } } }) == nil, "a bad plan is refused")
 
 -- 8. Officers re-send the plan's events for clients that missed them (at most every 10 minutes).

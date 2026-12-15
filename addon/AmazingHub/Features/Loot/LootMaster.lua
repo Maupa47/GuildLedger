@@ -2120,8 +2120,12 @@ function LootMaster:OnAnswerEcho(cmd, rest, sender)
         if r.key == key then label = r.label end
     end
     local hr = self.heardRolls
-    if hr and hr.sid == sid and (cmd == "ROLL" or (cmd == "ACK" and key ~= "PASS")) then
-        hr.rows[name] = { k = key, r = cmd == "ROLL" and number or nil }
+    if hr and hr.sid == sid then
+        if cmd == "ROLL" or (cmd == "ACK" and key ~= "PASS") then
+            hr.rows[name] = { k = key, r = cmd == "ROLL" and number or nil }
+        elseif cmd == "ACK" then
+            hr.rows[name] = nil   -- passed after answering
+        end
     end
     if cmd == "ROLL" then
         reply(string.format(L["You rolled |cff00ff00%d|r (%s) for %s"], number, label, heard.link or L["item"]))
@@ -4198,6 +4202,7 @@ function LootMaster:GetDisenchanter()
     local LP = AmazingHub.LootPack
     local picked = LP and LP.Pick and LP.Pick("de")
     if picked then return picked end
+    if picked == false then return "" end   -- the list has names, none in the raid: nobody (LootPack.Missing says so)
     return self:GetCfg().disenchanter or self.disenchanter or ""
 end
 
@@ -4269,6 +4274,9 @@ function LootMaster:SendToDestination(exception, itemLink, lootSlot, itemId, rea
     local toBank = exception.to == "bank"
     local name = toBank and self:GetBank() or self:GetDisenchanter()
     if not name or name == "" then
+        local LP = AmazingHub.LootPack
+        local missing = not toBank and LP and LP.Missing and LP.Missing("de")
+        if missing then AmazingHub:Print("|cffFF4444" .. missing .. "|r"); if not reason then self.activeLoot = nil end; return false end
         AmazingHub:Print("|cffFF4444" .. (toBank and L["No bank character set."] or L["No disenchanter set."]) .. "|r "
             .. L["Configure it in the Loot Master options."])
         if not reason then self.activeLoot = nil end
@@ -4296,7 +4304,9 @@ end
 function LootMaster:SendToDisenchanter(itemLink, lootSlot, itemId, reason)
     local deName = self:GetDisenchanter()
     if not deName or deName == "" then
-        AmazingHub:Print("|cffFF4444" .. L["No disenchanter set."] .. "|r " .. L["Configure it in the Loot Master options."])
+        local LP = AmazingHub.LootPack
+        local missing = LP and LP.Missing and LP.Missing("de")
+        AmazingHub:Print("|cffFF4444" .. (missing or (L["No disenchanter set."] .. "|r " .. L["Configure it in the Loot Master options."])) .. (missing and "|r" or ""))
         return
     end
 

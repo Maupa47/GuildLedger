@@ -114,7 +114,7 @@ had open and this file did not list:
 |---|---|
 | Keep a raid whole, who a change moves, raid hours (3 hours, a window per raid, "could run longer"), the Thursday sign-up question | RW-1 to RW-20 (checks/raids.md) |
 | Rolls in the loot history, disenchanter and bank character lists for the guild | L7-1 to L7-11 (checks/loot.md) |
-| Raids are 3 hours: the guild master's client changes the officers' stored 2 once, when it next answers a member's request; until then a stored 2 holds | RW-12 |
+| Raids are 3 hours: the guild master's client changes the officers' stored 2 (or settings that name no length) once, when it next answers a member's request; until then a stored 2 holds. A guild where no officer ever saved the settings has none to change: there clients of 0.10.0 still say 2 until an officer saves them once | RW-12 |
 | A plan republished by an officer on pack 0.10.0 drops each raid's own start hour (`st`): its calendar events go back to the guild's time. All officers should update | shared/schema.md 8 |
 | A raid whose hours run past midnight (window starting 00:00 to 05:00) is dated the next day in the calendar; not seen in game | RW-13 |
 | luacheck did not run locally (not installed on this PC): CI checks the new code against the baseline | CI on the pull request |

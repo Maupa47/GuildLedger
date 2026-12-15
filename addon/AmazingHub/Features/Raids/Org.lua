@@ -1077,7 +1077,8 @@ end
 -- An officer answering a member's request (CommSystem:_Answer ends with this): the relay, the digest and the
 -- others' answers about 10 seconds later.
 -- Raids last 3 hours (admin, 2026-12-15; were 2): the guild master's client changes the officers' settings once,
--- when they still say 2, so every client follows. Officers may set another length in Planning > Settings later.
+-- when they say 2 or name no length (a 0.10.0 client's default is 2), so every client follows. Only once the
+-- officers' settings have arrived: a fresh document would replace theirs. Officers may set another length later.
 function Org.HoursToThree()
     local db = Org.DB()
     if not db or db.hours3 or not isOfficer() then return false end
@@ -1085,13 +1086,15 @@ function Org.HoursToThree()
     local _, _, rank = GetGuildInfo("player")
     if type(issecretvalue) == "function" and issecretvalue(rank) then return false end
     if rank ~= 0 then return false end
-    db.hours3 = true
     local doc = db.cfgDoc
-    if not (type(doc) == "table" and type(doc.v) == "table" and doc.v.hours == 2) then return false end
+    if not (type(doc) == "table" and type(doc.v) == "table") then return false end   -- not arrived yet: try later
+    if doc.v.hours ~= nil and doc.v.hours ~= 2 then db.hours3 = true; return false end
     local values = {}
     for k, v in pairs(doc.v) do values[k] = v end
     values.hours = 3
-    return Org.SetCfg(values) ~= nil
+    if Org.SetCfg(values) == nil then return false end
+    db.hours3 = true
+    return true
 end
 
 function Org.Answered()

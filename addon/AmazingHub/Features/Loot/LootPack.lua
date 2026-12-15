@@ -147,7 +147,8 @@ function LP.SetName(kind, name, add)
 end
 
 -- Who gets an item for the disenchanter ("de") or the bank ("bank"): the first on the list in the raid group (this
--- client's player counts), else the first on the list; nil when the list is empty.
+-- client's player counts). Nobody of the list in the raid: the bank's first name (the item waits for a trade); for
+-- the disenchanter false, nothing is given (admin, 2026-12-15: they must be in the raid). nil when the list is empty.
 function LP.Pick(kind)
     local names = LP.Names(kind)
     if #names == 0 then return nil end
@@ -159,7 +160,16 @@ function LP.Pick(kind)
         local key = AmazingHub.GetPlayerKey and AmazingHub:GetPlayerKey(n)
         if key and ((C and C.InGroup and C.InGroup(members, key)) or members[key]) then return n end
     end
+    if kind == "de" then return false end
     return names[1]
+end
+
+-- The loot master's line when a list has names but none fits (LootMaster's "No disenchanter set."), or nil.
+function LP.Missing(kind)
+    if kind == "de" and #LP.Names("de") > 0 and LP.Pick("de") == false then
+        return "Nobody on the guild's disenchanter list is in the raid: nothing was given."
+    end
+    return nil
 end
 
 -- The price of an item in force: the guild's fixed price (no price by slot or by item).

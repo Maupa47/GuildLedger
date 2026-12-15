@@ -154,15 +154,19 @@ C.GroupRoster = function() return { [AmazingHub:GetPlayerKey("Ezra")] = true } e
 C.InGroup = function(m, k) return m[k] == true end
 check(LP.Pick("de") == "Ezra", "the first one in the raid")
 C.GroupRoster = function() return {} end
-check(LP.Pick("de") == "Dora", "nobody in the raid: the first on the list")
+check(LP.Pick("de") == false and AmazingHub.LootMaster:GetDisenchanter() == "" and LP.Missing("de"):find("Nobody on the guild"), "nobody of the list in the raid: no disenchanter, the loot master is told")
+AmazingHub.db.points.config.packBank = { "Bea", "Cal" }
+check(LP.Pick("bank") == "Bea" and LP.Missing("bank") == nil, "the bank: the first on the list (the item waits for a trade)")
+AmazingHub.db.points.config.packBank = nil
 C.PlayerName = function() return "Finn" end
 check(LP.Pick("de") == "Finn", "the loot master themself counts")
 C.GroupRoster, C.InGroup, C.PlayerName = roster, inGroup, pname
-check(LP.Pick("bank") == nil and AmazingHub.LootMaster:GetDisenchanter() == LP.Pick("de"), "an empty list picks nobody; the loot master asks the list")
+check(LP.Pick("bank") == nil, "an empty list picks nobody")
 officer = false
 check(LP.SetName("de", "Gil", true) == nil, "a member changes no list")
 officer = true
 AmazingHub.db.points.config.packDE = nil
+check(LP.Missing("de") == nil and LP.Pick("de") == nil, "no list: nothing to say, the old setting counts")
 AmazingHub.db.points.config.packItems = nil
 check(AmazingHub:DefaultLootScope() == "", "always the guild's pool")
 

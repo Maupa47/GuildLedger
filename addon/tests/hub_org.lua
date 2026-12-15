@@ -232,6 +232,11 @@ local a = AmazingHub.db.org.signups["Ann Tester-Realm"]
 check(a.rec.r == "HD" and a.src == "relay" and a.by == "Cid Officer", "a newer relay is taken, and says who passed it on")
 bc("Ann Tester", 60, rec({ at = NOW - 10, r = "HD" }))
 check(AmazingHub.db.org.signups["Ann Tester-Realm"].src == "own", "the own copy of the same time takes over from the relay")
+-- raid hours travel the whole way (admin, 2026-12-15): member data, an officer's copy, a relay
+bc("Ann Tester", 60, rec({ at = NOW - 9, r = "HD", h = "1823" }))
+check(AmazingHub.db.org.signups["Ann Tester-Realm"].rec.h == "1823", "the hours arrive with the member data")
+handlers.org({ act = "relay", data = { l = { { k = "Dee Hours-Realm", r = rec({ at = NOW - 9, h = "2002" }) } } } }, "Cid Officer-Realm")
+check(AmazingHub.db.org.signups["Dee Hours-Realm"] == nil or AmazingHub.db.org.signups["Dee Hours-Realm"].rec.h == "2002", "and with a relay")
 handlers.org({ act = "relay", data = { l = { { k = "Bob Low-Realm", r = rec() } } } }, "Cid Officer-Realm")
 check(AmazingHub.db.org.signups["Bob Low-Realm"] == nil, "a relayed sign-up below level 58 is refused")
 officer = false
@@ -251,6 +256,9 @@ check(AmazingHub.CommSystem:_Answer() == "answered", "the hub's answer still run
 check(#timers == 1, "relay scheduled after the answer")
 timers[1]()
 check(#published == 2 and published[1].act == "relay" and #published[1].data.l >= 2 and published[2].act == "digest", "relay and digest sent")
+local relayedH
+for _, e in ipairs(published[1].data.l) do if e.k == "Ann Tester-Realm" then relayedH = e.r and e.r.h end end
+check(relayedH == "1823", "an officer's relay passes the hours on")
 check(Org.SendRelay() == 0, "not again within 10 minutes")
 clock = NOW + 4 * 86400
 check(Org.SendRelay() == 0, "nothing stored in the last 3 days: nothing to relay")
@@ -274,6 +282,10 @@ check(Org.StatusLine():find("^Withdrawn"), "status after withdrawing")
 AmazingHubDB = { ["Test Guild-Realm"] = AmazingHub.db }
 Org.Save({ r = "TD", s = 1, n = 2, w = "WWNNNNN" })
 local savedAt = Org.Mine().at
+check(Org.Save({ r = "TD", s = 1, n = 2, w = "WWNNNNN", h = "1923" }).h == "1923"
+  and AmazingHub.DataCollector:GetBroadcastData().org.h == "1923", "my own hours ride in the member data")
+check(Org.StillRight().h == "1923", "Still right keeps the hours")
+savedAt = Org.Mine().at
 check(AmazingHubDB.orgMine["Test Guild-Realm"]["Me Myself-Realm"].at == savedAt, "mirrored account-wide")
 AmazingHub.db = { profile = {}, members = {} }          -- /amazing reset: the guild's data starts empty
 AmazingHubDB["Test Guild-Realm"] = AmazingHub.db

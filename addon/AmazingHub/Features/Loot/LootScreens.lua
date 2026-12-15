@@ -414,16 +414,17 @@ end
 ----------------------------------------------------------------------
 LS.ANSWER_NAMES = { MS = "main spec", OS = "off spec", PASS = "pass" }
 
--- The lines of an entry's rolls (pure), or nil when it has none: "1. Ann, main spec, 87 (won)".
+-- The lines of an entry's rolls (pure), or nil when it has none: "Ann, main spec, 87 (won)". Not numbered: a raider's
+-- hub knows the answers and rolls, not the points the winner was also picked by.
 function LS.RollLines(entry)
     local rolls = type(entry) == "table" and entry.rolls
     if type(rolls) ~= "table" or #rolls == 0 then return nil end
     local lines = {}
-    for i, r in ipairs(rolls) do
+    for _, r in ipairs(rolls) do
         if type(r) == "table" and type(r.n) == "string" then
             local answer = LS.ANSWER_NAMES[r.k] or tostring(r.k or "?")
             local won = entry.player and (r.n == entry.player or r.n:match("^[^-]+") == entry.player) and " (won)" or ""
-            lines[#lines + 1] = string.format("%d. %s, %s%s%s", i, r.n, answer,
+            lines[#lines + 1] = string.format("%s, %s%s%s", r.n, answer,
                 type(r.r) == "number" and (", " .. r.r) or "", won)
         end
     end
@@ -459,8 +460,11 @@ function LS.ShowRolls(entry)
         f.title:SetJustifyH("LEFT")
         f.sub = UI:CreateText(f, "", 11, C.textSoft.r, C.textSoft.g, C.textSoft.b)
         f.sub:SetPoint("TOPLEFT", PAD, -(PAD + 20))
+        f.sub:SetWidth(W - 2 * PAD)
+        f.sub:SetJustifyH("LEFT")
+        f.sub:SetWordWrap(true)
         f.body = UI:CreateText(f, "", 12, C.text.r, C.text.g, C.text.b)
-        f.body:SetPoint("TOPLEFT", PAD, -(PAD + 40))
+        f.body:SetPoint("TOPLEFT", f.sub, "BOTTOMLEFT", 0, -8)
         f.body:SetWidth(W - 2 * PAD)
         f.body:SetJustifyH("LEFT")
         f.body:SetWordWrap(true)
@@ -471,12 +475,13 @@ function LS.ShowRolls(entry)
     end
     local f = rollsFrame
     f.title:SetText(entry.itemName or entry.itemLink or "?")
-    f.sub:SetText(string.format("%d answered. Given to %s.", #lines, tostring(entry.player or "?")))
+    f.sub:SetText(string.format("%d answered. Given to %s. The winner: main spec first, then the most points, then the roll.",
+        #lines, tostring(entry.player or "?")))
     f.body:SetText(table.concat(lines, "\n"))
     local id = type(entry.itemLink) == "string" and tonumber(entry.itemLink:match("item:(%d+)"))
     f.card:SetShown(id ~= nil and AmazingHub.ItemCard ~= nil)
     f.card:SetScript("OnClick", function() f:Hide(); if id and AmazingHub.ItemCard then AmazingHub.ItemCard.Show(id) end end)
-    f:SetHeight(f.pad * 2 + 40 + math.ceil(f.body:GetStringHeight() or (#lines * 14)) + 12 + 22)
+    f:SetHeight(f.pad * 2 + 28 + math.ceil(f.sub:GetStringHeight() or 28) + math.ceil(f.body:GetStringHeight() or (#lines * 14)) + 12 + 22)
     f:Show()
     return true
 end

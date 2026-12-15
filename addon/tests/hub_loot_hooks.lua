@@ -170,14 +170,15 @@ do
   hear("ROLL|B1|Ann|MS|12")
   hear("ROLL|B1|Bo|MS|87")
   hear("ROLL|ZZ|Eve|MS|100")   -- another roll's
-  hear("ACK|B1|Dan|PASS")
+  hear("ROLL|B1|Dan|MS|50")
+  hear("ACK|B1|Dan|PASS")   -- answered, then passed
   hear("AWARD|Bo|28770|4|Barrow Deeps|" .. LINK)
   local e = recorded[1] and recorded[1][2]
   check(e and e.player == "Bo" and type(e.rolls) == "table" and #e.rolls == 3, "the award keeps the three answers")
   check(e.rolls[1].n == "Bo" and e.rolls[1].k == "MS" and e.rolls[1].r == 87 and e.rolls[2].n == "Ann"
     and e.rolls[3].n == "Cid" and e.rolls[3].k == "OS", "main spec first, then the roll")
   local lines = LS.RollLines(e)
-  check(lines[1] == "1. Bo, main spec, 87 (won)" and lines[3] == "3. Cid, off spec, 99", "the lines: " .. tostring(lines[1]))
+  check(lines[1] == "Bo, main spec, 87 (won)" and lines[3] == "Cid, off spec, 99", "the lines: " .. tostring(lines[1]))
   check(LS.RollLines({ player = "Bo" }) == nil, "no rolls kept: no lines (the item card opens)")
   hear("AWARD|Bo|28770|4|Barrow Deeps|" .. LINK)
   check(recorded[2] and recorded[2][2].rolls == nil, "one award per roll")
