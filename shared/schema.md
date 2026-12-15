@@ -299,9 +299,18 @@ at, by, plan JSON, answers JSON, uploaded)`, `raid_stats(guild, rev, at, by, sta
 D4 (professions) and D5 (bank); the ledger goes to an officers' channel only. The raid records are kept whole (JSON as
 the hub wrote them), so a later pack can read them back whatever it adds (admin, 2026-12-04).
 
+**Plan format** (`org.plans[week].v`, `plan` kind and `raidplan` row): `week`, `mode`, `raids` (`id`, `size`, `gid`, `night`,
+`lead`, `seats` = `{ k, r }`, `second`, `of`), `reasons`, `ev`. Since 0.11.0 (admin, 2026-12-15) a raid may carry `st` (its own
+start hour 0-23 server time, where most of its members can come; without it `cfg.slotHour`) and `xt` (1-3: hours it could
+run longer with all of them, for officers). An older client drops both when it reads the plan, so a plan republished by
+an officer on an older pack loses them (its calendar events go back to the guild's time); the bytes stay within the
+`plan` row's budget (two small numbers per raid). The draft's own marks (`pin`, `lock`, `pins`) never travel.
+
 **Sign-up format** (`org.signups[key].rec`, docs/dev/archive/organisation-instructions.md 8 A): `v` (1), `at`, `ok`, `r`
 (roles "THD" in order), `l`, `e` (true: reserve lead), `s` (raids 1/2/4 added), `n`, `w` (7 states from the reset day), `d` (dates), `b`, `off`,
-`f` (first signed up, unix seconds; kept through changes, new after a withdrawal; without it `at` counts).
+`f` (first signed up, unix seconds; kept through changes, new after a withdrawal; without it `at` counts). `h` (0.11.0,
+admin 2026-12-15: the hours a player can raid, "FFTT" server time, from FF to TT o'clock, TT at or before FF = the next
+day, one window for all days; odd values are dropped, the sign-up stays; older clients keep it as a future field).
 Compatibility rules (Org.lua): a reader takes any `v` ≥ 1 by these fields; plain fields it does not know (up to 8,
 numbers, booleans, text ≤ 60) are kept and passed on, so an older client never drops what a newer one added. A new
 meaning for an existing field needs a new field name instead. The account's own sign-ups are also kept in

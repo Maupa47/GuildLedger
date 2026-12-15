@@ -245,31 +245,19 @@ local again = S.Start({ players = list, seed = 42 })
 while not again:Step() do end
 check(key(again:Result()) == key(again:Result()), "the result can be read twice")
 
--- A raid kept whole (admin, 2026-12-15): its members are left out of every other raid that night and in that
--- size, its number stays free, and the rest of the week is planned around it.
+-- Keep groups keeps a new raid's pinned night too (it was dropped before 2026-12-15).
 do
   local a, b = {}, {}
-  for i, p in ipairs(ten("WWNNNNN")) do p.id = "A" .. p.id; a[i] = p end
-  for i, p in ipairs(ten("WWNNNNN")) do p.id = "B" .. p.id; b[i] = p end
-  local all = {}
-  for _, p in ipairs(a) do all[#all + 1] = p end
+  for i, p in ipairs(ten("WWCNNNN")) do p.id = "K" .. p.id; a[i] = p end
+  for i, p in ipairs(ten("WWCNNNN")) do p.id = "N" .. p.id; b[i] = p end
+  local all, members = {}, {}
+  for _, p in ipairs(a) do all[#all + 1] = p; members[#members + 1] = { p.id, p.roles[1] } end
   for _, p in ipairs(b) do all[#all + 1] = p end
-  local members = {}
-  for _, p in ipairs(a) do members[#members + 1] = { p.id, p.roles[1] } end
-  local res = S.Solve({ players = all, seed = 4, pins = { locked = { { size = 10, gid = 0, night = 2, members = members } } } })
-  check(#res.raids == 1, "only the other raid is formed: " .. #res.raids)
-  check(res.raids[1].gid == 1, "the kept raid's number is not used again")
-  for _, s in ipairs(res.raids[1].seats) do check(s.id:sub(1, 1) == "B", "no kept member in the other raid: " .. s.id) end
-  check(next(res.reasons) == nil, "a kept member has no reason: they have their raid")
-  -- with one night a week, a kept member is not put anywhere else in the week either
-  local res2 = S.Solve({ players = all, seed = 4, pins = { locked = { { size = 10, gid = 0, night = 2, members = members } },
-    nights = { [10] = { [0] = 1 } } } })
-  for _, r in ipairs(res2.raids) do check(r.gid ~= 0, "a night pin of the kept raid is ignored") end
-  -- keep groups: last week's group with the kept raid's number is not formed again
-  local last = { [10] = { { gid = 0, night = 1, members = members } } }
-  local res3 = S.Solve({ players = all, mode = "keep", last = last,
-    pins = { locked = { { size = 10, gid = 0, night = 2, members = members } } } })
-  check(#res3.raids == 1 and res3.raids[1].gid == 1, "keep groups plans around the kept raid")
+  local res = S.Solve({ players = all, mode = "keep", last = { [10] = { { gid = 0, night = 1, members = members } } },
+    pins = { nights = { [10] = { [1] = 3 } } } })
+  local nights = {}
+  for _, r in ipairs(res.raids) do nights[r.gid] = r.night end
+  check(nights[0] == 1 and nights[1] == 3, "last week's group on Wednesday, the new pinned one on Friday: " .. tostring(nights[1]))
 end
 
 -- Pinned raiders stay where they were pinned: evening out the gear never swaps them away.

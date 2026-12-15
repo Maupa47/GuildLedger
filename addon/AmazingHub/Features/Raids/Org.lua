@@ -19,7 +19,7 @@ Org.DEFAULTS = {
     staleDays = 21,         -- a sign-up not confirmed for this long no longer counts
     seenDays = 14,          -- nor one whose character was not seen for this long
     stillRightDays = 14,    -- the "Still right" button shows after this long
-    slotHour = 20, slotMinute = 0, hours = 2,   -- raids 20:00 to 22:00 server time (decision 6)
+    slotHour = 20, slotMinute = 0, hours = 3,   -- raids from 20:00 server time (decision 6), 3 hours (admin, 2026-12-15; was 2)
     -- seats (decision 8) and the guild's minimum share per size, in % (decision 10)
     t10min = 2, t10max = 2, h10 = 2, t20min = 3, t20max = 4, h20 = 4, t40min = 4, t40max = 6, h40 = 8,
     fill10 = 90, fill20 = 90, fill40 = 60,
@@ -118,7 +118,8 @@ function Org.WeekdayName(days) return WEEKDAYS[(days + 4) % 7 + 1] end   -- 1970
 -- sign-up passed on by an older client loses nothing (admin, 2026-12-04: the data must outlive changes).
 local KNOWN = { v = true, at = true, ok = true, r = true, l = true, s = true, n = true, w = true, d = true, b = true, off = true,
     e = true,    -- e: reserve lead, for emergencies (admin 2026-12-09)
-    f = true }   -- f: first signed up (first come, first served; admin 2026-12-08)
+    f = true,    -- f: first signed up (first come, first served; admin 2026-12-08)
+    h = true }   -- h: the hours I can raid, "FFTT" server time, one window for all days (admin, 2026-12-15)
 Org.FUTURE_MAX, Org.FUTURE_TEXT = 8, 60
 local function keepFuture(rec, out)
     local n = 0
@@ -133,6 +134,16 @@ local function keepFuture(rec, out)
     end
     return out
 end
+
+-- The hours of a sign-up's `h` ("FFTT": from FF to TT o'clock server time; TT at or before FF is the next day):
+-- from (0-23) and length (1-23 hours), or nil when there is none or it is odd.
+function Org.HoursOf(h)
+    if type(h) ~= "string" or not h:match("^%d%d%d%d$") then return nil end
+    local from, to = tonumber(h:sub(1, 2)), tonumber(h:sub(3, 4))
+    if from > 23 or to > 23 or from == to then return nil end
+    return from, (to - from) % 24
+end
+function Org.HoursKey(from, to) return string.format("%02d%02d", from % 24, to % 24) end
 
 -- A sign-up as it may travel, or nil and why. Returns a clean copy: the known fields checked, later ones kept.
 -- A record of a later version (v > 1) is read by its version-1 fields.
@@ -177,7 +188,8 @@ function Org.Validate(rec)
     end
     local f = whole(rec.f, 1500000000, rec.at) and rec.f or nil   -- an odd one is dropped: `at` counts instead
     local e = rec.e == true and not rec.l or nil
-    return keepFuture(rec, { v = rec.v, at = rec.at, ok = ok, r = r, l = rec.l, e = e, s = rec.s, n = rec.n, w = rec.w, d = d, b = b, f = f })
+    local h = Org.HoursOf(rec.h) and rec.h or nil   -- odd hours are dropped: the guild's time counts instead
+    return keepFuture(rec, { v = rec.v, at = rec.at, ok = ok, r = r, l = rec.l, e = e, s = rec.s, n = rec.n, w = rec.w, d = d, b = b, f = f, h = h })
 end
 
 -- The dates from `todayDays` on: past ones are dropped (organisation-instructions 8 A).
@@ -510,6 +522,7 @@ function Org.Save(fields)
         v = Org.VERSION, at = now, ok = now, r = fields.r, l = fields.l and true or nil,
         e = fields.e and not fields.l or nil, s = fields.s, n = fields.n,
         w = fields.w, d = Org.DropPast(fields.d, Org.Today()), b = fields.b,
+        h = Org.HoursOf(fields.h) and fields.h or nil,
         f = math.min(Org.SignedAt(db.mine[key]) or now, now),
     }
     if type(rec.r) ~= "string" or rec.r == "" then return nil, "Pick at least one role." end
@@ -1063,9 +1076,28 @@ end
 
 -- An officer answering a member's request (CommSystem:_Answer ends with this): the relay, the digest and the
 -- others' answers about 10 seconds later.
+-- Raids last 3 hours (admin, 2026-12-15; were 2): the guild master's client changes the officers' settings once,
+-- when they still say 2, so every client follows. Officers may set another length in Planning > Settings later.
+function Org.HoursToThree()
+    local db = Org.DB()
+    if not db or db.hours3 or not isOfficer() then return false end
+    if not (type(IsInGuild) == "function" and IsInGuild() and type(GetGuildInfo) == "function") then return false end
+    local _, _, rank = GetGuildInfo("player")
+    if type(issecretvalue) == "function" and issecretvalue(rank) then return false end
+    if rank ~= 0 then return false end
+    db.hours3 = true
+    local doc = db.cfgDoc
+    if not (type(doc) == "table" and type(doc.v) == "table" and doc.v.hours == 2) then return false end
+    local values = {}
+    for k, v in pairs(doc.v) do values[k] = v end
+    values.hours = 3
+    return Org.SetCfg(values) ~= nil
+end
+
 function Org.Answered()
     if AmazingHub.IsOfficer and AmazingHub:IsOfficer() and compat().After then
         compat().After(9 + math.random() * 2, function()
+            AmazingHub:SafeCall(Org.HoursToThree)
             AmazingHub:SafeCall(Org.SendRelay)
             AmazingHub:SafeCall(Org.SendDigest)
             for _, f in ipairs(Org.AfterAnswer) do AmazingHub:SafeCall(f) end

@@ -216,7 +216,7 @@ do
   local id = draft.raids[1].id
   check(Plan.SetLock(draft, id, true) and draft.raids[1].lock, "keep the raid")
   check(Plan.TakeOut(draft, id, K("Dps One"), Org.Leads()), "an officer takes one out of the kept raid")
-  check(#Plan.SolverPins(draft).locked == 1 and #Plan.SolverPins(draft).locked[1].members == 9, "the kept raid goes to the solver whole")
+  check(next(Plan.SolverPins(draft).seats) == nil and next(Plan.SolverPins(draft).nights) == nil, "a kept raid needs no pins")
   local again
   Plan.Propose(WEEK, "fresh", function(d) again = d end)
   check(#again.raids == 1 and again.raids[1].lock and #again.raids[1].seats == 9, "the kept raid stays with its 9 members")
@@ -455,5 +455,62 @@ do
     and text:find("No longer seated %(1%): B") and text:find("Newly seated %(1%): E") and text:find("Raid News card"), "the dialog text: " .. text)
   check(Plan.ChangesText(Plan.Changes(old, Plan.Copy(old))) == "", "no change, no lines")
   check(next(Plan.Changes(nil, new).moved) == nil, "a first publish lists nobody")
+end
+-- Raid hours (admin, 2026-12-15): the window goes where most members can come; without hours, the guild's time.
+do
+  local hcfg = { hours = 3, slotHour = 20, slotMinute = 0 }
+  local function by(list)
+    local m, seats = {}, {}
+    for i, h in ipairs(list) do
+      local k = "M" .. i
+      m[k] = { id = k, rec = { h = h or nil } }
+      seats[#seats + 1] = { k = k, r = "D" }
+    end
+    return m, { seats = seats }
+  end
+  local m, r = by({ false, false })
+  local w = Plan.Window(r, m, hcfg)
+  check(w.st == 20 and w.fit == 2 and w.xt == 0, "nobody gave hours: the guild's time")
+  m, r = by({ "1823", "1823", "1922" })
+  w = Plan.Window(r, m, hcfg)
+  check(w.st == 19 and w.fit == 3 and w.total == 3 and w.xt == 0, "19:00 fits all three: " .. w.st .. "/" .. w.fit)
+  m, r = by({ "1802", "1802" })
+  w = Plan.Window(r, m, hcfg)
+  check(w.st == 20 and w.xt == Plan.EXTRA_MAX, "ties go to 20:00; it could run longer")
+  m, r = by({ "1802", false })
+  check(Plan.Window(r, m, hcfg).xt == 0, "a member without hours never runs longer")
+  m, r = by({ "1720", "1720", false })
+  w = Plan.Window(r, m, hcfg)
+  check(w.st == 17 and w.fit == 2, "most members win over the guild's time")
+  local plan = { raids = { r } }
+  Plan.SetWindows(plan, m, hcfg)
+  check(r.st == 17 and r.xt == nil, "the window on the raid")
+  -- the start follows the window; past midnight is the next day
+  local epoch = AmazingHub.Compat.EpochOfRealm
+  AmazingHub.Compat.EpochOfRealm = nil   -- the stub answers 0 for every time
+  local base = Plan.When(WEEK, 1, hcfg)
+  check(Plan.When(WEEK, 1, hcfg, { st = 19 }) == base - 3600, "an hour earlier")
+  check(Plan.When(WEEK, 1, hcfg, { st = 1 }) == base + 5 * 3600, "01:00 is after midnight")
+  AmazingHub.Compat.EpochOfRealm = epoch
+  local v = Plan.Validate({ week = WEEK, raids = { { id = "a", size = 10, gid = 0, night = 1, seats = {}, st = 17, xt = 2 },
+    { id = "b", size = 10, gid = 1, night = 2, seats = {}, st = 24, xt = 9 } } })
+  check(v.raids[1].st == 17 and v.raids[1].xt == 2 and v.raids[2].st == nil and v.raids[2].xt == nil, "the plan carries st and xt, checked")
+end
+-- Raids kept whole, before the solver (admin, 2026-12-15): members busy that night and in that size, numbers kept.
+do
+  local d = { raids = { { id = "k", size = 10, gid = 0, night = 2, lock = true, seats = { { k = "A", r = "D" } } },
+    { id = "u", size = 10, gid = 1, night = 3, seats = { { k = "B", r = "D" } } } } }
+  local orig = { id = "A", avail = "WWWNNNN", sizes = { 10, 20 }, max_nights = 2 }
+  local input = { players = { orig, { id = "B", avail = "WWWNNNN", sizes = { 10 }, max_nights = 1 } },
+    last = { [10] = { { gid = 0, night = 1, members = {} }, { gid = 1, night = 1, members = {} } } } }
+  local gids = Plan.ApplyLocks(input, d)
+  local a = input.players[1]
+  check(a ~= orig and a.avail == "WNWNNNN" and #a.sizes == 1 and a.sizes[1] == 20 and a.max_nights == 1, "a kept member: busy that night and in that size")
+  check(orig.avail == "WWWNNNN" and #orig.sizes == 2, "the pool's own entry is not changed")
+  check(input.players[2].avail == "WWWNNNN", "others as they are")
+  check(#input.last[10] == 1 and input.last[10][1].gid == 1, "keep groups: last week's group 1 of the kept number is not formed")
+  local res = Plan.Renumber({ raids = { { size = 10, gid = 0 }, { size = 10, gid = 1 }, { size = 20, gid = 0 } } }, gids)
+  check(res.raids[1].gid == 2 and res.raids[2].gid == 1 and res.raids[3].gid == 0, "a raid on a kept number gets the next free one")
+  check(next(Plan.ApplyLocks({ players = {} }, { raids = {} })) == nil, "nothing kept, nothing changed")
 end
 print("ok")

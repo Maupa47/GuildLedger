@@ -202,4 +202,18 @@ Org._ResetSync(); timers = {}
 handlers.org({ act = "want", data = { l = { "plan9" } } }, "Ann Tank-Realm")
 check(#timers == 0, "unknown want ignored")
 
+-- Raids last 3 hours (admin, 2026-12-15): the guild master's client turns a stored 2 into 3, once.
+do
+  local rank = 1
+  IsInGuild = function() return true end
+  GetGuildInfo = function() return "Amazing", "Officer", rank end
+  Org.SetCfg({ tries = 20, showRaiders = true, hours = 2 })
+  check(Org.Cfg().hours == 2, "a stored 2 holds")
+  check(not Org.HoursToThree() and Org.Cfg().hours == 2, "only the guild master changes it")
+  rank = 0
+  check(Org.HoursToThree() and Org.Cfg().hours == 3 and Org.Cfg().showRaiders == true, "the guild master's client: 3, the rest kept")
+  Org.SetCfg({ tries = 20, showRaiders = true, hours = 2 })
+  check(not Org.HoursToThree() and Org.Cfg().hours == 2, "once only: an officer may set 2 again")
+  IsInGuild, GetGuildInfo = nil, nil
+end
 print("ok")

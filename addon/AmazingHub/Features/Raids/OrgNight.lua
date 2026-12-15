@@ -179,7 +179,7 @@ function Night.Close(week, raidId)
     for _, s in ipairs(raid.seats) do
         if s.k == me or (C and C.InGroup and C.InGroup(members, s.k)) then came[s.k] = true end
     end
-    local start = Plan.When(week, raid.night, Org.Cfg())
+    local start = Plan.When(week, raid.night, Org.Cfg(), raid)
     local v, changed = Night.Count(Night.Stats(), raid, Plan.Answers(week)[raid.id], came, start)
     if not changed then return nil, "This night is closed already." end
     return Org.WriteDoc("stats", v)
@@ -317,7 +317,8 @@ function AmazingHub:CreateOrgNight(frame)
                         raid.second and " (second night)" or "", day == today and " \194\183 tonight" or "")
                     y = y + line(title, LEFT, y, 740, day == today and GOLD or WHITE, 13) + 2
                     y = y + line("Lead: " .. (raid.lead and short(raid.lead) or "none") .. ". "
-                        .. Plan.TimeLabel(cfg) .. ".", LEFT, y, 740, GREY, 11) + 6
+                        .. Plan.TimeLabel(cfg, raid) .. "." .. (raid.xt and string.format(" Could run %d hour%s longer", raid.xt,
+                        raid.xt > 1 and "s" or "") .. "." or ""), LEFT, y, 740, GREY, 11) + 6
                     local r = raid
                     stepper(LEFT, y, function() return Night.Roster(r, answers[r.id]) end)
                     y = y + 30

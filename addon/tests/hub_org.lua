@@ -117,6 +117,12 @@ check(Org.Validate(rec({ d = many })) == nil, "more than 20 dates")
 check(select(2, Org.Validate(rec({ r = "T" }))) == "second role", "tank without a second role is refused")
 check(select(2, Org.Validate(rec({ r = "H" }))) == "second role", "healer without a second role is refused")
 check(Org.Validate(rec({ r = "D" })), "damage alone is fine")
+-- Raid hours (admin, 2026-12-15): "FFTT" server time, past midnight allowed; odd ones are dropped, the sign-up stays.
+check(Org.Validate(rec({ h = "1823" })).h == "1823" and Org.Validate(rec({ h = "2002" })).h == "2002", "hours kept")
+local hf, hl = Org.HoursOf("2002")
+check(hf == 20 and hl == 6 and Org.HoursOf("1818") == nil and Org.HoursOf("2500") == nil and Org.HoursOf(18) == nil, "hours read")
+check(Org.Validate(rec({ h = "2500" })) and Org.Validate(rec({ h = "2500" })).h == nil, "odd hours dropped, the sign-up stays")
+check(Org.HoursKey(22, 25) == "2201" and Org.DEFAULTS.hours == 3, "a key past midnight; raids last 3 hours")
 local clean = Org.Validate(rec({ extra = "x", later = 3, nested = { 1 }, bad = "a|cff", d = { ["20261212"] = "N" } }))
 check(clean.extra == "x" and clean.later == 3 and clean.nested == nil and clean.bad == nil and clean.d["20261212"] == "N",
   "plain fields of a later version are kept, tables and codes are not")

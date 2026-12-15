@@ -350,7 +350,7 @@ function Guest.ReplyFor(key, q)
                 for _, s in ipairs(r.seats) do
                     if s.k == key then
                         raids[#raids + 1] = { id = r.id, size = r.size, gid = r.gid, night = r.night, lead = r.lead,
-                            second = r.second, seats = { { k = key, r = s.r } } }
+                            second = r.second, st = r.st, seats = { { k = key, r = s.r } } }   -- st: the raid's own start hour
                     end
                 end
             end
