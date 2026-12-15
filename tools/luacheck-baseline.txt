@@ -443,7 +443,6 @@ addon/AmazingHub/Features/Raids/OrgPanel.lua W211 1
 addon/AmazingHub/Features/Raids/OrgPanel.lua W212 1
 addon/AmazingHub/Features/Raids/OrgPanel.lua W213 1
 addon/AmazingHub/Features/Raids/OrgPanel.lua W431 1
-addon/AmazingHub/Features/Raids/OrgPlan.lua W211 1
 addon/AmazingHub/Features/Raids/OrgPlanning.lua W212 1
 addon/AmazingHub/Features/Raids/OrgPlanning.lua W432 2
 addon/AmazingHub/Features/Raids/OrgPool.lua W542 1

@@ -108,6 +108,17 @@ had open and this file did not list:
 | Officers: `/collector invite` for the two officers (the bot needs *Manage Webhooks* in `#gl-ingest`) | ADMIN.md section 3 |
 | Monitoring: `#gl-ops` webhook (`[ops] webhook` is empty) | ADMIN.md section 5 |
 
+## 11. Raid and loot wishes (built 2026-12-15, not tested in game)
+
+| What | Checks or where |
+|---|---|
+| Keep a raid whole, who a change moves, raid hours (3 hours, a window per raid, "could run longer"), the Thursday sign-up question | RW-1 to RW-20 (checks/raids.md) |
+| Rolls in the loot history, disenchanter and bank character lists for the guild | L7-1 to L7-11 (checks/loot.md) |
+| Raids are 3 hours: the guild master's client changes the officers' stored 2 once, when it next answers a member's request; until then a stored 2 holds | RW-12 |
+| A plan republished by an officer on pack 0.10.0 drops each raid's own start hour (`st`): its calendar events go back to the guild's time. All officers should update | shared/schema.md 8 |
+| A raid whose hours run past midnight (window starting 00:00 to 05:00) is dated the next day in the calendar; not seen in game | RW-13 |
+| luacheck did not run locally (not installed on this PC): CI checks the new code against the baseline | CI on the pull request |
+
 ## Cleanup leftovers
 
 Things a cleanup phase left on purpose, with the reason (`docs/dev/archive/cleanup-instructions.md` section 5 item 8).
