@@ -82,7 +82,7 @@ def test_the_weeks_message(board):
     publish(a, [raid(20, 3, [("Ann Brook", "T"), ("Bob Dale", "H"), ("Cid Elm", "D"), ("No Show", "D")]),
                 raid(10, 1, [("Dot_Fay", "D")], st=0)],
             answers={f"{WEEK}-20-0": {"No Show-Forever": {"a": "no"}, "Ann Brook-Forever": {"a": "yes"}}})
-    [(row, w, news)] = board.plan(5, USUAL)
+    [(row, w, news)] = board.plan(5, USUAL, True)
     text = "\n".join(w.messages)
     assert w.action == "create" and news == []
     assert text.index("Barrow Deeps (10), group 1") < text.index("Hyjal Summit (20), group 1")     # by date
@@ -90,7 +90,7 @@ def test_the_weeks_message(board):
     assert "Lead: Lea Der" in text and "Tanks (1): Ann Brook" in text and "17 seats open" in text
     assert "No Show" not in text and "-Forever" not in text and "Dot\\_Fay" in text
     board.done(5, row, w, [11])
-    assert board.plan(5, USUAL) == []                     # once
+    assert board.plan(5, USUAL, True) == []                     # once
     assert len(board.plan(6, USUAL)) == 1                 # another channel starts fresh
 
 
@@ -99,15 +99,15 @@ def test_published_again_says_what_changed(board):
     old = [raid(20, 3, [("Ann", "T"), ("Bob", "H"), ("Cid", "D")]), raid(10, 5, [("Dot", "D"), ("Eve", "T")]),
            raid(40, 6, [("Fay", "D")])]
     publish(a, old)
-    [(row, w, _)] = board.plan(5, USUAL)
+    [(row, w, _)] = board.plan(5, USUAL, True)
     board.done(5, row, w, [11])
     publish(a, old, answers={f"{WEEK}-20-0": {"Bob-Forever": {"a": "no"}}})
-    [(row, w, news)] = board.plan(5, USUAL)
+    [(row, w, news)] = board.plan(5, USUAL, True)
     assert w.action == "edit" and w.message_ids == [11] and news == []      # an answer: the message only
     board.done(5, row, w, [11])
     publish(a, [raid(20, 3, [("Ann", "T"), ("Dot", "D")], st=22), raid(10, 5, [("Eve", "T"), ("Bob", "H"), ("Gil", "D")]),
                 raid(10, 6, [("Hal", "D")], gid=1)], rev=2)
-    [(row, w, news)] = board.plan(5, USUAL)
+    [(row, w, news)] = board.plan(5, USUAL, True)
     text = "\n".join(news)
     assert "New raid: Barrow Deeps (10), group 2" in text and "Cancelled: Onyxia's Lair (40), group 1" in text
     assert f"Hyjal Summit (20), group 1: now <t:{when(WEEK, 3, 22, USUAL, TZ)}:f>" in text
@@ -116,28 +116,45 @@ def test_published_again_says_what_changed(board):
     assert "Ann" not in text and "Eve" not in text and "Hal" not in text and "Fay" not in text
     board.done(5, row, w, [11])
     publish(a, [], rev=3)                                                    # the week is taken back
-    [(_, w, _)] = board.plan(5, USUAL)
+    [(_, w, _)] = board.plan(5, USUAL, True)
     assert "No raids this week." in "\n".join(w.messages)
+
+
+def test_without_names_unless_switched_on(board):
+    """In the hub a published raid's roster shows only to those seated in it (admin, 2026-12-09)."""
+    a = board.archive
+    publish(a, [raid(20, 3, [("Ann", "T"), ("Bob", "H")])])
+    [(row, w, _)] = board.plan(5, USUAL)
+    text = "\n".join(w.messages)
+    assert "Ann" not in text and "Bob" not in text and "2 seated, 18 seats open" in text and "Lead: Lea Der" in text
+    board.done(5, row, w, [11])
+    publish(a, [raid(20, 3, [("Cid", "T"), ("Bob", "H")])], rev=2)
+    [(row, w, news)] = board.plan(5, USUAL)
+    assert news == []                                                        # only seats changed: no message
+    board.done(5, row, w, [11])
+    publish(a, [raid(20, 4, [("Cid", "T"), ("Bob", "H")])], rev=3)
+    [(_, _, news)] = board.plan(5, USUAL)
+    assert "now <t:" in news[0] and "Cid" not in news[0]
 
 
 def test_old_weeks_and_empty_ones_are_not_posted_and_begun_raids_are_no_news(board):
     a = board.archive
     publish(a, [raid(10, 1, [("Ann", "T")])], week=WEEK - 1)
     publish(a, [], week=WEEK + 1)
-    assert board.plan(5, USUAL) == []
+    assert board.plan(5, USUAL, True) == []
     publish(a, [raid(10, 1, [("Ann", "T")])])
-    [(row, w, _)] = board.plan(5, USUAL)
+    [(row, w, _)] = board.plan(5, USUAL, True)
     board.done(5, row, w, [11])
     board.now = lambda: when(WEEK, 1, None, USUAL, TZ) + 60                  # the raid runs
     publish(a, [raid(10, 1, [("Bob", "T")])], rev=2)
-    [(_, w, news)] = board.plan(5, USUAL)
+    [(_, w, news)] = board.plan(5, USUAL, True)
     assert w.action == "edit" and news == []
 
 
 def test_a_full_week_fits_discords_limit(board):
     names = [f"Longname{i:03d} Surnameson" for i in range(200)]
     publish(board.archive, [raid(40, n, [(x, "D") for x in names[:40]], gid=n) for n in range(1, 8)])
-    [(_, w, _)] = board.plan(5, USUAL)
+    [(_, w, _)] = board.plan(5, USUAL, True)
     assert len(w.messages) > 1 and all(len(m) <= 2000 for m in w.messages)
 
 
@@ -150,6 +167,7 @@ def test_round_writes_to_the_chosen_channel_only(tmp_path):
     ch = FakeThread(7, "raids", [])
     bot.channels[7] = ch
     bot._settings.set("raids.channel", 7)
+    bot._settings.set("raids.names", True)
     assert asyncio.run(raidpost_ui.raids_round(bot)) == 1 and len(ch.sent) == 1
     assert asyncio.run(raidpost_ui.raids_round(bot)) == 0
     publish(a, [raid(10, 1, [("Ann", "T")])], rev=2)
@@ -177,6 +195,9 @@ def test_setup_raids_saves_and_warns(tmp_path, monkeypatch):
     assert "cannot write there" in said[-1]
     may.send_messages = True
     asyncio.run(cmd(inter, channel=ch))
+    assert "Without names" in said[-1] and bot._settings.get("raids.names") is False
+    asyncio.run(cmd(inter, channel=ch, rosters=True))
+    assert "everyone who sees the channel" in said[-1] and bot._settings.get("raids.names") is True
     assert "Warning" not in said[-1] and bot._settings.get("raids.start") == "20:00"
     asyncio.run(cmd(inter))
     assert "off" in said[-1] and not bot._settings.get("raids.channel")

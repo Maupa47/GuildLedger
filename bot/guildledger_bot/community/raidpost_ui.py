@@ -23,7 +23,8 @@ async def raids_round(bot: "LedgerBot") -> int:
     if ch is None:
         return 0
     usual = parse_start(await bot.setting("raids.start", DEFAULT_START)) or parse_start(DEFAULT_START)
-    for row, w, news in await bot._db(bot._raids.plan, ch.id, usual):
+    names = bool(await bot.setting("raids.names", False))
+    for row, w, news in await bot._db(bot._raids.plan, ch.id, usual, names):
         try:
             ids = await _apply(ch, w)
             # remembered before the news go out: a refused message is not tried again every round

@@ -2,6 +2,9 @@
 message about what changed when the officers publish the week again. From the plans the collectors upload
 (`raid_plans`, shared/schema.md 8 "Plan format").
 
+Who sits where is left out unless the admin switches it on (`names`, /setup raids rosters:True): in the hub a
+published raid's roster shows only to those seated in it (admin, 2026-12-09).
+
 Pure logic, no Discord: `Board.plan` says which messages to write, `Board.done` remembers them. The Discord side is
 raidpost_ui.py. The dates are worked out as the hub does (addon/AmazingHub/Features/Raids/OrgPlan.lua `Plan.When`,
 Org.lua `Org.WeekFirstDay`): bot/tests/test_raidpost.py runs both on the same cases.
@@ -82,7 +85,7 @@ class Board:
 
     # ------------------------------------------------------------------ what a week's message says
 
-    def week_text(self, row: Any, usual: tuple[int, int]) -> list[str]:
+    def week_text(self, row: Any, usual: tuple[int, int], names: bool = False) -> list[str]:
         plan, answers = json.loads(row["plan"]), json.loads(row["answers"] or "{}")
         raids = sorted(raids_of(plan), key=lambda r: (when(row["week"], r["night"], r.get("st"), usual, self.tz),
                                                       -int(r.get("size") or 0), int(r.get("gid") or 0)))
@@ -100,18 +103,18 @@ class Board:
             t = when(row["week"], r["night"], r.get("st"), usual, self.tz)
             lines.append(f"\n**{esc(title(r))}**: <t:{t}:F>")
             lines.append(f"Lead: {esc(short(r['lead'])) if r.get('lead') else 'none'}")
-            for role, name in ROLES:
+            for role, name in ROLES if names else ():
                 who = sorted(short(s["k"]) for s in seats if s.get("r") == role)
                 if who:
                     lines.append(f"{name} ({len(who)}): " + ", ".join(esc(w) for w in who))
             free = int(r.get("size") or 0) - len(seats)
-            if free > 0:
-                lines.append(f"{free} seat{'s' if free > 1 else ''} open")
+            lines.append(f"{len(seats)} seated" + (f", {free} seat{'s' if free > 1 else ''} open" if free > 0 else ""))
         lines.append("\nYour seat and \"I'll be there / Can't make it\": in game, Amazing Hub > Raids > This week."
                      if raids else "No raids this week.")
         return _split(head, lines)
 
-    def changes(self, week: int, old: dict, new: dict, usual: tuple[int, int]) -> list[str]:
+    def changes(self, week: int, old: dict, new: dict, usual: tuple[int, int],
+                names: bool = False) -> list[str]:
         """What a republished week changed, for raids that have not started."""
         def start(r):
             return when(week, r["night"], r.get("st"), usual, self.tz)
@@ -126,6 +129,8 @@ class Board:
         out += [f"Cancelled: {esc(title(a[i]))}, <t:{start(a[i])}:f>" for i in a if i not in b]
         out += [f"{esc(title(b[i]))}: now <t:{start(b[i])}:f> (was <t:{start(a[i])}:f>)"
                 for i in b if i in a and start(a[i]) != start(b[i])]
+        if not names:
+            return out
 
         def seats(raids):
             by: dict[str, set[str]] = {}
@@ -135,16 +140,16 @@ class Board:
             return by
         was, now = seats(a), seats(b)
 
-        def names(ids, raids):
+        def named(ids, raids):
             return " and ".join(f"{esc(title(raids[i]))} (<t:{start(raids[i])}:D>)" for i in sorted(ids))
         for k in sorted(set(was) | set(now)):
             gone, come = was.get(k, set()) - now.get(k, set()), now.get(k, set()) - was.get(k, set())
             if gone and come:
-                out.append(f"{esc(short(k))}: {names(come, b)} instead of {names(gone, a)}")
+                out.append(f"{esc(short(k))}: {named(come, b)} instead of {named(gone, a)}")
             elif come - (set(b) - set(a)):
-                out.append(f"{esc(short(k))}: added to {names(come, b)}")
+                out.append(f"{esc(short(k))}: added to {named(come, b)}")
             elif gone - (set(a) - set(b)):
-                out.append(f"{esc(short(k))}: no longer in {names(gone, a)}")
+                out.append(f"{esc(short(k))}: no longer in {named(gone, a)}")
         return out
 
     # ------------------------------------------------------------------ what to write
@@ -160,7 +165,7 @@ class Board:
                 out.append(row)
         return out
 
-    def plan(self, channel_id: int, usual: tuple[int, int]) -> list[tuple[Any, Write, list[str]]]:
+    def plan(self, channel_id: int, usual: tuple[int, int], names: bool = False) -> list[tuple[Any, Write, list[str]]]:
         """[(plan row, the write for its message, the messages about changes)] for this week and the ones after."""
         out = []
         for row in self._rows(usual):
@@ -169,7 +174,7 @@ class Board:
             plan = json.loads(row["plan"])
             if had is None and not raids_of(plan):
                 continue   # nothing was ever posted about it
-            msgs = self.week_text(row, usual)
+            msgs = self.week_text(row, usual, names)
             h = BankBoard.digest(msgs)
             if had is None:
                 out.append((row, Write("create", str(row["week"]), msgs, [], h), []))
@@ -178,7 +183,7 @@ class Board:
                 continue
             news: list[str] = []
             if (had["rev"], had["at"]) != (row["rev"], row["at"]):
-                lines = self.changes(row["week"], json.loads(had["plan"] or "{}"), plan, usual)
+                lines = self.changes(row["week"], json.loads(had["plan"] or "{}"), plan, usual, names)
                 if lines:
                     news = _split("**The raid week changed**", lines)
             out.append((row, Write("edit", str(row["week"]), msgs, json.loads(had["message_ids"]), h), news))
