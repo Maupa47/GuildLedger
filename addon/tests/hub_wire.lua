@@ -169,6 +169,14 @@ check(Style:Paint(card, "panel") == "flat" and painted == 2, "the paint's own an
 local w = card.__amzWire
 local function wears(tex, name) return tex.file and tex.file:find("piece-" .. name .. ".tga", 1, true) ~= nil end
 check(w and wears(w.art, "card") and w.art.shown, "a block is not a card: " .. tostring(fail()))
+-- A low box wears the button's piece: the card's line is shrunk away there (2026-12-15).
+card:SetSize(300, 36)
+check(wears(w.art, "button") and w.art.shown, "a low block kept the card's vanishing line")
+card:SetBackdropBorderColor(Colors.label.r, Colors.label.g, Colors.label.b, 1)
+check(wears(w.art, "button-hover"), "a hovered low block went back to the card's line")
+card:SetBackdropBorderColor(Colors.line.r, Colors.line.g, Colors.line.b, 1)
+card:SetSize(300, 160)
+check(wears(w.art, "card"), "a high block is the card again")
 check(card.fill[4] == 0 and card.edge == nil or card.edge[4] == 0, "a square backdrop stands behind the card's cut corners")
 card:SetBackdropBorderColor(Colors.label.r, Colors.label.g, Colors.label.b, 1)
 check(wears(w.art, "card-hover") and card.edge[4] == 0, "hover border")
@@ -210,6 +218,10 @@ check(b.artState == "disabled" and b.label.color[1] == Colors.disabled.r and not
 b.__selected = true
 UI:_ButtonState(b, "rest")
 check(b.artState == "pressed" and b.__amzWire.mark.shown and b.label.color[2] == Colors.text.g, "the selection mark")
+b.__state = "W"
+UI:_ButtonState(b, "rest")
+check(not b.__amzWire.mark.shown, "an answer's own line (UI:SetStateLine) has the gold mark under it")
+b.__state = nil
 b.__selected = nil
 b:SetBaseColor(0.1, 0.5, 0.1, 0.9)        -- a toggle's green fill
 check(b.artState == "pressed" and b.__amzWire.mark.shown, "a tinted fill means chosen")
@@ -227,11 +239,25 @@ check(not link.__amzWire.art.shown and link.edge[1] == Colors.lineHi.r, "a link 
 local tiny = UI:CreateButton(UIParent, "x", 14, 14)
 check(tiny.__amzWire == nil and tiny.edge[1] == Colors.lineHi.r, "a tiny button wears the button art")
 
+local row0 = obj(UIParent, "Frame")
 -- A section title: the bar, in place of the rule, shown with its title.
 local fs = UI:CreateSectionTitle(UIParent, "Ranks")
 check(fs.bar and wears(fs.bar, "bar") and fs.rule.alpha == 0, "the header bar: " .. tostring(fail()))
 fs:Hide(); check(not fs.bar.shown, "a hidden title left its bar")
 fs:SetShown(true); check(fs.bar.shown, "a shown title has no bar")
+-- A title at its parent's corner moves in by what the bar reaches past it; any other place is kept.
+fs:SetPoint("TOPLEFT", 0, 0)
+check(fs.point[4] == 8 and fs.point[5] == -4, "the bar of a title in the corner is cut off")
+fs:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 20, -100)
+check(fs.point[4] == 20 and fs.point[5] == -100, "a title with room was moved")
+fs:SetPoint("TOPLEFT", row0, "BOTTOMLEFT", 0, -6)
+check(fs.point[4] == 0 and fs.point[5] == -6, "a title under something else was moved")
+-- In a scroll area the bar ends before the scroll bar's arrow.
+local area = obj(UIParent, "ScrollFrame")
+function area:GetObjectType() return "ScrollFrame" end
+local child = obj(area, "Frame")
+function child:GetParent() return area end
+check(UI:CreateSectionTitle(child, "Rules").bar.point[4] == -4 and fs.bar.point[4] == 0, "the bar runs under the arrow")
 
 -- The member list's rows.
 local row = obj(UIParent, "Button")

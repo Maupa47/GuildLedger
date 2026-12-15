@@ -250,6 +250,8 @@ local function BuildCoreSignupFrame()
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", function(s) s:StartMoving() end)
     f:SetScript("OnDragStop",  function(s) s:StopMovingOrSizing() end)
+    local white = "Interface\\Buttons\\WHITE8x8"   -- Amazing Hub: it had no background in the Modern look
+    f:SetBackdrop({ bgFile = white, edgeFile = white, edgeSize = UI:Edge(f) })
     UI:StylePopup(f)
     f:Hide()
     table.insert(UISpecialFrames, "AmazingHubCoreSignupFrame")

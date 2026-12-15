@@ -18,6 +18,7 @@ local ROLE_ORDER = { "T", "H", "D" }
 local LEFT = 4
 local DAY_W, DAY_GAP = 170, 6
 local DATE_W, DATE_H = 70, 20
+local SHORT_UNDER = 140   -- a day button under this says "Backup", not "Backup only"
 
 ----------------------------------------------------------------------
 -- "I would like to raid with": a list of matching guild members under the box (Pick.Make) and a line beside it
@@ -160,6 +161,7 @@ local function buildMine(panel)
         return fs
     end
     local function section(str, first)
+        if not first then y = y + 6 end   -- the rule above a title stays clear of the box or button over it
         local t = UI:CreateSectionTitle(content, str, first)
         t:SetPoint("TOPLEFT", LEFT, -y)
         y = y + 24
@@ -188,18 +190,20 @@ local function buildMine(panel)
         end)
         roleBtns[letter] = b
     end
-    local lead = keep(UI:CreateCheckbox(content, "I can lead a raid (an officer approves it)"))
-    lead:SetPoint("TOPLEFT", LEFT + 3 * 116 + 12, -y + 1)
-    lead.checkbox.onChanged = function(_, on)
-        form.l = on and true or nil
-        if on then form.e = nil end
-        refresh()
-    end
     y = y + 28
     local ROLE_HINT = "Click the roles in the order you like them. Tanks and healers: a second role gives you more seats."
     local roleHint = keep(text(ROLE_HINT,
         11, colour("label", 0.7, 0.7, 0.7)))
     y = y + 20
+    -- The two lead boxes one under the other: beside the roles the first was cut in a narrow window.
+    local lead = keep(UI:CreateCheckbox(content, "I can lead a raid (an officer approves it)"))
+    lead:SetPoint("TOPLEFT", LEFT, -y)
+    lead.checkbox.onChanged = function(_, on)
+        form.l = on and true or nil
+        if on then form.e = nil end
+        refresh()
+    end
+    y = y + 22
     local reserve = keep(UI:CreateCheckbox(content, "Reserve raid lead: I can lead in an emergency, when nobody else can"))
     reserve:SetPoint("TOPLEFT", LEFT, -y)
     reserve.checkbox.onChanged = function(_, on)
@@ -212,9 +216,9 @@ local function buildMine(panel)
     -- Raids.
     section("Raids I want")
     local raidBoxes = {}
-    for i, raid in ipairs(Org.RAIDS) do
+    for _, raid in ipairs(Org.RAIDS) do
         local cb = keep(UI:CreateCheckbox(content, string.format("%s (%d)", raid.name, raid.size)))
-        cb:SetPoint("TOPLEFT", LEFT + (i - 1) * 220, -y)
+        cb.y = y
         cb.checkbox.onChanged = function(_, on)
             local s = form.s or 0
             local has = math.floor(s / raid.bit) % 2 == 1
@@ -243,7 +247,7 @@ local function buildMine(panel)
     for i = 1, 7 do
         local row, col = (i <= 4) and 0 or 1, (i <= 4) and (i - 1) or (i - 5)
         local b = keep(UI:CreateButton(content, "", DAY_W, 22))
-        b:SetPoint("TOPLEFT", LEFT + col * (DAY_W + DAY_GAP), -(y + row * 28))
+        b.col, b.y = col, y + row * 28
         b:SetScript("OnClick", function()
             form.w = Org.StepDay(form.w, i)
             refresh()
@@ -296,14 +300,14 @@ local function buildMine(panel)
     local headers, dateBtns = {}, {}
     for i = 1, 7 do
         local h = keep(UI:CreateHeaderText(content, ""))
-        h:SetPoint("TOPLEFT", LEFT + (i - 1) * (DATE_W + DAY_GAP), -y)
+        h.y = y
         headers[i] = h
     end
     y = y + 16
     for row = 1, 6 do
         for col = 1, 7 do
             local b = keep(UI:CreateButton(content, "", DATE_W, DATE_H))
-            b:SetPoint("TOPLEFT", LEFT + (col - 1) * (DATE_W + DAY_GAP), -y)
+            b.col, b.y = col - 1, y
             b:SetScript("OnClick", function(self)
                 if not self.dateKey then return end
                 local d, ok = Org.StepDate(form.d, self.dateKey)
@@ -361,6 +365,39 @@ local function buildMine(panel)
     local note = keep(text("", 12, colour("gold", 1, 0.82, 0)))
     y = y + 30
     content:SetHeight(y)
+
+    -- The columns follow the window (admin, 2026-12-15: in a narrow one Saturday was cut): the raids, the days and the
+    -- dates share the width there is, up to their full size. Only their x and width change, never a row.
+    local shortBackup = false
+    local function layout()
+        local room = (content:GetWidth() or 0) - LEFT
+        if room < 200 then room = 4 * DAY_W + 3 * DAY_GAP end   -- not laid out yet
+        local step = math.min(220, math.floor(room / #Org.RAIDS))
+        for i, raid in ipairs(Org.RAIDS) do
+            raidBoxes[raid.bit]:ClearAllPoints()
+            raidBoxes[raid.bit]:SetPoint("TOPLEFT", LEFT + (i - 1) * step, -raidBoxes[raid.bit].y)
+        end
+        local dayW = math.min(DAY_W, math.floor((room - 3 * DAY_GAP) / 4))
+        shortBackup = dayW < SHORT_UNDER
+        for _, b in ipairs(dayBtns) do
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", LEFT + b.col * (dayW + DAY_GAP), -b.y)
+            b:SetWidth(dayW)
+        end
+        local dateW = math.min(DATE_W, math.floor((room - 6 * DAY_GAP) / 7))
+        for i, h in ipairs(headers) do
+            h:ClearAllPoints()
+            h:SetPoint("TOPLEFT", LEFT + (i - 1) * (dateW + DAY_GAP), -h.y)
+        end
+        for _, b in ipairs(dateBtns) do
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", LEFT + b.col * (dateW + DAY_GAP), -b.y)
+            b:SetWidth(dateW)
+        end
+    end
+    layout()
+    -- On the panel, not on the scroll frame: MakeResponsive would take over the handler that keeps its child's width.
+    if UI.MakeResponsive then UI:MakeResponsive(panel, function() layout(); refresh() end) end
 
     save:SetScript("OnClick", function()
         buddy:ClearFocus()
@@ -433,8 +470,9 @@ local function buildMine(panel)
         local keys, first = Org.WeekKeys(n)
         for i = 1, 7 do
             local s = form.w:sub(i, i)
-            dayBtns[i].label:SetText(Org.WeekdayName(first + i - 1) .. " · " .. Org.STATE_NAMES[s])
-            UI:SetSelected(dayBtns[i], s == "W")
+            local state = (shortBackup and s == "B") and "Backup" or Org.STATE_NAMES[s]
+            dayBtns[i].label:SetText(Org.WeekdayName(first + i - 1) .. " · " .. state)
+            UI:SetStateLine(dayBtns[i], s)
             headers[i]:SetText(Org.WeekdayName(first + i - 1):upper())
         end
         local today = Org.Today()
@@ -445,8 +483,8 @@ local function buildMine(panel)
             local o = form.d and form.d[k]
             b.dateKey = days >= today and k or nil
             b.label:SetText(string.format("%02d.%02d", d, m) .. (o and (" " .. o) or ""))
-            UI:SetSelected(b, o ~= nil)
             b:SetEnabled(days >= today)
+            UI:SetStateLine(b, o, days < today)
         end
         local good = Org.GoodNights({ w = form.w, d = form.d }, keys)
         fewHint:SetText(good < 3 and "With three or more nights we can place you much more easily." or "")
@@ -510,14 +548,23 @@ function AmazingHub:CreateOrgPanel(panel)
             if on and v.refresh then AmazingHub:SafeCall(v.refresh) end
         end
     end
-    local x = 4
     for _, v in ipairs(views) do
         local b = UI:CreateButton(bar, v.label, 110, 22)
-        b:SetPoint("LEFT", x, 0)
-        x = x + 116
         b:SetScript("OnClick", function() select(v.key) end)
         v.button = b
     end
+    -- Side by side, narrower where the window is too narrow for all five.
+    local function placeButtons()
+        local w = bar:GetWidth() or 0
+        local step = w > 100 and math.min(116, math.floor((w - 4) / #views)) or 116
+        for i, v in ipairs(views) do
+            v.button:ClearAllPoints()
+            v.button:SetPoint("LEFT", 4 + (i - 1) * step, 0)
+            v.button:SetWidth(step - 6)
+        end
+    end
+    placeButtons()
+    if UI.MakeResponsive then UI:MakeResponsive(bar, placeButtons) end
     local function showButtons()
         local officer = AmazingHub:IsOfficer()
         for _, v in ipairs(views) do v.button:SetShown(not v.officers or officer) end

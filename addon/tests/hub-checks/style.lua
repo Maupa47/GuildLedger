@@ -575,8 +575,9 @@ local fhost = AmazingHub.UI:CreatePanel(UIParent)
 local ffield = AmazingHub.UI:CreateInput(fhost, 120, 22)
 local atlases = 0
 for _, c in ipairs(ffield.children) do if c.atlas then atlases = atlases + 1 end end
-check(atlases > 0 and ffield.backdrop and ffield.backdrop.edgeFile == nil,
-  "a Forever field wears the game's art, with no flat edge under it")
+-- Amazing Hub: its dark fill is a texture inside the art; a backdrop as large as the field showed as black corners.
+check(atlases > 0 and ffield.backdrop == nil and ffield.__inputFill ~= nil,
+  "a Forever field wears the game's art, with no square fill behind its corners")
 local fbox = AmazingHub.UI:CreateInput(fhost, 460, 250, { multiline = true })
 local boxArt = 0
 for _, c in ipairs(fbox.children) do if c.atlas then boxArt = boxArt + 1 end end

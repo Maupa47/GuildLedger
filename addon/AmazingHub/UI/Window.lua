@@ -24,6 +24,7 @@ local TITLE_H      = 30
 local NARROW       = 620     -- under this: the 28px title bar and 8px padding
 local PAD          = 12
 local PAD_NARROW   = 8
+local SCROLL_ROOM  = 4       -- how far a panel's scroll bar stands past the content's right edge
 local RULE_H       = 28
 local RULE_PAD     = 6
 local TAB_GAP      = 2
@@ -326,10 +327,16 @@ local function createWindow()
     ------------------------------------------------------------------
     -- Content: one empty panel per tab
     ------------------------------------------------------------------
-    local content = CreateFrame("Frame", nil, f)
     -- Clipping is the net under the ladder: a panel that has not learnt the
     -- narrow bands yet is cut at the window's edge instead of painting past it.
-    if content.SetClipsChildren then content:SetClipsChildren(true) end
+    -- Amazing Hub: the cut lies SCROLL_ROOM right of the content, in the empty margin. Scroll bars stand a few units past
+    -- the content's edge (SCROLL_R in the panels), and cut at the edge they lost their right side (2026-12-15).
+    local clip = CreateFrame("Frame", nil, f)
+    if clip.SetClipsChildren then clip:SetClipsChildren(true) end
+    local content = CreateFrame("Frame", nil, clip)
+    content:SetFrameLevel(clip:GetFrameLevel())
+    clip:SetPoint("TOPLEFT", content, "TOPLEFT")
+    clip:SetPoint("BOTTOMRIGHT", content, "BOTTOMRIGHT", SCROLL_ROOM, 0)
     f.content = content
     for _, def in ipairs(tabFeatures()) do
         local panel = CreateFrame("Frame", nil, content)
@@ -376,7 +383,6 @@ local function createWindow()
 
     for _, item in ipairs(FOOTER) do
         local link = UI:SetButtonVariant(UI:CreateButton(foot, item.label, 40, 18), "ghost")
-        link:SetWidth(math.ceil(link.label:GetStringWidth()) + 2 * LINK_PAD)
         link:SetScript("OnClick", item.run or showSite)
         link:Hide()
         f.footItems[item.key] = link
@@ -506,12 +512,15 @@ local function createWindow()
     end
 
     -- The links from the left, their text FOOT_PAD in; the version and the grip keep the right.
+    -- Amazing Hub: the links' widths are measured here, at each layout, not once while they are made: the first time
+    -- a font is used the game may still answer with another font's width (2026-12-15: the links overlapped).
     function f:LayoutFooter(w)
         w = w or self:GetWidth() or 0
         local spec = {}
         for _, item in ipairs(FOOTER) do
             local link = self.footItems[item.key]
             link:Hide()
+            link:SetWidth(math.ceil(link.label:GetStringWidth()) + 2 * LINK_PAD)
             spec[#spec + 1] = { key = item.key, min = link:GetWidth(), weight = 0, priority = item.priority }
         end
         local room = w - 2 * FOOT_PAD + LINK_PAD - GRIP - math.ceil(version:GetStringWidth()) - FOOT_GAP
@@ -660,8 +669,8 @@ local function createWindow()
         rule:SetPoint("TOPLEFT", 0, -(top + titleH))
         rule:SetPoint("TOPRIGHT", 0, -(top + titleH))
         content:ClearAllPoints()
-        content:SetPoint("TOPLEFT", pad, -(top + titleH + RULE_H + pad))
-        content:SetPoint("BOTTOMRIGHT", -pad, footLift + FOOT_H + pad)
+        content:SetPoint("TOPLEFT", f, "TOPLEFT", pad, -(top + titleH + RULE_H + pad))
+        content:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -pad, footLift + FOOT_H + pad)
 
         local home = self.tabPanels[HOME]
         if changed and isWatch and self.activeTab ~= HOME and not (home and home.buildFailed) then
@@ -689,6 +698,7 @@ local function createWindow()
     f:SetScript("OnShow", function(self)
         self:UpdateTabVisibility()
         self:RefreshTitle()
+        C_Timer.After(0, function() self:LayoutFooter() end)   -- Amazing Hub: the fonts are loaded by then
         if not self.ticker then
             self.ticker = C_Timer.NewTicker(10, function() self:RefreshTitle() end)
         end

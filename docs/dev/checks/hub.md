@@ -146,3 +146,39 @@ Install the new pack (or `tools\install.ps1`), `/reload`.
 | P10-8 | `/amazing tour`, go through all steps | Every box shows its whole text (Crafts "... Order from them.", Settings "... The search finds settings too." in full, nothing cut off with "..."); no × on the box, also on this replay. A player who finished the 0.9.1 tour gets it again once after updating |
 | P10-9 | Settings > Profile > Getting started | The button says "Start the guided tour" and starts it; the old welcome window does not open |
 | P10-10 | Type `tutorial` (and `welcome`) in the hub's search | A line "Guided tour (welcome tutorial)"; clicking it starts the tour |
+
+## Hub V1: display faults fixed and colours for the sign-up's answers (2026-12-15)
+
+Set-up: `.\tools\install.ps1 -Copy`, restart the game, `/console scriptErrors 1` or BugSack. VC1 proves the new build.
+
+**Classic look** (Settings > Interface > style Classic)
+
+| # | Do | Expect |
+|---|---|---|
+| VC1 | `/amazing` > Raids > Organisation > My sign-up, click a day four times | the line at the button's foot goes green (Want), yellow (Can), orange (Backup only), red (No); soft at both ends, no plain yellow bar |
+| VC2 | the same page, "Single dates": click a later date four times | the same four colours with W, C, B, N; the fifth state (like the weekday) has no line |
+| VC3 | drag the window narrow (until just before the tabs fold away) | Saturday, all seven date columns, the three raids and "I can lead a raid" stay inside; day buttons may say "Backup" |
+| VC4 | Loot > Rules: drag the window wider and narrower | the page follows while you drag; the brown bars end before the scroll bar |
+| VC5 | look at the scroll bar's arrows on Loot > Rules, Raids > Raid Tools, Raids > Audit, Leadership | both arrows whole, nothing cut on the right |
+| VC6 | brown bars on Loot > Rules, Raids > My sign-up, Groups | angled corners on both sides, the first bar whole at its top, the text under it not touched |
+| VC7 | Roster: the number boxes at the top; also Groups and Bank | a clear thin line all around each box |
+| VC8 | search fields and number fields, the window's four corners | no black corners |
+| VC9 | the minus button folds the window, plus unfolds it | folded: a plain dark bar, readable; unfolded: as before, no black corners |
+| VC10 | Settings > Interface > UI scale, click another size | the chosen size is dark with the gold line, the others are not |
+
+**Modern look** (Settings > Interface > Modern)
+
+| # | Do | Expect |
+|---|---|---|
+| VM1 | choose the other style | the question "Reload the interface now ..." stands in its own lighter box with a border |
+| VM2 | press Reload, open the window at once | footer links side by side; Settings sub-tabs not touching, also after leaving the game and logging in again |
+| VM3 | Raids > My sign-up | the same four colours; the lines above "Raids I want" and "My week" do not touch the tick box or the drop-down |
+| VM4 | open a few other popups (a member, a raid in the calendar > edit, Loot > import) | each lighter than the window behind it |
+
+| # | Do | Expect |
+|---|---|---|
+| VX1 | Guild > Calendar, an event of the game's own: Going, Tentative, Absent (also on the Now tab's next raid) | your answer has a green, yellow or red line |
+| VX2 | save the sign-up, `/reload`, open it again | the days are as saved |
+| VX3 | BugSack | no new Lua error |
+
+Result: (pending)

@@ -49,6 +49,7 @@ function UI:CreateText(parent, text) local t = obj(parent, "FontString"); t.text
 function UI:CreateHeaderText(parent, text) local t = obj(parent, "FontString"); t.text = text; return t end
 function UI:CreateButton(parent, text) return button(parent, text) end
 function UI:SetSelected(b, on) b.selected = on and true or false end
+function UI:SetStateLine(b, state, dim) b.state, b.dim = state, dim and true or false end
 function UI:SetButtonVariant() end
 function UI:CreateInput(parent) return obj(parent, "EditBox") end
 function UI:CreateCheckbox(parent, text)
@@ -136,6 +137,11 @@ check(#days == 7 and days[1].label.text == "Wed · No", "seven days from Wednesd
 days[1].scripts.OnClick()
 days[2].scripts.OnClick(); days[2].scripts.OnClick()
 check(days[1].label.text == "Wed · Want" and days[2].label.text == "Thu · Can", "days step")
+check(days[1].state == "W" and days[2].state == "C" and days[3].state == "N", "each day carries its answer's colour")
+days[3].scripts.OnClick(); days[3].scripts.OnClick(); days[3].scripts.OnClick()
+check(days[3].label.text == "Fri · Backup only" and days[3].state == "B", "backup")
+days[3].scripts.OnClick()
+check(days[3].state == "N", "and back to no")
 check(findText("three or more nights"), "the hint with fewer than three nights")
 local raid
 for _, o in ipairs(all) do
@@ -149,7 +155,10 @@ for _, o in ipairs(all) do
 end
 check(dateBtn and dateBtn.enabled, "a date six weeks ahead is offered")
 dateBtn.scripts.OnClick(dateBtn)
-check(dateBtn.label.text == "24.12 W" and dateBtn.selected, "a date override is marked")
+check(dateBtn.label.text == "24.12 W" and dateBtn.state == "W" and not dateBtn.dim, "a date override is marked")
+for _, o in ipairs(all) do
+  if rawget(o, "label") and o.label.text == "25.12" then check(rawget(o, "state") == nil, "a date like its weekday has no line") end
+end
 -- raid hours (admin, 2026-12-15)
 local fromDD, toDD
 for _, o in ipairs(all) do

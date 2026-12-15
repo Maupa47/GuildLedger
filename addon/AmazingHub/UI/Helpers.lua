@@ -171,7 +171,11 @@ function Helpers:StylePopup(frame, opts)
         frame:SetBackdropBorderColor(C.lineHi.r, C.lineHi.g, C.lineHi.b, 1)
     end
     if not opts.noFade then self:EnableFadeIn(frame, opts.fadeDuration) end
-    Style:Paint(frame, "popup")
+    -- Amazing Hub: in the Modern look every popup stands on the popup colour, one step lighter than the window
+    -- (admin, 2026-12-15: in the window's own colour it read as loose text).
+    if Style:Paint(frame, "popup") == "flat" and frame.SetBackdropColor then
+        frame:SetBackdropColor(C.popup.r, C.popup.g, C.popup.b, 1)
+    end
     -- Amazing Hub: top-level, in front when shown (Features/Pack/Windows.lua)
     if AmazingHub.PackWindows then AmazingHub.PackWindows.Front(frame) end
     return frame
@@ -467,6 +471,61 @@ end
 -- the identity's only selection mark (#371). No ">" prefix, no tinted fill.
 function Helpers:SetSelected(btn, on)
     btn.__selected = on and true or nil
+    if btn.label then
+        self:_ButtonState(btn, not btn:IsEnabled() and "disabled" or (btn.__hovered and "hover") or "rest")
+    end
+    return btn
+end
+
+-- Amazing Hub: an answer's colour as a line at the button's foot (admin, 2026-12-15): Want green, Can yellow, Backup
+-- orange, No red. One table for every button that shows such an answer, in both looks: the sign-up's weekdays and
+-- single dates (Features/Raids/OrgPanel.lua), Going / Tentative / Absent (the calendar, the Now tab).
+-- `state` is the letter, or nil for no line; `dim` draws it faintly (a date that is over).
+-- The line is brightest in its middle and fades to both ends, over a faint light of the same colour.
+Helpers.STATE_COLOURS = {
+    W = { r = 0.35, g = 0.78, b = 0.36 }, C = { r = 0.98, g = 0.86, b = 0.28 },
+    B = { r = 0.96, g = 0.52, b = 0.12 }, N = { r = 0.82, g = 0.20, b = 0.20 },
+}
+Helpers.ANSWER_STATE = { yes = "W", tentative = "C", no = "N" }   -- an event's answers in the same colours
+local LINE_INSET, LINE_UP, GLOW_INSET, GLOW_H = 7, 3, 3, 10
+
+local function fade(tex, orientation, c, from, to)
+    if CreateColor and tex.SetGradient and pcall(tex.SetGradient, tex, orientation,
+        CreateColor(c.r, c.g, c.b, from), CreateColor(c.r, c.g, c.b, to)) then return end
+    tex:SetVertexColor(c.r, c.g, c.b, math.max(from, to) * 0.6)
+end
+
+function Helpers:SetStateLine(btn, state, dim)
+    local c = state and Helpers.STATE_COLOURS[state] or nil
+    local line = btn.stateLine
+    btn.__state = c and state or nil
+    if c and not line then
+        -- A low button (the calendar's answers) has no room under its label: a thinner line, nearer the edge.
+        local low = (btn:GetHeight() or 0) < 20
+        local up = low and 2 or LINE_UP
+        line = {}
+        for _, key in ipairs({ "glow", "left", "right" }) do
+            line[key] = btn:CreateTexture(nil, key == "glow" and "BORDER" or "ARTWORK")
+            line[key]:SetTexture(WHITE)
+            line[key]:SetHeight(key == "glow" and GLOW_H or low and Helpers:Px(btn) or 2)
+        end
+        line.glow:SetPoint("BOTTOMLEFT", GLOW_INSET, 2)
+        line.glow:SetPoint("BOTTOMRIGHT", -GLOW_INSET, 2)
+        line.left:SetPoint("BOTTOMLEFT", LINE_INSET, up)
+        line.left:SetPoint("BOTTOMRIGHT", btn, "BOTTOM", 0, up)
+        line.right:SetPoint("BOTTOMLEFT", btn, "BOTTOM", 0, up)
+        line.right:SetPoint("BOTTOMRIGHT", -LINE_INSET, up)
+        btn.stateLine = line
+    end
+    if line then
+        local k = dim and 0.35 or 1
+        for _, tex in pairs(line) do tex:SetShown(c ~= nil) end
+        if c then
+            fade(line.glow, "VERTICAL", c, 0.20 * k, 0)
+            fade(line.left, "HORIZONTAL", c, 0.25 * k, k)
+            fade(line.right, "HORIZONTAL", c, k, 0.25 * k)
+        end
+    end
     if btn.label then
         self:_ButtonState(btn, not btn:IsEnabled() and "disabled" or (btn.__hovered and "hover") or "rest")
     end
@@ -1272,6 +1331,7 @@ local function newDialog(i)
     -- Above the windows that ask: the event editor, the ally card and the member detail are DIALOG.
     f:SetFrameStrata("FULLSCREEN_DIALOG")
     f:EnableMouse(true)
+    f:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = Helpers:Edge(f) })   -- Amazing Hub: it had none
     Helpers:StylePopup(f)
     f:Hide()
 

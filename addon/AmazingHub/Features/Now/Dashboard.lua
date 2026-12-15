@@ -210,6 +210,8 @@ function AmazingHub:CreateDashboardPanel(panel)
             if not mine and opt[2] == "yes" then UI:SetButtonVariant(b, "primary") end
             fit(b, 12)
             UI:SetSelected(b, mine ~= nil and mine.status == opt[2])
+            -- Amazing Hub: my answer in the sign-up's colours (UI:SetStateLine)
+            if UI.SetStateLine then UI:SetStateLine(b, mine and mine.status == opt[2] and UI.ANSWER_STATE[opt[2]] or nil) end
             b:SetScript("OnClick", function() cal:Rsvp(e.id, opt[2], role); f.Refresh() end)
             b.status = opt[2]
             buttons[#buttons + 1] = b
