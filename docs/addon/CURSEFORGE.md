@@ -87,8 +87,8 @@ channel. Lines an officer has received are deleted from your copy right away.
 ## 🔒 Safe by design
 
 - Talks **only** to your own guild, your group or a guild member — never in public channels, /say or /yell.
-- Never posts in chat on its own. Features that would (welcome lines, loot announcements, consumable checks,
-  `!note`) stay off until an officer switches them on.
+- Never posts in chat on its own. Features that would (loot announcements, consumable checks, `!note`) stay off
+  until an officer switches them on.
 - GuildLedger sends nothing during boss fights, as the game requires.
 - No programs, no external downloads — just two addon folders.
 
@@ -134,6 +134,22 @@ three times a session.
 
 Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS* — thank you!
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
+```
+
+## Changelog for 0.10.0
+
+```
+CLEANER AND LIGHTER
+- Amazing Hub lost the parts that never worked on WoW: Forever or that nobody used: the alliance tools, the
+  recruiting tools (welcome lines, auto-invite), guild achievements, guild founding, Mythic+, the retail loot
+  council and the attunement tracker. Raids, loot, crafts, roster and bank work as before.
+- The Korean and Chinese translations are gone.
+
+FIXES
+- Classic look: a search field keeps room for the × on the right, so long text no longer runs under it.
+
+GOOD TO KNOW
+- After the update, /amazing compat may list an error you saw before one more time, as new.
 ```
 
 ## Changelog for 0.9.6

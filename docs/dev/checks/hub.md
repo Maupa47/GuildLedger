@@ -146,3 +146,22 @@ Install the new pack (or `tools\install.ps1`), `/reload`.
 | P10-8 | `/amazing tour`, go through all steps | Every box shows its whole text (Crafts "... Order from them.", Settings "... The search finds settings too." in full, nothing cut off with "..."); no × on the box, also on this replay. A player who finished the 0.9.1 tour gets it again once after updating |
 | P10-9 | Settings > Profile > Getting started | The button says "Start the guided tour" and starts it; the old welcome window does not open |
 | P10-10 | Type `tutorial` (and `welcome`) in the hub's search | A line "Guided tour (welcome tutorial)"; clicking it starts the tour |
+
+## Release 0.10.0: the two-client test (2026-12-15)
+
+The first release with the cleanup (C0 to C6). `docs/dev/OPEN.md` section 4 asks for this test before it goes out.
+Two characters in the guild, online at the same time: **A** on the new build (branch `release/0.10.0`: close the
+game, `.\tools\install.ps1 -Copy`, start the game) and **B** on 0.9.6 from CurseForge (a second PC, or a guild
+member who has not updated). At least one of them is an officer. Stop at the first check that differs and do not
+release.
+
+| # | Do | Expected |
+|---|---|---|
+| RV1 | A: type `/amazing compat`, read the first line, close the window | "Amazing Hub 0.10.0, GuildLedger 0.10.0, client 1.60.1..." |
+| RV2 | B: log in while A is online, wait two minutes, read B's chat | A line like "Amazing Hub 0.10.0 is out, you have 0.9.6. Update it on CurseForge." A gets no such line |
+| RV3 | Both: open the hub's roster (`/amazing`) | Each sees the other online, with the right class and level |
+| RV4 | B: Raids > Organisation > My sign-up, change one thing (a night or a role), Save. The officer (A or B): Raids > Organisation > Planning or Draft | The change shows within a minute. Then the same the other way round (A changes, the officer looks) |
+| RV5 | The officer: Loot > Points, award the other character 1 point (reason: test), then charge it back | The other character's Points list shows the +1 within a minute, then the old balance again |
+| RV6 | Both: `/amazing errors` (and BugSack if installed) | No new error since login; the known "result 9" and "tried UNKNOWN()" lines (OPEN.md section 2) do not count |
+
+Result: (pending)

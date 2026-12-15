@@ -60,7 +60,8 @@ C3 step 3a's CG1 to CG7: admin's go), in `archive/checks-done-2026.md`.
 Cleanup C3's closing round (cleanup-instructions C3, "In game (admin)"): SMOKE_TEST passed on 2026-12-14, but the
 two-client test was never reported: one character on the current CurseForge version (0.9.6) and one on the cleaned
 build, online together in the guild; roster, raid sign-up and loot points must still sync both ways. Run it before
-the first release with the cleanup (0.10.0).
+the first release with the cleanup (0.10.0): round RV1 to RV6 in
+[checks/hub.md](checks/hub.md).
 
 ## 5. Still to build
 
