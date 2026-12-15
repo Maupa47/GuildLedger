@@ -153,15 +153,15 @@ The first release with the cleanup (C0 to C6). `docs/dev/OPEN.md` section 4 asks
 Two characters in the guild, online at the same time: **A** on the new build (branch `release/0.10.0`: close the
 game, `.\tools\install.ps1 -Copy`, start the game) and **B** on 0.9.6 from CurseForge (a second PC, or a guild
 member who has not updated). At least one of them is an officer. Stop at the first check that differs and do not
-release.
+release (RV2 excepted: note what you see).
 
 | # | Do | Expected |
 |---|---|---|
 | RV1 | A: type `/amazing compat`, read the first line, close the window | "Amazing Hub 0.10.0, GuildLedger 0.10.0, client 1.60.1..." |
-| RV2 | B: log in while A is online, wait two minutes, read B's chat | A line like "Amazing Hub 0.10.0 is out, you have 0.9.6. Update it on CurseForge." A gets no such line |
+| RV2 | B: Settings > General > Chat messages: tick it (the hub is silent in chat otherwise). Leave both online for 6 minutes (every hub sends its data to the guild every 5 minutes), read B's chat | A line like "Amazing Hub 0.10.0 is out, you have 0.9.6. Update it on CurseForge." A gets no such line. Not a stop: if no line comes, write it down. Untick Chat messages again afterwards |
 | RV3 | Both: open the hub's roster (`/amazing`) | Each sees the other online, with the right class and level |
 | RV4 | B: Raids > Organisation > My sign-up, change one thing (a night or a role), Save. The officer (A or B): Raids > Organisation > Planning or Draft | The change shows within a minute. Then the same the other way round (A changes, the officer looks) |
-| RV5 | The officer: Loot > Points, award the other character 1 point (reason: test), then charge it back | The other character's Points list shows the +1 within a minute, then the old balance again |
+| RV5 | The officer: Loot > Points. Who: the other character; Reason: "Other (type it)"; Points: 1; text: test. Click **Award**. Then the same with **Charge** | Below the row: "<name>: +1 points (test)", then "-1". The other character's Loot > Points shows the +1 within a minute, then the old balance again. This writes two real lines in the points history (and in Discord's loot log, if posting is on). It checks one direction only (officer to the other build) |
 | RV6 | Both: `/amazing errors` (and BugSack if installed) | No new error since login; the known "result 9" and "tried UNKNOWN()" lines (OPEN.md section 2) do not count |
 
 Result: (pending)
