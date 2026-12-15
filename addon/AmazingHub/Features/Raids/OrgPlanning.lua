@@ -185,8 +185,11 @@ function AmazingHub:CreateOrgPlanning(frame)
     leadsOnly:SetPoint("TOPLEFT", LEFT + 200, -y + 1)
     leadsOnly.checkbox.onChanged = function() refresh() end
     y = y + 30
-    local LCOLS = { { "Name", 150 }, { "Class", 80 }, { "Roles", 110 }, { "Raids", 80 }, { "Nights", 50 },
-        { "Week", 80 }, { "Status", 150 } }
+    -- The button sits before Status, and Status takes the rest of the width on one line (admin, 2026-12-15: the
+    -- status ran into the next rows); BUTTON_COL is the button's place, STATUS_COL the last column.
+    local LCOLS = { { "Name", 130 }, { "Class", 70 }, { "Roles", 95 }, { "Raids", 70 }, { "Nights", 45 },
+        { "Week", 75 }, { "", 116 }, { "Status", 220 } }
+    local BUTTON_COL, STATUS_COL = 7, 8
     x = LEFT
     for _, c in ipairs(LCOLS) do
         local h = UI:CreateHeaderText(content, c[1])
@@ -205,12 +208,14 @@ function AmazingHub:CreateOrgPlanning(frame)
             local fs = UI:CreateText(content, "", 11)
             fs:SetJustifyH("LEFT")
             fs:SetWidth(c[2] - 4)
+            if col == STATUS_COL and fs.SetWordWrap then fs:SetWordWrap(false) end   -- one line; "…" when too long
             r.cells[col] = fs
             fs.x = cx
+            if col == BUTTON_COL then r.buttonX = cx end
             cx = cx + c[2]
         end
         r.button = UI:CreateButton(content, "Approve lead", 110, 18)
-        r.button.x = cx
+        r.button.x = r.buttonX
         r.button:SetScript("OnClick", function(self)
             if self.key then
                 local _, why
@@ -301,22 +306,21 @@ function AmazingHub:CreateOrgPlanning(frame)
             local status = e.status ~= "" and (lead ~= "" and (e.status .. ", " .. lead) or e.status) or lead
             local Night = AmazingHub.OrgNight
             local counts = Night and Night.Line(e.key) or ""
-            if counts ~= "" then status = status ~= "" and (status .. "\n" .. counts) or counts end
+            if counts ~= "" then status = status ~= "" and (status .. "; " .. counts) or counts end
             local signed = Org.SignedAt(e.rec)
             if signed then
                 local _, mo, dy = Org.CivilFromDays(math.floor(signed / 86400))
                 local since = string.format("signed up %02d.%02d", dy, mo)
                 status = status ~= "" and (since .. "; " .. status) or since
             end
-            local vals = { e.name, e.cls, table.concat(roles, " > "), table.concat(sizes, ", "), tostring(e.rec.n), e.week, status }
-            local rowH = ROW_H   -- a row is as tall as its longest cell: the status runs to two or three lines (admin, 2026-12-15)
+            local vals = { e.name, e.cls, table.concat(roles, " > "), table.concat(sizes, ", "), tostring(e.rec.n), e.week, "", status }
+            local cw = content.GetWidth and content:GetWidth()
             for col, fs in ipairs(r.cells) do
                 fs:ClearAllPoints()
                 fs:SetPoint("TOPLEFT", fs.x, -yy)
+                if col == STATUS_COL and type(cw) == "number" and cw > fs.x + 200 then fs:SetWidth(cw - fs.x - 8) end
                 fs:SetText(vals[col])
                 fs:Show()
-                local h = fs.GetStringHeight and fs:GetStringHeight()
-                if type(h) == "number" and h + 6 > rowH then rowH = math.ceil(h) + 6 end
             end
             r.button:ClearAllPoints()
             r.button:SetPoint("TOPLEFT", r.button.x, -yy + 2)
@@ -333,7 +337,7 @@ function AmazingHub:CreateOrgPlanning(frame)
             else
                 r.button:Hide()
             end
-            yy = yy + rowH
+            yy = yy + ROW_H
         end
         for i = #entries + 1, #rows do
             for _, fs in ipairs(rows[i].cells) do fs:Hide() end

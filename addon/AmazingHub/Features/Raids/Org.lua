@@ -43,6 +43,7 @@ Org.CFG_RANGE = {
     w_scarce = { -50, 50 }, w_seat_missing = { -50, 50 }, w_tank_missing = { -100, 100 }, classCut = { 1, 9 },
     tries = { 0, 100 },
 }
+Org.MIN_HOURS = 3   -- the guild raids 3 hours at least (admin, 2026-12-15); a stored 1 or 2 is read as 3 (Org.Cfg)
 Org.MAX_DATES = 20
 Org.NAME_MAX = 48
 Org.RELAY_EVERY = 600       -- seconds between two relays from one officer
@@ -297,6 +298,9 @@ function Org.Cfg()
     if type(doc) == "table" and type(doc.v) == "table" then
         for k, v in pairs(doc.v) do if Org.DEFAULTS[k] ~= nil then out[k] = v end end
     end
+    -- The guild raids 3 hours (admin, 2026-12-15: "we are raiding for 3 hours"): settings an older pack stored
+    -- with 2 read as 3 here, everywhere the time is shown (20:00 to 23:00).
+    if type(out.hours) == "number" and out.hours < Org.MIN_HOURS then out.hours = Org.MIN_HOURS end
     return out
 end
 
@@ -772,6 +776,7 @@ function Org.SetCfg(values)
     if not isOfficer() then return nil, "Only officers can change the settings." end
     local clean, why = Org.ValidateCfg(values)
     if not clean then return nil, "Not saved: check \"" .. tostring(why) .. "\"." end
+    if type(clean.hours) == "number" and clean.hours < Org.MIN_HOURS then clean.hours = Org.MIN_HOURS end   -- see Org.Cfg
     return writeDoc("cfg", clean)
 end
 
@@ -820,6 +825,12 @@ local function onDoc(kind, env, sender)
     if Org.DocNewer(db[field], doc) then
         db[field] = { rev = doc.rev, at = doc.at, by = type(doc.by) == "string" and doc.by:sub(1, 48) or shortName(sender), v = v }
         if Org.OnChanged then pcall(Org.OnChanged) end
+        -- Settings that still say 2 hours (or none): an officer's client of this version writes 3 for the guild,
+        -- so clients of 0.10.0 show 3 hours too (Org.HoursToThree, once per character).
+        if kind == "cfg" and not db.hours3 and (v.hours == nil or v.hours < Org.MIN_HOURS) and isOfficer()
+            and compat().After and Org.HoursToThree then
+            compat().After(15 + math.random() * 15, function() AmazingHub:SafeCall(Org.HoursToThree) end)
+        end
     end
 end
 
@@ -1075,22 +1086,20 @@ end
 
 -- An officer answering a member's request (CommSystem:_Answer ends with this): the relay, the digest and the
 -- others' answers about 10 seconds later.
--- Raids last 3 hours (admin, 2026-12-15; were 2): the guild master's client changes the officers' settings once,
--- when they say 2 or name no length (a 0.10.0 client's default is 2), so every client follows. Only once the
--- officers' settings have arrived: a fresh document would replace theirs. Officers may set another length later.
+-- Raids last 3 hours (admin, 2026-12-15; were 2): an officer's client changes the officers' settings once, when
+-- they say less than 3 or name no length (a 0.10.0 client's default is 2), so clients of 0.10.0 follow too. It runs
+-- when such settings arrive (onDoc) and after answering a member. Only once the officers' settings have arrived:
+-- a fresh document would replace theirs. Officers may set a longer raid later, not a shorter one (Org.MIN_HOURS).
 function Org.HoursToThree()
     local db = Org.DB()
     if not db or db.hours3 or not isOfficer() then return false end
-    if not (type(IsInGuild) == "function" and IsInGuild() and type(GetGuildInfo) == "function") then return false end
-    local _, _, rank = GetGuildInfo("player")
-    if type(issecretvalue) == "function" and issecretvalue(rank) then return false end
-    if rank ~= 0 then return false end
+    if not (type(IsInGuild) == "function" and IsInGuild()) then return false end
     local doc = db.cfgDoc
     if not (type(doc) == "table" and type(doc.v) == "table") then return false end   -- not arrived yet: try later
-    if doc.v.hours ~= nil and doc.v.hours ~= 2 then db.hours3 = true; return false end
+    if type(doc.v.hours) == "number" and doc.v.hours >= Org.MIN_HOURS then db.hours3 = true; return false end
     local values = {}
     for k, v in pairs(doc.v) do values[k] = v end
-    values.hours = 3
+    values.hours = Org.MIN_HOURS
     if Org.SetCfg(values) == nil then return false end
     db.hours3 = true
     return true

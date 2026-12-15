@@ -113,7 +113,7 @@ had open and this file did not list:
 | What | Checks or where |
 |---|---|
 | Keep a raid whole, who a change moves, raid hours, the Thursday question: RW and L7 passed (admin, 2026-12-15); the re-checks after the admin's three changes | RW2-1 to RW2-5 (checks/raids.md) |
-| Raids are 3 hours: the guild master's client changes the officers' stored 2 (or settings that name no length) once, when it next answers a member's request; until then a stored 2 holds. A guild where no officer ever saved the settings has none to change: there clients of 0.10.0 still say 2 until an officer saves them once | RW-12 |
+| Raids are 3 hours: this version reads a stored 2 as 3; an officer's client of this version writes 3 into the officers' settings once (when they arrive, or after answering a member), so 0.10.0 clients show 3 too; until then a 0.10.0 client shows 20:00 to 22:00. A guild where no officer ever saved the settings has none to change: there clients of 0.10.0 still say 2 until an officer saves them once | RW-12 |
 | A plan republished by an officer on pack 0.10.0 drops each raid's own start hour (`st`): its calendar events go back to the guild's time. All officers should update | shared/schema.md 8 |
 | A raid whose hours run past midnight (window starting 00:00 to 05:00) is dated the next day in the calendar; not seen in game | RW-13 |
 | A tank or healer with one role (allowed since the second 2026-12-15 row): a client of 0.10.0 refuses such a sign-up, so an officer on 0.10.0 does not see it. All officers should update | RW2-2 |

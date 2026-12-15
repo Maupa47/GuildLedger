@@ -194,7 +194,10 @@ fixed, re-checks in RW2. The rows with a 0.10.0 client (RW-19) need a second PC 
 | RW2-1 | A: Raids > Organisation > My sign-up, "I can raid from" | the first choice reads "20:00 to 23:00" (no longer "the guild's time"); with it chosen the line below says "Server time. The guild raids 20:00 to 23:00; pick your own hours only if they differ." |
 | RW2-2 | A: roles: click only **Tank** (or only **Healer**) | a gold line "Only one role: you get a raid seat less often. A second role raises your chances."; **Save** works and the sign-up is received by an officer |
 | RW2-3 | A: click **Damage** as well | the gold line goes back to the plain hint "… Tanks and healers: a second role gives you more seats." |
-| RW2-4 | B: Raids > Organisation > Planning, the list of sign-ups | each "Status" sits in its own row: "signed up 04.12" (and lead or guest words) on top, "seated 1, came 0, yes 1, no 0 (late 0), no-show 1" below it; rows with a long status are taller, nothing overlaps |
+| RW2-4 | B: Raids > Organisation > Planning, the list of sign-ups | the **Approve lead** / **Accept guest** buttons stand before the Status column; each status is one line ("signed up 04.12; seated 1, came 0, yes 1, no 0 (late 0), no-show 1"), ending in "…" if the window is too narrow; nothing runs into the next row |
+| RW2-4b | B: make the window wider (drag its corner) | more of a long status shows, still on one line |
+| RW2-4c | A and B: My sign-up ("The guild raids …"), Raids > This week ("Raids run 3 hours …", each raid's time), the Now page's raid widget, Planning > Settings "Raids last (hours)" | everywhere 3 hours, 20:00 to 23:00; nowhere 22:00 |
+| RW2-4d | B: Planning > Settings, "Raids last (hours)" 2, **Save** | it shows 3 again (a raid is at least 3 hours) |
 | RW2-5 | BugSack during all of the above | no new Lua error |
 
 Result: (pending)
