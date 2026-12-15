@@ -16,9 +16,9 @@ def test_own_chat_tag_replaces_the_alt_tag_for_everyone_who_reads_it():
         AmazingHub = { UI = {}, Colors = {},
             GetSetting = function(_, k) return settings[k] end, SetSetting = function(_, k, v) settings[k] = v end,
             GetPlayerKey = function(_, n) return n end,
-            Compat = { PlayerName = function() return "Testa Collector" end },
+            Compat = { PlayerName = function() return "Floyd Ledger" end },
             CommSystem = { BroadcastMyData = function(_, force) if force then sent = sent + 1 end end },
-            db = { members = { ["Sha Rer"] = { chatTag = "|cffff0000Da|Hitem:1|h(mti)|h", chatTagOff = false },
+            db = { members = { ["Sha Rer"] = { chatTag = "S|h(re)|r", chatTagOff = false },
                                ["Old Hub"] = { name = "Old Hub" },
                                ["Quiet One"] = { chatTag = "Q", chatTagOff = true } } } }
     """)
@@ -28,11 +28,11 @@ def test_own_chat_tag_replaces_the_alt_tag_for_everyone_who_reads_it():
     assert T.Clean("  [Floy]  ") == "Floy"
     assert T.Clean("ÄÖÜäöüßéèàçñ€abcdef") == "ÄÖÜäöüßéèàçñ€abc"  # 16 characters, no cut inside a letter
     assert T.Clean("|cffff0000Da|Hitem:1|h(mti)|h") == "cffff0000Da Hite"  # 16 characters
-    assert T.For("Testa Collector") is None  # nothing chosen: the usual alt tag
+    assert T.For("Floyd Ledger") is None  # nothing chosen: the usual alt tag
     assert T.Set("Floy", False) is True and lua.eval("sent") == 1
     assert T.Set("Floy", False) is False and lua.eval("sent") == 1  # unchanged: nothing sent
-    assert T.For("Testa Collector") == "Floy"
-    assert "|" not in T.For("Sha Rer")
+    assert T.For("Floyd Ledger") == "Floy"
+    assert T.For("Sha Rer") is None  # "S h re r": cleaned first, then checked against the name
     assert T.For("Old Hub") is None and T.For("Quiet One") is False and T.For("Nobody") is None
     out = lua.eval("""(function()
         local CT = AmazingHub.ChatTweaks
@@ -48,6 +48,42 @@ def test_own_chat_tag_replaces_the_alt_tag_for_everyone_who_reads_it():
         "[11] |cff888888(Floy)|r", "[11] |cff888888[Floy]|r", "[11]",
         "[11] |cff888888(alt of Floyd Mainchar)|r", "[11]",
     ]
+
+
+def test_own_tag_uses_only_letters_of_the_mains_name_in_their_order():
+    """Admin, 2026-12-15: e.g. "Flom" for Floyd Mainchar. An alt's tag is checked against its main's name; a free text
+    from an older hub counts as no tag of their own."""
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        local settings = {}
+        me = "Floyd Mainchar"
+        AmazingHub = { UI = {}, Colors = {},
+            GetSetting = function(_, k) return settings[k] end, SetSetting = function(_, k, v) settings[k] = v end,
+            GetPlayerKey = function(_, n) return n .. "-Realm" end,
+            Compat = { PlayerName = function() return me end },
+            db = { altLinks = { ["Tiny Alt-Realm"] = "Floyd Mainchar-Realm", ["Old Alt-Realm"] = "Floyd Mainchar-Realm" },
+                   members = { ["Floyd Mainchar-Realm"] = { name = "Floyd Mainchar", chatTag = "Flom" },
+                               ["Tiny Alt-Realm"] = { name = "Tiny Alt", chatTag = "flmc" },
+                               ["Old Alt-Realm"] = { name = "Old Alt", chatTag = "old" },
+                               ["Shared One-Realm"] = { name = "Shared One", chatTag = "Anb" } } },
+            PackOwner = function(key) if key == "Shared One-Realm" then return "Ann Brook" end end }
+    """)
+    lua.execute((HUB / "Features/Roster/ChatTag.lua").read_text("utf-8"))
+    T = lua.globals().AmazingHub.ChatTag
+    for tag, name, fits in [("Flom", "Floyd Mainchar", True), ("mf", "Floyd Mainchar", False),
+                            ("ff", "Floyd Mainchar", False), ("rr", "Floyd Mainchar", False),
+                            ("Fl1", "Floyd Mainchar", False), ("Fl Ma", "Floyd Mainchar", True),
+                            ("ÄLÖ", "Älva Löwe", True), ("alo", "Älva Löwe", False), ("öä", "Älva Löwe", False),
+                            ("Floyd Mainchar", "Floyd Mainchar", True)]:
+        assert T.Fits(tag, name) is fits, (tag, name)
+    assert T.For("Tiny Alt-Realm") == "flmc"     # the main's letters on the alt
+    assert T.For("Old Alt-Realm") is None        # the alt's own letters, not the main's
+    assert T.For("Shared One-Realm") == "Anb"    # the officers' alt list names the main
+    ok, why = T.Set("boss", False)
+    assert ok is False and "Floyd Mainchar" in why and T.Mine()[0] == ""
+    lua.execute('me = "Tiny Alt"')
+    assert T.Set("FloMa", False) is True and T.For("Tiny Alt-Realm") == "FloMa"
+    assert T.Set("FloMa", True) is True and T.For("Tiny Alt-Realm") is False
 
 
 def test_alt_question_is_asked_once_and_remembered():

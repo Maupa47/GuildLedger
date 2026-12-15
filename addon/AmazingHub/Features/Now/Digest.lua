@@ -16,6 +16,17 @@ function Digest:Initialize()
     if AmazingHub.db.digest.enabled == nil then AmazingHub.db.digest.enabled = true end
     if AmazingHub.db.digest.lastSeen == nil then AmazingHub.db.digest.lastSeen = 0 end
     AmazingHub.db.digest.feedSeen = AmazingHub.db.digest.feedSeen or {}
+    -- Amazing Hub (admin, 2026-12-15): the clock also moves at the logout. It moved only at the login, so what the
+    -- player saw happen during a session was told again at the next one, a day later.
+    local frame = CreateFrame("Frame")
+    AmazingHub.Compat.RegisterEvent(frame, "PLAYER_LOGOUT")
+    frame:SetScript("OnEvent", function() Digest:OnLogout() end)
+end
+
+-- Only once this login's window had its turn: until then its lines are not told yet, and the next login tells them.
+function Digest:OnLogout()
+    local d = AmazingHub.db and AmazingHub.db.digest
+    if d and self.hadTurn and (d.lastSeen or 0) > 0 then d.lastSeen = GetServerTime() end
 end
 
 -- What the guild website said that this client has not shown yet (amazinghub-web #259), the newest first, and
@@ -43,7 +54,8 @@ end
 -- opts.login: the login's digest, where the bulletin tells only the notices not told yet (#418); elsewhere (the
 -- Activity sub-tab, /amazing digest) it lists the notices posted since `since`, as it always did.
 function Digest:Build(since, opts)
-    since = since or AmazingHub.db.digest.lastSeen or 0
+    -- Asked for during the session: from where this login's window started, so what synced in after it is there too.
+    since = since or self.loginSince or AmazingHub.db.digest.lastSeen or 0
     local lines = {}
     local feed, told = fromSite()
 
@@ -307,6 +319,7 @@ function Digest:ShowOnLogin()
         -- No digest: the notices not told yet get a chat line each, and so do today's birthdays (#428).
         if B then B:TellInChat(GetServerTime()) end
         if AmazingHub.Birthdays then AmazingHub.Birthdays:TellInChat(GetServerTime()) end
+        self.hadTurn = true
         return
     end
     if self.shownThisSession then return end
@@ -322,6 +335,7 @@ function Digest:ShowOnLogin()
     -- First ever run: nothing to compare against — just start the clock.
     if since == 0 then
         AmazingHub.db.digest.lastSeen = GetServerTime()
+        self.hadTurn = true
         -- The board is not part of that clock: what is on it now is told in the chat.
         if B then B:TellInChat(GetServerTime()) end
         return
@@ -336,6 +350,7 @@ function Digest:ShowOnLogin()
         if AmazingHub.Activation:GetDigestLine(GetServerTime()) then AmazingHub.Activation:Reminded(GetServerTime()) end
     end
     AmazingHub.db.digest.lastSeen = GetServerTime()
+    self.loginSince, self.hadTurn = since, true
     self.shownThisSession = true
     if #lines > 0 then
         self:Show(lines)
