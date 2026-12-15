@@ -157,7 +157,7 @@ function AmazingHub:CreateOrgDraft(frame)
     local noteLine = text("", 12, colour("gold", 1, 0.82, 0))
     y = y + 24
     -- Add a raid by hand (admin, 2026-12-16): another group, or a second night of a group
-    local addWhat = UI:CreateDropdown(content, 230, 22)
+    local addWhat = UI:CreateDropdown(content, 300, 22)
     addWhat:SetPoint("TOPLEFT", LEFT, -y)
     addWhat:SetPlaceholder("Add a raid ...")
     addWhat.listWidth = 330
