@@ -43,7 +43,8 @@ The pack contains two addons. Each works on its own; together they show each oth
   puts a backup in. Raid leads invite everyone with one click per step.
 - **Loot** — one set of loot rules for the whole guild: points with a fixed price, main spec before off spec,
   then the most points, then the roll. Prices show on the roll buttons; your points show on every roll. All
-  your characters share your points. *Items* shows what your guild saw each boss drop.
+  your characters share your points. *Items* shows what your guild saw each boss drop, *History* what dropped in
+  your raids.
 - **Roster** — every member with rank, class, level, item level, last seen and professions; the columns are yours
   to choose.
 - **Crafts** — who in the guild can craft what, with materials and what teaches the recipe. Send a craft order to
@@ -53,7 +54,7 @@ The pack contains two addons. Each works on its own; together they show each oth
 - **Guild** — calendar, activity and polls. **Bank** — the guild bank's contents. **Ledger** — the Discord link.
 - **A guided tour** leads you through the important places the first time you open the hub (about a minute).
 - **Classic or Modern look** — looks like the game's own windows by default; *Settings → Interface style*
-  switches to a flat, dark Modern look.
+  switches to a flat, dark Modern look in colours you choose.
 
 Your professions and recipes are read automatically — no window to open — and shared only with guild members
 who also use the hub.
@@ -95,8 +96,8 @@ channel. Lines an officer has received are deleted from your copy right away.
 ## 🛡️ For guild officers
 
 - **Raids → Organisation:** *Planning* (the sign-ups in numbers, what limits the raids, approving raid leads, all
-  settings), *Draft* (**Propose**, change seats by hand, **Publish**), *Raid night* (invite, who is missing,
-  **Close the night** counts who came).
+  settings), *Draft* (**Propose**, change seats by hand, **Publish**), *Raid night* (invite, who is missing or
+  runs no raid addon, tonight's loot, **Close the night** counts who came).
 - **Loot:** award and charge points, the raid's boss kills pay by themselves; the numbers (price, off-spec share,
   cap, floor) are the guild's and reach every officer.
 - GuildLedger is the in-game half of a guild logging system: officers who run it as a *collector* send the guild
@@ -138,14 +139,16 @@ Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
 ```
 
-## Changelog for 0.12.0 (draft, not released)
+## Changelog for 0.12.0
 
 ```
 RAIDS
 - My sign-up: name up to three members you would like to raid with. The more names, the less each
   one counts.
-- Raid hours run from 10:00 to 09:00 now. A start after midnight belongs to the evening before, and the form
-  says so.
+- The raid hours you can choose start at 10:00 and end at 09:00. An hour after midnight counts for the evening
+  before, and the form says so.
+- The days on your sign-up have colours: Want green, Can yellow, Backup orange, No red. Going, Tentative and
+  Absent in the calendar have them too.
 - The Raid News card also tells you when your raid starts at another time, and once when the week is published
   and you have no seat.
 - Officers, Raid night: who tanks, heals and deals damage at a glance, who runs neither DBM nor BigWigs, and a
@@ -167,9 +170,15 @@ OFFICERS
 
 FIXED
 - "Since your last login" no longer repeats what happened while you were online.
+- The sign-up fits a narrow window, the loot rules follow when you resize, scroll bar arrows are whole.
+- Modern: pop-ups stand out from the window behind them, links and tabs no longer run into each other.
+- Classic: whole section bars, clear lines around number boxes, no black corners, and the chosen UI scale
+  shows.
 
 GOOD TO KNOW
-- Officers: please update. An officer on 0.11.0 plans with the first of the three names only.
+- Officers: please update. An officer on 0.11.0 plans with the first of the three names only, and dates a raid
+  that starts between 06:00 and 09:00 a day too early.
+- The addon tells your guild whether DBM or BigWigs runs and which look you use. No other addon is named.
 ```
 
 ## Changelog for 0.11.0

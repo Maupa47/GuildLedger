@@ -78,7 +78,7 @@ The full sheet, open and answered: [QUESTIONS.md](QUESTIONS.md).
 
 ## 7. Releasing
 
-Nothing waits: 0.11.0 is out everywhere (2026-12-15). The order for the next one: merge; deploy the bot
+0.12.0 is prepared (2026-12-15), not released: rounds ND, V1 and RX (docs/dev/checks/hub.md) first. The order: merge; deploy the bot
 (`tools/deploy.ps1`); push the tag (the officers' companions then update themselves: never before the bot is
 deployed); upload the Pack zip to CurseForge. Details: the skill `release-pack`.
 

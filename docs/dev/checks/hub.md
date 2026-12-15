@@ -211,3 +211,20 @@ ND-8 to ND-13 need a raid group; ND-12 needs a second player.
 | ND-20 | BugSack / `/amazing debug` | no new Lua error |
 
 Result: (pending)
+
+## Hub round RX: 0.12.0 beside 0.11.0, before the release (2026-12-15)
+
+Two characters in the guild, online at the same time: **A** on the new build (close the game, `.\tools\install.ps1 -Copy`,
+start it) and **B** on 0.11.0 from CurseForge (a second PC, or a member who has not updated). At least one is an officer.
+Stop at the first check that differs and do not release.
+
+| # | Do | Expect |
+|---|---|---|
+| RX1 | A: `/amazing compat`, read the first line | "Amazing Hub 0.12.0, GuildLedger 0.12.0, client 1.60.1..." |
+| RX2 | Both: `/amazing`, Roster | each sees the other online, with the right class and level |
+| RX3 | B: Raids > Organisation > My sign-up, change a night, Save; the officer looks in Planning. Then A changes a night and adds a second name to raid with | both changes show within a minute; B's hub shows no error |
+| RX4 | The officer: Loot > Points: Award 1 point to the other character (Reason "Other (type it)", text: test), then Charge 1 | the other character sees +1 within a minute, then the old balance |
+| RX5 | A (officer): Leadership > Addons and look | B's line says "not known (pack 0.11.0)" |
+| RX6 | Both: `/amazing errors` | no new error; the known "result 9" and "tried UNKNOWN()" lines (OPEN.md section 2) do not count |
+
+Result: (pending)

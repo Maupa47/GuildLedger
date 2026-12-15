@@ -34,9 +34,9 @@ bot then holds chat 60 s before posting.
    the way and by the admin are fixed, the sign-up's answers have colours; not released, waiting for the in-game
    round V1 (docs/dev/checks/hub.md).
 
-6. **The December notes** (branch `feature/notes-december`, for 0.12.0; admin, 2026-12-15): three names to raid with, hours
+6. **0.12.0 is prepared, not released** (branch `feature/notes-december`; the December notes, admin, 2026-12-15): three names to raid with, hours
    10:00 to 09:00, raid loot page and drop list, alt tags, login window, raid addons and look for officers, Modern's
-   colours, the bot's raid posts. Waiting for rounds ND (docs/dev/checks/hub.md) and DR (docs/dev/checks/discord.md).
+   colours, the bot's raid posts. Waiting for rounds ND, V1 and RX (docs/dev/checks/hub.md); DR (docs/dev/checks/discord.md) after the bot is deployed.
 
 ## Known limits
 
