@@ -444,8 +444,9 @@ function AmazingHub:CreateCalendarSub(panel)
 
     -- Weekday headers: the grid's column labels (repositioned in Render to match the grid width)
     f.wdFS = {}
+    -- The week starts on Monday (admin, 2026-12-20); WEEKDAYS stays Sunday first, the repeats read it by wday.
     for i = 1, COLS do
-        f.wdFS[i] = UI:CreateHeaderText(f, WEEKDAYS[i])
+        f.wdFS[i] = UI:CreateHeaderText(f, WEEKDAYS[i % 7 + 1])
     end
 
     -- Day cells
@@ -527,7 +528,7 @@ function AmazingHub:CreateCalendarSub(panel)
             end
         end
         gameBdayBtn:SetShown(AmazingHub.GameCalendar ~= nil and BD ~= nil and AmazingHub.GameCalendar:CanAct())
-        local lead = firstWeekday(f.viewYear, f.viewMonth) - 1
+        local lead = (firstWeekday(f.viewYear, f.viewMonth) - 2) % 7   -- empty cells before the 1st, Monday first
         local todayKey = keyOfTs(GetServerTime())
 
         for idx = 1, COLS * ROWS do

@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-16. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
+Last updated: 2026-12-20. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
 Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OPEN.md). Finished work:
 [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md).
 
@@ -37,7 +37,8 @@ bot then holds chat 60 s before posting.
 6. **0.13.0 is built, not released** (package and changelog ready 2026-12-16; branch `feature/notes-december`; the December notes, admin, 2026-12-15): three names to raid with, hours
    10:00 to 09:00, raid loot page and drop list, alt tags, login window, raid addons and look for officers, Modern's
    colours, the bot's raid posts; since 2026-12-16 points that no longer overwrite each other, officers correct sign-ups, competitive or
-   relaxed, the draft by hand (OPEN.md section 13). **All officers update together.** The short round of five
+   relaxed, the draft by hand (OPEN.md section 13); since 2026-12-20 the highest roll wins, everybody sees the rolls, the
+   calendar starts on Monday (OPEN.md section 14, round LR; the package must be built again). **All officers update together.** The short round of five
    checks passed (admin, 2026-12-16). Not reported: ND, V1 and the two-version round RX (docs/dev/checks/hub.md). Order: merge, deploy
    the bot, tag `v0.13.0`, CurseForge; DR (docs/dev/checks/discord.md) after the bot is deployed.
 

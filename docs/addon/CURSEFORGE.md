@@ -42,7 +42,7 @@ The pack contains two addons. Each works on its own; together they show each oth
   calendar. You see your raids under *This week* and answer **I'll be there** or **Can't make it**; the raid lead
   puts a backup in. Raid leads invite everyone with one click per step.
 - **Loot** — one set of loot rules for the whole guild: points with a fixed price, main spec before off spec,
-  then the most points, then the roll. Prices show on the roll buttons; your points show on every roll. All
+  then the higher roll. Prices show on the roll buttons; your points and everybody's rolls show on every roll. All
   your characters share your points. *Items* shows what your guild saw each boss drop, *History* what dropped in
   your raids.
 - **Roster** — every member with rank, class, level, item level, last seen and professions; the columns are yours
@@ -168,6 +168,11 @@ RAID PLANNING (OFFICERS)
 - Leadership > Addons and look: who runs DBM or BigWigs, and how many use Classic or Modern.
 
 LOOT
+- The highest roll wins: main spec still goes before off spec, then the higher roll. Points only decide a tie on
+  the same roll, and whether you have enough to ask. Only loot masters on 0.13.0 give items this way.
+- The roll window shows everybody's answers and rolls as they come in, highest first, and stays open after you
+  answer. Your own line is green.
+- Click an item in Loot > Items: under "Won by", click a name to see who rolled what. Only raids you were in.
 - Points you missed while offline arrive by themselves, usually within three minutes of logging in, when an
   officer who has them is online.
 - Loot > History > All drops: every green or better item your PC saw drop in a raid, night by night, with the boss
@@ -179,6 +184,9 @@ GUILD CHAT AND LOOK
 - Modern look: choose the base and the accent colour yourself (Settings > Interface > Your colours).
 
 FIXED
+- A guild member whose name the loot master's addon read without the surname was treated as a guest and needed
+  30 points to ask for main spec. Members need 0 again.
+- The guild calendar starts on Monday.
 - Changing a loot setting no longer replaces everybody's points with that officer's list.
 - A loot setting changed by a second officer is no longer ignored.
 - "Since your last login" no longer repeats what happened while you were online.

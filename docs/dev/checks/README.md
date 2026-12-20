@@ -14,7 +14,7 @@ the round with the id. The 15-minute round after every change is [../SMOKE_TEST.
 | [now.md](now.md) | Now page as widgets: W12 and round W-b (W13 to W17) |
 | [compat.md](compat.md) | other addons K3 and K4 (K-5 to K-7) |
 | [raids.md](raids.md) | raid organisation O1 to O5, the raid evening (L6 and O6, with the loot round), OF correct a sign-up and the draft by hand |
-| [loot.md](loot.md) | loot L1, L2, L3, L5, PS points between officers (the raid evening's loot round is in raids.md) |
+| [loot.md](loot.md) | loot L1, L2, L3, L5, PS points between officers, LR highest roll and everybody's rolls (the raid evening's loot round is in raids.md) |
 | [roster.md](roster.md) | 0.9.3 guests (P11) |
 | [crafts.md](crafts.md) | 0.9.4 the item and recipe database (B0 to B6) |
 

@@ -214,6 +214,9 @@ function LP.Rule()
         for _, e in ipairs(LP.Items()) do if e.to == to then ids[#ids + 1] = e.id end end
         if #ids > 0 then table.insert(rule.exceptions, 1, { name = "Special item", on = { items = ids }, to = to }) end
     end
+    -- Who wins (admin, 2026-12-20, replaces Loot 2 of 2026-12-01): the answer (main spec first), then the higher
+    -- roll; the points only break a tie on the same roll. They still decide who may ask (LP.Floor).
+    rule.order = { { k = "response" }, { k = "roll" }, { k = "points" } }
     rule.pack = true
     return rule
 end
@@ -235,7 +238,21 @@ function LP.InGuild(name)
     local roster = Org and Org.Roster and Org.Roster()
     if type(roster) ~= "table" or next(roster) == nil then return true end
     local key = AmazingHub:GetPlayerKey(name:match("^([^-]+)") or name)
-    return roster[key] ~= nil
+    if roster[key] ~= nil then return true end
+    -- WoW: Forever (admin, 2026-12-20: a member at 20 points was refused a main spec roll): a roller can be read
+    -- with or without the surname ("Ann" or "Ann Smith", LootMaster:RaidRollerName) while the roster always has
+    -- it. With the surname on one side only, the first name decides, as it does for the roll itself; a stranger
+    -- who shares a member's first name gets the member's floor, which is the milder mistake.
+    if AmazingHub:RealmBound() then return false end
+    local short = (name:match("^([^-]+)") or name):lower()
+    local first, whole = short:match("^(%S+)"), short:find(" ", 1, true) ~= nil
+    for _, m in pairs(roster) do
+        local rn = type(m) == "table" and type(m.name) == "string" and (m.name:match("^([^-]+)") or m.name):lower()
+        if rn and (rn == short or (not (whole and rn:find(" ", 1, true)) and rn:match("^(%S+)") == first)) then
+            return true
+        end
+    end
+    return false
 end
 
 ----------------------------------------------------------------------

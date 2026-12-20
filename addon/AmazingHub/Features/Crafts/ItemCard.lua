@@ -14,6 +14,7 @@ AmazingHub.ItemCard = K
 local WHITE = "Interface\\Buttons\\WHITE8x8"
 local QUESTION = "Interface\\Icons\\INV_Misc_QuestionMark"
 local W, PAD = 340, 12
+local DROP_ROWS, DROP_H = 5, 16   -- LootScreens.DROPS_SHOWN
 
 local function icon(id) return select(10, Compat.GetItemInfo(id)) or QUESTION end
 local function ink(quality) return AmazingHub.QualityColors[quality or 1] or C.text end
@@ -82,6 +83,24 @@ local function build()
     f.body:SetWidth(W - 2 * PAD)
     f.body:SetJustifyH("LEFT")
     f.body:SetWordWrap(true)
+    -- WON BY: the times the item was given out in this PC's loot history; a click shows who rolled what (admin,
+    -- 2026-12-20). Drawn here, not in the text, so each line can be clicked.
+    f.dropsHead = UI:CreateHeaderText(f, "WON BY", 9)
+    f.drops = {}
+    for i = 1, DROP_ROWS do
+        local row = CreateFrame("Button", nil, f)
+        row:SetSize(W - 2 * PAD, DROP_H)
+        row.text = UI:CreateText(row, "", 11, C.text.r, C.text.g, C.text.b)
+        row.text:SetPoint("LEFT", 0, 0)
+        row.text:SetPoint("RIGHT", 0, 0)
+        row.text:SetJustifyH("LEFT")
+        row.text:SetWordWrap(false)
+        row:SetScript("OnClick", function(self)
+            local LS = AmazingHub.LootScreens
+            if self.entry and LS and LS.ShowRolls then LS.ShowRolls(self.entry) end
+        end)
+        f.drops[i] = row
+    end
     f.craft = UI:CreateButton(f, "Show in Crafts", 130, 22)
     f.craft:SetPoint("BOTTOMLEFT", PAD, PAD)
     f.craft:SetScript("OnClick", function()
@@ -92,13 +111,16 @@ local function build()
     return f
 end
 
-function K.Text(id)
+-- `noWinners`: without "WON BY", which the card draws itself as lines to click (K.ShowDrops).
+function K.Text(id, noWinners)
     local out = {}
     local grey = string.format("|cff%02x%02x%02x", C.textSoft.r * 255, C.textSoft.g * 255, C.textSoft.b * 255)
     for _, part in ipairs(I.Card(id)) do
-        if #out > 0 then out[#out + 1] = " " end
-        out[#out + 1] = grey .. part[1] .. "|r"
-        for i = 2, #part do out[#out + 1] = part[i] end
+        if not (noWinners and part[1] == "WON BY") then
+            if #out > 0 then out[#out + 1] = " " end
+            out[#out + 1] = grey .. part[1] .. "|r"
+            for i = 2, #part do out[#out + 1] = part[i] end
+        end
     end
     return table.concat(out, "\n")
 end
@@ -115,12 +137,40 @@ function K.Show(id)
     local q = ink(f.quality)
     card.name:SetTextColor(q.r, q.g, q.b)
     card.what:SetText(I.What(f))
-    card.body:SetText(K.Text(id))
+    local LS = AmazingHub.LootScreens
+    card.body:SetText(K.Text(id, LS ~= nil and LS.DropsOf ~= nil))
     local crafted = I.Crafted(id) ~= nil
     card.craft:SetShown(crafted)
-    card:SetHeight(PAD + 46 + math.ceil(card.body:GetStringHeight() or 60) + PAD + (crafted and 32 or 0))
+    local bodyH = math.ceil(card.body:GetStringHeight() or 60)
+    local dropsH = K.ShowDrops(card, id, PAD + 46 + bodyH + 10)
+    card:SetHeight(PAD + 46 + bodyH + dropsH + PAD + (crafted and 32 or 0))
     card:Show()
     if card.Raise then card:Raise() end
+end
+
+-- The card's WON BY lines for `id`, from `y` down (LootScreens.DropsOf: this PC's loot history; the rolls are kept since
+-- 2026-12-15, for the raids this player was in); the height they take, 0 with none. A line without rolls kept shows,
+-- and its click does nothing.
+function K.ShowDrops(f, id, y)
+    local LS = AmazingHub.LootScreens
+    local list, n = {}, 0
+    if LS and LS.DropsOf then list, n = LS.DropsOf(id) end
+    f.dropsHead:SetShown(#list > 0)
+    for i, row in ipairs(f.drops) do
+        local e = list[i]
+        row.entry = e
+        row:SetShown(e ~= nil)
+        if e then
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", PAD, -(y + 16 + (i - 1) * DROP_H))
+            local more = (i == #list and n > #list) and string.format(" · %d more in Loot > History", n - #list) or ""
+            row.text:SetText(LS.DropLine(e) .. more)
+        end
+    end
+    if #list == 0 then return 0 end
+    f.dropsHead:ClearAllPoints()
+    f.dropsHead:SetPoint("TOPLEFT", PAD, -y)
+    return 10 + 16 + #list * DROP_H
 end
 
 ----------------------------------------------------------------------

@@ -103,8 +103,18 @@ local rule = LR:Active()
 check(rule.pack and rule.model == "dkp", "a saved custom rule and the night's rule change nothing")
 check(LR:For("Team").pack, "a raid team's rule is the pack's too")
 
--- 3. The rule: answer, then points, then roll; prices on the labels; off spec 67 % of 30 = 20, 50 % = 15.
-check(rule.order[1].k == "response" and rule.order[2].k == "points" and rule.order[3].k == "roll", "order")
+-- 3. The rule: answer, then the roll, points only on the same roll (admin, 2026-12-20); prices on the labels; off
+-- spec 67 % of 30 = 20, 50 % = 15.
+check(rule.order[1].k == "response" and rule.order[2].k == "roll" and rule.order[3].k == "points" and #rule.order == 3, "order")
+do
+  local rich, lucky = { name = "Rich", rollType = "MS", dkp = 90, roll = 40 }, { name = "Lucky", rollType = "MS", dkp = 0, roll = 95 }
+  local offspec = { name = "Off", rollType = "OS", dkp = 90, roll = 100 }
+  local tie = { name = "Zed", rollType = "MS", dkp = 10, roll = 95 }   -- by name Lucky would go first
+  local list = { rich, offspec, tie, lucky }
+  LR:Sort(list, rule)
+  check(list[1] == tie and list[2] == lucky and list[3] == rich and list[4] == offspec,
+    "the higher roll wins, main spec first, more points on the same roll: " .. list[1].name .. list[2].name .. list[3].name)
+end
 check(rule.responses[1].label == "MS \194\183 30" and rule.responses[2].label == "OS \194\183 20", "labels with prices: " .. rule.responses[2].label)
 check(LR:PriceFor({ rollType = "MS" }, {}, P:PriceOf("|Hitem:1|h[x]|h"), rule, 50) == 30, "main spec pays 30")
 check(LR:PriceFor({ rollType = "OS" }, {}, P:PriceOf("|Hitem:1|h[x]|h"), rule, 50) == 20, "off spec pays 20")
@@ -126,6 +136,13 @@ AmazingHub.Org = { Roster = function() return { ["Member One-Realm"] = { name = 
 check(LR:AnswerFor({ dkp = 29, name = "Stranger" }, "MS", rule) == nil and LR:AnswerFor({ dkp = 19, name = "Stranger" }, "OS", rule) == nil, "an outsider without the price: out")
 check(LR:AnswerFor({ dkp = 30, name = "Stranger" }, "MS", rule) == "MS", "an outsider with it: in")
 check(LR:AnswerFor({ dkp = 0, name = "Member One" }, "MS", rule) == "MS", "a member at 0: in")
+-- a member read without the surname, or with it while the roster lacks it, is still a member (admin, 2026-12-20)
+check(LR:AnswerFor({ dkp = 20, name = "Member" }, "MS", rule) == "MS", "a member at 20 read without the surname: in")
+check(LR:AnswerFor({ dkp = 20, name = "member one" }, "MS", rule) == "MS", "any case: in")
+check(LR:AnswerFor({ dkp = 20, name = "Member Two" }, "MS", rule) == nil, "another surname: an outsider")
+AmazingHub.Org = { Roster = function() return { ["Solo-Realm"] = { name = "Solo" } } end }
+check(LR:AnswerFor({ dkp = 20, name = "Solo Person" }, "MS", rule) == "MS", "a roster name without a surname: in")
+AmazingHub.Org = { Roster = function() return { ["Member One-Realm"] = { name = "Member One" } } end }
 cfg.packFloor = -50
 check(LR:AnswerFor({ dkp = -20 }, "MS", LR:Active()) == "MS", "the shared floor in force")
 cfg.packFloor = -1000

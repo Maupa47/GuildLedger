@@ -80,8 +80,8 @@ function LS.Card(n)
     end
     special[#special + 1] = "An item nobody asks for goes to the guild bank if it can be sold, else it is disenchanted."
 
-    return { { "Who gets an item", "1. Main spec goes before off spec.", "2. Then whoever has the most points.",
-        "3. Then the higher roll." }, cost, earn, special }
+    return { { "Who gets an item", "1. Main spec goes before off spec.", "2. Then the higher roll.",
+        "3. On the same roll, whoever has more points." }, cost, earn, special }
 end
 
 -- "You have 50 points (earned 60, spent 40). Place 3 of 25."
@@ -475,7 +475,7 @@ function LS.ShowRolls(entry)
     end
     local f = rollsFrame
     f.title:SetText(entry.itemName or entry.itemLink or "?")
-    f.sub:SetText(string.format("%d answered. Given to %s. The winner: main spec first, then the most points, then the roll.",
+    f.sub:SetText(string.format("%d answered. Given to %s. The winner: main spec first, then the higher roll.",
         #lines, tostring(entry.player or "?")))
     f.body:SetText(table.concat(lines, "\n"))
     local id = type(entry.itemLink) == "string" and tonumber(entry.itemLink:match("item:(%d+)"))
@@ -484,6 +484,88 @@ function LS.ShowRolls(entry)
     f:SetHeight(f.pad * 2 + 28 + math.ceil(f.sub:GetStringHeight() or 28) + math.ceil(f.body:GetStringHeight() or (#lines * 14)) + 12 + 22)
     f:Show()
     return true
+end
+
+----------------------------------------------------------------------
+-- Everybody's answers while the roll is open (admin, 2026-12-20): the raider's roll popup lists what the loot master's
+-- addon echoed to the raid (LootMaster:OnAnswerEcho keeps every row), in the order the winner is picked by: the
+-- answer, then the roll. The popup stays open after the player's own answer. No new message: the echoes were there.
+----------------------------------------------------------------------
+LS.LIVE_LINES, LS.LIVE_LINE_H = 10, 13
+
+-- The list's lines (pure): `list` = { { n = name, k = answer key, r = roll or nil } } in order, `labels` = the
+-- answers' button names by key, `isMe(name)` = the player's own row, shown in green. "1. Ann, main spec, 87".
+function LS.LiveLines(list, labels, isMe)
+    if type(list) ~= "table" or #list == 0 then return { "No answers yet." } end
+    local lines = {}
+    for i, r in ipairs(list) do
+        if i > LS.LIVE_LINES then
+            lines[#lines + 1] = string.format("and %d more", #list - LS.LIVE_LINES)
+            break
+        end
+        local answer = LS.ANSWER_NAMES[r.k] or (type(labels) == "table" and labels[r.k]) or tostring(r.k or "?")
+        local text = string.format("%d. %s, %s%s", i, tostring(r.n), answer, type(r.r) == "number" and (", " .. r.r) or "")
+        if isMe and isMe(r.n) then text = string.format("|cff%02x%02x%02x%s|r", C.ok.r * 255, C.ok.g * 255, C.ok.b * 255, text) end
+        lines[#lines + 1] = text
+    end
+    return lines
+end
+
+-- The list's place in the popup `f`, at `y` from its top: a heading and one text. Returns the height of the heading.
+function LS.AddLiveRolls(f, y, width, pad)
+    local head = UI:CreateHeaderText(f, "EVERYBODY'S ANSWERS", 9)
+    head:SetPoint("TOPLEFT", pad, -y)
+    local body = UI:CreateText(f, "", 11, C.text.r, C.text.g, C.text.b)
+    body:SetPoint("TOPLEFT", pad, -(y + 16))
+    body:SetWidth(width - 2 * pad)
+    body:SetJustifyH("LEFT")
+    body:SetJustifyV("TOP")
+    body:SetWordWrap(false)
+    f.liveHead, f.liveRolls = head, body
+    return 16
+end
+
+-- Fill the list and size the popup: `f.liveBase` is its height without the lines.
+function LS.FillLiveRolls(f, list, labels, isMe)
+    if not (f and f.liveRolls) then return end
+    local lines = LS.LiveLines(list, labels, isMe)
+    f.liveRolls:SetText(table.concat(lines, "\n"))
+    f.liveCount = type(list) == "table" and #list or 0
+    f.liveRolls:SetHeight(#lines * LS.LIVE_LINE_H)
+    if f.liveBase then f:SetHeight(f.liveBase + #lines * LS.LIVE_LINE_H) end
+end
+
+----------------------------------------------------------------------
+-- An item's past drops (admin, 2026-12-20): its card (Crafts/ItemCard.lua, opened from Loot > Items and elsewhere)
+-- lists the times it was given out in this PC's loot history, each opening its answers and rolls (LS.ShowRolls).
+-- Only raids this player was in, since the rolls were kept (2026-12-15).
+----------------------------------------------------------------------
+LS.DROPS_SHOWN = 5
+
+local function idOf(e)
+    if type(e) ~= "table" then return nil end
+    return tonumber(e.itemId) or tonumber(e.itemID) or (type(e.itemLink) == "string" and tonumber(e.itemLink:match("item:(%d+)")))
+end
+
+-- The newest DROPS_SHOWN entries for item `id`, newest first, and how many there are in all.
+function LS.DropsOf(id)
+    id = tonumber(id)
+    local all = {}
+    if not id then return all, 0 end
+    for _, e in ipairs(AmazingHub.db and AmazingHub.db.lootHistory or {}) do
+        if idOf(e) == id then all[#all + 1] = e end
+    end
+    table.sort(all, function(a, b) return (tonumber(a.timestamp) or 0) > (tonumber(b.timestamp) or 0) end)
+    local n = #all
+    for i = n, LS.DROPS_SHOWN + 1, -1 do all[i] = nil end
+    return all, n
+end
+
+-- One drop in words (pure but for the date): "Ann, 12/18 (5 answered)", or without rolls kept "Ann, 12/18".
+function LS.DropLine(e)
+    local when = tonumber(e.timestamp) and AmazingHub.DateText and AmazingHub:DateText(tonumber(e.timestamp)) or "?"
+    local rolls = type(e.rolls) == "table" and #e.rolls or 0
+    return string.format("%s, %s%s", tostring(e.player or "?"), when, rolls > 0 and string.format(" (%d answered)", rolls) or "")
 end
 
 -- The raid's line for somebody who has too few points, in words (LootMaster:BlockedLine asks this first), or nil.

@@ -85,3 +85,26 @@ Two **officers**, A and B, both with the new build (close the game, `.\tools\ins
 | PS-9 | both: `/amazing errors`, BugSack | nothing new |
 
 Result: the admin tested the build on 2026-12-16 with the short round of five checks ("okay tested and it works"): PS-2. The other rows were not reported one by one.
+
+## Loot LR: the highest roll wins, everybody sees the rolls, calendar from Monday (2026-12-20)
+
+In a raid with master loot: a **loot master** (officer) and at least two raiders **R1** and **R2**, all with the new
+build (close the game, `.\tools\install.ps1 -Copy`, start it, `/console scriptErrors 1`). Best with a trash item of
+green or better, or any boss item. Write down R1's and R2's points (Loot > Rules, "You have ... points").
+
+| # | Do | Expect |
+|---|---|---|
+| LR-1 | Loot master: open the boss's loot, start a roll on one item | R1 and R2 each get the roll window; under the buttons a heading "EVERYBODY'S ANSWERS" with "No answers yet." |
+| LR-2 | R1 clicks **MS** | R1's window stays open, its three buttons turn grey; R1's line appears in green, e.g. "1. R1, main spec, 57" |
+| LR-3 | R2 clicks **MS** | within a second both windows show both lines, the higher roll on top; the window grows by a line |
+| LR-4 | Wait until the clock reaches 0:00 | the windows stay open with the list and the clock at 0:00; close them with the X |
+| LR-5 | Read the raid chat's "[WINNER]" line | the winner is the one with the higher roll, even if the other one has more points |
+| LR-6 | Another item: R1 clicks **OS**, R2 **MS** | R2's line is on top (main spec first) even if R1 rolled higher; R2 wins |
+| LR-7 | A third item: nobody clicks anything | the window closes by itself at the end of the time, as before |
+| LR-8 | After the award, R1: `/amazing`, **Loot > Items**, find the item (search box), click it | its card shows "WON BY" with the winner and the date, "(2 answered)" |
+| LR-9 | Click that line | a window lists who answered what and their rolls, the winner marked "(won)" |
+| LR-10 | A guild member with 20 to 29 points asks for **MS** | they are in the roll; the raid chat does **not** say "not in this roll (… needs 30)". If it still does, copy that line here |
+| LR-11 | `/amazing`, **Guild > Calendar** | the first column is **Mon**, the last **Sun**; 1 December 2026 is in the Tuesday column |
+| LR-12 | everybody: `/amazing errors`, BugSack | nothing new |
+
+Result:

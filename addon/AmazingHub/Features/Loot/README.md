@@ -50,10 +50,21 @@ stay in the code (decision 5 of 2026-12-01).
 
 - Every answer and roll of an awarded item is kept with its loot history entry (`rolls`, admin 2026-12-15): the
   master looter's own sorted rows, every raider's hub what it heard in the `ROLL` echoes; no new message. Loot >
-  History shows them on a click (`LootScreens.ShowRolls`).
+  History shows them on a click (`LootScreens.ShowRolls`); so does a name under "Won by" on an item's card
+  (`ItemCard.ShowDrops` asks `LootScreens.DropsOf`, `DropLine`; 2026-12-20).
+- The winner (admin, 2026-12-20, replaces Loot 2): the answer (main spec first), then the roll, then the points
+  (`LP.Rule` sets `rule.order`). The points also decide who may ask at all (`LP.Floor`, `LP.Refusal`). The loot master's
+  client decides: one on 0.11.0 still orders by points.
+- Who is in the guild for the floor (`LP.InGuild`): the roster key first; on Forever, with the surname on one side only,
+  the first name (a roller can be read without the surname). A stranger sharing a member's first name gets the
+  member's floor.
+- The raider's roll popup lists everybody's answers live (`LootMaster:HeardRollsList`, `RefreshLiveRolls`; drawn by
+  `LootScreens.AddLiveRolls`, `FillLiveRolls`, `LiveLines`; admin, 2026-12-20). It stays open after the player's own
+  answer (`LootMaster:Answered` turns the buttons off) and when the time runs out with answers listed. Only a popup with
+  the rule's buttons has the list: a loot master from before, by `/roll`, sends no echoes.
 - Everything green or better that drops in a raid is kept on this PC only (`RaidDrops.lua`, `db.raidDrops`, a ring of 1,500;
   admin, 2026-12-15): from the loot window (`DropSeen.lua` calls `RaidDrops.FromWindow`) and the game's loot lines
   (`CHAT_MSG_LOOT`), one row per item. Shown in Loot > History > All drops and on Raid night's Loot page.
 
-**Checks**: Open: `docs/dev/checks/hub.md` (ND), `docs/dev/checks/loot.md` (L1, L2, L3, L5, PS) and the raid evening (L6) in `docs/dev/checks/raids.md`.
-`SMOKE_TEST.md` steps 13 and 14. Tests: `addon/tests/test_hub_loot.py`, `test_hub_points_sync.py`.
+**Checks**: Open: `docs/dev/checks/hub.md` (ND), `docs/dev/checks/loot.md` (L1, L2, L3, L5, PS, LR) and the raid evening (L6) in `docs/dev/checks/raids.md`.
+`SMOKE_TEST.md` steps 13 and 14. Tests: `addon/tests/test_hub_loot.py` (with `hub_loot_live.lua`), `test_hub_points_sync.py`.

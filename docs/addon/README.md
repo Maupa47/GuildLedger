@@ -83,10 +83,11 @@ A guild window with:
   - Guests: players outside the guild who raid with you can install the pack; they see only the raids and the loot
     rules. An officer accepts them once in *Planning*.
 - **Loot**: the guild's loot rules (points with a fixed price: main spec 30, off spec 20; main spec before off
-  spec, then the most points, then the roll). *Rules* explains them, *Points* shows the standings. All
+  spec, then the higher roll; on the same roll more points). *Rules* explains them, *Points* shows the standings. All
   characters of a player share one balance: link yours with `/amazing myalts`, an officer confirms. Officers award
   and charge points there. *Items*: raids, bosses and what the guild saw them drop. Click an item (also in the
-  search, the bank or *History*) for its card: where it drops, who crafts it, the bank's stock, who won it. *History → All drops*: every green or better item your PC saw
+  search, the bank or *History*) for its card: where it drops, who crafts it, the bank's stock, who won it (click a name: who rolled what). The roll window lists everybody's answers and rolls
+  as they come in. *History → All drops*: every green or better item your PC saw
   drop in a raid, per night, with who got it.
 - **Tour**: the first time you open the hub a guided tour leads you through the important places, ending on the raid
   sign-up (about a minute; closing the hub pauses it); `/amazing tour` again.

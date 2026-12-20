@@ -147,6 +147,18 @@ had open and this file did not list:
 | A player taken off the sign-up stays in plans already published, until an officer changes the plan; the note under the list names the raids | OF-5 |
 | luacheck did not run on the PC this was built on (not installed); CI runs it on the pull request. A new warning there must be fixed before merging | tools/luacheck-baseline.py |
 
+## 14. The highest roll wins, everybody sees the rolls, calendar from Monday (built 2026-12-20 for 0.13.0, not tested in game)
+
+| What | Checks or where |
+|---|---|
+| The whole round | docs/dev/checks/loot.md, LR |
+| The loot master's addon picks the winner: a loot master on 0.11.0 still gives items by points first | known limit; all officers update together |
+| Why a member at 20 points was refused is a guess (their name read without the surname, counted as a guest); the floor setting of 0 would also do it. Not seen in game yet | LR-10 |
+| A player outside the guild who shares a member's first name gets the member's floor (-30) | known limit |
+| Rolls typed with /roll are not in the live list (they have no echo) | known limit |
+| The list and the item card's rolls show only raids this PC was in; nothing is shared between PCs (admin's choice) | known limit |
+| luacheck did not run on this PC; CI runs it on the pull request | tools/luacheck-baseline.py |
+
 ## Cleanup leftovers
 
 Things a cleanup phase left on purpose, with the reason (`docs/dev/archive/cleanup-instructions.md` section 5 item 8).

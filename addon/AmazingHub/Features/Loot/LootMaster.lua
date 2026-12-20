@@ -2064,6 +2064,16 @@ end
 function LootMaster:HeardRollsFor(link)
     local hr = self.heardRolls
     if not (hr and hr.link == link) then return nil end
+    local list = self:HeardRollsList()
+    self.heardRolls = nil   -- one award per roll
+    return LootMaster.KeepRolls(list)
+end
+
+-- What this raider's client heard of the open roll so far, in the winner's order (the answer, then the roll; the
+-- points that break a tie on the same roll are the loot master's to know): the roll popup's list shows it live.
+function LootMaster:HeardRollsList()
+    local hr = self.heardRolls
+    if not hr then return {} end
     local list = {}
     for name, row in pairs(hr.rows) do list[#list + 1] = { n = name, k = row.k, r = row.r } end
     table.sort(list, function(a, b)
@@ -2072,8 +2082,7 @@ function LootMaster:HeardRollsFor(link)
         if (a.r or -1) ~= (b.r or -1) then return (a.r or -1) > (b.r or -1) end
         return a.n < b.n
     end)
-    self.heardRolls = nil   -- one award per roll
-    return LootMaster.KeepRolls(list)
+    return list
 end
 
 function LootMaster.KeepRolls(list)
@@ -2098,6 +2107,15 @@ function LootMaster:OwnRollsFor(link)
         if r.name then list[#list + 1] = { n = r.name, k = r.rollType, r = tonumber(r.roll) } end
     end
     return LootMaster.KeepRolls(list)
+end
+
+-- The roll popup's list of everybody's answers (admin, 2026-12-20; drawn by LootScreens).
+function LootMaster:RefreshLiveRolls()
+    local popup, LS = self.rollPopup, AmazingHub.LootScreens
+    if not (popup and popup.liveRolls and LS and LS.FillLiveRolls) then return end
+    local labels = {}
+    for _, r in ipairs(self.heard and self.heard.spec and self.heard.spec.responses or {}) do labels[r.key] = r.label end
+    LS.FillLiveRolls(popup, self:HeardRollsList(), labels, isSelf)
 end
 
 -- A raider's side: what the loot master did with an answer. Read only from the loot master whose
@@ -2126,6 +2144,7 @@ function LootMaster:OnAnswerEcho(cmd, rest, sender)
         elseif cmd == "ACK" then
             hr.rows[name] = nil   -- passed after answering
         end
+        self:RefreshLiveRolls()
     end
     if cmd == "ROLL" then
         reply(string.format(L["You rolled |cff00ff00%d|r (%s) for %s"], number, label, heard.link or L["item"]))
@@ -2186,8 +2205,8 @@ function LootMaster:EndRolling(byClick)
         end
     end
 
-    -- In DKP the winner is who the ML window puts on top: highest DKP among MS, then the roll
-    -- (issue #294). The announcement used to ignore DKP and name somebody else.
+    -- The winner is who the ML window puts on top (issue #294): the guild's rule says main spec first, then the
+    -- roll, the points only on the same roll (admin, 2026-12-20).
     -- The loot rule's order (issue #333): the same one the Master Loot window shows.
     local rule = self:Rule()
     self:InLootCore(self.RereadAccounts, self, rule)
@@ -2893,6 +2912,7 @@ function LootMaster:BuildAnswerControls(f, ask, itemLink, width, foot)
     local C, UI = AmazingHub.Colors, AmazingHub.UI
     local MARGIN, GAP, ROW, FOOT = 15, 6, 30, foot or 12
     local bidBox, noteBox, replyText
+    local buttons = {}
 
     local function label(text, x, y)
         local t = f:CreateFontString(nil, "OVERLAY")
@@ -2923,12 +2943,11 @@ function LootMaster:BuildAnswerControls(f, ask, itemLink, width, foot)
             replyText:SetText(string.format(L["Bid of %d sent."], bid))
             return
         end
-        f:Hide()
         AmazingHub:Print(string.format(L["Answered |cff00ff00%s|r on %s"], r.label, itemLink or L["item"]))
+        LootMaster:Answered(f)
     end
 
     -- One button an answer, then Pass.
-    local buttons = {}
     for i, r in ipairs(ask.responses) do
         local b = UI:CreateButton(f, r.label, 90, 26)
         if i == 1 then UI:SetButtonVariant(b, "primary") end   -- the rule's first answer, as the design leads with it
@@ -2939,9 +2958,10 @@ function LootMaster:BuildAnswerControls(f, ask, itemLink, width, foot)
     UI:SetButtonVariant(passBtn, "ghost")
     passBtn:SetScript("OnClick", function()
         LootMaster:SendAnswer("PASS", 0, "")
-        f:Hide()
+        LootMaster:Answered(f)
     end)
     buttons[#buttons + 1] = passBtn
+    f.answerButtons = buttons
 
     -- Three sit where MS, OS and Pass always did; more wrap into rows, left to right, top to bottom.
     local rows = 1
@@ -3103,6 +3123,12 @@ function LootMaster:ShowRollPopup(itemLink, duration, itemId, ask)
     local sep = UI:CreateSeparator(f)
     sep:SetPoint("TOPLEFT", POPUP_PAD, -y)
     sep:SetPoint("TOPRIGHT", -POPUP_PAD, -y)
+    -- Everybody's answers as the loot master's addon echoes them (admin, 2026-12-20), only with its buttons: a roll
+    -- by /roll has no echo.
+    local LS = AmazingHub.LootScreens
+    if ask and LS and LS.AddLiveRolls then
+        y = y + 8 + LS.AddLiveRolls(f, y + 8, POPUP_W, POPUP_PAD)
+    end
 
     -- The rule's buttons, then the line naming it.
     local ROW_H = 30
@@ -3143,6 +3169,11 @@ function LootMaster:ShowRollPopup(itemLink, duration, itemId, ask)
     noteText:SetJustifyH("LEFT")
     f.ruleText = noteText
     f:SetHeight(y + 12 + ROW_H + extra + POPUP_FOOT)
+    if f.liveRolls then
+        f.liveBase = y + 12 + ROW_H + extra + POPUP_FOOT
+        self.rollPopup = f   -- the list reads the popup it fills
+        self:RefreshLiveRolls()
+    end
 
     -- The time left: the clock in the header, a thin bar at the foot, red and a sound in the last 5s.
     local timerBar = CreateFrame("StatusBar", nil, f)
@@ -3158,10 +3189,19 @@ function LootMaster:ShowRollPopup(itemLink, duration, itemId, ask)
         clock:SetText(string.format("%d:%02d", math.floor(remaining / 60), math.floor(remaining % 60)))
     end
     tick()
-    local ticker = C_Timer.NewTicker(0.1, function()
+    local ticker
+    ticker = C_Timer.NewTicker(0.1, function()
         elapsed = elapsed + 0.1
         local remaining = duration - elapsed
         if remaining <= 0 then
+            -- With answers listed the popup stays until closed or the next item, the buttons off (admin, 2026-12-20).
+            if f.liveRolls and (f.liveCount or 0) > 0 then
+                ticker:Cancel()
+                timerBar:Hide()
+                clock:SetText("0:00")
+                LootMaster:Answered(f)
+                return
+            end
             f:Hide()
             return
         end
@@ -3184,6 +3224,14 @@ function LootMaster:ShowRollPopup(itemLink, duration, itemId, ask)
 
     f:Show()
     self.rollPopup = f
+end
+
+----------------------------------------------------------------------
+-- After the player's answer: a popup that lists everybody's answers stays, its buttons off, to watch the roll
+-- (admin, 2026-12-20); one without the list closes as before.
+function LootMaster:Answered(f)
+    if not f.liveRolls then f:Hide(); return end
+    for _, b in ipairs(f.answerButtons or {}) do if b.Disable then b:Disable() end end
 end
 
 ----------------------------------------------------------------------
