@@ -97,8 +97,9 @@ green or better, or any boss item. Write down R1's and R2's points (Loot > Rules
 | LR-1 | Loot master: open the boss's loot, start a roll on one item | R1 and R2 each get the roll window; under the buttons a heading "EVERYBODY'S ANSWERS" with "No answers yet." |
 | LR-2 | R1 clicks **MS** | R1's window stays open, its three buttons turn grey; R1's line appears in green, e.g. "1. R1, main spec, 57" |
 | LR-3 | R2 clicks **MS** | within a second both windows show both lines, the higher roll on top; the window grows by a line |
-| LR-4 | Wait until the clock reaches 0:00 | the windows stay open with the list and the clock at 0:00; close them with the X |
+| LR-4 | Wait until the clock reaches 0:00 | the windows stay open with the list and the clock at 0:00 |
 | LR-5 | Read the raid chat's "[WINNER]" line | the winner is the one with the higher roll, even if the other one has more points |
+| LR-5b | Loot master: give the item to the winner | R1's and R2's windows close by themselves |
 | LR-6 | Another item: R1 clicks **OS**, R2 **MS** | R2's line is on top (main spec first) even if R1 rolled higher; R2 wins |
 | LR-7 | A third item: nobody clicks anything | the window closes by itself at the end of the time, as before |
 | LR-8 | After the award, R1: `/amazing`, **Loot > Items**, find the item (search box), click it | its card shows "WON BY" with the winner and the date, "(2 answered)" |

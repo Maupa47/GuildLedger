@@ -60,7 +60,8 @@ stay in the code (decision 5 of 2026-12-01).
   member's floor.
 - The raider's roll popup lists everybody's answers live (`LootMaster:HeardRollsList`, `RefreshLiveRolls`; drawn by
   `LootScreens.AddLiveRolls`, `FillLiveRolls`, `LiveLines`; admin, 2026-12-20). It stays open after the player's own
-  answer (`LootMaster:Answered` turns the buttons off) and when the time runs out with answers listed. Only a popup with
+  answer (`LootMaster:Answered` turns the buttons off) and when the time runs out with answers listed, until the award
+  of its item (the `AWARD` message), the next item or the X. Only a popup with
   the rule's buttons has the list: a loot master from before, by `/roll`, sends no echoes.
 - Everything green or better that drops in a raid is kept on this PC only (`RaidDrops.lua`, `db.raidDrops`, a ring of 1,500;
   admin, 2026-12-15): from the loot window (`DropSeen.lua` calls `RaidDrops.FromWindow`) and the game's loot lines

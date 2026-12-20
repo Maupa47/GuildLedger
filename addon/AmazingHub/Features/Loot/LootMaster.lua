@@ -1555,6 +1555,9 @@ function LootMaster:OnAddonMessage(prefix, msg, channel, sender)
         end
         if awardedTo and link then
             AmazingHub:Print(string.format(L["|cffFFD700Loot:|r %s awarded to |cff00ff00%s|r"], link, awardedTo))
+            -- The roll window that listed this item's answers closes with the award (admin, 2026-12-20).
+            local popup = self.rollPopup
+            if popup and popup.liveRolls and popup.link == link and popup:IsShown() then popup:Hide() end
 
             -- Record to loot history only if the sender is an officer and not ourselves
             -- (the awarder already recorded locally in AwardLoot).
@@ -3027,6 +3030,7 @@ function LootMaster:ShowRollPopup(itemLink, duration, itemId, ask)
     -- Its own surface, as every window of the addon (#413): StylePopup only borders a backdrop its
     -- caller made, and with none the popup floated over the world.
     local f = UI:CreatePanel(UIParent, "AmazingHubRollPopup")
+    f.link = itemLink
     f:SetWidth(POPUP_W)
     f:SetPoint("TOP", UIParent, "TOP", 0, -120)
     UI:StylePopup(f)
@@ -3194,7 +3198,8 @@ function LootMaster:ShowRollPopup(itemLink, duration, itemId, ask)
         elapsed = elapsed + 0.1
         local remaining = duration - elapsed
         if remaining <= 0 then
-            -- With answers listed the popup stays until closed or the next item, the buttons off (admin, 2026-12-20).
+            -- With answers listed the popup stays until the award, the next item or the X, the buttons off (admin,
+            -- 2026-12-20).
             if f.liveRolls and (f.liveCount or 0) > 0 then
                 ticker:Cancel()
                 timerBar:Hide()

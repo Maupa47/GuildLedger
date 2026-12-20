@@ -153,7 +153,7 @@ had open and this file did not list:
 |---|---|
 | The whole round | docs/dev/checks/loot.md, LR |
 | The loot master's addon picks the winner: a loot master on 0.11.0 still gives items by points first | known limit; all officers update together |
-| Why a member at 20 points was refused is a guess (their name read without the surname, counted as a guest); the floor setting of 0 would also do it. Not seen in game yet | LR-10 |
+| The 20-point refusal: a test on the real answer path gives exactly "[Loot] Ann: not in this roll (20 points; needs 30)" with the old code when the loot master's addon reads the name without the surname and the points were kept under that short name; the new code lets the member roll. Not seen in game yet; a member floor saved as 0 would give the same line | LR-10 |
 | A player outside the guild who shares a member's first name gets the member's floor (-30) | known limit |
 | Rolls typed with /roll are not in the live list (they have no echo) | known limit |
 | The list and the item card's rolls show only raids this PC was in; nothing is shared between PCs (admin's choice) | known limit |

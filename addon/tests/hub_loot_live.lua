@@ -11,6 +11,11 @@ IsInRaid = IsInRaid or function() return true end
 UnitName = UnitName or function() return "Lead" end
 GetLootMethod = GetLootMethod or function() return "master", 0 end
 PlaySound = PlaySound or function() end
+GetNumGroupMembers = GetNumGroupMembers or function() return 0 end
+UnitClass = UnitClass or function() return "Mage", "MAGE" end
+UnitGUID = UnitGUID or function() return nil end
+UnitIsPlayer = UnitIsPlayer or function() return true end
+UnitFullName = UnitFullName or function() return "Lead", "Realm" end
 GetNumGuildMembers = GetNumGuildMembers or function() return 0 end
 GetGuildRosterInfo = GetGuildRosterInfo or function() return nil end
 local ticks = {}
@@ -20,6 +25,10 @@ C_Timer.NewTicker = function(_, fn) local t = { fn = fn, Cancel = function(self)
   ticks[#ticks + 1] = t; return t end
 A.db.lootHistory = A.db.lootHistory or {}
 A.db.calendar = A.db.calendar or { events = {} }
+A.db.points = A.db.points or { config = { startingPoints = 30, cap = 90, itemCost = 30 }, standings = {}, log = {}, appliedOps = {}, appliedCount = 0 }
+A.db.lootMaster = A.db.lootMaster or { awardHistory = {} }
+A.db.raidTracker = A.db.raidTracker or { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" }
+A.db.cores = A.db.cores or {}
 local LM, LS, K = A.LootMaster, A.LootScreens, A.ItemCard
 check(LM and LS and LS.LiveLines and K, "the loot modules are loaded")
 local function spy(tbl, name, fn)
@@ -77,11 +86,15 @@ do
   local t = ticks[#ticks]
   for _ = 1, 400 do if t.cancelled then break end t.fn() end
   check(t.cancelled and f:IsShown(), "at the end of the time it stays with the answers")
+  hear("AWARD|Bo|28770|4|Barrow Deeps||cffa335ee|Hitem:99::::::::60:::::|h[Other]|h|r")
+  check(f:IsShown(), "another item's award leaves it")
+  hear("AWARD|Bo|28770|4|Barrow Deeps|" .. LINK)
+  check(not f:IsShown(), "the award of its item closes it")
   -- a roll nobody answered closes at the end of its time, as before
   hear("ASK|C2|30,-,0,1;MS=r;OS=r")
   hear("ANNOUNCE|" .. LINK .. "|30|28770|0")
   local g = LM.rollPopup
-  check(g ~= f and not f:IsShown(), "the next item replaces the popup")
+  check(g ~= f and g:IsShown(), "the next item has its own popup")
   local t2 = ticks[#ticks]
   for _ = 1, 400 do if not g:IsShown() then break end t2.fn() end
   check(not g:IsShown(), "with no answers it closes at the end of its time")
@@ -123,6 +136,43 @@ do
   undoR()
   for i = #hist, 1, -1 do hist[i] = nil end
   for i, e in ipairs(saved) do hist[i] = e end
+end
+
+-- ── 5. A member at 20 points asks for main spec (admin, 2026-12-20: refused, "needs 30"), on the real answer path ──
+-- The roster says "Ann Smith"; the loot master's addon reads the roller as "Ann" (no surname from the raid unit), and
+-- the points it finds under that name are 20 (boss and raid points go to the raid's names). A member's floor is -30,
+-- so main spec needs 0; an outsider's is 0, so 30.
+do
+  local P = A.Points
+  local was = { GetNumGuildMembers, GetGuildRosterInfo }
+  local roster = { { "Ann Smith", "MAGE" }, { "Bo Jones", "PRIEST" } }
+  GetNumGuildMembers = function() return #roster end
+  GetGuildRosterInfo = function(i)
+    local r = roster[i]
+    if r then return r[1], "Member", 5, 60, "Mage", "", "", "", true, 0, r[2] end
+  end
+  local db = P:GetDB()
+  for _, who in ipairs({ "Ann", "Bo Jones", "Zed" }) do
+    db.standings[A:GetPlayerKey(who)] = { name = who, current = 20, earned = 50, spent = 30 }
+  end
+  local said, undoSay = spy(LM, "SafeSendChatAuto")
+  local undoML = select(2, spy(LM, "IsMasterLooter", function() return true end))
+  LM.testMode = true
+  local function ask(name)
+    LM.activeLoot = { sid = "AB", link = LINK, itemId = 28770, slot = 1, core = "", pool = "" }
+    LM.rolls = {}
+    local row = LM:TakeAnswer(name, "MS", 0, "")
+    return row
+  end
+  check(ask("Ann") ~= nil, "a member at 20 points read without the surname rolls for main spec: "
+    .. tostring(said[#said] and said[#said][2]))
+  check(ask("Bo Jones") ~= nil, "a member at 20 points read with the surname rolls")
+  check(ask("Zed") == nil and tostring(said[#said] and said[#said][2]):find("needs 30", 1, true),
+    "a player outside the guild at 20 points does not: " .. tostring(said[#said] and said[#said][2]))
+  LM.testMode, LM.activeLoot, LM.rolls = false, nil, {}
+  for _, who in ipairs({ "Ann", "Bo Jones", "Zed" }) do db.standings[A:GetPlayerKey(who)] = nil end
+  undoSay(); undoML()
+  GetNumGuildMembers, GetGuildRosterInfo = was[1], was[2]
 end
 
 -- ── 4. The calendar starts on Monday ──
