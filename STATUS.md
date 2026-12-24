@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-20. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
+Last updated: 2026-12-24. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
 Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OPEN.md). Finished work:
 [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md).
 
@@ -26,20 +26,23 @@ bot then holds chat 60 s before posting.
 ## Next steps (in order)
 
 1. **Officers:** update the pack to 0.11.0 (why: OPEN.md section 11); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
-2. **In-game checks still open** for 0.9.2 to 0.9.6, raids, loot, guests and the item database:
-   [docs/dev/OPEN.md](docs/dev/OPEN.md) sections 1, 8, 9 and 10.
-3. **Discord checks**, now that the bot is deployed: OPEN.md section 3. Monitoring webhook for `#gl-ops`.
+2. **The addon's in-game checks all passed** (admin, 2026-12-24: tested over several days, everything worked); the
+   rounds are in `docs/dev/archive/checks-done-2026.md`. Still to note when it happens: the measurements in
+   [docs/dev/OPEN.md](docs/dev/OPEN.md) sections 2 and 12.
+3. **Discord checks**, now that the bot is deployed: OPEN.md section 3 (with the few Discord rows of the addon's
+   rounds). Monitoring webhook for `#gl-ops`.
 4. Raid bugs come first: fixed on `main`, released from there.
 5. The UI preview was compared with the game in both looks (2026-12-15). The hub display faults found on
-   the way and by the admin are fixed, the sign-up's answers have colours; not released, waiting for the in-game
-   round V1 (docs/dev/checks/hub.md).
+   the way and by the admin are fixed, the sign-up's answers have colours; round V1 passed in game 2026-12-24;
+   they go out with 0.13.0.
 
 6. **0.13.0 is built, not released** (package and changelog ready 2026-12-16; branch `feature/notes-december`; the December notes, admin, 2026-12-15): three names to raid with, hours
    10:00 to 09:00, raid loot page and drop list, alt tags, login window, raid addons and look for officers, Modern's
    colours, the bot's raid posts; since 2026-12-16 points that no longer overwrite each other, officers correct sign-ups, competitive or
    relaxed, the draft by hand (OPEN.md section 13); since 2026-12-20 the highest roll wins, everybody sees the rolls, the
    calendar starts on Monday (OPEN.md section 14, round LR; the package must be built again). **All officers update together.** The short round of five
-   checks passed (admin, 2026-12-16). Not reported: ND, V1 and the two-version round RX (docs/dev/checks/hub.md). Order: merge, deploy
+   checks passed (admin, 2026-12-16); all its in-game rounds, ND, V1, OF, PS, LR and the two-version round RX, passed
+   on 2026-12-24 (RX only in the admin's general answer). Order: merge, deploy
    the bot, tag `v0.13.0`, CurseForge; DR (docs/dev/checks/discord.md) after the bot is deployed.
 
 ## Known limits
