@@ -9,7 +9,7 @@ Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OP
 | | Where | State |
 |---|---|---|
 | **Part 1: addon pack** | | |
-| Players | CurseForge "Amazing Forever Guild Pack" | 0.11.0 (published and approved, admin, 2026-12-15) |
+| Players | CurseForge "Amazing Forever Guild Pack" | 0.13.0 (published, admin, said 2026-12-24) |
 | Code | `main` on GitHub `Maupa47/GuildLedger` (public); CI runs every test on push | 0.11.0 (PRs #22 and #23 merged 2026-12-15); tag `pre-cleanup` marks 0.9.6 |
 | **Part 2: collection system** | | |
 | Bot | the VPS (`<server>` = `[deploy] ssh` in `bot\config.toml`), systemd `guildledger-bot` | 0.11.0 (deployed by the admin, 2026-12-15) |
@@ -36,14 +36,15 @@ bot then holds chat 60 s before posting.
    the way and by the admin are fixed, the sign-up's answers have colours; round V1 passed in game 2026-12-24;
    they go out with 0.13.0.
 
-6. **0.13.0 is built, not released** (package and changelog ready 2026-12-16; branch `feature/notes-december`; the December notes, admin, 2026-12-15): three names to raid with, hours
+6. **0.13.0 is on CurseForge** (admin, said 2026-12-24); still to do: merge the pull request of the branch, deploy the bot,
+   then the GitHub release `v0.13.0` (tag) for the companions. Open questions: `docs/dev/QUESTIONS.md` 17 to 24. (Package and changelog ready 2026-12-16; branch `feature/notes-december`; the December notes, admin, 2026-12-15): three names to raid with, hours
    10:00 to 09:00, raid loot page and drop list, alt tags, login window, raid addons and look for officers, Modern's
    colours, the bot's raid posts; since 2026-12-16 points that no longer overwrite each other, officers correct sign-ups, competitive or
    relaxed, the draft by hand (OPEN.md section 13); since 2026-12-20 the highest roll wins, everybody sees the rolls, the
    calendar starts on Monday (OPEN.md section 14, round LR; the package must be built again). **All officers update together.** The short round of five
    checks passed (admin, 2026-12-16); all its in-game rounds, ND, V1, OF, PS, LR and the two-version round RX, passed
-   on 2026-12-24 (RX only in the admin's general answer). Order: merge, deploy
-   the bot, tag `v0.13.0`, CurseForge; DR (docs/dev/checks/discord.md) after the bot is deployed.
+   on 2026-12-24 (RX only in the admin's general answer). Order left: merge, deploy
+   the bot, tag `v0.13.0`; DR (docs/dev/checks/discord.md) after the bot is deployed.
 
 ## Known limits
 

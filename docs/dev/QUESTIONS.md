@@ -1,6 +1,6 @@
 # Question sheet
 
-As of 8 December 2026. Part 1 needs an answer. Part 2 is already decided and is here to look up.
+As of 8 December 2026, questions 17 to 24 added on 24 December 2026. Part 1 needs an answer. Part 2 is already decided and is here to look up.
 
 **How to answer:** send the number and the letter, for example "1B, 2A". Nothing here holds up the first raid on
 Friday: until there is an answer, the line marked **today** applies.
@@ -78,6 +78,35 @@ Friday: until there is an answer, the line marked **today** applies.
 **15. A tool that compares our item database with a loot addon?** A) **today:** no. B) Yes.
 
 **16. Let GitHub look for new game data by itself?** A) **today:** no. B) Yes.
+
+### After the addon test of 24 December 2026
+
+The addon's checks were all marked passed on 2026-12-24. These answers were not in "everything worked":
+
+**17. Was a player on the old version 0.11.0 online while you used 0.13.0 (round RX)?**
+- A) Yes, and nothing went wrong.
+- B) No, so RX was not really run.
+
+**18. Did a player from another guild take part as a guest (P11-5 to P11-12)?**
+- A) Yes, it worked.
+- B) No, not tried yet.
+
+**19. Do you use an addon that shows a bar of small addon buttons at the screen's edge (K-5)?**
+- A) Yes, and "Amazing Hub" is in it and opens the hub.
+- B) No, so there is nothing to check.
+
+**20. Is the bot on the server updated to 0.13.0?** (needed before the GitHub release `v0.13.0`, which the officers'
+companions update from)
+- A) Yes.
+- B) No, still 0.11.0.
+
+**To write down at the next raid** (no letter: just tell Claude what you see):
+
+- **21.** Loot > History > All drops: when another player gets an item, is their name there when you stand near, and
+  when you stand far away? With the surname or without? (ND-12)
+- **22.** With DBM or BigWigs on: Leadership > Addons and look: does your own line name the addon and its version? (ND-14)
+- **23.** Award a bind-on-equip item: does it go to the winner by itself, or only by trade? (RE-7)
+- **24.** With the developer addon: `/amzorg 150`: the number after "longest frame". (O1)
 
 ## Part 2: Already answered
 

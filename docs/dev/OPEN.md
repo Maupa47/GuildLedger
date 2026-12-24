@@ -65,11 +65,12 @@ online together) passed on 2026-12-15 as round RV1 to RV6 (`archive/checks-done-
 
 The full sheet, open and answered: [QUESTIONS.md](QUESTIONS.md).
 
+- **After the test of 2026-12-24:** questions 17 to 24 of [QUESTIONS.md](QUESTIONS.md) (the two-version round, guests, the button bar, the bot's version, four things to write down at the next raid).
 - **Discord server tags:** a bot cannot give Discord's own guild tags; it could reward wearing one with a role. Wanted?
 
 ## 7. Releasing
 
-0.13.0 is prepared (2026-12-15), not released. Its rounds ND, V1 and RX passed on 2026-12-24 with all the addon's
+0.13.0 is on CurseForge (admin, said 2026-12-24); the bot and the GitHub release `v0.13.0` are not done yet. Its rounds ND, V1 and RX passed on 2026-12-24 with all the addon's
 rounds (RX, a 0.11.0 client beside 0.13.0, only in the admin's general answer, not reported as its own run). The order: merge; deploy the bot
 (`tools/deploy.ps1`); push the tag (the officers' companions then update themselves: never before the bot is
 deployed); upload the Pack zip to CurseForge. Details: the skill `release-pack`.
