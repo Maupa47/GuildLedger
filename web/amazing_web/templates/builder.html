@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block head %}<script src="/static/js/builder.js?v={{ static_v }}" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head"><div><a class="soft" href="/raids?week={{ week }}">{{ icon('left', 's') }} Raids</a><h1>Roster builder</h1></div><span class="grow"></span>
+  <a class="btn sm ghost" href="/raids/builder?week={{ week - 1 }}">{{ icon('left', 's') }}</a><span class="chip gold">Week of {{ first.strftime('%d.%m.%Y') }}{% if week == this_week %} · this week{% elif week == this_week + 1 %} · next week{% endif %}</span><a class="btn sm ghost" href="/raids/builder?week={{ week + 1 }}">{{ icon('right', 's') }}</a>
+  <p>Let the planner propose a week from the sign-ups, move people by dragging or by tapping (first the player, then the place), then publish. Nothing is visible to members before you publish.</p></div>
+{% if not on('plan_to_game') %}{{ m.waits("Publishing here shows the week on the website and tells the seated members in their bell. The game and the bot's Discord post follow what officers publish in the hub until the addon round connects the two; the newer of both versions shows here.") }}<br>{% endif %}
+<div class="b-tools card">
+  <button class="btn primary" type="button" data-b="propose">{{ icon('refresh') }}Propose a week</button>
+  <label class="row" style="gap:6px"><span class="lbl">Add</span><select data-b="add-size" style="width:auto"><option value="40">40</option><option value="20">20</option><option value="10">10</option></select></label>
+  <button class="btn" type="button" data-b="add">{{ icon('plus') }}Raid</button>
+  <button class="btn ghost" type="button" data-b="weights" aria-expanded="false">{{ icon('cog') }}Weights</button>
+  <span class="grow"></span><span class="soft" data-b="status">{{ {'draft': 'Draft', 'published': 'As published', 'empty': 'Empty week'}[data.state] }}</span>
+  <button class="btn ghost" type="button" data-b="discard"{% if data.state != 'draft' %} hidden{% endif %}>Discard draft</button>
+  <button class="btn primary" type="button" data-b="publish">{{ icon('send') }}Publish</button>
+</div>
+<div class="b-weights card" hidden><div class="card-head"><h2>What counts how much</h2><span class="soft" data-b="live"></span></div>
+  <div class="grid g3" data-b="sliders"></div>
+  <p class="help">Move a slider and the proposal is worked out again at once, as long as you have not moved anybody by hand. The same sign-ups and weights always give the same week.</p></div>
+<div class="b-summary" data-b="summary"></div>
+<div class="b-board" data-b="board"></div>
+<div class="grid g2" style="margin-top:16px;align-items:start">
+  <section class="card"><div class="card-head"><h2>Bench</h2><select data-b="bench-night" style="width:auto" aria-label="Night"></select>
+    <select data-b="bench-role" style="width:auto" aria-label="Role"><option value="">Any role</option><option value="T">Tanks</option><option value="H">Healers</option><option value="D">Damage</option></select></div>
+    <div class="b-zone bench" data-zone="bench"></div><p class="help">Signed up and not seated. The seven marks are their week from Wednesday; a crown offers to lead.</p></section>
+  <section class="card"><h2>To look at</h2><ul class="list" data-b="issues"></ul></section>
+</div>
+<div class="b-picked" data-b="picked" hidden></div>
+<script type="application/json" id="builder-data">{{ data|tojson }}</script>
+{% endblock %}

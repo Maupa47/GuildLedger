@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block head %}<script src="/static/js/me.js?v={{ static_v }}" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Look and settings</h1><p>Signed in as <b>{{ user.name }}</b> · {{ LEVEL_NAMES[real_level] }}{% if chars %} · {% for ch in chars %}<span class="cc c-{{ ch.cls }}">{{ ch.name }}</span>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</p></div>
+<div class="grid g2">
+<form class="card" method="post" id="lookform">{{ m.csrf_input() }}<input type="hidden" name="act" value="look"><h2>Look</h2>
+  <div class="lookpick">{% for k, label, text in [('classic', 'Classic', 'Leather, parchment and gold, like the game.'), ('modern', 'Modern', 'Flat and calm, with your own colours.')] %}
+    <label class="lookcard lk-{{ k }}"><input type="radio" name="look" value="{{ k }}"{% if look == k %} checked{% endif %}><span><b>{{ label }}</b><small>{{ text }}</small><i></i></span></label>{% endfor %}</div>
+  <fieldset class="tintbox" id="tintbox"><legend class="lbl">Modern: your own colours</legend>
+    <div class="tintrow"><label class="check" style="margin:0"><input type="checkbox" name="own_base" value="1"{% if user.base %} checked{% endif %}><span>Main colour</span></label><input type="color" name="base" value="{{ user.base or modern.bg }}" aria-label="Main colour">
+      <label class="check" style="margin:0"><input type="checkbox" name="own_accent" value="1"{% if user.accent %} checked{% endif %}><span>Accent</span></label><input type="color" name="accent" value="{{ user.accent or modern.gold }}" aria-label="Accent colour"></div>
+    <p class="help">Worked out as the addon does it: the main colour tints the dark background, the accent is brightened until it is readable. The same two colours give the same look in the game window (Settings → Look).</p></fieldset>
+  <label class="check"><input type="checkbox" name="calm" value="1"{% if calm %} checked{% endif %}><span>Less movement (no embers, no page transitions)</span></label>
+  <button class="btn primary">{{ icon('check') }}Save my look</button></form>
+<form class="card" method="post" id="privacy">{{ m.csrf_input() }}<input type="hidden" name="act" value="privacy"><h2>Privacy</h2>
+  <label class="check"><input type="checkbox" name="hide_feed" value="1"{% if user.hide_feed %} checked{% endif %}><span>Do not show me in the guild feed<br><small class="soft">Your joins, promotions and loot stay out of "In the guild". The roster and loot history still list your characters.</small></span></label>
+  <div class="field"><span class="lbl">Birthday (optional, day and month only)</span><div class="row" style="flex-wrap:nowrap"><select name="bd" aria-label="Day"><option value="0">–</option>{% for d in range(1, 32) %}<option value="{{ d }}"{% if bd == d %} selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+    <select name="bm" aria-label="Month"><option value="0">–</option>{% for mo in ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] %}<option value="{{ loop.index }}"{% if bm == loop.index %} selected{% endif %}>{{ mo }}</option>{% endfor %}</select></div>
+    <div class="help">Shown to members on that day only. Leave it empty and nothing is shown.</div></div>
+  <button class="btn">Save</button><p class="help" style="margin-top:12px"><a href="/privacy">What the website knows about you</a></p></form>
+<form class="card" method="post" id="notify">{{ m.csrf_input() }}<input type="hidden" name="act" value="notify"><h2>Notifications</h2><p class="soft">Tell me in the bell when:</p>
+  {% for k, label in kinds %}{% if k != 'approval' or level >= OFFICER %}<label class="check"><input type="checkbox" name="n_{{ k }}" value="1"{% if prefs.get(k, True) %} checked{% endif %}><span>{{ label }}</span></label>{% endif %}{% endfor %}
+  <hr><label class="check"><input type="checkbox" name="n_dm" value="1"{% if prefs.get('dm', True) %} checked{% endif %}><span>Also as a Discord message from our bot{% if not on('dm_notifications') %}<br><small class="soft">Comes with the bot round; your choice is kept until then.</small>{% endif %}</span></label>
+  <button class="btn">Save</button></form>
+<section class="card" id="calendar"><h2>Calendar address</h2><p class="soft">Your raids and the guild's events in your phone's calendar, kept up to date by itself.</p>
+  <p><a class="btn" href="webcal://{{ cfg.base_url.split('://')[1] }}/calendar/{{ user.cal_key }}.ics">{{ icon('calendar') }}Subscribe</a> <button class="btn ghost" type="button" data-copy="{{ cfg.base_url }}/calendar/{{ user.cal_key }}.ics">Copy the address</button></p>
+  <form method="post">{{ m.csrf_input() }}<button class="btn sm ghost" name="act" value="calkey" data-confirm="Make a new address? The old one stops working.">Make a new address</button></form></section>
+<section class="card" id="browsers"><h2>Signed-in browsers</h2><ul class="list">{% for s in sessions %}<li><span class="grow">{{ (s.ua or 'Unknown browser')[:70] }}<br><small class="dim">signed in {{ s.created|ago }} · used {{ s.seen|ago }}</small></span>{% if s.hash == here %}<span class="chip ok">this one</span>{% endif %}</li>{% endfor %}</ul>
+  {% if sessions|length > 1 %}<form method="post">{{ m.csrf_input() }}<button class="btn sm" name="act" value="signout_others">Sign out all others</button></form>{% endif %}</section>
+<section class="card"><h2>Language</h2><select disabled aria-label="Language"><option>English</option></select><p class="help">The website starts in English. It is built so that the addon's other languages can follow.</p></section>
+</div>
+{% endblock %}

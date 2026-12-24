@@ -1,0 +1,13 @@
+[Unit]
+Description=Amazing guild website: daily backup of web.db
+
+[Service]
+Type=oneshot
+User=guildledger
+Group=guildledger
+ExecStart=/opt/guildledger/web-venv/bin/python -m amazing_web --config /etc/guildledger/web.toml backup --dir /var/lib/guildledger/backups --keep-days 14
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/guildledger
+PrivateTmp=yes
+ProtectHome=yes

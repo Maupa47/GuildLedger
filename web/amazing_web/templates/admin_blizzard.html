@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><a class="soft" href="/admin">{{ icon('left', 's') }} Admin</a><h1>Blizzard check</h1></div>
+  <p>Asks Blizzard for one character and the guild roster and shows the answers as they came. Use it once after the key is in <code>web.toml</code>; when "Character", "Gear" and "Picture" answer 200, switch on "Character pictures and gear from Blizzard".</p></div>
+{% if not ready %}<div class="note warn">{{ icon('alert') }}<div>No Blizzard key is set. The deploy script asks for the client id and the secret and writes them into <code>/etc/guildledger/web.toml</code> on the server.</div></div>
+{% else %}<form method="post" class="row card">{{ m.csrf_input() }}<input type="text" name="name" placeholder="A character's name, as on the armory" required style="flex:1" value="{{ result.name if result else '' }}"><button class="btn primary">{{ icon('refresh') }}Ask Blizzard</button>
+  <small class="soft">{{ cached.n or 0 }} answers kept, {{ cached.ok or 0 }} good</small></form>{% endif %}
+{% if result %}
+<section class="card" style="margin-top:16px"><h2>What the website made of it</h2>
+  {% if result.parsed.ok %}<p><span class="chip ok">Character found</span> {{ result.parsed.profile }}</p><p class="soft">{{ result.parsed.gear|length }} gear slots read · pictures: {{ result.parsed.media.keys()|join(', ') or 'none' }}</p>
+  {% else %}<p><span class="chip bad">No character</span> Blizzard answered {{ result.parsed.status or 'not at all (no connection or no token)' }}.</p>{% endif %}</section>
+{% for call in result.calls %}<section class="card" style="margin-top:12px"><div class="card-head"><h2>{{ call.label }}</h2><span class="chip {{ 'ok' if call.status == 200 else 'bad' }}">{{ call.status or 'no answer' }}</span></div>
+  <code class="soft">{{ call.path }}</code>{% if call.raw %}<pre class="raw">{{ call.raw }}</pre>{% endif %}</section>{% endfor %}
+<p class="help">If a status is not 200, copy this page's text to Claude: the paths or the parsing are then corrected to what Blizzard really sends.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% set title = "Not for this account yet" %}
+{% block content %}
+<div class="card orn" style="max-width:640px;margin:6vh auto">
+  <h1>{{ icon('shield', 'l') }} This page needs: {{ LEVEL_NAMES[need] }}</h1>
+  <p>You are signed in as <b>{{ user.name }}</b> ({{ LEVEL_NAMES[level] }}).</p>
+  {% if level < MEMBER %}
+  <p>The website does not know a character of yours yet. Two steps, both in our Discord:</p>
+  <ol><li>Open the <b>sign-up</b> channel and name your character.</li>
+  <li>Link it in game: type <code>/link</code> in Discord, then the code it gives you in game with <code>/gl link CODE</code>.</li></ol>
+  <p class="soft">The link reaches the website with the next upload of an officer's collector, usually within a few hours.</p>
+  {% elif level < VERIFIED %}
+  <p>Your character is named but not linked in game yet: type <code>/link</code> in our Discord and follow the two lines it shows.</p>
+  {% else %}
+  <p class="soft">This part is for {{ LEVEL_NAMES[need]|lower }}s. If you think you should see it, ask an officer.</p>
+  {% endif %}
+  <p class="row"><a class="btn" href="{{ '/home' if level >= GUEST else '/' }}">Back</a>{% if cfg.discord_invite %}<a class="btn ghost" href="{{ cfg.discord_invite }}" rel="noopener">Open Discord</a>{% endif %}</p>
+</div>
+{% endblock %}

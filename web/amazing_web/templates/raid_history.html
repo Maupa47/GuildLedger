@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>Raid history</h1><span class="grow"></span>
+  <form method="get"><select name="instance" data-auto aria-label="Raid"><option value="">All raids</option>{% for i, n in names %}<option value="{{ i }}"{% if inst == i %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></form></div>
+<nav class="tabs"><a href="/raids">This week</a><a href="/raids/history" aria-current="page">History</a></nav>
+<div class="grid g4" style="margin-bottom:16px">{% for i in progress %}<a class="card trophy{% if i.down == i.total %} cleared{% endif %}" href="?instance={{ i.id }}" style="color:inherit;text-decoration:none">
+  <h3>{{ i.name }}</h3><div class="row"><span class="stat grow"><b>{{ i.down }}/{{ i.total }}</b></span><span class="soft">{{ i.nights }} nights</span></div><div class="bar" style="margin-top:8px"><i style="width:{{ (100 * i.down / i.total)|round|int }}%"></i></div></a>{% endfor %}</div>
+<section class="card flush">{% if rows %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Raid</th><th>When</th><th class="n">Bosses</th><th class="n hide-s">Players</th><th class="hide-s"></th></tr></thead><tbody>
+{% for r in rows %}<tr{% if r.was_there %} class="me"{% endif %}><td><a href="/raids/{{ r.id|urlencode }}"><b>{{ r.name }}</b></a>{% if r.size %} <small class="dim">{{ r.size }}</small>{% endif %}</td>
+  <td class="soft nowrap">{{ r.start_ts|when('f') }}</td><td class="n">{{ r.kills }}/{{ r.bosses|length }}</td><td class="n hide-s">{{ r.players|length }}</td>
+  <td class="hide-s">{% if r.was_there %}<span class="chip gold">you were there</span>{% endif %}{% if not r.guild_raid %}<span class="chip">not a guild raid</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ m.empty('sword', 'No raid on record yet', "Raids appear after an officer's collector uploads them.") }}{% endif %}</section>
+{% endblock %}

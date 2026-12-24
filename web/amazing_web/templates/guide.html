@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block head %}<script src="/static/js/guide.js?v={{ static_v }}" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head"><div><a class="soft" href="/guides">{{ icon('left', 's') }} Guides</a><h1>{{ g.title }}</h1></div><span class="grow"></span>
+  {% if not g.published %}<span class="chip warn">Draft: only raid leads and officers see it</span>{% endif %}
+  {% if level >= LEAD %}<a class="btn" href="/guides/{{ g.slug }}/edit">{{ icon('edit') }}Edit</a>{% endif %}
+  {% if g.summary %}<p>{{ g.summary }}</p>{% endif %}</div>
+<div class="cols guide">
+<article class="card prose" id="guide-body">{{ g.body|md }}
+  {% if not g.body %}<p class="soft">Nothing written yet.</p>{% endif %}
+  {% if videos %}<h2 id="videos">Videos</h2><div class="videos">{% for v in videos %}<figure><button class="yt" type="button" data-yt="{{ v.id }}" aria-label="Play the video{% if v.title %}: {{ v.title }}{% endif %}">
+    <img src="https://i.ytimg.com/vi/{{ v.id }}/hqdefault.jpg" alt="" loading="lazy">{{ icon('play', 'l') }}</button>{% if v.title %}<figcaption>{{ v.title }}</figcaption>{% endif %}</figure>{% endfor %}</div>
+  <p class="help">A video loads from YouTube only when you press play.</p>{% endif %}
+  <hr><small class="dim">Updated {{ g.updated|ago }}{% if g.updated_by %} by {{ g.updated_by }}{% endif %}</small>
+</article>
+<aside class="stack">
+  <nav class="card toc" id="toc" hidden><h2>On this page</h2><ul></ul></nav>
+  {% if prog %}<section class="card trophy{% if prog.down == prog.total %} cleared{% endif %}"><div class="card-head"><h2>Our progress</h2><span class="chip gold">{{ prog.down }}/{{ prog.total }}</span></div>
+    <div class="bar"><i style="width:{{ (100 * prog.down / prog.total)|round|int }}%"></i></div>
+    <ul class="bosses">{% for b in prog.bosses %}<li class="{{ 'down' if b.kills else '' }}">{{ icon('skull' if b.kills else 'clock', 's') }}{{ b.name }}{% if b.kills %}<small class="dim right">{{ b.kills }}×</small>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+  {% if links %}<section class="card"><h2>Go deeper</h2><div class="stack" style="--gap:8px">{% for l in links %}<a class="linkcard" href="{{ l.url }}" rel="noopener noreferrer" target="_blank"><b>{{ l.title }}</b><small>{{ l.site }} {{ icon('external', 's') }}</small></a>{% endfor %}</div></section>{% endif %}
+  {% if drops %}<section class="card"><h2>Loot we have seen here</h2>{% for boss, list in drops.items() %}<div class="lbl" style="margin-top:8px">{{ boss }}</div>{% for d in list[:8] %}<div>{{ m.item(d.item_id, d.name, d.quality) }}</div>{% endfor %}{% endfor %}</section>{% endif %}
+  {% if others %}<section class="card"><h2>More guides</h2><ul class="list">{% for o in others %}<li><a href="/guides/{{ o.slug }}">{{ o.title }}</a></li>{% endfor %}</ul></section>{% endif %}
+</aside>
+</div>
+{% endblock %}

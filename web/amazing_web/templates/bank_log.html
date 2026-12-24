@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><a class="soft" href="/bank">{{ icon('left', 's') }} Guild bank</a><h1>Bank ledger</h1></div><p>Officers only. The last 200 lines the addon read.</p></div>
+<section class="card flush">{% if rows %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>When</th><th>Who</th><th></th><th>What</th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="dim nowrap">{{ r.ts_utc|when('s') }}</td><td>{{ r.who or '?' }}</td><td><span class="chip {{ 'ok' if r.kind == 'deposit' else 'warn' }}">{{ r.kind }}</span></td>
+  <td>{% if r.item_id %}{{ m.item(r.item_id, r.item_name, r.quality, r.count or 0) }}{% elif r.copper %}{{ r.copper|gold }}{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ m.empty('vault', 'No ledger lines yet') }}{% endif %}</section>
+{% endblock %}

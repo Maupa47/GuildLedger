@@ -1,12 +1,13 @@
 # GuildLedger / Amazing Forever Guild Pack
 
-Guild tools for a WoW: Forever guild, made by Maupa. The project has **three parts**:
+Guild tools for a WoW: Forever guild, made by Maupa. The project has **four parts**:
 
 | Part | What it is | Who uses it | Code | Guide |
 |---|---|---|---|---|
 | **1. The addon pack** | Two in-game addons: **GuildLedger** (silent chat helper) and **Amazing Hub** (guild window, `/amazing`). Published on CurseForge as *Amazing Forever Guild Pack*. | every player | `addon/` | [docs/addon/README.md](docs/addon/README.md) |
 | **2. The collection system** | Turns what the addon sees into a permanent archive and Discord log: a **companion** program on officers' PCs and the **bot** on the server. Never public. | officers (collectors) and the admin | `companion/`, `bot/guildledger_bot/collection/` | officers: [companion/COLLECTOR.md](companion/COLLECTOR.md) · admin: [docs/collection/ADMIN.md](docs/collection/ADMIN.md) |
 | **3. The Discord community** | What members see and do in the guild's Discord: sign-up with a bot check, link their characters, nickname and roles, role menus, character lookups and a character forum. The same bot. | every Discord member; the admin sets it up | `bot/guildledger_bot/community/` | members: [docs/discord/MEMBERS.md](docs/discord/MEMBERS.md) · admin: [docs/discord/SERVER.md](docs/discord/SERVER.md) |
+| **4. The website** | `amazing-forever.com`: what the addon and the bot collect, for members in a browser, and what needs no game client: raid sign-up, roster builder, craft orders, guides, gallery. A second service on the bot's server; it only reads the archive. Built 2026-12-24, routes into the game and Discord follow. | every member; the admin deploys it | `web/` | members: [docs/web/MEMBERS.md](docs/web/MEMBERS.md) · admin and officers: [docs/web/ADMIN.md](docs/web/ADMIN.md) |
 
 ```
  PART 1: in the game (every player)       PART 2: outside the game (officers + server)       PART 3: Discord
@@ -40,11 +41,13 @@ collector upload.
 | `bot/guildledger_bot/collection/` | 2 | the bot's collection side: uploads, archive merge, log posts, collectors, monitoring, backups, loot |
 | `bot/guildledger_bot/community/` | 3 | the bot's community side: sign-up, link, `/setup`, roles and role menus, character forum, lookups |
 | `bot/` | 2+3 | `__main__.py`, `client.py`, `config.py`, `store.py` (shared), `config.example.toml`, server files in `bot/deploy/` |
+| `web/` | 4 | the guild website (`amazing_web`: Python, server-rendered; reads the archive, own data in `web.db`), its tests and server files in `web/deploy/`: [web/README.md](web/README.md) |
 | `shared/` | all | `schema.md`: data formats and ID/merge rules shared by addon, companion and bot; `catalog/`: the item and recipe catalog (generated) |
-| `tools/` | — | `install.ps1` (put the addons into the game), `package-collector.ps1` (build both zips), `deploy.ps1` (update the server), `build-catalog.py` (item database), `make-hub-art.py` (the hub's textures), `code-map.py` (`docs/dev/CODE_MAP.md`), `luacheck-baseline.py` (+ `luacheck-baseline.txt`: CI fails on a new luacheck warning), `compat-scan.py`, `compat_corpus.py`, `compat-collect.py`, `snapshot-addons.ps1` (other addons: `docs/dev/compat/`), `roster-sim/` (the raid planner in Python), `ui-preview/` (the hub's window as a picture without the game: [README](tools/ui-preview/README.md)) |
+| `tools/` | — | `install.ps1` (put the addons into the game), `package-collector.ps1` (build both zips), `deploy.ps1` (update the bot on the server), `deploy-web.ps1` (the website), `build-catalog.py` (item database), `make-hub-art.py` (the hub's textures), `code-map.py` (`docs/dev/CODE_MAP.md`), `luacheck-baseline.py` (+ `luacheck-baseline.txt`: CI fails on a new luacheck warning), `compat-scan.py`, `compat_corpus.py`, `compat-collect.py`, `snapshot-addons.ps1` (other addons: `docs/dev/compat/`), `roster-sim/` (the raid planner in Python), `ui-preview/` (the hub's window as a picture without the game: [README](tools/ui-preview/README.md)) |
 | `docs/addon/` | 1 | the player README and `RAID_GUIDE.md` (both shipped in the zip), CurseForge text and publishing |
 | `docs/collection/` | 2 | admin guide (the officer guide `COLLECTOR.md` is in `companion/`, it ships in every package) |
 | `docs/discord/` | 3 | the server admin guide (`SERVER.md`) and the members' guide (`MEMBERS.md`) |
+| `docs/web/` | 4 | the website's guides: `MEMBERS.md`, `ADMIN.md` (deploy, switches, what officers do there) |
 | `docs/dev/` | — | for development: every admin decision ([DECISIONS.md](docs/dev/DECISIONS.md), what holds today on top), what is open ([OPEN.md](docs/dev/OPEN.md)), measured game behaviour (`API_FINDINGS.md`), the specification (`SPEC_GUILDLEDGER.md`), open in-game checks by feature ([checks/](docs/dev/checks/README.md)), the 15-minute round (`SMOKE_TEST.md`), the other-addons reports ([compat/](docs/dev/compat/README.md)), history: finished plans, passed check rounds, the audits and how the hub differs from GuildOS (`archive/`) |
 | `STATUS.md` | — | what runs right now and what is next |
 | `CLAUDE.md`, `.claude/` | — | rules for Claude Code: a short overview, topic rules by path, settings, the Lua check hook, skills for repeated jobs (`.claude/skills/`) |
@@ -58,12 +61,15 @@ the real files are git-ignored because they hold secrets.
 |---|---|---|
 | (made by the bot) | `config.toml` in the officer's package | nobody: `/collector invite` in Discord builds it ([ADMIN.md](docs/collection/ADMIN.md) section 3); by hand: copy `companion/config.example.toml` |
 | `bot/config.example.toml` | `bot/config.toml` (sent to the server with `deploy.ps1 -UpdateConfig`) | the admin ([ADMIN.md](docs/collection/ADMIN.md)) |
+| `web/deploy/web.example.toml` | `/etc/guildledger/web.toml` on the server (written by `deploy-web.ps1 -FirstTime` from your answers; never in the repository) | the admin ([ADMIN.md](docs/web/ADMIN.md)) |
 
 ## Building and testing
 
 ```
 pip install pytest lupa discord.py
-python -m pytest addon/tests companion/tests bot/tests tools/tests
+pip install -e web                                                        # the website's packages
+python -m pytest addon/tests companion/tests bot/tests tools/tests web/tests
+python -m amazing_web demo .demo-site                                     # (in web/) the website on a made-up guild
 powershell -ExecutionPolicy Bypass -File .\tools\install.ps1 -Copy           # the addons into the game
 python tools/ui-preview/preview.py roster                                 # a tab as a picture, no game
 powershell -ExecutionPolicy Bypass -File .\tools\package-collector.ps1   # dist\ zips

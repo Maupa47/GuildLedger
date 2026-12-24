@@ -1,0 +1,90 @@
+{% import "macros.html" as m with context %}
+<!doctype html>
+<html lang="{{ (user.lang if user else 'en') }}" data-look="{{ look }}"{% if look_style %} style="{{ look_style }}"{% endif %}{% if calm %} class="calm"{% endif %}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}{{ title|default('Amazing') }}{% endblock %} · {{ cfg.guild_name }}</title>
+<meta name="theme-color" content="{{ '#100f16' if look == 'modern' else '#14110e' }}">
+<meta name="csrf" content="{{ csrf }}">
+<link rel="icon" href="/static/img/crest.svg?v={{ static_v }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/img/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/static/fonts/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/base.css?v={{ static_v }}">
+<link rel="stylesheet" href="/static/css/parts.css?v={{ static_v }}">
+<script src="/static/js/app.js?v={{ static_v }}" defer></script>
+{% if on('wowhead') and user %}<script src="/static/js/wowhead.js?v={{ static_v }}" defer></script>
+<script src="https://wow.zamimg.com/js/tooltips.js" defer></script>{% endif %}
+{% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{{ 'app' if user and level >= GUEST else 'bare' }}{% endblock %}">
+<a class="skip" href="#main">Skip to the content</a>
+{% set nav = [
+  ('/home', 'home', 'Home', GUEST), ('/raids', 'sword', 'Raids', GUEST), ('/roster', 'users', 'Roster', VERIFIED),
+  ('/loot', 'gem', 'Loot', GUEST), ('/crafts', 'hammer', 'Crafts', VERIFIED), ('/bank', 'vault', 'Bank', VERIFIED),
+  ('/calendar', 'calendar', 'Calendar', GUEST), ('/guides', 'book', 'Guides', GUEST), ('/gallery', 'image', 'Gallery', VERIFIED),
+  ('/hall', 'trophy', 'Hall of fame', VERIFIED), ('/feed', 'activity', 'Feed', VERIFIED), ('/discord', 'chat', 'Discord', VERIFIED)] %}
+{% set in_app = user and level >= GUEST %}
+<header class="top">
+  <a class="brand" href="{{ '/home' if in_app else '/' }}"><img src="/static/img/crest.svg?v={{ static_v }}" alt=""><b>{{ cfg.guild_name|upper }}</b></a>
+  <span class="grow"></span>
+  {% if in_app %}
+  <button class="search-btn" type="button" data-palette aria-label="Search">{{ icon('search', 's') }}<span>Search</span><kbd>Ctrl K</kbd></button>
+  <a class="icon-btn" href="/notifications" aria-label="Notifications">{{ icon('bell') }}<span class="dot" data-unread{% if not unread %} hidden{% endif %}>{{ unread }}</span></a>
+  {% endif %}
+  {% if user %}
+  <button class="icon-btn" type="button" data-menu="usermenu" aria-label="Your menu" aria-expanded="false">
+    {% if user.avatar %}<img class="avatar" src="https://cdn.discordapp.com/avatars/{{ user.id }}/{{ user.avatar }}.png?size=64" alt="" loading="lazy">
+    {% else %}{{ m.avatar(c.name, main.cls if main else '') }}{% endif %}</button>
+  <div class="menu" id="usermenu" hidden>
+    <div class="who"><b class="cc c-{{ main.cls if main else '' }}">{{ c.name }}</b><br><small>{{ LEVEL_NAMES[level] }}{% if level != real_level %} (viewing as){% endif %}</small></div>
+    {% if main and level >= VERIFIED %}<a href="/c/{{ main.name|urlencode }}">{{ icon('user') }}My character</a>{% endif %}
+    {% if level >= GUEST %}<a href="/me">{{ icon('cog') }}Look and settings</a>{% endif %}
+    {% if level >= OFFICER %}<a href="/officer">{{ icon('shield') }}Officers</a>{% endif %}
+    {% if level >= ADMIN %}<a href="/admin">{{ icon('crown') }}Admin</a>{% endif %}
+    <form method="post" action="/auth/logout">{{ m.csrf_input() }}<button type="submit">{{ icon('logout') }}Sign out</button></form>
+  </div>
+  {% else %}
+  <a class="btn sm" href="/signin">Sign in</a>
+  {% endif %}
+</header>
+{% if user and level != real_level %}
+<form class="viewas" method="post" action="/auth/view-as">{{ m.csrf_input() }}{{ icon('eye', 's') }}
+  <span>You see the site as <b>{{ LEVEL_NAMES[level] }}</b>.</span><input type="hidden" name="level" value="6"><input type="hidden" name="back" value="{{ path }}">
+  <button class="btn sm" type="submit">Back to admin</button></form>
+{% endif %}
+{% if in_app %}
+<nav class="rail" id="rail" aria-label="Main">
+  {% for href, ico, label, need in nav if level >= need %}
+  <a href="{{ href }}"{% if path == href or path.startswith(href + '/') %} aria-current="page"{% endif %}>{{ icon(ico) }}<span>{{ label }}</span></a>
+  {% endfor %}
+  {% if level >= OFFICER %}<div class="sep lbl">Leadership</div>
+  <a href="/officer"{% if path.startswith('/officer') %} aria-current="page"{% endif %}>{{ icon('shield') }}<span>Officers</span></a>{% endif %}
+  {% if level >= ADMIN %}<a href="/admin"{% if path.startswith('/admin') %} aria-current="page"{% endif %}>{{ icon('crown') }}<span>Admin</span></a>{% endif %}
+</nav>
+<nav class="tabbar" aria-label="Quick">
+  <a href="/home"{% if path == '/home' %} aria-current="page"{% endif %}>{{ icon('home') }}Home</a>
+  <a href="/raids"{% if path.startswith('/raids') %} aria-current="page"{% endif %}>{{ icon('sword') }}Raids</a>
+  <a href="/loot"{% if path.startswith('/loot') %} aria-current="page"{% endif %}>{{ icon('gem') }}Loot</a>
+  {% if level >= VERIFIED %}<a href="/roster"{% if path.startswith('/roster') %} aria-current="page"{% endif %}>{{ icon('users') }}Roster</a>
+  {% else %}<a href="/guides"{% if path.startswith('/guides') %} aria-current="page"{% endif %}>{{ icon('book') }}Guides</a>{% endif %}
+  <button type="button" data-rail aria-expanded="false" aria-controls="rail">{{ icon('more') }}More</button>
+</nav>
+{% endif %}
+<div class="shell">
+<main id="main">
+{% block content %}{% endblock %}
+<footer class="foot"><span>{{ cfg.guild_name }} · World of Warcraft: Forever · EU</span><a href="/privacy">Privacy</a>
+  {% if not in_app %}<a href="/join">Join us</a>{% endif %}<span class="grow"></span><span>Times are shown in your own time zone.</span></footer>
+</main>
+</div>
+{% if flash %}<div class="toast {{ flash.kind }}" role="status">{{ flash.text }}</div>{% endif %}
+{% if in_app %}
+<dialog class="palette" id="palette" aria-label="Search">
+  <input type="search" placeholder="Search members, items, recipes, guides, pages…" autocomplete="off" spellcheck="false">
+  <ul></ul><div class="hint">↑ ↓ to move · Enter to open · Esc to close</div>
+</dialog>
+{% endif %}
+</body>
+</html>

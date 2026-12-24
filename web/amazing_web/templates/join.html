@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="card orn" method="post" style="max-width:640px;margin:3vh auto">
+  {{ m.csrf_input() }}
+  <h1>Join {{ cfg.guild_name }}</h1>
+  <p class="soft">A few lines are enough. An officer reads this and gets back to you, usually in Discord.</p>
+  <div class="grid g2">
+    <label class="field"><span class="lbl">Character name</span><input type="text" name="name" required maxlength="40" autocomplete="off"></label>
+    <label class="field"><span class="lbl">Class</span><input type="text" name="cls" maxlength="30"></label>
+    <label class="field"><span class="lbl">Role you like</span><select name="role"><option></option><option>Tank</option><option>Healer</option><option>Damage</option></select></label>
+    <label class="field"><span class="lbl">Your Discord name</span><input type="text" name="discord" maxlength="60" placeholder="so we can reach you"></label>
+  </div>
+  <label class="field"><span class="lbl">What are you looking for?</span><textarea name="about" maxlength="1500"></textarea></label>
+  <label class="field"><span class="lbl">Raid experience (optional)</span><textarea name="exp" maxlength="800" style="min-height:70px"></textarea></label>
+  <label class="sr" aria-hidden="true">Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+  <p class="help">We keep what you write here until an officer has answered, and show it to officers only. <a href="/privacy">Privacy</a></p>
+  <button class="btn primary" type="submit">{{ icon('send') }}Send</button>
+</form>
+{% endblock %}

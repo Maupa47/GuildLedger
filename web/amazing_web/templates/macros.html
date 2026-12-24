@@ -1,0 +1,22 @@
+{% macro who(name, cls="", link=True) -%}
+{% if link %}<a class="cc c-{{ cls }}" href="/c/{{ name|urlencode }}">{{ name }}</a>{% else %}<span class="cc c-{{ cls }}">{{ name }}</span>{% endif %}
+{%- endmacro %}
+{% macro avatar(name, cls="", size="") -%}
+<span class="avatar {{ size }} c-{{ cls }}" aria-hidden="true">{{ name|initials }}</span>
+{%- endmacro %}
+{% macro item(id, name=None, quality=None, count=0) -%}
+<a class="item q-{{ (quality if quality is not none else item_quality(id))|qual }}" href="/item/{{ id }}" data-item="{{ id }}" data-wowhead="item={{ id }}&amp;domain=forever">{{ name or item_name(id) }}</a>{% if count and count > 1 %}<span class="soft"> ×{{ count }}</span>{% endif %}
+{%- endmacro %}
+{% macro empty(ico, title, text="") -%}
+<div class="empty">{{ icon(ico) }}<b>{{ title }}</b>{{ text }}</div>
+{%- endmacro %}
+{% macro csrf_input() -%}<input type="hidden" name="csrf" value="{{ csrf }}">{%- endmacro %}
+{% macro role(r) -%}
+<span class="role role-{{ r }}" title="{{ {'T': 'Tank', 'H': 'Healer', 'D': 'Damage'}.get(r, r) }}">{{ icon({'T': 'tank', 'H': 'heal', 'D': 'dmg'}.get(r, 'dmg'), 's') }}</span>
+{%- endmacro %}
+{% macro waits(text) -%}
+<div class="note">{{ icon('info') }}<div>{{ text }}</div></div>
+{%- endmacro %}
+{% macro state_chip(s) -%}
+<span class="chip st-{{ s }}">{{ {'W': 'Want', 'C': 'Can', 'B': 'Backup', 'N': 'No'}.get(s, s) }}</span>
+{%- endmacro %}

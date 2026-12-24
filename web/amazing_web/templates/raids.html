@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>Raids</h1><span class="grow"></span>
+  {% if level >= LEAD and on('builder') %}<a class="btn" href="/raids/builder?week={{ week }}">{{ icon('edit') }}Roster builder</a>{% endif %}
+  {% if on('signup_web') %}<a class="btn {{ 'primary' if signup.state in ('none', 'stale') else '' }}" href="/raids/signup">{{ 'Sign up' if signup.state == 'none' else 'My sign-up' }}</a>{% endif %}
+  <p>The raid week runs Wednesday to Tuesday and is normally published on Friday. A raid's roster shows to those seated in it.</p></div>
+<nav class="tabs">{% for w, day, has in weeks %}<a href="/raids?week={{ w }}"{% if w == week %} aria-current="page"{% endif %}>{{ 'This week' if w == this_week else 'Last week' if w == this_week - 1 else 'Next week' if w == this_week + 1 else 'Week of ' ~ day.strftime('%d.%m.') }}{% if not has %} <small class="dim">·</small>{% endif %}</a>{% endfor %}
+  {% if level >= VERIFIED %}<a href="/raids/history">History</a>{% endif %}</nav>
+{% if draft %}<div class="note warn" style="margin-bottom:16px">{{ icon('edit') }}<div>There is an unpublished draft for this week (saved {{ draft.at|ago }} by {{ draft.by }}). <a href="/raids/builder?week={{ week }}">Open the builder</a></div></div>{% endif %}
+{% if not view or not view.raids %}
+<section class="card orn">{{ m.empty('sword', 'Nothing published for the week of ' ~ first.strftime('%d.%m.%Y'), 'Sign up and you are in the planner. Officers publish normally on Friday.') }}</section>
+{% else %}
+<p class="soft">Published {{ view.at|ago }}{% if view.by %} by {{ view.by }}{% endif %}{% if view.src == 'web' %} on the website{% else %} in game{% endif %} · revision {{ view.rev }}</p>
+<div class="raid-grid">
+{% for r in view.raids %}
+<section class="card raid{% if r.me %} mine{% endif %}{% if r.start + 10800 < now_ts %} past{% endif %}" id="r-{{ r.id }}">
+  <div class="card-head"><h2>{{ r.title }}</h2>{% if r.me %}<span class="chip gold">{{ icon('star', 's') }}Your raid</span>{% endif %}</div>
+  <div class="row nr"><div class="grow"><div class="big">{{ r.start|when('D') }}</div><div class="soft">{{ r.start|when('t') }}{% if r.names %} · lead: {{ r.lead or 'not named yet' }}{% endif %}</div></div>
+    {% if r.start > now_ts and r.start - now_ts < 172800 %}<div class="countdown" data-countdown="{{ r.start }}"></div>{% endif %}</div>
+  <div class="row" style="margin:12px 0 4px">{% for code, label, seats in r.by_role %}<span class="chip">{{ m.role(code) }}{{ seats|selectattr('a', 'ne', 'no')|list|length }} {{ label }}</span>{% endfor %}
+    <span class="chip {{ 'ok' if not r.open else 'warn' }}">{{ r.seated }}/{{ r.size }}{% if r.open %} · {{ r.open }} open{% endif %}</span></div>
+  <div class="bar"><i style="width:{{ (100 * r.seated / (r.size or 1))|round|int }}%"></i></div>
+  {% if r.me %}
+  <form class="row answer" method="post" action="/raids/answer">{{ m.csrf_input() }}<input type="hidden" name="week" value="{{ week }}"><input type="hidden" name="raid" value="{{ r.id }}"><input type="hidden" name="back" value="/raids?week={{ week }}">
+    <span class="soft">Your seat: {{ m.role(r.me.r) }}</span>
+    {% if r.me.a == 'yes' %}<span class="chip ok">{{ icon('check', 's') }}I'll be there</span><button class="btn sm ghost" name="a" value="no">Can't make it after all</button>
+    {% elif r.me.a == 'no' %}<span class="chip bad">{{ icon('x', 's') }}Can't make it</span><button class="btn sm ghost" name="a" value="yes">I can come after all</button>
+    {% else %}<button class="btn primary sm" name="a" value="yes">{{ icon('check', 's') }}I'll be there</button><button class="btn sm" name="a" value="no">Can't make it</button>{% endif %}
+  </form>{% endif %}
+  {% if r.names %}
+  <details class="seats"{% if r.me %} open{% endif %}><summary>Roster{% if level >= LEAD %} · {{ r.yes }} confirmed, {{ r.no }} out{% endif %}</summary>
+    {% for code, label, seats in r.by_role %}{% if seats %}<div class="lbl" style="margin-top:10px">{{ label }} ({{ seats|length }})</div>
+    <div class="seatgrid">{% for s in seats %}<a class="seat c-{{ s.cls }}{% if s.a %} a-{{ s.a }}{% endif %}{% if s.mine %} me{% endif %}" href="/c/{{ s.name|urlencode }}"><span class="cc">{{ s.name }}</span>{% if s.a == 'yes' %}{{ icon('check', 's') }}{% elif s.a == 'no' %}{{ icon('x', 's') }}{% endif %}</a>{% endfor %}</div>{% endif %}{% endfor %}
+  </details>
+  {% else %}<p class="help" style="margin-top:12px">You are not seated in this raid, so its roster stays with its raiders.</p>{% endif %}
+</section>
+{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

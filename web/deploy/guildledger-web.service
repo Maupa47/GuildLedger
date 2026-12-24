@@ -1,0 +1,30 @@
+[Unit]
+Description=Amazing guild website (reads the GuildLedger archive, keeps its own data beside it)
+Wants=network-online.target
+After=network-online.target guildledger-bot.service
+
+[Service]
+Type=simple
+User=guildledger
+Group=guildledger
+WorkingDirectory=/var/lib/guildledger
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/guildledger/web-venv/bin/python -m amazing_web --config /etc/guildledger/web.toml serve
+Restart=always
+RestartSec=5
+
+# Hardening (as the bot's unit). The website listens on 127.0.0.1 only: Caddy is the door to the internet.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/guildledger
+PrivateTmp=yes
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryMax=600M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card orn" style="max-width:640px;margin:5vh auto"><h1>Sign-in link{% if name %} for {{ name }}{% endif %}</h1>
+  <p>Send this to the member in a private message. It works <b>once</b> and for <b>15 minutes</b>. It is shown only now.</p>
+  <div class="row"><input type="text" readonly value="{{ url }}" style="flex:1" aria-label="Link"><button class="btn primary" type="button" data-copy="{{ url }}">Copy</button></div>
+  <p style="margin-top:14px"><a class="btn ghost" href="/admin">Back</a></p></section>
+{% endblock %}

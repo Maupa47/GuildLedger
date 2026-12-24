@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>Guides</h1><span class="grow"></span>{% if level >= LEAD %}<button class="btn primary" type="button" data-open="newguide">{{ icon('plus') }}New guide</button>{% endif %}
+  <p>Written by our raid leads and officers in our own words, with videos and links to the sites that go deeper.</p></div>
+{% set groups = [('general', 'Start here', 'book'), ('raid', 'Raids', 'sword'), ('class', 'Classes and roles', 'users'), ('other', 'More', 'star')] %}
+{% for kind, label, ico in groups %}{% set list = rows|selectattr('kind', 'equalto', kind)|list if kind != 'other' else rows|rejectattr('kind', 'in', ['general', 'raid', 'class'])|list %}
+{% if list or (kind == 'raid' and todo) %}<h2 style="margin-top:22px">{{ icon(ico) }} {{ label }}</h2>
+<div class="grid g3">{% for g in list %}<a class="card guide-card{% if not g.published %} draft{% endif %}" href="/guides/{{ g.slug }}">
+  <h3>{{ g.title }}</h3><p class="soft">{{ g.summary or '' }}</p>
+  <small class="dim">{% if not g.published %}<span class="chip warn">Draft</span> {% endif %}{% if g.instance_id in raided %}<span class="chip gold">{{ raided[g.instance_id].down }}/{{ raided[g.instance_id].total }} down</span> {% endif %}updated {{ g.updated|ago }}{% if g.updated_by %} by {{ g.updated_by }}{% endif %}</small></a>{% endfor %}
+  {% if kind == 'raid' %}{% for i in todo %}<form class="card guide-card todo" method="post">{{ m.csrf_input() }}<input type="hidden" name="instance" value="{{ i.id }}">
+    <h3>{{ i.name }}</h3><p class="soft">{{ i.bosses|length }} bosses{% if i.id in raided %} · we raid this{% endif %}. No guide yet.</p><button class="btn sm">{{ icon('plus', 's') }}Start this guide</button></form>{% endfor %}{% endif %}
+</div>{% endif %}{% endfor %}
+{% if level >= LEAD %}<dialog id="newguide"><form method="post" class="card" style="border:0">{{ m.csrf_input() }}<h2>New guide</h2>
+  <label class="field"><span class="lbl">Title</span><input type="text" name="title" required maxlength="80"></label>
+  <label class="field"><span class="lbl">Shelf</span><select name="kind"><option value="general">Start here</option><option value="raid">Raids</option><option value="class">Classes and roles</option><option value="more">More</option></select></label>
+  <div class="row"><button class="btn primary">Create and write</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form></dialog>{% endif %}
+{% endblock %}

@@ -152,6 +152,20 @@ had open and this file did not list:
 | The list and the item card's rolls show only raids this PC was in; nothing is shared between PCs (admin's choice) | known limit |
 | luacheck did not run on this PC; CI runs it on the pull request | tools/luacheck-baseline.py |
 
+## 15. The website (built 2026-12-24, not deployed)
+
+Spec: `docs/dev/WEB_SPEC.md`. Checks: `docs/dev/checks/web.md` round W1 (after the first deploy; no game needed).
+
+| Open | Why | How it closes |
+|---|---|---|
+| Blizzard's answers for Forever (character, gear, picture) | the build machine cannot reach Blizzard; paths and namespace `profile-forever-eu` are the documented ones, the parsing takes what it finds | W8 on the server (Admin > Blizzard check); then switch `blizzard` on |
+| The server's Caddyfile | it is not in the repository; `web/deploy/caddy_site.py` changes the guild's site block only when it merely serves files, and puts the old file back if Caddy refuses | W1; by hand with the lines the setup prints otherwise |
+| `tools/deploy-web.ps1` on Windows | written and read, its settings replacements are tested as expressions (`web/tests/test_deploy.py`), but it never ran: no PowerShell on the build machine | W1 |
+| Python version on the server (Ubuntu 26.04) with the website's packages | installed and tested here on 3.13 | W1's "check" lines |
+| Routes into the game and Discord (sign-ups, plans, wishes, Discord mirror, messages, raid channels) | not built: switches in `/admin`, off | `docs/dev/WEB_ROUND_BOT.md`, then `docs/dev/WEB_ROUND_ADDON.md` |
+| The website's planner against the hub's Propose | the website uses `tools/roster-sim/solver.py`, which does not know raid hours (`h`) or competitive/relaxed (`m`) | addon round, A4 |
+| Left out of the build | push, 3D, auction prices, roster from Blizzard, Discord gallery import, heat map, raid briefing, points changes by officers, languages | `WEB_SPEC.md` 12; each on the admin's word |
+
 ## Cleanup leftovers
 
 Things a cleanup phase left on purpose, with the reason (`docs/dev/archive/cleanup-instructions.md` section 5 item 8).

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "_feed.html" as fd with context %}
+{% block content %}
+<div class="page-head"><h1>Hello, <span class="cc c-{{ main.cls if main else '' }}">{{ c.name }}</span></h1>
+  {% if birthdays %}<p>{{ icon('star', 's') }} Birthday today: {{ birthdays|join(', ') }}. Say something nice.</p>{% endif %}</div>
+{% if level == GUEST %}<div class="note" style="margin-bottom:16px">{{ icon('info') }}<div>You are here as a <b>raid guest</b>: you see your sign-up, your seats, your points and the guides.</div></div>{% endif %}
+{% if level == MEMBER %}<div class="note warn" style="margin-bottom:16px">{{ icon('alert') }}<div>Your character is named but not linked in game yet. Type <code>/link</code> in our Discord and follow the two lines it shows: then the roster, your points and the rest open up.</div></div>{% endif %}
+<div class="cols">
+<div class="stack">
+  <section class="card orn next-raid">
+    {% if seats %}{% set r = seats[0] %}
+    <div class="card-head"><h2>Your next raid</h2><a href="/raids">All raids {{ icon('right', 's') }}</a></div>
+    <div class="row nr">
+      <div class="grow"><div class="big">{{ r.title }}</div><div class="soft">{{ r.start|when('f') }} · your seat: {{ m.role(r.me.r) }} {{ {'T': 'Tank', 'H': 'Healer', 'D': 'Damage'}[r.me.r] }}</div></div>
+      <div class="countdown" data-countdown="{{ r.start }}" data-done="It has started"></div>
+    </div>
+    <form class="row answer" method="post" action="/raids/answer">{{ m.csrf_input() }}<input type="hidden" name="week" value="{{ r.week }}"><input type="hidden" name="raid" value="{{ r.id }}">
+      {% if r.me.a == 'yes' %}<span class="chip ok">{{ icon('check', 's') }}You said: I'll be there</span><button class="btn sm ghost" name="a" value="no">Can't make it after all</button>
+      {% elif r.me.a == 'no' %}<span class="chip bad">{{ icon('x', 's') }}You said: can't make it</span><button class="btn sm ghost" name="a" value="yes">I can come after all</button>
+      {% else %}<button class="btn primary" name="a" value="yes">{{ icon('check') }}I'll be there</button><button class="btn" name="a" value="no">Can't make it</button>{% endif %}
+    </form>
+    {% if seats|length > 1 %}<hr><ul class="list">{% for r in seats[1:] %}<li><span class="grow">{{ r.title }}</span><span class="soft">{{ r.start|when('f') }}</span>{{ m.role(r.me.r) }}</li>{% endfor %}</ul>{% endif %}
+    {% else %}
+    <h2>Your next raid</h2>
+    {{ m.empty('sword', 'No seat this week yet', 'The week is normally published on Friday.' if signup.state != 'none' else 'Sign up and the planner knows you want to raid.') }}
+    <p class="center"><a class="btn {{ 'primary' if signup.state == 'none' else '' }}" href="/raids/signup">{{ 'Sign up for raids' if signup.state == 'none' else 'My sign-up' }}</a> <a class="btn ghost" href="/raids">This week's raids</a></p>
+    {% endif %}
+  </section>
+  {% if notices %}<section class="card"><h2>From the officers</h2>
+    {% for n in notices %}<article class="notice">{% if n.pinned %}<span class="chip gold">{{ icon('pin', 's') }}Pinned</span>{% endif %}<h3>{{ n.title }}</h3><div class="prose">{{ n.text|md }}</div><small class="dim">{{ n.name }} · {{ n.created|ago }}</small></article>{% endfor %}
+  </section>{% endif %}
+  {% if level >= VERIFIED %}<section class="card flush"><div class="card-head"><h2>In the guild</h2><a href="/feed">Everything {{ icon('right', 's') }}</a></div>
+    {% if feed %}<ul class="list feed">{% for e in feed %}{{ fd.line(e) }}{% endfor %}</ul>{% else %}{{ m.empty('activity', 'Quiet at the moment') }}{% endif %}
+  </section>{% endif %}
+</div>
+<div class="stack">
+  <section class="card"><div class="card-head"><h2>Points</h2><a href="/loot">Standings {{ icon('right', 's') }}</a></div>
+    {% if balance %}<div class="row"><div class="stat grow"><b>{{ balance.current|pts }}</b><span class="lbl">of 90</span></div>
+      <div class="soft right">earned {{ balance.earned|pts }}<br>spent {{ balance.spent|pts }}</div></div>
+    <div class="bar" style="margin-top:10px"><i style="width:{{ [0, [100, (balance.current / 90 * 100)|round|int]|min]|max }}%"></i></div>
+    {% else %}<p class="soft">No points yet: they start with your first raid.</p>{% endif %}
+    <p class="soft" style="margin:10px 0 0">{{ attended }} raid night{{ '' if attended == 1 else 's' }} attended{% if wishes %} · <a href="/loot/wishlist">{{ wishes }} wish{{ '' if wishes == 1 else 'es' }}</a>{% endif %}</p>
+  </section>
+  <section class="card"><div class="card-head"><h2>Raid sign-up</h2>
+    <span class="chip {{ {'fresh': 'ok', 'aging': 'warn', 'stale': 'bad', 'none': ''}[signup.state] }}">{{ {'fresh': 'Up to date', 'aging': 'Please confirm', 'stale': 'Out of date', 'none': 'Not signed up'}[signup.state] }}</span></div>
+    {% if signup.su and not signup.su.off %}
+    <div class="weekdots">{% for ch in (signup.su.rec.w or 'NNNNNNN') %}<span class="st-{{ ch }}" title="{{ ['Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue'][loop.index0] }}"><i></i>{{ ['W', 'T', 'F', 'S', 'S', 'M', 'T'][loop.index0] }}</span>{% endfor %}</div>
+    <p class="soft" style="margin:8px 0">Confirmed {{ (signup.su.rec.ok or signup.su.at)|ago }}{% if signup.su.src == 'web' %} on the website{% else %} in game{% endif %}.</p>{% endif %}
+    <a class="btn wide" href="/raids/signup">{{ 'Change or confirm' if signup.state != 'none' else 'Sign up' }}</a>
+  </section>
+  {% for p in polls %}<section class="card"><span class="lbl">Poll</span><h3 style="margin-top:4px">{{ p.title }}</h3>
+    <a class="btn sm {{ '' if p.voted else 'primary' }}" href="/polls#p{{ p.id }}">{{ 'See the result' if p.voted else 'Vote' }}</a></section>{% endfor %}
+  {% if events %}<section class="card"><div class="card-head"><h2>Coming up</h2><a href="/calendar">Calendar {{ icon('right', 's') }}</a></div>
+    <ul class="list">{% for e in events %}<li><span class="grow"><b>{{ e.title }}</b><br><small class="soft">{{ e.start|when('f') }}</small></span></li>{% endfor %}</ul></section>{% endif %}
+</div>
+</div>
+{% endblock %}

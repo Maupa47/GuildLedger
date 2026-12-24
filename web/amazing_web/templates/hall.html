@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>Hall of fame</h1><span class="grow"></span><a class="btn" href="/review/{{ year }}">{{ icon('star') }}{{ year }} in review</a>
+  <p>Records of the guild, counted from what the addon recorded. Characters of one player count together.</p></div>
+<div class="grid g3">{% for r in records %}{% if r.rows %}<section class="card record"><h2>{{ icon(r.icon) }} {{ r.title }}</h2>
+  <ol class="podium">{% for k, v in r.rows %}{% set mm = guild.index.get(k) %}<li class="p{{ loop.index }}"><span class="rank">{{ loop.index }}</span>{{ m.avatar(mm.name if mm else k, mm.cls if mm else '') }}<span class="grow">{{ m.who(mm.name if mm else k|title, mm.cls if mm else '') }}</span><b class="num">{{ v|pts }}</b><small class="dim">{{ r.unit }}</small></li>{% endfor %}</ol></section>{% endif %}{% endfor %}</div>
+{% if awards %}<h2 style="margin-top:24px">{{ icon('star') }} Awarded by the officers</h2><div class="badges">{% for a in awards %}<div class="badge gold">{{ icon('star') }}<span><b>{{ a.badge }}</b><small>{{ guild.name(a.member) }}{% if a.note %} · {{ a.note }}{% endif %}</small></span></div>{% endfor %}</div>{% endif %}
+<h2 style="margin-top:24px">{{ icon('trophy') }} First kills</h2>
+{% if firsts %}<div class="grid g4">{% for f in firsts %}<div class="card trophy cleared"><span class="lbl">{{ f.raid }}</span><h3 style="margin:4px 0">{{ f.boss }}</h3><small class="soft">{{ f.t|when('d') }} · {{ f.kills }} kill{{ '' if f.kills == 1 else 's' }} since</small></div>{% endfor %}</div>
+{% else %}<section class="card">{{ m.empty('trophy', 'The wall is still empty', 'The first boss kill the addon records lands here.') }}</section>{% endif %}
+{% endblock %}

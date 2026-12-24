@@ -1,0 +1,19 @@
+{% import "macros.html" as m with context %}
+{% macro line(e) %}
+<li class="feed-{{ e.kind }}">
+  <span class="feed-ico">{{ icon({'join': 'user', 'leave': 'logout', 'kick': 'logout', 'promote': 'crown', 'demote': 'right', 'loot': 'gem', 'first': 'trophy', 'kill': 'skull', 'media': 'image', 'guide': 'book'}.get(e.kind, 'activity'), 's') }}</span>
+  <span class="grow">
+  {% if e.kind == 'join' %}{{ m.who(e.name, e.cls) }} joined the guild
+  {% elif e.kind == 'leave' %}<span class="soft">{{ e.name }} left the guild</span>
+  {% elif e.kind == 'kick' %}<span class="soft">{{ e.name }} was removed{% if e.actor %} by {{ e.actor }}{% endif %}</span>
+  {% elif e.kind == 'promote' %}{{ m.who(e.name, e.cls) }} was promoted{% if e.detail %} to <b>{{ e.detail }}</b>{% endif %}
+  {% elif e.kind == 'demote' %}{{ m.who(e.name, e.cls) }} is now {{ e.detail or 'a rank lower' }}
+  {% elif e.kind == 'loot' %}{{ m.who(e.name, e.cls) }} won {{ m.item(e.item_id, e.item_name, e.quality) }}
+  {% elif e.kind == 'first' %}<b class="gold-t">First kill:</b> {{ e.name }} <span class="soft">in {{ e.detail }}</span>
+  {% elif e.kind == 'media' %}{{ e.name }} added a picture{% if e.detail %}: <a href="/gallery#m{{ e.id }}">{{ e.detail }}</a>{% endif %}
+  {% elif e.kind == 'guide' %}{{ e.name }} updated the guide <a href="/guides/{{ e.slug }}">{{ e.detail }}</a>
+  {% else %}{{ e.name }} <span class="soft">{{ e.kind }} {{ e.detail or '' }}</span>{% endif %}
+  </span>
+  <small class="dim nowrap">{{ e.t|ago }}</small>
+</li>
+{% endmacro %}

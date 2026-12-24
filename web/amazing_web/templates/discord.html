@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>Discord</h1><span class="grow"></span>{% if cfg.discord_invite %}<a class="btn discord" style="min-height:38px" href="{{ cfg.discord_invite }}" rel="noopener">{{ icon('chat') }}Open Discord</a>{% endif %}</div>
+{% if not live %}
+<section class="card orn"><h2>Coming with the bot round</h2>
+  <p>This page will show who is online in our Discord, the announcements, the guild chat channel and your raid's own channels: readable here, and writable for the guild chat and the raid channels.</p>
+  <p class="soft">The website side is built. The bot has to be taught to pass the messages on; that is the next round of work, together with the sign-in links and the raid channels.</p>
+  <div class="grid g3" style="margin-top:14px"><div class="well"><b>{{ linked }}</b><br><small class="soft">members have linked Discord and character</small></div>
+    <div class="well"><b>Raid channels</b><br><small class="soft">text at publish, voice one hour before, gone the day after</small></div>
+    <div class="well"><b>Reminders</b><br><small class="soft">a message when the week is published or your seat changes</small></div></div></section>
+{% else %}
+<div class="cols" style="grid-template-columns:minmax(0,3fr) minmax(0,1fr)">
+<section class="card flush chatbox"><nav class="tabs" style="margin:0;padding:0 10px">{% for ch in channels %}<a href="?channel={{ ch.id }}"{% if cur and ch.id == cur.id %} aria-current="page"{% endif %}># {{ ch.name }}</a>{% endfor %}</nav>
+  <div class="chat">{% for msg in msgs %}<div class="msg">{% if msg.avatar %}<img class="avatar" src="https://cdn.discordapp.com/avatars/{{ msg.author_id }}/{{ msg.avatar }}.png?size=64" alt="" loading="lazy">{% else %}{{ m.avatar(msg.author) }}{% endif %}
+    <div><b>{{ msg.author }}</b> <small class="dim">{{ msg.at|when('s') }}</small><div>{{ msg.text }}</div></div></div>{% else %}{{ m.empty('chat', 'Nothing here yet') }}{% endfor %}</div>
+  {% if cur and cur.writable and on('discord_write') %}<form method="post" class="row" style="padding:10px 14px;border-top:1px solid var(--line)">{{ m.csrf_input() }}<input type="hidden" name="channel" value="{{ cur.id }}">
+    <input type="text" name="text" maxlength="1500" placeholder="Write to #{{ cur.name }} as {{ c.name }}…" style="flex:1" required><button class="btn primary">{{ icon('send') }}</button></form>{% endif %}</section>
+<section class="card"><h2>Online</h2><ul class="list">{% for p in presence %}<li><span class="pres {{ p.status }}"></span><span class="grow">{{ p.name }}{% if p.voice %}<br><small class="soft">in {{ p.voice }}</small>{% elif p.activity %}<br><small class="soft">{{ p.activity }}</small>{% endif %}</span></li>{% else %}<li class="soft">Nobody shown.</li>{% endfor %}</ul></section>
+</div>{% endif %}
+{% endblock %}

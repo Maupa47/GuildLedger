@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block body_class %}bare landing{% endblock %}
+{% block head %}<script src="/static/js/hero.js?v={{ static_v }}" defer></script>
+<meta name="description" content="{{ tagline }}">{% endblock %}
+{% block content %}
+<section class="hero{% if not picture %} drawn{% endif %}">
+  {% if picture %}<img class="hero-pic" src="{{ picture }}" alt="" fetchpriority="high">{% else %}
+  <svg class="hero-pic" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1430"/><stop offset=".45" stop-color="#5a2f52"/><stop offset=".8" stop-color="#e08a4f"/><stop offset="1" stop-color="#f6c97a"/></linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2c2"/><stop offset=".4" stop-color="#ffd27a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
+    <rect width="1600" height="700" fill="url(#sky)"/><circle cx="1090" cy="520" r="260" fill="url(#sun)"/>
+    <path d="M0 520l120-90 90 50 150-140 120 110 100-60 160 130 130-150 150 120 110-70 140 110 130-90 200 140v220H0z" fill="#3a2440" opacity=".85"/>
+    <path d="M0 590l160-70 140 50 180-110 150 90 170-80 190 100 160-90 210 80 240-60v200H0z" fill="#22172a"/>
+    <path d="M0 650l220-40 260 30 300-50 280 40 300-30 240 30v70H0z" fill="#14110e"/>
+    <g fill="#14110e"><path d="M300 650l14-70 14 70zM336 650l10-48 10 48zM1210 650l16-84 16 84zM1250 650l10-52 10 52zM1180 650l9-40 9 40z"/><rect x="760" y="548" width="26" height="96"/><path d="M748 548l25-46 25 46z"/><rect x="792" y="580" width="60" height="64"/><path d="M786 580l36-30 36 30z"/></g>
+  </svg>{% endif %}
+  <canvas class="embers" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <img class="hero-crest" src="/static/img/crest.svg?v={{ static_v }}" width="132" height="132" alt="The guild's crest">
+    <h1>{{ cfg.guild_name }}</h1>
+    <p class="tagline">{{ tagline }}</p>
+    <p class="row" style="justify-content:center">
+      {% if user %}<a class="btn primary" href="/home">Open the guild</a>{% else %}<a class="btn primary" href="/signin">{{ icon('user') }}Members' area</a>{% endif %}
+      {% if on('applications') %}<a class="btn" href="/join">Join us</a>{% endif %}
+      {% if cfg.discord_invite %}<a class="btn ghost" href="{{ cfg.discord_invite }}" rel="noopener">Discord</a>{% endif %}
+    </p>
+  </div>
+</section>
+<section class="stats-row">
+  <div class="stat"><b data-count="{{ stats.members }}">{{ stats.members }}</b><span class="lbl">Members</span></div>
+  <div class="stat"><b data-count="{{ stats.sixty }}">{{ stats.sixty }}</b><span class="lbl">At level 60</span></div>
+  <div class="stat"><b data-count="{{ stats.raids }}">{{ stats.raids }}</b><span class="lbl">Raid nights</span></div>
+  <div class="stat"><b data-count="{{ stats.kills }}">{{ stats.kills }}</b><span class="lbl">Bosses defeated</span></div>
+</section>
+<div class="grid g2" style="margin-top:28px">
+  <section class="card orn"><h2>Who we are</h2><div class="prose">{{ about|md }}</div></section>
+  <section class="card orn"><h2>How to join</h2><div class="prose">{{ how|md }}</div>
+    {% if on('applications') %}<p><a class="btn" href="/join">Tell us about your character</a></p>{% endif %}</section>
+</div>
+{% if progress %}
+<section style="margin-top:28px"><h2>Progress</h2>
+  <div class="grid g3">
+  {% for inst in progress %}
+    <div class="card trophy{% if inst.down == inst.total %} cleared{% endif %}">
+      <div class="card-head"><h3>{{ inst.name }}</h3><span class="chip {{ 'gold' if inst.down == inst.total else '' }}">{{ inst.down }}/{{ inst.total }}</span></div>
+      <div class="bar"><i style="width:{{ (100 * inst.down / inst.total)|round|int }}%"></i></div>
+      <ul class="bosses">{% for b in inst.bosses %}<li class="{{ 'down' if b.kills else '' }}">{{ icon('skull' if b.kills else 'clock', 's') }}{{ b.name }}</li>{% endfor %}</ul>
+    </div>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+<p class="center soft" style="margin-top:28px">Look: <button class="btn sm ghost" type="button" data-look-set="classic">Classic</button>
+  <button class="btn sm ghost" type="button" data-look-set="modern">Modern</button></p>
+{% endblock %}

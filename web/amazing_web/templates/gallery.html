@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>Gallery</h1><span class="grow"></span>{% if on('gallery_upload') %}<button class="btn primary" type="button" data-open="upload">{{ icon('upload') }}Add pictures</button><button class="btn" type="button" data-open="addvideo">{{ icon('play') }}Add a video</button>{% endif %}
+  <p>Moments of the guild, for members only. {{ (used / 1048576)|round|int }} MB of {{ (cap / 1048576)|round|int }} MB used.</p></div>
+{% if albums %}<nav class="tabs"><a href="/gallery"{% if not album %} aria-current="page"{% endif %}>Everything</a>{% for a in albums %}<a href="?album={{ a|urlencode }}"{% if album == a %} aria-current="page"{% endif %}>{{ a }}</a>{% endfor %}</nav>{% endif %}
+{% if rows %}<div class="masonry">{% for r in rows %}<figure class="shot" id="m{{ r.id }}">
+  {% if r.kind == 'image' %}<a href="/files/gallery/{{ r.file }}" data-full="/files/gallery/{{ r.file }}" data-caption="{{ r.title or '' }} · {{ r.name }}"><img src="/files/thumb/{{ r.thumb }}" alt="{{ r.title or 'Picture by ' ~ r.name }}" loading="lazy"{% if r.w and r.h %} style="aspect-ratio:{{ r.w }}/{{ r.h }}"{% endif %}></a>
+  {% else %}<a class="yt" href="https://youtu.be/{{ r.url }}" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/{{ r.url }}/hqdefault.jpg" alt="{{ r.title or 'Video' }}" loading="lazy">{{ icon('play', 'l') }}</a>{% endif %}
+  <figcaption><span class="grow">{% if r.title %}<b>{{ r.title }}</b><br>{% endif %}<small class="soft">{{ r.name }} · {{ r.created|ago }}</small></span>
+    <form method="post">{{ m.csrf_input() }}<input type="hidden" name="id" value="{{ r.id }}"><button class="like{% if r.liked %} on{% endif %}" name="act" value="like" title="Like">{{ icon('heart', 's') }}{{ r.likes or '' }}</button>
+    {% if r.user_id == user.id or level >= OFFICER %}<button class="like" name="act" value="remove" title="Remove" data-confirm="Remove this from the gallery?">{{ icon('trash', 's') }}</button>{% endif %}</form></figcaption></figure>{% endfor %}</div>
+{% else %}<section class="card orn">{{ m.empty('image', 'No pictures yet', 'The first kill, the guild meeting, the wipe everybody laughed about: add them.') }}</section>{% endif %}
+<dialog id="lightbox" class="lightbox"><figure><img alt=""><figcaption></figcaption></figure></dialog>
+{% if on('gallery_upload') %}<dialog id="upload"><form method="post" enctype="multipart/form-data" class="card" style="border:0">{{ m.csrf_input() }}<input type="hidden" name="act" value="upload"><h2>Add pictures</h2>
+  <label class="field"><span class="lbl">Pictures (up to 10, 15 MB each)</span><input type="file" name="pictures" accept="image/jpeg,image/png,image/webp" multiple required></label>
+  <label class="field"><span class="lbl">Title (optional)</span><input type="text" name="title" maxlength="100"></label>
+  <label class="field"><span class="lbl">Album (optional)</span><input type="text" name="album" maxlength="40" list="albums" placeholder="e.g. First kills"><datalist id="albums">{% for a in albums %}<option value="{{ a }}">{% endfor %}</datalist></label>
+  <p class="help">Only members see the gallery. The site keeps the picture itself and drops the hidden data a file carries (place, device). Officers can remove pictures.</p>
+  <div class="row"><button class="btn primary">{{ icon('upload') }}Upload</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form></dialog>
+<dialog id="addvideo"><form method="post" class="card" style="border:0">{{ m.csrf_input() }}<input type="hidden" name="act" value="video"><h2>Add a video</h2>
+  <label class="field"><span class="lbl">YouTube address</span><input type="url" name="url" required placeholder="https://youtu.be/…"></label>
+  <label class="field"><span class="lbl">Title (optional)</span><input type="text" name="title" maxlength="100"></label><input type="hidden" name="album" value="">
+  <p class="help">Videos stay on YouTube; the gallery shows a picture that links to it.</p>
+  <div class="row"><button class="btn primary">Add</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form></dialog>{% endif %}
+{% endblock %}

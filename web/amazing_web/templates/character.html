@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="char-head c-{{ ch.cls }}">
+  {% if bliz and bliz.ok and bliz.media.avatar %}<img class="avatar l" src="{{ bliz.media.avatar }}" alt="">{% else %}{{ m.avatar(ch.name, ch.cls, 'l') }}{% endif %}
+  <div class="grow"><h1 class="cc">{{ ch.name }}</h1>
+    <div class="row soft"><span>Level {{ ch.level or '?' }} {{ ch.class or '' }}</span><span class="chip gold">{{ ch.rank_name or 'Member' }}</span>
+      {% if not ch.in_guild %}<span class="chip bad">left the guild</span>{% endif %}
+      {% if is_main and family %}<span class="chip">Main</span>{% elif not is_main %}<span class="chip">Alt of {{ m.who(guild.name(own), guild.index[own].cls if own in guild.index else '') }}</span>{% endif %}
+      <span class="dim">seen {{ ch.last_seen|ago }} · with us since {{ ch.first_seen|when('d') }}</span></div>
+    {% if family %}<div class="row" style="margin-top:8px"><span class="lbl">Also plays</span>{% for f in family %}<a class="chip c-{{ f.cls }}" href="/c/{{ f.name|urlencode }}"><span class="cc">{{ f.name }}</span> {{ f.level or '' }}</a>{% endfor %}</div>{% endif %}
+  </div>
+</section>
+{% if badges %}<div class="badges">{% for b in badges %}<div class="badge {{ b.tier }}" title="{{ b.text }}">{{ icon(b.icon) }}<span><b>{{ b.name }}</b>{% if b.text %}<small>{{ b.text }}</small>{% endif %}</span></div>{% endfor %}</div>{% endif %}
+
+{% macro slot(key) %}{% set it = gear.get(key) %}
+<div class="slot{% if it %} q-{{ it.quality|qual }}{% else %} empty-slot{% endif %}">{% if it %}<a class="item q-{{ it.quality|qual }}" href="/item/{{ it.item_id }}" data-wowhead="item={{ it.item_id }}&amp;domain=forever">{{ it.name or item_name(it.item_id) }}</a><small>{{ it.slot_name }}{% if it.ilvl %} · {{ it.ilvl }}{% endif %}{% for e in it.enchants %} · <span class="st-W">{{ e }}</span>{% endfor %}</small>{% else %}<small class="dim">{{ key|replace('_', ' ')|title }}</small>{% endif %}</div>
+{% endmacro %}
+{% if on('blizzard') %}
+<section class="card orn doll-card">
+  {% if bliz and bliz.ok %}
+  <div class="doll"><div class="doll-col">{% for k in left %}{{ slot(k) }}{% endfor %}</div>
+    <div class="doll-mid">{% if bliz.media.get('main-raw') or bliz.media.main %}<img src="{{ bliz.media.get('main-raw') or bliz.media.main }}" alt="{{ ch.name }} as Blizzard's armory shows the character" loading="lazy">{% else %}<div class="doll-none">{{ icon('user', 'l') }}<small>Blizzard has no picture yet. It appears a few hours after the character logs out.</small></div>{% endif %}
+      {% if bliz.profile.ilvl %}<div class="chip gold">Item level {{ bliz.profile.ilvl }}</div>{% endif %}</div>
+    <div class="doll-col r">{% for k in right %}{{ slot(k) }}{% endfor %}</div></div>
+  <div class="doll-bottom">{% for k in bottom %}{{ slot(k) }}{% endfor %}</div>
+  <p class="help center">Picture and gear from Blizzard's armory, as of the character's last logout.</p>
+  {% else %}{{ m.empty('user', 'Blizzard does not show this character', 'Characters appear from level 10, a few hours after they log out.') }}{% endif %}
+</section>
+{% endif %}
+<div class="grid g2" style="margin-top:16px">
+  <section class="card"><h2>Professions</h2>
+    {% if profs %}<ul class="list">{% for p in profs %}<li><span class="grow"><b>{{ p.name }}</b>{% if p.spec %} <span class="chip">{{ p.spec }}</span>{% endif %}<div class="bar" style="margin-top:6px"><i style="width:{{ (100 * (p.skill or 0) / (p.max or 300))|round|int }}%"></i></div></span>
+      <span class="soft nowrap">{{ p.skill or '?' }}/{{ p.max or '?' }}</span><a class="btn sm ghost" href="/crafts?who={{ ch.member|urlencode }}&prof={{ p.name|urlencode }}">{{ p.recipes|length }} recipes</a></li>{% endfor %}</ul>
+    {% else %}<p class="soft">No profession known for this character. They are read when the character opens the profession window with the addon.</p>{% endif %}
+  </section>
+  <section class="card"><div class="card-head"><h2>Raids</h2><span class="chip">{{ attended }} nights</span></div>
+    {% if raids %}<ul class="list">{% for r in raids %}<li><span class="grow"><a href="/raids/{{ r.id|urlencode }}">{{ r.name }}</a></span><span class="soft">{{ r.kills }}/{{ r.bosses|length }}</span><small class="dim nowrap">{{ r.start_ts|when('d') }}</small></li>{% endfor %}</ul>
+    {% else %}<p class="soft">No guild raid on record yet.</p>{% endif %}
+  </section>
+  <section class="card"><div class="card-head"><h2>Loot won</h2><a href="/loot/history?who={{ ch.member|urlencode }}">All {{ icon('right', 's') }}</a></div>
+    {% if loot %}<ul class="list">{% for l in loot %}<li><span class="grow">{{ m.item(l.item_id, l.item_name, l.quality) }}</span><small class="dim nowrap">{{ l.ts_utc|when('d') }}</small></li>{% endfor %}</ul>
+    {% else %}<p class="soft">Nothing yet.</p>{% endif %}
+  </section>
+  <section class="card"><div class="card-head"><h2>Points</h2>{% if balance %}<span class="stat"><b>{{ balance.current|pts }}</b></span>{% endif %}</div>
+    {% if balance %}<p class="soft">Earned {{ balance.earned|pts }}, spent {{ balance.spent|pts }}. One balance for all of the player's characters.</p>{% else %}<p class="soft">No points yet.</p>{% endif %}
+    {% if log %}<ul class="list">{% for p in log %}<li><span class="grow">{{ p.reason or p.kind }}</span><b class="{{ 'st-W' if p.delta > 0 else 'st-N' }}">{{ '%+g'|format(p.delta) }}</b><small class="dim nowrap">{{ p.ts_utc|when('d') }}</small></li>{% endfor %}</ul>{% endif %}
+  </section>
+  {% if wishes is not none %}<section class="card"><div class="card-head"><h2>Wishlist</h2>{% if mine %}<a href="/loot/wishlist">Change {{ icon('right', 's') }}</a>{% endif %}</div>
+    {% if wishes %}<ul class="list">{% for w in wishes %}<li><span class="grow">{{ m.item(w.item_id, w.item_name, w.quality) }}</span>{% if w.offspec %}<span class="chip">off spec</span>{% endif %}</li>{% endfor %}</ul>{% else %}<p class="soft">No wishes.</p>{% endif %}
+    <p class="help">Only the player and officers see this.</p></section>{% endif %}
+  {% if level >= OFFICER %}<section class="card"><h2>Officers' notes</h2>
+    {% for n in notes %}<div class="notice"><div class="prose">{{ n.text }}</div><form method="post" class="row"><small class="dim grow">{{ n.name }} · {{ n.at|ago }}</small>{{ m.csrf_input() }}<button class="btn sm ghost" name="del_note" value="{{ n.id }}" data-confirm="Remove this note?">{{ icon('trash', 's') }}</button></form></div>{% endfor %}
+    <form method="post" style="margin-top:12px">{{ m.csrf_input() }}<textarea name="note" placeholder="Only officers see notes." style="min-height:64px" maxlength="1000"></textarea><button class="btn sm" style="margin-top:8px">Add note</button></form>
+    <hr><form method="post" class="row">{{ m.csrf_input() }}<input type="text" name="badge" placeholder="Award a badge, e.g. Raid hero" maxlength="40" style="flex:1 1 160px" required><input type="text" name="why" placeholder="Why (optional)" maxlength="200" style="flex:1 1 160px"><button class="btn sm">{{ icon('star', 's') }}Award</button></form>
+  </section>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>Polls</h1><span class="grow"></span>{% if level >= OFFICER %}<button class="btn primary" type="button" data-open="newpoll">{{ icon('plus') }}New poll</button>{% endif %}
+  <p>Officers ask, verified members vote. Everybody sees the counts, nobody sees who voted for what.</p></div>
+<div class="grid g2">{% for p in polls %}<section class="card{% if p.over %} past{% endif %}" id="p{{ p.id }}"><div class="card-head"><h2>{{ p.title }}</h2><span class="chip {{ '' if p.over else 'ok' }}">{{ 'Closed' if p.over else 'Open' }}</span></div>
+  {% if p.text %}<p class="soft">{{ p.text }}</p>{% endif %}
+  <form method="post">{{ m.csrf_input() }}<input type="hidden" name="id" value="{{ p.id }}">
+  {% for o in p.opts %}<label class="poll-opt{% if o.mine %} mine{% endif %}">{% if not p.over %}<input type="{{ 'checkbox' if p.multi else 'radio' }}" name="choice" value="{{ o.i }}"{% if o.mine %} checked{% endif %}>{% endif %}
+    <span class="grow">{{ o.text }}</span>{% if p.voted or p.over or level >= OFFICER %}<b class="num">{{ o.n }}</b><i style="width:{{ (100 * o.n / (p.top or 1))|round|int }}%"></i>{% endif %}</label>{% endfor %}
+  <div class="row" style="margin-top:10px">{% if not p.over %}<button class="btn sm primary" name="act" value="vote">{{ 'Change my vote' if p.voted else 'Vote' }}</button>{% endif %}
+    <small class="dim grow" style="flex-basis:140px">{{ p.voters }} voted · asked by {{ p.name }}{% if p.closes and not p.over %} · closes {{ p.closes|ago }}{% endif %}</small>
+    {% if level >= OFFICER %}{% if not p.over %}<button class="btn sm ghost" name="act" value="close">Close</button>{% endif %}<button class="btn sm ghost" name="act" value="delete" data-confirm="Remove this poll and its votes?">{{ icon('trash', 's') }}</button>{% endif %}</div></form></section>
+{% else %}<section class="card">{{ m.empty('activity', 'No polls yet') }}</section>{% endfor %}</div>
+{% if level >= OFFICER %}<dialog id="newpoll"><form method="post" class="card" style="border:0">{{ m.csrf_input() }}<input type="hidden" name="act" value="new"><h2>New poll</h2>
+  <label class="field"><span class="lbl">Question</span><input type="text" name="title" required maxlength="120"></label>
+  <label class="field"><span class="lbl">A line of explanation (optional)</span><input type="text" name="text" maxlength="800"></label>
+  <label class="field"><span class="lbl">Answers, one per line</span><textarea name="options" required style="min-height:100px"></textarea></label>
+  <div class="grid g2"><label class="field"><span class="lbl">Open for days (0 = until closed)</span><input type="number" name="days" value="7" min="0" max="60"></label>
+    <label class="check" style="align-self:center"><input type="checkbox" name="multi" value="1"><span>Several answers allowed</span></label></div>
+  <div class="row"><button class="btn primary">Open the poll</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form></dialog>{% endif %}
+{% endblock %}

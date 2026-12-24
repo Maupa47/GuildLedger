@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><a class="soft" href="/raids/history">{{ icon('left', 's') }} Raid history</a><h1>{{ r.name }}</h1></div><span class="grow"></span>
+  {% if guide %}<a class="btn" href="/guides/{{ guide.slug }}">{{ icon('book') }}Guide</a>{% endif %}
+  <p>{{ r.start_ts|when('f') }}{% if r.end_ts %} to {{ r.end_ts|when('t') }}{% endif %} · {{ n }} players · {{ r.kills }} of {{ r.bosses|length }} bosses</p></div>
+<div class="cols">
+<div class="stack">
+  <section class="card"><h2>Bosses</h2>
+    <ol class="timeline">{% for b in r.bosses %}<li class="{{ 'down' if b.ok else 'wipe' }}"><span class="feed-ico">{{ icon('skull' if b.ok else 'x', 's') }}</span><span class="grow"><b>{{ b.name }}</b><br><small class="soft">{{ 'Defeated' if b.ok else 'Not defeated' }}</small></span><small class="dim">{{ b.t|when('t') }}</small></li>{% endfor %}</ol>
+    {% if not r.bosses %}<p class="soft">No boss fight was recorded.</p>{% endif %}</section>
+  <section class="card"><h2>Loot</h2>{% if r.loot %}<ul class="list">{% for l in r.loot %}<li><span class="grow">{{ m.item(l.item_id, l.item_name, l.quality) }}</span>{{ m.who(l.name, l.cls) }}</li>{% endfor %}</ul>{% else %}<p class="soft">No loot recorded for this night.</p>{% endif %}</section>
+</div>
+<section class="card"><h2>Who was there</h2>
+  {% for cls_name, people in by_class %}<div class="lbl" style="margin-top:10px">{{ cls_name }} ({{ people|length }})</div>
+  <div class="seatgrid">{% for p in people %}{% if p.known %}<a class="seat c-{{ p.cls }}" href="/c/{{ p.name|urlencode }}"><span class="cc">{{ p.name }}</span></a>{% else %}<span class="seat"><span class="soft">{{ p.name }}</span></span>{% endif %}{% endfor %}</div>{% endfor %}
+</section>
+</div>
+{% endblock %}

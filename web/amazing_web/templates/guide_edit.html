@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block head %}<script src="/static/js/guide.js?v={{ static_v }}" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head"><div><a class="soft" href="/guides/{{ g.slug }}">{{ icon('left', 's') }} Back to the guide</a><h1>Edit the guide</h1></div>
+  <p>Write in our own words. Do not paste text from other sites: link them instead, on the right.</p></div>
+<form method="post" class="cols">{{ m.csrf_input() }}
+<div class="stack"><section class="card">
+  <label class="field"><span class="lbl">Title</span><input type="text" name="title" value="{{ g.title }}" required maxlength="80"></label>
+  <label class="field"><span class="lbl">One line under the title</span><input type="text" name="summary" value="{{ g.summary or '' }}" maxlength="200"></label>
+  <div class="field"><div class="row"><span class="lbl grow">Text</span><button class="btn sm ghost" type="button" data-preview>Preview</button></div>
+    <textarea name="body" id="guide-src" style="min-height:420px;font-family:var(--mono);font-size:.9rem" maxlength="60000">{{ g.body }}</textarea>
+    <div class="help"><code>## Heading</code> · <code>**bold**</code> · <code>- list</code> · <code>&gt; a tip</code> · <code>[text](https://address)</code> · tables with <code>|</code></div></div>
+  <div class="card prose" id="guide-preview" hidden></div></section></div>
+<div class="stack"><section class="card">
+  <label class="field"><span class="lbl">Shelf</span><select name="kind">{% for k, l in [('general', 'Start here'), ('raid', 'Raids'), ('class', 'Classes and roles'), ('more', 'More')] %}<option value="{{ k }}"{% if g.kind == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+  <label class="field"><span class="lbl">Videos (YouTube, one per line)</span><textarea name="videos" style="min-height:90px" placeholder="Phase two explained | https://youtu.be/…">{{ vids }}</textarea></label>
+  <label class="field"><span class="lbl">Links to other sites (one per line)</span><textarea name="links" style="min-height:110px" placeholder="Wowhead's strategy guide | https://www.wowhead.com/…">{{ lnks }}</textarea><span class="help">Shown as cards under "Go deeper". Title, a bar, the address.</span></label>
+  <label class="check"><input type="checkbox" name="published" value="1"{% if g.published %} checked{% endif %}><span>Published (members and guests see it)</span></label>
+  <div class="row"><button class="btn primary">{{ icon('check') }}Save</button>{% if level >= OFFICER %}<button class="btn danger" name="delete" value="1" data-confirm="Remove this guide for good?">Remove</button>{% endif %}</div></section>
+  {% if history %}<section class="card"><h2>Earlier versions</h2><ul class="list">{% for h in history %}<li><span class="grow soft">{{ h.by or 'first version' }}</span><small class="dim">{{ h.at|ago }}</small></li>{% endfor %}</ul><p class="help">The last 20 are kept on the server.</p></section>{% endif %}</div>
+</form>
+{% endblock %}
