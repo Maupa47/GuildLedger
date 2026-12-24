@@ -504,9 +504,9 @@ function LS.LiveLines(list, labels, isMe)
             break
         end
         local answer = LS.ANSWER_NAMES[r.k] or (type(labels) == "table" and labels[r.k]) or tostring(r.k or "?")
-        local text = string.format("%d. %s, %s%s", i, tostring(r.n), answer, type(r.r) == "number" and (", " .. r.r) or "")
-        if isMe and isMe(r.n) then text = string.format("|cff%02x%02x%02x%s|r", C.ok.r * 255, C.ok.g * 255, C.ok.b * 255, text) end
-        lines[#lines + 1] = text
+        local line = string.format("%d. %s, %s%s", i, tostring(r.n), answer, type(r.r) == "number" and (", " .. r.r) or "")
+        if isMe and isMe(r.n) then line = string.format("|cff%02x%02x%02x%s|r", C.ok.r * 255, C.ok.g * 255, C.ok.b * 255, line) end
+        lines[#lines + 1] = line
     end
     return lines
 end

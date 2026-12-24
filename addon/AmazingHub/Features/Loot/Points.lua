@@ -1611,7 +1611,7 @@ end
 -- click). Rows of one player (an alt that shares its main's points, another spelling) are added up first, so they are
 -- never added to what this client holds. Returns how many rows changed.
 local function heard(s) return (tonumber(s.earned) or 0) + (tonumber(s.spent) or 0) end
-function Points:MergeStandings(pool, rows, ties)
+function Points.MergeStandings(_, pool, rows, ties)
     local n, LA = 0, AmazingHub.LootAlts
     local start, cap = tonumber(pool.config.startingPoints) or 0, tonumber(pool.config.cap) or 0
     local keys, one = {}, {}
@@ -1672,7 +1672,7 @@ end
 -- Amazing Hub (2026-12-16): the revision of the guild's own loot settings. A received one was counted under "points:"
 -- and a client's own changes under "points", so a second officer's change began at 1 again and everybody dropped it.
 -- Both are one now; what the old place holds is carried over.
-function Points:GuildRevision()
+function Points.GuildRevision(_)
     local SS = AmazingHub.SyncService
     if not (SS and SS.GetRevision) then return 0 end
     local old = SS:GetRevision("points:", "standings")

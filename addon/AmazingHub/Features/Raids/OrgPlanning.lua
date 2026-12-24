@@ -226,13 +226,13 @@ function AmazingHub:CreateOrgPlanning(frame)
             cx = cx + c[2]
         end
         r.edit = UI:CreateButton(content, "Edit", 40, 18)
-        r.edit:SetScript("OnClick", function(self)
+        r.edit:SetScript("OnClick", function(btn)
             local panel = AmazingHub.OrgPanelFrame
-            if self.key and panel and panel.EditSignup then panel.EditSignup(self.key) end
+            if btn.key and panel and panel.EditSignup then panel.EditSignup(btn.key) end
         end)
         r.remove = UI:CreateButton(content, "Remove", 60, 18)
-        r.remove:SetScript("OnClick", function(self)
-            local key = self.key
+        r.remove:SetScript("OnClick", function(btn)
+            local key = btn.key
             if not key then return end
             local name = key:match("^([^-]+)") or key
             AmazingHub:ShowDialog("AMAZINGHUB_ORG_REMOVE", "Take " .. name .. " off the raid sign-up?\nThey see that you did it, and "

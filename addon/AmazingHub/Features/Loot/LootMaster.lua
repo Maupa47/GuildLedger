@@ -3234,7 +3234,7 @@ end
 ----------------------------------------------------------------------
 -- After the player's answer: a popup that lists everybody's answers stays, its buttons off, to watch the roll
 -- (admin, 2026-12-20); one without the list closes as before.
-function LootMaster:Answered(f)
+function LootMaster.Answered(_, f)
     if not f.liveRolls then f:Hide(); return end
     for _, b in ipairs(f.answerButtons or {}) do if b.Disable then b:Disable() end end
 end

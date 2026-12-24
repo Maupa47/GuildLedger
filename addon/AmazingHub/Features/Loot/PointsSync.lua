@@ -63,7 +63,7 @@ table.insert(Org.DigestChecks, function(d, lack)
     local t = d.pts
     if type(t) ~= "table" or not pool() then return end
     if type(t.r) ~= "number" or type(t.n) ~= "number" or type(t.s) ~= "number" or type(t.h) ~= "number" then return end
-    local n, s, h = PS.Sum()
+    local _, s, h = PS.Sum()
     local rev = revision()
     local differ = t.h ~= h and again(h, t.h)
     if t.r > rev or (differ and t.s >= s) then lack.pts = true end
