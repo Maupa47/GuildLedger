@@ -212,15 +212,16 @@ def test_chat_annotation_defaults_apply_once():
         r[#r + 1] = tostring(c.enabled) .. " " .. tostring(c.level)
         return table.concat(r, ";")
     end)()""")
-    assert out == "true false true true 3;false false"
+    assert out == "true false true true 4;false false"
 
 
 def test_short_alt_tag_on_again_and_from_the_points_alts():
-    """2026-12-10: the short tag is switched on once more (3); [M] and the owner's name from the officers' alt list."""
+    """2026-12-10 and again 2026-12-15 (4): the short tag is switched on for everyone, over a tag of their own or "no
+    tag"; a later choice stays. [M] and the owner's name come from the officers' alt list."""
     lua = _luajit().LuaRuntime()
     lua.execute("""
         AmazingHub = { UI = { GetFeature = function() end }, L = {},
-          db = { settings = { packChatDefaults = 2 }, chatTweaks = { altShort = false, altTag = false, enabled = false },
+          db = { settings = { packChatDefaults = 3, chatTag = "Own", chatTagOff = true }, chatTweaks = { altShort = false, altTag = false, enabled = false, level = false },
             members = { ["Ann Brook-Realm"] = { name = "Ann Brook" }, ["Ann Alt-Realm"] = { name = "Ann Alt" } },
             points = { config = { packAlts = { ["Ann Alt"] = "Ann Brook" } } }, altLinks = {} } }
     """)
@@ -229,10 +230,14 @@ def test_short_alt_tag_on_again_and_from_the_points_alts():
         local db, tag = AmazingHub.db, AmazingHub.PackShortTag   -- asked by AltRoster:ShortTag
         AmazingHub.PackChatDefaults()
         local c = db.chatTweaks
-        return table.concat({ tostring(c.altShort), tostring(c.altTag), tostring(c.enabled), tostring(db.settings.packChatDefaults),
+        local reset = tostring(db.settings.chatTag) .. tostring(db.settings.chatTagOff) .. tostring(c.level)
+        db.settings.chatTagOff, c.altShort = true, false
+        AmazingHub.PackChatDefaults()
+        assert(db.settings.chatTagOff == true and c.altShort == false, "a later choice stays")
+        return table.concat({ reset, tostring(c.altTag), tostring(c.enabled), tostring(db.settings.packChatDefaults),
           tostring(tag("Ann Brook-Realm")), tostring(tag("Ann Alt-Realm")), tostring(tag("Zed-Realm")) }, " ")
     end)()""")
-    assert out == "true true false 3 [M] [Ann Brook] nil"
+    assert out == "nilnilfalse true true 4 [M] [Ann Brook] nil"
 
 
 def test_officers_are_ranks_zero_to_three():

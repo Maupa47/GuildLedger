@@ -2,7 +2,8 @@
 -- Amazing Hub - your own tag in guild chat (Amazing Forever Guild Pack 0.5.4; our own file, not upstream)
 -- With "Annotate guild chat" on, the hub writes a tag in front of each guild line, e.g. "[11] (alt of Floyd
 -- Mainchar)". Here a player picks what the others see in the brackets for their own lines: their own short text
--- ("Floy"), nothing at all, or the usual alt tag (the default).
+-- ("Floy"), nothing at all, or the usual alt tag (the default). Their own text is made of the letters of the main's
+-- name, in their order (admin, 2026-12-15: T.Fits).
 -- The choice travels with the player's data that the hub already sends to the guild (DataCollector
 -- GetBroadcastData: fields chatTag and chatTagOff; a patch adds them, docs/dev/archive/HUB_PATCHES.md), and each reader's
 -- ChatTweaks uses it in place of the alt tag. A reader with an older hub keeps seeing the alt tag.
@@ -28,6 +29,44 @@ function T.Clean(s)
     return (s:sub(1, cut):gsub(" $", ""))
 end
 
+-- Which tags are allowed (admin, 2026-12-15): only letters of the main's first and second name, in the order they
+-- have there ("Floyd Mainchar": "Flom", "Dain"). An alt's tag stands for its main, so the main's name counts on every
+-- character. Upper and lower case are the same, accented Latin letters too.
+local function fold(s)
+    s = s:gsub("\195([\128-\158])", function(c)
+        return c == "\151" and "\195\151" or "\195" .. string.char(c:byte() + 32)
+    end)
+    return (s:lower():gsub("[%s%-]+", " "))
+end
+
+function T.Fits(tag, name)
+    if type(tag) ~= "string" or type(name) ~= "string" then return false end
+    tag, name = fold(tag), fold(name)
+    local at = 1
+    for ch in tag:gmatch("[^\128-\191][\128-\191]*") do
+        local _, e = name:find(ch, at, true)
+        if not e then return false end
+        at = e + 1
+    end
+    return true
+end
+
+-- The whole name of the main behind the member `key`: the members' own alt link, else the officers' points alt list,
+-- else the character itself.
+function T.MainName(key)
+    if type(key) ~= "string" then return nil end
+    local db = AmazingHub.db
+    local main = db and type(db.altLinks) == "table" and db.altLinks[key]
+    if type(main) ~= "string" then
+        local owner = AmazingHub.PackOwner and AmazingHub.PackOwner(key)
+        if owner then return owner end
+        main = key
+    end
+    local m = db and db.members and db.members[main]
+    local name = type(m) == "table" and type(m.name) == "string" and m.name or main
+    return name:match("^([^-]+)") or name   -- what follows a hyphen is a realm, never a part of a Forever name
+end
+
 -- true when this player wants no tag at all (sent as a boolean, so switching it off reaches the guild too)
 function T.Off() return AmazingHub:GetSetting("chatTagOff") == true end
 
@@ -42,7 +81,8 @@ local function myKey()
     return type(name) == "string" and AmazingHub:GetPlayerKey(name:match("^([^-]+)") or name) or nil
 end
 
--- The tag the member `key` chose for their lines: text, false (no tag), or nil (the usual alt tag).
+-- The tag the member `key` chose for their lines: text, false (no tag), or nil (the usual alt tag). A tag that does
+-- not fit the main's name (an older hub let any text through) counts as none chosen.
 function T.For(key)
     if type(key) ~= "string" then return nil end
     local tag, off
@@ -54,15 +94,20 @@ function T.For(key)
         tag, off = T.Clean(m.chatTag), m.chatTagOff == true
     end
     if off then return false end
-    if tag ~= "" then return tag end
+    if tag ~= "" and T.Fits(tag, T.MainName(key)) then return tag end
     return nil
 end
 
--- Save a new choice and tell the guild at once (the normal broadcast would follow only later).
+-- Save a new choice and tell the guild at once (the normal broadcast would follow only later). A tag that does not
+-- fit the main's name is refused: false and the sentence for the player.
 function T.Set(tag, off)
     local oldTag, oldOff = T.Mine()
     tag, off = T.Clean(tag), off == true
     if tag == oldTag and off == oldOff then return false end
+    local main = T.MainName(myKey())
+    if tag ~= oldTag and tag ~= "" and main and not T.Fits(tag, main) then
+        return false, string.format("Your tag can only use letters of your main's name (%s), in the same order.", main)
+    end
     AmazingHub:SetSetting("chatTag", tag)
     AmazingHub:SetSetting("chatTagOff", off)
     local cs = AmazingHub.CommSystem
@@ -154,12 +199,14 @@ function T.BuildForm(F, indent, enabled)
             get = function() return (T.Mine()) end,
             save = function(box)
                 local _, off = T.Mine()
-                T.Set(box:GetText(), off)
+                local ok, why = T.Set(box:GetText(), off)
+                if not ok and why then AmazingHub:Print(why) end
                 box:SetText((T.Mine()))
             end,
         })
-        F:Note("What others see in the brackets in front of your guild chat messages, e.g. Floy. Leave it empty for the usual tag"
-            .. " (\"alt of\" and the main's name).", { indent = indent })
+        F:Note("What others see in the brackets in front of your guild chat messages: letters of your main's first and second"
+            .. " name, in the same order (Floyd Mainchar could be Flom). Leave it empty for the usual tag: [M] on your main,"
+            .. " [the main's name] on an alt.", { indent = indent })
         F:Check("Role icons (tank, healer, damage) in front of guild chat lines",
             "From each member's raid sign-up, else the roles they set in Amazing Hub.",
             function() return T.RoleIconsOn() end,

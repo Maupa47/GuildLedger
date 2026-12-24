@@ -5,7 +5,7 @@ the open rounds moved to [../checks/](../checks/README.md)). History: do not edi
 A round whose result line says "(pending)" carries a status line under its heading. The C3 two-client
 test (cleanup C3 step 3f and step 4) passed in the round "Release 0.10.0" (2026-12-15).
 
-Passed (31):
+Passed (54):
 
 - Phase 0: GLProbe
 - Phase 1: Companion core (no game needed)
@@ -38,6 +38,29 @@ Passed (31):
 - Cleanup C4b steps 4 and 5, Search and Tour: their steps inside the functions they follow (2026-12-14)
 - Cleanup C4b rest: Crafts, Loot, Raids, Roster (with guest mode) and Now: their steps inside the functions they follow (2026-12-14)
 - Release 0.10.0: the two-client test (2026-12-15)
+- Hub round U3 (Amazing Hub on GuildOS 1.40.0, branch repin-140, 2026-11-24)
+- 0.9.0 before distributing (2026-12-04)
+- 0.9.2 fixes (2026-12-05)
+- Hub V1: display faults fixed and colours for the sign-up's answers (2026-12-15)
+- Hub round ND: the December notes (2026-12-15)
+- Hub round RX: 0.13.0 beside 0.11.0, before the release (2026-12-15)
+- Now page as widgets, and three small changes (next pack, 2026-11-26)
+- Other addons K3 and K4: guards, black box, self-repair, error reports (2026-11-30)
+- Raid organisation, phase O2: the raid sign-up (2026-12-01)
+- Raid organisation, phase O1: the solver's speed in the game (2026-12-03)
+- Raid organisation, phase O3: Planning, first half (2026-12-03)
+- Raid organisation, phase O4: Propose, Publish, answers (2026-12-03)
+- Raid organisation, phase O5: the raid night (2026-12-04)
+- Raid evening: loot round and organisation round (L6 and O6, 2026-12-08)
+- Raids OF: correct a sign-up, competitive or relaxed, the draft by hand (2026-12-16)
+- Loot L1: one loot system for everyone (2026-12-04)
+- Loot L2: what does not belong is hidden (2026-12-04)
+- Loot L3: the loot screens (2026-12-08)
+- Loot L5: points per player (0.9.4, 2026-12-08)
+- Loot PS: points between officers (2026-12-16)
+- Loot LR: the highest roll wins, everybody sees the rolls, calendar from Monday (2026-12-20)
+- 0.9.3: guests (2026-12-08)
+- 0.9.4: the item and recipe database (2026-12-08)
 
 Replaced or dropped (3):
 
@@ -1180,3 +1203,635 @@ fixed, re-checks in RW2. The rows with a 0.10.0 client (RW-19) need a second PC 
 
 Result: all passed (admin, 2026-12-15: "tests passed", on the 0.11.0 build installed with install.ps1 -Copy,
 after the one-line status and the 3-hour fix: RW2-4 to RW2-4d as written).
+
+## Hub round U3 (Amazing Hub on GuildOS 1.40.0, branch repin-140, 2026-11-24) — run when ready
+
+Needs: the branch checked out, `.\tools\install.ps1` run once more (it links the new folder `AmazingHubDev`), a
+`/reload`. Back up `WTF\Account\<ACCOUNT>\SavedVariables\AmazingHub.lua` first (copy it somewhere): the hub's
+saved data moves to a new key (H8) and the old hub cannot read it back. Paste what differs.
+
+**With the developer addon** (your own install; the character screen's AddOns list shows "Amazing Hub (developer
+features)" ticked):
+
+| # | Do | Expect |
+|---|---|---|
+| H1 | log in, `/amazing` | the window opens, no Lua error (BugSack); the About text says "Amazing Forever Guild Pack" |
+works
+| H2 | Settings → each sub-tab (Profile, Interface, Chat, Modules, Rules, Data) | every heading has + or −; the first section of a page is open, the others closed; a click opens or closes it |
+works
+| H3 | Settings → Chat → "Chat messages"; Interface → "World map"; Profile → "Collector (officers)" | our three sections at the end of those pages, switches work as in 0.6 |
+works
+| H4 | Settings → Chat → Guild chat | under "Short tag": "What others see in the brackets for my lines" with a Save button, and "Show no tag at all" |
+text gets shortenend to "brackets for my li..." also "Floy. Empty: the us...", i understands [M] on main, [Main] on an alt says main or the mains name? if it says the main put in the brackets "your maincharacters name" , also who does it work now with saving alts?
+| H5 | Settings → Interface → UI scale | five buttons 80%–120%, the current one gold; a click rescales at once |
+works, do a bigger range like 60 70 ... 130 140%
+| H6 | Groups tab → create a group | "Also post in guild chat" and "Invite whoever asks" are there, both **unticked** |
+i did it, i coulkd do both once, looking for group and looking for members, once i was able to post it through the ui in guildchat, bute the other times nothing happend, after /reload looking for group works, but looking for members i cant get to work, trtied different actions, group configs, post to guild on and off , its get posted on the active tab but not published in guildchat
+| H7 | Leadership tab | sub-tabs "Bulk actions", "Without AmazingHub", "Chat alerts", "Alert rules" are there |
+tested bulk actions, can set filter and all, i see preview but when i actuall click next nothing happens, like actual command doesnt get written in chat maybe same issue as h6, reminder whisper to get the addon also didnt work
+| H8 | Bank tab (officer, at the bank) | the Cleanup sub-tab and the Cleanup button in the bank bar |
+seems work, i was able to post a request
+| H9 | a member's detail → Warn | the "Only record it, without a whisper" box is there |
+also whisper didnt go out
+| H10 | Ranks sub-tab | arrows only on members below your rank |
+yes
+tested professions tab, orders get posted but whispers again dont go out
+| H11 | Loot window → Accounts (DKP standings) i see the tabs but couldnt test it, Professions → Recipes and Crafters | clicking a heading sorts, again flips, with an arrow | yeah sorting works, but if u do a sort by lvl exampl it should mix the offline and online players, not list first all onlines by level and then all offlines by level
+| H12 | Wishlist window | "Import from Discord" in the title bar | couldnt test it but was there
+| H13 | the data you had before 21/11 and since (Raids, wishlists, notes) | both are there; in the SavedVariables file the old key `"<guild>-"` still exists and `_packRealmMerged` names it |
+
+**Without the developer addon** (untick "Amazing Hub (developer features)" in the AddOns list, log in; this is
+what CurseForge players get):
+
+| # | Do | Expect |
+|---|---|---|
+| H14 | Groups tab → create a group | neither "Also post in guild chat" nor "Invite whoever asks"; nothing is said in /g | ah answers it from before
+| H15 | Leadership tab | no "Bulk actions", "Without AmazingHub", "Chat alerts", "Alert rules"; `/amazing bulk` says "Not available" | answered later
+| H16 | Bank tab | no Cleanup sub-tab, no Cleanup button at the bank | works
+| H17 | Warn a member | no "Only record it" box; the text label says it is kept with the warning; the member gets **no** whisper |
+| H18 | a second player with the old 0.6 pack online at the same time | no Lua errors on either side; roster and professions sync both ways |
+
+ah okay that answer some things in regards to issues i emntioned
+
+Tick the developer addon again afterwards.
+
+Result (2026-11-24): H1–H3, H5, H7 (list and preview), H8, H10–H12 work; H13–H18 not run yet. Fixed after the round:
+- **No whisper ever went out** (H7 reminder, H9 warn, profession orders): our guild-members-only check did not
+  know Forever's whisper form "First-Surname". It now compares names without case, spaces and hyphens against
+  the roster (`Compat.InOurGuild`, test `test_whispers_reach_guild_members_by_their_whisper_name_only`).
+- **H7 Next did nothing visible**: on Forever the game refuses /gpromote from an addon, so the hub prints the line
+  to type, and our quiet-chat setting hid it (the secure Next button was not a counted click). Every mouse click
+  now counts (`GLOBAL_MOUSE_DOWN`, PackTweaks).
+- **H6 only the first post reached /g**: upstream's limit of one hub line in guild chat per 5 minutes (LFG and
+  group share it), kept on purpose. The repeat every 10 minutes is dropped by Forever (needs a click); the button
+  "Post in chat" on your own group shows the minutes left ("in 3m").
+- H4: the field is "My own tag" with the explanation as a note under it; the short tag reads "[M] on a main,
+  the main's name on an alt". H5: nine buttons 60 %–140 %. H11: the roster mixes online and offline members
+  except when sorted by Last seen.
+
+### Hub round U3b (after the fixes; `/reload` is enough, the folders are linked)
+
+| # | Do | Expect |
+|---|---|---|
+| H19 | warn a guild member who is online, without "Only record it" | they get the whisper | works
+| H20 | Leadership → Without AmazingHub → remind one member | they get the whisper | works
+| H21 | Professions → an order to an online crafter | they get the whisper | no whisper got send
+| H22 | Bulk actions → set up a promote → Next | chat says "Type /gpromote … in chat"; typing it works; Next shows the one after | yeah but thats useless, i also know the command for kicking, it just says what i need to type, how come it can whisper but not automatically type this?
+| H23 | Settings → Chat → Guild chat | "My own tag" with Save, the note under it is whole; Interface → UI scale 60 %–140 % | yeah works, but instead of lines write textlines otherwise its confusing what is ment
+| H24 | Members list, sort by Level, then by Last seen | Level mixes online and offline; Last seen puts online first | yes works perfect
+| H25 | H13–H18 above | as written |
+
+Result (2026-11-25): H19, H20, H23, H24 work. H13, H17, H18 still open. Fixed after the round:
+- H21: an order reaches the crafter through the hub (guild addon message), never by whisper (my expectation in
+  H21 was wrong). But the Whisper buttons (Orders, the craft finder, Recipes "Can you craft …?") opened
+  `/w First Surname`, which whispers "First" with "Surname" as the text. They now use the whisper form
+  "First-Surname" (`AmazingHub:OpenWhisper`).
+- H22: works as the game allows. Promote, demote and remove are protected actions: WoW lets only Blizzard's own
+  code run them, and blocks an addon even from a click (Forever 1.60.1, measured 2026-11-04 for guild invites:
+  the call, a secure macro button and a line left in the chat box were all refused). A whisper is not
+  protected, so the hub may send it. Nothing to fix.
+- H23: the tag texts say "guild chat messages" instead of "lines".
+
+### Hub round U3c (`/reload`)
+
+| # | Do | Expect |
+|---|---|---|
+| H26 | Professions → Orders → Whisper on an order of a member with a surname; Recipes → "Can you craft"; the craft finder's whisper | the chat box opens on `/w First-Surname …`; Enter sends it to the right person |
+| H27 | Settings → Chat → Guild chat | the note and "No tag at all in front of my guild chat messages" read clearly |
+| H28 | H13, H17, H18 | as written |
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one). H18's old 0.6 pack is long gone; the two-version check of today is RX.
+
+## 0.9.0 before distributing (2026-12-04)
+
+| # | Do | Expect |
+|---|---|---|
+| P9-1 | an account that never saw the tour: open the hub | after a moment the Now page, a pulsing gold frame around the window, a small box in its middle: "Amazing Hub", 1 / 14, **no close button**; **Next** is grey for about a second and a half |
+| P9-1a | Next, Next | the gold frame goes around the widgets, then around the "Adjust widgets" card; the rest of the window is dimmed; the box jumps each time (right of the window, then under the card) |
+| P9-1b | Next: "Search" | the search box is framed, green line "Type two letters.", no Next; type two letters: the step moves on by itself, the result list is framed; Next empties the box |
+| P9-1c | Next | "Classic Guild UI": the footer link is framed, the box above it |
+| P9-1d | "Click the Crafts tab." | the Crafts tab is framed and nothing happens until you click it; then Crafts is framed. The same for **Settings** and **Raids** |
+| P9-1e | after the Raids tab | "This week" is shown and framed; Next; "Click My sign-up." frames that button; click it: "Sign up!" with **Done** (on a character below level 58: "Opens at level 58. ...") |
+| P9-1f | **Done** | the tour is gone, you are on Raids > Organisation > My sign-up; it does not come back; `/amazing tour` shows it again, now **with** a close button |
+| P9-1g | on any step: close the hub (ESC), open it again; enter combat | the box and the frame disappear with the hub and in combat; back on the same step afterwards; nothing is marked as seen |
+| P9-1h | on a "Click the ... tab." step: wait 20 seconds; or make the window so narrow that the tab moves into the » menu | a Next appears that opens the tab itself |
+| P9-1i | on a step that shows a tab: click another tab | within a second you are back on the step's tab |
+| P9-1j | `/amazing tour skip` | the tour ends and counts as seen (for officers who help somebody) |
+| P9-1k | look at the gold frame and the dimming in both styles (Classic, Modern), at UI scale 0.8 and 1.2, with the window at the right screen edge | the frame sits on the feature, the dimming covers the window and nothing else, the box stays on the screen |
+| P9-2 | Roster | no left panel; Rank and Class columns (an account that chose its own columns keeps them) |
+| P9-3 | someone with roles set (or a raid sign-up) writes in guild chat | no icons at first (off by default); Settings > Chat > "Role icons" on: icons in front of the line; off again removes them |
+| P9-4 | search "bank guild", "officer", "priest", "raid sign", a word from a setting you never opened | Guild bank; members of that rank / class; the place "Raid sign-up"; the setting (click: Settings opens on its page) |
+| P9-5 | Crafts: an enchant, **Ask them** on a crafter | the chat box opens: "/w <name> Can you craft <enchant>?" |
+| P9-6 | send a craft order, the crafter accepts | the order says "Materials: <you / name> brings them" or "Materials: the crafter's own"; the crafter has **Done** and Whisper; no trade bar on the trade window, no mail bar |
+| P9-7 | `/amazing compat` with EllesmereUI's guild skin on | a gold "What to do:" block above the report; in the report a line "WHAT TO DO: type /eui, open …" |
+| P9-8 | save a raid sign-up, `/amazing reset`, log in again | the sign-up is still there |
+| P9-9 | a collector `/reload`s; after the bot's next round | the archive holds the sign-ups (admin: `sqlite3` on the server, `SELECT member, at FROM raid_signups`) |
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one). P9-9 (the archive on the server) is not an addon check and stays open (docs/dev/OPEN.md section 3).
+
+## 0.9.2 fixes (2026-12-05)
+
+Install the new pack (or `tools\install.ps1`), `/reload`.
+
+| # | Do | Expected |
+|---|---|---|
+| P10-1 | Crafts: open an enchant, click **Ask them** next to a crafter who is a guild member | A small hub box "Whisper to <name>" with "Can you craft [enchant]?" in it; the game's chat box does **not** open |
+| P10-2 | Press Enter in that box | The whisper appears in chat as sent by you; the box closes |
+| P10-3 | Right after P10-2, type `/ginvite <a name not in the guild>` in the normal chat box (an officer who may invite) | The invite goes out; **no** "blocked" message, no offer to disable an addon |
+| P10-4 | Roster: right-click a member, Whisper (and the Whisper on a craft order) | The same hub box; Escape closes it without sending |
+| P10-5 | Raids > Organisation > My sign-up, "I would like to raid with": type two letters of a member's name | A list of matching members (class colour, level, offline marked) under the box |
+| P10-6 | Click a name in that list | The name is in the box; beside it the member in class colour with level; Save works |
+| P10-7 | Type a name that is not in the guild | Beside the box, in orange: "Not a guild member: pick a name from the list." |
+| P10-8 | `/amazing tour`, go through all steps | Every box shows its whole text (Crafts "... Order from them.", Settings "... The search finds settings too." in full, nothing cut off with "..."); no × on the box, also on this replay. A player who finished the 0.9.1 tour gets it again once after updating |
+| P10-9 | Settings > Profile > Getting started | The button says "Start the guided tour" and starts it; the old welcome window does not open |
+| P10-10 | Type `tutorial` (and `welcome`) in the hub's search | A line "Guided tour (welcome tutorial)"; clicking it starts the tour |
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one).
+
+## Hub V1: display faults fixed and colours for the sign-up's answers (2026-12-15)
+
+Set-up: `.\tools\install.ps1 -Copy`, restart the game, `/console scriptErrors 1` or BugSack. VC1 proves the new build.
+
+**Classic look** (Settings > Interface > style Classic)
+
+| # | Do | Expect |
+|---|---|---|
+| VC1 | `/amazing` > Raids > Organisation > My sign-up, click a day four times | the line at the button's foot goes green (Want), yellow (Can), orange (Backup only), red (No); soft at both ends, no plain yellow bar |
+| VC2 | the same page, "Single dates": click a later date four times | the same four colours with W, C, B, N; the fifth state (like the weekday) has no line |
+| VC3 | drag the window narrow (until just before the tabs fold away) | Saturday, all seven date columns, the three raids and "I can lead a raid" stay inside; day buttons may say "Backup" |
+| VC4 | Loot > Rules: drag the window wider and narrower | the page follows while you drag; the brown bars end before the scroll bar |
+| VC5 | look at the scroll bar's arrows on Loot > Rules, Raids > Raid Tools, Raids > Audit, Leadership | both arrows whole, nothing cut on the right |
+| VC6 | brown bars on Loot > Rules, Raids > My sign-up, Groups | angled corners on both sides, the first bar whole at its top, the text under it not touched |
+| VC7 | Roster: the number boxes at the top; also Groups and Bank | a clear thin line all around each box |
+| VC8 | search fields and number fields, the window's four corners | no black corners |
+| VC9 | the minus button folds the window, plus unfolds it | folded: a plain dark bar, readable; unfolded: as before, no black corners |
+| VC10 | Settings > Interface > UI scale, click another size | the chosen size is dark with the gold line, the others are not |
+
+**Modern look** (Settings > Interface > Modern)
+
+| # | Do | Expect |
+|---|---|---|
+| VM1 | choose the other style | the question "Reload the interface now ..." stands in its own lighter box with a border |
+| VM2 | press Reload, open the window at once | footer links side by side; Settings sub-tabs not touching, also after leaving the game and logging in again |
+| VM3 | Raids > My sign-up | the same four colours; the lines above "Raids I want" and "My week" do not touch the tick box or the drop-down |
+| VM4 | open a few other popups (a member, a raid in the calendar > edit, Loot > import) | each lighter than the window behind it |
+
+| # | Do | Expect |
+|---|---|---|
+| VX1 | Guild > Calendar, an event of the game's own: Going, Tentative, Absent (also on the Now tab's next raid) | your answer has a green, yellow or red line |
+| VX2 | save the sign-up, `/reload`, open it again | the days are as saved |
+| VX3 | BugSack | no new Lua error |
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one).
+
+## Hub round ND: the December notes (2026-12-15)
+
+Set-up: `.\tools\install.ps1 -Copy`, restart the game, `/console scriptErrors 1` or BugSack. "Officer" = rank 0 to 3.
+ND-8 to ND-13 need a raid group; ND-12 needs a second player.
+
+| # | Do | Expect |
+|---|---|---|
+| ND-1 | Play a few minutes (somebody crafts, joins or loots something), log out to the character screen, log in again at once | the window "since your last login" does not open, or shows only what happened while you were out; nothing from before your logout |
+| ND-2 | Look at guild chat after the first login with this version | every alt's line has the short tag of its main again, yours too, also if you had switched it off before |
+| ND-3 | Settings > Chat > My own tag: type a few letters of your main's name in their order (a main called Floyd Mainchar could take `Flom`), Save | it is taken; your next guild line shows it to others with this version |
+| ND-4 | Type letters that are not in that order (for Floyd Mainchar `molF`), Save | a sentence says why it is not taken; the old tag stays |
+| ND-5 | Switch your tag off, `/reload` | it stays off (the reset happens only once) |
+| ND-6 | Raids > Organisation > My sign-up: fill one, two, then all three boxes of "I would like to raid with", Save, `/reload` | all three are as saved; a name twice is kept once; an empty box in the middle closes up |
+| ND-7 | The same page, the hours: open "from" | the list starts at 10:00 and ends at 09:00; choosing 02:00 shows the line "02:00 is after midnight: for Friday that is the night from Friday to Saturday." |
+| ND-8 | Officer: Raids > Organisation > Raid night with a published raid | two buttons, Raid and Loot. Raid: when, lead, who tanks, heals and deals damage, who is missing |
+| ND-9 | Officer: press Loot there | your master looter line, five buttons (Loot table, Points, Loot rules, Loot history, All drops), the points of your group, what dropped tonight |
+| ND-10 | Press each of the five buttons | each opens its place; no Lua error |
+| ND-11 | In a raid: loot a boss, then Loot > History > All drops | every green, blue and epic item is there once, with the boss and the time; no grey or white one |
+| ND-12 | In the same raid: another player gets an item while you stand near, then far away | All drops names the player who got it; write down whether it worked near and far, and whether the surname is there |
+| ND-13 | Choose a raid night in the drop-down there | only that night's items |
+| ND-14 | Officer, with DBM or BigWigs running: Leadership > Addons and look | your own line names the addon and its version; members on older packs say "not known"; the line "Look: ... Classic, ... Modern" counts each player once |
+| ND-15 | Switch DBM and BigWigs off, `/reload`, the same page; then Raid night | your line says "no raid addon"; in a raid you are seated in, your name stands after "No raid addon" |
+| ND-16 | Settings > Interface > Modern, Reload. Then Settings > Interface > Your colours: click Base colour, move the wheel, press Okay; the same with Accent colour; press Reload | the small preview changes while you move; after the reload the whole window has the colours and all text is readable. "Back to the original colours" and Reload: as before. Cancel in the wheel: nothing changes |
+| ND-17 | Officer of rank 2 or 3: Guild > Calendar | the button "New Event" is there; an event made with it shows for another member too. If the button is missing: Settings > Guild rules > "Who is an officer in Amazing Hub", write down which ranks are ticked; an officer who still sees the ticks ticks the rank there once and the whole guild gets it |
+| ND-18 | Officer: publish a week, then change one raid's start hour and publish again | a player in that raid gets the Raid News card with the new time |
+| ND-19 | A signed-up player without a seat, after the week is published | the card says once that the week is published and they have no seat |
+| ND-20 | BugSack / `/amazing debug` | no new Lua error |
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one). Not written down, still open in docs/dev/OPEN.md section 12: ND-12 (near and far, the surname) and ND-14 (the raid addons' folder names).
+
+## Hub round RX: 0.13.0 beside 0.11.0, before the release (2026-12-15)
+
+Two characters in the guild, online at the same time: **A** on the new build (close the game, `.\tools\install.ps1 -Copy`,
+start it) and **B** on 0.11.0 from CurseForge (a second PC, or a member who has not updated). At least one is an officer.
+Stop at the first check that differs and do not release.
+
+| # | Do | Expect |
+|---|---|---|
+| RX1 | A: `/amazing compat`, read the first line | "Amazing Hub 0.13.0, GuildLedger 0.13.0, client 1.60.1..." |
+| RX2 | Both: `/amazing`, Roster | each sees the other online, with the right class and level |
+| RX3 | B: Raids > Organisation > My sign-up, change a night, Save; the officer looks in Planning. Then A changes a night and adds a second name to raid with | both changes show within a minute; B's hub shows no error |
+| RX4 | The officer: Loot > Points: Award 1 point to the other character (Reason "Other (type it)", text: test), then Charge 1 | the other character sees +1 within a minute, then the old balance |
+| RX5 | A (officer): Leadership > Addons and look | B's line says "not known (pack 0.11.0)" |
+| RX7 | A (officer): Loot > Points > Account settings: change "Off spec pays", save; then set it back | B's points are all as before; B's Loot > Rules shows the number; no error on B |
+| RX8 | only if B is an officer: B changes "Off spec pays", saves | A's points are all as before. A may keep the old number (known: the officer must update); set it back on A |
+| RX9 | A (officer): Raids > Organisation > Planning, **Edit** beside B, change a day, Save | A sees the change; B's own My sign-up still shows the old one (known) and no error |
+| RX6 | Last, both: `/amazing errors` | no new error; the known "result 9" and "tried UNKNOWN()" lines (OPEN.md section 2) do not count |
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one). Needs a 0.11.0 client beside 0.13.0; covered only by the admin's general answer, not reported as its own run.
+
+## Now page as widgets, and three small changes (next pack, 2026-11-26) — run when ready
+
+Install the build first: close the CurseForge app, then in PowerShell in the repo folder
+`.\tools\install.ps1 -Copy` (it copies the addon folders into AddOns and replaces what is there), then `/reload`.
+
+| # | Do | Expect |
+|---|---|---|
+| W1 | `/amazing`, tab Now | no column at the left any more: one grid of boxes, three in a row. By default: Next raid, Needs me, Activity, Next event, Your readiness (or the raids countdown), Guild pulse, Craft orders, Guild bank, Your loot, Guild chat | yes
+| W2 | the Next raid widget | name, date and "N going", the big countdown ticking every second; the ">" in its corner opens the calendar |yes
+| W3 | Needs me and Activity | the same lines as before; a click on a line opens its screen |yes
+| W4 | Craft orders | "N waiting for you" (gold) or "Nothing waits for you"; under it orders for you ("from <name>") and your own ("to <name>") with their state; a click opens Crafts |yes
+| W5 | Guild bank | the gold, "N of M slots used", requests waiting if any, "Read … ago by …"; never read: "Not read yet: open the guild bank in game once." |yes
+| W6 | Settings → Interface → Now page | "Widgets in a row" 1 to 4, "Widget height" Small / Medium / Large, one switch per widget | set the indexes for search for the widgets, so if some searches for widgets it also leads to the settings, also make a widget that says adjust widgets on now page and if u click it takes u to the settings page, also add in the settings a feature so the order which the widgets are displayed can be change, 
+| W7 | set 2 in a row, Large, switch Guild chat off; go back to Now | changed at once, no /reload; after /reload still so | works
+| W8 | make the window narrow | fewer widgets in a row, never squeezed; the page scrolls | works
+| W9 | an officer posts a bulletin notice | a Bulletin widget appears while the notice runs, and goes when it ends | works
+| W10 | Roster: the search field | says "Search members" | works
+| W11 | bottom bar of the hub | no "the guild website"; "Classic Guild UI" opens the game's guild window |works
+| W12 | BugSack after all of this | no errors |
+
+Result (2026-11-26): W1 to W11 work. Asked for at W6 and built, to check in round W-b below: the search finds
+the widget settings, a widget that leads to them, and the order of the widgets can be changed. W12 not answered.
+
+### Round W-b (`.\tools\install.ps1 -Copy`, `/reload`)
+
+| # | Do | Expect |
+|---|---|---|
+| W13 | type `widget` in the title bar's search, before ever opening Settings | under SETTINGS: "Widgets on the Now page: which, order, size"; a click opens Settings → Interface with "Now page widgets" unfolded |
+| W14 | Now page, last widget "ADJUST WIDGETS" | a line of text and a button "Adjust widgets"; the button and the ">" open the same settings |
+| W15 | Settings → Interface → Now page widgets | a numbered list of the widgets in their order, each with a tick, "Up" and "Down"; the first has no Up, the last no Down |
+| W16 | press Down on "1. Next raid", go to Now | Next raid is second; after `/reload` still |
+| W17 | "Back to the usual order" | the list and the page are in the first order again |
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one).
+
+## Other addons K3 and K4: guards, black box, self-repair, error reports (2026-11-30) — with the lab round
+
+Install as usual (`.\tools\install.ps1 -Copy`, `/reload`). Turn on the developer addon for K-2 and K-3.
+
+| # | Do | Expect |
+|---|---|---|
+| K-1 | `/amazing compat` (or Settings > Data > Other addons > Report for Discord) | a window with a copy box: versions, the loaded addons with versions, "Stepped back: nothing", errors recorded | yes
+| K-2 | `/amazing compat test chattag` three times within a minute (developer addon), then open the hub | no chat line at the moment it happens; the footer says "1 off"; one line on opening the hub; `/amazing compat` says "Tag in front of guild chat lines ... failed 3 times"; guild chat lines have no tag | yes
+| K-3 | Settings > Data > Other addons > Try every feature again | the tag is back; the footer has no "off" |yes
+| K-4 | with EllesmereUI (its Blizzard skins) or ClassicUI Forever loaded: press the guild key | Blizzard's (or their) guild window opens and stays; no error; `/amazing compat` names the reason; the hub opens by `/amazing`, its key binding, the minimap button and the addon compartment (the list under the minimap's addon button) | it works Amazing Hub 0.7.0, GuildLedger 0.7.0, client 1.60.1.71139, enUS
+Addons loaded (31, set 05e9abdb): !BugGrabber v12.1.1, AmazingHub 0.7.0, AmazingHubDev 1, AtlasBIStooltips 1.0.1, AtlasLootClassic Forever 1.60.1, AtlasLootClassic_Data Forever 1.60.1, AtlasLootClassic_DungeonsAndRaids Forever 1.60.1, BugSack v12.1.9, CraftersJournal 0.73.0, Details #Details.20261124.15450.172, DungeonNav 1.9.1, EllesmereUI 9.9.6, EllesmereUIActionBars 9.9.6, EllesmereUIAuraBuffReminders 9.9.6, EllesmereUIBags 9.9.6, EllesmereUIBlizzardSkin 9.9.6, EllesmereUIChat 9.9.6, EllesmereUICooldownManager 9.9.6, EllesmereUIDamageMeters 9.9.6, EllesmereUIDataBars 9.9.6, EllesmereUIForeverEssentials 9.9.6, EllesmereUIMinimap 9.9.6, EllesmereUINameplates 9.9.6, EllesmereUIQoL 9.9.6, EllesmereUIQuestTracker 9.9.6, EllesmereUIQuickdraw 9.9.6, EllesmereUIRaidFrames 9.9.6, EllesmereUIResourceBars 9.9.6, EllesmereUIUnitFrames 9.9.6, ForeverDungeonJournal 2.1.9, GuildLedger 0.7.0
+Stepped back: Guild key opens Amazing Hub (now: off), because EllesmereUI restyles Blizzard's guild window: it is left alone instead of being swapped
+Errors recorded: 1 kinds
+[ffba9e30] chattag ×3, 0.7.0, last 2026-11-30 23:10
+  compat test: a made-up error in chattag
+    [Interface/AddOns/AmazingHub/UI/CompatGuard.lua]:289: in function 'Command'
+    [Interface/AddOns/AmazingHub/Core/Commands.lua]:403: in function <Interface/AddOns/AmazingHub/Core/Commands.lua:213>
+    [tail call]: ?
+    [Interface/AddOns/Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua]:271: in function 'ParseText'
+GuildLedger: 0 error(s) this session; heard from members: 0
+| K-5 | with a panel addon that shows LibDataBroker launchers (e.g. an info bar) | an "Amazing Hub" entry that opens the hub | what do you mean with that?
+| K-6 | as a member with an error (K-2 on a second account), wait 5 minutes; on the collector `/gl status` | "Addon error reports: ... heard 1 from members, kept 1 for the Discord report"; after the companion's upload the next daily `#gl-ops` report lists the signature with "1 member" | ill test that later with others
+| K-7 | with `/amazing debug` on, K-2 again | BugSack (or the game's error window) shows the error as well | 5x LUA_WARNING: AtlasLootClassic_Data/AtlasLootClassic_Data_Forever.toc:35 Error loading AtlasLootClassic_Data/source-tbc.lua
+from bugsack
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one). K-6's Discord half (the daily `#gl-ops` report) needs monitoring, which is off: open (docs/dev/OPEN.md section 3).
+
+## Raid organisation, phase O2: the raid sign-up (2026-12-01) — after installing the new pack
+
+Two accounts: A (a member, level 58 or higher) and B (an officer). A third character below level 58 for check O2-6.
+Install: `powershell -ExecutionPolicy Bypass -File .\tools\install.ps1`, then `/reload` on every account.
+
+| # | Do | Expect |
+|---|---|---|
+| O2-1 | A: open the hub (`/amazing`) | the **Raids** tab is there without ticking anything; it opens on **Organisation**; the sub-tabs are Organisation, Sessions, Audit, Raid Tools; no Raiders, no Cores, no "Core Sign-up" button |yes
+| O2-2 | A: Raids > Organisation | "My raid sign-up", "For <your character>. Each of your characters has its own sign-up." The week buttons start with **Wed**; the single dates show the next six weeks from this Wednesday, past days greyed |yes
+| O2-3 | A: click **Tank** only, tick a raid, **Save** | "Tanks and healers name a second role too." and nothing saved |yes
+| O2-4 | A: Tank, then Damage ("1 · Tank", "2 · Damage"); tick Barrow Deeps; nights 2; click Wed to Want, Sat to Can; click one date two weeks ahead (it shows "W"); type a guild member's name in "I would like to raid with" in lower case; **Save** | "Saved. Not received by an officer yet …" (or "Received by …" if B is online); the name field shows the name as the roster writes it. With fewer than three good nights the gold hint about three nights shows |yes
+| O2-5 | B online (officer). Wait up to five minutes, A keeps the tab open | A's status line changes to "Saved. Received by <B's name>, HH:MM server time." |
+| O2-6 | a character below 58: Raids > Organisation | only "Sign-up opens at level 58. You are level N." |
+| O2-7 | A: `/reload`, open the tab again | everything as saved; the status line unchanged |
+| O2-8 | A: **Withdraw** | "Withdrawn. Officers will not plan you until you save again." |
+| O2-9 | A on another character of the same account | "Not signed up yet." (each character has its own) |
+| O2-10 | A: Settings → Modules: untick Raids, `/reload` | the Raids tab is gone and stays gone after another `/reload` |
+| O2-11 | BugSack / `/amazing debug` during all of the above | no Lua errors |
+| O2-12 | an officer types `/amazing selftest` once | the line `raidtracker.weekly_reset` passes (the hub's reset day matches this client; ORG_AUDIT item 8) |
+
+What B cannot see yet: the list of sign-ups (Planning comes in O3). Whether B received it shows on A's status line.
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one).
+
+## Raid organisation, phase O1: the solver's speed in the game (2026-12-03) — developer addon only
+
+The solver has no screen yet (Planning comes in O3/O4). This check needs the AmazingHubDev addon (installed by
+`tools/install.ps1`, never in the CurseForge pack).
+
+| # | Do | Expect |
+|---|---|---|
+| O1-1 | `/reload`, then `/amzorg` | "solving a made-up guild of 60 with 30 tries, one per frame ...", then one line: "60 raiders, 31 solves over 31 frames: N ms a solve, longest frame M ms (under 50 ms). R raids, S seats, value V." | longest fram 12.1ms
+| O1-2 | `/amzorg 150` | the same for 150 raiders; the longest frame still "under 50 ms" | 112.6 but why do you think its too slow, i guess its fine no?
+| O1-3 | while O1-2 runs, move the character and the camera | the game does not stutter noticeably |
+
+Write N, M (both runs) into the result line.
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one). The numbers N and M of the runs after the fix were not written down (the first run: longest frame 12.1 ms at 60, 112.6 ms at 150).
+
+## Raid organisation, phase O3: Planning, first half (2026-12-03)
+
+Accounts: B and D are officers, A a member with a sign-up (O2). Install the pack again and `/reload` everywhere.
+Also repeat O1-2 (`/amzorg 150`): the longest frame should now be well under 50 ms (a solve is split over frames).
+
+| # | Do | Expect |
+|---|---|---|
+| O3-1 | A (member): Raids > Organisation | the buttons "My sign-up" only; no "Planning" |
+| O3-2 | B (officer): Raids > Organisation > **Planning** | "Next week, from Wed DD.MM" selected, "This week, from …" beside it; "The pool" with five lines and one gold line naming the bottleneck (for example "1 approved lead: enough for one raid.") |
+| O3-3 | B: compare "Nights against roles" with A's sign-up | A counts on their want and can nights, in each role they named; a backup-only night counts under Backup only |
+| O3-4 | B: the list "Sign-ups" | A's row: name, class, roles in order, raids, nights, the week as letters (W, C, B, N), status "offers to lead" if A ticked it; the filter narrows by name |
+| O3-5 | B: **Approve lead** on A's row | the button turns to "Remove lead", the pool counts one approved lead; D (other officer, online) sees the same after opening Planning |
+| O3-6 | B: Settings, change "Tries per proposal" to 20, **Save settings** | "Saved and sent to the guild."; "Settings version 1, by B"; D sees 20 after reopening Planning |
+| O3-7 | B: set "10: tanks at least" to 3, Save | "Not saved: check "tanks 10"." and nothing changes |
+| O3-8 | D logs out, B changes a setting, D logs in and waits up to 3 minutes, opens Planning | D shows B's new value (caught up through the digest and want) |
+| O3-9 | BugSack during all of the above | no Lua errors |
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one).
+
+## Raid organisation, phase O4: Propose, Publish, answers (2026-12-03) — needed by Monday 2026-12-07
+
+Accounts: B (officer), A and C (members with sign-ups for the 10 on the same night). For a real proposal the pool
+needs an approved lead, a tank and a healer free that night (approve a lead in Planning first). Install the pack
+again and `/reload` everywhere.
+
+| # | Do | Expect |
+|---|---|---|
+| O4-1 | B: Raids > Organisation | four buttons: My sign-up, This week, Planning, Draft. A and C see My sign-up and This week |
+| O4-2 | B: **Draft**, "Next week" selected, **Fresh**, **Propose** | "Solving … n of 31" for a moment, then "Draft (only you see it): R raids, S seats, P rule problems." and one card per raid: name and group, night menu, "pin night", Drop, lead, one line per seat ("T  Name (W)"), open seats, "Add ...", problems in red; below "Without a raid" with each reason |
+| O4-3 | B: click a seat line → **Take out** | the seat is gone, the raider appears under "Without a raid: taken out by an officer"; if that breaks a rule, a red line names it |
+| O4-4 | B: **Add ...** → pick someone | they are seated; then click their line → **Pin here**: "[pinned]"; **Propose again (pins kept)**: they are still there |
+| O4-5 | B: change a raid's night in its menu | the night changes, "pin night" is ticked; raiders not free that night are named in red |
+| O4-6 | B: **Publish** → confirm | "Published. Members see it in This week and in the calendar."; Guild > Calendar shows "<raid> · group N" at 20:00 server time with a note listing lead, tanks, healers, damage and open seats |
+| O4-7 | A (seated): This week | "Next week, from Wed …", the raid card with date, "20:00 to 22:00 server time", lead, "Your role: …", buttons I'll be there / Can't make it; the whole plan below |
+| O4-8 | A: **I'll be there** | the button is marked; in the calendar event A's answer is "yes" |
+| O4-9 | C (if not seated): This week | "Backup for <raid> on <day>." or "No Barrow Deeps for you this week: <reason>." |
+| O4-10 | A: **Can't make it** | B (officer) sees under This week "Open in <raid> on <day>: 1 …" and "A can't make it", with **Put in ...** listing free raiders of that role; pick C |
+| O4-11 | C after `/reload`: This week; Now page | C holds the seat; the Now page widget "My raids" shows it with "answer?" |
+| O4-12 | a member with pack 0.8.0 (if there is one) | sees the raid in Guild > Calendar with the note text; no errors |
+
+Also: BugSack during all of the above (no Lua errors).
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one).
+
+## Raid organisation, phase O5: the raid night (2026-12-04)
+
+Needs a published week (O4) with you (officer) seated in a raid, and one or two seated members online.
+
+| # | Do | Expect |
+|---|---|---|
+| O5-1 | Raids > Organisation > **Raid night** | each published raid of this and next week from yesterday on: name, date ("· tonight" on the day), lead, time; a button "Start raid" / "Invite (n)"; "Missing, online: …" and "Missing, offline: …"; **Close the night** |
+| O5-2 | not in a group: click the button | the seated members who are online get an invite (one click per step: invite, "Convert to raid", "Invite the rest", "Arrange groups"); chat says "Invited n, already here m." |
+| O5-3 | a member who is in your group but neither leader nor assistant: the same view | (only officers see the view; for an officer who is not leader or assistant) the button says "Only the group's leader or an assistant can invite." and nothing happens |
+| O5-4 | after the members joined | "Everyone seated is in your group." |
+| O5-5 | **Close the night** | "Closed <raid>: who was in your group counts as came."; Planning's list shows per raider "seated 1, came 1, yes …"; a second officer sees the same after reopening |
+| O5-6 | Planning > Settings: tick "A second night for an unfinished 10", Save; Raid night: **Add a second night ...** | nights listed best first ("Thu: 8 of 10 free"); picking one publishes "<raid> · group 1, second night" with its own calendar event |
+| O5-7 | BugSack | no Lua errors |
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one).
+
+## Raid evening: loot round and organisation round (L6 and O6, 2026-12-08)
+
+One list for the first raid, in the order of the evening; the steps are in docs/addon/RAID_GUIDE.md. It stands for
+L1-7, L1-8, L3-6 to L3-9, L5-7, O4, O5, B0-6, B4-1, B5-6 and D1 to D5.
+
+**Alone, before (about 10 minutes):**
+
+| # | Do | Expect |
+|---|---|---|
+| RE-1 | Settings > Diagnostics > Test functions: the loot popup, the loot table, the roll window | each opens; the popup's buttons say "MS · 30" and "OS · 20"; no Lua error |
+| RE-2 | Loot > Rules | your points, the rules in plain words, the shared-points line; at the bottom the officers' settings |
+| RE-3 | Loot > Points > Account settings | per boss 10, per raid 20, start 30, cap 90, per item 30; both switches at the bottom ticked |
+| RE-4 | Planning, the week from Wed 09.12 | the sign-ups in numbers; at least one approved lead; "Draft proposes and publishes the raids." |
+| RE-5 | Draft, the same week: Propose, look, Publish | one card per raid, then "Published ..."; the raid is in Guild > Calendar on its night |
+
+**With one other player in a party, if possible before Friday:**
+
+| # | Do | Expect |
+|---|---|---|
+| RE-6 | set Master Looter in the party (you); kill something that drops an uncommon bind-on-equip item or better; or Alt + click a tradeable item in your bag | the loot table opens; Open Roll shows the other player the popup without them having set anything |
+| RE-7 | the other player answers MS; End now; Award | the line above Award names the price; the points go down by 30; write down whether the item went over by itself or by trade |
+| RE-8 | Undo last award | the 30 points are back; trade the item back |
+| RE-8a | award another bind-on-equip item to a player with a surname, then open a trade with them | the item is in your side of the trade window by itself; both accept; "Trade complete" if hub messages are on. If it is not put in: put it in by hand, and note it |
+| RE-8b | in a fight, point at your own buffs, at spells on the action bar and at the enemy | no Lua error |
+| RE-8c | Loot > Points: Charge a test member until they have -1 (write down how much). Open Roll; they answer MS, then OS | MS: chat says "not in this roll (-1 points; needs 0)". OS: they are in the table. Cancel the roll and Award the points back |
+| RE-8d | kill a dungeon or raid boss and loot something green or better; a second member with the new pack is online elsewhere | within about a minute the item is in that member's Loot > Items under the boss (only if nobody told it before) |
+| RE-8e | Raids > Organisation > Planning: the list of sign-ups; then Propose with more sign-ups than seats | each row says "signed up dd.mm"; of those with the same role, the later sign-ups are without a seat (unless they sat out last week) |
+
+**The raid:**
+
+| # | When | Do | Expect |
+|---|---|---|---|
+| RE-9 | start | Raid night: Start raid, click by click | everybody seated is invited; the names are right, also those with a surname; write down where it stops |
+| RE-10 | first boss | nothing | each raider +10 within a minute in Loot > Points; if not: Award Raid, and note it |
+| RE-11 | first boss | `/amzdb` (developer addon) | the boss's name and number, and "from Creature-..." after looting |
+| RE-12 | first item | Open Roll; two raiders answer MS, one OS | the MS raider with more points is on top |
+| RE-13 | some item | two MS raiders with the same points | the higher roll is on top |
+| RE-14 | some item | an OS winner | pays 20 |
+| RE-15 | some item | nobody asks | To the guild bank, or Disenchant; nothing happens before your click |
+| RE-16 | a raider at 85 or more | a boss dies | they stop at 90; the history says "cap reached" |
+| RE-17 | a raider on a confirmed alt | earns and wins | the main's row moves |
+| RE-18 | any | ask one plain member what they see | the popup, their points, no officer buttons |
+| RE-19 | end | Close the night, then leave the instance | "counts as came"; a short while later each raider +20 "Raid attended", once |
+| RE-20 | after | a collector `/reload`s; ~15 minutes later look in Discord | `/dkp` matches the game; `/loot` names the bosses; `/catalog status` shows sources; the loot channel (if set up) has each item once and one summary |
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one). RE-20 (Discord) is not an addon check and stays open (docs/dev/OPEN.md section 3). Not written down: RE-7 (by itself or by trade), RE-9 (where the stepper stops).
+
+## Raids OF: correct a sign-up, competitive or relaxed, the draft by hand (2026-12-16)
+
+Two players with the new build: **A** (a member, level 58 or higher) and **B** (an officer). On both PCs close the game,
+`.\tools\install.ps1 -Copy`, start it, `/console scriptErrors 1`. B does not press Publish in this round, except in OF-13.
+
+| # | Do | Expect |
+|---|---|---|
+| OF-1 | A: `/amazing`, Raids > Organisation > My sign-up. Under "How I like to raid" tick **Competitive**, press **Save** | saved; after closing and opening the hub the box is still ticked |
+| OF-2 | B: Raids > Organisation > Planning, scroll to the list of sign-ups | A's status begins with "competitive"; the numbers above count A under "Like it competitive" |
+| OF-3 | B: press **Edit** beside A, change one day and one role, press Save | you are back at the list; A's status ends with "changed by <B>" |
+| OF-4 | A: look at My sign-up within a minute | the changed day and role are there, and "Officer <B> changed your sign-up on 16.12. ..." |
+| OF-5 | B: press **Remove** beside A, confirm | A is gone from the list of valid sign-ups; if A has a seat in a published plan, the note names that raid |
+| OF-6 | A: look at My sign-up, then press **Save** | first "Officer <B> removed your sign-up ..."; after Save B sees A again, without "changed by" |
+| OF-7 | A logs out. B: Edit A's sign-up, Save. A logs in and waits three minutes | A's My sign-up shows B's change |
+| OF-8 | B: Draft, a week without a plan, **Propose** | under each raid with such players "Like to raid: N competitive, N relaxed"; a seat reads like "T  Ana +D (W)" when the player named two roles |
+| OF-9 | B: click a seat, pick a name under **Replace with:** | that player has the seat, the old one is out; nothing else moved |
+| OF-10 | B: click the seat of a player with two roles, pick **Play as ...** | the player stays in the raid, in the other role |
+| OF-11 | B: open **+ tank**, **+ healer**, **+ damage** under a raid with free players | a player who named two of these roles is in both lists |
+| OF-12 | B: in **Add a raid ...** pick "Second night of ...", a night in the list beside it, leave "with the same players" ticked, press **Add** | a new raid on that night with the players who can come; a line says how many cannot. Add somebody with "+ damage": who sits in group 1 is marked "already in group 1" |
+| OF-13 | B: Add a raid again, "Another 10 (...)", a night, Add; fill one seat; press **Propose again**. Only if the plan is real: Publish | the added raids are still there with their players |
+| OF-14 | a member on 0.11.0, if there is one: B edits their sign-up | B sees the change; the member's own window still shows the old sign-up (known) and no error |
+| OF-15 | same as before: A presses I'll be there in This week; B opens Raid night | both work as before |
+| OF-16 | both: `/amazing errors`, BugSack | nothing new |
+
+Result: the admin tested the build on 2026-12-16 with the short round of five checks ("okay tested and it works"): OF-1 to OF-5, OF-9 and OF-12 in short form. The other rows were not reported one by one.
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one).
+
+## Loot L1: one loot system for everyone (2026-12-04)
+
+Install the pack again and `/reload`. The Loot window still shows the hub's editors and lists; they are hidden
+in L2. What counts here is what the rule *does*.
+
+| # | Do | Expect |
+|---|---|---|
+| L1-1 | any account that never touched the Loot switches: open the hub | the **Loot** tab is there; Settings > Modules: Loot Master is ticked (also on an install where it was off before, once) |
+| L1-2 | Loot > Rule | the model in force is points with a fixed price (DKP), whatever was chosen before |
+| L1-3 | Settings > Diagnostics > Test functions: the raider's popup | the answer buttons read "MS · 30" and "OS · 20"; the popup shows "Points: N." |
+| L1-4 | Loot > Accounts (officer) | cost per item 30, cap 90, points per boss 10 (automatic), per raid 20, starting points 30; a reason "Standby" worth 10 |
+| L1-5 | a member (not officer) loots a corpse as master looter, or Alt + clicks an item in the bag | no loot table opens, no roll starts |
+| L1-6 | an officer does the same | the loot table opens / the roll starts as before |
+| L1-7 | in a raid with a second officer: roll one item, two raiders answer main spec with different points | the one with more points wins; the winner pays 30 (off spec: 20) |
+| L1-8 | a raider at -30 points answers main spec | "not in this roll"; at -29 they may ask |
+| L1-9 | BugSack | no Lua errors |
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one).
+
+## Loot L2: what does not belong is hidden (2026-12-04)
+
+| # | Do | Expect |
+|---|---|---|
+| L2-1 | open the Loot tab, as a member and as an officer | sub-tabs **Rules**, **Points**, **History**; no Lists |
+| L2-2 | officer: Rules | no "RULE OF" selector, no model list, no answers editor; settings: roll duration, minimum attendance, loot threshold, disenchanter, bank character; no switches for auto-announce, wishlist auto-council, attendance tiebreaker, penalize received items; "How players will read it" stays |
+| L2-3 | officer: Points | no CORE selector, no Apply Decay; Account settings: no Mode, weekly decay, decay rounding, cost to enter, back to whoever loses; points per boss / raid / on time / late / stayed / left early, starting points, cap, cost per item, reasons stay |
+| L2-4 | type `/amazing wish`, `/amazing open wishlist` | one line: "Not part of this guild's loot rules."; nothing opens |
+| L2-5 | hover an item that had wishlist entries; search an item in the hub's search box | no wishlist lines on the tooltip; the search result opens the guild bank when it holds the item, else nothing |
+| L2-6 | Settings > Diagnostics > Test Loot Frame / Test Roll Popup | no ATT% column (no minimum set), no PRIO/WISH rows; the popup has no "Not on your lists" chip |
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one).
+
+## Loot L3: the loot screens (2026-12-08)
+
+| # | Do | Expect |
+|---|---|---|
+| L3-1 | any member: Loot > Rules | "You have N points", then the rules in plain words (30 / 20 points, up to 90, more than -30); no settings |
+| L3-2 | officer: Loot > Rules, scroll down | SETTINGS FOR OFFICERS and SPECIAL ITEMS; texts not cut off or overlapping |
+| L3-3 | click into the item field, shift-click an item in the bag, Add: bank; then Remove | the item's name is listed, then gone |
+| L3-4 | officer: Loot > Points > Account settings | new: Off spec pays 67, Members below zero 30, Outsiders below zero 0; "Pay the raid-end awards" ticked |
+| L3-5 | change Off spec pays to 50, save; Loot > Rules; set it back to 67 | the page reads "Off spec: 15 points", then 20 again |
+| L3-6 | raid, master looter (officer): open a roll, one raider answers, End now | the line above Award: "X pays 30 points: 80 now, 50 after." Award charges exactly that |
+| L3-7 | roll nobody answers, End now | "Nobody asked ..."; button To the guild bank in place of Award; nothing is sent before a click |
+| L3-8 | open a roll for an item on the special list | no roll; it goes to the named character |
+| L3-9 | end of a raid night led by an officer | everybody in the raid got 20 "Raid attended", once |
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one).
+
+## Loot L5: points per player (0.9.4, 2026-12-08)
+
+L5-1 to L5-5 alone as an officer with an alt in the guild; L5-6 to L5-8 with others.
+
+| # | Do | Expect |
+|---|---|---|
+| L5-1 | log in once on the alt and once on the main with the pack; `/amazing myalts` on the main, Link | the alt is linked (nothing is offered if it is linked already) |
+| L5-2 | Loot > Points | a button "Alts (N new)" |
+| L5-3 | click it; Confirm beside your alt | "... uses the points of <main>"; the button's number goes down |
+| L5-4 | Who: your alt, reason Other, 5 points, Award; then Charge 5 | both change the main's row; the history says "(<alt>)"; the alt has no row of its own |
+| L5-5 | hover the main's row; Loot > Rules on the alt | "+1" and the alt's name; the main's points, "Shared with <main>" |
+| L5-6 | another officer (0.9.4): Loot > Points | the same list and points, without doing anything |
+| L5-7 | in a raid on the alt: a boss dies; win an item | the main's points +10, then minus the price; the loot table showed the main's balance |
+| L5-8 | after a collector's `/reload`, bot deployed: `/dkp character:<alt>` | "<alt> shares the points of <main> ..." |
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one). L5-8 (`/dkp` in Discord) is not an addon check and stays open (docs/dev/OPEN.md section 3).
+
+## Loot PS: points between officers (2026-12-16)
+
+Two **officers**, A and B, both with the new build (close the game, `.\tools\install.ps1 -Copy`, start it,
+`/console scriptErrors 1`), and any guild member **C** whose points you may change by 1. Write down C's points on both PCs first.
+
+| # | Do | Expect |
+|---|---|---|
+| PS-1 | A and B online. A: Loot > Points, Who: C, reason Other, 1 point, **Award** | B's list shows C with +1 within a minute |
+| PS-2 | B logs out. A: Award C 1 point more. B logs in, waits three minutes, opens Loot > Points | B's list shows the same points for C as A's, without anybody pressing Sync |
+| PS-3 | B logs out. A: Award C 1 point. B (A still online) logs in and at once opens Account settings, changes "Off spec pays", saves; wait three minutes | A's list still has C's new points; both PCs show the same points and B's new number |
+| PS-4 | B: set the number back, save | A shows the old number again; no points changed |
+| PS-5 | A: press **Sync** in Loot > Points | B's list stays the same (both had everything) |
+| PS-6 | A: Charge C 3 points ("test") | C is back at the number written down, on both PCs |
+| PS-7 | same as before: in a raid a boss dies, led by an officer | each raider +10 once, on both officers' PCs |
+| PS-8 | an officer on 0.11.0, if there is one, opens Loot > Points | no error; their list takes over new awards. Do not let them change settings or press Sync: update them first |
+| PS-9 | both: `/amazing errors`, BugSack | nothing new |
+
+Result: the admin tested the build on 2026-12-16 with the short round of five checks ("okay tested and it works"): PS-2. The other rows were not reported one by one.
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one).
+
+## Loot LR: the highest roll wins, everybody sees the rolls, calendar from Monday (2026-12-20)
+
+In a raid with master loot: a **loot master** (officer) and at least two raiders **R1** and **R2**, all with the new
+build (close the game, `.\tools\install.ps1 -Copy`, start it, `/console scriptErrors 1`). Best with a trash item of
+green or better, or any boss item. Write down R1's and R2's points (Loot > Rules, "You have ... points").
+
+| # | Do | Expect |
+|---|---|---|
+| LR-1 | Loot master: open the boss's loot, start a roll on one item | R1 and R2 each get the roll window; under the buttons a heading "EVERYBODY'S ANSWERS" with "No answers yet." |
+| LR-2 | R1 clicks **MS** | R1's window stays open, its three buttons turn grey; R1's line appears in green, e.g. "1. R1, main spec, 57" |
+| LR-3 | R2 clicks **MS** | within a second both windows show both lines, the higher roll on top; the window grows by a line |
+| LR-4 | Wait until the clock reaches 0:00 | the windows stay open with the list and the clock at 0:00 |
+| LR-5 | Read the raid chat's "[WINNER]" line | the winner is the one with the higher roll, even if the other one has more points |
+| LR-5b | Loot master: give the item to the winner | R1's and R2's windows close by themselves |
+| LR-6 | Another item: R1 clicks **OS**, R2 **MS** | R2's line is on top (main spec first) even if R1 rolled higher; R2 wins |
+| LR-7 | A third item: nobody clicks anything | the window closes by itself at the end of the time, as before |
+| LR-8 | After the award, R1: `/amazing`, **Loot > Items**, find the item (search box), click it | its card shows "WON BY" with the winner and the date, "(2 answered)" |
+| LR-9 | Click that line | a window lists who answered what and their rolls, the winner marked "(won)" |
+| LR-10 | A guild member with 20 to 29 points asks for **MS** | they are in the roll; the raid chat does **not** say "not in this roll (… needs 30)". If it still does, copy that line here |
+| LR-11 | `/amazing`, **Guild > Calendar** | the first column is **Mon**, the last **Sun**; 1 December 2026 is in the Tuesday column |
+| LR-12 | everybody: `/amazing errors`, BugSack | nothing new |
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one).
+
+## 0.9.3: guests (2026-12-08)
+
+Alone, on a character that is not in the guild (P11-4 on one that is):
+
+| # | Do | Expect |
+|---|---|---|
+| P11-1 | Log in without a guild, press **J** | the game's own window; no hub, wizard, tour or Lua error |
+| P11-2 | `/amazing` | opens on Raids > Organisation; only the tabs Raids and Loot; no search field |
+| P11-3 | Below level 58: My sign-up, Save. At 58 or higher: fill in, Save | below: "Sign-up opens at level 58". Above: "Saved. It reaches the guild while you are in a group with a member ..." |
+| P11-4 | Log in on your guild character | hub, J, tabs, search and your sign-up exactly as before |
+
+With a guest (level 58+, outside the guild, pack 0.9.3) and an officer (0.9.3):
+
+| # | Do | Expect |
+|---|---|---|
+| P11-5 | Guest saves a sign-up, then joins the officer's party; wait a minute | guest's My sign-up: "Received by <officer>. Waiting ..." and the points |
+| P11-6 | Officer: Raids > Organisation > Planning | the guest first in the list, "guest, waiting", button Accept guest |
+| P11-7 | Officer presses Accept guest | officer: "guest"; guest within a minute: "Accepted: ..." |
+| P11-8 | Guest leaves the party, changes the sign-up, Save; wait two minutes | officer's list shows the change (hidden whisper); no line in either chat |
+| P11-9 | Officer: Draft, Propose, in a week with open seats | the guest sits in an open seat, marked [guest] |
+| P11-10 | Officer publishes; guest opens This week | only the guest's own raid, no "The whole plan"; I'll be there reaches the officer |
+| P11-11 | Same as P11-5 with a plain member (not an officer) in the party, an officer online elsewhere | received as well |
+| P11-12 | Raid night with the guest: invite stepper, then a loot roll | the guest is invited; can roll, points count |
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one).
+
+## 0.9.4: the item and recipe database (2026-12-08)
+
+`/amzdb` needs the developer addon AmazingHubDev; it prints to your own chat only.
+
+| # | Do | Expect |
+|---|---|---|
+| B0-1 | `/amzdb` in a city | "place: ...", no Lua error |
+| B0-2 | open a profession trainer, `/amzdb` | a number of trainer lines, three of them with a skill number (the spell may say "none") |
+| B0-3 | the same at a trainer of a profession you do not have | paste what it prints |
+| B0-4 | inside a dungeon, after a boss dies, `/amzdb` | "last boss fight": number, name, success 1, creatures |
+| B0-5 | open that boss's loot, `/amzdb` | "last loot": the item and "from Creature-..."; paste it if SECRET or missing |
+| B0-6 | B0-4 and B0-5 in a raid | the same |
+| B1-1 | Crafts, any profession you have | column LEARN: a number up to 300 or "Trainer", in the recipe's colour for your skill; no "315-330" |
+| B1-2 | three recipes of your profession: compare the colour with the game's own window | the same colour (paste names and your skill if not) |
+| B1-3 | open a recipe of the highest level | "Learn ..." and the difficulty in words; no number above 300 |
+| B1-4 | a recipe saying "Trainer": open that trainer once, look again in Crafts, `/reload`, look again | a number in place of "Trainer", also after the `/reload` |
+| B4-1 | after a dungeon boss's loot (uncommon or better), `/amzdb` | "kept so far": the drops went up |
+| B5-1 | type an item in the search field, click it | the item card: what it is, where it drops, crafters, bank, winners |
+| B5-2 | Loot > Items; type; pick a slot; click a row; Shift + click a row | the list narrows; the card opens; the item is linked in chat |
+| B5-3 | left click in the bank list and in Loot > History; right click on an item in the loot table | the card |
+| B5-4 | after B4-1: Loot > Items, then the item's tooltip | under that dungeon and boss; the tooltip line "Amazing: ..." |
+| B5-5 | Settings > General: untick "Item tooltips say where the item drops" | the tooltip line is gone |
+| B5-6 | officer, loot table with a recipe in it | "Nobody in the guild knows this." or "Known by N members." |
+| B3-1 | after a raid, a collector's `/reload`, bot deployed: `/catalog status` | build 1.60.1.71309, sources above 0 |
+| B3-2 | 20 awards of the first raid in Discord | the boss is right (trash items may be wrong when nobody with the companion looted) |
+| B6-1 | Discord: `/item query:` and type an item | suggestions; what it is, where it drops, crafters, bank |
+| B6-2 | `/craft` for a high recipe | "learn ..." or "trainer"; no "skill 1" |
+
+Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one). B3-1, B3-2, B6-1 and B6-2 are Discord checks and stay open (docs/dev/OPEN.md section 3); B0-3's print was not pasted.

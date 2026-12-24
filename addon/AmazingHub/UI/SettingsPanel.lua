@@ -463,6 +463,10 @@ PAGES.interface = function(F)
             markReload("font", checked ~= boot.font)
         end,
         { enabled = function() return not forced end, gap = 12 })
+    -- Amazing Hub: the Modern look's base and accent colour (UI/Style/ModernColours.lua)
+    if AmazingHub.Style.Tint then
+        AmazingHub.Style.Tint.Rows(F, function(on) markReload("colours", on) end)
+    end
 
     F:Section(L["In the game"])
     F:Check(L["Show minimap button"], nil,

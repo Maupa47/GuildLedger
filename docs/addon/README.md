@@ -66,25 +66,29 @@ A guild window with:
 - **Settings**: every section folds open and closed; *Chat messages* switches the pack's chat lines on (off by
   default: the pack stays quiet, only answers to your own commands and clicks show); *World map* has the map switches and the look of the guild
   members' dots: round or square, size, outline, a colour per class; *Chat → Guild chat* sets the tag others see
-  in front of your guild chat lines ("My own tag"); *Interface → UI scale* from 60 % to 140 %.
+  in front of your guild chat lines ("My own tag": letters of your main's name, in their order); *Interface → UI scale* from 60 % to 140 %.
 - **Raids** (*Raids → Organisation*); the whole evening step by step: `RAID_GUIDE.md`:
   - *My sign-up*: your roles in order (a tank or healer with no second role is warned: fewer seats), the raids you want, how many nights a
     week, your week (click a day: Want, Can, Backup only, No) and single dates for the next six weeks, and from which hour to which hour you can raid (one window for all
-    days; empty = the guild's time). **Save**.
-    The line under it says when an officer received it. Each of your characters has its own sign-up; from level 58.
+    days, from 10:00 to 09:00; empty = the guild's time), and up to three members you would like to raid with (the more names,
+    the less each one counts), and whether you like your raids competitive or relaxed (both or neither: any group is fine). **Save**.
+    The line under it says when an officer received it, or that an officer changed or removed it (save again if that is wrong). Each of your characters has its own sign-up; from level 58.
   - *This week*: your raids (night, start time (3 hours, from 20:00 unless the raid says otherwise), lead, your role). Click **I'll be there** or
     **Can't make it** (the raid lead then puts a backup in). Where you are a backup and why you got no raid.
-  - Officers: *Planning* (the sign-ups in numbers, nights against roles, settings, approve raid leads), *Draft*
-    (**Propose**, change seats by hand, *keep this raid as it is* to keep a raid whole while the rest is proposed again,
+  - Officers: *Planning* (the sign-ups in numbers, **Edit** and **Remove** beside each one, nights against roles, settings, approve raid leads), *Draft*
+    (**Propose**, change seats by hand, **Add a raid ...** for another group or a second night, *keep this raid as it is* to keep a raid whole while the rest is proposed again,
     **Publish**: one calendar event per raid; the dialog names who a change moves), *Raid night* (**Start raid**
-    invites the seated raiders step by step, who is missing, **Close the night** counts who came).
+    invites the seated raiders step by step, who is missing, who runs no raid addon, **Close the night** counts who came;
+    its *Loot* page has the loot table, your group's points and what dropped tonight).
   - Guests: players outside the guild who raid with you can install the pack; they see only the raids and the loot
     rules. An officer accepts them once in *Planning*.
 - **Loot**: the guild's loot rules (points with a fixed price: main spec 30, off spec 20; main spec before off
-  spec, then the most points, then the roll). *Rules* explains them, *Points* shows the standings. All
+  spec, then the higher roll; on the same roll more points). *Rules* explains them, *Points* shows the standings. All
   characters of a player share one balance: link yours with `/amazing myalts`, an officer confirms. Officers award
   and charge points there. *Items*: raids, bosses and what the guild saw them drop. Click an item (also in the
-  search, the bank or *History*) for its card: where it drops, who crafts it, the bank's stock, who won it.
+  search, the bank or *History*) for its card: where it drops, who crafts it, the bank's stock, who won it (click a name: who rolled what). The roll window lists everybody's answers and rolls
+  as they come in. *History → All drops*: every green or better item your PC saw
+  drop in a raid, per night, with who got it.
 - **Tour**: the first time you open the hub a guided tour leads you through the important places, ending on the raid
   sign-up (about a minute; closing the hub pauses it); `/amazing tour` again.
 
@@ -94,9 +98,11 @@ its bar opens full size again. Guild chat shows each member's level and alt tag 
 role icons (tank, healer, damage) can be switched on there too.
 
 The window looks like the game's own windows (**Classic**); *Settings → Interface style* switches to a flat
-**Modern** look (or `/amazing style modern`). `/amazing help` lists all commands.
+**Modern** look (or `/amazing style modern`), whose base and accent colour you can choose (*Settings → Interface → Your
+colours*). `/amazing help` lists all commands.
 
 Your own professions and recipes are read automatically and shared with guild members who also have the hub.
+So are your look (Classic or Modern) and whether DBM or BigWigs runs, for the officers; no other addon is named.
 The hub talks only to your guild, your group or a guild member: never in public channels, /say or /yell.
 Features that post in chat (loot announcements, consumable checks, `!note`) are off until an officer switches
 them on.

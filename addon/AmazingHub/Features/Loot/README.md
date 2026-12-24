@@ -6,7 +6,7 @@ and the loot council vote run in a raid.
 
 **Files, in load order**: the original hub's `WishlistSystem.lua`, `SoftResSystem.lua`, `LootTracker.lua`,
 `LootRule.lua`, `LootMaster.lua`, `LootCouncil.lua`, `Points.lua`, `LootEquity.lua`, `LootWindow.lua`,
-`PointsPanel.lua`, `UI/LootCouncil.lua`; ours `WishImport.lua`, `LootPack.lua`, `LootScreens.lua`, `LootAlts.lua`.
+`PointsPanel.lua`, `UI/LootCouncil.lua`; ours `WishImport.lua`, `LootPack.lua`, `LootScreens.lua`, `LootAlts.lua`, `PointsSync.lua`, `RaidDrops.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): the hub's loot functions (`Core.lua`, `LootRule.lua`,
 `LootMaster.lua`, `Points.lua`, `SoftResSystem.lua`, `WishlistSystem.lua`, `CoreManager.lua`, `LootWindow.lua`,
@@ -16,10 +16,12 @@ and the loot council vote run in a raid.
 `Earning`, `Applying`, `PayingOnce`, `PayingTonight`, `Rows`, `Synced`), and Roster's `Names` and Crafts' `ItemCard`
 where they add to a loot screen. Since 2026-12-15: `LootMaster` asks `LootPack.Pick`/`Missing` for the disenchanter and
 bank character and keeps the rolls (`HeardRollsFor`, `OwnRollsFor`) on the history entry; `LootWindow`'s history row
-calls `LootScreens.ShowRolls`. Tests: `hub_loot_hooks.lua` (on the whole hub).
+calls `LootScreens.ShowRolls`. Since 2026-12-16: `Points:OnSync` hands the action `rows` to `PointsSync.OnRows`; `PointsSync` joins
+the raid organisation's digest (`Org.DigestParts`, `Org.DigestChecks`, `Org.Answerers.pts`); `LootAlts.Separate` sends the alt's row with
+`PointsSync.SendRows`. Tests: `hub_loot_hooks.lua` (on the whole hub).
 
 **Saved data** (in `AmazingHubDB`, per guild unless said): `lootHistory`, `lootMaster`, `points`, `lootPrios`,
-`guildWishlists`, `wishlists`, `softRes` (with `softRes.distributed`). Settings: `packLoot`, `lootRuleAt`,
+`guildWishlists`, `wishlists`, `softRes` (with `softRes.distributed`), `raidDrops`. Settings: `packLoot`, `lootRuleAt`,
 `rollDuration`.
 
 **Messages**: hub sync domains `points`, `guildcfg` (the rule); comm types `LP`, `WL`. The eleven hidden loot models
@@ -38,12 +40,32 @@ stay in the code (decision 5 of 2026-12-01).
   in the raid gives nothing, the bank falls back to the first of its list) live in the guild
   pool's config (`points.config`) and travel with the points snapshot. An officer on an older pack replaces the whole
   config with their own snapshot and drops them, so they are always read with a fallback to `LP.DEFAULTS` (`LP.Get`).
+- The guild's points are merged, never replaced (`Points:MergeStandings`; admin, 2026-12-16): per player the row with more
+  earned and spent wins (with a fixed price both only grow: an undo adds to earned, a decay to spent; code that ever
+  lowers one breaks this rule); only a press on Sync decides ties. A changed setting travels without points. Officers compare
+  their lists in the `org` digest (`pts`) and send each other what is missing (`PointsSync.lua`, action `rows`,
+  `shared/schema.md` 5b). EPGP and named cores (both hidden) are still replaced whole. Not caught up: the list of movements, the loot history.
 - An item nobody asked for has no automatic destination (`LootRule:ExceptionFor` answers nil): the master looter decides
   with a click.
 
 - Every answer and roll of an awarded item is kept with its loot history entry (`rolls`, admin 2026-12-15): the
   master looter's own sorted rows, every raider's hub what it heard in the `ROLL` echoes; no new message. Loot >
-  History shows them on a click (`LootScreens.ShowRolls`).
+  History shows them on a click (`LootScreens.ShowRolls`); so does a name under "Won by" on an item's card
+  (`ItemCard.ShowDrops` asks `LootScreens.DropsOf`, `DropLine`; 2026-12-20).
+- The winner (admin, 2026-12-20, replaces Loot 2): the answer (main spec first), then the roll, then the points
+  (`LP.Rule` sets `rule.order`). The points also decide who may ask at all (`LP.Floor`, `LP.Refusal`). The loot master's
+  client decides: one on 0.11.0 still orders by points.
+- Who is in the guild for the floor (`LP.InGuild`): the roster key first; on Forever, with the surname on one side only,
+  the first name (a roller can be read without the surname). A stranger sharing a member's first name gets the
+  member's floor.
+- The raider's roll popup lists everybody's answers live (`LootMaster:HeardRollsList`, `RefreshLiveRolls`; drawn by
+  `LootScreens.AddLiveRolls`, `FillLiveRolls`, `LiveLines`; admin, 2026-12-20). It stays open after the player's own
+  answer (`LootMaster:Answered` turns the buttons off) and when the time runs out with answers listed, until the award
+  of its item (the `AWARD` message), the next item or the X. Only a popup with
+  the rule's buttons has the list: a loot master from before, by `/roll`, sends no echoes.
+- Everything green or better that drops in a raid is kept on this PC only (`RaidDrops.lua`, `db.raidDrops`, a ring of 1,500;
+  admin, 2026-12-15): from the loot window (`DropSeen.lua` calls `RaidDrops.FromWindow`) and the game's loot lines
+  (`CHAT_MSG_LOOT`), one row per item. Shown in Loot > History > All drops and on Raid night's Loot page.
 
-**Checks**: Open: `docs/dev/checks/loot.md` (L1, L2, L3, L5, L7) and the raid evening (L6) in `docs/dev/checks/raids.md`.
-`SMOKE_TEST.md` steps 13 and 14. Tests: `addon/tests/test_hub_loot.py`.
+**Checks**: Passed (2026-12-24): `docs/dev/archive/checks-done-2026.md` (ND; L1, L2, L3, L5, PS, LR; the raid evening L6). Open: L5-8 and RE-20 in Discord (`docs/dev/OPEN.md` section 3).
+`SMOKE_TEST.md` steps 13 and 14. Tests: `addon/tests/test_hub_loot.py` (with `hub_loot_live.lua`), `test_hub_points_sync.py`.

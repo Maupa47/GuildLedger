@@ -64,6 +64,7 @@ function UI:CreateDropdown(parent)
   local dd = button(parent, "")
   function dd:SetOptions(o) self.options = o end
   function dd:SetValue(v) self.value = v end
+  function dd:GetValue() return rawget(self, "value") end
   function dd:SetPlaceholder(t) self.placeholder = t end
   return dd
 end
@@ -91,8 +92,10 @@ end
 
 dofile(ADDON .. "/Features/Raids/OrgSolver.lua")
 dofile(ADDON .. "/Features/Raids/Org.lua")
+dofile(ADDON .. "/Features/Raids/OrgFix.lua")
 dofile(ADDON .. "/Features/Raids/OrgPool.lua")
 dofile(ADDON .. "/Features/Raids/OrgPlan.lua")
+dofile(ADDON .. "/Features/Raids/OrgEdit.lua")
 dofile(ADDON .. "/Features/Raids/OrgPlanning.lua")
 dofile(ADDON .. "/Features/Raids/OrgDraft.lua")
 dofile(ADDON .. "/Features/Raids/OrgWeek.lua")
@@ -149,6 +152,12 @@ for _, o in ipairs(all) do
 end
 raid.checkbox.checked = true
 raid.checkbox.onChanged(raid.checkbox, true)
+-- how they like to raid (admin, 2026-12-16)
+local comp, relaxed = find("Competitive"), find("Relaxed")
+check(comp and relaxed and comp.shown and not comp.checkbox.checked, "two boxes, neither ticked")
+comp.checkbox.onChanged(comp.checkbox, true); relaxed.checkbox.onChanged(relaxed.checkbox, true)
+check(comp.checkbox.checked and relaxed.checkbox.checked, "both may be ticked")
+relaxed.checkbox.onChanged(relaxed.checkbox, false)
 local dateBtn
 for _, o in ipairs(all) do
   if rawget(o, "label") and o.label.text == "24.12" then dateBtn = o end
@@ -164,13 +173,16 @@ local fromDD, toDD
 for _, o in ipairs(all) do
   local opts = rawget(o, "options")
   if opts and opts[1] and opts[1].text == "20:00 to 23:00" then fromDD = o end
-  if opts and opts[1] and opts[1].text == "00:00" and #opts == 24 then toDD = o end
+  if opts and opts[1] and opts[1].text == "10:00" and opts[24] and opts[24].text == "09:00" and #opts == 24 then toDD = o end
 end
 check(fromDD and toDD and fromDD.value == -1 and findText("The guild raids 20:00 to 23:00"), "hours: the guild's time, by its hours, at first")
 fromDD.onSelect(fromDD, 18)
 check(toDD.value == 21, "from 18:00: to 21:00 (a raid's length) at first")
 toDD.onSelect(toDD, 1)
 check(toDD.value == 1, "to 01:00, past midnight")
+fromDD.onSelect(fromDD, 2)
+check(findText("^02:00 is after midnight: for Friday that is the night from Friday to Saturday%.$"), "a start after midnight is explained")
+fromDD.onSelect(fromDD, 18)
 toDD.onSelect(toDD, 19)
 check(findText("rarely fit"), "a window shorter than a raid warns")
 toDD.onSelect(toDD, 23)
@@ -180,6 +192,7 @@ find("Save").scripts.OnClick()
 local mine = Org.Mine()
 check(mine and mine.h == "1823" and mine.r == "HD" and mine.s == 2 and mine.w == "WCNNNNN" and mine.d["20261224"] == "W",
   "saved: " .. tostring(mine and mine.w))
+check(mine.m == "C", "saved as competitive")
 check(findText("Not received by an officer yet"), "the status line")
 check(find("Withdraw").shown and not find("Still right").shown, "withdraw shown, still right only after 14 days")
 
@@ -205,6 +218,36 @@ local approve = find("Approve lead")
 check(approve and approve.shown and approve.key == "Ann Tester-Realm", "an offer to lead can be approved")
 approve.scripts.OnClick(approve)
 check(AmazingHub.Org.Leads()["Ann Tester-Realm"] and find("Remove lead"), "approved")
+-- Edit and Remove a member's sign-up (admin, 2026-12-16)
+do
+  local held = function() return AmazingHub.db.org.signups["Ann Tester-Realm"].rec end
+  local e = find("Edit")
+  check(e and e.shown and e.key == "Ann Tester-Realm", "each sign-up has Edit")
+  e.scripts.OnClick(e)
+  check(panel.ActiveView() == "edit" and findText("^Correct a sign%-up$") and findText("^For Ann Tester%. They see that you changed it"), "the form of that member")
+  local n = 0
+  local form = {}
+  for _, o in ipairs(all) do
+    if rawget(o, "label") and o.label.text == "Cancel" then form.cancel = o end
+    if rawget(o, "label") and o.label.text == "1 \194\183 Tank" then form.tank = o end
+    if rawget(o, "label") and o.label.text == "Save" then form.save = o; n = n + 1 end
+  end
+  check(form.cancel and form.cancel.shown and form.tank and n == 2, "filled from the sign-up; Save and Cancel")
+  form.cancel.scripts.OnClick()
+  check(panel.ActiveView() == "planning" and held().x == nil, "Cancel changes nothing")
+  find("Edit").scripts.OnClick(find("Edit"))
+  form.tank.scripts.OnClick()
+  form.save.scripts.OnClick()
+  check(panel.ActiveView() == "planning" and held().r == "D" and held().x == "Me Myself" and held().l == true, "saved: " .. tostring(held().r) .. tostring(held().x))
+  check(findText("^Saved and sent: Ann Tester's sign%-up%.$") and findText("changed by Me Myself"), "and said over the list and in it")
+  local dialog
+  AmazingHub.ShowDialog = function(_, which, text, _, data) dialog = { which = which, text = text, data = data } end
+  local r = find("Remove")
+  r.scripts.OnClick(r)
+  check(dialog.which == "AMAZINGHUB_ORG_REMOVE" and dialog.text:find("^Take Ann Tester off the raid sign%-up") and not held().off, "asks first")
+  dialog.data.go()
+  check(held().off and findText("^Ann Tester is off the sign%-up%.$") and not r.shown, "removed: " .. tostring(held().off) .. " " .. tostring(r.shown) .. " " .. tostring((findText("is off the") or {}).text))
+end
 find("Save settings").scripts.OnClick()
 check(findText("^Saved and sent to the guild%.$") and AmazingHub.db.org.cfgDoc.rev == 1, "settings saved")
 
@@ -237,12 +280,49 @@ check(findText("^Barrow Deeps .- group 1$"), "the raid card")
 local seat
 for _, o in ipairs(all) do if rawget(o, "placeholder") and tostring(o.placeholder):find("Dps N1") then seat = o end end
 check(seat and seat.options and #seat.options >= 2, "a seat is a menu")
+-- both roles of a player, replace, the Add lists and a raid by hand (admin, 2026-12-16)
+do
+  local Plan = AmazingHub.OrgPlan
+  local W = AmazingHub.Org.WeekNum(clock) + 1
+  local function dd(words)
+    for _, o in ipairs(all) do if rawget(o, "placeholder") and o.shown and tostring(o.placeholder):find(words, 1, true) then return o end end
+  end
+  check(dd("Tank Two +D"), "a seat names the other role")
+  local tank, has = dd("Tank Two +D"), {}
+  for _, o in ipairs(tank.options) do has[o.value] = o end
+  check(has["role:D"] and has["role:D"].text == "Play as damage" and has["-by"].disabled, "its menu: the other role, and who can replace")
+  check(dd("+ tank") and dd("+ healer") and dd("+ damage"), "an Add list per role")
+  check(dd("+ tank").options[1].disabled, "which says when nobody is left")
+  tank.onSelect(tank, "out")
+  check(dd("+ damage").options[1].value == "Tank Two-Realm" and dd("+ tank").options[1].text == "Tank Two (Want), also damage", "taken out: in both lists")
+  dd("Dps N1").onSelect(dd("Dps N1"), "by:TTank Two-Realm")
+  check(dd("T  Tank Two") and not dd("Dps N1"), "replaced in one step")
+  -- a second night
+  local what, night
+  for _, o in ipairs(all) do
+    if rawget(o, "placeholder") == "Add a raid ..." then what = o elseif rawget(o, "placeholder") == "on ..." then night = o end
+  end
+  find("Add").scripts.OnClick()
+  check(findText("^Pick the raid and the night first%.$"), "asks for both")
+  what:SetValue("second:" .. Plan.RaidId(W, 10, 0)); night:SetValue(2)
+  find("Add").scripts.OnClick()
+  check(findText("^Added: Barrow Deeps .- second night on Thu 17%.12"), "added: " .. tostring((findText("^Added") or {}).text))
+  check(#Plan.DB().drafts[W].raids == 2 and findText("second night$"), "its card")
+  Plan.DB().drafts[W] = nil
+  find("Draft").scripts.OnClick()
+  find("Propose").scripts.OnClick()
+end
 find("Publish").scripts.OnClick()
 check(made == 1 and findText("^Published%. Members see it"), "published with one calendar event")
 -- O5: the raid night view lists the published raid with Invite, who is missing, Close the night.
 find("Raid night").scripts.OnClick()
 check(find("Invite") or find("Start raid"), "the invite button")
 check(findText("^Missing, online: "), "who is missing")
+-- DBM or BigWigs (Features/Leadership/PlayerSetup.lua): who has none, and of whom it is not known
+AmazingHub.PlayerSetup = { Without = function(keys) return { keys[1] }, {} end }
+find("Raid night").scripts.OnClick()
+check(findText("^No raid addon %(DBM or BigWigs%): "), "who runs no raid addon")
+check(not findText("^Raid addon not known"), "nobody unknown: no line")
 find("Close the night").scripts.OnClick()
 check(findText("^Closed Barrow Deeps"), "closed: " .. tostring((findText("^Closed") or {}).text))
 check(AmazingHub.db.org.statsDoc and AmazingHub.db.org.statsDoc.rev == 1, "the counts are kept")

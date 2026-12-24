@@ -69,6 +69,7 @@ dofile(ADDON .. "/Features/Raids/OrgSolver.lua")
 dofile(ADDON .. "/Features/Raids/Org.lua")
 dofile(ADDON .. "/Features/Raids/OrgPool.lua")
 dofile(ADDON .. "/Features/Raids/OrgPlan.lua")
+dofile(ADDON .. "/Features/Raids/OrgEdit.lua")
 dofile(ADDON .. "/Features/Raids/OrgDraft.lua")
 local leaderOrAssist = false
 AmazingHub.Compat.IsLeaderOrAssist = function() return leaderOrAssist end
@@ -458,7 +459,7 @@ do
   local old = { raids = { { id = "w-10-0", size = 10, gid = 0, night = 1, seats = { { k = K("A"), r = "T" }, { k = K("B"), r = "D" }, { k = K("C"), r = "D" } } },
                           { id = "w-10-1", size = 10, gid = 1, night = 2, seats = { { k = K("D"), r = "H" } } } } }
   local new = Plan.Copy(old)
-  new.raids[1].seats[2] = nil                         -- B is out
+  table.remove(new.raids[1].seats, 2)                 -- B is out
   table.insert(new.raids[2].seats, { k = K("C"), r = "D" }); table.remove(new.raids[1].seats, 2)   -- C to group 2
   new.raids[2].seats[1].r = "D"                       -- D heals no more
   table.insert(new.raids[1].seats, { k = K("E"), r = "D" })   -- E is new
@@ -506,6 +507,11 @@ do
   local base = Plan.When(WEEK, 1, hcfg)
   check(Plan.When(WEEK, 1, hcfg, { st = 19 }) == base - 3600, "an hour earlier")
   check(Plan.When(WEEK, 1, hcfg, { st = 1 }) == base + 5 * 3600, "01:00 is after midnight")
+  -- the start hour says which day it is: 10:00 to 09:00 (admin, 2026-12-15)
+  check(Plan.When(WEEK, 1, hcfg, { st = 10 }) == base - 10 * 3600, "10:00 is the same day")
+  check(Plan.When(WEEK, 1, hcfg, { st = 9 }) == base + 13 * 3600, "09:00 is the night after it")
+  local hours = Org.DayHours()
+  check(#hours == 24 and hours[1] == 10 and hours[14] == 23 and hours[15] == 0 and hours[24] == 9, "the hours' order")
   AmazingHub.Compat.EpochOfRealm = epoch
   local v = Plan.Validate({ week = WEEK, raids = { { id = "a", size = 10, gid = 0, night = 1, seats = {}, st = 17, xt = 2 },
     { id = "b", size = 10, gid = 1, night = 2, seats = {}, st = 24, xt = 9 } } })
@@ -527,5 +533,113 @@ do
   local res = Plan.Renumber({ raids = { { size = 10, gid = 0 }, { size = 10, gid = 1 }, { size = 20, gid = 0 } } }, gids)
   check(res.raids[1].gid == 2 and res.raids[2].gid == 1 and res.raids[3].gid == 0, "a raid on a kept number gets the next free one")
   check(next(Plan.ApplyLocks({ players = {} }, { raids = {} })) == nil, "nothing kept, nothing changed")
+end
+-- By hand (admin, 2026-12-16, OrgEdit.lua): every named role is a choice, replace, change a role, add a raid.
+do
+  local function P(id, roles, avail, extra)
+    local p = { id = K(id), name = id, roles = {}, avail = avail or "WWWNNNN", sizes = { 10 }, max_nights = 3, level = 60, signed = 1, cls = "MAGE" }
+    for i = 1, #roles do p.roles[i] = roles:sub(i, i) end
+    for k, v in pairs(extra or {}) do p[k] = v end
+    return p
+  end
+  local pool = { P("Aa One", "TD", nil, { lead = true, style = "C" }), P("Bb Two", "DH", nil, { style = "C" }), P("Cc Three", "HD", "WCNNNNN", { style = "R" }), P("Dd Four", "DT"),
+    P("Ee Five", "D", "NWWNNNN"), P("Ff Six", "D", "BNNNNNN"), P("Gg Low", "D", nil, { level = 59 }), P("Hh Guest", "T", nil, { guest = true }),
+    P("Ii Big", "D", nil, { sizes = { 20 } }) }
+  for i = 1, 30 do pool[#pool + 1] = P(string.format("Many %02d", i), "D", "CCCNNNN", { signed = 10 + i }) end
+  local leads = { [K("Aa One")] = true }
+  local id = Plan.RaidId(WEEK, 10, 0)
+  local d = { week = WEEK, raids = { { id = id, size = 10, gid = 0, night = 1, seats = { { k = K("Aa One"), r = "T" }, { k = K("Bb Two"), r = "D" } } } }, reasons = {} }
+  local c = Plan.Choices(d, d.raids[1], pool, cfg)
+  local seen = {}
+  for _, e in ipairs(c) do seen[e.name] = (seen[e.name] or "") .. e.role end
+  check(seen["Cc Three"] == "HD" and seen["Dd Four"] == "DT", "both roles of a player are in the list: " .. tostring(seen["Cc Three"]) .. "/" .. tostring(seen["Dd Four"]))
+  check(seen["Many 30"] == "D", "and everybody, not the first 25")
+  check(not seen["Aa One"] and not seen["Bb Two"] and not seen["Ee Five"] and not seen["Gg Low"] and not seen["Ii Big"] and seen["Ff Six"], "only who fits")
+  check(c[#c].name == "Hh Guest", "guests last")
+  local tanks = Plan.Choices(d, d.raids[1], pool, cfg, "T")
+  check(#tanks == 2 and tanks[1].name == "Dd Four" and Plan.ChoiceText(tanks[1]) == "Dd Four (Want), also damage", "one role: " .. Plan.ChoiceText(tanks[1]))
+  check(Plan.ChoiceText(tanks[1], true) == "Dd Four as tank (Want), also damage", "with the role")
+  -- replace: the seat's role, another role, refused when already there
+  Plan.Pin(d, id, K("Bb Two"))
+  check(Plan.Replace(d, id, K("Bb Two"), K("Cc Three"), nil, leads) and #d.raids[1].seats == 2 and d.raids[1].seats[2].k == K("Cc Three") and d.raids[1].seats[2].r == "D", "replaced in the seat's role")
+  check(d.reasons[K("Bb Two")][10] == "replaced by an officer" and next(d.pins) == nil, "with a reason, and its pin gone")
+  check(not Plan.Replace(d, id, K("Cc Three"), K("Aa One"), nil, leads) and not Plan.Replace(d, id, K("Nobody"), K("Bb Two"), nil, leads) and #d.raids[1].seats == 2, "refused")
+  check(Plan.Replace(d, id, K("Aa One"), K("Dd Four"), "T", leads) and d.raids[1].lead == nil, "the lead replaced")
+  check(Plan.Replace(d, id, K("Dd Four"), K("Aa One"), "T", leads) and d.raids[1].lead == K("Aa One"), "and back")
+  -- a role changed in place, the pin with it
+  Plan.Pin(d, id, K("Cc Three"))
+  check(Plan.SetRole(d, id, K("Cc Three"), "H") and d.pins[id .. "|" .. K("Cc Three")].role == "H", "heals now, pinned as healer")
+  check(not Plan.SetRole(d, id, K("Cc Three"), "H") and not Plan.SetRole(d, id, K("Nobody"), "H"), "nothing to change")
+  -- how they like to raid
+  local byId = {}
+  for _, p in ipairs(pool) do byId[p.id] = p end
+  check(Plan.StyleLine(d.raids[1], byId) == "1 competitive, 1 relaxed" and Plan.StyleLine({ seats = {} }, byId) == nil, "the styles of a raid")
+
+  -- another group by hand: the next free number, kept on Propose again; who sits in group 1 is offered and marked
+  local r2, left = Plan.AddRaid(d, { size = 10, night = 2 }, pool, cfg, leads)
+  check(r2 and r2.gid == 1 and r2.id == Plan.RaidId(WEEK, 10, 1) and r2.lock and r2.hand and #r2.seats == 0 and left == 0, "an empty group 2")
+  local also
+  for _, e in ipairs(Plan.Choices(d, r2, pool, cfg, "T")) do if e.name == "Aa One" then also = e.also; check(Plan.ChoiceText(e):find("already in group 1$"), "said in the list") end end
+  check(also == "group 1", "a player of group 1 may be put in")
+  check(Plan.Add(d, r2.id, K("Aa One"), "T", leads), "put in")
+  local p = Plan.Check(d, pool, cfg, leads)
+  check(not table.concat(p[r2.id], "|"):find("in two 10s") and not table.concat(p[id], "|"):find("in two 10s"), "no rule broken by that")
+  -- an ordinary raid still refuses them
+  table.insert(d.raids, { id = "x", size = 10, gid = 7, night = 3, seats = {} })
+  for _, e in ipairs(Plan.Choices(d, d.raids[#d.raids], pool, cfg)) do check(e.name ~= "Aa One", "one 10 a week in an ordinary raid") end
+  table.remove(d.raids)
+  -- refused
+  check(not Plan.AddRaid(d, { size = 10 }, pool, cfg, leads) and not Plan.AddRaid(d, { night = 1 }, pool, cfg, leads) and not Plan.AddRaid(d, { second = "nope", night = 1 }, pool, cfg, leads), "what is missing is said")
+  check(not Plan.AddRaid(d, { second = id, night = 1 }, pool, cfg, leads), "a second night on the first one's day")
+
+  -- a second night of group 1 with its players who can come
+  local s2, missed = Plan.AddRaid(d, { second = id, night = 2, same = true }, pool, cfg, leads)
+  check(s2 and s2.id == id .. "-2" and s2.second and s2.of == id and s2.gid == 0 and Plan.Title(s2):find("second night$"), "the second night")
+  check(#s2.seats == 1 and s2.seats[1].k == K("Cc Three") and s2.seats[1].r == "H" and missed == 1, "Aa One sits in group 2 that night")
+  check(Plan.RaidOf(d, id).lock, "its first night is kept too")
+  check(not Plan.AddRaid(d, { second = id, night = 3 }, pool, cfg, leads), "one second night")
+  local opts = {}
+  for _, o in ipairs(Plan.AddRaidOptions(d)) do opts[#opts + 1] = o.value end
+  check(table.concat(opts, " ") == "new:10 new:20 new:40 second:" .. r2.id, "what can be added: " .. table.concat(opts, " "))
+  p = Plan.Check(d, pool, cfg, leads)
+  check(not table.concat(p[s2.id], "|"):find("in two") and not table.concat(p[s2.id], "|"):find("nights a week"), "and breaks no rule")
+
+  -- the solver: a second night takes the night only; the group by hand counts as their 10
+  local input = { players = { pool[1], pool[3] } }
+  Plan.ApplyLocks(input, d)
+  check(input.players[1].avail == "NNWNNNN" and #input.players[1].sizes == 0 and input.players[1].max_nights == 1, "two raids of their own")
+  check(input.players[2].avail == "NNNNNNN" and input.players[2].max_nights == 2, "the second night costs no night more: " .. input.players[2].avail .. input.players[2].max_nights)
+  input = { players = { pool[3] } }
+  Plan.ApplyLocks(input, { raids = { s2 } })
+  check(input.players[1].avail == "WNNNNNN" and #input.players[1].sizes == 1, "a kept second night alone")
+
+  -- on the wire, and what a publish says
+  local v = Plan.Validate(Plan.Copy(d))
+  check(Plan.RaidOf(v, r2.id).hand and Plan.RaidOf(v, s2.id).second and Plan.RaidOf(v, s2.id).of == id and Plan.RaidOf(v, s2.id).lock == nil, "travels")
+  local old = Plan.Copy(d)
+  local ch = Plan.Changes(old, d)
+  check(#ch.moved + #ch.out + #ch.new == 0, "the same plan: nobody moves")
+  table.remove(Plan.RaidOf(old, s2.id).seats)
+  ch = Plan.Changes(old, d)
+  check(#ch.moved == 0 and #ch.out == 0 and #ch.new == 1 and ch.new[1].to:find("second night"), "only the new second night")
+
+  -- the draft to work on: none, then a copy of the published plan with its hand-made raids kept
+  local o = Plan.DB()
+  local W2 = WEEK + 5
+  local e = Plan.StartDraft(W2)
+  check(e and #e.raids == 0 and o.drafts[W2] == e and Plan.StartDraft(W2) == e, "an empty draft")
+  o.drafts[W2] = nil
+  for _, r in ipairs(v.raids) do r.lock = nil end
+  o.plans[W2] = { rev = 1, at = 1, by = "x", v = v }
+  e = Plan.StartDraft(W2)
+  for _, r in ipairs(e.raids) do check(r.lock, "kept: " .. r.id) end
+  check(Plan.Published(W2).raids[1].lock == nil, "the published plan is not touched")
+  local gone = Plan.TakeFromDrafts(K("Cc Three"))
+  for _, r in ipairs(e.raids) do for _, s in ipairs(r.seats) do check(s.k ~= K("Cc Three"), "out of the drafts") end end
+  check(#gone == 0, "and in no plan of this week or the next")
+  -- keep groups: a second night is no group of its own
+  o.plans[W2 - 1] = { rev = 1, at = 1, by = "x", v = v }
+  check(#Plan.LastForSolver(W2)[10] == 2, "last week's groups without the second night")
+  o.plans[W2], o.plans[W2 - 1], o.drafts[W2] = nil, nil, nil
 end
 print("ok")

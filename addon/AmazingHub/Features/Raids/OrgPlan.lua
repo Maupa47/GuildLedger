@@ -121,8 +121,9 @@ function Plan.Check(plan, pool, cfg, leads)
             nightsOf[s.k] = nightsOf[s.k] or {}
             sizesOf[s.k] = sizesOf[s.k] or {}
             if nightsOf[s.k][raid.night] then add(raid.id, name .. " is in two raids on " .. day) end
-            -- a second night (decision 20) is the same raid again: not a second raid of that size or a night more
-            if not raid.second then
+            -- a second night (decision 20) is the same raid again: not a second raid of that size or a night more; a
+            -- group an officer added by hand may hold players of another one (admin, 2026-12-16)
+            if not raid.second and not raid.hand then
                 if sizesOf[s.k][raid.size] then add(raid.id, name .. " is in two " .. raid.size .. "s") end
                 sizesOf[s.k][raid.size] = true
             end
@@ -200,11 +201,12 @@ function Plan.StartHour(cfg, raid)
 end
 
 -- The night's start as UTC: the night's server date at the raid's start hour (slotHour without one) and slotMinute.
--- An hour before slotHour (an early raid) is still that night; a window from midnight on counts as the next day.
+-- The start hour says which day it is (admin, 2026-12-15): a raid's day runs from 10:00 to 09:59 (Org.DAY_START), so an
+-- earlier start than that is the night after it.
 function Plan.When(week, night, cfg, raid)
     local hour = Plan.StartHour(cfg, raid)
     local days = Org.WeekFirstDay(week) + night - 1
-    if hour < 6 and cfg.slotHour >= 12 then days = days + 1 end   -- 00:00 to 05:00 belong to the evening before
+    if hour < Org.DAY_START and cfg.slotHour >= Org.DAY_START then days = days + 1 end
     local y, m, d = Org.CivilFromDays(days)
     local C = AmazingHub.Compat
     if C and C.EpochOfRealm then
@@ -412,21 +414,27 @@ end
 -- the rest around them (it never sees the kept raids; Propose puts them back). In keep groups, last week's group
 -- with a kept raid's number is not formed again. Changes `input` (players copied, never the pool's own entries);
 -- returns the kept numbers { [size] = { [gid] = true } } for Plan.Renumber.
+-- A second night takes only that night from its players: their first one counts for the rest.
 function Plan.ApplyLocks(input, draft)
     local busy, gids = {}, {}
     for _, raid in ipairs(type(draft) == "table" and draft.raids or {}) do
-        if raid.lock then
+        if raid.lock and raid.second then
+            for _, s in ipairs(raid.seats) do
+                busy[s.k] = busy[s.k] or { nights = {}, sizes = {}, n = 0 }
+                busy[s.k].nights[raid.night] = busy[s.k].nights[raid.night] or "second"
+            end
+        elseif raid.lock then
             gids[raid.size] = gids[raid.size] or {}
             gids[raid.size][raid.gid] = true
             for _, s in ipairs(raid.seats) do
                 local b = busy[s.k] or { nights = {}, sizes = {}, n = 0 }
                 busy[s.k] = b
-                if not b.nights[raid.night] then b.nights[raid.night], b.n = true, b.n + 1 end
+                if b.nights[raid.night] ~= true then b.nights[raid.night], b.n = true, b.n + 1 end
                 b.sizes[raid.size] = true
             end
         end
     end
-    if not next(gids) then return gids end
+    if not next(gids) and not next(busy) then return gids end
     local players = {}
     for i, p in ipairs(input.players or {}) do
         local b = busy[p.id]
@@ -466,33 +474,47 @@ function Plan.Renumber(result, gids)
     return result
 end
 
--- Candidates to add to a raid: free that night (want, can, backup only), no seat that night or in that size,
--- asked for that size; best fit first (state, then the first role the raid still needs).
-function Plan.Candidates(plan, raid, pool, cfg, answers)
+-- Who can still take a seat in `raid`: free that night (want, can, backup only), no seat that night or in that size,
+-- asked for that size. A second night and a group added by hand also take players who have a seat in that size:
+-- `also` names it. Returns { { p = pool entry, state, also } }.
+function Plan.FreeFor(plan, raid, pool, cfg, answers)
     local seated, sizeSeated = {}, {}
     for _, r in ipairs(plan.raids) do
         for _, s in ipairs(r.seats) do
             local a = answers and answers[r.id] and answers[r.id][s.k]
             if not (a and a.a == "no") then
                 if r.night == raid.night then seated[s.k] = true end
-                if r.size == raid.size then sizeSeated[s.k] = true end
+                if r.size == raid.size and r.id ~= raid.id then sizeSeated[s.k] = "group " .. ((r.gid or 0) + 1)
+                elseif r.size == raid.size then sizeSeated[s.k] = true end
             end
         end
     end
+    local extra, out = raid.second or raid.hand, {}
+    for _, p in ipairs(pool) do
+        local state, held = p.avail:sub(raid.night, raid.night), sizeSeated[p.id]
+        local tooLow = type(p.level) == "number" and p.level < cfg.seatLevel
+        if (state == "W" or state == "C" or state == "B") and not tooLow and not seated[p.id]
+            and (not held or extra and held ~= true) and hasRole(p.sizes, raid.size) then
+            out[#out + 1] = { p = p, state = state, also = held or nil }
+        end
+    end
+    return out
+end
+
+-- Backups for a raid (Plan.FreeFor), one line per player, best fit first (state, then the first role the raid still
+-- needs). The draft's lists show every role of a player: Plan.Choices (OrgEdit.lua).
+function Plan.Candidates(plan, raid, pool, cfg, answers)
     local _, open = Plan.Counts(raid, cfg, answers and answers[raid.id])
     local rank = { W = 3, C = 2, B = 1 }
     local out = {}
-    for _, p in ipairs(pool) do
-        local state = p.avail:sub(raid.night, raid.night)
-        local tooLow = type(p.level) == "number" and p.level < cfg.seatLevel
-        if rank[state] and not tooLow and not seated[p.id] and not sizeSeated[p.id] and hasRole(p.sizes, raid.size) then
-            local role, fit = p.roles[1], 0
-            for i, r in ipairs(p.roles) do
-                if open[r] and open[r] > 0 then role = r; fit = (r ~= "D" and 2 or 1) * (4 - i); break end
-            end
-            out[#out + 1] = { key = p.id, name = p.name, role = role, state = state, score = rank[state] * 10 + fit - (p.guest and 100 or 0),   -- guild members first
-                roles = p.roles, guest = p.guest, signed = p.signed or math.huge }
+    for _, f in ipairs(Plan.FreeFor(plan, raid, pool, cfg, answers)) do
+        local p, state = f.p, f.state
+        local role, fit = p.roles[1], 0
+        for i, r in ipairs(p.roles) do
+            if open[r] and open[r] > 0 then role = r; fit = (r ~= "D" and 2 or 1) * (4 - i); break end
         end
+        out[#out + 1] = { key = p.id, name = p.name, role = role, state = state, score = rank[state] * 10 + fit - (p.guest and 100 or 0),   -- guild members first
+            roles = p.roles, guest = p.guest, signed = p.signed or math.huge }
     end
     table.sort(out, function(a, b)
         if a.score ~= b.score then return a.score > b.score end
@@ -666,10 +688,12 @@ function Plan.LastForSolver(week)
     if not last then return nil end
     local out = {}
     for _, r in ipairs(last.raids) do
-        out[r.size] = out[r.size] or {}
-        local members = {}
-        for _, s in ipairs(r.seats) do members[#members + 1] = { s.k, s.r } end
-        table.insert(out[r.size], { gid = r.gid, night = r.night, members = members })
+        if not r.second then   -- a second night is the same group again
+            out[r.size] = out[r.size] or {}
+            local members = {}
+            for _, s in ipairs(r.seats) do members[#members + 1] = { s.k, s.r } end
+            table.insert(out[r.size], { gid = r.gid, night = r.night, members = members })
+        end
     end
     return out
 end
@@ -750,14 +774,24 @@ function Plan.Changes(old, new)
     if type(old) ~= "table" or type(new) ~= "table" then return out end
     local function label(r, role)
         local day = Org.DAYS and Org.DAYS[r.night] or ("night " .. tostring(r.night))
-        return string.format("%s %d group %d (%s)", day, r.size, (r.gid or 0) + 1, Plan.ROLE_NAMES[role] or "?")
+        return string.format("%s %d group %d%s (%s)", day, r.size, (r.gid or 0) + 1, r.second and ", second night" or "",
+            Plan.ROLE_NAMES[role] or "?")
     end
     local function seatsOf(plan)
         local m = {}
         for _, r in ipairs(plan.raids or {}) do
             for _, s in ipairs(r.seats or {}) do
                 m[s.k] = m[s.k] or {}
-                m[s.k][r.size] = { id = r.id, night = r.night, role = s.r, text = label(r, s.r) }
+                m[s.k][r.size] = m[s.k][r.size] or {}   -- more than one with a second night or a group added by hand
+                table.insert(m[s.k][r.size], { id = r.id, night = r.night, role = s.r, text = label(r, s.r) })
+            end
+        end
+        for _, bySize in pairs(m) do
+            for _, list in pairs(bySize) do
+                table.sort(list, function(x, y)
+                    if x.night ~= y.night then return x.night < y.night end
+                    return x.id < y.id
+                end)
             end
         end
         return m
@@ -769,14 +803,24 @@ function Plan.Changes(old, new)
     table.sort(keys)
     for _, k in ipairs(keys) do
         for _, size in ipairs({ 40, 20, 10 }) do
-            local x, y = a[k] and a[k][size], b[k] and b[k][size]
-            if x and not y then
-                out.out[#out.out + 1] = { key = k, from = x.text }
-            elseif y and not x then
-                out.new[#out.new + 1] = { key = k, to = y.text }
-            elseif x and y and (x.id ~= y.id or x.night ~= y.night or x.role ~= y.role) then
-                out.moved[#out.moved + 1] = { key = k, from = x.text, to = y.text }
+            local was, is = a[k] and a[k][size] or {}, b[k] and b[k][size] or {}
+            local pairsOf = {}   -- the same raid first, then what is left in the order of the nights
+            for i = #was, 1, -1 do
+                for j = #is, 1, -1 do
+                    if was[i] and was[i].id == is[j].id then
+                        table.insert(pairsOf, 1, { table.remove(was, i), table.remove(is, j) })
+                    end
+                end
             end
+            while #was > 0 and #is > 0 do pairsOf[#pairsOf + 1] = { table.remove(was, 1), table.remove(is, 1) } end
+            for _, xy in ipairs(pairsOf) do
+                local x, y = xy[1], xy[2]
+                if x.id ~= y.id or x.night ~= y.night or x.role ~= y.role then
+                    out.moved[#out.moved + 1] = { key = k, from = x.text, to = y.text }
+                end
+            end
+            for _, x in ipairs(was) do out.out[#out.out + 1] = { key = k, from = x.text } end
+            for _, y in ipairs(is) do out.new[#out.new + 1] = { key = k, to = y.text } end
         end
     end
     return out
@@ -818,7 +862,7 @@ function Plan.Validate(v)
         end
         out.raids[#out.raids + 1] = { id = r.id, size = r.size, gid = r.gid, night = r.night,
             lead = type(r.lead) == "string" and AmazingHub:LocalMemberKey(r.lead) or nil, seats = seats,
-            second = r.second == true or nil, of = type(r.of) == "string" and r.of or nil,
+            second = r.second == true or nil, hand = r.hand == true or nil, of = type(r.of) == "string" and r.of or nil,
             -- the raid's own start hour and how much longer it could run (admin, 2026-12-15)
             st = (type(r.st) == "number" and r.st == floor(r.st) and r.st >= 0 and r.st <= 23) and r.st or nil,
             xt = (type(r.xt) == "number" and r.xt == floor(r.xt) and r.xt >= 1 and r.xt <= Plan.EXTRA_MAX) and r.xt or nil }
@@ -869,11 +913,11 @@ local function onPlan(env, sender)
     local v = Plan.Validate(d.v)
     if not v then return end
     Org.NoteHeard("p" .. v.week)
-    -- An officer on pack 0.10.0 passes the same plan on without the raids' own hours (st, xt): at the same revision
+    -- An older officer passes the same plan on without the raids' own hours (st, xt) or `hand`: at the same revision
     -- and time, the copy that has them wins (admin, 2026-12-15).
     local held = o.plans[v.week]
     local function timed(plan)
-        for _, r in ipairs(type(plan) == "table" and plan.raids or {}) do if r.st or r.xt then return true end end
+        for _, r in ipairs(type(plan) == "table" and plan.raids or {}) do if r.st or r.xt or r.hand then return true end end
         return false
     end
     local sameButTimed = type(held) == "table" and held.rev == d.rev and held.at == d.at and timed(v) and not timed(held.v)

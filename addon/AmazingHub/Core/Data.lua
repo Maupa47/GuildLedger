@@ -44,6 +44,8 @@ local ACCENT_DIM  = 0.54  -- dimmed gold for secondary marks
 local ACCENT_WASH = 0.14  -- alpha of the faint gold wash
 
 AmazingHub.Colors = {
+    -- Amazing Hub: the small dialogs' background, a token so that a chosen base colour reaches them
+    dialog = rgb(0.058, 0.058, 0.075),
     bg = T.bg, panel = T.panel, popup = T.popup, well = T.well,
     line = T.line, lineHi = T.lineHi,
     text = T.text, textSoft = T.textSoft, label = T.label, labelDim = T.labelDim,

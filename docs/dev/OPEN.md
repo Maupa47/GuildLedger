@@ -4,27 +4,18 @@ Written 2026-12-05 (after 0.9.0 was committed). The checks themselves are in `do
 names given here (list: [checks/README.md](checks/README.md)); `STATUS.md` says what each part is. Tick a line off by
 writing its result into the round; a finished round moves to `docs/dev/archive/checks-done-2026.md`.
 
-## 1. Before the first raid (Friday 2026-12-11)
+## 1. The addon's in-game rounds
 
-**Run "Raid evening" (RE-1 to RE-20) in checks/raids.md; it stands for most rows below.** Guide: docs/addon/RAID_GUIDE.md.
-
-Needs other players; the admin alone has checked what one account can.
-
-| What | Checks | Who is needed |
-|---|---|---|
-| Raid sign-up: an officer receives it, receipts, withdraw, per character, below level 58, Raids switched off | O2-5 to O2-11 | one member + one officer |
-| The reset day really is Wednesday on Forever | O2-12 (`/amazing selftest`, line `raidtracker.weekly_reset`) | any officer |
-| Solver frames under 50 ms after the fix | O1-2 again (`/amazing` dev addon, `/amzorg 150`) | admin |
-| Planning: numbers, nights, list, Approve lead, settings travel, catch-up after a login | O3-1 to O3-9 | two officers + a member with a sign-up |
-| Propose, draft edits, Publish, calendar events, answers, Put in, Now widget | O4-1 to O4-12 | an officer + members with sign-ups (an approved lead, a tank, a healer on the same night) |
-| Raid night: invite stepper, missing list, Close the night, counts, second night | O5-1 to O5-7 | in a group with seated raiders |
-| 0.9.0 itself: the guided tour, roster columns, role icons, search, enchant whisper, orders, compat report, sign-up survives a reset, the archive holds the sign-ups | P9-1 to P9-9 (P9-1 to P9-1k for the tour) | admin; P9-9 needs a collector and the bot |
-| Loot: one rule, prices, floors, only officers open the loot table | L1-1 to L1-9 | L1-7 and L1-8 need a raid |
-| Loot screens: what is hidden | L2-1 to L2-6 | admin |
-| Loot L5: points per player (Loot > Points > Alts) | L5-1 to L5-8 | L5-1 to L5-5 the admin alone |
-| Loot L3: the rules page, settings, special items, price preview, unclaimed items, raid-night points | L3-1 to L3-9 | admin; L3-6 to L3-9 need a raid |
+All passed on 2026-12-24 (admin: "tested the addon over the last few days and everything worked"): every round
+that was open in `checks/hub.md`, `now.md`, `compat.md`, `raids.md`, `loot.md`, `roster.md` and `crafts.md` (U3,
+P9, P10, V1, ND, RX, W, K3/K4, O1 to O5, the raid evening RE, OF, L1, L2, L3, L5, PS, LR, P11, B0 to B6). They are
+in `archive/checks-done-2026.md`; the rows were not reported one by one. What they asked to write down and was not
+(numbers, near or far) stays in section 2 and section 12; their rows that need the bot or Discord are in section 3.
 
 ## 2. Not measured on WoW: Forever (each can change how a feature works)
+
+The rounds named in the last column passed on 2026-12-24 (section 1), but these answers were not written down: they
+are still open. The check ids now point into `archive/checks-done-2026.md`.
 
 | Question | Where it matters | How to find out |
 |---|---|---|
@@ -46,13 +37,13 @@ Needs other players; the admin alone has checked what one account can.
 | Loot outside the game (bot + companion) | D0 to D5 |
 | Easy collector setup (packages, self-update, autostart) | E1 to E8 |
 | The archive receives raid sign-ups, weeks and counts | P9-9 |
+| Left over from the addon rounds that passed on 2026-12-24 (they need the bot, a collector or Discord; the rows are in `archive/checks-done-2026.md`): `/dkp`, `/loot`, `/catalog status` and the loot channel after a raid; `/dkp` for an alt; the catalog's sources and the raid's awards; `/item` and `/craft`; a member's error report in the daily `#gl-ops` report (needs monitoring on) | RE-20, L5-8, B3-1, B3-2, B6-1, B6-2, K-6 |
 | Character and profession forum rounds run into Discord's edit limit (HTTP 429) | noted only; slows those rounds |
 
 ## 4. Older rounds still marked pending
 
-Hub round U3 (GuildOS 1.40.0: H13, H17, H18 and U3c, `checks/hub.md`); the Now page's W12 and round W-b (W13 to
-W17, `checks/now.md`); other addons K3/K4 (K-5 to K-7, with the lab, `checks/compat.md`). Every open round is listed in
-[checks/README.md](checks/README.md). Closed in cleanup C5 (2026-12-14): UI redesign R2 and R3 to R5 were replaced
+None in the game since 2026-12-24: hub round U3, the Now page's W12 and round W-b, other addons K3/K4 passed with
+the rest (section 1). Every open round is listed in [checks/README.md](checks/README.md). Closed in cleanup C5 (2026-12-14): UI redesign R2 and R3 to R5 were replaced
 by A1 to A22, which passed; the damage meter probe was deleted unrun in C3 step 4 (its question is in section 2);
 rounds with no result recorded were archived as they are (phase 7, test round 2, the pack round, the Bridge round,
 C3 step 3a's CG1 to CG7: admin's go), in `archive/checks-done-2026.md`.
@@ -65,32 +56,34 @@ online together) passed on 2026-12-15 as round RV1 to RV6 (`archive/checks-done-
 | Part | What | Notes |
 |---|---|---|
 | Sign-up 2 | built, **off until `/setup signup state:on`**; safe to deploy | docs/discord/SERVER.md 3, round S0 to S20 |
-| Hub display faults of 2026-12-15, **fixed, waiting for the in-game round V1** (docs/dev/checks/hub.md) | Modern: a popup without background, footer links and Settings sub-tabs too narrow on a font's first use, the sign-up's rules touching the boxes. Both: sign-up in a narrow window, Loot > Rules and a dragged window, scroll bars cut on the right. Classic: the chosen UI scale, section bars and number boxes, black corners. Left as it is (admin): the title's online count is cut in a narrow window. Same risk as the footer, not touched (the sub-tabs of Crafts, Guild and Leadership are among them; right in the admin's screenshots): widths measured once in `FeaturePanels.lua`, `GroupsPanel.lua`, `CommunityPanel.lua`, `ManagementPanel.lua`, `Agora.lua`, `Dashboard.lua`, `Helpers.lua` (`fitToLabel`, badge, metric chip) | docs/dev/checks/hub.md |
+| Hub display faults of 2026-12-15, fixed; round V1 passed in game 2026-12-24 | Modern: a popup without background, footer links and Settings sub-tabs too narrow on a font's first use, the sign-up's rules touching the boxes. Both: sign-up in a narrow window, Loot > Rules and a dragged window, scroll bars cut on the right. Classic: the chosen UI scale, section bars and number boxes, black corners. Left as it is (admin): the title's online count is cut in a narrow window. Same risk as the footer, not touched (the sub-tabs of Crafts, Guild and Leadership are among them; right in the admin's screenshots): widths measured once in `FeaturePanels.lua`, `GroupsPanel.lua`, `CommunityPanel.lua`, `ManagementPanel.lua`, `Agora.lua`, `Dashboard.lua`, `Helpers.lua` (`fitToLabel`, badge, metric chip) | archive/checks-done-2026.md, V1 |
 | UI preview | compared with the game 2026-12-15, both looks. Not compared: a small screen (`--scale 1`), Crafts, Bank, Guild, Groups, Leadership, Ledger | tools/ui-preview/README.md |
-| Tour | the guided tour | built for 0.9.1 (2026-12-05); checks P9-1 to P9-1k |
+| Tour | the guided tour | built for 0.9.1 (2026-12-05); checks P9-1 to P9-1k passed 2026-12-24 |
 | Leadership > Audit Log | fix: every refresh makes new rows and only hides the old ones (`ManagementPanel.lua` `BuildLogSub`, `ClearContent`), until `{ content:GetChildren() }` overflows the stack; reuse the rows as Ranks does (`MakeVirtualList`, #371) | `/amazing compat`: "ManagementPanel ×7, stack overflow", last 2026-12-14 18:06, on a cleanup build; the same code is in 0.9.6 (the cleanup did not change it), the removed Engagement tab had the same fault (1426× on 7/11) |
 
 ## 6. Questions waiting for an answer
 
 The full sheet, open and answered: [QUESTIONS.md](QUESTIONS.md).
 
+- **After the test of 2026-12-24:** questions 17 to 24 of [QUESTIONS.md](QUESTIONS.md) (the two-version round, guests, the button bar, the bot's version, four things to write down at the next raid).
 - **Discord server tags:** a bot cannot give Discord's own guild tags; it could reward wearing one with a role. Wanted?
 
 ## 7. Releasing
 
-Nothing waits: 0.11.0 is out everywhere (2026-12-15). The order for the next one: merge; deploy the bot
+0.13.0 is on CurseForge (admin, said 2026-12-24); the GitHub release `v0.13.0` too (2026-12-24); the bot is not deployed yet. Its rounds ND, V1 and RX passed on 2026-12-24 with all the addon's
+rounds (RX, a 0.11.0 client beside 0.13.0, only in the admin's general answer, not reported as its own run). The order: merge; deploy the bot
 (`tools/deploy.ps1`); push the tag (the officers' companions then update themselves: never before the bot is
 deployed); upload the Pack zip to CurseForge. Details: the skill `release-pack`.
 
-## 8. Guest mode (built for 0.9.3 on 2026-12-08, not tested in game)
+## 8. Guest mode (built for 0.9.3 on 2026-12-08, tested in game 2026-12-24)
 
-Checks P11-1 to P11-12 (docs/dev/checks/roster.md); P11-1 to P11-4 need only a character outside the guild.
-Not measured on Forever: addon messages in a party, hidden whispers between players of different guilds, how names
+Checks P11-1 to P11-12 passed on 2026-12-24 (section 1; archive/checks-done-2026.md). Not written down, so still
+not measured on Forever: addon messages in a party, hidden whispers between players of different guilds, how names
 with a surname must be written there, the loot popup for a guest, the invite step for a guest.
 
-## 9. Item and recipe database (built for 0.9.4 on 2026-12-08, not tested in game)
+## 9. Item and recipe database (built for 0.9.4 on 2026-12-08, tested in game 2026-12-24)
 
-Checks B0-1 to B6-2 (docs/dev/checks/crafts.md). Drop sources are empty until the first raid or dungeon. **Deploy the
+Checks B0-1 to B5-6 passed on 2026-12-24 (section 1); the Discord ones (B3-1, B3-2, B6-1, B6-2) are in section 3. Drop sources are empty until the first raid or dungeon. **Deploy the
 bot before the companion 0.9.4 is released.** Not built: the comparison with a loot addon (B8, optional) and a CI job
 that checks for new game data by itself (ask the admin first). Decision D (members share drops in game): yes, built (DropShare.lua).
 
@@ -101,11 +94,11 @@ had open and this file did not list:
 
 | What | Checks or where |
 |---|---|
-| 0.9.2: hub whispers open the hub's own box, member picker "I would like to raid with", tour fixes | P10-1 to P10-10 (checks/hub.md) |
-| 0.9.5: closed nights, who is left out, data editor `/amzfix`, raids only for those seated, date order, short alt tag | C10 to C14 in `docs/dev/TEST_NOW.md` (not the community round's C10 to C14) |
-| 0.9.6: officers are ranks 0 to 3 | C15 in `docs/dev/TEST_NOW.md` |
+| 0.9.2: hub whispers open the hub's own box, member picker "I would like to raid with", tour fixes | P10-1 to P10-10 passed 2026-12-24 |
+| 0.9.5: closed nights, who is left out, data editor `/amzfix`, raids only for those seated, date order, short alt tag | C10 to C14 in `docs/dev/TEST_NOW.md` (not the community round's C10 to C14): ok 2026-12-24 |
+| 0.9.6: officers are ranks 0 to 3 | C15 in `docs/dev/TEST_NOW.md`: ok 2026-12-24 |
 | Community round, the rest | C0 to C18 (checks/discord.md, "Community round 0.7.0"); section 3 lists C9, C13 to C18 |
-| Other addons in game | K-1 to K-7 |
+| Other addons in game | K-1 to K-7 passed 2026-12-24, except K-6's Discord half (section 3) |
 | Officers: `/collector invite` for the two officers (the bot needs *Manage Webhooks* in `#gl-ingest`) | ADMIN.md section 3 |
 | Monitoring: `#gl-ops` webhook (`[ops] webhook` is empty) | ADMIN.md section 5 |
 
@@ -118,6 +111,46 @@ had open and this file did not list:
 | A plan republished by an officer on pack 0.10.0 drops each raid's own start hour (`st`): its calendar events go back to the guild's time. All officers should update | shared/schema.md 8 |
 | A raid whose hours run past midnight (window starting 00:00 to 05:00) is dated the next day in the calendar; not seen in game | RW-13 |
 | A tank or healer with one role (allowed since the second 2026-12-15 row): a client of 0.10.0 refuses such a sign-up, so an officer on 0.10.0 does not see it. All officers should update | RW2-2 |
+
+## 12. The December notes (built 2026-12-15 for 0.13.0, tested in game 2026-12-24)
+
+| What | Checks or where |
+|---|---|
+| Round ND (the hub) passed 2026-12-24; round DR (the bot's raid posts) still open | archive/checks-done-2026.md, docs/dev/checks/discord.md |
+| Not measured: do the loot lines of other raid members (`CHAT_MSG_LOOT`) reach us in a raid, from how far, and is the name in them the first name or with the surname? Without them the drop list holds what this player's own loot window showed, with "not seen" for who got it | ND-12 |
+| Not measured: `C_AddOns.IsAddOnLoaded` with DBM's and BigWigs' folder names (`DBM-Core`, `BigWigs`) on this client | ND-14 |
+| After a game crash or a killed client no logout is seen, so the login window can tell that session's news once more | known limit |
+| Officers on 0.11.0: they plan with the first of the three names only, and date a raid starting 06:00 to 09:00 a day early. All officers should update | shared/schema.md 8 |
+| A member on 0.11.0 who had switched their tag off keeps it off until they update | ND-5 |
+| Modern's colours: the game's own art and a few small text boxes keep their colour | ND-16 |
+| The calendar's "New Event" as an officer (admin's note): the code lets ranks 0 to 3 create events since 0.9.6, before that only ranks 0 and 1; tested now for rank 3. Possible cause left: a client where somebody once set the officer ranks keeps that older number (it was stamped and travels) until an officer sets it again in Settings > Guild rules; only the guild master's client sends 3 by itself, and only when its own number differs. If it still fails in game: which button, which message, which ranks are ticked? | ND-17 |
+| A Discord message to players who are moved after publishing: not decided (today: the Raid News card) | DECISIONS 2026-12-15 |
+
+## 13. Sync, sign-ups and the draft (built 2026-12-16 for 0.13.0; short in-game round passed the same day)
+
+| What | Checks or where |
+|---|---|
+| Rounds OF (sign-ups and draft) and PS (points between officers): passed 2026-12-24 | archive/checks-done-2026.md |
+| All officers must update together: an officer on 0.11.0 who changes a loot setting still sends their whole list of points and overwrites the others on 0.11.0; clients of 0.13.0 merge it and lose nothing | PS-8 |
+| A loot setting changed by an officer on 0.11.0 may not reach the officers on 0.13.0 (its revision counter is too low); change it again on 0.13.0. Tried on this PC with the real code of both versions: points stay, no error | RX8 |
+| Points that were already overwritten on every officer's PC do not come back; an officer corrects them by hand (Loot > Points) | known limit |
+| Only the balances catch up. The list of point movements and the loot history have no catch-up: who was offline does not see those lines | known limit |
+| Two officers who each missed a different award of the same player: the row with more earned and spent wins, the other award is missing from it | known limit; correct by hand |
+| A member on 0.11.0 does not see an officer's change on their own "My sign-up"; officers see the changed one, until the member saves or confirms the old one | OF-14 |
+| A player taken off the sign-up stays in plans already published, until an officer changes the plan; the note under the list names the raids | OF-5 |
+| luacheck did not run on the PC this was built on (not installed); CI runs it on the pull request. A new warning there must be fixed before merging | tools/luacheck-baseline.py |
+
+## 14. The highest roll wins, everybody sees the rolls, calendar from Monday (built 2026-12-20 for 0.13.0, tested in game 2026-12-24)
+
+| What | Checks or where |
+|---|---|
+| The whole round passed 2026-12-24 | archive/checks-done-2026.md, LR |
+| The loot master's addon picks the winner: a loot master on 0.11.0 still gives items by points first | known limit; all officers update together |
+| The 20-point refusal: a test on the real answer path gives exactly "[Loot] Ann: not in this roll (20 points; needs 30)" with the old code when the loot master's addon reads the name without the surname and the points were kept under that short name; the new code lets the member roll. Round LR passed on 2026-12-24 (the line itself was not reported); a member floor saved as 0 would give the same line | LR-10 |
+| A player outside the guild who shares a member's first name gets the member's floor (-30) | known limit |
+| Rolls typed with /roll are not in the live list (they have no echo) | known limit |
+| The list and the item card's rolls show only raids this PC was in; nothing is shared between PCs (admin's choice) | known limit |
+| luacheck did not run on this PC; CI runs it on the pull request | tools/luacheck-baseline.py |
 
 ## Cleanup leftovers
 

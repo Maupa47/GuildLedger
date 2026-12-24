@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-15. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
+Last updated: 2026-12-24. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
 Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OPEN.md). Finished work:
 [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md).
 
@@ -9,11 +9,11 @@ Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OP
 | | Where | State |
 |---|---|---|
 | **Part 1: addon pack** | | |
-| Players | CurseForge "Amazing Forever Guild Pack" | 0.11.0 (published and approved, admin, 2026-12-15) |
+| Players | CurseForge "Amazing Forever Guild Pack" | 0.13.0 (published, admin, said 2026-12-24) |
 | Code | `main` on GitHub `Maupa47/GuildLedger` (public); CI runs every test on push | 0.11.0 (PRs #22 and #23 merged 2026-12-15); tag `pre-cleanup` marks 0.9.6 |
 | **Part 2: collection system** | | |
 | Bot | the VPS (`<server>` = `[deploy] ssh` in `bot\config.toml`), systemd `guildledger-bot` | 0.11.0 (deployed by the admin, 2026-12-15) |
-| Companion release | GitHub release (officers' companions update from it) | `v0.11.0` |
+| Companion release | GitHub release (officers' companions update from it) | `v0.13.0` (2026-12-24; the program is the same as 0.11.0) |
 | Collectors | the admin; two officers to invite | officers: `/collector invite` not done yet |
 | Backups | VPS, daily 04:30, 14 days | restore check passed 2026-11-12 |
 | Monitoring | `#gl-ops` | **off**: `[ops] webhook` empty (docs/collection/ADMIN.md section 5) |
@@ -26,13 +26,25 @@ bot then holds chat 60 s before posting.
 ## Next steps (in order)
 
 1. **Officers:** update the pack to 0.11.0 (why: OPEN.md section 11); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
-2. **In-game checks still open** for 0.9.2 to 0.9.6, raids, loot, guests and the item database:
-   [docs/dev/OPEN.md](docs/dev/OPEN.md) sections 1, 8, 9 and 10.
-3. **Discord checks**, now that the bot is deployed: OPEN.md section 3. Monitoring webhook for `#gl-ops`.
+2. **The addon's in-game checks all passed** (admin, 2026-12-24: tested over several days, everything worked); the
+   rounds are in `docs/dev/archive/checks-done-2026.md`. Still to note when it happens: the measurements in
+   [docs/dev/OPEN.md](docs/dev/OPEN.md) sections 2 and 12.
+3. **Discord checks**, now that the bot is deployed: OPEN.md section 3 (with the few Discord rows of the addon's
+   rounds). Monitoring webhook for `#gl-ops`.
 4. Raid bugs come first: fixed on `main`, released from there.
 5. The UI preview was compared with the game in both looks (2026-12-15). The hub display faults found on
-   the way and by the admin are fixed, the sign-up's answers have colours; not released, waiting for the in-game
-   round V1 (docs/dev/checks/hub.md).
+   the way and by the admin are fixed, the sign-up's answers have colours; round V1 passed in game 2026-12-24;
+   they go out with 0.13.0.
+
+6. **0.13.0 is on CurseForge** (admin, said 2026-12-24); GitHub release `v0.13.0` published 2026-12-24 (after a fix of
+   eight lint warnings, no change in behaviour). Still to do: merge pull request #27, deploy the bot. Open questions: `docs/dev/QUESTIONS.md` 17 to 24. (Package and changelog ready 2026-12-16; branch `feature/notes-december`; the December notes, admin, 2026-12-15): three names to raid with, hours
+   10:00 to 09:00, raid loot page and drop list, alt tags, login window, raid addons and look for officers, Modern's
+   colours, the bot's raid posts; since 2026-12-16 points that no longer overwrite each other, officers correct sign-ups, competitive or
+   relaxed, the draft by hand (OPEN.md section 13); since 2026-12-20 the highest roll wins, everybody sees the rolls, the
+   calendar starts on Monday (OPEN.md section 14, round LR; the package must be built again). **All officers update together.** The short round of five
+   checks passed (admin, 2026-12-16); all its in-game rounds, ND, V1, OF, PS, LR and the two-version round RX, passed
+   on 2026-12-24 (RX only in the admin's general answer). Left: merge, deploy
+   the bot; DR (docs/dev/checks/discord.md) after the bot is deployed.
 
 ## Known limits
 

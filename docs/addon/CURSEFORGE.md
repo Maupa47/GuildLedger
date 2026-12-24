@@ -42,8 +42,9 @@ The pack contains two addons. Each works on its own; together they show each oth
   calendar. You see your raids under *This week* and answer **I'll be there** or **Can't make it**; the raid lead
   puts a backup in. Raid leads invite everyone with one click per step.
 - **Loot** — one set of loot rules for the whole guild: points with a fixed price, main spec before off spec,
-  then the most points, then the roll. Prices show on the roll buttons; your points show on every roll. All
-  your characters share your points. *Items* shows what your guild saw each boss drop.
+  then the higher roll. Prices show on the roll buttons; your points and everybody's rolls show on every roll. All
+  your characters share your points. *Items* shows what your guild saw each boss drop, *History* what dropped in
+  your raids.
 - **Roster** — every member with rank, class, level, item level, last seen and professions; the columns are yours
   to choose.
 - **Crafts** — who in the guild can craft what, with materials and what teaches the recipe. Send a craft order to
@@ -53,7 +54,7 @@ The pack contains two addons. Each works on its own; together they show each oth
 - **Guild** — calendar, activity and polls. **Bank** — the guild bank's contents. **Ledger** — the Discord link.
 - **A guided tour** leads you through the important places the first time you open the hub (about a minute).
 - **Classic or Modern look** — looks like the game's own windows by default; *Settings → Interface style*
-  switches to a flat, dark Modern look.
+  switches to a flat, dark Modern look in colours you choose.
 
 Your professions and recipes are read automatically — no window to open — and shared only with guild members
 who also use the hub.
@@ -94,9 +95,9 @@ channel. Lines an officer has received are deleted from your copy right away.
 
 ## 🛡️ For guild officers
 
-- **Raids → Organisation:** *Planning* (the sign-ups in numbers, what limits the raids, approving raid leads, all
-  settings), *Draft* (**Propose**, change seats by hand, **Publish**), *Raid night* (invite, who is missing,
-  **Close the night** counts who came).
+- **Raids → Organisation:** *Planning* (the sign-ups in numbers, correct or remove a sign-up, what limits the raids,
+  approving raid leads, all settings), *Draft* (**Propose**, change seats or add a raid by hand, **Publish**), *Raid night* (invite, who is missing or
+  runs no raid addon, tonight's loot, **Close the night** counts who came).
 - **Loot:** award and charge points, the raid's boss kills pay by themselves; the numbers (price, off-spec share,
   cap, floor) are the guild's and reach every officer.
 - GuildLedger is the in-game half of a guild logging system: officers who run it as a *collector* send the guild
@@ -124,8 +125,11 @@ Known limits:
 
 Members' guild chat is shared only with the guild's own officers' collectors, which archive it for the guild.
 Positions on the world map are shared only with guild members looking at the same zone and are never stored.
-A raid sign-up (roles, raids, the nights and hours that suit you) is shared with your guild's members and officers, and the
+A raid sign-up (roles, raids, the nights and hours that suit you, whom you would like to raid with, competitive or relaxed) is shared
+with your guild's members and officers; an officer can correct or remove it, and you see who did. The
 officers' collectors keep it for the guild so it survives updates; withdraw it at any time.
+The hub tells your guild whether DBM or BigWigs runs (with its version) and which look you use, so officers can help before
+a raid; no other addon is named.
 If one of the two addons catches an error, it tells the guild's officers' collectors which part failed, the
 addon versions and up to three other addon names involved — never chat, names or anything you typed — at most
 three times a session.
@@ -134,6 +138,67 @@ three times a session.
 
 Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS* — thank you!
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
+```
+
+## Changelog for 0.13.0
+
+```
+OFFICERS: PLEASE ALL UPDATE TOGETHER
+- Loot points no longer overwrite each other, but only between officers on 0.13.0. Until everybody has it,
+  don't press Sync on the Points page and don't change loot settings on an older version.
+
+RAID SIGN-UP
+- Say whether you like your raids competitive or relaxed. Players who like the same are put together where it fits.
+- Name up to three members you would like to raid with. The more names, the less each one counts.
+- Raid hours can start at 10:00 and end at 09:00. An hour after midnight counts for the evening before, and the
+  form says so.
+- The days have colours: Want green, Can yellow, Backup orange, No red. Going, Tentative and Absent in the calendar
+  have them too.
+- The Raid News card also tells you when your raid starts at another time, and once when the week is published and
+  you have no seat.
+
+RAID PLANNING (OFFICERS)
+- Planning: correct a member's sign-up (Edit) or take them off it (Remove). The member sees who did it, and what
+  they save afterwards counts.
+- Draft: hand a seat to somebody else in one step, or let a player play their other role. Players who named two
+  roles show up with both.
+- Draft: add another group or a second night by hand, empty or with the same players.
+- Raid night: who tanks, heals and deals damage at a glance, who runs neither DBM nor BigWigs, and a second page
+  for the loot: loot table, rules, your group's points and what dropped tonight.
+- Leadership > Addons and look: who runs DBM or BigWigs, and how many use Classic or Modern.
+
+LOOT
+- The highest roll wins: main spec still goes before off spec, then the higher roll. Points only decide a tie on
+  the same roll, and whether you have enough to ask. Only loot masters on 0.13.0 give items this way.
+- The roll window shows everybody's answers and rolls as they come in, highest first, and stays open after you
+  answer. Your own line is green.
+- Click an item in Loot > Items: under "Won by", click a name to see who rolled what. Only raids you were in.
+- Points you missed while offline arrive by themselves, usually within three minutes of logging in, when an
+  officer who has them is online.
+- Loot > History > All drops: every green or better item your PC saw drop in a raid, night by night, with the boss
+  and who got it. Kept on your PC only.
+
+GUILD CHAT AND LOOK
+- Short alt tags are on again for everybody. Your own tag can only use letters of your main's name, in their
+  order. You can still switch it off afterwards.
+- Modern look: choose the base and the accent colour yourself (Settings > Interface > Your colours).
+
+FIXED
+- A guild member whose name the loot master's addon read without the surname was treated as a guest and needed
+  30 points to ask for main spec. Members need 0 again.
+- The guild calendar starts on Monday.
+- Changing a loot setting no longer replaces everybody's points with that officer's list.
+- A loot setting changed by a second officer is no longer ignored.
+- "Since your last login" no longer repeats what happened while you were online.
+- The sign-up fits a narrow window, the loot rules follow when you resize, scroll bar arrows are whole.
+- Modern: pop-ups stand out from the window behind them, links and tabs no longer run into each other.
+- Classic: whole section bars, clear lines around number boxes, no black corners, and the chosen UI scale shows.
+
+GOOD TO KNOW
+- An officer still on 0.11.0 plans with the first of the three names only, and dates a raid that starts between
+  06:00 and 09:00 a day too early.
+- A member still on 0.11.0 does not see it when an officer corrects their sign-up.
+- The addon tells your guild whether DBM or BigWigs runs and which look you use. No other addon is named.
 ```
 
 ## Changelog for 0.11.0

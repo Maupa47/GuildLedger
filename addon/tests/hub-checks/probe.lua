@@ -78,7 +78,7 @@ for _, name in ipairs(Probe.APIS) do
   check(not seen[name], "the inventory lists " .. name .. " once")
   seen[name] = true
 end
-check(#Probe.EVENTS == 61, "the probe checks the 61 events the addon registers")   -- +4: the game's calendar (#263); +2: the bank cleanup's vendor (#380); +1: the game's "too fast" (#422, #393); -6: the other game versions' modules (cleanup C3); -2: the alliance (C3 step 3c); -1: the recruiting scanner's /who (C3 step 3d); -1: the presence mesh's mouseover (C3 step 3f)
+check(#Probe.EVENTS == 62, "the probe checks the 62 events the addon registers")   -- +1: the raid drops' loot lines (2026-12-15); +4: the game's calendar (#263); +2: the bank cleanup's vendor (#380); +1: the game's "too fast" (#422, #393); -6: the other game versions' modules (cleanup C3); -2: the alliance (C3 step 3c); -1: the recruiting scanner's /who (C3 step 3d); -1: the presence mesh's mouseover (C3 step 3f)
 
 -- Drift: the events the addon's own files register are exactly Probe.EVENTS.
 -- Static reading: an event name held in a variable is out of its reach.

@@ -2,8 +2,8 @@
 -- Amazing Hub - raid organisation, data and sync (Amazing Forever Guild Pack; our own file, not upstream)
 -- docs/dev/archive/organisation-instructions.md section 8, phase O2; the hub's side in docs/dev/archive/ORG_AUDIT.md.
 --   A sign-up is the character's own: it rides in that character's member data as the field `org`
---   (DataCollector:GetBroadcastData), so nobody can write another member's sign-up. Per character
---   (admin, 2026-12-01): every character of the account may have its own.
+--   (DataCollector:GetBroadcastData). Per character (admin, 2026-12-01): every character of the account may have its
+--   own. Only the member and, since 0.13.0 (admin, 2026-12-16), an officer may change it (OrgFix.lua).
 --   Officers pass sign-ups on (domain "org", action "relay") and confirm what they stored ("seen"),
 --   which the member's screen shows as "Received by <officer>".
 --   Raids > Organisation is the first sub-tab; Cores, Raiders and the Core Sign-up button are hidden
@@ -27,6 +27,7 @@ Org.DEFAULTS = {
     w_want = 10, w_can = 3, w_role1 = 4, w_role2 = 2, w_role3 = 0, w_satout = 8, w_buddy = 5,
     w_class_missing = 20, w_class_extra = 3, w_scarce = 6, w_seat_missing = 15,
     w_tank_missing = 40,    -- an empty tank seat (admin, 2026-12-09: tanks first)
+    w_style = 6,            -- competitive or relaxed players together (admin, 2026-12-16)
     classCut = 5,           -- a 10 wants this many classes
     tries = 30,
     second10 = false, second20 = false, second40 = false,   -- a second night per size (decision 20), off
@@ -40,7 +41,7 @@ Org.CFG_RANGE = {
     t40min = { 1, 40 }, t40max = { 1, 40 }, h40 = { 1, 40 }, fill10 = { 10, 100 }, fill20 = { 10, 100 }, fill40 = { 10, 100 },
     w_want = { -50, 50 }, w_can = { -50, 50 }, w_role1 = { -50, 50 }, w_role2 = { -50, 50 }, w_role3 = { -50, 50 },
     w_satout = { -50, 50 }, w_buddy = { -50, 50 }, w_class_missing = { -50, 50 }, w_class_extra = { -50, 50 },
-    w_scarce = { -50, 50 }, w_seat_missing = { -50, 50 }, w_tank_missing = { -100, 100 }, classCut = { 1, 9 },
+    w_scarce = { -50, 50 }, w_seat_missing = { -50, 50 }, w_tank_missing = { -100, 100 }, w_style = { -50, 50 }, classCut = { 1, 9 },
     tries = { 0, 100 },
 }
 Org.MIN_HOURS = 3   -- the guild raids 3 hours at least (admin, 2026-12-15); a stored 1 or 2 is read as 3 (Org.Cfg)
@@ -118,9 +119,12 @@ function Org.WeekdayName(days) return WEEKDAYS[(days + 4) % 7 + 1] end   -- 1970
 -- Fields this version reads; any other plain field a later version adds is kept as it came (FUTURE_*), so a
 -- sign-up passed on by an older client loses nothing (admin, 2026-12-04: the data must outlive changes).
 local KNOWN = { v = true, at = true, ok = true, r = true, l = true, s = true, n = true, w = true, d = true, b = true, off = true,
+    b2 = true, b3 = true,   -- b2, b3: the second and third member to raid with (admin, 2026-12-15)
     e = true,    -- e: reserve lead, for emergencies (admin 2026-12-09)
     f = true,    -- f: first signed up (first come, first served; admin 2026-12-08)
-    h = true }   -- h: the hours I can raid, "FFTT" server time, one window for all days (admin, 2026-12-15)
+    h = true,    -- h: the hours I can raid, "FFTT" server time, one window for all days (admin, 2026-12-15)
+    m = true,    -- m: "C" competitive, "R" relaxed, "CR" either (admin, 2026-12-16); missing: did not say
+    x = true }   -- x: the officer who changed or removed this sign-up (admin, 2026-12-16; OrgFix.lua)
 Org.FUTURE_MAX, Org.FUTURE_TEXT = 8, 60
 local function keepFuture(rec, out)
     local n = 0
@@ -144,6 +148,14 @@ function Org.HoursOf(h)
     if from > 23 or to > 23 or from == to then return nil end
     return from, (to - from) % 24
 end
+-- The hours in the order of a raid's day: from 10:00 to 09:00 (admin, 2026-12-15). The start hour says which day it
+-- is: one before DAY_START is the night after that day's evening.
+Org.DAY_START = 10
+function Org.DayHours()
+    local out = {}
+    for i = 0, 23 do out[i + 1] = (Org.DAY_START + i) % 24 end
+    return out
+end
 function Org.HoursKey(from, to) return string.format("%02d%02d", from % 24, to % 24) end
 
 -- A sign-up as it may travel, or nil and why. Returns a clean copy: the known fields checked, later ones kept.
@@ -151,7 +163,10 @@ function Org.HoursKey(from, to) return string.format("%02d%02d", from % 24, to %
 function Org.Validate(rec)
     if type(rec) ~= "table" or not whole(rec.v, 1, 99) then return nil, "version" end
     if not whole(rec.at, 1500000000, 4000000000) then return nil, "time" end
-    if rec.off == true then return keepFuture(rec, { v = rec.v, at = rec.at, off = true }) end
+    local function name(x)   -- an odd further name is dropped, the sign-up stays
+        return type(x) == "string" and #x >= 2 and #x <= Org.NAME_MAX and not x:find("[%c|]") and x or nil
+    end
+    if rec.off == true then return keepFuture(rec, { v = rec.v, at = rec.at, off = true, x = name(rec.x) }) end
     if rec.off ~= nil then return nil, "withdrawn" end
     local ok = rec.ok
     if ok == nil then ok = rec.at end
@@ -190,7 +205,26 @@ function Org.Validate(rec)
     local f = whole(rec.f, 1500000000, rec.at) and rec.f or nil   -- an odd one is dropped: `at` counts instead
     local e = rec.e == true and not rec.l or nil
     local h = Org.HoursOf(rec.h) and rec.h or nil   -- odd hours are dropped: the guild's time counts instead
-    return keepFuture(rec, { v = rec.v, at = rec.at, ok = ok, r = r, l = rec.l, e = e, s = rec.s, n = rec.n, w = rec.w, d = d, b = b, f = f, h = h })
+    return keepFuture(rec, { v = rec.v, at = rec.at, ok = ok, r = r, l = rec.l, e = e, s = rec.s, n = rec.n, w = rec.w, d = d, b = b,
+        b2 = name(rec.b2), b3 = name(rec.b3), f = f, h = h, x = name(rec.x),
+        m = Org.STYLES[rec.m] and rec.m or nil })
+end
+
+-- How a player likes to raid: the one style they named ("C" or "R"), or nil for either, both or nothing said.
+Org.STYLES = { C = "competitive", R = "relaxed", CR = "competitive or relaxed" }
+function Org.StyleOf(rec)
+    local m = type(rec) == "table" and rec.m
+    return (m == "C" or m == "R") and m or nil
+end
+
+-- The members a sign-up would like to raid with: a list of at most 3 names.
+Org.BUDDY_FIELDS = { "b", "b2", "b3" }
+function Org.Buddies(rec)
+    local out = {}
+    for _, f in ipairs(Org.BUDDY_FIELDS) do
+        if type(rec) == "table" and type(rec[f]) == "string" and rec[f] ~= "" then out[#out + 1] = rec[f] end
+    end
+    return out
 end
 
 -- The dates from `todayDays` on: past ones are dropped (organisation-instructions 8 A).
@@ -512,6 +546,37 @@ end
 -- before this was recorded count from their last save.
 function Org.SignedAt(rec) return rec and not rec.off and (rec.f or rec.at) or nil end
 
+-- Now, or just after `old` when that is later: an officer's change may be dated a moment ahead, and the newest counts.
+function Org.After(old) return math.max(serverNow(), type(old) == "table" and (old.at or 0) + 1 or 0) end
+
+-- The sign-up of `key` at `now` from what the form hands over, in place of `old`. Returns the record, or nil and a
+-- sentence for the player. Org.Save and an officer's change (OrgFix.lua) both make it here.
+function Org.Build(fields, key, old, now)
+    local rec = {
+        v = Org.VERSION, at = now, ok = now, r = fields.r, l = fields.l and true or nil,
+        e = fields.e and not fields.l or nil, s = fields.s, n = fields.n,
+        w = fields.w, d = Org.DropPast(fields.d, Org.Today()),
+        h = Org.HoursOf(fields.h) and fields.h or nil, m = fields.m,
+        f = math.min(Org.SignedAt(old) or now, now),
+    }
+    if type(rec.r) ~= "string" or rec.r == "" then return nil, "Pick at least one role." end
+    if not rec.s or rec.s < 1 then return nil, "Tick at least one raid." end
+    local seen, at = {}, 0   -- each name once, without gaps; the own name counts for nothing
+    for _, typed in ipairs(Org.Buddies(fields)) do
+        if typed:find("%S") then
+            local found = Org.FindMember(typed)
+            if not found then return nil, "\"" .. typed .. "\" is not on the guild's member list." end
+            if not seen[found] and found ~= shortName(key) then
+                seen[found], at = true, at + 1
+                rec[Org.BUDDY_FIELDS[at]] = found
+            end
+        end
+    end
+    local clean, why = Org.Validate(rec)
+    if not clean then return nil, "This sign-up cannot be saved (" .. tostring(why) .. ")." end
+    return clean
+end
+
 -- What the screen hands over; returns the saved record, or nil and a sentence for the player.
 function Org.Save(fields)
     local db, key = Org.DB(), Org.MyKey()
@@ -521,41 +586,30 @@ function Org.Save(fields)
     if level < cfg.minLevel then
         return nil, string.format("Sign-up opens at level %d. You are level %d.", cfg.minLevel, level)
     end
-    local now = serverNow()
-    local rec = {
-        v = Org.VERSION, at = now, ok = now, r = fields.r, l = fields.l and true or nil,
-        e = fields.e and not fields.l or nil, s = fields.s, n = fields.n,
-        w = fields.w, d = Org.DropPast(fields.d, Org.Today()), b = fields.b,
-        h = Org.HoursOf(fields.h) and fields.h or nil,
-        f = math.min(Org.SignedAt(db.mine[key]) or now, now),
-    }
-    if type(rec.r) ~= "string" or rec.r == "" then return nil, "Pick at least one role." end
-    if not rec.s or rec.s < 1 then return nil, "Tick at least one raid." end
-    if rec.b ~= nil and rec.b ~= "" then
-        local found = Org.FindMember(rec.b)
-        if not found then return nil, "\"" .. rec.b .. "\" is not on the guild's member list." end
-        rec.b = found
-    else
-        rec.b = nil
-    end
-    local clean, why = Org.Validate(rec)
-    if not clean then return nil, "This sign-up cannot be saved (" .. tostring(why) .. ")." end
+    local old = db.mine[key]
+    local clean, why = Org.Build(fields, key, old, old and old.x and Org.After(old) or serverNow())
+    if not clean then return nil, why end
     db.mine[key] = clean
     pcall(Org.Mirror, key, clean)
     Org.Store(key, clean, "own", shortName(key))
     if AmazingHub.IsOfficer and AmazingHub:IsOfficer() then
-        db.receipts[key] = { at = clean.at, by = "you", t = now }
+        db.receipts[key] = { at = clean.at, by = "you", t = serverNow() }
     end
+    Org.Spread(clean)
+    if guest() then guest().Stamped(clean) end
+    return clean
+end
+
+-- This character's changed sign-up into the hub's own roles, and out with the member data.
+function Org.Spread(clean)
     -- The hub's own "my roles" (roster's Roles column, group finder) follow the sign-up (ORG_AUDIT item 6).
-    if AmazingHub.SetMyRoles then
+    if AmazingHub.SetMyRoles and clean.r then
         local roles = {}
         for i = 1, #clean.r do roles[Org.ROLE_KEYS[clean.r:sub(i, i)]] = true end
         pcall(AmazingHub.SetMyRoles, AmazingHub, roles)   -- also broadcasts the member data
     elseif AmazingHub.CommSystem and AmazingHub.CommSystem.BroadcastMyData then
         pcall(AmazingHub.CommSystem.BroadcastMyData, AmazingHub.CommSystem, true)
     end
-    if guest() then guest().Stamped(clean) end
-    return clean
 end
 
 function Org.StillRight()
@@ -570,7 +624,7 @@ function Org.Withdraw()
     local db, key = Org.DB(), Org.MyKey()
     if not db or not key or not db.mine[key] then return nil end
     -- A field left out never clears a receiver's copy, so a withdrawal is a record of its own (ORG_AUDIT item 2).
-    local rec = { v = Org.VERSION, at = serverNow(), off = true }
+    local rec = { v = Org.VERSION, at = db.mine[key].x and Org.After(db.mine[key]) or serverNow(), off = true }
     db.mine[key] = rec
     pcall(Org.Mirror, key, rec)
     Org.Store(key, rec, "own", shortName(key))
@@ -597,6 +651,13 @@ function Org.StatusLine()
     if guest() then return guest().StatusLine() end
     local mine, key = Org.Mine()
     if not mine then return "Not signed up yet." end
+    local day = mine.x and Org.DateKey(mine.at)
+    local when = day and string.format("%s.%s.", day:sub(7, 8), day:sub(5, 6))
+    if mine.x and mine.off then
+        return string.format("Officer %s removed your sign-up on %s Press Save to sign up again.", mine.x, when)
+    elseif mine.x then
+        return string.format("Officer %s changed your sign-up on %s If something is wrong, change it and press Save.", mine.x, when)
+    end
     if mine.off then return "Withdrawn. Officers will not plan you until you save again." end
     local r = Org.DB().receipts[key]
     if r and r.at == mine.at then
@@ -617,6 +678,7 @@ function Org.ReceiveOwn(key, rec, level)
         local lv = (m and m.level) or level
         if type(lv) ~= "number" or lv < Org.Cfg().minLevel then return false end
     end
+    if AmazingHub.OrgFix then AmazingHub.OrgFix.Heard(key, rec) end   -- they missed an officer's change
     return Org.Store(key, rec, "own", shortName(key))
 end
 
@@ -629,6 +691,7 @@ local function publish(action, data, priority)
 end
 
 local function onRelay(env, sender)
+    if AmazingHub.OrgFix then AmazingHub.OrgFix.Take(env, sender) end   -- an officer changed one of my own
     if not (AmazingHub.IsOfficer and AmazingHub:IsOfficer()) then return end   -- members wait for O3
     local list = type(env.data) == "table" and env.data.l
     if type(list) ~= "table" then return end
@@ -674,6 +737,7 @@ end
 Org.LEADS_MAX = 200
 Org.WANT_GAP = 300        -- a client asks for the same thing at most every 5 minutes
 Org.ANSWER_GAP = 60       -- an officer answers the same thing at most once a minute
+Org.WANT_MAX = 6          -- things asked for in one message
 Org.KINDS = { cfg = true, leads = true, guests = true, stats = true, su = true }   -- and "p<week>", a published plan (OrgPlan.lua)
 Org.DAYS = { "Wed", "Thu", "Fri", "Sat", "Sun", "Mon", "Tue" }   -- the raid week from the reset day
 -- Filled by OrgPlan.lua: digest parts and checks, answerers for "p<week>", handlers for more actions, and what
@@ -884,7 +948,11 @@ function Org.FireWant()
     end
     pendingWant = {}
     table.sort(list)
-    if #list > 0 then publish("want", { l = list }, "BULK") end
+    for i = 1, #list, Org.WANT_MAX do   -- a receiver reads WANT_MAX names of one message
+        local part = {}
+        for j = i, math.min(i + Org.WANT_MAX - 1, #list) do part[#part + 1] = list[j] end
+        publish("want", { l = part }, "BULK")
+    end
     return list
 end
 
@@ -940,6 +1008,8 @@ function Org.FireAnswer(kind)
         if not (Org.Answerers.p and Org.Answerers.p(kind)) then return false end
     elseif kind == "su" then
         Org.SendAllSignups()
+    elseif Org.Answerers[kind] then
+        if not Org.Answerers[kind](kind) then return false end
     else
         local doc = db[kind .. "Doc"]
         if type(doc) ~= "table" then return false end
@@ -966,13 +1036,14 @@ local function onWant(env, sender)
     local l = type(env.data) == "table" and env.data.l
     if type(l) ~= "table" then return end
     local now, db = serverNow(), Org.DB()
-    for i = 1, math.min(#l, 6) do
+    for i = 1, math.min(#l, Org.WANT_MAX) do
         local kind = l[i]
         if Org.ValidKind(kind) then
             heardWant[kind] = now
             if isOfficer() and db then
                 local have
                 if kind == "su" then have = next(db.signups) ~= nil
+                elseif Org.Answerers[kind] then have = true   -- "pts": Features/Loot/PointsSync.lua
                 elseif Org.KINDS[kind] then have = type(db[kind .. "Doc"]) == "table"
                 else
                     local w = tonumber(kind:match("^p(%d+)$"))
@@ -999,6 +1070,20 @@ end
 
 -- Another officer sent `kind`: a pending answer for it stands down (OrgPlan.lua calls this for plans).
 function Org.NoteHeard(kind) heard[kind] = serverNow() end
+
+-- The window's Sync button (CommSystem:FullSync): what was asked for lately may be asked for again, and an officer also
+-- says what they hold, so whoever lacks it asks and whoever has more sends it. At most every 30 seconds.
+Org.SYNC_GAP = 30
+local syncedAt = -1e9
+function Org.SyncNow()
+    local now, C = serverNow(), compat()
+    if now - syncedAt < Org.SYNC_GAP then return false end
+    syncedAt = now
+    lastWant = {}
+    if AmazingHub.PointsSync then AmazingHub.PointsSync.AskAgain() end
+    if isOfficer() and C.After then C.After(6, function() AmazingHub:SafeCall(Org.SendDigest) end) end
+    return true
+end
 
 -- Tests only: forget the timers' state between cases.
 function Org._ResetSync()

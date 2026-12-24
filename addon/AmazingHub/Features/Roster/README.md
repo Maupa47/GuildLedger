@@ -23,6 +23,9 @@ sub-tabs. Tests: `hub_guest_hooks.lua` (on the whole hub).
 **Messages**: hub sync domain `audit`; comm type `SELF_ALT`; guest mode's own prefix `AmzHubGuest` (`shared/schema.md`
 5, the one exception to "nothing leaves the guild").
 
+**Chat tags** (admin, 2026-12-15): an own tag holds only letters of the main's name, in their order (`ChatTag.Fits`, checked when
+saved and when shown); one that does not fit is ignored and the short tag shows.
+
 **Rules in force** for guest mode (moved from `docs/dev/archive/GUEST_AUDIT.md` in cleanup C5):
 
 - Member data (with its sign-ups) is stored only when it came over GUILD or from a guild member (`Guest.FromGuild`,
@@ -30,8 +33,8 @@ sub-tabs. Tests: `hub_guest_hooks.lua` (on the whole hub).
 - A guest's message is only ever about its sender; a key on the guild's roster is refused (`Guest.Stranger`). A guest is
   told only their own raids with the lead and their points, nobody else's name (`Guest.ReplyFor`).
 
-**Checks**: Open: `docs/dev/checks/roster.md` (0.9.3 guests), the raid evening in `docs/dev/checks/raids.md` (RE-8a: a
-name with a surname). Passed: `docs/dev/archive/checks-done-2026.md`: Hub round H (H10 join dates). `SMOKE_TEST.md`
+**Checks**: Passed: `docs/dev/archive/checks-done-2026.md`: Hub round H (H10 join dates); 0.9.3 guests and the raid
+evening (RE-8a: a name with a surname), 2026-12-24. `SMOKE_TEST.md`
 steps 6 and 7. Tests: `addon/tests/test_hub_roster.py`.
 
 `Look.lua` reads the character's look in the barber's chair (started from `Core.lua`'s module list) and sends it with

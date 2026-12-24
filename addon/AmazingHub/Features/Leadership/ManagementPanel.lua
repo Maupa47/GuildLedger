@@ -26,6 +26,8 @@ local SUBTABS = {
     { key = "remind",   label = L["Without AmazingHub"] },
     -- Join dates in the notes, the safe list, nicknames (issue #429): Features/Leadership/MarksPanel.lua builds it.
     { key = "marks",    label = L["Notes and marks"] },
+    -- Amazing Hub: who runs DBM or BigWigs, Classic or Modern (Features/Leadership/PlayerSetup.lua)
+    { key = "setup",    label = "Addons and look" },
     -- The officers' chat alerts and their rules (issues #404, #405): Features/Leadership/UI/ModAlerts.lua builds both.
     { key = "alerts",   label = L["Chat alerts"] },
     { key = "alertrules", label = L["Alert rules"] },
@@ -677,7 +679,7 @@ local function ShowShareDialog(key, name)
         f:SetSize(380, 176)
         f:SetPoint("CENTER")
         f:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = UI:Edge(f) })
-        f:SetBackdropColor(0.058, 0.058, 0.075, 0.98)
+        f:SetBackdropColor(C.dialog.r, C.dialog.g, C.dialog.b, 0.98)
         UI:StylePopup(f)
         f:SetFrameStrata("DIALOG")
         f:EnableMouse(true)
@@ -1217,6 +1219,7 @@ function AmazingHub:CreateManagementPanel(parent, _mainFrame)
         bulk     = function(p) return AmazingHub.BuildBulkSub and AmazingHub:BuildBulkSub(p) end,
         remind   = function(p) return AmazingHub.BuildRemindSub and AmazingHub:BuildRemindSub(p) end,
         marks    = function(p) return AmazingHub.BuildMarksSub and AmazingHub:BuildMarksSub(p) end,
+        setup    = function(p) return AmazingHub.BuildSetupSub and AmazingHub:BuildSetupSub(p) end,
         alerts   = function(p) return AmazingHub.BuildModAlertsSub and AmazingHub:BuildModAlertsSub(p) end,
         alertrules = function(p) return AmazingHub.BuildModRulesSub and AmazingHub:BuildModRulesSub(p) end,
     }

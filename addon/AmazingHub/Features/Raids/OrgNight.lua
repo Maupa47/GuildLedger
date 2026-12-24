@@ -227,9 +227,30 @@ end
 local GREY, GOLD, WHITE = colour("label", 0.7, 0.7, 0.7), colour("gold", 1, 0.82, 0), { 1, 1, 1 }
 local LEFT = 4
 
+-- Two pages (admin, 2026-12-15): Raid (when, where, with whom) and Loot (NightLoot.lua).
 function AmazingHub:CreateOrgNight(frame)
-    local scroll, content = UI:CreateScrollFrame(frame, "AmazingHubOrgNightScroll")
-    scroll:SetPoint("TOPLEFT", 0, -UI.GAP)
+    -- the colours of the look in use: this file loads before the look is chosen (Core/Style.lua, Style:Resolve)
+    for t, name in pairs({ [GREY] = "label", [GOLD] = "gold" }) do
+        local c = Cc[name]
+        if type(c) == "table" then t[1], t[2], t[3] = c.r, c.g, c.b end
+    end
+    local pages, page, showPage = {}, "raid", nil
+    local function newPage(key, label, i)
+        local f = CreateFrame("Frame", nil, frame)
+        f:SetPoint("TOPLEFT", 0, -(UI.GAP + 28))
+        f:SetPoint("BOTTOMRIGHT", 0, 0)
+        local b = UI:CreateButton(frame, label, 90, 22)
+        b:SetPoint("TOPLEFT", 4 + (i - 1) * 96, -UI.GAP)
+        b:SetScript("OnClick", function() showPage(key) end)
+        pages[key] = { frame = f, button = b }
+        return f
+    end
+    local raidPage = newPage("raid", "Raid", 1)
+    local lootPage = AmazingHub.NightLoot and newPage("loot", "Loot", 2)
+    if lootPage then pages.loot.refresh = AmazingHub.NightLoot.Build(lootPage) end
+
+    local scroll, content = UI:CreateScrollFrame(raidPage, "AmazingHubOrgNightScroll")
+    scroll:SetPoint("TOPLEFT", 0, 0)
     scroll:SetPoint("BOTTOMRIGHT", -(UI.SCROLL_GUTTER or 26), 4)
     if UI.BindScrollChildWidth then UI:BindScrollChildWidth(scroll, content) end
     local refresh, note = nil, ""
@@ -319,6 +340,17 @@ function AmazingHub:CreateOrgNight(frame)
                     y = y + line("Lead: " .. (raid.lead and short(raid.lead) or "none") .. ". "
                         .. Plan.TimeLabel(cfg, raid) .. "." .. (raid.xt and string.format(" Could run %d hour%s longer", raid.xt,
                         raid.xt > 1 and "s" or "") .. "." or ""), LEFT, y, 740, GREY, 11) + 6
+                    for _, role in ipairs({ "T", "H", "D" }) do   -- with whom (admin, 2026-12-15)
+                        local names = {}
+                        for _, s in ipairs(Night.Holders(raid, answers[raid.id])) do
+                            if s.r == role then names[#names + 1] = short(s.k) end
+                        end
+                        table.sort(names)
+                        if #names > 0 then
+                            y = y + line(Plan.ROLE_PLURAL[role] .. ": " .. table.concat(names, ", "), LEFT + 12, y, 728, nil, 11) + 2
+                        end
+                    end
+                    y = y + 4
                     local r = raid
                     stepper(LEFT, y, function() return Night.Roster(r, answers[r.id]) end)
                     y = y + 30
@@ -330,6 +362,19 @@ function AmazingHub:CreateOrgNight(frame)
                         for _, x in ipairs(missing) do table.insert(x.online and on or off, x.name) end
                         if #on > 0 then y = y + line("Missing, online: " .. table.concat(on, ", "), LEFT + 12, y, 728) + 2 end
                         if #off > 0 then y = y + line("Missing, offline: " .. table.concat(off, ", "), LEFT + 12, y, 728, GREY) + 2 end
+                        y = y + 4
+                    end
+                    local PS = AmazingHub.PlayerSetup   -- DBM or BigWigs (admin, 2026-12-15)
+                    if PS then
+                        local keys = {}
+                        for _, s in ipairs(Night.Holders(raid, answers[raid.id])) do keys[#keys + 1] = s.k end
+                        local none, unknown = PS.Without(keys)
+                        for _, e in ipairs({ { "No raid addon (DBM or BigWigs): ", none }, { "Raid addon not known: ", unknown } }) do
+                            local names = {}
+                            for i, k in ipairs(e[2]) do names[i] = short(k) end
+                            table.sort(names)
+                            if #names > 0 then y = y + line(e[1] .. table.concat(names, ", "), LEFT + 12, y, 728, GREY, 11) + 2 end
+                        end
                         y = y + 4
                     end
                     if stats.closed and stats.closed[raid.id] then
@@ -378,8 +423,20 @@ function AmazingHub:CreateOrgNight(frame)
         if AmazingHub.RefreshRaidSteppers then pcall(AmazingHub.RefreshRaidSteppers, AmazingHub) end
     end
 
-    frame:HookScript("OnShow", function() AmazingHub:SafeCall(refresh) end)
-    return refresh
+    pages.raid.refresh = refresh
+    function showPage(key, quiet)   -- quiet: built, not filled until it is shown (members never open it)
+        page = pages[key] and key or "raid"
+        for k, p in pairs(pages) do
+            p.frame:SetShown(k == page)
+            UI:SetSelected(p.button, k == page)
+        end
+        if not quiet then AmazingHub:SafeCall(pages[page].refresh) end
+    end
+    showPage("raid", true)
+    frame.ShowPage = showPage
+    local function again() showPage(page) end
+    frame:HookScript("OnShow", again)
+    return again
 end
 
 return Night

@@ -60,5 +60,49 @@ AmazingHub.Org.Today = function() return 100 end
 isGuest = true; check(#diff() == 0, "not for guests"); isGuest = false
 mine = { off = true }; l = diff(); check(l[1]:find("not signed up"), "withdrawn counts as not signed up")
 
+-- Another start time of my raid, and no seat in a published week (admin, 2026-12-15).
+mine, seats, officer, db.news = nil, {}, false, nil
+N._Reset()
+level = 59   -- no weekly question in these
+local O, P = AmazingHub.Org, AmazingHub.OrgPlan
+local cfg = { slotHour = 20, slotMinute = 0 }
+O.Cfg = function() return cfg end
+O.SignedAt = function(rec) return not rec.off and rec.at or nil end
+P.StartHour = function(c, raid) return raid.st or c.slotHour end
+local my = { seats = {}, backup = {}, reasons = {} }
+P.Mine = function() return my end
+local s1 = seat(3, "D", { a = "yes" })
+my.seats = { s1 }
+l, s = diff()
+check(l[1] == "You have a seat: Onyxia, Fri 11.12 at 20:00, as Damage.", "the seat's time: " .. tostring(l[1])); N.Commit(s)
+db.news["Me Too-Realm"].seats.r1.st = nil
+check(#diff() == 0, "a seat remembered before the update: no false news"); N.Commit(select(2, diff()))
+s1.raid.st = 18
+l, s = diff()
+check(#l == 1 and l[1] == "New start time: Onyxia, Fri 11.12 at 18:00, as Damage (it was 20:00 server time).", "a new time: " .. tostring(l[1]))
+N.Commit(s); check(#diff() == 0, "once")
+
+local doc = { at = 500 }
+plan.raids = { { id = "r9", size = 40, night = 3, seats = {} } }
+P.Published = function() return doc and plan or nil, doc end
+P.WeeksNow = function() return { 5 } end
+my = { seats = {}, backup = { {}, {} }, reasons = { { size = 40, why = "no seat in your roles" }, { size = 10, why = "no seat in your roles" } } }
+db.news = nil
+check(#diff() == 0, "not signed up: nothing")
+mine = { at = 501 }; check(#diff() == 0, "signed up after the publishing: nothing")
+mine = { at = 400, off = true }; check(#diff() == 0, "withdrawn: nothing")
+mine = { at = 400 }
+l, s, v = diff()
+check(#l == 1 and l[1] == "The raids of the week from Fri 09.12 are set. You have no seat this time (no seat in your roles). You are a backup for 2 of them.",
+  "no seat: " .. tostring(l[1]))
+check(v == "week", "Open shows This week")
+N.Commit(s); doc = { at = 900 }; check(#diff() == 0, "once a week, also after another publish")
+db.news = nil; isGuest = true; check(#diff() == 0, "not for guests"); isGuest = false
+plan.raids[1].night = 1; check(#diff() == 0, "not once the week's raids are over"); plan.raids[1].night = 3
+my.seats = { s1 }; l, s = diff(); N.Commit(s)
+my.seats = {}; l, s = diff()
+check(#l == 1 and l[1]:find("^You no longer"), "who lost a seat hears that, not both"); N.Commit(s)
+check(#diff() == 0, "and nothing after it")
+
 setting = false; check(not N.On(), "switched off")
 return "ok"

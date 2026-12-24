@@ -2,7 +2,7 @@
 ## Title: |cffFFD700Amazing Hub|r |cff888888(Amazing Forever Guild Pack)|r
 ## Notes: Guild window for the Amazing guild: roster, professions and recipes, calendar, guild members on the map.
 ## Author: Maupa
-## Version: 0.11.0
+## Version: 0.13.0
 ## SavedVariables: AmazingHubDB
 ## DefaultState: enabled
 ## IconTexture: Interface\AddOns\AmazingHub\Media\minimap-logo
@@ -192,22 +192,27 @@ Features\Now\NowWidgets.lua
 UI\Style\StyleForever.lua
 UI\Style\StyleKit.lua
 UI\Style\StyleWire.lua
+UI\Style\ModernColours.lua
 Features\Compat\CompatGuard.lua
 Features\Compat\CompatLadder.lua
 Features\Compat\CompatLauncher.lua
 Features\Now\ServerClock.lua
 Features\Raids\OrgSolver.lua
 Features\Raids\Org.lua
+Features\Raids\OrgFix.lua
 Features\Raids\OrgPool.lua
 Features\Raids\OrgPlan.lua
+Features\Raids\OrgEdit.lua
 Features\Raids\OrgPlanning.lua
 Features\Raids\OrgDraft.lua
 Features\Raids\OrgWeek.lua
+Features\Raids\NightLoot.lua
 Features\Raids\OrgNight.lua
 Features\Raids\OrgPanel.lua
 Features\Loot\LootPack.lua
 Features\Loot\LootScreens.lua
 Features\Loot\LootAlts.lua
+Features\Loot\PointsSync.lua
 Features\Tour\Tour.lua
 Features\Roster\Guest.lua
 Data\ItemCatalog.lua
@@ -216,6 +221,7 @@ Data\RecipeLearn.lua
 Features\Crafts\RecipeSkill.lua
 Features\Crafts\TrainerSeen.lua
 Features\Crafts\DropSeen.lua
+Features\Loot\RaidDrops.lua
 Data\ItemSources.lua
 Features\Crafts\ItemDB.lua
 Features\Crafts\ItemCard.lua
@@ -223,3 +229,4 @@ Features\Crafts\DropShare.lua
 Features\Raids\RaidFixes.lua
 Features\Roster\Names.lua
 Features\Raids\RaidNews.lua
+Features\Leadership\PlayerSetup.lua

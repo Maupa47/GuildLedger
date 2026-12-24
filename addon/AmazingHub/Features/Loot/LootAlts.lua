@@ -280,6 +280,7 @@ function LA.Separate(alt)
     local member = AmazingHub.db.members and AmazingHub.db.members[alt]
     p.standings[alt] = { current = 0, earned = 0, spent = 0, name = short(alt), class = member and member.class or "" }
     send()
+    if AmazingHub.PointsSync then AmazingHub.PointsSync.SendRows({ [alt] = p.standings[alt] }) end   -- its 0, not the starting points
     return true
 end
 

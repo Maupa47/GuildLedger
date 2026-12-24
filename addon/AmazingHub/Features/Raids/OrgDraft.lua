@@ -1,7 +1,8 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - Raids > Organisation > Draft (Amazing Forever Guild Pack; our own file, not upstream)
 -- docs/dev/archive/organisation-instructions.md section 9 "Planning", phase O4: Propose (fresh or keep groups), the
--- draft as raid cards, every seat a menu (pin, take out, move, swap), Add, a raid's night and its pin, what
+-- draft as raid cards, every seat a menu (replace, role, pin, take out, move, swap), Add per role, Add a raid (a group
+-- or a second night by hand: OrgEdit.lua, admin 2026-12-16), a raid's night and its pin, what
 -- breaks a rule marked and named, the raiders without a raid and why, Publish after one confirmation.
 -- Officers only. Logic: OrgPlan.lua; the solver: OrgSolver.lua.
 ----------------------------------------------------------------------
@@ -16,6 +17,7 @@ local function colour(name, r, g, b)
 end
 
 local LEFT, CARD_W, ROW_H = 4, 260, 20
+local LIST_W = 340   -- the open lists: a name, its answer and its other roles
 local BUDGET = 15   -- ms of solving per frame
 local ROLE_LETTER = { T = "T", H = "H", D = "D" }
 
@@ -148,12 +150,26 @@ function AmazingHub:CreateOrgDraft(frame)
     local edit = UI:CreateButton(content, "Change the published plan", 200, 24)
     edit:SetPoint("LEFT", publishBtn, "RIGHT", 8, 0)
     local discard = UI:CreateButton(content, "Discard draft", 130, 24)
-    discard:SetPoint("LEFT", edit, "RIGHT", 8, 0)
+    discard:SetPoint("LEFT", publishBtn, "RIGHT", 8, 0)   -- never shown together with `edit`
     y = y + 30
     local status = text("", 12)
     y = y + 18
     local noteLine = text("", 12, colour("gold", 1, 0.82, 0))
-    y = y + 22
+    y = y + 24
+    -- Add a raid by hand (admin, 2026-12-16): another group, or a second night of a group
+    local addWhat = UI:CreateDropdown(content, 300, 22)
+    addWhat:SetPoint("TOPLEFT", LEFT, -y)
+    addWhat:SetPlaceholder("Add a raid ...")
+    addWhat.listWidth = 330
+    local addNight = UI:CreateDropdown(content, 110, 22)
+    addNight:SetPoint("LEFT", addWhat, "RIGHT", 6, 0)
+    addNight:SetPlaceholder("on ...")
+    local addRaid = UI:CreateButton(content, "Add", 60, 22)
+    addRaid:SetPoint("LEFT", addNight, "RIGHT", 6, 0)
+    local addSame = UI:CreateCheckbox(content, "with the same players")
+    addSame:SetPoint("LEFT", addRaid, "RIGHT", 10, 0)
+    addSame.checkbox:SetChecked(true)
+    y = y + 30
     local cardsTop = y
 
     local cards, extra = {}, {}
@@ -182,6 +198,7 @@ function AmazingHub:CreateOrgDraft(frame)
         dd:SetPlaceholder(label)
         dd:SetValue(nil)
         dd.onSelect = function(_, v) onSelect(v) end
+        dd.listWidth = nil
         dd:Show()
         return dd
     end
@@ -230,7 +247,7 @@ function AmazingHub:CreateOrgDraft(frame)
     edit:SetScript("OnClick", function()
         local pub = Plan.Published(week)
         local o = Plan.DB()
-        if pub and o then o.drafts[week] = Plan.Copy(pub); note = "Editing a copy of the published plan." end
+        if pub and o then Plan.StartDraft(week); note = "Editing a copy of the published plan." end
         refresh()
     end)
     publishBtn:SetScript("OnClick", function()
@@ -255,6 +272,31 @@ function AmazingHub:CreateOrgDraft(frame)
         end })
     end)
 
+    addWhat.onSelect = function() refresh() end
+    addRaid:SetScript("OnClick", function()
+        local kind, id = tostring(addWhat:GetValue() or ""):match("^(%a+):(.+)$")
+        local built, cfg = poolFor(week)
+        if not kind or not addNight:GetValue() then
+            note = "Pick the raid and the night first."
+        else
+            local draft = Plan.StartDraft(week)
+            local raid, left = nil, nil
+            if draft then
+                raid, left = Plan.AddRaid(draft, { size = kind == "new" and tonumber(id) or nil, second = kind == "second" and id or nil,
+                    night = addNight:GetValue(), same = addSame.checkbox:GetChecked() and true or false }, built.all, cfg, Org.Leads())
+            end
+            if raid then
+                note = string.format("Added: %s on %s. Fill it with + tank, + healer and + damage.",
+                    Plan.Title(raid), dateLabel(Org.WeekFirstDay(week) + raid.night - 1))
+                if left > 0 then note = note .. string.format(" %d of the first night cannot come that day.", left) end
+                addWhat:SetValue(nil); addNight:SetValue(nil)
+            else
+                note = left or "The guild's data is not loaded yet."
+            end
+        end
+        refresh()
+    end)
+
     function refresh()
         nT, nD, nB, nC = 0, 0, 0, 0
         local n = Org.WeekNum(now())
@@ -275,6 +317,11 @@ function AmazingHub:CreateOrgDraft(frame)
             UI:SetSelected(b, closed[i] == true)
         end
         local draft, pub = current(), Plan.Published(week)
+        local days = {}
+        for i = 1, 7 do days[i] = { value = i, text = dateLabel(Org.WeekFirstDay(week) + i - 1) } end
+        addNight:SetOptions(days)
+        addWhat:SetOptions(Plan.AddRaidOptions(draft or pub))
+        addSame:SetShown(tostring(addWhat:GetValue() or ""):find("^second:") ~= nil)
         propose.label:SetText(draft and "Propose again (pins stay)" or "Propose")
         propose:SetEnabled(not busy)
         publishBtn:SetShown(draft ~= nil)
@@ -307,7 +354,7 @@ function AmazingHub:CreateOrgDraft(frame)
             if draft then Plan.SetWindows(draft, byId, cfg) end   -- hand edits change who can come when
             for _, raid in ipairs(plan.raids) do
                 local x, cy = LEFT + col * (CARD_W + 8), rowTop
-                aText(string.format("%s \194\183 group %d", Plan.raidName(raid.size), raid.gid + 1), x, cy, CARD_W, 1, 0.82, 0, 12)
+                aText(Plan.Title(raid), x, cy, CARD_W, 1, 0.82, 0, 12)
                 cy = cy + 18
                 if draft then
                     local nightOpts = {}
@@ -338,6 +385,12 @@ function AmazingHub:CreateOrgDraft(frame)
                         x, cy, CARD_W, colour("success", 0.3, 0.9, 0.3))
                     cy = cy + 16
                 end
+                local styles = Plan.StyleLine(raid, byId)   -- admin, 2026-12-16
+                if styles then
+                    aText("Like to raid: " .. styles, x, cy, CARD_W, colour("label", 0.7, 0.7, 0.7))
+                    cy = cy + 16
+                end
+                local free = draft and Plan.Choices(plan, raid, built.all, cfg) or {}
                 local order = { T = 1, H = 2, D = 3 }
                 local seats = Plan.Copy(raid.seats)
                 table.sort(seats, function(a, b)
@@ -347,25 +400,46 @@ function AmazingHub:CreateOrgDraft(frame)
                 for _, s in ipairs(seats) do
                     local p = byId[s.k]
                     local state = p and p.avail:sub(raid.night, raid.night) or "?"
-                    local label = string.format("%s  %s%s%s (%s)", ROLE_LETTER[s.r], Plan.short(s.k), p and p.guest and " [guest]" or "",
+                    -- the other roles they named, so nobody is taken for a damage dealer only: "T  Ana Brook +D (W)"
+                    local more = ""
+                    for _, r in ipairs(p and p.roles or {}) do if r ~= s.r then more = more .. (more == "" and " +" or "/") .. ROLE_LETTER[r] end end
+                    local label = string.format("%s  %s%s%s%s (%s)", ROLE_LETTER[s.r], Plan.short(s.k), more, p and p.guest and " [guest]" or "",
                         s.pin and " [pinned]" or "", state)
                     if draft then
-                        local opts = { { value = "pin", text = s.pin and "Unpin" or "Pin here (kept on Propose again)" },
-                            { value = "out", text = "Take out" } }
+                        local opts = { { value = "out", text = "Take out" },
+                            { value = "pin", text = s.pin and "Unpin" or "Pin here (kept on Propose again)" } }
+                        for _, r in ipairs(p and p.roles or {}) do
+                            if r ~= s.r then opts[#opts + 1] = { value = "role:" .. r, text = "Play as " .. Plan.ROLE_NAMES[r] } end
+                        end
+                        -- everybody who can take this seat (admin, 2026-12-16): the seat's role first, then their others
+                        local first, others = {}, {}
+                        for _, c in ipairs(free) do
+                            local same = c.role == s.r
+                            table.insert(same and first or others, { value = "by:" .. c.role .. c.key, text = "   " .. Plan.ChoiceText(c, not same) })
+                        end
+                        local swaps = {}
+                        opts[#opts + 1] = { value = "-by", disabled = true,
+                            text = #first + #others > 0 and "Replace with:" or "Replace with: nobody else is free that night" }
+                        for _, o in ipairs(first) do opts[#opts + 1] = o end
+                        for _, o in ipairs(others) do opts[#opts + 1] = o end
                         for _, other in ipairs(plan.raids) do
                             if other.id ~= raid.id and other.size == raid.size then
-                                opts[#opts + 1] = { value = "move:" .. other.id,
-                                    text = string.format("Move to group %d", other.gid + 1) }
+                                swaps[#swaps + 1] = { value = "move:" .. other.id,
+                                    text = string.format("   Move to group %d%s", other.gid + 1, other.second and ", second night" or "") }
                                 for _, o2 in ipairs(other.seats) do
                                     if o2.r == s.r then
-                                        opts[#opts + 1] = { value = "swap:" .. other.id .. "|" .. o2.k,
-                                            text = string.format("Swap with %s (group %d)", Plan.short(o2.k), other.gid + 1) }
+                                        swaps[#swaps + 1] = { value = "swap:" .. other.id .. "|" .. o2.k,
+                                            text = string.format("   Swap with %s (group %d)", Plan.short(o2.k), other.gid + 1) }
                                     end
                                 end
                             end
                         end
-                        aDropdown(label, x, cy, CARD_W - 8, opts, function(v)
-                            if v == "pin" then
+                        if #swaps > 0 then opts[#opts + 1] = { value = "-swap", disabled = true, text = "Other groups:" } end
+                        for _, o in ipairs(swaps) do opts[#opts + 1] = o end
+                        local dd = aDropdown(label, x, cy, CARD_W - 8, opts, function(v)
+                            if v:find("^by:") then Plan.Replace(draft, raid.id, s.k, v:sub(5), v:sub(4, 4), leads)
+                            elseif v:find("^role:") then Plan.SetRole(draft, raid.id, s.k, v:sub(6))
+                            elseif v == "pin" then
                                 if s.pin then Plan.Unpin(draft, raid.id, s.k) else Plan.Pin(draft, raid.id, s.k) end
                             elseif v == "out" then Plan.TakeOut(draft, raid.id, s.k, leads)
                             elseif v:find("^move:") then Plan.Move(draft, raid.id, s.k, v:sub(6), leads)
@@ -375,6 +449,7 @@ function AmazingHub:CreateOrgDraft(frame)
                             end
                             save()
                         end)
+                        dd.listWidth = LIST_W
                     else
                         aText(label, x, cy, CARD_W)
                     end
@@ -390,20 +465,20 @@ function AmazingHub:CreateOrgDraft(frame)
                     cy = cy + 16
                 end
                 if draft then
-                    local cands = Plan.Candidates(plan, raid, built.all, cfg)
-                    local opts = {}
-                    for i = 1, math.min(#cands, 25) do
-                        local c = cands[i]
-                        opts[#opts + 1] = { value = c.key .. "|" .. c.role,
-                            text = string.format("%s%s as %s (%s)", c.name, c.guest and " [guest]" or "", Plan.ROLE_NAMES[c.role], Org.STATE_NAMES[c.state]) }
-                    end
-                    if #opts > 0 then
-                        aDropdown("Add ...", x, cy, CARD_W - 8, opts, function(v)
-                            local k, r = v:match("^(.+)|(%a)$")
-                            Plan.Add(draft, raid.id, k, r, leads); save()
+                    -- one list per role, so whoever named two stands in both (admin, 2026-12-16)
+                    local w = math.floor((CARD_W - 8 - 8) / 3)
+                    for i, role in ipairs({ "T", "H", "D" }) do
+                        local opts = {}
+                        for _, c in ipairs(free) do
+                            if c.role == role then opts[#opts + 1] = { value = c.key, text = Plan.ChoiceText(c) } end
+                        end
+                        if #opts == 0 then opts[1] = { value = "-", disabled = true, text = "Nobody else is free that night in this role." } end
+                        local dd = aDropdown("+ " .. Plan.ROLE_NAMES[role], x + (i - 1) * (w + 4), cy, w, opts, function(v)
+                            Plan.Add(draft, raid.id, v, role, leads); save()
                         end)
-                        cy = cy + 22
+                        dd.listWidth = LIST_W
                     end
+                    cy = cy + 22
                 end
                 for _, prob in ipairs(problems[raid.id] or {}) do
                     local fs = aText(prob, x, cy, CARD_W, colour("danger", 1, 0.3, 0.3))

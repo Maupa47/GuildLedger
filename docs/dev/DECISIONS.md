@@ -6,7 +6,7 @@ specification are in [SPEC_GUILDLEDGER.md](SPEC_GUILDLEDGER.md) (until 2026-12-1
 "CLAUDE.md 5.7" below means that file's section 5.7); the finished plans are in [archive/](archive/). Add a dated row
 to the log whenever the admin decides something, then its line in the summary.
 
-## What holds today (summary, as of 2026-12-15)
+## What holds today (summary, as of 2026-12-20)
 
 The dated log below, by topic, with dates; a dated row beats this line. New decision: dated row first, then here.
 
@@ -18,7 +18,8 @@ The dated log below, by topic, with dates; a dated row beats this line. New deci
 - GuildLedger has two roles, member and collector (2026-11-13). Hidden addon messages on the guild channel only for
   uses with a budget in `shared/schema.md` 5 (2026-11-13).
 - Silent by default: nothing in chat the player did not ask for (2026-11-13, 11-15, 11-17); the one exception is the
-  login greeting with the message of the day (2026-11-18). Map sharing is on by default; positions are never stored
+  login greeting with the message of the day (2026-11-18); the login window: news since the last logout (2026-12-15).
+  Map sharing is on by default; positions are never stored
   (2026-11-14, decision 6).
 
 **The hub**
@@ -28,7 +29,8 @@ The dated log below, by topic, with dates; a dated row beats this line. New deci
   bank cleanup, warning whispers) exist only with the admin's `AmazingHubDev` addon (2026-11-24, decision 7). One
   exception: a craft order to one crafter also whispers them, from the player's own Send click (2026-11-26).
 - The hub's own chat log, roster log and map stay off, GuildLedger's are used (2026-11-14). Officers: ranks 0 to 3
-  (2026-12-10). Own and officer alt links count the same (2026-11-24); short alt tags on (2026-12-09, 12-10); the
+  (2026-12-10). Own and officer alt links count the same (2026-11-24); short alt tags on, own tag
+  only from the main's letters in order (2026-12-09, 12-15); the
   same name is the same player (2026-12-09).
 - The website link (`Inbox.lua`, `Features/Web/`, `Features/Roster/Look.lua`) stays; its tab stays hidden (2026-12-14).
 - The look is a stock Forever window with our own plain art (2026-11-26, redesign rows); side tabs (D2) are not
@@ -39,16 +41,19 @@ The dated log below, by topic, with dates; a dated row beats this line. New deci
 
 **Loot** (2026-12-01 Loot 1 to 7 and A to G; 2026-12-08)
 - One system for the whole guild: points with one fixed price per item (30; off spec 20). The winner is found by the
-  answer (main spec first), then the most points, then the roll. Every other model is hidden, not deleted.
+  answer (main spec first), then the higher roll; points only on the same roll (2026-12-20). Other models hidden.
 - 10 points per boss kill (automatic), 20 per raid night (paid unless an officer switches it off, 2026-12-08),
   Standby 10 by an officer's click; cap 90; everybody starts at 30; no decay. Officers can change the numbers.
 - The floor is -30 for guild members and 0 for players outside the guild, a hard limit: nobody wins an item that would
   take them below it (2026-12-08, question 1).
 - Points belong to the player; all their characters share one balance; an officer confirms each alt once (2026-12-08).
+  Officers' lists are merged, never replaced by one that knows less; settings travel without points (2026-12-16).
 - Raid leads have an officer rank. The Loot tab and Loot Master show for every player; the loot table opens by itself
   only for officers. Unclaimed items go where the master looter clicks: bind-on-equip and recipes to the bank
   character, bound items to the disenchanter; both are guild-wide lists, the first one in the raid gets it; when the
-  rolling ends the answers and rolls are kept in the loot history of the raid's members with the pack (2026-12-15).
+  rolling ends the answers and rolls are kept in the loot history of the raid's members with the pack; every green or
+  better drop of a raid is kept on each raider's own PC (2026-12-15). Raiders see everybody's answers live in the
+  roll window; an item's card lists who won it, with the rolls (2026-12-20).
 
 **Raids** (2026-12-01 Raids 1 to 22; later rows)
 - Sign-up in the addon, per character: level 58 to sign up, 60 to be seated; valid while confirmed in 21 days and
@@ -57,11 +62,14 @@ The dated log below, by topic, with dates; a dated row beats this line. New deci
 - The raid week runs Wednesday to Tuesday, raids 3 hours from 20:00 server time, published normally on Friday; times are
   also shown in the player's own time (2026-12-09). A sign-up gives the hours a player can raid; each raid's window
   goes where most of its members can come, hours never decide seats; a raid can be kept whole; Thursday's card asks
-  level 60s whether their sign-up is still right; moved players learn it from the card (2026-12-15).
+  level 60s whether their sign-up is still right; moved players learn it from the card (2026-12-15). A raid's day
+  runs 10:00 to 09:59; up to three names to raid with; officers see who runs DBM or BigWigs (2026-12-15).
+- Competitive or relaxed at sign-up, a weight puts the same together; officers correct or remove a sign-up, the member's
+  later Save counts (2026-12-16).
 - Planning: the 40 first, then the 20s, then the 10s; seats per size; published only with 60, 90 and 90 % of the
   seats from the guild; five classes in a 10 and an empty tank seat weighs 40 (2026-12-09); whoever sat out last
   week first, then first come, first served (2026-12-08); raids are drafted without a lead too, with a "reserve
-  raid lead" (2026-12-09); nights can be closed per week (2026-12-09). A second night is a switch per size, off.
+  raid lead" (2026-12-09); nights can be closed per week (2026-12-09). A second night by itself is a switch per size, off; officers add raids and second nights by hand (2026-12-16).
 - A published raid shows only to those seated in it (2026-12-09); raids always in date order (2026-12-10).
 - Hidden, recording goes on: Cores, Raiders, the Core Sign-up button (2026-12-01), Sessions and Loot > History >
   Equity (2026-12-09).
@@ -81,13 +89,13 @@ The dated log below, by topic, with dates; a dated row beats this line. New deci
 **Discord** (2026-12-01 sign-up 2; 2026-12-08)
 - No role per character; one class role for the main's class; a named but unlinked member gets voice and the guild
   chat channel only; "I am a guest" gives the Guest role; existing members keep what they have; the bot makes title
-  roles itself. Class roles and the new sign-up stay off until `/setup` switches them on (2026-12-08, F2 to F5).
+  roles itself. `/setup raids` posts published raids, without names by default (2026-12-15). Class roles and the new sign-up stay off until `/setup` switches them on (2026-12-08, F2 to F5).
 
 **The cleanup and releases**
 - Cleanup C0 to C6 done (2026-12-09 to 14, `docs/dev/archive/cleanup-instructions.md`), removed features' saved data
   stays; 0.10.0 is its first release; CI fails on a new luacheck warning (per file and kind), no Graphify (2026-12-14).
 - UI changes are looked at first in the UI preview (`tools/ui-preview/`, skill `ui-preview`); the game stays the final
-  word; check both looks, Classic and Modern; in-game screenshots stay local, never committed (2026-12-15).
+  word; check both looks, Classic and Modern (its colours are the player's choice); in-game screenshots stay local, never committed (2026-12-15).
 
 ## The dated log
 
@@ -200,7 +208,7 @@ Ask each at the phase named; until answered use the default and say so in `STATU
 | 2026-12-01 | Sign-up 2, decision 6: language and interest roles stay; the bot creates and deletes title roles itself, without permissions, at the bottom of the role list | docs/dev/archive/signup-instructions.md 4 |
 | 2026-12-01 | Sign-up 2, defaults until the admin says otherwise: characters all out of the guild past the grace period make a Guest; guild ranks 0 and 1 cannot be named in the sign-up; a character not on the member list goes to the officers for one click | docs/dev/archive/signup-instructions.md 2 |
 | 2026-12-01 | Loot 1: one model for the whole guild, points with a fixed price per item (the hub's `dkp`); no model per raid team | docs/dev/archive/loot-instructions.md 2 |
-| 2026-12-01 | Loot 2: the winner is found by the answer first (main spec before off spec), then the most points, then the roll | docs/dev/archive/loot-instructions.md 2 |
+| 2026-12-01 | Loot 2: the winner is found by the answer first (main spec before off spec), then the most points, then the roll (Replaced by 2026-12-20) | docs/dev/archive/loot-instructions.md 2 |
 | 2026-12-01 | Loot 3: numbers to start with, changeable by officers: 10 points per boss kill, paid automatically; 30 points per item; cap 90; new raiders start at 0; no decay. **Starting points replaced by Loot B, the same day (everybody starts at 30)** | docs/dev/archive/loot-instructions.md 2 |
 | 2026-12-01 | Loot 4: not used and hidden: bidding (open and sealed), EPGP, loot council, Suicide Kings, karma, +1, wishlists, priority lists, soft reserves, TMB, the rule editor, a points pool per raid team | docs/dev/archive/loot-instructions.md 2 |
 | 2026-12-01 | Loot 5: hidden, not deleted: code and saved data stay; only the pack's screens, commands and defaults change | docs/dev/archive/loot-instructions.md 2 |
@@ -226,7 +234,7 @@ Ask each at the phase named; until answered use the default and say so in `STATU
 | 2026-12-01 | Raids 17: everyone who asked for a raid and got none sees a reason in plain words | docs/dev/archive/organisation-instructions.md 2 |
 | 2026-12-01 | Raids 18: a raider may name one person they would like to raid with | docs/dev/archive/organisation-instructions.md 2 |
 | 2026-12-01 | Raids 19: confirmations, cancellations and no-shows are counted from the first week | docs/dev/archive/organisation-instructions.md 2 |
-| 2026-12-01 | Raids 20: a second night for an unfinished raid is a switch per raid size, off for now | docs/dev/archive/organisation-instructions.md 2 |
+| 2026-12-01 | Raids 20: a second night for an unfinished raid is a switch per raid size, off for now (what Propose does by itself; officers add one by hand since 2026-12-16) | docs/dev/archive/organisation-instructions.md 2 |
 | 2026-12-01 | Raids 21: everyone sees the Raids tab; signing up needs a character of level 58 or higher | docs/dev/archive/organisation-instructions.md 2 |
 | 2026-12-01 | Raids 22: the solver's weights are settings the officers can change | docs/dev/archive/organisation-instructions.md 2 |
 | 2026-12-01 | Raids defaults until the admin says otherwise (**one sign-up per player replaced by the row "a sign-up is per character", the same day**): one sign-up per player for one character; seated only at level 60 (sign-up from 58 is for planning); a sign-up counts while confirmed in the last 21 days and the character was seen in the last 14; the class rule applies to 10s only | docs/dev/archive/organisation-instructions.md 2 |
@@ -288,3 +296,8 @@ Ask each at the phase named; until answered use the default and say so in `STATU
 | 2026-12-15 | UI preview, the admin's words: "when something touches the ui its quite the annoying process of testing [...] it would really make it easier if u could see and check things yourself", then on Claude's recommendation (build our own on the tests' Lua setup; UIForever, wow-ui-sim, wow-ui-harness and the browser sandboxes checked and not chosen) "yeah build it into the repo". `tools/ui-preview/` runs the real hub against a fake client and a made-up guild and writes a picture, an HTML page and a report of layout problems; standard library plus lupa, the picture with the Chrome or Edge already installed; skill `.claude/skills/ui-preview`. Claude's choices, told to the admin: the in-game reference screenshots go in `tools/ui-preview/ingame/`, kept out of git because they show real names and chat (hard rule 8), and are copied there from the game's Screenshots folder (a picture pasted into the chat cannot be saved to a file); the preview opens the window on Now first and then the tab, as a player does; the game stays the final word for every UI change (the in-game round is still written) | tools/ui-preview/README.md, .claude/skills/ui-preview/SKILL.md |
 | 2026-12-15 | UI preview compared with the game once (admin: "i wanna work on calssic and modern look so both need to be checked and updated"): both looks are checked for every UI change; the preview draws Classic unless `--style modern` is given. Hub faults found on the way waited for the admin's go (given the same day, next row) |
 | 2026-12-15 | Hub display faults, the admin's answers: fix all found but one; the title's online count may be cut in a narrow window ("its okay, smth needs to be cut off if it makes it narrower"). Sign-up answers get a coloured line at the button's foot ("want is green, can is yellow, backup orange and no red", "distinguishable but not to crazy", "applies for all related buttons"): one table, `UI.STATE_COLOURS`, for the sign-up's weekdays and single dates. Claude's choices with it, open to a no: the same colours for Going / Tentative / Absent (calendar, Now); every Modern popup takes the popup colour, not only the question that had none; the line fades to both ends over a faint light; a single date has a line only when it differs from its weekday; the two lead boxes stand one under the other; a narrow day button says "Backup" |
+| 2026-12-15 | The December notes, the admin's go ("build those things") with answers: (1) every item that drops in a raid is kept, "maybe not every item, just green and upwards"; (2) the login window tells what is new "since the last login"; (3) short alt tags "are on again (override if someone turned it off or changed tag)", and an own tag "can only be formed from the letter in the same order as in first and second name"; buttons and the Discord ID note are to be ignored. From the notes themselves: up to three names in "I would like to raid with" (the more names, the less each counts); a raid's hours run from 10:00 to 09:00 and the start hour names the day; the Raid News card also tells of a changed start time and of a published week without a seat; Raid night gets a second page for the loot; officers see who runs DBM or BigWigs and how many use Classic or Modern; Modern's base and accent colour by colour wheel; the bot posts published raids. Claude's choices, open to a no: the tag is checked against the main's name; the drop list stays on each PC, 1,500 items, nothing sent; the raid addons and the look travel in the member data and only officers have a page for them; a chosen base colour always stays dark and the accent light enough to read, both used after a reload; the Discord post is off until `/setup raids`, pings nobody and shows no names unless `rosters:True`, because a published raid's roster shows only to those seated in it (2026-12-09). Not decided: a Discord message to moved players (still only the card) | branch `feature/notes-december`; docs/dev/checks/hub.md round ND, discord.md round DR |
+| 2026-12-16 | Sync, sign-ups and the draft, the admin's list ("sync for loot and points and raid roster draft and so weird"; competitive or relaxed at sign-up "also add weights that put them in the same group"; officers remove a member from the sign-up and adjust it "if they fucked up signup"; replacing in the draft "needs to be more easy", "people with 2 roles dont show up as with both roles"; "manually able add a second night and filling it out as officer"), then the go for Claude's plan: "do both suggestions, do everything right now, no steps in between". (1) An officer changes a member's sign-up or takes them off it in Planning; the member sees who did it; what the member saves afterwards counts (the first suggestion). Guests stay accept or remove only. This replaces "only the member writes their sign-up" of docs/dev/archive/organisation-instructions.md 8 A. (2) Competitive and Relaxed are two boxes; both or neither = no preference; a weight (6, officers can change it) puts the same style together, never against a free seat or who signed up first. (3) A seat is handed on in one click (Replace with), every role a player named is offered, a seated player's role changes in place. (4) A raid is added by hand in Draft: another group, or a second night of a group; players who have a seat in that size already are offered, marked "already in group 1" (the second suggestion). It needs no switch: Raids 20's switch per size (off) only rules what Propose does by itself. (5) Points: a changed loot setting no longer sends anybody's points; officers exchange missing points at login; the row with more earned and spent wins; only a press on Sync sends everything. The two revision counters of the guild's points settings ("points" when sending, "points:" when receiving) are read as one, the higher, because a second officer's change was dropped; saved keys and message formats stay. Claude's choices, open to the admin: the weight of 6, a removed player stays in an already published plan until an officer changes it, adding a second night keeps its first night whole | `Features/Raids/OrgFix.lua`, `OrgEdit.lua`, `Features/Loot/PointsSync.lua`, shared/schema.md 5b and 8; checks OF and PS |
+| 2026-12-16 | The next release is 0.13.0, the admin's words: "rename it to v13". 0.12.0 was built for tests only and never tagged; no release of it is recorded; the number is skipped | `STATUS.md`, `docs/addon/CURSEFORGE.md` |
+| 2026-12-20 | Loot, the admin's notes ("award goes to highest roll, not highest dkp"; "show all players all the rolls ... in the roll ui ... but also somewhere in the guild addon to see it retrospect, maybe if u click the item"; "caleendar starts on monday") and answers: (1) the winner is the answer first (main spec before off spec), then the higher roll; on the same roll the one with more points; points still decide who may ask (the floor). Replaces Loot 2 of 2026-12-01. (2) Every raider's roll window lists everybody's answers and rolls live, in that order, and stays open after their own answer until the item is awarded; no new message (the loot master's echoes). (3) Afterwards: an item's card (Loot > Items and elsewhere) lists who won it, each line opening who rolled what; only raids the player was in, no sharing between PCs. (4) A member at 20 points refused a main spec roll is a bug: a member read without the surname counted as outside the guild (a test reproduces the exact line; to confirm in game, LR-10). (5) The calendar's month starts on Monday | `Features/Loot/LootPack.lua` (`LP.Rule`, `LP.InGuild`), `LootMaster.lua` (roll popup), `LootScreens.lua`, `Features/Crafts/ItemCard.lua`, `Features/Raids/CalendarPanel.lua` |
+| 2026-12-24 | The admin's word on the addon's in-game checks: "ive tested the addon over the last few days and everything worked, so all tests regarding the addon can be checked done". Every open round of the hub's check files (hub, now, compat, raids, loot, roster, crafts) and `TEST_NOW.md` counts as passed and is archived with that result; the rows were not reported one by one. Claude's reading: rows that need the bot, a collector or Discord, and answers a round asked to write down (numbers, near or far, a printed line), are not addon results and stay open | `docs/dev/archive/checks-done-2026.md`, `docs/dev/OPEN.md` sections 1 to 3 |

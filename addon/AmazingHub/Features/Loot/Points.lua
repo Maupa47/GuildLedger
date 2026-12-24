@@ -1563,19 +1563,29 @@ local function onSync(self, env)
         if not pool then return end
         -- Use a composite revision key so per-core snapshots don't
         -- overwrite each other's revision counter.
-        local domain = d.core and ("points:" .. d.core) or "points"
+        local domain = (d.core and d.core ~= "") and ("points:" .. d.core) or "points"
+        self:GuildRevision()
         if AmazingHub.SyncService:ShouldApply(domain, "standings", env.rev) then
             if d.mode     then pool.mode     = d.mode     end
             if d.config   then pool.config   = d.config   end
             if d.standings then
                 -- Keyed this client's way; one member under two of the sender's keys adds up (#97).
-                pool.standings = AmazingHub:LocalizeMemberTable(d.standings, function(a, b)
+                local rows = AmazingHub:LocalizeMemberTable(d.standings, function(a, b)
                     -- Each record began at the starting points: counted once (#97).
                     a.current = (a.current or 0) + (b.current or 0) - ((pool.config and pool.config.startingPoints) or 0)
                     a.earned  = (a.earned or 0) + (b.earned or 0)
                     a.spent   = (a.spent or 0) + (b.spent or 0)
                     return a
                 end)
+                -- Amazing Hub (admin, 2026-12-16): merged row by row, never replaced: an officer who missed a raid wiped
+                -- its points for everybody. EPGP's sides also go down, so there the list is taken whole as before, and a
+                -- named core's too (the guild uses one pool).
+                if pool.mode == "epgp" or domain ~= "points" then
+                    pool.standings = rows
+                else
+                    if AmazingHub.LootAlts and AmazingHub.LootAlts.Synced then AmazingHub.LootAlts.Synced(env) end
+                    self:MergeStandings(pool, rows, true)
+                end
             end
             -- The counters, when the officer's client keeps them (issue #334); one from before says
             -- nothing of them, and they stay as they are here.
@@ -1590,7 +1600,46 @@ local function onSync(self, env)
             AmazingHub.SyncService:SetRevision(domain, "standings", env.rev)
             self:Refresh()
         end
+    elseif env.act == "rows" and AmazingHub.PointsSync then
+        AmazingHub.PointsSync.OnRows(env)   -- Amazing Hub: points this client missed (Features/Loot/PointsSync.lua)
     end
+end
+
+-- Amazing Hub (admin, 2026-12-16): another client's balances into this one's, player by player. `earned` and `spent`
+-- only ever grow (an award, a charge and an undo each add to one of them), so of two rows the one with the higher sum
+-- has heard more entries and is taken whole. `ties`: a row with the same sum is taken too (an officer's own Sync
+-- click). Rows of one player (an alt that shares its main's points, another spelling) are added up first, so they are
+-- never added to what this client holds. Returns how many rows changed.
+local function heard(s) return (tonumber(s.earned) or 0) + (tonumber(s.spent) or 0) end
+function Points.MergeStandings(_, pool, rows, ties)
+    local n, LA = 0, AmazingHub.LootAlts
+    local start, cap = tonumber(pool.config.startingPoints) or 0, tonumber(pool.config.cap) or 0
+    local keys, one = {}, {}
+    for key, s in pairs(rows) do
+        if type(key) == "string" and type(s) == "table" and type(s.current) == "number" then keys[#keys + 1] = key end
+    end
+    table.sort(keys)   -- the same on every client
+    for _, key in ipairs(keys) do
+        local s, owner = rows[key], LA and LA.OwnerKey and LA.OwnerKey(key) or key
+        local to = one[owner]
+        if to then
+            to.current = LA.Sum(s, to, start, cap)
+            to.earned = (tonumber(to.earned) or 0) + (tonumber(s.earned) or 0)
+            to.spent = (tonumber(to.spent) or 0) + (tonumber(s.spent) or 0)
+            if key == owner then to.name, to.class = s.name, s.class end
+        else
+            one[owner] = { current = s.current, earned = s.earned, spent = s.spent, class = s.class,
+                name = key == owner and s.name or owner:match("^([^-]+)") or owner }
+        end
+    end
+    for key, s in pairs(one) do
+        local mine = pool.standings[key]
+        if not mine or heard(s) > heard(mine) or (ties and heard(s) == heard(mine) and s.current ~= mine.current) then
+            pool.standings[key] = s
+            n = n + 1
+        end
+    end
+    return n
 end
 function Points:OnSync(env)
     local a = onSync(self, env)
@@ -1601,9 +1650,12 @@ function Points:OnSync(env)
     return a
 end
 
--- Officer authoritative snapshot (mode + config + full standings).
+-- Officer authoritative snapshot (mode + config, and with `full` the standings too).
 -- Broadcasts for the currently active core, or for the one `coreName` names (issue #338).
-function Points:BroadcastSnapshot(coreName)
+-- Amazing Hub (admin, 2026-12-16): a changed setting sends no standings any more: a client of 0.11.0 or older replaces
+-- its whole list with the ones it gets, so an officer who had missed a raid took its points from everybody. Only the
+-- Points page's own Sync button sends them (`full`); missed points arrive by Features/Loot/PointsSync.lua.
+function Points:BroadcastSnapshot(coreName, full)
     if not AmazingHub:IsOfficer() then return end
     if not AmazingHub.SyncService then return end
     -- A group with the elenco's pool tells the elenco's (#352); ActiveCore says it already, or the pool
@@ -1612,17 +1664,35 @@ function Points:BroadcastSnapshot(coreName)
     local pool  = poolOf(coreName)
     if pool.nowhere then return end   -- a core this client does not have: nothing of its own to tell
     local domain = (coreName ~= "") and ("points:" .. coreName) or "points"
+    self:GuildRevision()
     local rev = AmazingHub.SyncService:NextRevision(domain, "standings")
+    self:SendSnapshot(coreName, pool, rev, full or pool.mode == "epgp" or coreName ~= "")
+end
+
+-- Amazing Hub (2026-12-16): the revision of the guild's own loot settings. A received one was counted under "points:"
+-- and a client's own changes under "points", so a second officer's change began at 1 again and everybody dropped it.
+-- Both are one now; what the old place holds is carried over.
+function Points.GuildRevision(_)
+    local SS = AmazingHub.SyncService
+    if not (SS and SS.GetRevision) then return 0 end
+    local old = SS:GetRevision("points:", "standings")
+    if old > SS:GetRevision("points", "standings") then SS:SetRevision("points", "standings", old) end
+    return SS:GetRevision("points", "standings")
+end
+
+-- Amazing Hub: the snapshot at the revision `rev`: the next one for a change, the stored one to pass it on
+-- (PointsSync.lua), which a client that has it drops.
+function Points:SendSnapshot(coreName, pool, rev, full, priority)
     AmazingHub.SyncService:Publish("points", "snapshot", {
         core     = coreName,
         mode     = pool.mode,
         config   = pool.config,
-        standings = pool.standings,
+        standings = full and pool.standings or nil,
         accounts = pool.accounts,
         queues   = pool.queues,
         -- This week's figures of the named reasons' caps; a client from before reads none of it.
         weekly   = { w = self:Week(), v = (pool.weekly and pool.weekly[self:Week()]) or {} },
-    }, { rev = rev })
+    }, { rev = rev, priority = priority })
 end
 
 ----------------------------------------------------------------------

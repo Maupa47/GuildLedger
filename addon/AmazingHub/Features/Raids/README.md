@@ -8,12 +8,13 @@ cores, raiders, attendance, readiness and raid tools, and a card on the screen w
 **Files, in load order**: the original hub's `CoreManager.lua`, `RaidTracker.lua`, `RaiderRoster.lua`, `GearAudit.lua`,
 `Readiness.lua`, `Resistances.lua`, `RaidPlan.lua`, `Calendar.lua`, `GameCalendar.lua`, `RaidTools.lua`,
 `ConsumableChecker.lua`, `SpecChecker.lua`, `RaidPlanPanel.lua`, `RaiderPanel.lua`, `CalendarPanel.lua`,
-`CorePanel.lua`, `AuditPanel.lua`, `RaidToolsPanel.lua`, `RaidHUD.lua`; ours `OrgSolver.lua`, `Org.lua`, `OrgPool.lua`,
-`OrgPlan.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgWeek.lua`, `OrgNight.lua`, `OrgPanel.lua`, `RaidFixes.lua`,
+`CorePanel.lua`, `AuditPanel.lua`, `RaidToolsPanel.lua`, `RaidHUD.lua`; ours `OrgSolver.lua`, `Org.lua`, `OrgFix.lua`, `OrgPool.lua`,
+`OrgPlan.lua`, `OrgEdit.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgWeek.lua`, `NightLoot.lua`, `OrgNight.lua`, `OrgPanel.lua`, `RaidFixes.lua`,
 `RaidNews.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): `DataCollector:GetBroadcastData` ends with `Org.Broadcasting`,
-`StoreReceivedData` hands over to `Org.Storing`, `CommSystem:_Answer` ends with `Org.Answered`, `Calendar:GetUpcoming`
+`StoreReceivedData` hands over to `Org.Storing`, `CommSystem:_Answer` ends with `Org.Answered`, `CommSystem:FullSync` (the Sync
+button) calls `Org.SyncNow`, `Calendar:GetUpcoming`
 with `OrgPlan.Upcoming`; `CompanionImport:CanInvite` asks `OrgNight.CanInvite` first. `RaidFixes`: `Core/Compat.lua`'s
 tooltip reads call `Readable`, `TradePartner` `WholeName`; `LootMaster`'s trade events hand over to `TradeShow` and
 `TradeAccepted`. Tests: `hub_raids_hooks.lua` (on the whole hub).
@@ -23,7 +24,8 @@ tooltip reads call `Readable`, `TradePartner` `WholeName`; `LootMaster`'s trade 
 `plans`, `news` (with `weekly`, the raid week of the last Thursday question), `hours3` (the guild master's client
 set raids to 3 hours once) and the `cfgDoc`, `leadsDoc`, `guestsDoc`, `statsDoc` revisions); account-wide
 `AmazingHubDB.orgMine`. A draft's raid may carry `lock` (kept whole, never sent); a sign-up `h` (raid hours), a
-published raid `st` and `xt` (its own start hour, how much longer it could run): `shared/schema.md` 8.
+published raid `st` and `xt` (its own start hour, how much longer it could run); a sign-up `m` (competitive or relaxed) and `x`
+(the officer who changed it), a raid `hand` (added by hand): `shared/schema.md` 8.
 Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
 
 **Messages**: hub sync domains `org` (sign-ups, plan, answers, stats: `shared/schema.md` 5b), `event` (calendar),
@@ -33,7 +35,15 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
 
 - A member's sign-up travels with their member data and is stored under the sender's key (`Org.Storing`; the key is
   built from the sender's name), so nothing in it can name another character. Officers pass copies among themselves
-  (`relay`, accepted only by officers); a copy replaces a held sign-up only when it is newer (`Org.Store`, `Org.Newer`).
+  (`relay`, sent only by officers); a copy replaces a held sign-up only when it is newer (`Org.Store`, `Org.Newer`).
+- Officers correct a member's sign-up or take it off (`OrgFix.lua`; admin, 2026-12-16): a newer record with the officer's
+  name in `x`, sent as a `relay` of one. The member's hub takes it only from an officer (`Fix.Take`) and says who did it; the
+  member's next Save is newer and drops `x`. Guests are never changed here.
+- Competitive or relaxed (`m`; admin, 2026-12-16) is a wish: `w_style` per raid counts in the solver at most once, below
+  an open seat and who signed up first. Both or neither = no preference (`Org.StyleOf`).
+- The draft by hand (`OrgEdit.lua`; admin, 2026-12-16): `Plan.Choices` offers every role a player named; a raid with `hand` or
+  `second` may hold players with a seat in that size already, but never two raids on one night; such raids are kept whole on
+  Propose again, a second night's first one too.
 - Withdrawing is a record of its own, `{ v, at, off = true }` (`Org.Withdraw`): a field left out never clears a
   receiver's copy.
 - Officers' documents (`cfg`, `leads`, `guests`, `stats`, `su` and the published plans; `Org.DocNewer`): the higher
@@ -51,9 +61,15 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
 
 - Raid hours (admin, 2026-12-15) never decide who is seated: the solver knows nothing of time; `Plan.SetWindows` sets
   each raid's window after seating, and again on every look at the draft as seats change by hand.
+- A raid's day runs from 10:00 to 09:59 (`Org.DAY_START`, `Org.DayHours`, `Plan.When`; admin, 2026-12-15): an earlier start hour is
+  the night after. The bot's raid posts work dates out the same way (`bot/guildledger_bot/community/raidpost.py`, one test for both).
+- "I would like to raid with" holds up to three members (`b`, `b2`, `b3`); together they weigh what one name
+  alone does, shared equally (`OrgSolver.lua`, `S.friends`). An older officer's pack reads only `b`.
+- Raid night has two pages, Raid and Loot (`NightLoot.lua`, which only shows and opens what Loot owns); the Raid page asks
+  `PlayerSetup.Without` who runs no raid addon.
 - A raid kept whole (`lock`) never reaches the solver: `Plan.ApplyLocks` marks its members busy that night and size
   beforehand, `Plan.Renumber` keeps its group number free, Propose puts it back as it was.
 
-**Checks**: Open: `docs/dev/checks/raids.md` (raid organisation O1 to O5, the raid evening O6, RW),
-`docs/dev/checks/discord.md` (Sign-up round 2). `SMOKE_TEST.md` steps 10 to 12. Tests: `addon/tests/test_hub_raids.py`.
+**Checks**: Open: `docs/dev/checks/discord.md` (Sign-up round 2, DR). Passed (2026-12-24): `docs/dev/archive/checks-done-2026.md`
+(raid organisation O1 to O5, the raid evening O6, OF, ND). `SMOKE_TEST.md` steps 10 to 12. Tests: `addon/tests/test_hub_raids.py`, `test_hub_org_fix.py`.
 The raid night's Invite button still uses the website link's stepper (`Features/Web/`, `docs/dev/OPEN.md`).

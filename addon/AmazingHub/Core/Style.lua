@@ -172,6 +172,8 @@ function Style:Resolve()
     if id == "forever" then
         AmazingHub:RepointColors(self.FOREVER_PALETTE)
         self.gameFont = true
+    elseif self.Tint then
+        self.Tint.Apply()   -- Amazing Hub: the player's own base and accent colour (UI/Style/ModernColours.lua)
     end
     return id
 end

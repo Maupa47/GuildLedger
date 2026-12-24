@@ -89,7 +89,7 @@ local function buildEditor()
     f:SetPoint("CENTER")
     f:SetFrameStrata("DIALOG")
     f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = AmazingHub.UI:Edge(f) })
-    f:SetBackdropColor(0.058, 0.058, 0.075, 0.98)
+    f:SetBackdropColor(C.dialog.r, C.dialog.g, C.dialog.b, 0.98)
     f:SetBackdropBorderColor(C.border.r, C.border.g, C.border.b, C.border.a)
     UI:StylePopup(f)
     f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton")
@@ -202,7 +202,7 @@ local function buildEditor()
         list:SetFrameLevel(f:GetFrameLevel() + 10)
         list:SetPoint("TOPLEFT", f, "TOPRIGHT", 4, 0)
         list:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = AmazingHub.UI:Edge(list) })
-        list:SetBackdropColor(0.058, 0.058, 0.075, 0.98)
+        list:SetBackdropColor(C.dialog.r, C.dialog.g, C.dialog.b, 0.98)
         list:SetBackdropBorderColor(C.border.r, C.border.g, C.border.b, C.border.a)
         local choices = CAL():DungeonChoices()
         for i, name in ipairs(choices) do
@@ -444,8 +444,9 @@ function AmazingHub:CreateCalendarSub(panel)
 
     -- Weekday headers: the grid's column labels (repositioned in Render to match the grid width)
     f.wdFS = {}
+    -- The week starts on Monday (admin, 2026-12-20); WEEKDAYS stays Sunday first, the repeats read it by wday.
     for i = 1, COLS do
-        f.wdFS[i] = UI:CreateHeaderText(f, WEEKDAYS[i])
+        f.wdFS[i] = UI:CreateHeaderText(f, WEEKDAYS[i % 7 + 1])
     end
 
     -- Day cells
@@ -527,7 +528,7 @@ function AmazingHub:CreateCalendarSub(panel)
             end
         end
         gameBdayBtn:SetShown(AmazingHub.GameCalendar ~= nil and BD ~= nil and AmazingHub.GameCalendar:CanAct())
-        local lead = firstWeekday(f.viewYear, f.viewMonth) - 1
+        local lead = (firstWeekday(f.viewYear, f.viewMonth) - 2) % 7   -- empty cells before the 1st, Monday first
         local todayKey = keyOfTs(GetServerTime())
 
         for idx = 1, COLS * ROWS do

@@ -71,15 +71,18 @@ end
 function AmazingHub.PackChatDefaults()
     local db = AmazingHub.db
     -- 3 (admin, 2026-12-10): the short tag was found off; switched on once more, with the alt tag it needs
+    -- 4 (admin, 2026-12-15): on again for everyone, over whoever switched it off or wrote a tag of their own
     local done = db and db.settings and db.settings.packChatDefaults
-    if db and db.settings and done ~= 3 then
+    if db and db.settings and done ~= 4 then
         db.chatTweaks = db.chatTweaks or {}
         local c = db.chatTweaks
-        if done ~= 1 and done ~= 2 then
-            c.enabled, c.classIcon, c.level = true, false, true
+        if done ~= 1 and done ~= 2 and done ~= 3 then
+            c.classIcon, c.level = false, true
         end
+        c.enabled = true   -- without the annotation there is no tag at all
+        db.settings.chatTag, db.settings.chatTagOff = nil, nil
         c.altTag, c.altShort = true, true   -- [M] on a main, [main's name] on an alt, the own tag in brackets
-        db.settings.packChatDefaults = 3
+        db.settings.packChatDefaults = 4
     end
 end
 
@@ -87,7 +90,8 @@ end
 -- say nothing, the officers' list of who shares points (Loot > Points > Alts, LootAlts.lua: { [alt] = owner })
 -- tells it too: [M] on the owner, [owner's name] on an alt (admin, 2026-12-10). Asked by AltRoster:ShortTag
 -- (Features/Roster/AltRoster.lua) when its caller gave no links and the links say nothing.
-function AmazingHub.PackShortTag(key)
+-- The owner's name when `key` is an alt in that list, else nil; second: the character's own name.
+function AmazingHub.PackOwner(key)
     if type(key) ~= "string" then return nil end
     local db = AmazingHub.db
     local p = db and type(db.points) == "table" and type(db.points.config) == "table" and db.points.config.packAlts
@@ -96,8 +100,15 @@ function AmazingHub.PackShortTag(key)
     local name = type(m) == "table" and type(m.name) == "string" and m.name or (key:match("^([^-]+)") or key)
     name = name:match("^([^-]+)") or name
     local owner = p[name]
-    if type(owner) == "string" and owner ~= name then return "[" .. owner .. "]" end
-    for _, o in pairs(p) do
+    if type(owner) == "string" and owner ~= name then return owner, name end
+    return nil, name
+end
+
+function AmazingHub.PackShortTag(key)
+    local owner, name = AmazingHub.PackOwner(key)
+    if owner then return "[" .. owner .. "]" end
+    if not name then return nil end
+    for _, o in pairs(AmazingHub.db.points.config.packAlts) do
         if o == name then return (AmazingHub.L and AmazingHub.L["[M]"]) or "[M]" end
     end
     return nil

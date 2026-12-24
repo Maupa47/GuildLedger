@@ -2,7 +2,8 @@
 -- Amazing Hub - Raids > Organisation > Planning, first half (Amazing Forever Guild Pack; our own file)
 -- docs/dev/archive/organisation-instructions.md section 9 "Planning", phase O3: the week to plan, the pool in numbers
 -- and its bottleneck, nights against roles, the officers' settings, and the list of sign-ups with approving
--- leads. Propose, the draft and Publish follow in O4. Officers only. Data: Org.lua; numbers: OrgPool.lua.
+-- leads. Since 0.13.0 (admin, 2026-12-16) each member's sign-up has "Edit" (the form of OrgPanel.lua) and "Remove"
+-- (OrgFix.lua). Propose, the draft and Publish follow in O4. Officers only. Data: Org.lua; numbers: OrgPool.lua.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local C = AmazingHub.Colors or {}
@@ -39,7 +40,8 @@ local SETTINGS = {
         { "w_class_missing", "A new class in a 10 below that" }, { "w_class_extra", "A new class in a 10 above that" },
         { "w_scarce", "Taken off for: a tank or healer used as damage while short" },
         { "w_seat_missing", "Taken off for: an empty healer seat" },
-        { "w_tank_missing", "Taken off for: an empty tank seat" }, { "tries", "Tries per proposal" } } },
+        { "w_tank_missing", "Taken off for: an empty tank seat" },
+        { "w_style", "Competitive or relaxed players together" }, { "tries", "Tries per proposal" } } },
 }
 local SWITCHES = {
     { "second10", "A second night for an unfinished 10" }, { "second20", "A second night for an unfinished 20" },
@@ -52,6 +54,12 @@ local function dateLabel(days)
     local _, m, d = Org.CivilFromDays(days)
     return string.format("%s %02d.%02d", Org.WeekdayName(days), d, m)
 end
+
+AmazingHub.Dialogs = AmazingHub.Dialogs or {}
+AmazingHub.Dialogs.AMAZINGHUB_ORG_REMOVE = {
+    text = "%s", button1 = "Remove", button2 = "Cancel",
+    OnAccept = function(_, data) if data and data.go then data.go() end end,
+}
 
 function AmazingHub:CreateOrgPlanning(frame)
     local scroll, content = UI:CreateScrollFrame(frame, "AmazingHubOrgPlanScroll")
@@ -184,12 +192,15 @@ function AmazingHub:CreateOrgPlanning(frame)
     local leadsOnly = UI:CreateCheckbox(content, "Lead offers only")
     leadsOnly:SetPoint("TOPLEFT", LEFT + 200, -y + 1)
     leadsOnly.checkbox.onChanged = function() refresh() end
-    y = y + 30
-    -- The button sits before Status, and Status takes the rest of the width on one line (admin, 2026-12-15: the
-    -- status ran into the next rows); BUTTON_COL is the button's place, STATUS_COL the last column.
-    local LCOLS = { { "Name", 130 }, { "Class", 70 }, { "Roles", 95 }, { "Raids", 70 }, { "Nights", 45 },
-        { "Week", 75 }, { "", 116 }, { "Status", 220 } }
-    local BUTTON_COL, STATUS_COL = 7, 8
+    y = y + 26
+    local listNote = text("", 12, colour("gold", 1, 0.82, 0))
+    y = y + 20
+    -- The lead button sits before Status, and Status takes the rest of the width on one line (admin, 2026-12-15: the
+    -- status ran into the next rows); BUTTON_COL is the button's place, STATUS_COL the last column. Edit and Remove
+    -- (EDIT_COL) stand beside the name, in sight in a narrow window too.
+    local LCOLS = { { "Name", 130 }, { "", 108 }, { "Class", 66 }, { "Roles", 108 }, { "Raids", 64 }, { "Nights", 45 },
+        { "Week", 75 }, { "", 112 }, { "Status", 220 } }
+    local EDIT_COL, BUTTON_COL, STATUS_COL = 2, 8, 9
     x = LEFT
     for _, c in ipairs(LCOLS) do
         local h = UI:CreateHeaderText(content, c[1])
@@ -211,17 +222,38 @@ function AmazingHub:CreateOrgPlanning(frame)
             if col == STATUS_COL and fs.SetWordWrap then fs:SetWordWrap(false) end   -- one line; "…" when too long
             r.cells[col] = fs
             fs.x = cx
-            if col == BUTTON_COL then r.buttonX = cx end
+            if col == BUTTON_COL then r.buttonX = cx elseif col == EDIT_COL then r.editX = cx end
             cx = cx + c[2]
         end
-        r.button = UI:CreateButton(content, "Approve lead", 110, 18)
+        r.edit = UI:CreateButton(content, "Edit", 40, 18)
+        r.edit:SetScript("OnClick", function(btn)
+            local panel = AmazingHub.OrgPanelFrame
+            if btn.key and panel and panel.EditSignup then panel.EditSignup(btn.key) end
+        end)
+        r.remove = UI:CreateButton(content, "Remove", 60, 18)
+        r.remove:SetScript("OnClick", function(btn)
+            local key = btn.key
+            if not key then return end
+            local name = key:match("^([^-]+)") or key
+            AmazingHub:ShowDialog("AMAZINGHUB_ORG_REMOVE", "Take " .. name .. " off the raid sign-up?\nThey see that you did it, and "
+                .. "can sign up again.", nil, { go = function()
+                local rec, held = AmazingHub.OrgFix.Remove(key)
+                if not rec then listNote:SetText(held or "")
+                else
+                    listNote:SetText(name .. " is off the sign-up." .. (#held > 0 and (" Still in the published plan: "
+                        .. table.concat(held, ", ") .. ". Change it in Draft.") or ""))
+                end
+                refresh()
+            end })
+        end)
+        r.button = UI:CreateButton(content, "Approve lead", 108, 18)
         r.button.x = r.buttonX
         r.button:SetScript("OnClick", function(self)
             if self.key then
                 local _, why
                 if self.guest then _, why = Org.SetGuest(self.key, self.approve)
                 else _, why = Org.SetLead(self.key, self.approve) end
-                if why then cfgNote:SetText(why) end
+                if why then listNote:SetText(why) end
                 refresh()
             end
         end)
@@ -234,6 +266,8 @@ function AmazingHub:CreateOrgPlanning(frame)
         local now = type(GetServerTime) == "function" and GetServerTime() or time()
         local thisWeek = Org.WeekNum(now)
         week = week or (thisWeek + 1)
+        local panel = AmazingHub.OrgPanelFrame
+        if panel and type(panel.planningNote) == "string" then listNote:SetText(panel.planningNote); panel.planningNote = nil end
         for k, b in pairs(weekBtns) do
             local n = (k == "this") and thisWeek or (thisWeek + 1)
             b.week = n
@@ -247,13 +281,15 @@ function AmazingHub:CreateOrgPlanning(frame)
             Org.Guests())
         local n = Pool.Numbers(built, cfg)
 
-        numbers[1]:SetText(string.format("Signed up: %d. Not counted: %d stale, %d below level %d, %d withdrawn, %d gone from the guild. Guests: %d accepted, %d waiting.",
-            n.signed, n.stale, n.low, cfg.minLevel, built.withdrawn, #built.gone, #built.guests, #built.waiting))
-        numbers[2]:SetText(string.format("Signed up below level %d (planning only): %d.", cfg.seatLevel, n.below))
+        numbers[1]:SetText(string.format("Signed up: %d. Not counted: %d stale, %d below level %d, %d withdrawn, %d gone from the guild.",
+            n.signed, n.stale, n.low, cfg.minLevel, built.withdrawn, #built.gone))
+        numbers[2]:SetText(string.format("Signed up below level %d (planning only): %d. Guests: %d accepted, %d waiting.",
+            cfg.seatLevel, n.below, #built.guests, #built.waiting))
         numbers[3]:SetText(string.format("First role: %d tank, %d healer, %d damage. Can tank: %d. Can heal: %d.",
             n.first.T, n.first.H, n.first.D, n.tank, n.heal))
         numbers[4]:SetText(string.format("Approved leads: %d. Reserve leads: %d. Offered to lead, not approved yet: %d.", n.leads, n.reserve, n.offered))
-        numbers[5]:SetText(string.format("Want the 10: %d. The 20: %d. The 40: %d.", n.wants[10], n.wants[20], n.wants[40]))
+        numbers[5]:SetText(string.format("Want the 10: %d. The 20: %d. The 40: %d. Like it competitive: %d. Relaxed: %d.",
+            n.wants[10], n.wants[20], n.wants[40], n.competitive, n.relaxed))
         bottleneck:SetText(n.line)
 
         local nights = Pool.Nights(built.pool, cfg)
@@ -313,7 +349,10 @@ function AmazingHub:CreateOrgPlanning(frame)
                 local since = string.format("signed up %02d.%02d", dy, mo)
                 status = status ~= "" and (since .. "; " .. status) or since
             end
-            local vals = { e.name, e.cls, table.concat(roles, " > "), table.concat(sizes, ", "), tostring(e.rec.n), e.week, "", status }
+            local style = Org.StyleOf(e.rec)
+            if style then status = Org.STYLES[style] .. "; " .. status end
+            if e.rec.x then status = status .. "; changed by " .. e.rec.x end
+            local vals = { e.name, "", e.cls, table.concat(roles, " > "), table.concat(sizes, ", "), tostring(e.rec.n), e.week, "", status }
             local cw = content.GetWidth and content:GetWidth()
             for col, fs in ipairs(r.cells) do
                 fs:ClearAllPoints()
@@ -322,6 +361,10 @@ function AmazingHub:CreateOrgPlanning(frame)
                 fs:SetText(vals[col])
                 fs:Show()
             end
+            r.edit.key, r.remove.key = e.key, e.key
+            r.edit:ClearAllPoints(); r.edit:SetPoint("TOPLEFT", r.editX, -yy + 2)
+            r.remove:ClearAllPoints(); r.remove:SetPoint("TOPLEFT", r.editX + 43, -yy + 2)
+            r.edit:SetShown(e.guest == nil); r.remove:SetShown(e.guest == nil)   -- a guest's is their own (OrgFix.lua)
             r.button:ClearAllPoints()
             r.button:SetPoint("TOPLEFT", r.button.x, -yy + 2)
             r.button.key = e.key
@@ -341,7 +384,7 @@ function AmazingHub:CreateOrgPlanning(frame)
         end
         for i = #entries + 1, #rows do
             for _, fs in ipairs(rows[i].cells) do fs:Hide() end
-            rows[i].button:Hide()
+            rows[i].button:Hide(); rows[i].edit:Hide(); rows[i].remove:Hide()
         end
         empty:ClearAllPoints()
         empty:SetPoint("TOPLEFT", LEFT, -yy)

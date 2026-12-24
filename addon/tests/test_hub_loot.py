@@ -67,9 +67,24 @@ def test_loot_window_hides_what_is_not_the_guilds_rule(tmp_path):
     assert _run_lua(lj, script, HUB) == "ok"
 
 
+def test_everything_that_drops_in_a_raid_is_kept_with_who_got_it():
+    """Admin, 2026-12-15: green and better (hub_drops.lua): Features/Loot/RaidDrops.lua with the real DropSeen.lua, and
+    the lines of the raid night's Loot page (NightLoot.lua)."""
+    assert _run_lua(_luajit(), Path(__file__).with_name("hub_drops.lua"), HUB) == "ok"
+
+
 def test_loot_steps_through_the_real_functions():
     """Cleanup C4b, Loot: the loot pack's steps (one system, rule, pool and price; no lists; the floor), Roster's names
     and guests and Crafts' item card in the hub's loot functions, on the whole hub loaded in TOC order."""
     from test_hub_tour import _whole_hub_with
 
     assert _whole_hub_with("hub_loot_hooks.lua") == "ok"
+
+
+def test_everybody_sees_the_rolls_and_the_calendar_starts_on_monday():
+    """Admin, 2026-12-20 (hub_loot_live.lua): the raider's roll popup lists every answer live and stays open after the
+    player's own; an item's card lists the times it was given out, each opening who rolled what; the month grid starts
+    on Monday. On the whole hub loaded in TOC order."""
+    from test_hub_tour import _whole_hub_with
+
+    assert _whole_hub_with("hub_loot_live.lua") == "ok"

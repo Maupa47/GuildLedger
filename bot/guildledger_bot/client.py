@@ -18,17 +18,19 @@ import time
 
 import discord as dpy
 from discord import app_commands
+from guildledger.config import resolve_tz
 
 from .collection import collectors, ingest
 from .collection.ops import Ops
 from .collection.post import make_loot_poster, make_poster, post_loot_once, post_once
-from .community import (bank_ui, items, commands, common, counters, crafts_ui, directory_ui, onboarding_ui, roles,
-                        rolemenus_ui, setup, signup_ui, titles)
+from .community import (bank_ui, items, commands, common, counters, crafts_ui, directory_ui, onboarding_ui,
+                        raidpost_ui, roles, rolemenus_ui, setup, signup_ui, titles)
 from .community.bank import Board
 from .community.crafts import CraftForum
 from .community.directory import Directory
 from .community.link import Links
 from .community.onboarding import Gate
+from .community.raidpost import Board as RaidBoard
 from .community.rolemenus import RoleMenus
 from .community.settings import Settings
 from .community.signup import Signup
@@ -70,11 +72,13 @@ class LedgerBot(dpy.Client):
         self._directory: Directory | None = None
         self._crafts: CraftForum | None = None
         self._bank: Board | None = None
+        self._raids: RaidBoard | None = None
         self._owner_nick_logged: set[int] = set()
         self._menu_refusal_logged = False
         self._directory_at = 0.0
         self._crafts_at = 0.0
         self._bank_at = 0.0
+        self._raids_at = 0.0
         self._counters_at = 0.0
         self._hooks: dict[int, str] = dict(cfg.collectors)  # webhook ID -> collector name (config + registry)
         self.tree = app_commands.CommandTree(self)
@@ -110,6 +114,7 @@ class LedgerBot(dpy.Client):
             self._directory = Directory(self._archive)
             self._crafts = CraftForum(self._archive)
             self._bank = Board(self._archive)
+            self._raids = RaidBoard(self._archive, resolve_tz(self.cfg.timezone))
 
         def open_background():
             from guildledger import discord as gl_discord
@@ -189,6 +194,7 @@ class LedgerBot(dpy.Client):
                 await self._directory_round()
                 await self._crafts_round()
                 await self._bank_round()
+                await self._raids_round()
                 await counters.counters_round(self)
             except Exception:  # noqa: BLE001 - keep the loop alive; the next round retries
                 log.exception("posting round failed")
@@ -270,6 +276,15 @@ class LedgerBot(dpy.Client):
         n = await bank_ui.bank_round(self)
         if n:
             log.info("bank: %d write(s)", n)
+
+    async def _raids_round(self) -> None:
+        """Published raids (admin, 2026-12-15): every 2 minutes, one message per week, and what changed."""
+        if time.monotonic() - self._raids_at < 120:
+            return
+        self._raids_at = time.monotonic()
+        n = await raidpost_ui.raids_round(self)
+        if n:
+            log.info("raids: %d write(s)", n)
 
     async def ops_line(self, text: str) -> None:
         """One line to #gl-ops when configured (never raises)."""

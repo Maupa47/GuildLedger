@@ -163,6 +163,18 @@ check(Org.StatusLine() == "Not signed up yet.", "status before saving")
 ok = Org.Save({ r = "HD", l = true, s = 5, n = 2, w = "WWNNCNN", b = "ann tester",
   d = { [Org.KeyOfDays(Org.Today() - 2)] = "W", [keys[5]] = "N" } })
 check(ok and ok.b == "Ann Tester" and ok.d[keys[5]] == "N" and ok.d[Org.KeyOfDays(Org.Today() - 2)] == nil, "saved, buddy as on the roster")
+-- up to three members to raid with (admin, 2026-12-15)
+local three = { r = "HD", l = true, s = 5, n = 2, w = "WWNNCNN", b = " ", b2 = "Nobody Here" }
+check(select(2, Org.Save(three)):find("\"Nobody Here\" is not on the guild", 1, true), "an unknown second name is named")
+three.b2, three.b3 = "ann tester", "ANN TESTER"
+ok = Org.Save(three)
+check(ok.b == "Ann Tester" and ok.b2 == nil and ok.b3 == nil, "no gaps, and nobody twice")
+check(table.concat(Org.Buddies({ b = "A a", b3 = "C c" }), ",") == "A a,C c" and #Org.Buddies(nil) == 0, "the list of names")
+do
+  local v = { v = 1, at = NOW, r = "D", s = 1, n = 1, w = "WNNNNNN", b = "Ann Tester", b2 = "Bob|Bad", b3 = "Cy Third" }
+  local c = Org.Validate(v)
+  check(c and c.b == "Ann Tester" and c.b2 == nil and c.b3 == "Cy Third", "an odd further name is dropped, the sign-up stays")
+end
 check(ok.f == NOW, "the first save is the sign-up time")
 do   -- the place in line survives changes, not a withdrawal
   local t0 = NOW

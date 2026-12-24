@@ -137,7 +137,7 @@ pcall(A.ChatTweaks.Initialize, A.ChatTweaks)
 A.ChatTweaks._RegisterFilters = registerFilters
 local c = A.db.chatTweaks
 check(c.enabled == true and c.classIcon == false and c.level == true and c.altTag == true and c.altShort == true
-  and A.db.settings.packChatDefaults == 3, "the guild's chat defaults, once")
+  and A.db.settings.packChatDefaults == 4, "the guild's chat defaults, once")
 check(seenAtStart == true, "set before the chat annotation starts")
 c.enabled, c.level = false, false
 pcall(A.ChatTweaks.Initialize, A.ChatTweaks)

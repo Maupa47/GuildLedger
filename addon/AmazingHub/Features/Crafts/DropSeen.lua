@@ -94,6 +94,8 @@ function D.OnLoot()
             list[#list + 1] = { t = now, i = inst, n = name, k = kind, e = enc, b = boss, c = s.npc, x = exact, items = s.items }
             while #list > D.MAX do table.remove(list, 1) end
             if D.onDrop then D.onDrop(list[#list]) end
+            -- everything that drops in a raid, with who got it (Features/Loot/RaidDrops.lua; admin, 2026-12-15)
+            if AmazingHub.RaidDrops then AmazingHub.RaidDrops.FromWindow(list[#list]) end
         end
     end
 end

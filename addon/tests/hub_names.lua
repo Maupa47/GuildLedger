@@ -133,7 +133,13 @@ P:GetStandings(); check(pool.standings[K("Ann")], "waits for the guild list")
 roster = { [K("Ann Brook")] = { name = "Ann Brook", class = "MAGE" }, [K("Lead Er")] = { name = "Lead Er", class = "MAGE" } }
 P:OnSync({ act = "snapshot", rev = 1000, data = { core = "", mode = "dkp", config = pool.config, standings = {
   [K("Ann")] = { current = 40, earned = 10, spent = 0 }, [K("Ann Brook")] = { current = 50, earned = 20, spent = 0 } } } })
-check(P:Get(K("Ann Brook")) == 60 and not pool.standings[K("Ann")], "a snapshot with the double entry: " .. P:Get(K("Ann Brook")))
+check(P:Get(K("Ann Brook")) == 40 and not pool.standings[K("Ann")], "this client has heard more: " .. P:Get(K("Ann Brook")))
+for i = 1, 2 do   -- without the player: the two rows are one player's, and the same snapshot again adds nothing
+  if i == 1 then pool.standings = {} end
+  P:OnSync({ act = "snapshot", rev = 1000 + i, data = { core = "", mode = "dkp", config = pool.config, standings = {
+    [K("Ann")] = { current = 40, earned = 10, spent = 0 }, [K("Ann Brook")] = { current = 50, earned = 20, spent = 0 } } } })
+  check(P:Get(K("Ann Brook")) == 60 and not pool.standings[K("Ann")], "a snapshot with the double entry: " .. P:Get(K("Ann Brook")))
+end
 
 -- 4. Typed names.
 local e = P:AwardRow({ name = "ann", amount = 5 })

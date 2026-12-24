@@ -8,7 +8,8 @@ and sorting a table by its column heading.
 `Links.lua`, `WhisperBox.lua`.
 
 **Saved data** (in `AmazingHubDB`, per guild unless said): `chatTweaks` (with Roster); account-wide
-`AmazingHubDB._packRealmMerged`. Settings: `packChatDefaults`; it reads the window's `settings.window`.
+`AmazingHubDB._packRealmMerged`. Settings: `packChatDefaults` (4 since 2026-12-15: the
+short alt tags switched on once more for everybody, own tags cleared); it reads the window's `settings.window`.
 
 **Messages**: none.
 
@@ -25,6 +26,6 @@ switches, lays out the fold-out click areas, and calls `SettingsPlus.Extend` on 
 
 **Screens it hides**: the Web tab (everywhere); Trials is off until a player ticks it.
 
-**Checks**: Open: `docs/dev/checks/hub.md` (0.9.2 fixes, P10: the whisper box). Passed:
-`docs/dev/archive/checks-done-2026.md`: Hub round H, cleanup C4b step 3 (CP1 to CP13). `SMOKE_TEST.md` step 16. Tests:
+**Checks**: Passed:
+`docs/dev/archive/checks-done-2026.md`: 0.9.2 fixes (P10: the whisper box, 2026-12-24), Hub round H, cleanup C4b step 3 (CP1 to CP13). `SMOKE_TEST.md` step 16. Tests:
 `addon/tests/test_hub_pack.py` (with `hub_pack_hooks.lua`: the whole hub in TOC order, `hub_settings.lua`).

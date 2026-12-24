@@ -127,3 +127,8 @@ def test_now_steps_through_the_real_functions():
     from test_hub_tour import _whole_hub_with
 
     assert _whole_hub_with("hub_now_hooks.lua") == "ok"
+
+
+def test_since_your_last_login_starts_at_the_last_logout():
+    """Admin, 2026-12-15: the window showed things of the day before, seen while online."""
+    assert _run_lua(_luajit(), Path(__file__).with_name("hub_digest.lua"), HUB) == "ok"

@@ -195,7 +195,7 @@ function AmazingHub:BuildLootAccounts(panel)
         local syncBtn = UI:CreateButton(row2, L["Sync"], 70, 20)
         syncBtn:SetPoint("LEFT", decayBtn, "RIGHT", 6, 0)
         syncBtn:SetScript("OnClick", function()
-            P:BroadcastSnapshot(scope)
+            P:BroadcastSnapshot(scope, true)   -- with everybody's points
             status:SetText(L["Points snapshot sent to guild."])
         end)
         settingsBtn = UI:CreateButton(row2, L["Account settings"], 130, 20)
