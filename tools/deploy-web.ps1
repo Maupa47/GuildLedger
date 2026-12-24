@@ -121,6 +121,10 @@ try {
     $remote = "cd ~/guildledger-web-deploy && mkdir -p src && tar -xzf guildledger-web.tgz -C src && " +
               "sudo bash src/web/deploy/setup-web.sh$setupArgs; rc=`$?; rm -rf ~/guildledger-web-deploy; exit `$rc"
     ssh -t $Server $remote
+    if ($LASTEXITCODE -eq 5) {
+        Write-Host "==> installed and running, but https://$Domain still shows the old page (see the Caddy lines above)" -ForegroundColor Yellow
+        return
+    }
     if ($LASTEXITCODE -ne 0) { throw "setup on the server failed (see above)" }
     Step "deployed: https://$Domain"
 }
