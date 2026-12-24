@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block head %}<script src="/static/js/pick.js?v={{ static_v }}" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head"><div><a class="soft" href="/crafts">{{ icon('left', 's') }} Crafts</a><h1>Craft orders</h1></div>
+  <p>Ask for a craft; members who know the recipe are told and one of them takes the order. The hand-over happens in game.</p></div>
+<div class="cols">
+<div class="stack">{% for o in rows %}
+  <section class="card order st-{{ o.state }}" id="o{{ o.id }}"><div class="card-head"><h2>{% if o.item_id %}{{ m.item(o.item_id, o.what) }}{% else %}{{ o.what }}{% endif %}{% if o.qty > 1 %} <small class="soft">×{{ o.qty }}</small>{% endif %}</h2>
+    <span class="chip {{ {'open': 'warn', 'taken': 'info', 'done': 'ok', 'cancelled': ''}[o.state] }}">{{ {'open': 'Open', 'taken': 'Taken by ' ~ o.crafter, 'done': 'Done', 'cancelled': 'Cancelled'}[o.state] }}</span></div>
+    <p class="soft">For <b>{{ o.name }}</b> · {{ o.created|ago }}{% if o.own_mats %} · brings the materials{% endif %}</p>
+    {% if o.note %}<p>{{ o.note }}</p>{% endif %}
+    {% if o.mats %}<p class="soft"><span class="lbl">Materials</span> {% for mid, n in o.mats %}{{ m.item(mid) }} ×{{ n }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+    {% if o.state == 'open' and o.can %}<p class="soft"><span class="lbl">Can craft it</span> {{ o.can[:8]|join(', ') }}</p>{% endif %}
+    <form method="post" class="row">{{ m.csrf_input() }}<input type="hidden" name="id" value="{{ o.id }}">
+      {% if o.state == 'open' and o.user_id != user.id %}<button class="btn sm {{ 'primary' if o.i_can else '' }}" name="act" value="take">{{ icon('hammer', 's') }}I'll craft it</button>{% endif %}
+      {% if o.state == 'taken' and (o.crafter_id == user.id or o.user_id == user.id) %}<button class="btn sm primary" name="act" value="done">{{ icon('check', 's') }}{{ 'Crafted and handed over' if o.crafter_id == user.id else 'I received it' }}</button>{% endif %}
+      {% if o.state == 'taken' and o.crafter_id == user.id %}<button class="btn sm ghost" name="act" value="release">Give it back</button>{% endif %}
+      {% if o.state in ('open', 'taken') and (o.user_id == user.id or level >= OFFICER) %}<button class="btn sm ghost" name="act" value="cancel" data-confirm="Cancel this order?">Cancel</button>{% endif %}</form>
+  </section>{% else %}<section class="card">{{ m.empty('hammer', 'No orders at the moment', 'Be the first: ask for a bag, a potion, an enchant.') }}</section>{% endfor %}</div>
+<form class="card" method="post">{{ m.csrf_input() }}<input type="hidden" name="act" value="new"><h2>New order</h2>
+  <div class="field picker" data-pick="/api/recipes"><span class="lbl">What</span><input type="search" name="what" value="{{ pre.name if pre else '' }}" placeholder="Type a recipe's name…" autocomplete="off" required maxlength="80"><input type="hidden" name="spell" value="{{ pre.spell if pre else '' }}"><ul class="pick-list" hidden></ul>
+    <div class="help">Pick from the list and the crafters who know it are told. Free text works too.</div></div>
+  <label class="field"><span class="lbl">How many</span><input type="number" name="qty" value="1" min="1" max="200"></label>
+  <label class="check"><input type="checkbox" name="own_mats" value="1"><span>I bring the materials</span></label>
+  <label class="field"><span class="lbl">Note (optional)</span><textarea name="note" maxlength="300" style="min-height:64px"></textarea></label>
+  <button class="btn primary" type="submit">{{ icon('send') }}Put it on the board</button></form>
+</div>
+{% endblock %}

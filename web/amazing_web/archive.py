@@ -1,0 +1,464 @@
+"""What the website reads from the bot's archive (read-only) and how it joins it with its own data.
+
+One `Guild` per request: it remembers what it already read. Table and column names: shared/schema.md and the
+DDL in companion/guildledger (store.py, loot.py, hubdata.py) and bot/guildledger_bot/community (link.py, signup.py).
+"""
+
+from __future__ import annotations
+
+import time
+from functools import cached_property
+from typing import Any
+
+from . import catalog
+from .db import DB, loads
+from .raidweek import as_list, mkey, raids_of, seats_of, short
+
+CLASSES = ("warrior", "paladin", "hunter", "rogue", "priest", "shaman", "mage", "warlock", "druid",
+           "deathknight", "monk", "demonhunter", "evoker")
+
+
+def cls_token(name: str | None) -> str:
+    t = "".join(c for c in (name or "").lower() if c.isalpha())
+    return t if t in CLASSES else ""
+
+
+class Guild:
+    def __init__(self, db: DB, cfg):
+        self.db, self.cfg = db, cfg
+
+    # ------------------------------------------------------------------ the guild and its characters
+
+    @cached_property
+    def key(self) -> str:
+        rows = self.db.a("SELECT g.guild, g.name, (SELECT COUNT(*) FROM members m WHERE m.guild=g.guild) n FROM guilds g")
+        for r in rows:
+            if (r["name"] or "").lower() == self.cfg.guild_name.lower():
+                return r["guild"]
+        return max(rows, key=lambda r: r["n"])["guild"] if rows else ""
+
+    @cached_property
+    def all_members(self) -> list[dict]:
+        out = []
+        for r in self.db.a("SELECT * FROM members WHERE guild=? ORDER BY rank_index, name COLLATE NOCASE", (self.key,)):
+            d = dict(r)
+            d["member"], d["cls"] = mkey(d["name"]), cls_token(d["class"])
+            out.append(d)
+        return out
+
+    @cached_property
+    def members(self) -> list[dict]:
+        return [m for m in self.all_members if m["in_guild"]]
+
+    @cached_property
+    def index(self) -> dict[str, dict]:
+        idx = {m["member"]: m for m in self.all_members if not m["in_guild"]}
+        idx.update({m["member"]: m for m in self.members})
+        return idx
+
+    @cached_property
+    def links(self) -> list[dict]:
+        return [dict(r) for r in self.db.a(
+            "SELECT guid, name, discord_user_id, tag, linked_at FROM links WHERE guild=?", (self.key,))]
+
+    @cached_property
+    def uid_by_member(self) -> dict[str, int]:
+        return {mkey(link["name"]): link["discord_user_id"] for link in self.links}
+
+    @cached_property
+    def owners(self) -> dict[str, str]:
+        """character -> the player's main character (both as member keys)."""
+        own: dict[str, str] = {}
+        for r in self.db.a("SELECT member, alts FROM standings WHERE guild=? AND pool=''", (self.key,)):
+            for alt in loads(r["alts"], []) or []:
+                own[mkey(alt)] = r["member"]
+        for r in self.db.a("SELECT alt, main FROM alt_links WHERE guild=? AND removed=0 AND main IS NOT NULL", (self.key,)):
+            if mkey(r["alt"]) != mkey(r["main"]):
+                own[mkey(r["alt"])] = mkey(r["main"])
+        mains = {r["discord_user_id"]: r["guid"] for r in self.db.a(
+            "SELECT discord_user_id, guid FROM link_mains WHERE guild=?", (self.key,))}
+        by_user: dict[int, list[dict]] = {}
+        for link in self.links:
+            by_user.setdefault(link["discord_user_id"], []).append(link)
+        for uid, chars in by_user.items():
+            keys = [mkey(c["name"]) for c in chars]
+            picked = next((mkey(c["name"]) for c in chars if c["guid"] == mains.get(uid)), None)
+            if picked is None:
+                picked = next((own[k] for k in keys if k in own), None)
+            if picked is None:
+                def rank(k):
+                    m = self.index.get(k) or {}
+                    return (not m.get("in_guild"), m.get("rank_index") if m.get("rank_index") is not None else 99,
+                            -(m.get("level") or 0), k)
+                picked = min(keys, key=rank)
+            for k in keys:
+                if k != picked:
+                    own[k] = picked
+            own.pop(picked, None)
+        for k in list(own):           # an alt of an alt belongs to the top
+            seen = {k}
+            while own.get(own[k]) and own[own[k]] not in seen:
+                seen.add(own[k])
+                own[k] = own[own[k]]
+        return own
+
+    def owner(self, member: str) -> str:
+        return self.owners.get(member, member)
+
+    @cached_property
+    def chars_of(self) -> dict[str, list[str]]:
+        out: dict[str, list[str]] = {}
+        for alt, main in self.owners.items():
+            out.setdefault(main, []).append(alt)
+        return out
+
+    def name(self, member: str) -> str:
+        m = self.index.get(member)
+        return m["name"] if m else member.title()
+
+    def user_chars(self, uid: int) -> list[dict]:
+        out = []
+        for link in self.links:
+            if link["discord_user_id"] == uid:
+                m = self.index.get(mkey(link["name"]))
+                out.append(m or {"name": link["name"], "member": mkey(link["name"]), "in_guild": 0, "cls": "",
+                                 "class": None, "level": None, "rank_index": None, "rank_name": None, "guid": link["guid"]})
+        return out
+
+    def is_guest(self, uid: int) -> bool:
+        return bool(self.db.a("SELECT 1 FROM guests WHERE user_id=?", (uid,)))
+
+    def claim(self, uid: int) -> dict | None:
+        r = self.db.a1("SELECT name FROM claims WHERE guild=? AND discord_user_id=? ORDER BY claimed_at DESC", (self.key, uid))
+        return dict(r) if r else None
+
+    # ------------------------------------------------------------------ points and loot
+
+    @cached_property
+    def standings(self) -> list[dict]:
+        rows = [dict(r) for r in self.db.a(
+            "SELECT member, name, class, current, earned, spent, mode, seen_at FROM standings WHERE guild=? AND pool=''"
+            " ORDER BY current DESC, name COLLATE NOCASE", (self.key,))]
+        for r in rows:
+            r["cls"] = cls_token(r["class"]) or (self.index.get(r["member"]) or {}).get("cls", "")
+        return rows
+
+    def balance(self, member: str) -> dict | None:
+        own = self.owner(member)
+        return next((s for s in self.standings if s["member"] in (own, member)), None)
+
+    def points_log(self, member: str | None = None, limit: int = 60) -> list[dict]:
+        if member:
+            keys = [self.owner(member)] + self.chars_of.get(self.owner(member), [])
+            marks = ",".join("?" * len(keys))
+            rows = self.db.a(f"SELECT * FROM points WHERE guild=? AND pool='' AND member IN ({marks})"
+                             " ORDER BY ts_utc DESC LIMIT ?", (self.key, *keys, limit))
+        else:
+            rows = self.db.a("SELECT * FROM points WHERE guild=? AND pool='' ORDER BY ts_utc DESC LIMIT ?", (self.key, limit))
+        return [dict(r) for r in rows]
+
+    def loot(self, member: str | None = None, item_id: int | None = None, limit: int = 60, offset: int = 0,
+             since: int = 0, min_quality: int = 0) -> list[dict]:
+        sql, args = "SELECT * FROM loot WHERE guild=? AND ts_utc>=?", [self.key, since]
+        if member:
+            keys = [self.owner(member)] + self.chars_of.get(self.owner(member), [])
+            sql += f" AND member IN ({','.join('?' * len(keys))})"
+            args += keys
+        if item_id:
+            sql += " AND item_id=?"
+            args.append(item_id)
+        if min_quality:
+            sql += " AND quality>=?"
+            args.append(min_quality)
+        out = [dict(r) for r in self.db.a(sql + " ORDER BY ts_utc DESC LIMIT ? OFFSET ?", (*args, limit, offset))]
+        for r in out:
+            r["item_name"] = r["item_name"] or catalog.name_of(r["item_id"])
+            r["quality"] = r["quality"] if r["quality"] is not None else catalog.quality_of(r["item_id"])
+            r["cls"] = (self.index.get(r["member"]) or {}).get("cls", "")
+        return out
+
+    def wishlist(self, member: str) -> list[dict]:
+        own = self.owner(member)
+        items: dict[int, dict] = {}
+        for r in self.db.a("SELECT item_id, item_name, offspec, added_at FROM wishes WHERE guild=? AND member=?", (self.key, own)):
+            items[r["item_id"]] = {"item_id": r["item_id"], "item_name": r["item_name"], "offspec": r["offspec"],
+                                   "at": r["added_at"] or 0, "src": "game"}
+        for r in self.db.w("SELECT * FROM wishes WHERE member=?", (own,)):
+            had = items.get(r["item_id"])
+            if had and had["at"] > r["at"]:
+                continue
+            if r["removed"]:
+                items.pop(r["item_id"], None)
+            else:
+                items[r["item_id"]] = {"item_id": r["item_id"], "item_name": r["item_name"], "offspec": r["offspec"],
+                                       "at": r["at"], "src": "web"}
+        out = list(items.values())
+        for w in out:
+            w["item_name"] = w["item_name"] or catalog.name_of(w["item_id"])
+            w["quality"] = catalog.quality_of(w["item_id"], 4)
+        return sorted(out, key=lambda w: (w["offspec"], w["item_name"]))
+
+    def wishers(self, item_id: int) -> list[dict]:
+        seen: dict[str, dict] = {}
+        for r in self.db.a("SELECT member, name, offspec FROM wishes WHERE guild=? AND item_id=?", (self.key, item_id)):
+            seen[r["member"]] = {"member": r["member"], "name": r["name"], "offspec": r["offspec"]}
+        for r in self.db.w("SELECT member, offspec, removed FROM wishes WHERE item_id=?", (item_id,)):
+            if r["removed"]:
+                seen.pop(r["member"], None)
+            else:
+                seen[r["member"]] = {"member": r["member"], "name": self.name(r["member"]), "offspec": r["offspec"]}
+        return sorted(seen.values(), key=lambda w: (w["offspec"], w["name"]))
+
+    # ------------------------------------------------------------------ raids that happened
+
+    def raids(self, limit: int = 40, since: int = 0) -> list[dict]:
+        out = []
+        for r in self.db.a("SELECT * FROM raids WHERE guild=? AND start_ts>=? ORDER BY start_ts DESC LIMIT ?",
+                           (self.key, since, limit)):
+            d = dict(r)
+            d["bosses"] = [b for b in as_list(loads(r["bosses"], [])) if isinstance(b, dict)]
+            d["players"] = [str(p) for p in as_list(loads(r["players"], []))]
+            d["kills"] = sum(1 for b in d["bosses"] if b.get("ok"))
+            out.append(d)
+        return out
+
+    def raid(self, rid: str) -> dict | None:
+        r = self.db.a1("SELECT * FROM raids WHERE guild=? AND id=?", (self.key, rid))
+        if not r:
+            return None
+        d = dict(r)
+        d["bosses"] = [b for b in as_list(loads(r["bosses"], [])) if isinstance(b, dict)]
+        d["players"] = sorted((str(p) for p in as_list(loads(r["players"], []))), key=str.lower)
+        d["kills"] = sum(1 for b in d["bosses"] if b.get("ok"))
+        end = d["end_ts"] or d["start_ts"] + 6 * 3600
+        d["loot"] = [x for x in self.loot(limit=200, since=d["start_ts"] - 600) if x["ts_utc"] <= end + 1800]
+        return d
+
+    @cached_property
+    def attendance(self) -> dict[str, int]:
+        """player (main) -> guild raids attended."""
+        out: dict[str, int] = {}
+        for r in self.db.a("SELECT players FROM raids WHERE guild=? AND guild_raid=1", (self.key,)):
+            for who in {self.owner(mkey(p)) for p in as_list(loads(r["players"], []))}:
+                out[who] = out.get(who, 0) + 1
+        return out
+
+    @cached_property
+    def progress(self) -> list[dict]:
+        """Per raid instance: bosses, first kill, number of kills. No player names (the public page uses it)."""
+        seen: dict[int, dict] = {}
+        for r in self.db.a("SELECT instance_id, name, size, start_ts, bosses FROM raids WHERE guild=? AND guild_raid=1"
+                           " ORDER BY start_ts", (self.key,)):
+            inst = seen.setdefault(r["instance_id"], {"id": r["instance_id"], "name": r["name"], "size": r["size"],
+                                                      "bosses": {}, "nights": 0})
+            inst["nights"] += 1
+            for b in as_list(loads(r["bosses"], [])):
+                if not isinstance(b, dict) or not b.get("name"):
+                    continue
+                e = inst["bosses"].setdefault(b.get("id") or b["name"], {"name": b["name"], "kills": 0, "first": None})
+                if b.get("ok"):
+                    e["kills"] += 1
+                    e["first"] = e["first"] or b.get("t") or r["start_ts"]
+        out = []
+        for inst in seen.values():
+            known = (catalog.instances().get(inst["id"] or 0) or {}).get("bosses") or []
+            order = {b["name"]: i for i, b in enumerate(known)}
+            for b in known:
+                inst["bosses"].setdefault(b.get("id") or b["name"], {"name": b["name"], "kills": 0, "first": None})
+            by_name: dict[str, dict] = {}
+            for b in inst["bosses"].values():        # the catalog and the log may name one boss by two ids
+                had = by_name.setdefault(b["name"], b)
+                if had is not b:
+                    had["kills"] += b["kills"]
+                    had["first"] = min(filter(None, (had["first"], b["first"])), default=None)
+            bosses = sorted(by_name.values(), key=lambda b: (order.get(b["name"], 99), b["name"]))
+            down = sum(1 for b in bosses if b["kills"])
+            if bosses:
+                out.append({**inst, "bosses": bosses, "down": down, "total": len(bosses)})
+        return sorted(out, key=lambda i: (-(i["size"] or 0), i["name"]))
+
+    # ------------------------------------------------------------------ sign-ups and plans (game and website)
+
+    @cached_property
+    def signups(self) -> dict[str, dict]:
+        """member -> {member, name, at, off, rec, src}: the newer of the game's and the website's counts."""
+        out: dict[str, dict] = {}
+        for r in self.db.a("SELECT member, name, at, off, rec FROM raid_signups WHERE guild=?", (self.key,)):
+            out[r["member"]] = {"member": r["member"], "name": r["name"], "at": r["at"] or 0, "off": bool(r["off"]),
+                                "rec": loads(r["rec"], {}) or {}, "src": "game"}
+        for r in self.db.w("SELECT member, name, at, off, rec FROM signups"):
+            had = out.get(r["member"])
+            if had is None or r["at"] >= had["at"]:
+                out[r["member"]] = {"member": r["member"], "name": r["name"], "at": r["at"], "off": bool(r["off"]),
+                                    "rec": loads(r["rec"], {}) or {}, "src": "web"}
+        return out
+
+    def plan(self, week: int) -> dict | None:
+        """The published week: {week, rev, at, by, plan, answers, src}; the newer of game and website."""
+        best = None
+        r = self.db.a1("SELECT week, rev, at, by, plan, answers FROM raid_plans WHERE guild=? AND week=?", (self.key, week))
+        if r:
+            best = {"week": week, "rev": r["rev"], "at": r["at"] or 0, "by": short(r["by"]), "src": "game",
+                    "plan": loads(r["plan"], {}) or {}, "answers": loads(r["answers"], {}) or {}}
+        w = self.db.w1("SELECT * FROM plans WHERE week=? AND state='published'", (week,))
+        if w and (best is None or w["at"] >= best["at"]):
+            best = {"week": week, "rev": w["rev"], "at": w["at"], "by": w["by"], "src": "web",
+                    "plan": loads(w["plan"], {}) or {}, "answers": (best or {}).get("answers", {})}
+        if best is None:
+            return None
+        answers = best["answers"] if isinstance(best["answers"], dict) else {}
+        best["answers"] = {rid: dict(v) for rid, v in answers.items() if isinstance(v, dict)}
+        for a in self.db.w("SELECT raid, member, a, at FROM answers WHERE week=?", (week,)):
+            for raid in raids_of(best["plan"]):
+                if raid["id"] != a["raid"]:
+                    continue
+                for s in seats_of(raid):
+                    if mkey(s["k"]) == a["member"]:
+                        had = best["answers"].setdefault(raid["id"], {}).get(s["k"])
+                        if not isinstance(had, dict) or (had.get("t") or 0) <= a["at"]:
+                            best["answers"][raid["id"]][s["k"]] = {"a": a["a"], "t": a["at"], "web": True}
+        return best
+
+    # ------------------------------------------------------------------ professions and bank
+
+    @cached_property
+    def profs(self) -> list[dict]:
+        out = []
+        for r in self.db.a("SELECT member, prof, name, skill, max, spec, recipes, extra, seen_at FROM hub_profs WHERE guild=?"
+                           " ORDER BY name COLLATE NOCASE", (self.key,)):
+            d = dict(r)
+            d["recipes"] = [int(x) for x in as_list(loads(r["recipes"], [])) if str(x).lstrip("-").isdigit()]
+            d["cls"] = (self.index.get(r["member"]) or {}).get("cls", "")
+            d["who"] = self.name(r["member"])
+            d["gone"] = r["member"] in self.index and not self.index[r["member"]]["in_guild"]
+            out.append(d)
+        return [p for p in out if not p["gone"]]
+
+    def crafters(self, spell: int) -> list[dict]:
+        return [p for p in self.profs if spell in p["recipes"]]
+
+    @cached_property
+    def bank(self) -> dict:
+        tabs = []
+        for r in self.db.a("SELECT tab, name, read_at, read_by, slots FROM bank_tabs WHERE guild=? ORDER BY tab", (self.key,)):
+            slots = []
+            for s in as_list(loads(r["slots"], [])):
+                if isinstance(s, list) and len(s) >= 3 and s[1]:
+                    slots.append({"slot": s[0], "item_id": int(s[1]), "count": int(s[2] or 1),
+                                  "name": catalog.name_of(s[1]), "quality": catalog.quality_of(s[1])})
+            tabs.append({"tab": r["tab"], "name": r["name"] or f"Tab {r['tab']}", "read_at": r["read_at"],
+                         "read_by": short(r["read_by"]), "slots": sorted(slots, key=lambda s: s["slot"])})
+        money = self.db.a1("SELECT read_at, copper, read_by FROM bank_money WHERE guild=?", (self.key,))
+        stock: dict[int, int] = {}
+        for t in tabs:
+            for s in t["slots"]:
+                stock[s["item_id"]] = stock.get(s["item_id"], 0) + s["count"]
+        return {"tabs": tabs, "money": dict(money) if money else None, "stock": stock}
+
+    def bank_log(self, limit: int = 100) -> list[dict]:
+        out = [dict(r) for r in self.db.a("SELECT * FROM bank_log WHERE guild=? ORDER BY ts_utc DESC LIMIT ?", (self.key, limit))]
+        for r in out:
+            r["item_name"] = catalog.name_of(r["item_id"]) if r.get("item_id") else None
+            r["quality"] = catalog.quality_of(r.get("item_id"))
+        return out
+
+    # ------------------------------------------------------------------ items: where they drop
+
+    def sources(self, item_id: int) -> list[dict]:
+        return [dict(r) for r in self.db.a(
+            "SELECT instance_name, kind, encounter_name, exact, count, last_ts FROM item_sources WHERE guild=? AND item_id=?"
+            " ORDER BY count DESC", (self.key, item_id))]
+
+    def drops_of(self, instance_id: int) -> dict[str, list[dict]]:
+        """boss name -> items seen dropping there."""
+        out: dict[str, list[dict]] = {}
+        for r in self.db.a("SELECT item_id, encounter_name, count FROM item_sources WHERE guild=? AND instance_id=?"
+                           " ORDER BY count DESC", (self.key, instance_id)):
+            out.setdefault(r["encounter_name"] or "Trash", []).append(
+                {"item_id": r["item_id"], "name": catalog.name_of(r["item_id"]),
+                 "quality": catalog.quality_of(r["item_id"]), "count": r["count"]})
+        return out
+
+    # ------------------------------------------------------------------ the feed
+
+    def hidden(self) -> set[str]:
+        """Characters of members who asked not to be shown in the feed."""
+        ids = {r["id"] for r in self.db.w("SELECT id FROM users WHERE hide_feed=1")}
+        return {mkey(link["name"]) for link in self.links if link["discord_user_id"] in ids}
+
+    def feed(self, limit: int = 40, since: int = 0) -> list[dict]:
+        hide, out = self.hidden(), []
+        for r in self.db.a("SELECT ts_utc, kind, name, actor, detail FROM events WHERE guild=? AND ts_utc>=?"
+                           " AND superseded_by IS NULL ORDER BY ts_utc DESC LIMIT ?", (self.key, since, limit)):
+            if mkey(r["name"]) not in hide:
+                out.append({"t": r["ts_utc"], "kind": r["kind"], "name": r["name"], "actor": r["actor"],
+                            "detail": r["detail"], "cls": (self.index.get(mkey(r["name"])) or {}).get("cls", "")})
+        for r in self.loot(limit=limit, since=since, min_quality=4):
+            if r["member"] not in hide:
+                out.append({"t": r["ts_utc"], "kind": "loot", "name": r["name"], "cls": r["cls"], "item_id": r["item_id"],
+                            "item_name": r["item_name"], "quality": r["quality"], "detail": r["raid"]})
+        first: set[tuple] = set()
+        kills = []
+        for r in sorted(self.raids(limit=200), key=lambda r: r["start_ts"]):
+            for b in r["bosses"]:
+                if b.get("ok"):
+                    key = (r["instance_id"], b.get("name"))
+                    kills.append({"t": b.get("t") or r["start_ts"], "kind": "first" if key not in first else "kill",
+                                  "name": b.get("name"), "detail": r["name"], "raid": r["id"]})
+                    first.add(key)
+        out += [k for k in kills if k["t"] >= since and k["kind"] == "first"]
+        for r in self.db.w("SELECT created, name, title, id FROM media WHERE removed=0 AND created>=? ORDER BY created DESC LIMIT 10", (since,)):
+            out.append({"t": r["created"], "kind": "media", "name": r["name"], "detail": r["title"], "id": r["id"], "cls": ""})
+        for r in self.db.w("SELECT updated, updated_by, title, slug FROM guides WHERE published=1 AND updated>=? AND updated_by IS NOT NULL"
+                           " ORDER BY updated DESC LIMIT 5", (since,)):
+            out.append({"t": r["updated"], "kind": "guide", "name": r["updated_by"], "detail": r["title"], "slug": r["slug"], "cls": ""})
+        out.sort(key=lambda e: -e["t"])
+        return out[:limit]
+
+    # ------------------------------------------------------------------ officers: chat archive, collectors, errors
+
+    def chat(self, stream: str = "", text: str = "", before: int = 0, limit: int = 200) -> list[dict]:
+        sql, args = "SELECT ts_utc, stream, author, text, from_discord FROM chat WHERE guild=? AND deleted=0", [self.key]
+        if stream:
+            sql += " AND stream=?"
+            args.append(stream)
+        if text:
+            sql += " AND (text LIKE ? ESCAPE '\\' OR author LIKE ? ESCAPE '\\')"
+            like = "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+            args += [like, like]
+        if before:
+            sql += " AND ts_utc<?"
+            args.append(before)
+        return [dict(r) for r in self.db.a(sql + " ORDER BY ts_utc DESC LIMIT ?", (*args, limit))]
+
+    def chat_streams(self) -> list[str]:
+        return [r[0] for r in self.db.a("SELECT DISTINCT stream FROM chat WHERE guild=? ORDER BY stream", (self.key,))]
+
+    def freshness(self) -> dict[str, Any]:
+        def newest(sql):
+            r = self.db.a1(sql, (self.key,))
+            return r[0] if r else None
+        return {
+            "chat": newest("SELECT MAX(ts_utc) FROM chat WHERE guild=?"),
+            "roster": newest("SELECT MAX(last_seen) FROM members WHERE guild=?"),
+            "points": newest("SELECT MAX(seen_at) FROM standings WHERE guild=?"),
+            "bank": newest("SELECT MAX(read_at) FROM bank_tabs WHERE guild=?"),
+            "sign-ups": newest("SELECT MAX(at) FROM raid_signups WHERE guild=?"),
+            "raid plan": newest("SELECT MAX(at) FROM raid_plans WHERE guild=?"),
+            "professions": newest("SELECT MAX(seen_at) FROM hub_profs WHERE guild=?"),
+            "collectors": [dict(r) for r in self.db.a("SELECT name, created_at, first_upload_at FROM collectors ORDER BY name")],
+        }
+
+    def beacons(self, days: int = 14) -> list[dict]:
+        return [dict(r) for r in self.db.a(
+            "SELECT sig, feature, version, COUNT(*) n, COUNT(DISTINCT sender) who, MAX(ts_utc) last FROM beacons"
+            " WHERE guild=? AND ts_utc>=? GROUP BY sig, feature, version ORDER BY last DESC LIMIT 50",
+            (self.key, int(time.time()) - days * 86400))]
+
+    def pending_claims(self) -> list[dict]:
+        return [dict(r) for r in self.db.a("SELECT id, user_id, name, class, created_at FROM claim_pending WHERE status='open'"
+                                           " ORDER BY created_at")]
+
+    def unlinked(self) -> list[dict]:
+        linked = set(self.uid_by_member)
+        return [m for m in self.members if m["member"] not in linked and self.owner(m["member"]) not in linked]

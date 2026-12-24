@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block head %}<script src="/static/js/pick.js?v={{ static_v }}" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head"><h1>My wishlist</h1><p>The items you hope for. Officers see who wishes for what; a wish reserves nothing. One list for all your characters.</p></div>
+<nav class="tabs"><a href="/loot">Standings</a><a href="/loot/history">Loot history</a><a href="/loot/wishlist" aria-current="page">Wishlist</a><a href="/items">Items</a></nav>
+{% if not on('signup_to_game') and on('wishlist_web') %}{{ m.waits("Wishes added here count on the website. The loot window in game learns them with the addon round; wishes you set in game already show here.") }}<br>{% endif %}
+<div class="cols">
+<section class="card flush">{% if wishes %}<ul class="list">{% for w in wishes %}<li><span class="grow">{{ m.item(w.item_id, w.item_name, w.quality) }}</span>{% if w.offspec %}<span class="chip">off spec</span>{% endif %}<small class="dim hide-s">{{ 'website' if w.src == 'web' else 'in game' }}</small>
+  {% if on('wishlist_web') %}<form method="post">{{ m.csrf_input() }}<input type="hidden" name="item" value="{{ w.item_id }}"><button class="icon-btn" name="remove" value="1" title="Remove">{{ icon('x', 's') }}</button></form>{% endif %}</li>{% endfor %}</ul>
+  {% else %}{{ m.empty('star', 'No wishes yet', 'Add the first one on the right, or from any item page.') }}{% endif %}</section>
+{% if on('wishlist_web') %}<form class="card" method="post">{{ m.csrf_input() }}<h2>Add an item</h2>
+  <div class="field picker" data-pick="/api/items"><input type="search" placeholder="Type an item's name…" autocomplete="off" aria-label="Item"><input type="hidden" name="item"><ul class="pick-list" hidden></ul></div>
+  <label class="check"><input type="checkbox" name="offspec" value="1"><span>For my off spec</span></label>
+  <button class="btn primary" type="submit">{{ icon('plus') }}Add</button></form>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+# The guild website, for the admin and the officers
+
+Members' guide: [MEMBERS.md](MEMBERS.md). How it is built: [../dev/WEB_SPEC.md](../dev/WEB_SPEC.md).
+
+## 1. What it is, in three lines
+
+- A second small program on the bot's server (`guildledger-web`). It **reads** the bot's archive and never writes it.
+- Its own data (sign-ins, website sign-ups, drafts, guides, gallery, polls, settings) lies in `web.db` beside the archive.
+- Caddy, which already answers for `amazing-forever.com`, passes visitors on to it. No new port is opened.
+
+## 2. Putting it on the server (admin, once)
+
+You need, before you start:
+
+| What | Where to find it |
+|---|---|
+| Your Discord user id | Discord > Settings > Advanced > Developer Mode on; then right-click yourself > Copy User ID |
+| The Discord application's **Client ID** and **Client Secret** | discord.com/developers > Applications > the bot's application ("Chatlogger") > OAuth2. "Reset Secret" shows the secret once. It is not the bot token and resetting it does not disturb the bot |
+| The Blizzard client's **Client ID** and **Client Secret** | develop.battle.net > API Access > "Amazing Forever Guild Website". Optional: Enter skips it |
+| An invite link to the Discord server (optional) | for the public page's "Join us" |
+
+The return address `https://amazing-forever.com/auth/discord/callback` is already entered in the Discord
+application (OAuth2 > Redirects, 2026-12-24).
+
+Then, in PowerShell in the repository folder:
+
+```
+.\tools\deploy-web.ps1 -FirstTime
+```
+
+It asks the questions above (the two secrets are typed hidden), copies the code, installs it, writes
+`/etc/guildledger/web.toml` on the server, starts the website and points Caddy at it. The secrets travel over SSH and
+exist only in that file. The old Caddyfile is kept beside the new one (`Caddyfile.before-web-<date>`); if Caddy does
+not accept the change, the old one is put back and the script says which lines to enter by hand.
+
+Every later update: `.\tools\deploy-web.ps1` (settings and data stay). The bot's own deploy (`.\tools\deploy.ps1`)
+is separate and neither touches the other. **Never run `deploy.ps1 -FirstTime` again.**
+
+`-DryRun` lists what would be sent and sends nothing. `-NoCaddy` leaves Caddy alone.
+
+## 3. After the first deploy (admin, ten minutes)
+
+1. Open `https://amazing-forever.com`, press **Members' area**, **Sign in with Discord**. You land on Home and the
+   side menu shows **Admin**.
+2. **Admin > Picture on the public page**: upload a guild picture. It is public, so take one without names over the
+   heads (in game Ctrl+V hides name plates, Alt+Z the interface). Without a picture a drawn landscape shows.
+3. **Admin > Texts**: the line under the guild's name, "who we are", "how to join".
+4. **Admin > Blizzard check**: type a character's name. When "Character", "Gear" and "Picture" answer 200, switch on
+   **Character pictures and gear from Blizzard** under Switches. If one does not, copy the page's text to Claude:
+   the build machine could not reach Blizzard, so this is the first real contact.
+5. **Admin > See the site as…**: look at the site as a member, a guest, an officer.
+
+## 4. The switches (Admin)
+
+On from the start: raid sign-up, roster builder, wishlist, craft orders, bank requests, gallery uploads, polls, the
+application form, boss progress on the public page, Wowhead tooltips.
+
+Marked **waits** and off: they need the bot round or the addon round (section 8). Switching one on early does no
+harm, but nothing happens: the website would put the change into a waiting list nobody collects yet.
+
+## 5. What officers do on the website
+
+**Officers** (side menu; ranks 0 to 3 of a linked character):
+
+- **Applications** from the public form: read, then "Accepted, I invite them" or "Decline". The invite itself happens
+  in game.
+- **This week: who has not answered**, **Raid sign-ups** (level 60 mains that are out of date or missing; tap a name
+  to enter or correct a sign-up for them).
+- **Raid guests**: accept a guest for the website with their Discord id and character name. They then see their
+  sign-up, seats, points, calendar and guides.
+- **Raid leads**: name a linked member as raid lead; they may use the roster builder and write guides.
+- **Notices** for the home page, **not linked to Discord**, **not seen for two weeks**, **how fresh the data is**
+  (which collector uploaded when), **addon errors**, and the log of what officers did here.
+- **Chat archive**: the in-game guild and officer chat as collected. Officers only.
+
+**Roster builder** (Raids > Roster builder; raid leads and officers): "Propose a week" seats the sign-ups, drag or
+tap to move players, the sliders change what the planner prefers, **Publish** shows the week on the website and tells
+everybody whose seat changed. The planner here is the repository's Python planner (`tools/roster-sim`); the addon's
+own Propose button also knows raid hours and "competitive or relaxed", which this one does not yet. Until the addon
+round the game does not learn a website plan: publish in the addon as before, and use the website's builder to
+prepare or for weeks you publish on the website only. Where both exist, the newer one shows here.
+
+**Guides**: raid leads and officers write; "Start this guide" makes a frame with the raid's bosses. Write in our own
+words; other sites are linked, not copied. Videos: paste YouTube addresses.
+
+## 6. Looking after it
+
+| Task | How (on the server) |
+|---|---|
+| Is it running? | `systemctl status guildledger-web` |
+| What did it say? | `journalctl -u guildledger-web -n 50` |
+| Check the settings | `sudo -u guildledger /opt/guildledger/web-venv/bin/python -m amazing_web check` |
+| Change a setting | `sudo nano /etc/guildledger/web.toml`, then `sudo systemctl restart guildledger-web` |
+| A sign-in link for a member who cannot use Discord's sign-in | Admin > One-time sign-in link (works once, 15 minutes) |
+| Backups | daily 04:40, `/var/lib/guildledger/backups/web-<date>.db.gz`, 14 days. Gallery pictures (`/var/lib/guildledger/web-files`) are **not** in it |
+| Restore | stop the service, `gunzip -c web-<date>.db.gz > /var/lib/guildledger/web.db` as user `guildledger`, start it |
+| Room for the gallery | `gallery_cap_mb` in `web.toml` (2000 at first); the setup prints the free space |
+| Back to the old page | `sudo cp /etc/caddy/Caddyfile.before-web-<date> /etc/caddy/Caddyfile && sudo systemctl reload caddy`; `sudo systemctl disable --now guildledger-web` |
+
+`web.toml` holds two secrets. Do not copy it into the repository, a chat or a screenshot.
+
+## 7. When something is wrong
+
+- **"Signing in with Discord is not set up"**: `[discord] client_id` or `client_secret` is empty in `web.toml`.
+- **Discord shows "Invalid OAuth2 redirect_uri"**: the address in the Discord application (OAuth2 > Redirects) must be
+  exactly `https://amazing-forever.com/auth/discord/callback`, and `base_url` in `web.toml` exactly
+  `https://amazing-forever.com`.
+- **Signed in, but the page says "This page needs: …"**: the Discord account has no linked character yet (or not the rank). `/link` in Discord, then
+  `/gl link CODE` in game; a collector's next upload brings it to the server.
+- **Pages are empty or old**: the website shows what collectors uploaded. Officers > "How fresh the data is".
+- **The old landing page still shows**: Caddy was not changed. Run `.\tools\deploy-web.ps1` again and read its last
+  lines; they print the block to put into `/etc/caddy/Caddyfile`.
+
+## 8. What comes with the later rounds
+
+- **Bot round** ([../dev/WEB_ROUND_BOT.md](../dev/WEB_ROUND_BOT.md)): the bot hands out sign-in links and reminds
+  unlinked members, Discord shows on the website, notifications as Discord messages, a channel and a voice room per
+  raid. It needs three more bot permissions (Manage Channels, Manage Roles, Manage Events) and two switches in the
+  Developer Portal (Server Members Intent, Presence Intent).
+- **Addon round** ([../dev/WEB_ROUND_ADDON.md](../dev/WEB_ROUND_ADDON.md)): website sign-ups, plans and wishes reach
+  the game through the companion; calendar, orders and polls travel both ways. One in-game test round.

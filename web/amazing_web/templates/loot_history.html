@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>Loot history{% if who %}: {{ who_name }}{% endif %}</h1><span class="grow"></span>
+  <form method="get" class="row"><input type="hidden" name="who" value="{{ who }}"><select name="q" data-auto aria-label="Quality" style="width:auto"><option value="4"{% if q == 4 %} selected{% endif %}>Epic and better</option><option value="3"{% if q == 3 %} selected{% endif %}>Rare and better</option><option value="2"{% if q == 2 %} selected{% endif %}>Everything green and better</option></select>
+  {% if who %}<a class="btn sm ghost" href="/loot/history">Everybody</a>{% endif %}</form></div>
+<nav class="tabs"><a href="/loot">Standings</a><a href="/loot/history" aria-current="page">Loot history</a><a href="/loot/wishlist">Wishlist</a><a href="/items">Items</a></nav>
+<section class="card flush">{% if rows %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th>Won by</th><th class="hide-s">Raid</th><th>When</th></tr></thead><tbody>
+{% for l in rows %}<tr><td>{{ m.item(l.item_id, l.item_name, l.quality) }}</td><td><a class="cc c-{{ l.cls }}" href="?who={{ l.member|urlencode }}&q={{ q }}">{{ l.name }}</a></td><td class="hide-s soft">{{ l.raid or '' }}</td><td class="dim nowrap">{{ l.ts_utc|when('s') }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ m.empty('gem', 'Nothing here', 'No loot matches.') }}{% endif %}</section>
+<p class="row" style="margin-top:14px">{% if pg %}<a class="btn sm" href="?who={{ who }}&q={{ q }}&page={{ pg - 1 }}">{{ icon('left', 's') }}Newer</a>{% endif %}<span class="grow"></span>{% if more %}<a class="btn sm" href="?who={{ who }}&q={{ q }}&page={{ pg + 1 }}">Older{{ icon('right', 's') }}</a>{% endif %}</p>
+{% endblock %}

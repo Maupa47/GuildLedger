@@ -1,0 +1,57 @@
+# The guild website, for members
+
+`https://amazing-forever.com`. It shows what the addon pack records in game, and lets you do a few things without
+starting the game. It works on a phone and on a PC.
+
+## Getting in
+
+1. Open the site and press **Members' area**, then **Sign in with Discord**. Discord asks once whether the site may
+   see your name and picture. Nothing else is asked for: no e-mail, no server list, no messages.
+2. The browser stays signed in for 30 days and renews itself while you use it.
+
+What you see depends on what the guild knows about you:
+
+| You are | You see |
+|---|---|
+| Not signed in | the public page: the guild, its boss progress (no names), how to join |
+| Signed in, character not linked yet | a page that tells you how to link: `/link` in our Discord, then `/gl link CODE` in game |
+| A raid guest an officer accepted | your sign-up, your raids, your points, the calendar, the guides |
+| A member with a linked character | everything below |
+
+If you leave the guild or unlink, the site closes at your next click.
+
+## What is there
+
+- **Home**: your next raid with a countdown and the "I'll be there" / "Can't make it" buttons, your points, the state
+  of your raid sign-up, notices from the officers, what happened in the guild.
+- **Raids**: the published week. You see the line-up of the raids you sit in. **My sign-up** is the same form as in
+  the addon: roles, which raids, how many nights, your week, single dates, who you like to raid with.
+- **Roster**: every character with class, level and rank; a character's page shows professions, raids, loot and badges.
+- **Loot**: the points standings and the rules, the loot history, your **wishlist**, and the item database (where an
+  item dropped for us, who crafts it, who won it).
+- **Crafts**: who can craft what. **Craft orders**: ask for an item; crafters who know the recipe are told.
+- **Bank**: what the guild bank holds; tap an item to ask for it.
+- **Calendar**: raids and guild events. **Add to my phone's calendar** gives your phone one address that keeps itself
+  up to date: your raids and the guild's events.
+- **Guides**: how the guild's tools work and the raid guides our leads write.
+- **Gallery**: pictures of the guild, for members only. **Hall of fame**: first kills and records. **Polls**.
+- The **bell** on top collects what concerns you: a published week with your seat, a changed seat, a raid tomorrow you
+  have not answered, a craft order for a recipe you know.
+- **Search** (the magnifier, or Ctrl+K): members, items, recipes, guides, pages.
+
+## Your settings (your picture on top, "Look and settings")
+
+- **Look**: Classic (like the game) or Modern. In Modern you can pick your own main and accent colour, worked out the
+  same way as in the addon's window.
+- **Privacy**: stay out of the guild feed; a birthday only if you enter one (day and month).
+- **Notifications**: which lines the bell shows.
+- **Signed-in browsers**: sign all other browsers out.
+
+## What to know
+
+- The website shows what officers' PCs uploaded. Each page that depends on the game says how old its data is.
+- A sign-up or wish you save on the website counts on the website (and in the roster builder) at once. The game
+  learns it with a later version of the addon; until then the newer of your in-game and website sign-up is used here.
+- Pictures you upload are saved again by the site without the data a camera or screenshot tool adds. Only verified
+  members can open them.
+- What the site knows about you: the **Privacy** link at the foot of every page.

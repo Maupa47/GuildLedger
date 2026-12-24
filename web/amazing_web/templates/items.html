@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>Items</h1><span class="chip">{{ known|num }} items known</span>
+  <p>The guild's own item database: what dropped where in our raids, who can craft it, who won it.</p></div>
+<form method="get" class="row" style="margin-bottom:16px"><input type="search" name="q" value="{{ q }}" placeholder="Search an item by name…" style="flex:1" autofocus aria-label="Item name"><button class="btn primary">{{ icon('search') }}Search</button></form>
+{% if q %}
+<section class="card flush">{% if found %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th class="hide-s">Slot</th><th class="n">Item level</th><th class="n hide-s">Needs level</th></tr></thead><tbody>
+  {% for i in found %}<tr><td>{{ m.item(i.id, i.name, i.quality) }}</td><td class="hide-s soft">{{ i.slot }}</td><td class="n">{{ i.ilvl or '' }}</td><td class="n hide-s soft">{{ i.req or '' }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}{{ m.empty('search', 'No item with that name', 'Try a shorter part of the name.') }}{% endif %}</section>
+{% else %}
+<div class="row" style="margin-bottom:16px"><span class="lbl">Seen dropping in</span>{% for name, v in by_inst.items() %}<a class="chip{% if inst == v[0] %} gold{% endif %}" href="?instance={{ v[0] }}">{{ name }} · {{ v[1] }}</a>{% endfor %}
+  {% if not by_inst %}<span class="soft">Nothing recorded yet: drops are collected during our raids.</span>{% endif %}</div>
+{% if inst %}<div class="grid g2">{% for boss, list in drops.items() %}<section class="card"><h2>{{ boss }}</h2><ul class="list">{% for d in list %}<li><span class="grow">{{ m.item(d.item_id, d.name, d.quality) }}</span><small class="dim">seen {{ d.count }}×</small></li>{% endfor %}</ul></section>{% endfor %}</div>
+{% else %}<div class="grid g2">
+  {% if recent %}<section class="card"><h2>Won lately</h2><ul class="list">{% for l in recent %}<li><span class="grow">{{ m.item(l.item_id, l.item_name, l.quality) }}</span>{{ m.who(l.name, l.cls) }}</li>{% endfor %}</ul></section>{% endif %}
+  {% if wished %}<section class="card"><h2>Most wished for</h2><ul class="list">{% for i, n in wished %}<li><span class="grow">{{ m.item(i) }}</span><span class="chip">{{ n }} wish{{ '' if n == 1 else 'es' }}</span></li>{% endfor %}</ul></section>{% endif %}
+</div>{% endif %}
+{% endif %}
+{% endblock %}

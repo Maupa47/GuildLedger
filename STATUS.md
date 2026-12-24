@@ -19,6 +19,8 @@ Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OP
 | Monitoring | `#gl-ops` | **off**: `[ops] webhook` empty (docs/collection/ADMIN.md section 5) |
 | **Part 3: Discord community** | | |
 | Link, roles, sign-up, role menus, forums, loot commands | the same bot | as deployed with 0.11.0; Sign-up 2 built, off until `/setup signup state:on` |
+| **Part 4: the website** | | |
+| Guild website | `web/`, service `guildledger-web` on the VPS behind Caddy, `https://amazing-forever.com` | **built, not deployed** (2026-12-24, pull request "The guild website"); 72 tests on a made-up guild; first deploy: `.\tools\deploy-web.ps1 -FirstTime`, then round W1 (`docs/dev/checks/web.md`). Routes into the game and Discord are switches, off until the bot and addon rounds |
 
 Discord is only as current as the last `/reload` or logout of any collector (WoW writes addon data only then); the
 bot then holds chat 60 s before posting.
@@ -45,6 +47,10 @@ bot then holds chat 60 s before posting.
    checks passed (admin, 2026-12-16); all its in-game rounds, ND, V1, OF, PS, LR and the two-version round RX, passed
    on 2026-12-24 (RX only in the admin's general answer). Left: merge, deploy
    the bot; DR (docs/dev/checks/discord.md) after the bot is deployed.
+
+7. **The website** (2026-12-24): merge its pull request, deploy (`docs/web/ADMIN.md` section 2), run round W1. Then
+   the bot round (`docs/dev/WEB_ROUND_BOT.md`), then the addon round (`docs/dev/WEB_ROUND_ADDON.md`) with one in-game
+   round. Blizzard's answers are unmeasured until W8.
 
 ## Known limits
 

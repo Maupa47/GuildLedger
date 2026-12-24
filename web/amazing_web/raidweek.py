@@ -1,0 +1,125 @@
+"""Raid weeks and raid times, worked out as the hub and the bot do
+(addon/AmazingHub/Features/Raids/Org.lua, bot/guildledger_bot/community/raidpost.py)."""
+
+from __future__ import annotations
+
+import datetime as dt
+import re
+import time
+from typing import Any
+
+WEEK_ORIGIN = 1135742400      # 2005-12-28 04:00 UTC, the EU reset
+WEEK = 604800
+DAY_START = 10                # a raid's day runs from 10:00 to 09:59
+RAIDS = {10: "Barrow Deeps", 20: "Hyjal Summit", 40: "Onyxia's Lair"}
+DAYS = ["Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Monday", "Tuesday"]
+ROLES = (("T", "Tanks"), ("H", "Healers"), ("D", "Damage"))
+STATES = {"W": "Want", "C": "Can", "B": "Backup", "N": "No"}
+SIZE_BITS = {10: 1, 20: 2, 40: 4}
+
+
+def week_of(ts: float | None = None) -> int:
+    return int(((ts if ts is not None else time.time()) - WEEK_ORIGIN) // WEEK)
+
+
+def first_day(week: int, tz: dt.tzinfo) -> dt.date:
+    return dt.datetime.fromtimestamp(WEEK_ORIGIN + week * WEEK + 43200, tz).date()
+
+
+def parse_start(text: str | None) -> tuple[int, int]:
+    m = re.fullmatch(r"\s*(\d{1,2})(?:[:.](\d{2}))?\s*", text or "")
+    if m and int(m[1]) < 24 and int(m[2] or 0) < 60:
+        return int(m[1]), int(m[2] or 0)
+    return 20, 0
+
+
+def when(week: int, night: int, st: Any, usual: tuple[int, int], tz: dt.tzinfo) -> int:
+    """A raid's start in UTC seconds: `st` = its own start hour, else the guild's usual one."""
+    hour = st if isinstance(st, int) and not isinstance(st, bool) and 0 <= st <= 23 else usual[0]
+    day = first_day(week, tz) + dt.timedelta(days=night - 1)
+    if hour < DAY_START <= usual[0]:
+        day += dt.timedelta(days=1)
+    return int(dt.datetime(day.year, day.month, day.day, hour, usual[1], tzinfo=tz).timestamp())
+
+
+def mkey(key: Any) -> str:
+    """"Name-Realm" or a name -> the member key: the name before the hyphen, in lower case."""
+    return str(key or "").split("-", 1)[0].strip().lower()
+
+
+def short(key: Any) -> str:
+    return str(key or "?").split("-", 1)[0]
+
+
+def as_list(v: Any) -> list:
+    return v if isinstance(v, list) else list(v.values()) if isinstance(v, dict) else []
+
+
+def raids_of(plan: dict | None) -> list[dict]:
+    return [r for r in as_list((plan or {}).get("raids"))
+            if isinstance(r, dict) and r.get("id") and isinstance(r.get("night"), int)]
+
+
+def seats_of(raid: dict) -> list[dict]:
+    return [s for s in as_list(raid.get("seats")) if isinstance(s, dict) and s.get("k")]
+
+
+def title(raid: dict) -> str:
+    size = raid.get("size")
+    return (f"{RAIDS.get(size, 'Raid')} ({size}), group {int(raid.get('gid') or 0) + 1}"
+            + (", second night" if raid.get("second") else ""))
+
+
+def clean_rec(form: dict, old: dict | None, now: int) -> dict:
+    """A sign-up record in the hub's format (shared/schema.md 8) from a form; odd values are dropped."""
+    old = dict(old or {})
+    rec: dict[str, Any] = {k: v for k, v in old.items() if k not in ("x", "off")}
+    roles = "".join(c for c in dict.fromkeys(str(form.get("r", "")).upper()) if c in "THD")
+    rec.update(v=1, at=now, ok=now, r=roles or "D")
+    rec["f"] = old.get("f") if old.get("f") and not old.get("off") else now
+    for flag in ("l", "e"):
+        if form.get(flag):
+            rec[flag] = True
+        else:
+            rec.pop(flag, None)
+    s = sum(bit for size, bit in SIZE_BITS.items() if form.get(f"s{size}"))
+    rec["s"] = s or 7
+    try:
+        rec["n"] = max(1, min(7, int(form.get("n", 2))))
+    except (TypeError, ValueError):
+        rec["n"] = 2
+    w = "".join(c if c in "WCBN" else "N" for c in str(form.get("w", "")).upper())
+    rec["w"] = (w + "NNNNNNN")[:7]
+    dates = {}
+    for k, v in (form.get("d") or {}).items():
+        if re.fullmatch(r"\d{8}", str(k)) and v in ("W", "C", "B", "N") and len(dates) < 20:
+            dates[str(k)] = v
+    rec["d"] = dates
+    for key in ("b", "b2", "b3"):
+        name = str(form.get(key, "")).strip()
+        if 2 <= len(name) <= 48:
+            rec[key] = name
+        else:
+            rec.pop(key, None)
+    h = str(form.get("h", "")).strip()
+    if re.fullmatch(r"\d{4}", h) and int(h[:2]) < 24 and int(h[2:]) <= 24:
+        rec["h"] = h
+    else:
+        rec.pop("h", None)
+    m = "".join(c for c in "CR" if c in str(form.get("m", "")).upper())
+    if m:
+        rec["m"] = m
+    else:
+        rec.pop("m", None)
+    return rec
+
+
+def state_on(rec: dict, week: int, night: int, tz: dt.tzinfo) -> str:
+    """What a sign-up says for one night (1 = the reset day): a single date beats the weekly pattern."""
+    day = first_day(week, tz) + dt.timedelta(days=night - 1)
+    d = rec.get("d") if isinstance(rec.get("d"), dict) else {}
+    one = d.get(day.strftime("%Y%m%d"))
+    if one in STATES:
+        return one
+    w = str(rec.get("w") or "")
+    return w[night - 1] if len(w) >= night and w[night - 1] in STATES else "N"

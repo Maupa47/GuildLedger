@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>Roster</h1><span class="chip">{{ total }} characters</span><span class="chip">{{ sixty }} at level 60</span><span class="grow"></span>
+  <input type="search" placeholder="Filter by name…" data-filter="#roster tbody tr" style="max-width:220px" aria-label="Filter by name"></div>
+<div class="classbar" aria-label="Level 60 characters by class">{% for k, n in by_class %}<a class="c-{{ k }}{% if cls == k %} on{% endif %}" href="?class={{ '' if cls == k else k }}" style="flex:{{ n }}" title="{{ k|title }}: {{ n }}"><span>{{ n }}</span></a>{% endfor %}</div>
+<form class="row" method="get" style="margin:14px 0">
+  <select name="class" data-auto aria-label="Class" style="width:auto"><option value="">All classes</option>{% for k, n in classes %}<option value="{{ k }}"{% if cls == k %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+  <select name="rank" data-auto aria-label="Rank" style="width:auto"><option value="">All ranks</option>{% for i, n in ranks %}<option value="{{ i }}"{% if rank == i|string %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+  <select name="view" data-auto aria-label="Show" style="width:auto"><option value="">Mains and alts</option><option value="mains"{% if view == 'mains' %} selected{% endif %}>Mains only</option></select>
+  <input type="hidden" name="sort" value="{{ sort }}">
+</form>
+{% macro th(key, label, cls="") %}<th class="{{ cls }}"><a href="?sort={{ key }}&class={{ cls_q }}&rank={{ rank }}&view={{ view }}">{{ label }}{% if sort == key %} ▾{% endif %}</a></th>{% endmacro %}
+{% set cls_q = cls %}
+<section class="card flush"><div class="tbl-wrap"><table class="tbl" id="roster">
+<thead><tr>{{ th('name', 'Character') }}{{ th('class', 'Class', 'hide-s') }}{{ th('level', 'Level', 'n') }}{{ th('rank', 'Rank') }}<th class="hide-s">Professions</th>{{ th('raids', 'Raids', 'n hide-s') }}{{ th('seen', 'Seen', 'hide-s') }}{% if level >= OFFICER %}<th class="hide-s">Discord</th>{% endif %}</tr></thead>
+<tbody>{% for r in rows %}
+<tr{% if r.member == c.member %} class="me"{% endif %}>
+  <td><span class="row" style="flex-wrap:nowrap;gap:10px">{{ m.avatar(r.name, r.cls) }}<span>{{ m.who(r.name, r.cls) }}{% if r.main %}<br><small class="dim">alt of {{ guild.name(r.main) }}</small>{% elif r.alts %}<br><small class="dim">{{ r.alts }} alt{{ 's' if r.alts > 1 else '' }}</small>{% endif %}</span></span></td>
+  <td class="hide-s soft">{{ r.class or '' }}</td><td class="n">{{ r.level or '' }}</td><td class="soft">{{ r.rank_name or '' }}</td>
+  <td class="hide-s soft">{{ r.profs|join(', ') }}</td><td class="n hide-s">{{ r.raids or '' }}</td><td class="hide-s dim nowrap">{{ r.last_seen|ago }}</td>
+  {% if level >= OFFICER %}<td class="hide-s">{% if r.linked %}<span class="chip ok">linked</span>{% else %}<span class="chip">not linked</span>{% endif %}</td>{% endif %}
+</tr>{% endfor %}</tbody></table></div>
+{% if not rows %}{{ m.empty('users', 'Nobody matches', 'Change the filters above.') }}{% endif %}
+</section>
+{% endblock %}

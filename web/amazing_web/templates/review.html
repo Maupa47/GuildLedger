@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><a class="soft" href="/hall">{{ icon('left', 's') }} Hall of fame</a><h1>{{ year }} in review</h1></div><span class="grow"></span>{% for y in years %}<a class="chip{% if y == year %} gold{% endif %}" href="/review/{{ y }}">{{ y }}</a>{% endfor %}</div>
+<div class="story">
+  <section class="slide s1"><span class="lbl">The guild in {{ year }}</span><div class="huge" data-count="{{ guild_stats.nights }}">{{ guild_stats.nights }}</div><h2>raid nights together</h2>
+    <p class="soft">About {{ guild_stats.hours }} hours in raids, {{ guild_stats.kills }} bosses defeated, {{ guild_stats.epics }} epics handed out.</p></section>
+  {% if firsts %}<section class="slide s2"><span class="lbl">New on the wall</span><div class="huge">{{ firsts|length }}</div><h2>first kill{{ '' if firsts|length == 1 else 's' }}</h2>
+    <div class="row" style="justify-content:center">{% for f in firsts[:14] %}<span class="chip {{ 'gold' if f.me else '' }}">{{ icon('skull', 's') }}{{ f.boss }}</span>{% endfor %}</div>
+    <p class="soft">Gold: you were in the raid.</p></section>{% endif %}
+  <section class="slide s3"><span class="lbl">You</span>{% if me.nights %}<div class="huge">{{ me.nights }}</div><h2>raid nights with you in them</h2>
+    <p class="soft">That is {{ me.share }}% of all guild raids{% if me.place %}: place {{ me.place }} of {{ me.of }} raiders{% endif %}. You saw {{ me.kills }} bosses fall{% if me.favourite %}, most often in <b>{{ me.favourite[0] }}</b> ({{ me.favourite[1] }} nights){% endif %}.</p>
+    {% else %}<h2>No raid night with you on record in {{ year }}</h2><p class="soft">Sign up and next year's page looks different.</p><a class="btn primary" href="/raids/signup">Sign up for raids</a>{% endif %}</section>
+  {% if me.nights %}<section class="slide s4"><span class="lbl">Your points</span><div class="row" style="justify-content:center;gap:40px"><div><div class="huge st-W">+{{ me.earned|pts }}</div><h2>earned</h2></div><div><div class="huge st-N">−{{ me.spent|pts }}</div><h2>spent</h2></div></div>
+    {% if me.loot %}<p class="soft">{{ me.loot_n }} epic{{ '' if me.loot_n == 1 else 's' }} went to you:</p><div class="row" style="justify-content:center">{% for l in me.loot %}{{ m.item(l.item_id, l.item_name, l.quality) }}{% endfor %}</div>{% endif %}
+    {% if me.orders %}<p class="soft">And you crafted {{ me.orders }} order{{ '' if me.orders == 1 else 's' }} for guild mates.</p>{% endif %}</section>{% endif %}
+  <section class="slide s5"><span class="lbl">Always there</span><h2>The most raid nights of {{ year }}</h2>
+    <ol class="podium" style="max-width:420px;margin:14px auto 0;text-align:left">{% for name, cls, n in guild_stats.top %}<li class="p{{ loop.index }}"><span class="rank">{{ loop.index }}</span>{{ m.avatar(name, cls) }}<span class="grow">{{ m.who(name, cls) }}</span><b class="num">{{ n }}</b><small class="dim">nights</small></li>{% endfor %}</ol>
+    <p class="soft" style="margin-top:14px">{{ guild_stats.joined }} members joined this year{% if guild_stats.pictures %}, and {{ guild_stats.pictures }} pictures landed in the <a href="/gallery">gallery</a>{% endif %}.</p></section>
+</div>
+<script src="/static/js/hero.js?v={{ static_v }}" defer></script>
+{% endblock %}

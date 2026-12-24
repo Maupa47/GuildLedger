@@ -1,0 +1,32 @@
+# Settings of the guild website. On the server: /etc/guildledger/web.toml (mode 600, owner guildledger).
+# tools/deploy-web.ps1 -FirstTime writes this file from your answers; later runs leave it alone.
+# Never commit a filled-in copy: it holds two secrets.
+
+base_url = "https://amazing-forever.com"      # no slash at the end; Discord's redirect is <base_url>/auth/discord/callback
+host = "127.0.0.1"                            # the website listens only on the server itself; Caddy passes visitors on
+port = 8137
+
+archive_db = "/var/lib/guildledger/guildledger.db"   # the bot's archive: the website only reads it
+web_db = "/var/lib/guildledger/web.db"               # the website's own data
+files_dir = "/var/lib/guildledger/web-files"         # gallery pictures and the public page's picture
+catalog_dir = "/opt/guildledger/web-src/shared/catalog"
+
+guild_name = "Amazing"
+guild_slug = "amazing"            # the guild's name in Blizzard's addresses
+region = "eu"
+timezone = "Europe/Paris"         # the game server's clock: raid times are in it
+raid_start = "20:00"              # usual raid start (Admin > Texts can change it)
+
+admins = []                       # Discord user ids (numbers) of the site's admins, e.g. [123456789012345678]
+officer_max_rank = 3              # guild ranks 0..3 are officers on the website
+gallery_cap_mb = 2000             # how much room the gallery may take on the server's disk
+demo_login = false                # test sign-ins on made-up data: never true on the real site
+
+[discord]
+client_id = ""                    # Discord Developer Portal > the bot's application > OAuth2 > Client ID
+client_secret = ""                # ... > Client Secret (not the bot token)
+invite = ""                       # an invite link for the public page's "Join us" (optional)
+
+[blizzard]
+client_id = ""                    # develop.battle.net > API Access > the client "Amazing Forever Guild Website"
+client_secret = ""

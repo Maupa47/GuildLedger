@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>Notifications</h1><span class="grow"></span><a class="btn sm ghost" href="/me#notify">What I get</a></div>
+{% if not on('dm_notifications') %}{{ m.waits("Notifications stay here in the bell for now. Sending them as a Discord message comes with the bot round.") }}<br>{% endif %}
+<section class="card flush">
+{% if rows %}<ul class="list">{% for n in rows %}
+  <li class="{{ '' if n.read else 'unread' }}"><span class="feed-ico">{{ icon({'roster': 'sword', 'seat': 'sword', 'answer': 'clock', 'order': 'hammer', 'approval': 'shield', 'bank': 'vault'}.get(n.kind, 'bell'), 's') }}</span>
+    <span class="grow">{% if n.url %}<a href="{{ n.url }}"><b>{{ n.title }}</b></a>{% else %}<b>{{ n.title }}</b>{% endif %}{% if n.text %}<br><span class="soft">{{ n.text }}</span>{% endif %}</span>
+    <small class="dim nowrap">{{ n.at|ago }}</small></li>{% endfor %}</ul>
+{% else %}{{ m.empty('bell', 'Nothing yet', 'When the raid week is published or your seat changes, it shows here.') }}{% endif %}
+</section>
+{% endblock %}

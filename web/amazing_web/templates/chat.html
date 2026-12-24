@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><a class="soft" href="/officer">{{ icon('left', 's') }} Officers</a><h1>Chat archive</h1></div><p>The guild's in-game chat as the collectors recorded it. Officers only.</p></div>
+<form method="get" class="row" style="margin-bottom:14px"><select name="stream" style="width:auto" aria-label="Channel"><option value="">All channels</option>{% for s in streams %}<option value="{{ s }}"{% if stream == s %} selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}</select>
+  <input type="search" name="q" value="{{ q }}" placeholder="Search text or name…" style="flex:1 1 180px" aria-label="Search"><input type="date" name="day" value="{{ day }}" style="width:auto" aria-label="Up to this day"><button class="btn primary">{{ icon('search') }}Show</button></form>
+{% if older %}<p class="center"><a class="btn sm" href="?stream={{ stream }}&q={{ q|urlencode }}&before={{ older }}">{{ icon('left', 's') }}Older</a></p>{% endif %}
+{% for day_name, rows in groups.items() %}<h3 class="lbl" style="margin:16px 0 6px">{{ day_name }}</h3><section class="card chatlog">{% for r in rows %}<div class="line{% if r.stream == 'officer' %} off{% endif %}"><time datetime="">{{ r.ts_utc|when('t') }}</time> <b class="cc c-{{ cls.get(r.author, '') }}">{{ r.author }}</b>{% if r.stream != 'guild' %} <small class="chip">{{ r.stream }}</small>{% endif %}{% if r.from_discord %} <small class="chip info">Discord</small>{% endif %} <span>{{ r.text }}</span></div>{% endfor %}</section>
+{% else %}<section class="card">{{ m.empty('chat', 'No lines match') }}</section>{% endfor %}
+{% endblock %}

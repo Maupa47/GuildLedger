@@ -1,0 +1,155 @@
+# The guild website: specification and build plan
+
+Decided by the admin on 2026-12-24 (concept "Guild website concept", all 22 decisions as recommended; the rows are in
+`DECISIONS.md`). This file says what the website is, how it is built and what waits for the bot, companion and addon
+rounds. Code: `web/`. Guides: `docs/web/`.
+
+## 1. What it is
+
+A members' website at `https://amazing-forever.com` that shows what the addon and the bot already collect, and lets
+members do the things that need no game client: sign up for raids, look up crafters, read guides, share pictures.
+It runs on the bot's server as a second service and **only reads** the bot's archive. Everything the website itself
+stores lies in its own database.
+
+## 2. Shape
+
+| Part | Choice | Why |
+|---|---|---|
+| Server | Python 3.11+, Starlette, Jinja2 templates, uvicorn | same language as bot and companion; no build step on deploy |
+| Browser | plain CSS and small JavaScript modules, no framework, no bundler | nothing to compile; works without JavaScript for reading |
+| Archive | the bot's SQLite file, opened read-only (`mode=ro`) | the website can never damage the archive |
+| Own data | `web.db` (SQLite, WAL) beside the archive | sign-ins, drafts, guides, gallery, settings |
+| Settings | `/etc/guildledger/web.toml` (never the bot's `config.toml`) | rule 8 |
+| Service | systemd `guildledger-web`, user `guildledger`, `127.0.0.1:8137`; Caddy passes the domain on | no new open port |
+| Code on the server | `/opt/guildledger/web-src` and its own venv `/opt/guildledger/web-venv` | the bot's deploy replaces `/opt/guildledger/src` and must not take the website with it |
+| Files | uploads in `/var/lib/guildledger/web-files/` | pictures with real names never enter the repository |
+| Backup | `guildledger-web-backup.timer`, daily, `web.db` only | the gallery's pictures are not in it |
+
+The concept named SvelteKit for the browser side. The build uses server-rendered pages instead: one language, no Node
+on the server, a deploy is "copy and restart". The look and the features do not change.
+
+## 3. Access levels
+
+| Level | Who | How the site knows |
+|---|---|---|
+| 0 Public | anyone | not signed in |
+| 1 Guest | approved raid guest | bot table `guests`, or granted on the site by an officer |
+| 2 Member | Discord member who named a character, not yet linked in game | bot table `claims` |
+| 3 Verified | linked character that is in the guild | bot tables `links` + `members.in_guild` |
+| 4 Raid lead | verified and named as raid lead | `web.db` `roles` (later also the hub's leads) |
+| 5 Officer | a linked character of guild rank 0 to `officer_max_rank` (3) | `members.rank_index` |
+| 6 Admin | Discord ids in `web.toml` `admins` | settings file |
+
+Sign-in: "Sign in with Discord" (OAuth2, scope `identify`) or a one-time link (`/auth/link/<token>`, 15 minutes, one
+use; made by `python -m amazing_web link <discord id>` now and by the bot in the bot round). A session lasts 30 days
+and is renewed while used. Cookies: `HttpOnly`, `Secure`, `SameSite=Lax`. Every form carries a CSRF token.
+
+## 4. Pages
+
+Public: `/` (landing: picture, crest, boss progress without names, how to join), `/join` (application form), `/privacy`.
+
+Signed in (level in brackets):
+- `/home` (1) now: next raid and my seat, my points, sign-up state, feed, polls, notices.
+- `/roster` (3), `/c/<name>` (3; guests see their own): characters, picture and gear from Blizzard, professions, points, loot, raids, alts, badges.
+- `/raids` (1) this week and the next: published plan, my seat and answer; `/raids/signup` (1) the sign-up; `/raids/history`, `/raids/<id>` (3); `/raids/builder` (4) roster builder with the planner and live weights.
+- `/loot` (1 own balance, 3 all) standings; `/loot/history` (3); `/loot/wishlist` (3); `/items`, `/item/<id>` (1) item database with sources, crafters, bank stock, winners.
+- `/crafts` (3) who crafts what; `/crafts/orders` (3) craft orders.
+- `/bank` (3) tabs and gold; `/bank/log` (5).
+- `/calendar` (1) raids and events; one-button calendar feed (`/calendar/<key>.ics`).
+- `/feed` (3) guild feed. `/guides`, `/guides/<slug>` (1) guides; editing (4).
+- `/gallery` (3) pictures and video links. `/hall` (3) hall of fame and badges. `/polls` (3). `/review/<year>` (3).
+- `/discord` (3) who is online, announcements, mirrored channels (filled by the bot round).
+- Search: the magnifier or Ctrl+K (1; `/api/search`). `/me` (1) look, language, notifications, privacy, sessions. `/notifications` (1).
+- `/officer` (5) cockpit: applications, guests, sign-up coverage, link state, inactive members, collectors, addon errors, notes; `/officer/chat` (5) the in-game chat archive.
+- `/admin` (6) switches, landing picture and texts, roles, one-time links, Blizzard check, audit log.
+
+## 5. Data the website owns (`web.db`)
+
+`users` (Discord id, name, avatar, look, colours, privacy, birthday, notification choices, calendar key), `sessions`
+(only the token's hash), `login_links` (hash, one use), `oauth_states`, `roles` (raid lead, website guest),
+`settings` (switches, texts, the landing picture), `audit`, `signups` (website sign-ups, the hub's `rec` format),
+`plans` (a draft and a published week, the hub's plan format), `answers`, `events` and `event_rsvp` (calendar),
+`orders` (craft orders), `bank_requests`, `wishes` (website wishlist changes), `guides`, `guide_history`, `media` and
+`media_likes` (gallery), `polls`, `poll_votes`, `notices`, `notifications` (the bell), `applications`, `notes`
+(officer notes), `awards`, `blizzard_cache`, and for the bot round `discord_presence`, `discord_channels`,
+`discord_messages` and `outbox` (changes waiting for the game or Discord).
+
+Formats that also exist in the game (`signups.rec`, `plans.plan`) are stored as the hub writes them and as the bot
+archives them (`shared/schema.md` 8, "Sign-up format" and the `plan` row), so the later rounds can pass them on
+without translation.
+
+## 6. Who owns what, and what waits
+
+The game stays the source for roster, bank, loot, points and attendance. The website is the source for guides,
+gallery, polls, calendar events, craft orders and applications. Sign-ups and raid plans exist on both sides: the
+newer one counts (`at`, then `rev`).
+
+Until the later rounds are built, the website cannot send anything into the game or into Discord. Each of these
+sits behind a switch in `/admin` and says so on the page:
+
+| Switch | Off (now) | Needs |
+|---|---|---|
+| `signup_to_game` | a website sign-up shows on the website and in the builder only | companion writes the drop box; hub reads it (addon round) |
+| `plan_to_game` | a website-published week shows on the website only | same |
+| `discord_mirror` | the Discord page shows a notice | bot fills `discord_presence`, `discord_messages` (bot round) |
+| `discord_write` | no write box | bot posts through a webhook (bot round) |
+| `dm_notifications` | notifications stay in the site's bell | bot sends the DMs (bot round) |
+| `raid_channels` | none | bot makes channels, roles, events (bot round) |
+| `blizzard` | pictures and gear hidden | the key in `web.toml`; first contact on the server |
+| `auctions` | page hidden | checked Blizzard auction data |
+| `gallery_upload`, `polls`, `orders`, `applications` | on | nothing |
+
+## 7. Blizzard
+
+`blizzard.py` asks `oauth.battle.net` for a token and reads, with namespace `profile-forever-eu`: the character
+(`/profile/wow/character/<name>[-<surname>]`), `/equipment`, `/character-media`; and the guild roster. Answers are
+kept in `blizzard_cache` (6 hours; a failed call is kept 30 minutes). Nothing about these answers was measured from
+the build machine (its network cannot reach Blizzard): parsing is tolerant, and `/admin/blizzard` shows the raw
+answer of a test call so the first contact on the server can be checked and the parser corrected.
+
+## 8. Looks
+
+Two looks, as in the hub: **Classic** (leather, parchment, gold; default) and **Modern** (flat, dark). Colours are CSS
+variables on `<html data-look>`. Modern takes a base and an accent colour of the member's choice, worked out as the
+hub does (`UI/Style/ModernColours.lua` `Tint.Tokens`, mirrored in `looks.py`, tested on the same cases). Fonts: IBM
+Plex Sans and Mono (the hub's). Phone first: a bottom bar on small screens, a side rail on wide ones.
+
+## 9. Rules kept
+
+- Rule 8: tests and the demo use synthetic data (`amazing_web.demo`). Pictures with names live on the server only.
+- The website never reads `bot/config.toml` or `companion/config.toml`.
+- Nothing here changes a saved key, a schema number or a message format (rule 6). The later rounds do, with decisions.
+- The in-game chat archive is for officers only.
+- No copied guide text: guides are our own words, videos are embedded from their host, other sites are link cards.
+
+## 10. Later rounds (instruction files)
+
+- `docs/dev/WEB_ROUND_BOT.md`: sign-in links and link reminders from the bot, notifications as Discord messages,
+  Discord presence and channels on the website, a channel, voice room, role and event per raid, the guest route,
+  the upload door for members' companions.
+- `docs/dev/WEB_ROUND_ADDON.md`: the drop box in our own format, what the hub takes from it (website sign-ups,
+  plans, wishes), new upload rows (calendar, craft orders, bank requests, polls, notices), the in-game checks.
+
+## 11. Tests
+
+`python -m pytest web/tests -q`: Starlette's test client on a synthetic guild (`amazing_web/demo.py`, built with the
+bot's and the companion's own table definitions). Every page is requested at every access level; forms are posted;
+the planner must be the repository's (`tools/roster-sim/solver.py`), and Modern's colours are compared with the
+numbers the hub's `ModernColours.lua` gives (run under Lua). CI runs them with the other four test folders.
+In-game and on-server checks: `docs/dev/checks/web.md`.
+
+## 12. In the concept, not in this build
+
+Named in the concept and left out here, each for a later round or a decision of its own:
+
+| Left out | Why |
+|---|---|
+| Push notifications to the phone | the bell and (bot round) Discord messages cover it; push needs keys and a subscription store |
+| 3D character model | the concept's own "later experiment" (decision 12) |
+| Auction prices | Blizzard's auction data for Forever is unmeasured; the switch exists, the page does not |
+| Roster, rank and level read from Blizzard | the archive already has them from the game; Blizzard is used for picture and gear only |
+| Gallery import from a Discord channel | bot round |
+| Availability heat map, raid briefing with "read" ticks, "what I still need", class corner | not built; the sign-up coverage in Officers and the wishlist cover the daily need |
+| Officers award or charge points on the website | decision 4: show only, until the route into the game has proven itself |
+| The reminder one hour before a raid | one reminder, a day before, in the bell; the one-hour one belongs to the Discord messages |
+| The hub's seven languages | English only; texts are not yet in a translation table |

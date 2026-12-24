@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% import "_feed.html" as fd with context %}
+{% block content %}
+<div class="page-head"><h1>Guild feed</h1><span class="grow"></span><form method="get" class="row"><input type="hidden" name="kind" value="{{ kind }}"><select name="days" data-auto style="width:auto" aria-label="How far back">{% for d, l in [(7, 'A week'), (30, 'A month'), (90, 'Three months'), (365, 'A year')] %}<option value="{{ d }}"{% if days == d %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></form>
+  <p>Who joined, who was promoted, first kills, epics won, new pictures and guides. Members can keep themselves out of it in their settings.</p></div>
+<nav class="tabs">{% for k, l in [('', 'Everything'), ('roster', 'Roster'), ('raids', 'First kills'), ('loot', 'Loot')] %}<a href="?kind={{ k }}&days={{ days }}"{% if kind == k %} aria-current="page"{% endif %}>{{ l }}</a>{% endfor %}</nav>
+{% for day, rows in groups.items() %}<h3 class="lbl" style="margin:18px 0 8px">{{ day }}</h3><section class="card flush"><ul class="list feed">{% for e in rows %}{{ fd.line(e) }}{% endfor %}</ul></section>
+{% else %}<section class="card">{{ m.empty('activity', 'Nothing in this time') }}</section>{% endfor %}
+{% endblock %}

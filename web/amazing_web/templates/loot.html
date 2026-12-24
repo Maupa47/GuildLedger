@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>Points</h1><span class="grow"></span>{% if level >= VERIFIED %}<a class="btn" href="/loot/wishlist">{{ icon('star') }}My wishlist</a>{% endif %}<a class="btn ghost" href="/guides/loot-rules">{{ icon('book') }}The rules</a></div>
+<nav class="tabs"><a href="/loot" aria-current="page">Standings</a>{% if level >= VERIFIED %}<a href="/loot/history">Loot history</a><a href="/loot/wishlist">Wishlist</a>{% endif %}<a href="/items">Items</a></nav>
+<div class="cols">
+<section class="card flush">{% if rows %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="n">#</th><th>Player</th><th>Points</th><th class="n hide-s">Earned</th><th class="n hide-s">Spent</th><th class="n hide-s">Raids</th></tr></thead><tbody>
+  {% for r in rows %}<tr{% if mine and r.member == mine.member %} class="me"{% endif %}><td class="n dim">{{ loop.index }}</td><td>{{ m.who(r.name, r.cls) }}</td>
+    <td style="min-width:150px"><div class="row" style="flex-wrap:nowrap"><b class="num" style="min-width:34px">{{ r.current|pts }}</b><div class="bar grow"><i style="width:{{ [0, [100, ((r.current or 0) / 90 * 100)|round|int]|min]|max }}%"></i></div></div></td>
+    <td class="n hide-s soft">{{ r.earned|pts }}</td><td class="n hide-s soft">{{ r.spent|pts }}</td><td class="n hide-s soft">{{ r.raids or '' }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}{{ m.empty('gem', 'No points yet', 'They start with the first raid.') }}{% endif %}</section>
+<div class="stack">
+  <section class="card"><h2>How it works</h2><ul class="prose" style="padding-left:1.2em;margin:0">
+    <li><b>10</b> points per boss, <b>20</b> per raid night.</li><li>Start <b>30</b>, at most <b>90</b>, lowest <b>-30</b> (guests 0).</li>
+    <li>Every item costs <b>30</b> (off spec <b>20</b>).</li><li>Main spec before off spec, then the <b>higher roll</b>; points decide only between equal rolls.</li>
+    <li>All your characters share one balance.</li></ul></section>
+  {% if log %}<section class="card"><h2>Your last entries</h2><ul class="list">{% for p in log %}<li><span class="grow">{{ p.reason or p.kind }}<br><small class="dim">{{ p.ts_utc|when('s') }}</small></span><b class="{{ 'st-W' if p.delta > 0 else 'st-N' }}">{{ '%+g'|format(p.delta) }}</b></li>{% endfor %}</ul></section>{% endif %}
+</div></div>
+{% endblock %}

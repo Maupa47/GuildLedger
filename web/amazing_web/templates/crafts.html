@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>Crafts</h1><span class="grow"></span>{% if on('orders') %}<a class="btn" href="/crafts/orders">{{ icon('hammer') }}Craft orders</a>{% endif %}
+  <p>Who in the guild can craft what. Recipes are read when a member opens the profession window with the addon.</p></div>
+<form method="get" class="row" style="margin-bottom:14px"><input type="search" name="q" value="{{ q }}" placeholder="Search a recipe, e.g. bag, potion, sword…" style="flex:1" aria-label="Recipe">
+  {% if prof %}<input type="hidden" name="prof" value="{{ prof }}">{% endif %}<button class="btn primary">{{ icon('search') }}Search</button>{% if searching %}<a class="btn ghost" href="/crafts">Clear</a>{% endif %}</form>
+<div class="row" style="margin-bottom:16px">{% for p in profs %}<a class="chip{% if prof == p.name %} gold{% endif %}" href="?prof={{ p.name|urlencode }}">{{ p.name }} · {{ p.crafters|length }}</a>{% endfor %}</div>
+{% if not searching %}
+<div class="grid g3">{% for p in profs %}<section class="card"><div class="card-head"><h2>{{ p.name }}</h2><a href="?prof={{ p.name|urlencode }}">{{ p.recipes|length }} recipes {{ icon('right', 's') }}</a></div>
+  <ul class="list">{% for cr in p.crafters|sort(attribute='skill', reverse=True) %}{% if loop.index <= 6 %}<li><span class="grow">{{ m.who(cr.who, cr.cls) }}</span><span class="soft">{{ cr.skill or '?' }}</span><a class="chip" href="?who={{ cr.member|urlencode }}&prof={{ p.name|urlencode }}">{{ cr.recipes|length }}</a></li>{% endif %}{% endfor %}</ul>
+  {% if p.crafters|length > 6 %}<p class="help">and {{ p.crafters|length - 6 }} more</p>{% endif %}</section>{% endfor %}</div>
+{% if not profs %}<section class="card">{{ m.empty('hammer', 'No professions known yet', 'They appear after members open their profession window in game and an officer uploads.') }}</section>{% endif %}
+{% else %}
+<p class="soft">{{ total }} recipe{{ '' if total == 1 else 's' }}{% if who %} known by <b>{{ who_name }}</b>{% endif %}{% if prof %} in {{ prof }}{% endif %}{% if total > 300 %} (the first 300 are shown){% endif %}</p>
+<section class="card flush">{% if rows %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Recipe</th><th class="hide-s">Materials</th><th>Who</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{% if r.item %}{{ m.item(r.item, r.name) }}{% else %}<b>{{ r.name }}</b>{% endif %}<br><small class="dim">{{ r.prof }}{% if r.learn %} · skill {{ r.learn }}{% endif %}</small></td>
+  <td class="hide-s soft">{% for mid, n in r.mats %}{{ m.item(mid) }} ×{{ n }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+  <td>{% for p in r.people[:5] %}{{ m.who(p.who, p.cls) }}{% if not loop.last %}, {% endif %}{% endfor %}{% if r.people|length > 5 %} <small class="dim">+{{ r.people|length - 5 }}</small>{% endif %}</td>
+  <td>{% if on('orders') %}<a class="btn sm ghost" href="/crafts/orders?spell={{ r.spell }}">Order</a>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ m.empty('hammer', 'Nobody knows a recipe like that', 'Try another word, or look at what is missing below.') }}{% endif %}</section>
+{% if missing %}<section class="card" style="margin-top:16px"><h2>Nobody knows these yet</h2><p class="soft">The highest {{ prof }} recipes no member has: worth hunting.</p>
+  <div class="row">{% for r in missing %}{% if r.item %}{{ m.item(r.item, r.name) }}{% else %}<span>{{ r.name }}</span>{% endif %}<small class="dim">{{ r.learn or '' }}</small>{% endfor %}</div></section>{% endif %}
+{% endif %}
+{% endblock %}
