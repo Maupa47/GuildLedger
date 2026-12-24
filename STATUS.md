@@ -13,7 +13,7 @@ Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OP
 | Code | `main` on GitHub `Maupa47/GuildLedger` (public); CI runs every test on push | 0.11.0 (PRs #22 and #23 merged 2026-12-15); tag `pre-cleanup` marks 0.9.6 |
 | **Part 2: collection system** | | |
 | Bot | the VPS (`<server>` = `[deploy] ssh` in `bot\config.toml`), systemd `guildledger-bot` | 0.11.0 (deployed by the admin, 2026-12-15) |
-| Companion release | GitHub release (officers' companions update from it) | `v0.11.0` |
+| Companion release | GitHub release (officers' companions update from it) | `v0.13.0` (2026-12-24; the program is the same as 0.11.0) |
 | Collectors | the admin; two officers to invite | officers: `/collector invite` not done yet |
 | Backups | VPS, daily 04:30, 14 days | restore check passed 2026-11-12 |
 | Monitoring | `#gl-ops` | **off**: `[ops] webhook` empty (docs/collection/ADMIN.md section 5) |
@@ -36,15 +36,15 @@ bot then holds chat 60 s before posting.
    the way and by the admin are fixed, the sign-up's answers have colours; round V1 passed in game 2026-12-24;
    they go out with 0.13.0.
 
-6. **0.13.0 is on CurseForge** (admin, said 2026-12-24); still to do: merge the pull request of the branch, deploy the bot,
-   then the GitHub release `v0.13.0` (tag) for the companions. Open questions: `docs/dev/QUESTIONS.md` 17 to 24. (Package and changelog ready 2026-12-16; branch `feature/notes-december`; the December notes, admin, 2026-12-15): three names to raid with, hours
+6. **0.13.0 is on CurseForge** (admin, said 2026-12-24); GitHub release `v0.13.0` published 2026-12-24 (after a fix of
+   eight lint warnings, no change in behaviour). Still to do: merge pull request #27, deploy the bot. Open questions: `docs/dev/QUESTIONS.md` 17 to 24. (Package and changelog ready 2026-12-16; branch `feature/notes-december`; the December notes, admin, 2026-12-15): three names to raid with, hours
    10:00 to 09:00, raid loot page and drop list, alt tags, login window, raid addons and look for officers, Modern's
    colours, the bot's raid posts; since 2026-12-16 points that no longer overwrite each other, officers correct sign-ups, competitive or
    relaxed, the draft by hand (OPEN.md section 13); since 2026-12-20 the highest roll wins, everybody sees the rolls, the
    calendar starts on Monday (OPEN.md section 14, round LR; the package must be built again). **All officers update together.** The short round of five
    checks passed (admin, 2026-12-16); all its in-game rounds, ND, V1, OF, PS, LR and the two-version round RX, passed
-   on 2026-12-24 (RX only in the admin's general answer). Order left: merge, deploy
-   the bot, tag `v0.13.0`; DR (docs/dev/checks/discord.md) after the bot is deployed.
+   on 2026-12-24 (RX only in the admin's general answer). Left: merge, deploy
+   the bot; DR (docs/dev/checks/discord.md) after the bot is deployed.
 
 ## Known limits
 

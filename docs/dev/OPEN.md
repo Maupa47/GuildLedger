@@ -70,7 +70,7 @@ The full sheet, open and answered: [QUESTIONS.md](QUESTIONS.md).
 
 ## 7. Releasing
 
-0.13.0 is on CurseForge (admin, said 2026-12-24); the bot and the GitHub release `v0.13.0` are not done yet. Its rounds ND, V1 and RX passed on 2026-12-24 with all the addon's
+0.13.0 is on CurseForge (admin, said 2026-12-24); the GitHub release `v0.13.0` too (2026-12-24); the bot is not deployed yet. Its rounds ND, V1 and RX passed on 2026-12-24 with all the addon's
 rounds (RX, a 0.11.0 client beside 0.13.0, only in the admin's general answer, not reported as its own run). The order: merge; deploy the bot
 (`tools/deploy.ps1`); push the tag (the officers' companions then update themselves: never before the bot is
 deployed); upload the Pack zip to CurseForge. Details: the skill `release-pack`.
