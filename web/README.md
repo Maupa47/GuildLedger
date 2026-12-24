@@ -10,15 +10,15 @@ Its settings are `/etc/guildledger/web.toml`; it never opens the bot's or the co
 ## Try it without the game, Discord or the server
 
 ```
-pip install -e web pytest lupa "discord.py>=2.4,<3"     # once
-cd web
-python -m amazing_web demo ../.demo-site                # a made-up guild; http://127.0.0.1:8137
+pip install -e web "discord.py>=2.4,<3"                 # once, in the repository's folder
+python -m amazing_web demo .demo-site                   # a made-up guild; http://127.0.0.1:8137
 ```
 
 The sign-in page then offers test sign-ins (admin, officer, raid lead, member, guest, stranger). Everything in the
-demo is invented (`amazing_web/demo.py`): no real name, chat line or picture (CLAUDE.md rule 8). The demo needs the
-repository's `bot/` and `companion/` folders beside `web/` (it builds the archive with their table definitions); run
-from a checkout as above, `PYTHONPATH=.:../bot:../companion` if they are not installed.
+demo is invented (`amazing_web/demo.py`): no real name, chat line or picture (CLAUDE.md rule 8). The demo borrows the
+table definitions of the repository's `bot/` and `companion/` folders beside `web/` (it finds them by itself in a
+checkout; the bot's code needs `discord.py`, hence the install line). Stop it with Ctrl+C; run the line again for a
+fresh guild. The tests also need `pytest` and `lupa`.
 
 ## Tests
 

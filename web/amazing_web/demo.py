@@ -40,7 +40,18 @@ CHAT = ["Anyone for a dungeon run tonight?", "Thanks for the enchant!", "Raid in
         "World buff in ten minutes."]
 
 
+def _checkout_paths() -> None:
+    """In a checkout the bot and the companion lie beside `web/`: the demo borrows their table definitions."""
+    import sys
+    root = Path(__file__).resolve().parents[2]
+    for name in ("bot", "companion"):
+        folder = root / name
+        if folder.is_dir() and str(folder) not in sys.path:
+            sys.path.insert(0, str(folder))
+
+
 def _archive(path: str) -> sqlite3.Connection:
+    _checkout_paths()
     from guildledger import beacons, hubdata
     from guildledger import loot as cloot
     from guildledger import store as cstore
