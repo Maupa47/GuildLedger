@@ -105,13 +105,18 @@ fi
 say "Caddy"
 CADDYFILE=/etc/caddy/Caddyfile
 [[ -n "$DOMAIN" ]] || DOMAIN="$("$APP/web-venv/bin/python" -c 'import sys,tomllib,urllib.parse as u; print(u.urlparse(tomllib.load(open(sys.argv[1],"rb")).get("base_url","")).hostname or "")' "$ETC/web.toml")"
+OLD_PAGE=0   # 1 = the website runs, but visitors still get the old page
 show_block() {
+  OLD_PAGE=1
   echo "  $DOMAIN {"
   echo "      encode zstd gzip"
   echo "      request_body {"
   echo "          max_size 40MB"
   echo "      }"
   echo "      reverse_proxy 127.0.0.1:$PORT"
+  echo "      header {"
+  echo "          -Server"
+  echo "      }"
   echo "  }"
 }
 if [[ -z "$DOMAIN" || "$DOMAIN" == "127.0.0.1" || "$DOMAIN" == "localhost" ]]; then
@@ -150,4 +155,8 @@ fi
 
 say "room on the disk"
 df -h "$DATA" | tail -1 | awk '{print "  " $4 " free of " $2 " (the gallery may take what gallery_cap_mb in web.toml allows)"}'
+if ((OLD_PAGE)); then
+  warn "installed and running, but $DOMAIN still shows the old page (see the Caddy lines above)"
+  exit 5
+fi
 say "done"

@@ -17,6 +17,9 @@ BODY = """\tencode zstd gzip
 \t\tmax_size 40MB
 \t}}
 \treverse_proxy {upstream}
+\theader {{
+\t\t-Server
+\t}}
 """
 
 
@@ -62,6 +65,24 @@ def _hosts(header: str) -> set[str]:
 
 
 BUSY = re.compile(r"^\s*(reverse_proxy|php_fastcgi|handle|handle_path|route|redir|respond)\b", re.M)
+ON_ERROR = re.compile(r"^[ \t]*handle_errors\b[^\n{]*\{[ \t]*$", re.M)
+
+
+def _busy(inner: str) -> bool:
+    """Does the site do more than serve files? What it does only on an error (`handle_errors { ... }`, such as
+    sending a missing page back to the start) belongs to the file server and does not count."""
+    plain, i = [], 0
+    for m in ON_ERROR.finditer(inner):
+        if m.start() < i:
+            continue
+        depth, j = 1, m.end()
+        while j < len(inner) and depth:
+            depth += {"{": 1, "}": -1}.get(inner[j], 0)
+            j += 1
+        plain.append(inner[i:m.start()])
+        i = j
+    plain.append(inner[i:])
+    return bool(BUSY.search("".join(plain)))
 
 
 def rewrite(text: str, domain: str, upstream: str) -> tuple[str | None, str]:
@@ -78,7 +99,7 @@ def rewrite(text: str, domain: str, upstream: str) -> tuple[str | None, str]:
         rest = "\n".join(lines[1:])
         if re.search(r"^\s*reverse_proxy\s+" + re.escape(upstream) + r"\s*$", rest, re.M):
             return text, "already points at the website"
-        if BUSY.search(rest):
+        if _busy(rest):
             return None, f"the {domain} site does more than serve files; change it by hand"
         return f"{lines[0].strip()} {{\n{body}}}\n", "replaced the site's file server by the website"
     mine = [b for b in blocks if domain.lower() in _hosts(b[3])]
@@ -91,7 +112,7 @@ def rewrite(text: str, domain: str, upstream: str) -> tuple[str | None, str]:
     inner = text[open_at + 1:end - 1]
     if re.search(r"^\s*reverse_proxy\s+" + re.escape(upstream) + r"\s*$", inner, re.M):
         return text, "already points at the website"
-    if BUSY.search(inner):
+    if _busy(inner):
         return None, f"the {domain} block does more than serve files; change it by hand"
     return text[:open_at + 1] + "\n" + body + "}" + text[end:], "replaced the site's file server by the website"
 

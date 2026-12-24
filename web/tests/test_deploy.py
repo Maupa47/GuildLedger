@@ -34,12 +34,63 @@ other.example {
 def test_the_guilds_file_server_becomes_the_website_and_the_rest_stays():
     new, what = caddy.rewrite(STATIC, "amazing-forever.com", UP)
     assert "replaced" in what
-    assert "amazing-forever.com, www.amazing-forever.com {\n\tencode zstd gzip\n" in new and f"\treverse_proxy {UP}\n}}" in new
+    assert "amazing-forever.com, www.amazing-forever.com {\n\tencode zstd gzip\n" in new and f"\treverse_proxy {UP}\n\theader {{\n\t\t-Server\n\t}}\n}}" in new
     assert "/var/www/amazing" not in new and "max_size 40MB" in new
     assert "email admin@example.org" in new and "other.example {\n\treverse_proxy 127.0.0.1:9000\n}" in new
     assert caddy._blocks(new) is not None and len(caddy._blocks(new)) == 3
     again, what = caddy.rewrite(new, "amazing-forever.com", UP)                   # running the setup again changes nothing
     assert again == new and "already" in what
+
+
+# the shape of the guild's own file on the day of the first deploy: a redirect from www, the page with its own
+# headers (a policy that would forbid every script and form of the website) and a way back from a missing page
+WITH_HEADERS = """www.amazing-forever.com {
+        redir https://amazing-forever.com{uri} permanent
+}
+
+amazing-forever.com {
+        root * /var/www/amazing
+        encode zstd gzip
+        file_server
+        header {
+                Strict-Transport-Security "max-age=31536000"
+                X-Frame-Options "DENY"
+                Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; form-action 'none'"
+                -Server
+        }
+        @static path *.png *.webp *.jpg
+        header @static Cache-Control "public, max-age=86400"
+        handle_errors {
+                redir https://amazing-forever.com/
+        }
+}
+"""
+
+
+def test_a_file_server_with_headers_and_a_way_back_from_errors_is_still_a_file_server():
+    new, what = caddy.rewrite(WITH_HEADERS, "amazing-forever.com", UP)
+    assert "replaced" in what
+    assert new.startswith("www.amazing-forever.com {\n        redir https://amazing-forever.com{uri} permanent\n}\n")   # untouched
+    mine = new[new.index("\namazing-forever.com {"):]
+    assert f"reverse_proxy {UP}" in mine and "-Server" in mine
+    for gone in ("file_server", "/var/www/amazing", "Content-Security-Policy", "X-Frame-Options", "handle_errors", "@static"):
+        assert gone not in mine, gone                     # the website sends its own policy; the old one would block it
+    assert len(caddy._blocks(new)) == 2
+    assert caddy.rewrite(new, "amazing-forever.com", UP) == (new, "already points at the website")
+    # but a redirect or an answer outside the error handling still means: somebody routes here, hands off
+    for extra in ("\tredir /old /new\n", "\thandle_errors {\n\t\trespond 404\n\t}\n\thandle /api/* {\n\t\trespond 200\n\t}\n"):
+        text = "amazing-forever.com {\n\tfile_server\n" + extra + "}\n"
+        assert caddy.rewrite(text, "amazing-forever.com", UP)[0] is None, text
+    nested = "amazing-forever.com {\n\tfile_server\n\thandle_errors {\n\t\t@gone status 404\n\t\thandle @gone {\n\t\t\tredir /\n\t\t}\n\t}\n}\n"
+    assert "replaced" in caddy.rewrite(nested, "amazing-forever.com", UP)[1]
+
+
+def test_the_setup_says_when_the_old_page_is_still_shown():
+    sh = (DEPLOY / "setup-web.sh").read_text("utf-8")
+    assert "OLD_PAGE=1" in sh and "exit 5" in sh
+    assert sh.index("exit 5") < sh.rindex('say "done"')
+    ps = (DEPLOY.parents[1] / "tools" / "deploy-web.ps1").read_text("utf-8")
+    assert ps.index("$LASTEXITCODE -eq 5") < ps.index('Step "deployed:')
 
 
 def test_the_short_form_and_a_missing_site():
