@@ -88,8 +88,8 @@ instances (expected: nothing sent inside instances).
 ## Item and recipe database (0.9.4, 2026-12-08): checked in the docs, not yet in game
 
 What the game files hold: docs/dev/archive/DATABASE_AUDIT.md (history). The functions the database uses, as the
-forever branch's docs and Blizzard's own UI show them; **none of them measured in game yet** (to measure: B0-1 to B0-6
-in `docs/dev/checks/crafts.md`). Every one sits behind an existence check:
+forever branch's docs and Blizzard's own UI show them; **none of them measured in game yet** (B0-1 to B0-6 passed in game on 2026-12-24, but what they print was not
+written down: `docs/dev/archive/checks-done-2026.md`). Every one sits behind an existence check:
 
 | Name | State (not measured) |
 |---|---|

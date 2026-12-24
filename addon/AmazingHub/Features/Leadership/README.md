@@ -25,6 +25,6 @@ is only recorded).
 **Addons and look** (`PlayerSetup.lua`, admin, 2026-12-15): each client says in its member data (field `setup`, `shared/schema.md` 5b)
 whether DBM or BigWigs runs and which look it wears; no other addon is named. Officers see it here and on Raid night.
 
-**Checks**: Open: `docs/dev/checks/hub.md` (Hub round U3, the Leadership tab; ND-14, ND-15). `SMOKE_TEST.md` step 6. the original
+**Checks**: Passed (2026-12-24): `docs/dev/archive/checks-done-2026.md` (Hub round U3, the Leadership tab; ND-14, ND-15). `SMOKE_TEST.md` step 6. the original
 hub's own checks for these modules run in `test_hub.py` (several only with the developer addon, `DEV_ONLY`). Tests:
 `addon/tests/test_hub_leadership.py`.

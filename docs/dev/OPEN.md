@@ -94,8 +94,8 @@ had open and this file did not list:
 | What | Checks or where |
 |---|---|
 | 0.9.2: hub whispers open the hub's own box, member picker "I would like to raid with", tour fixes | P10-1 to P10-10 passed 2026-12-24 |
-| 0.9.5: closed nights, who is left out, data editor `/amzfix`, raids only for those seated, date order, short alt tag | C10 to C14 in `docs/dev/TEST_NOW.md` (not the community round's C10 to C14) |
-| 0.9.6: officers are ranks 0 to 3 | C15 in `docs/dev/TEST_NOW.md` |
+| 0.9.5: closed nights, who is left out, data editor `/amzfix`, raids only for those seated, date order, short alt tag | C10 to C14 in `docs/dev/TEST_NOW.md` (not the community round's C10 to C14): ok 2026-12-24 |
+| 0.9.6: officers are ranks 0 to 3 | C15 in `docs/dev/TEST_NOW.md`: ok 2026-12-24 |
 | Community round, the rest | C0 to C18 (checks/discord.md, "Community round 0.7.0"); section 3 lists C9, C13 to C18 |
 | Other addons in game | K-1 to K-7 passed 2026-12-24, except K-6's Discord half (section 3) |
 | Officers: `/collector invite` for the two officers (the bot needs *Manage Webhooks* in `#gl-ingest`) | ADMIN.md section 3 |
@@ -145,7 +145,7 @@ had open and this file did not list:
 |---|---|
 | The whole round passed 2026-12-24 | archive/checks-done-2026.md, LR |
 | The loot master's addon picks the winner: a loot master on 0.11.0 still gives items by points first | known limit; all officers update together |
-| The 20-point refusal: a test on the real answer path gives exactly "[Loot] Ann: not in this roll (20 points; needs 30)" with the old code when the loot master's addon reads the name without the surname and the points were kept under that short name; the new code lets the member roll. Not seen in game yet; a member floor saved as 0 would give the same line | LR-10 |
+| The 20-point refusal: a test on the real answer path gives exactly "[Loot] Ann: not in this roll (20 points; needs 30)" with the old code when the loot master's addon reads the name without the surname and the points were kept under that short name; the new code lets the member roll. Round LR passed on 2026-12-24 (the line itself was not reported); a member floor saved as 0 would give the same line | LR-10 |
 | A player outside the guild who shares a member's first name gets the member's floor (-30) | known limit |
 | Rolls typed with /roll are not in the live list (they have no echo) | known limit |
 | The list and the item card's rolls show only raids this PC was in; nothing is shared between PCs (admin's choice) | known limit |

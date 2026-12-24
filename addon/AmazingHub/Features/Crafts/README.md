@@ -18,8 +18,8 @@ item is, where it drops (seen by members and shared), what a trainer teaches.
 
 **Messages**: hub sync domain `drop` (which boss drops what: `shared/schema.md` 5); comm type `RC` (recipes).
 
-**Checks**: Open: `docs/dev/checks/crafts.md` (0.9.4 the item and recipe database). Passed:
-`docs/dev/archive/checks-done-2026.md`: Hub round H (H9 materials). `SMOKE_TEST.md` steps 8 and 15. Tests:
+**Checks**: Open: the Discord rows of 0.9.4 (B3-1, B3-2, B6-1, B6-2; `docs/dev/OPEN.md` section 3). Passed:
+`docs/dev/archive/checks-done-2026.md`: Hub round H (H9 materials), 0.9.4 the item and recipe database (2026-12-24). `SMOKE_TEST.md` steps 8 and 15. Tests:
 `addon/tests/test_hub_crafts.py`.
 
 The generated catalogues sit in `Data/` (`ItemCatalog`, `RecipeLearn`, `ItemSources`, `ProfCatalogForever`;

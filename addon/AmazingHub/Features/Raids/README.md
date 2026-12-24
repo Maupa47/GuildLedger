@@ -70,6 +70,6 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
 - A raid kept whole (`lock`) never reaches the solver: `Plan.ApplyLocks` marks its members busy that night and size
   beforehand, `Plan.Renumber` keeps its group number free, Propose puts it back as it was.
 
-**Checks**: Open: `docs/dev/checks/raids.md` (raid organisation O1 to O5, the raid evening O6, OF),
-`docs/dev/checks/discord.md` (Sign-up round 2, DR), `docs/dev/checks/hub.md` (ND). `SMOKE_TEST.md` steps 10 to 12. Tests: `addon/tests/test_hub_raids.py`, `test_hub_org_fix.py`.
+**Checks**: Open: `docs/dev/checks/discord.md` (Sign-up round 2, DR). Passed (2026-12-24): `docs/dev/archive/checks-done-2026.md`
+(raid organisation O1 to O5, the raid evening O6, OF, ND). `SMOKE_TEST.md` steps 10 to 12. Tests: `addon/tests/test_hub_raids.py`, `test_hub_org_fix.py`.
 The raid night's Invite button still uses the website link's stepper (`Features/Web/`, `docs/dev/OPEN.md`).

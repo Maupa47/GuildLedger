@@ -67,5 +67,5 @@ stay in the code (decision 5 of 2026-12-01).
   admin, 2026-12-15): from the loot window (`DropSeen.lua` calls `RaidDrops.FromWindow`) and the game's loot lines
   (`CHAT_MSG_LOOT`), one row per item. Shown in Loot > History > All drops and on Raid night's Loot page.
 
-**Checks**: Open: `docs/dev/checks/hub.md` (ND), `docs/dev/checks/loot.md` (L1, L2, L3, L5, PS, LR) and the raid evening (L6) in `docs/dev/checks/raids.md`.
+**Checks**: Passed (2026-12-24): `docs/dev/archive/checks-done-2026.md` (ND; L1, L2, L3, L5, PS, LR; the raid evening L6). Open: L5-8 and RE-20 in Discord (`docs/dev/OPEN.md` section 3).
 `SMOKE_TEST.md` steps 13 and 14. Tests: `addon/tests/test_hub_loot.py` (with `hub_loot_live.lua`), `test_hub_points_sync.py`.
