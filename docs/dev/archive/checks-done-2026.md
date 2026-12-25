@@ -1930,3 +1930,25 @@ second Discord account).
 
 Result: all passed (admin, 2026-12-25, on the live site after `.\tools\deploy-web.ps1`: "alright perfect it works
 and looks clean", then "i think i did all tests, everything passed"; the rows were not reported one by one).
+
+## Website W6: from the game onto the website (2026-12-25) — with the game and the hub as an officer
+
+The order in W69 matters: the bot must know the new rows before the companion sends them. An old bot throws them away, and the
+companion sends a row again only after it changed in the game.
+
+| # | Do | Expect |
+|---|---|---|
+| W69 | close the companion's window. PowerShell in the repository: `git pull`, then `.\tools\deploy.ps1` (the bot), then `.\tools\deploy-web.ps1` (the website), then start the companion again (`companion\start-companion.cmd`) | green lines from both; the companion's window starts without an error |
+| W70 | in the game, `/amazing`: make a calendar event (Guild > Calendar) and answer it, place a craft order (Crafts > Orders), ask the bank for an item (Bank > Requests), set a need (Bank > Needs), make a poll and vote (Guild > Polls), post a notice (Guild > Bulletin). Then `/reload` and wait 5 minutes | the companion's window shows a line "hub: … guild lists 6" or a higher number |
+| W71 | website > **Calendar**: click the event | it stands on its day at the right time; its box says "in the game" and shows your name in green |
+| W72 | website > Calendar, a week with published raids | each raid once, not a second time as an event |
+| W73 | website > **Crafts** > orders | below the website's own orders: "Asked in the game" with your order, who can craft it, no buttons |
+| W74 | website > **Bank** | "Requests from the game" with your request, "What the bank needs" with "… of …"; the first number is what the bank holds |
+| W75 | website > **Polls** | "Asked in the game": the question with counts; your answer is marked; no names |
+| W76 | website > **Home** | the notice under "From the officers", marked "from the game's bulletin" |
+| W77 | in the game: delete the event, cancel the order, close the poll, remove the notice; `/reload`, wait 5 minutes, look at the website again | event, order and notice are gone, the poll says "Closed" |
+| W78 | in the game: place an order for **one** crafter; `/reload`, 5 minutes; a third member opens the website's orders | the third member does not see it; you and that crafter do |
+| W79 | Admin > See the site as… > guest: Calendar and Home | the event and the notice from the game are not there |
+
+Result: all passed (admin, 2026-12-25, in his general answer "i think i did all tests, everything passed,", after this round
+was asked for; row by row nothing was said).

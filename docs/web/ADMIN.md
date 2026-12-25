@@ -94,8 +94,11 @@ order sent to one crafter shows only to the two.
 
 **Roster builder** (Raids > Roster builder; raid leads and officers): "Propose a week" seats the sign-ups, drag or
 tap to move players, the sliders change what the planner prefers, **Publish** shows the week on the website and tells
-everybody whose seat changed. The planner here is the repository's Python planner (`tools/roster-sim`); the addon's
-own Propose button also knows raid hours and "competitive or relaxed", which this one does not yet. With "Send website
+everybody whose seat changed. The planner works as the Propose button in the game: from the same sign-ups it makes the same
+week, with the start at which most of the seated can come. It does not know what only the game holds: your own planner
+settings there, pins and closed nights, and which lead offers you approved (here everybody who offered counts). Players of
+other guilds stay on the bench until you seat them. Each raid shows how many can come at its hours, with a button when
+another start suits more of them, and how many like it competitive or relaxed. With "Send website
 raid plans into the game" on, a published week also appears in the hub (section 4, "Into the game"); with it off it stays on
 the website. Where both exist, the newer one counts.
 
@@ -136,6 +139,5 @@ words; other sites are linked, not copied. Videos: paste YouTube addresses.
   unlinked members, Discord shows on the website, notifications as Discord messages, a channel and a voice room per
   raid. It needs three more bot permissions (Manage Channels, Manage Roles, Manage Events) and two switches in the
   Developer Portal (Server Members Intent, Presence Intent).
-- **Addon round** ([../dev/WEB_ROUND_ADDON.md](../dev/WEB_ROUND_ADDON.md)): the way into the game is built (section 4). Still to
-  come: calendar events, craft orders, bank requests, polls and the bulletin of the game on the website, and the
-  hub's planner knowledge in the website's builder.
+- **Addon round** ([../dev/WEB_ROUND_ADDON.md](../dev/WEB_ROUND_ADDON.md)): built: the way into the game (section 4),
+  the game's calendar, orders, bank requests, polls and bulletin on the website, and the hub's planner in the builder.

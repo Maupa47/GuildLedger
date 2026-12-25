@@ -53,23 +53,19 @@ passed on 2026-12-25: [archive/checks-done-2026.md](../archive/checks-done-2026.
 Round W5 (from the website into the game) passed on 2026-12-25: [archive/checks-done-2026.md](../archive/checks-done-2026.md)
 "Website W5".
 
-## Round W6: from the game onto the website (2026-12-25) — with the game and the hub as an officer
+Round W6 (from the game onto the website) passed on 2026-12-25: the same file, "Website W6".
 
-The order in W69 matters: the bot must know the new rows before the companion sends them. An old bot throws them away, and the
-companion sends a row again only after it changed in the game.
+## Round W7: the roster builder knows hours and style (2026-12-25) — run after `git pull` and `.\tools\deploy-web.ps1`
+
+Only the website changed: no bot, no companion, no addon. Do not publish a real week in these checks; "Discard draft" at the end.
 
 | # | Do | Expect |
 |---|---|---|
-| W69 | close the companion's window. PowerShell in the repository: `git pull`, then `.\tools\deploy.ps1` (the bot), then `.\tools\deploy-web.ps1` (the website), then start the companion again (`companion\start-companion.cmd`) | green lines from both; the companion's window starts without an error |
-| W70 | in the game, `/amazing`: make a calendar event (Guild > Calendar) and answer it, place a craft order (Crafts > Orders), ask the bank for an item (Bank > Requests), set a need (Bank > Needs), make a poll and vote (Guild > Polls), post a notice (Guild > Bulletin). Then `/reload` and wait 5 minutes | the companion's window shows a line "hub: … guild lists 6" or a higher number |
-| W71 | website > **Calendar**: click the event | it stands on its day at the right time; its box says "in the game" and shows your name in green |
-| W72 | website > Calendar, a week with published raids | each raid once, not a second time as an event |
-| W73 | website > **Crafts** > orders | below the website's own orders: "Asked in the game" with your order, who can craft it, no buttons |
-| W74 | website > **Bank** | "Requests from the game" with your request, "What the bank needs" with "… of …"; the first number is what the bank holds |
-| W75 | website > **Polls** | "Asked in the game": the question with counts; your answer is marked; no names |
-| W76 | website > **Home** | the notice under "From the officers", marked "from the game's bulletin" |
-| W77 | in the game: delete the event, cancel the order, close the poll, remove the notice; `/reload`, wait 5 minutes, look at the website again | event, order and notice are gone, the poll says "Closed" |
-| W78 | in the game: place an order for **one** crafter; `/reload`, 5 minutes; a third member opens the website's orders | the third member does not see it; you and that crafter do |
-| W79 | Admin > See the site as… > guest: Calendar and Home | the event and the notice from the game are not there |
+| W80 | `/amazing` > Raids > the officers' draft: Propose for next week. Then the website > **Raids** > **Roster builder**, next week: **Propose a week** | nearly the same raids, days and players. Differences have a reason: your own planner settings, pins or closed nights in the game, somebody who offered to lead and is not approved, a sign-up only one side has yet |
+| W81 | look at the chips of a raid in the builder | "20:00: 8 of 10 can come" (your numbers), and how many like it competitive or relaxed when somebody said so |
+| W82 | choose a bad start for a raid (15:00) | the chip turns orange, a button "Start 20:00 (… can)" appears; "To look at" names who cannot, with their hours; the button sets the better start |
+| W83 | **Weights** > move "Same style" to 20, then to 0 | the week is worked out again; at 20 players of one style sit together more often |
+| W84 | on the phone: tap a player in a raid, then **Take off**; tap somebody on the bench, then the raid's box for their role | the bar with the player's name appears, the seat is free, the other one is in |
+| W85 | **Discard draft** | the page shows what was published before, or an empty week |
 
 Result: (pending)
