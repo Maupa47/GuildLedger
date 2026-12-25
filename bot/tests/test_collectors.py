@@ -2,6 +2,7 @@
 
 import asyncio
 import gzip
+import hashlib
 import io
 import tomllib
 import zipfile
@@ -98,7 +99,11 @@ def test_invited_officer_gets_a_ready_package_and_is_registered(tmp_path, caplog
     assert cfg["general"]["mode"] == "upload" and "sv_path" not in cfg
     assert "guildledger/__main__.py" in files and "start-companion.cmd" in files
     assert len(ingest.created) == 1 and ingest.created[0].name == "GL Offi Cer"
-    assert unzip(again)["config.toml"] == files["config.toml"]
+    once_more = unzip(again)
+    assert once_more["config.toml"] == files["config.toml"]
+    site, newer = (tomllib.loads(f["website.toml"].decode()) for f in (files, once_more))
+    assert site["url"] == "https://amazing-forever.com" and len(site["key"]) >= 40 and newer["key"] != site["key"]
+    assert site["key"] not in caplog.text and site["key"] not in text
     assert hooks[7001] == "Offi Cer" and hooks[11] == "Alpha", "registered beside the config file's collectors"
     assert "s3cr3t" not in caplog.text and "s3cr3t" not in text, "the upload link is never logged or shown"
 
@@ -185,4 +190,76 @@ def test_commands_register(tmp_path):
         await shutdown(bot)
         return names, sub
     names, sub = asyncio.run(go())
-    assert "collector" in names and sub == {"invite", "remove", "list"}
+    assert "collector" in names and sub == {"panel", "invite", "remove", "list"}
+
+
+class Room:
+    """A text channel; `open_` = @everyone can see it."""
+    mention = "<#5>"
+
+    def __init__(self, open_=False):
+        self.open_, self.sent = open_, []
+
+    def permissions_for(self, role):
+        assert role == "everyone"
+        return SimpleNamespace(view_channel=self.open_)
+
+    async def send(self, text, **kw):
+        self.sent.append((text, kw))
+
+
+def press(bot, room, uid, name="Offi Cer"):
+    told = []
+
+    async def quiet(*a, **kw):
+        return None
+
+    async def send(text, **kw):
+        assert kw["ephemeral"] is True
+        told.append((text, kw.get("file")))
+    inter = SimpleNamespace(client=bot, user=SimpleNamespace(id=uid, display_name=name), channel=room, channel_id=INVITE_CHANNEL,
+                            guild=SimpleNamespace(default_role="everyone"), response=SimpleNamespace(defer=quiet),
+                            followup=SimpleNamespace(send=send))
+    return inter, told
+
+
+def test_the_panel_gives_every_officer_their_own_package(tmp_path):
+    ingest = IngestChannel()
+
+    async def go():
+        bot, _ = await bot_with(tmp_path, ingest)
+        out = []
+        for uid, name in ((OFFICER, "Offi Cer"), (OFFICER, "Offi Cer"), (77, "Other One")):
+            inter, told = press(bot, Room(), uid, name)
+            await collectors.PanelButton().callback(inter)
+            out.append(unzip(told[0][1]))
+        hooks = dict(bot._hooks)
+        rows = await bot._db(lambda: [tuple(r) for r in bot._archive.db.execute("SELECT user_id, hash FROM website_keys")])
+        await bot._db(bot._collectors.remove, OFFICER)
+        left = await bot._db(lambda: [r[0] for r in bot._archive.db.execute("SELECT user_id FROM website_keys")])
+        await shutdown(bot)
+        return out, hooks, rows, left
+    (one, again, other), hooks, rows, left = asyncio.run(go())
+    assert one["config.toml"] == again["config.toml"] != other["config.toml"]
+    assert len(ingest.created) == 2 and {"Offi Cer", "Other One"} <= set(hooks.values())
+    keys = [tomllib.loads(z["website.toml"].decode())["key"] for z in (again, other)]
+    assert dict(rows) == {u: hashlib.sha256(k.encode()).hexdigest() for u, k in zip((OFFICER, 77), keys)}
+    assert left == [77], "/collector remove takes the website key too"
+
+
+def test_the_panel_hands_out_nothing_where_everybody_can_see_it(tmp_path):
+    ingest = IngestChannel()
+
+    async def go():
+        bot, _ = await bot_with(tmp_path, ingest)
+        inter, told = press(bot, Room(open_=True), OFFICER)
+        await collectors.PanelButton().callback(inter)
+        panel = bot.tree.get_command("collector").get_command("panel").callback
+        refused, posted = Room(open_=True), Room()
+        await panel(inter, refused)
+        await panel(inter, posted)
+        await shutdown(bot)
+        return told, refused.sent, posted.sent
+    told, refused, posted = asyncio.run(go())
+    assert told[0][1] is None and "open to everybody" in told[0][0] and ingest.created == [] and refused == []
+    assert len(posted) == 1 and "Never share the zip" in posted[0][0]

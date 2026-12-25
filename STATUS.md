@@ -14,7 +14,7 @@ Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OP
 | **Part 2: collection system** | | |
 | Bot | the VPS (`<server>` = `[deploy] ssh` in `bot\config.toml`), systemd `guildledger-bot` | 0.14.0 (`main` with PRs #33 and #35; deployed by the admin, said 2026-12-25) |
 | Companion release | GitHub release (officers' companions update from it) | `v0.14.0` (2026-12-25) |
-| Collectors | the admin; two officers to invite | officers: `/collector invite` not done yet |
+| Collectors | the admin; two officers to add | officers: the button in companion-setup (`/collector panel`) |
 | Backups | VPS, daily 04:30, 14 days | restore check passed 2026-11-12 |
 | Monitoring | `#gl-ops` | **off**: `[ops] webhook` empty (docs/collection/ADMIN.md section 5) |
 | **Part 3: Discord community** | | |

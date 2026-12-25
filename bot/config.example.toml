@@ -79,6 +79,10 @@ alert_after_hours = 6
 webhook = ""
 
 
+[website]
+# Goes into the officers' companion package with their personal key. Empty: no key in the package.
+url = "https://amazing-forever.com"
+
 [link]
 # Optional: what a confirmed Discord link does. Easier: set roles with /roles in Discord (saved on the
 # server; wins over these values). Needs the bot permission Manage Roles, and the bot's role above them.

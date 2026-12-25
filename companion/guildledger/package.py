@@ -3,8 +3,8 @@
 Two uses, one builder:
 - unpersonalised (`config_text=None`): `GuildLedger-companion.zip`, published with every release and
   fetched by update.py. Holds nothing personal.
-- personalised: the same files plus a ready `config.toml` for one officer. The bot builds it for
-  `/collector invite` (bot/guildledger_bot/collection/collectors.py) and hands it to that officer only.
+- personalised: the same files plus a ready `config.toml` and `website.toml` for one officer. The bot builds it
+  for `/collector panel` and `/collector invite` (bot/guildledger_bot/collection/collectors.py) and hands it to that officer only.
 """
 
 from __future__ import annotations
@@ -60,7 +60,14 @@ def render_config(ingest_webhook: str, collector: str, timezone: str = "Europe/Z
     ])
 
 
-def build_zip(root: Path | None = None, config_text: str | None = None) -> bytes:
+def render_website(base_url: str, key: str) -> str:
+    """`website.toml`: the officer's personal key for the guild website (drop.py reads it)."""
+    return ("# GuildLedger companion: your personal key for the guild website.\n"
+            "# It lies in the companion's folder, next to config.toml. Never send it to anyone.\n"
+            f"url = {json.dumps(base_url)}\nkey = {json.dumps(key)}\n")
+
+
+def build_zip(root: Path | None = None, config_text: str | None = None, website_text: str | None = None) -> bytes:
     root = root or find_root()
     code = Path(__file__).resolve().parent
     entries: list[tuple[str, bytes]] = []
@@ -73,6 +80,8 @@ def build_zip(root: Path | None = None, config_text: str | None = None) -> bytes
         entries.append((f"guildledger/{py.name}", py.read_bytes()))
     if config_text is not None:
         entries.append(("config.toml", config_text.encode("utf-8")))
+    if website_text is not None:
+        entries.append(("website.toml", website_text.encode("utf-8")))
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         for name, data in entries:

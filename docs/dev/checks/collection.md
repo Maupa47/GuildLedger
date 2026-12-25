@@ -49,3 +49,14 @@ Discord and Windows are only covered by tests with stand-ins.
 | E8 | `/collector remove user:@officer`, officer `/reload`s in game | the webhook is gone from `#gl-ingest`; the companion window shows an upload error (link no longer valid); nothing new in the archive |
 
 Result: (pending)
+
+## One button for all officers (2026-12-25) — after deploying the bot and the website
+
+| # | Do | Expect |
+|---|---|---|
+| CP-1 | `/collector panel channel:#companion-setup` | "Posted in …"; the channel shows a text and a green button **Get my companion** |
+| CP-2 | `/collector panel` in a channel everybody can see | "Everybody can see that channel …"; nothing is posted there |
+| CP-3 | an officer presses the button | only they see a zip and the steps; `/collector list` shows them |
+| CP-4 | they unzip it and start `start-companion.cmd` | "… is connected" in the channel; the companion's window says "connected to the website" |
+
+Result: (pending)
