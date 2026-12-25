@@ -21,7 +21,6 @@ from ..store import Archive
 
 OPEN, CLOSING, CLOSED, REOPENING = "open", "closing", "closed", "reopening"
 REMIND_BEFORE = (73 * 3600, 25 * 3600)   # after the first message at the start: three days and one day before the end
-QUIET = (22, 9)                          # no private messages from 22:00 to 08:59, the bot's time zone
 
 _DDL = """
 CREATE TABLE IF NOT EXISTS open_week(
@@ -53,11 +52,6 @@ def stage(ends: int, now: float) -> int:
     if now >= ends:
         return 0
     return 1 + sum(1 for before in REMIND_BEFORE if now >= ends - before)
-
-
-def quiet(now: float, tz) -> bool:
-    hour = datetime.fromtimestamp(now, tz).hour
-    return hour >= QUIET[0] or hour < QUIET[1]
 
 
 class OpenWeek:

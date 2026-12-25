@@ -90,8 +90,6 @@ async def _open(bot: "LedgerBot", role: dpy.Role) -> None:
             await bot._db(bot._settings.set, "week.told", True)
             await officers(bot, "⏰ The linking week is over. Nothing changes until an admin types `/setup week end`.")
         return
-    if openweek.quiet(now, resolve_tz(bot.cfg.timezone)):
-        return
     for uid in await bot._db(bot._week.due, ends, DMS_PER_ROUND):
         delivered = False
         try:
@@ -210,8 +208,8 @@ def register_week(bot: "LedgerBot", setup: app_commands.Group) -> None:
         await bot._db(bot._week.update, people)
         await save("week.state", OPEN)
         await reply(inter, f"The week is open until {ts(at, 'F')}: {len(people - linked)} member(s) may look at the"
-                           " website and get the first private message over the next hour (none between 22:00 and"
-                           " 9:00). Whoever links loses this role and gets the new one. It ends only with"
+                           " website and get the first private message over the next hour, day or night."
+                           " Whoever links loses this role and gets the new one. It ends only with"
                            " `/setup week end`.")
 
     @week.command(name="status", description="How many linked, how many still have to")

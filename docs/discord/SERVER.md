@@ -103,7 +103,7 @@ above both roles, `/roles verified` and `/setup gate` set to roles **other** tha
 
 | Command | What it does |
 |---|---|
-| `/setup week start role:@Guild Member ends:2027-01-04 20:00` | a preview: how many people, and the text. With `sure:True` it starts: the website opens for them and each gets a private message (about 40 minutes for 150 people, none between 22:00 and 9:00), again three days and one day before the end. Repeat it with another `ends:` to move the end |
+| `/setup week start role:@Guild Member ends:2027-01-04 20:00` | a preview: how many people, and the text. With `sure:True` it starts: the website opens for them and each gets a private message (about 40 minutes for 150 people), again three days and one day before the end. Repeat it with another `ends:` to move the end |
 | `/setup week status` | linked, not linked, who takes no private messages |
 | `/setup week end` | how many would lose the role; with `sure:True` the website closes for them at once and the role goes over the next minutes. **Nothing ends without this command** |
 | `/setup week undo` | gives the role back to everybody who lost it |

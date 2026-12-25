@@ -98,7 +98,7 @@ def test_the_old_role_stays_when_the_new_one_is_missing(world):
     assert "Guild Member" in w.p[ANN].names()
 
 
-def test_three_reminders_slowly_and_never_at_night(world):
+def test_three_reminders_slowly_day_and_night(world):
     w = world
     link(w.bot._links, w.a, ANN, "P-ANN", "Ann One")
     w.p[CAT].dms = False
@@ -115,10 +115,7 @@ def test_three_reminders_slowly_and_never_at_night(world):
     assert len(w.p[BOB].got) == 2
     w.clock.t = ENDS - 25 * 3600 + 4 * 3600   # Sunday 23:00
     rounds(w)
-    assert len(w.p[BOB].got) == 2, "quiet at night"
-    w.clock.t += 10.5 * 3600              # Monday 09:30
-    rounds(w)
-    assert len(w.p[BOB].got) == 3
+    assert len(w.p[BOB].got) == 3, "at night too"
 
 
 def test_stop_reminding_me(world):
