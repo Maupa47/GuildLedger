@@ -70,8 +70,8 @@ The full sheet, open and answered: [QUESTIONS.md](QUESTIONS.md).
 
 ## 7. Releasing
 
-**0.15.0** (link codes kept while no officer is online; the bot reads late `!link` lines): merge, deploy the bot, tag
-`v0.15.0`, CurseForge, round LK (`docs/dev/checks/discord.md`). The linking week waits for it.
+**0.15.0** (link codes kept while no officer is online; the bot reads late `!link` lines) is on
+CurseForge, the bot is deployed, the GitHub release `v0.15.0` is out (2026-12-25). Left: round LK (`docs/dev/checks/discord.md`).
 
 **0.14.0** (website sign-ups, raid weeks and seat answers in the game) is on CurseForge (admin, said 2026-12-25);
 the GitHub release `v0.14.0` too (2026-12-25), after the bot was deployed. Nothing left.
