@@ -1,13 +1,35 @@
-"""Roster solver prototype (concept test, 2026-12-01).
+"""The raid planner in Python: the website's roster builder and the simulations.
 
 Pure logic, no game calls. A raid week runs Wednesday to Tuesday. Each player gives, per weekday,
 one of four states: W (want), C (can), B (backup only), N (no). The solver fills the 40 first, then
 the 20s, then the 10s, as the guild asked. A group that the guild cannot fill keeps open seats.
+
+Began as the prototype of the hub's planner (2026-12-01). Since 2026-12-25 it follows the hub's
+`addon/AmazingHub/Features/Raids/OrgSolver.lua` again: the same players, settings and seed give the
+same week, seat for seat (addon/tests/test_hub_raids.py compares them). Change both together, then
+copy this file to web/amazing_web/solver.py. Only in the hub: pins, closed nights, "keep groups" as
+officers use it. Raid hours are no matter of the solver: they are set after the seats (Plan.Window
+there, window() in web/amazing_web/planner.py).
 """
 from dataclasses import dataclass, field
-import random
 
-_rng = random.Random(7)
+
+class Random:
+    """The hub's generator (Park-Miller): the same seed gives the same chances here and in the game."""
+
+    def __init__(self, seed=1):
+        self.seed(seed)
+
+    def seed(self, seed):
+        self.x = int(seed) % 2147483647 or 2147483646
+
+    def random(self):
+        self.x = self.x * 48271 % 2147483647
+        return self.x / 2147483647
+
+
+_rng = Random(7)
+seed_rng = _rng.seed      # before a week: the hub takes the week's number
 
 DAYS = ["Wed", "Thu", "Fri", "Sat", "Sun", "Mon", "Tue"]
 
@@ -24,13 +46,19 @@ WEIGHTS = {
     "role": [4, 2, 0],   # first, second, third choice of role
     "satout": 8,         # sat out last week: placed first
     "stay": 0,           # same group as last week (0 in the start phase)
-    "buddy": 5,          # "I'd like to raid with ..." is in the group
-    "class_missing": 20, # a new class while a 10 has fewer than six
-    "class_extra": 3,    # a new class above six
+    "buddy": 5,          # everybody under "I'd like to raid with ..." is in the group; one of two names: half of it
+    "class_missing": 20, # a new class while a 10 has fewer than CLASS_CUT classes
+    "class_extra": 3,    # a new class above that
     "scarce": 6,         # a possible tank or healer used up as damage while those are short
-    "seat_missing": 15,  # an empty tank or healer seat
+    "seat_missing": 15,  # an empty healer seat
+    "tank_missing": 40,  # an empty tank seat
+    "lead_missing": 25,  # a raid without a lead, in the week's value
+    "lead_reserve": 10,  # a raid led by a reserve lead, in the week's value
+    "style": 6,          # competitive ("C") or relaxed ("R") players together
 }
-MIN_FILL = {40: 0.6, 20: 0.9, 10: 0.9}   # a group needs this share of its seats from the guild, a lead, a tank, a healer
+CLASS_CUT = 5     # a 10 wants this many classes
+SEAT_LEVEL = 60   # seated only from this level
+MIN_FILL = {40: 0.6, 20: 0.9, 10: 0.9}   # a group needs this share of its seats from the guild, a tank, a healer
 
 
 @dataclass
@@ -45,7 +73,11 @@ class Player:
     avail: list            # seven states, Wednesday first
     ilvl: float
     satout: bool = False
-    buddy: int = None
+    buddies: list = field(default_factory=list)  # ids of those they would like to raid with, at most three
+    reserve: bool = False  # leads only when nobody else does
+    style: str = None      # "C" or "R"; None = either, both or nothing said
+    signed: int = None     # when they signed up: first come, first served
+    level: int = None
     last: dict = field(default_factory=dict)     # size -> group id of last week
     nights: set = field(default_factory=set)     # solve state
     placed: dict = field(default_factory=dict)   # size -> (group id, night, role)
@@ -58,7 +90,8 @@ class Roster:
         self.ids = set()
         self.classes = set()
         self.count = {"T": 0, "H": 0, "D": 0}
-        self.has_lead = False
+        self.styles = {"C": 0, "R": 0}
+        self.has_lead = self.has_reserve = False
         self.score = 0.0
 
     def add(self, p, role, s):
@@ -66,7 +99,10 @@ class Roster:
         self.ids.add(p.id)
         self.classes.add(p.cls)
         self.count[role] += 1
+        if p.style:
+            self.styles[p.style] += 1
         self.has_lead = self.has_lead or p.lead
+        self.has_reserve = self.has_reserve or p.reserve
         self.score += s
 
     def room(self, role):
@@ -92,7 +128,7 @@ class Roster:
         return {"T": mt, "H": mh, "D": self.size - len(self.members) - mt - mh}
 
     def viable(self):
-        return (self.has_lead and len(self.members) >= MIN_FILL[self.size] * self.size - 1e-9
+        return (len(self.members) >= MIN_FILL[self.size] * self.size - 1e-9
                 and self.count["T"] >= 1 and self.count["H"] >= 1)
 
     def complete(self):
@@ -104,6 +140,18 @@ def eligible(p, size, night):
             and night not in p.nights and len(p.nights) < p.max_nights)
 
 
+def friends(p, r):
+    """The share (0 to 1) of a player's friends in the group: three names are worth what one is."""
+    return sum(b != p.id and b in r.ids for b in p.buddies) / len(p.buddies) if p.buddies else 0
+
+
+def style_fit(p, n):
+    """How well a player's style fits the others who named one: 1 all the same, -1 all the other, 0 nothing said."""
+    if not p.style or n["C"] + n["R"] == 0:
+        return 0
+    return (n["C"] - n["R"] if p.style == "C" else n["R"] - n["C"]) / (n["C"] + n["R"])
+
+
 def seat_score(p, role, r, W, scarce):
     s = W["want"] if p.avail[r.night] == "W" else W["can"]
     s += W["role"][p.roles.index(role)]
@@ -113,18 +161,17 @@ def seat_score(p, role, r, W, scarce):
         s += W["stay"]
     if p.cls not in r.classes:
         if r.size == 10:
-            s += W["class_missing"] if len(r.classes) < 6 else W["class_extra"]
+            s += W["class_missing"] if len(r.classes) < CLASS_CUT else W["class_extra"]
         else:
             s += 1
-    if p.buddy is not None and p.buddy in r.ids:
-        s += W["buddy"]
+    s = s + W["buddy"] * friends(p, r) + W["style"] * style_fit(p, r.styles)
     if role == "D" and scarce:
         if "T" in p.roles and scarce.get("T"):
             s -= W["scarce"]
         if "H" in p.roles and scarce.get("H"):
             s -= W["scarce"]
     if W.get("jitter"):
-        s += _rng.uniform(0, W["jitter"])
+        s += _rng.random() * W["jitter"]
     return s
 
 
@@ -151,12 +198,13 @@ def build_roster(players, size, night, W, gid, scarce, keep=()):
                         top, top_s, top_role = p, s, role
         return top, top_s, top_role
 
-    # 1. the raid lead, in the role they like best
+    # 1. the raid lead, in the role they like best; else a reserve lead; else the raid is planned without one
     if not r.has_lead:
         p, s, role = best(["T", "H", "D"], [c for c in cands if c.lead])
-        if p is None:
-            return None
-        r.add(p, role, s)
+        if p is None and not r.has_reserve:
+            p, s, role = best(["T", "H", "D"], [c for c in cands if c.reserve])
+        if p is not None:
+            r.add(p, role, s)
     # 2. the scarce seats first: tanks to the minimum, then healers
     while r.count["T"] < t["tmin"]:
         p, s, role = best(["T"], cands)
@@ -187,7 +235,10 @@ def build_roster(players, size, night, W, gid, scarce, keep=()):
             break
         r.add(top, top_role, top_s)
     o = r.open_seats()
-    r.score -= W["seat_missing"] * (o["T"] + o["H"])
+    r.score = r.score - W["tank_missing"] * o["T"] - W["seat_missing"] * o["H"]
+    # raids with a lead are formed first, then those with a reserve lead
+    if not r.has_lead:
+        r.score -= 10000 if r.has_reserve else 20000
     return r
 
 
@@ -254,7 +305,8 @@ def balance(rosters, max_steps=400):
                 gap = abs(mean_ilvl(a) - mean_ilvl(b))
                 for i, (p, rp) in enumerate(a.members):
                     for j, (q, rq) in enumerate(b.members):
-                        if rp != rq or p.lead or q.lead or p.buddy in a.ids or q.buddy in b.ids:
+                        if (rp != rq or p.style != q.style or p.lead or q.lead or (p.reserve and not a.has_lead)
+                                or (q.reserve and not b.has_lead) or friends(p, a) > 0 or friends(q, b) > 0):
                             continue
                         if a.night != b.night:
                             if b.night in p.nights or a.night in q.nights:
@@ -265,7 +317,7 @@ def balance(rosters, max_steps=400):
                                 continue
                         ca = {m.cls for k, (m, _) in enumerate(a.members) if k != i} | {q.cls}
                         cb = {m.cls for k, (m, _) in enumerate(b.members) if k != j} | {p.cls}
-                        if len(ca) < min(6, len(a.classes)) or len(cb) < min(6, len(b.classes)):
+                        if len(ca) < min(CLASS_CUT, len(a.classes)) or len(cb) < min(CLASS_CUT, len(b.classes)):
                             continue
                         na = mean_ilvl(a) + (q.ilvl - p.ilvl) / len(a.members)
                         nb = mean_ilvl(b) + (p.ilvl - q.ilvl) / len(b.members)
@@ -289,6 +341,8 @@ def balance(rosters, max_steps=400):
 
 def why_not(p, size, rosters):
     """One plain reason for a player who wanted a raid of this size and got none."""
+    if p.level is not None and p.level < SEAT_LEVEL:
+        return "not level 60 yet"
     if len(p.nights) >= p.max_nights:
         return "maximum nights reached"
     free = [n for n in range(7) if p.avail[n] in "WC" and n not in p.nights]
@@ -296,7 +350,7 @@ def why_not(p, size, rosters):
         return "no free night left"
     mine = [r for r in rosters if r.size == size and r.night in free]
     if not mine:
-        return "no group on your nights"
+        return "no raid on your nights"
     if any(r.room(role) for r in mine for role in p.roles):
         return "seat open, not filled"   # should not happen: a solver fault if it does
     return "no seat in your roles"
@@ -305,6 +359,7 @@ def why_not(p, size, rosters):
 def solve(players, W=WEIGHTS, order=(40, 20, 10), do_balance=True, old=None, pinned=None):
     for p in players:
         p.nights, p.placed = set(), {}
+    players = [p for p in players if p.level is None or p.level >= SEAT_LEVEL]
     out = {}
     for size in order:
         gids = sorted(old.get(size, ())) if old else ()
@@ -316,12 +371,17 @@ def solve(players, W=WEIGHTS, order=(40, 20, 10), do_balance=True, old=None, pin
 
 
 def plan_value(plan, W=WEIGHTS):
-    """What a whole week is worth, without the jitter: every seat's day and role, less the empty key seats."""
+    """What a whole week is worth, without the jitter: every seat's day and role, less the empty key seats and missing leads."""
     v = 0
     for rosters in plan.values():
         for r in rosters:
             o = r.open_seats()
-            v -= W["seat_missing"] * (o["T"] + o["H"])
+            v = v - W["tank_missing"] * o["T"] - W["seat_missing"] * o["H"]
+            if not r.has_lead:
+                v -= W["lead_reserve"] if r.has_reserve else W["lead_missing"]
+            c, x = (sum(p.style == k for p, _ in r.members) for k in "CR")
+            # at most one W["style"] per raid: a filled seat is always worth more than players who fit each other
+            v += W["style"] * ((c - x) ** 2 / (c + x) / r.size if c + x else 0)
             for p, role in r.members:
                 v += (W["want"] if p.avail[r.night] == "W" else W["can"]) + W["role"][p.roles.index(role)]
                 v += W["satout"] if p.satout else 0
@@ -337,8 +397,67 @@ def restore(players, snap):
         p.nights, p.placed = set(snap[p.id][0]), dict(snap[p.id][1])
 
 
+def _before(a, b):
+    """Whose turn comes first: those who sat out last week, then by the time of the sign-up."""
+    if not a.signed or not b.signed:
+        return False
+    if a.satout != b.satout:
+        return a.satout
+    return a.signed < b.signed
+
+
+def first_come(players, plan):
+    """First come, first served, on the finished week: somebody without a seat takes the same role's seat from whoever
+    comes after them. Never from a lead; never when a 10 would fall under CLASS_CUT classes."""
+    line = sorted((p for p in players if p.signed and (p.level is None or p.level >= SEAT_LEVEL)),
+                  key=lambda p: (not p.satout, p.signed, str(p.id)))
+
+    def swap_one():
+        for size, rosters in plan.items():
+            for p in line:
+                found = last = None
+                for r in rosters:
+                    if not eligible(p, size, r.night):
+                        continue
+                    for k, (q, role) in enumerate(r.members):
+                        if (not _before(p, q) or role not in p.roles or q.lead or (q.reserve and not r.has_lead)
+                                or (last is not None and not _before(last, q))):
+                            continue
+                        classes = {m.cls for i, (m, _) in enumerate(r.members) if i != k} | {p.cls}
+                        if size != 10 or len(classes) >= CLASS_CUT or len(classes) >= len(r.classes):
+                            found, last = (r, k, role, classes), q
+                if found:
+                    r, k, role, r.classes = found
+                    r.members[k] = (p, role)
+                    r.ids.discard(last.id)
+                    r.ids.add(p.id)
+                    r.has_lead, r.has_reserve = r.has_lead or p.lead, r.has_reserve or p.reserve
+                    last.nights.discard(r.night)
+                    del last.placed[size]
+                    p.nights.add(r.night)
+                    p.placed[size] = (r.gid, r.night, role)
+                    return True
+        return False
+
+    swaps = 0
+    while swaps < 2000 and swap_one():
+        swaps += 1
+    if not swaps:
+        return
+    # whoever lost a seat may still fit an open one
+    for size, rosters in plan.items():
+        for p in line:
+            for r in rosters:
+                role = next((x for x in p.roles if r.room(x)), None) if eligible(p, size, r.night) else None
+                if role:
+                    r.add(p, role, 0)
+                    p.nights.add(r.night)
+                    p.placed[size] = (r.gid, r.night, role)
+
+
 def solve_best_of(players, tries=30, jitter=4, **kw):
-    """The plain solve, then the same with a little chance in every choice; the best week is kept."""
+    """The plain solve, then the same with a little chance in every choice; the best week is kept,
+    then the earlier sign-ups come first."""
     best_plan = solve(players, **kw)
     best_v, best_snap = plan_value(best_plan), snapshot(players, best_plan)[0]
     W = dict(kw.get("W", WEIGHTS), jitter=jitter)
@@ -349,6 +468,7 @@ def solve_best_of(players, tries=30, jitter=4, **kw):
         if v > best_v:
             best_v, best_plan, best_snap = v, plan, snapshot(players, plan)[0]
     restore(players, best_snap)
+    first_come(players, best_plan)
     return best_plan
 
 

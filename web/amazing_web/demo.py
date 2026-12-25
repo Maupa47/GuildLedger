@@ -202,6 +202,7 @@ def build(archive_path: str, db: DB, cfg: Config, seed_no: int = 7, now: int | N
                (GUILD, p["member"], p["name"], item, catalog.name_of(item), int(rng.random() < 0.3), p["name"], now - rng.randint(1, 20) * 86400))
 
     # ---- sign-ups, and published plans for this week and the next
+    hrng = random.Random(5)
     for p in raiders:
         if rng.random() < 0.12:
             continue
@@ -217,6 +218,8 @@ def build(archive_path: str, db: DB, cfg: Config, seed_no: int = 7, now: int | N
             rec["b"] = rng.choice(raiders)["name"]
         if rng.random() < 0.4:
             rec["m"] = rng.choice(["C", "R", "CR"])
+        if hrng.random() < 0.5:
+            rec["h"] = hrng.choice(["1923", "1822", "1800", "2002", "1921"])
         ex("INSERT INTO raid_signups(guild,member,name,at,off,rec) VALUES(?,?,?,?,?,?)", (GUILD, p["member"], p["name"], at, 0, json.dumps(rec)))
     con.commit()
 

@@ -42,6 +42,14 @@ def when(week: int, night: int, st: Any, usual: tuple[int, int], tz: dt.tzinfo) 
     return int(dt.datetime(day.year, day.month, day.day, hour, usual[1], tzinfo=tz).timestamp())
 
 
+def hours_of(h: Any) -> tuple[int, int] | None:
+    """A sign-up's hours "FFTT" -> (from, how many hours); None when there are none or they are odd (the hub's HoursOf)."""
+    if not isinstance(h, str) or not re.fullmatch(r"[0-9]{4}", h):
+        return None
+    start, end = int(h[:2]), int(h[2:])
+    return None if start > 23 or end > 23 or start == end else (start, (end - start) % 24)
+
+
 def mkey(key: Any) -> str:
     """"Name-Realm" or a name -> the member key: the name before the hyphen, in lower case."""
     return str(key or "").split("-", 1)[0].strip().lower()

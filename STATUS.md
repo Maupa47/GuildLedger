@@ -54,12 +54,10 @@ bot then holds chat 60 s before posting.
 7. **The website**: the three checks left of round W1 (W11 sign-up, W17 roster builder, W19 backup file). Then
    the bot round (`docs/dev/WEB_ROUND_BOT.md`). **The addon round** (`docs/dev/WEB_ROUND_ADDON.md`), step 1 built 2026-12-25:
    website sign-ups, raid weeks and seat answers go into the game through an officer's companion with a key; round W5 passed.
-   Step 2, built the same day: calendar events, craft orders, bank requests and needs, polls and the bulletin of the game show
-   on the website; deploy the bot first, then round W6 (`docs/dev/checks/web.md`). Left: step 3 (the planner) and the release of
-   pack and companion 0.14.0. Blizzard's answers are unmeasured until W8.
-   website sign-ups, raid weeks and seat answers go into the game through an officer's companion with a key; it needs the
-   website deployed, a pack and companion 0.14.0 and round W5 (`docs/dev/checks/web.md`). **0.14.0 is on CurseForge** (admin, said 2026-12-25); the GitHub release `v0.14.0` too (2026-12-25). Then steps 2 (more
-   rows from the game to the website) and 3 (the planner). Blizzard's answers are unmeasured until W8.
+   Step 2: calendar events, craft orders, bank requests and needs, polls and the bulletin of the game show on the website; round
+   W6 passed. Step 3: the roster builder's planner knows raid hours and competitive or relaxed and proposes the game's week;
+   left: `.\tools\deploy-web.ps1` and round W7 (`docs/dev/checks/web.md`). **0.14.0 is on CurseForge** (admin, said 2026-12-25);
+   the GitHub release `v0.14.0` too (2026-12-25). Blizzard's answers are unmeasured until W8.
 
 ## Known limits
 
