@@ -113,4 +113,7 @@ without a link, so LW-1 to LW-8 use a **test role** that only T has.
 | LW-7 | `/setup week end sure:True` | T's website closes at once; within two minutes the role is gone and the officers' channel says "1 member(s)" |
 | LW-8 | `/setup week undo` | T has the role back within two minutes; then `/setup week end sure:True` again to finish the test |
 
-Result: (pending)
+Result 2026-12-25, run by Claude in the admin's browser with one test account: LW-1, LW-2 (private message at 05:12, after
+the night limit was removed), LW-6 (without the `/unlink` part, T was never linked) passed; LW-7 and LW-8 passed for the
+role and the counts. Open: LW-3, LW-4, LW-5; in LW-7 the website closing at once and the officers' channel line (no
+officers' channel is set yet, `/setup signup`). The test week stays open for LW-3 to LW-5.
