@@ -75,7 +75,7 @@ the member's own roster columns and Home widgets as JSON, schema 2; `db.py` `_mi
 `orders` (craft orders), `bank_requests`, `wishes` (website wishlist changes), `guides`, `guide_history`, `media` and
 `media_likes` (gallery), `polls`, `poll_votes`, `notices`, `notifications` (the bell), `applications`, `notes`
 (officer notes), `awards`, `blizzard_cache`, and for the bot round `discord_presence`, `discord_channels`,
-`discord_messages` and `outbox` (changes waiting for the game or Discord).
+`discord_messages` and `outbox` (changes waiting for Discord); `companion_keys` for the way into the game.
 
 Formats that also exist in the game (`signups.rec`, `plans.plan`) are stored as the hub writes them and as the bot
 archives them (`shared/schema.md` 8, "Sign-up format" and the `plan` row), so the later rounds can pass them on
@@ -87,12 +87,13 @@ The game stays the source for roster, bank, loot, points and attendance. The web
 gallery, polls, calendar events, craft orders and applications. Sign-ups and raid plans exist on both sides: the
 newer one counts (`at`, then `rev`).
 
-Until the later rounds are built, the website cannot send anything into the game or into Discord. Each of these
+The website sends sign-ups, published weeks and seat answers into the game through an officer's companion; nothing
+goes to Discord before the bot round. Each of these
 sits behind a switch in `/admin` and says so on the page:
 
 | Switch | Off (now) | Needs |
 |---|---|---|
-| `signup_to_game` | a website sign-up shows on the website and in the builder only | companion writes the drop box; hub reads it (addon round) |
+| `signup_to_game` | a website sign-up shows on the website and in the builder only | built 2026-12-25: an officer's companion with a key (`/officer/companion`, `/api/drop`; `shared/schema.md` 10) |
 | `plan_to_game` | a website-published week shows on the website only | same |
 | `discord_mirror` | the Discord page shows a notice | bot fills `discord_presence`, `discord_messages` (bot round) |
 | `discord_write` | no write box | bot posts through a webhook (bot round) |

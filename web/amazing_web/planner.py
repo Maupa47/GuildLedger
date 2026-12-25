@@ -134,6 +134,13 @@ def clean_plan(raw: Any, week: int) -> dict:
             raid["st"] = r["st"]
         if r.get("hand"):
             raid["hand"] = True
+        # what the hub wrote and the builder does not show: kept, or publishing here would drop it in the game
+        if r.get("second") is True:
+            raid["second"] = True
+        if isinstance(r.get("of"), str):
+            raid["of"] = r["of"][:40]
+        if isinstance(r.get("xt"), int) and not isinstance(r.get("xt"), bool) and 1 <= r["xt"] <= 3:
+            raid["xt"] = r["xt"]
         raids.append(raid)
     reasons = raw.get("reasons") if isinstance(raw, dict) and isinstance(raw.get("reasons"), dict) else {}
     return {"week": week, "mode": "web", "raids": raids, "reasons": reasons}

@@ -30,6 +30,7 @@ from . import __version__
 from . import config as config_mod
 from . import detect
 from . import discord
+from . import drop as drop_mod
 from . import hubdata, loot
 from . import package as package_mod
 from . import update as update_mod
@@ -349,6 +350,7 @@ def cmd_watch(args, cfg) -> int:
     hub_seen: dict[Path, object] = {}
     paths: list[Path] = []
     next_detect = next_post = 0.0
+    website = drop_mod.Drop(cfg.config_dir)
     next_update_note = time.monotonic() + UPDATE_EVERY
     told_missing = False
     with lock, _open(cfg, args.db) as spool:
@@ -374,6 +376,8 @@ def cmd_watch(args, cfg) -> int:
                         log.info("no GuildLedger data file yet: log in to WoW with the GuildLedger addon on and"
                                  " type /reload once. I keep looking.")
                         next_detect = now + 10
+            if direct and paths:
+                website.tick(paths)
             if direct and now >= next_post:
                 send_now(spool, cfg, args.post_backlog, transport)
                 next_post = time.monotonic() + POST_EVERY

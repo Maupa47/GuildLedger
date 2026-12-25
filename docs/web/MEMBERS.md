@@ -64,8 +64,9 @@ If you leave the guild or unlink, the site closes at your next click.
 ## What to know
 
 - The website shows what officers' PCs uploaded. Each page that depends on the game says how old its data is.
-- A sign-up or wish you save on the website counts on the website (and in the roster builder) at once. The game
-  learns it with a later version of the addon; until then the newer of your in-game and website sign-up is used here.
+- A sign-up you save on the website counts on the website (and in the roster builder) at once. It reaches the game a
+  little later, when an officer's PC passes it on; you need the newest addon pack to see it in your own guild window. The newest
+  sign-up always counts, wherever you saved it. Wishes stay on the website.
 - Pictures you upload are saved again by the site without the data a camera or screenshot tool adds. Only verified
   members can open them.
 - What the site knows about you: the **Privacy** link at the foot of every page.

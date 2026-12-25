@@ -6,6 +6,11 @@ into the game needs a companion that can fetch. The admin's decisions of 2026-12
 each other: every hard rule applies, rule 6 above all (`shared/schema.md` first, a schema bump with a migration in
 Lua, companion and bot, old and new clients in one guild).
 
+**State (2026-12-25):** the admin's go is given ("Go, as recommended"). Step 1 = A1 and A2 is built, with the download half
+of phase B6 (`GET /api/drop`, the keys), and waits for round W5 of `checks/web.md`. The format that holds is
+`shared/schema.md` 10, not the sketch in A1. Decided: only up for calendar, orders, polls (A3); wishes do not go into the
+game. Open: step 2 = A3, step 3 = A4.
+
 ## What exists
 
 - The hub loads `Inbox.lua` (file 5 of the TOC, "the companion's drop box"), written by nobody today.

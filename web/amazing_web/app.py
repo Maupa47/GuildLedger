@@ -80,7 +80,7 @@ async def robots(request: Request) -> Response:
 
 def create_app(cfg: Config) -> Starlette:
     from . import auth  # noqa: F401  (registers its routes)
-    from .pages import admin, community, guild, home, loot, me, officer, public, raids, roster  # noqa: F401
+    from .pages import admin, community, companion, guild, home, loot, me, officer, public, raids, roster  # noqa: F401
 
     catalog.configure(cfg.catalog_dirs())
     for sub in ("gallery", "thumb", "site"):

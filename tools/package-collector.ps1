@@ -57,6 +57,9 @@ New-Item -ItemType Directory -Force $hubDst | Out-Null
 Get-ChildItem (Join-Path $root "addon\AmazingHub") | Copy-Item -Destination $hubDst -Recurse
 # The feature folders' README.md files are notes for whoever works on the code (cleanup C4a), not for players.
 Get-ChildItem (Join-Path $hubDst "Features") -Recurse -File -Filter "README.md" | Remove-Item
+# Inbox.lua: on a PC with a connected companion it holds the guild's sign-ups (the AddOns folder links into this
+# repository). The package always gets the empty one.
+[IO.File]::WriteAllText((Join-Path $hubDst "Inbox.lua"), "-- Written by the GuildLedger companion with what waits on the guild website.`n-- Data only: this file is executed by the game.`nAmazingHubInbox = {`n}`n")
 Copy-Item (Join-Path $root "THIRD_PARTY.md") (Join-Path $hubDst "THIRD_PARTY.md")
 
 # --- player package (CurseForge) ---------------------------------------------------------------------------

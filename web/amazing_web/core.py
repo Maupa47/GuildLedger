@@ -34,9 +34,9 @@ COOKIE, COOKIE_ANON, COOKIE_FLASH = "amz_s", "amz_c", "amz_f"
 SWITCHES: dict[str, tuple[bool, str, str]] = {
     "signup_web": (True, "Raid sign-up on the website", "Members fill in and change their raid sign-up here."),
     "builder": (True, "Roster builder", "Raid leads and officers plan the week here and publish it on the website."),
-    "signup_to_game": (False, "Send website sign-ups into the game", "Waits for the addon round: the companion writes them into the hub's drop box."),
-    "plan_to_game": (False, "Send website raid plans into the game", "Waits for the addon round."),
-    "wishlist_web": (True, "Wishlist changes on the website", "Members add and remove wishes here; they count on the website until the addon round passes them on."),
+    "signup_to_game": (False, "Send website sign-ups into the game", "Through the companion of an officer who has a key (Officers > Companion), at their next login or /reload."),
+    "plan_to_game": (False, "Send website raid plans into the game", "Published raid weeks and the answers to seats, the same way."),
+    "wishlist_web": (True, "Wishlist changes on the website", "Members add and remove wishes here; they stay on the website (the hub shows no wishlists)."),
     "orders": (True, "Craft orders", "Members ask for a craft, crafters take the order."),
     "bank_requests": (True, "Bank requests", "Members ask for something from the guild bank; officers decide."),
     "gallery_upload": (True, "Gallery uploads", "Verified members upload pictures and add video links."),

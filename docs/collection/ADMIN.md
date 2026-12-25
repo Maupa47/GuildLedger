@@ -21,6 +21,7 @@ Run every PowerShell command below in the repository folder. If PowerShell refus
 | `bot\config.toml` | your PC (master copy, git-ignored) | bot token, channel and server IDs, webhooks, collector list | copy of `bot\config.example.toml`, filled in by you |
 | `/etc/guildledger/config.toml` | server | the same | `.\tools\deploy.ps1 -UpdateConfig` |
 | `companion\config.toml` | each collector PC (git-ignored) | name, personal upload webhook (the game folder is found automatically) | inside the zip the bot gives the officer (`/collector invite`, section 3) |
+| `companion\website.toml` | an officer's PC (git-ignored) | the personal key for the way from the website into the game | downloaded on the website: Officers > Companion (`docs/web/ADMIN.md` section 4) |
 
 Every value has a comment in the example file saying where to find it. Secrets (token, webhook URLs) never go
 into git, chat or screenshots.

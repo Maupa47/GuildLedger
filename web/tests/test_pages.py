@@ -34,6 +34,9 @@ def test_no_page_crashes_and_every_page_keeps_its_level(site, who):
     for path in _plain_get_routes():
         r = c.get(path)
         assert r.status_code < 500, f"{who} {path}: {r.status_code}"
+        if path == "/api/drop":            # for companions: a browser's sign-in, whoever's, is no key
+            assert r.status_code == 401, who
+            continue
         assert r.status_code in (200, 303, 403, 404), f"{who} {path}: {r.status_code}"
     # a few pages by hand, so that a wrong level in the code is noticed
     gates = {"/home": 1, "/raids": 1, "/loot": 1, "/guides": 1, "/calendar": 1, "/me": 1, "/roster": 3, "/crafts": 3, "/bank": 3,

@@ -165,6 +165,7 @@ own sign-up from it (`x`, section 8). Every row is sent since O5. `cfg` and
 | calendar `event` update (domain `event`, existing; O4) | officers | the plan's events again at their stored revision, with the answer to a request for data, ≤ 1 per 10 min per officer | BULK | 7 events × 1–3 chunks per 10 min per officer |
 | `pts` in the `digest` (no new kind; 0.13.0, admin 2026-12-16): `{ r = revision of the loot settings, n = rows, s = everything earned and spent, h = checksum }` | officers | in every digest | BULK | ≈ 25 B. Who has less asks (`want` `pts`, as any want), an officer who has more answers unasked; the same difference at most 4 times a session per client, 5 min apart |
 | points `rows` (domain `points`; 0.13.0, admin 2026-12-16): `{ r = revision, s = { [key] = { current, earned, spent, class } }, t = the sum when these are all rows }` | officers | the answer to a `want pts`, after the `snapshot` at its stored revision: 1–5 s later, by one officer (the others stand down when they hear as much), ≤ 1 per minute; one row when an alt is separated | BULK | 60 rows per message, ≈ 2 KB ≈ 9 chunks; 110 raiders 2 messages. Nothing when all have the same. Merged per player: the row with the higher `earned + spent` wins, nothing is ever replaced by less. Clients up to 0.11.0 ignore it |
+| `relay` and `plan` from the website (no new kind; 0.14.0, admin 2026-12-25; section 10): what an officer's `Inbox.lua` held and was new to them | officers with a connected companion | once, 45 to 90 s after login or `/reload`, and only what no other officer passed on by then; a full drop box: ≤ 60 sign-ups per message, 30 s apart; one `plan` per changed week, with its answers | relay: BULK; plan: NORMAL | as `relay` with `all` and `plan`: 110 sign-ups 2 messages of ≈ 9 chunks, a week 7–11 chunks; usually nothing |
 | `stats` (O5) | officers and raid leads | on Close the night (≤ one per raid night), and as the answer to a `want stats` (one officer, ≤ 1 per minute) | NORMAL | ~4 chunks for 110 raiders |
 
 **Domain `drop`** (0.9.4, Features/Crafts/DropShare.lua; admin 2026-12-08): which boss drops what, GUILD only, BULK. Data
@@ -344,6 +345,9 @@ day, one window for all days; odd values are dropped, the sign-up stays; older c
 `m` (0.13.0, admin 2026-12-16): how the player likes to raid, "C" competitive, "R" relaxed, "CR" both; missing or both = no
 preference. `x` (0.13.0): the name of the officer who changed the sign-up, or with `off` took the player off it; the player's
 next own Save drops it. Odd values of both are dropped, the sign-up stays. Older clients keep and pass both on as future fields.
+`web` (0.14.0, admin 2026-12-25; true): saved on the guild website. The member's hub takes such a record from an officer's relay
+as it takes one with `x`; the next own Save drops it. A client up to 0.13.0 keeps and passes it on, but its own member's hub
+does not take the sign-up over: it goes on showing the older one.
 Compatibility rules (Org.lua): a reader takes any `v` ≥ 1 by these fields; plain fields it does not know (up to 8,
 numbers, booleans, text ≤ 60) are kept and passed on, so an older client never drops what a newer one added. A new
 meaning for an existing field needs a new field name instead. The account's own sign-ups are also kept in
@@ -369,3 +373,37 @@ uploaded, PRIMARY KEY(guild, id))`, insert if absent (`companion/guildledger/bea
 (keys t sig f v s x w) in the same files as hub rows. The bot's daily `#gl-ops` report lists the day's signatures by
 the number of members, with the other addons most of them had ("`0a1b2c3d` Minimap: **14** members, 13 of them with
 FarmHud").
+
+## 10. The website's way into the game: `GET /api/drop` and `Inbox.lua` (0.14.0, admin 2026-12-25)
+
+Website (`web/amazing_web/drop.py`) -> companion of an officer (`companion/guildledger/drop.py`) -> the hub's `Inbox.lua` ->
+that officer's hub (`Features/Raids/OrgInbox.lua`) -> the guild (section 5b). One connected officer serves the whole guild.
+
+**The key.** `web.db` `companion_keys(user_id, name, hash, created, used)`: one per officer, made on the website (Officers >
+Companion), stored as a sha256 only. The file `website.toml` (`url`, `key`) lies beside the companion's `config.toml`; a secret,
+never logged, never committed. `Authorization: Bearer <key>`; 401 = unknown key, 403 = no officer (any more), 429 = too many
+wrong keys. After 401 or 403 the companion empties `Inbox.lua`.
+
+**The answer** (JSON; the companion writes the same as plain Lua data into the one global `AmazingHubInbox`):
+
+| Key | Content |
+|---|---|
+| `v` | 1. A reader takes no other version |
+| `at` | when the website answered; a new `at` alone does not rewrite the file |
+| `guild` | the guild's name: a character of another guild takes nothing |
+| `signups` | list of `{ k = "Name-Realm", r = the sign-up record of section 8, with web = true }` |
+| `plans` | list of `{ rev, at, by, v = the plan of section 8 }`; the sizes in `reasons` are text ("20"), the hub makes them numbers; `v.ev` only when the game made calendar events for these raids before |
+| `answers` | list of `{ w = week, id = raid, k = "Name-Realm", a = "yes"/"no", t }` |
+
+**What waits.** Worked out at each call, nothing is queued: website sign-ups newer (`at`) than the archive's (`raid_signups`)
+and at most 30 days old; published weeks (this one and the next eight) newer (`at`) than the archive's (`raid_plans`); seat answers
+newer than the archive's. So an entry disappears once a collector's upload shows that the game has it, and any number of
+companions may ask. Only characters in the guild; a member's own sign-up needs a linked character, one an officer entered (`x`)
+does not. A week whose revision the game already passed gets the next higher one, and keeps it. The website's switches
+`signup_to_game` and `plan_to_game` (weeks and answers) empty their lists.
+
+**Merging in the hub.** Sign-ups: `Org.Store` (newer `at`). Weeks: `Plan.FromWebsite` (`Org.DocNewer`, and not when the one held
+was published later). Calendar events it makes are named `p<raid id>.<rev>`, so two officers who did not hear each other make
+the same event. A member's client takes only this account's own sign-ups and passes nothing on but its member data.
+
+Not sent: website wishes (the hub shows no wishlists), and craft orders, polls and events (admin, 2026-12-25).
