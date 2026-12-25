@@ -95,6 +95,22 @@ Set it up, step by step:
    Discord guild chat channel add `Member (named)` with View Channel, Send Messages and Read Message History.
 6. Try it with a second account (round "Sign-up round 2" in docs/dev/checks/discord.md).
 
+### 3b. The linking week (moving today's members to a linked character)
+
+Members with the old role keep everything until you end the week, and may look at the whole website without a link.
+Whoever links gets the role of `/roles verified` and loses the old one. Needs: Server Members Intent, the bot's role
+above both roles, `/roles verified` and `/setup gate` set to roles **other** than the old one.
+
+| Command | What it does |
+|---|---|
+| `/setup week start role:@Guild Member ends:2027-01-04 20:00` | a preview: how many people, and the text. With `sure:True` it starts: the website opens for them and each gets a private message (about 40 minutes for 150 people, none between 22:00 and 9:00), again three days and one day before the end. Repeat it with another `ends:` to move the end |
+| `/setup week status` | linked, not linked, who takes no private messages |
+| `/setup week end` | how many would lose the role; with `sure:True` the website closes for them at once and the role goes over the next minutes. **Nothing ends without this command** |
+| `/setup week undo` | gives the role back to everybody who lost it |
+
+Announce it yourself: the bot never writes to a channel about it, except the officers' channel when the time is over
+and when the roles are gone. Post the Verify button again (`/setup gate`): it now has **Get my link code** beside it.
+
 ### Class roles
 
 With `class_roles:on` the bot makes a role per class the first time somebody's main has it, without permissions and at

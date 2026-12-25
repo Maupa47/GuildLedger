@@ -57,6 +57,8 @@ def signup(c: Ctx):
         if c.level < OFFICER:
             return c.deny(OFFICER)
         target, other = who, g.name(who)
+    if not target and c.looking:
+        return c.deny(VERIFIED)
     if not target:
         return c.render("error.html", 403, title="No character yet",
                         text="The website does not know your character yet, so it cannot keep a sign-up for you. Ask an officer.")

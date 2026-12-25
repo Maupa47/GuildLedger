@@ -30,6 +30,10 @@ on the server, a deploy is "copy and restart". The look and the features do not 
 
 ## 3. Access levels
 
+The linking week (2026-12-25): a person the bot lists in `open_week` has level 3 (verified) to look at, with a banner,
+and `Ctx.looking` set: every POST except signing out, their own look and settings, columns, Home and notifications is
+refused in `page()`. `/loot/wishlist` and `/raids/signup` need a character and say so.
+
 | Level | Who | How the site knows |
 |---|---|---|
 | 0 Public | anyone | not signed in |

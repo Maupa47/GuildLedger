@@ -9,25 +9,28 @@ Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OP
 | | Where | State |
 |---|---|---|
 | **Part 1: addon pack** | | |
-| Players | CurseForge "Amazing Forever Guild Pack" | 0.13.0 (published, admin, said 2026-12-24) |
-| Code | `main` on GitHub `Maupa47/GuildLedger` (public); CI runs every test on push | 0.11.0 (PRs #22 and #23 merged 2026-12-15); tag `pre-cleanup` marks 0.9.6 |
+| Players | CurseForge "Amazing Forever Guild Pack" | 0.14.0 (published, admin, said 2026-12-25) |
+| Code | `main` on GitHub `Maupa47/GuildLedger` (public); CI runs every test on push | 0.14.0 (PR #36 merged 2026-12-25); tag `pre-cleanup` marks 0.9.6 |
 | **Part 2: collection system** | | |
-| Bot | the VPS (`<server>` = `[deploy] ssh` in `bot\config.toml`), systemd `guildledger-bot` | 0.11.0 (deployed by the admin, 2026-12-15) |
-| Companion release | GitHub release (officers' companions update from it) | `v0.13.0` (2026-12-24; the program is the same as 0.11.0) |
+| Bot | the VPS (`<server>` = `[deploy] ssh` in `bot\config.toml`), systemd `guildledger-bot` | 0.14.0 (`main` with PRs #33 and #35; deployed by the admin, said 2026-12-25) |
+| Companion release | GitHub release (officers' companions update from it) | `v0.14.0` (2026-12-25) |
 | Collectors | the admin; two officers to invite | officers: `/collector invite` not done yet |
 | Backups | VPS, daily 04:30, 14 days | restore check passed 2026-11-12 |
 | Monitoring | `#gl-ops` | **off**: `[ops] webhook` empty (docs/collection/ADMIN.md section 5) |
 | **Part 3: Discord community** | | |
 | Link, roles, sign-up, role menus, forums, loot commands | the same bot | as deployed with 0.11.0; Sign-up 2 built, off until `/setup signup state:on` |
 | **Part 4: the website** | | |
-| Guild website | `web/`, service `guildledger-web` on the VPS behind Caddy, `https://amazing-forever.com` | **live** since 2026-12-24 (round W1: passed except Crafts and the calendar button on Brave for Android; W11, W17, W19 open). Round 2 deployed 2026-12-25 (Crafts fixed, chat for every verified member, own roster columns and Home widgets, centred layout, Classic with the hub's art and one font; round W2 passed 2026-12-25). **Rounds 3 and 4 built, not deployed** (2026-12-25): round 3: the emblem is the flag alone, the profile picture is centred, a character's picture is shown large, Classic has angled corners on every box; round 4: the roster keeps every column on a phone (swipe sideways), the chat starts with the newest line, the search fields on Crafts, Bank, Items and Chat preview their results, Crafts lists the member with the most recipes first, the roster's Professions column shows main professions only; update: `git pull`, `.\tools\deploy-web.ps1`, then rounds W3 and W4 (`docs/dev/checks/web.md`). Routes into the game and Discord are switches, off until the bot and addon rounds |
+| Guild website | `web/`, service `guildledger-web` on the VPS behind Caddy, `https://amazing-forever.com` | **live** since 2026-12-24 (round W1: passed except Crafts and the calendar button on Brave for Android; W11, W17, W19 open). Round 2 deployed 2026-12-25 (Crafts fixed, chat for every verified member, own roster columns and Home widgets, centred layout, Classic with the hub's art and one font; round W2 passed 2026-12-25). **Rounds 3 and 4 deployed, rounds W3 and W4 passed** (2026-12-25): round 3: the emblem is the flag alone, the profile picture is centred, a character's picture is shown large, Classic has angled corners on every box; round 4: the roster keeps every column on a phone (swipe sideways), the chat starts with the newest line, the search fields on Crafts, Bank, Items and Chat preview their results, Crafts lists the member with the most recipes first, the roster's Professions column shows main professions only. Routes into the game and Discord are switches, off until the bot and addon rounds |
 
 Discord is only as current as the last `/reload` or logout of any collector (WoW writes addon data only then); the
 bot then holds chat 60 s before posting.
 
 ## Next steps (in order)
 
-1. **Officers:** update the pack to 0.11.0 (why: OPEN.md section 11); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
+0. **The Discord rework** (admin's go 2026-12-25): the linking week is built (`/setup week`, look-only website) and
+   deployed (admin, said 2026-12-25). Run round LW (`docs/dev/checks/discord.md`), then the admin's yes to the announcement.
+
+1. **Officers:** update the pack to 0.14.0 (why: OPEN.md sections 11 to 13); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
 2. **The addon's in-game checks all passed** (admin, 2026-12-24: tested over several days, everything worked); the
    rounds are in `docs/dev/archive/checks-done-2026.md`. Still to note when it happens: the measurements in
    [docs/dev/OPEN.md](docs/dev/OPEN.md) sections 2 and 12.
@@ -48,15 +51,14 @@ bot then holds chat 60 s before posting.
    on 2026-12-24 (RX only in the admin's general answer). Left: merge, deploy
    the bot; DR (docs/dev/checks/discord.md) after the bot is deployed.
 
-7. **The website**: merge the third and the fourth round's pull requests (2026-12-25), `.\tools\deploy-web.ps1`, run
-   rounds W3 and W4, and the three checks left of W1. Then
+7. **The website**: the three checks left of round W1 (W11 sign-up, W17 roster builder, W19 backup file). Then
    the bot round (`docs/dev/WEB_ROUND_BOT.md`). **The addon round** (`docs/dev/WEB_ROUND_ADDON.md`), step 1 built 2026-12-25:
    website sign-ups, raid weeks and seat answers go into the game through an officer's companion with a key; round W5 passed.
    Step 2, built the same day: calendar events, craft orders, bank requests and needs, polls and the bulletin of the game show
    on the website; deploy the bot first, then round W6 (`docs/dev/checks/web.md`). Left: step 3 (the planner) and the release of
    pack and companion 0.14.0. Blizzard's answers are unmeasured until W8.
    website sign-ups, raid weeks and seat answers go into the game through an officer's companion with a key; it needs the
-   website deployed, a pack and companion 0.14.0 (not released) and round W5 (`docs/dev/checks/web.md`). **0.14.0 is prepared** (version, changelog, package, 2026-12-25); not on CurseForge and not tagged until the admin says so. Then steps 2 (more
+   website deployed, a pack and companion 0.14.0 and round W5 (`docs/dev/checks/web.md`). **0.14.0 is on CurseForge** (admin, said 2026-12-25); the GitHub release `v0.14.0` too (2026-12-25). Then steps 2 (more
    rows from the game to the website) and 3 (the planner). Blizzard's answers are unmeasured until W8.
 
 ## Known limits

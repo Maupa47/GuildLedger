@@ -1889,3 +1889,44 @@ for W62 to W64 a second player, best one still on pack 0.13.0. Turn on errors fi
 
 Result: all passed (admin, 2026-12-25, in his general answer "all tests passed", an hour after the round was given; read as this
 round, row by row nothing was said). So `/reload` reads a changed `Inbox.lua` (W57).
+
+## Website W3: emblem, pictures, one shape (2026-12-25) — run after `git pull` and `.\tools\deploy-web.ps1`
+
+Needs: the pull request merged; Ctrl+F5 once on the first page.
+
+| # | Do | Expect |
+|---|---|---|
+| W34 | PowerShell in the repository: `git pull`, then `.\tools\deploy-web.ps1` | green lines; the site opens, you are still signed in |
+| W35 | look at the emblem top left, on the public page (private window) and on the browser's tab | the flag alone: black cloth with two tails, gold border, white tree. No circle, no white around it |
+| W36 | look at your picture top right | it sits in the middle of its box, the box has angled corners, nothing is cut off at one side |
+| W37 | Roster > your character | your character stands large between the two gear columns, about as tall as the columns; head and feet are not cut off. If it is cut or still small: say which, and roughly by how much |
+| W38 | Classic: Home, Raids, Roster, Loot, Bank, Calendar, a character, Look and settings; open the menu under your picture, the search (Ctrl+K) and Roster > Columns | every button, tag, field, countdown box, item, seat, menu and pop-up has angled corners; no round and no plain square box is left. Name any you still find |
+| W39 | Look and settings > Modern, Save; Home and Roster | Modern is as before, with rounded boxes. Say so if Modern should get angled corners too |
+| W40 | on the phone, Classic: Home, a character, Raids | the same shapes; the character's picture stands above the gear, not cut off |
+
+Result: all passed (admin, 2026-12-25, on the live site after `.\tools\deploy-web.ps1`: "alright perfect it works
+and looks clean", then "i think i did all tests, everything passed"; the rows were not reported one by one).
+
+## Website W4: phone roster, newest first, search previews (2026-12-25) — run after `git pull` and `.\tools\deploy-web.ps1`
+
+Needs: the pull request merged; Ctrl+F5 once on the first page; a phone; for W48 a member without officer rank (or a
+second Discord account).
+
+| # | Do | Expect |
+|---|---|---|
+| W41 | PowerShell in the repository: `git pull`, then `.\tools\deploy-web.ps1` | green lines; the site opens, you are still signed in |
+| W42 | PC: Roster > **Columns**, tick five or more, **Save**; then open Roster on the phone and swipe the table to the left | every chosen column is there; the table moves sideways under the finger, the character's name stays in place at the left; the page itself does not move sideways |
+| W43 | **Chat** | the newest line is the first one, today's day on top, older days below; **Older** is at the bottom and continues with older lines |
+| W44 | Home with the Guild chat widget (Home > **Arrange** to add it) | the widget starts with the newest line too |
+| W45 | **Crafts**: click the search field, type `po` (do not press Enter) | a list opens under the field: recipes with their profession and "N crafters", what somebody in the guild can make first; a click opens that recipe with its crafters; typing a profession's name ("alch") offers the profession |
+| W46 | **Bank**: type the first letters of something that is in the bank | the items in the bank that match, with how many; a click shows where it lies |
+| W47 | Loot > **Items**: type `sw` | items with slot and item level in their quality colour; a click opens the item |
+| W48 | **Chat**: type a word, as you; then a member without officer rank types a word from officer chat | the latest lines with that word, who wrote them and when; a click opens the chat at that line. The member gets no line from officer chat |
+| W49 | in one of these lists: arrow down, arrow down, Enter; then type again and press Esc; then type and press Enter without choosing | the arrows mark a row and Enter opens it; Esc closes the list; Enter alone searches as before |
+| W50 | **Crafts**, the profession cards | in every card the member with the most recipes (the number in the box at the right) stands first, then downwards |
+| W51 | **Roster**, column Professions; then open a character who cooks or fishes | the column shows main professions only (no Cooking, First Aid, Fishing); the character's own page still lists all of them |
+| W52 | Ctrl+K search and the roster's "Filter by name" | the same as before |
+| W53 | Look and settings > Modern: Crafts search, Roster on the phone | the same behaviour in Modern, with rounded boxes |
+
+Result: all passed (admin, 2026-12-25, on the live site after `.\tools\deploy-web.ps1`: "alright perfect it works
+and looks clean", then "i think i did all tests, everything passed"; the rows were not reported one by one).
