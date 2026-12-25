@@ -146,8 +146,7 @@ class LedgerBot(dpy.Client):
         common.defer_all(self.tree)   # every command says "thinking" before its first database call
         self.add_dynamic_items(commands.LinkButton, collectors.PackageButton, collectors.PanelButton, onboarding_ui.VerifyButton,
                                onboarding_ui.PickButton, onboarding_ui.CodeButton, rolemenus_ui.RoleSelect,
-                               signup_ui.SignupButton, signup_ui.Menu, signup_ui.PendingButton,
-                               openweek_ui.StopButton)
+                               signup_ui.SignupButton, signup_ui.Menu, signup_ui.PendingButton)
         if not self.once:
             try:
                 if self.cfg.server_id:
