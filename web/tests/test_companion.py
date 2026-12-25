@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
+import time
 import tomllib
 
 import pytest
@@ -54,6 +56,30 @@ def test_only_officers_get_a_key_and_it_ends_when_taken_back_or_replaced(on):
     assert _ask(on, admin_key).status_code == 200
     on.post(on.client("admin"), "/officer/companion", {"act": "revoke", "uid": on.uid("officer")})
     assert _ask(on, new).status_code == 401
+
+
+def _bot_key(site, who, key, created):
+    """What the bot writes when an officer presses its button for the companion package."""
+    _archive(site, "CREATE TABLE IF NOT EXISTS website_keys(user_id INTEGER PRIMARY KEY, name TEXT NOT NULL, hash TEXT"
+                   " NOT NULL, created INTEGER NOT NULL)")
+    _archive(site, "INSERT OR REPLACE INTO website_keys VALUES(?,?,?,?)",
+             (site.uid(who), who, hashlib.sha256(key.encode()).hexdigest(), created))
+
+
+def test_the_key_in_the_bots_package_works_until_a_newer_one_or_taken_back(on):
+    t = int(time.time())
+    here = _key(on)
+    _bot_key(on, "officer", "from-the-bot", t + 10)
+    assert _ask(on, "from-the-bot").status_code == 200 and _ask(on, here).status_code == 401
+    assert "in your package" in on.client("officer").get("/officer/companion").text
+    assert "in the bot's package" in on.client("admin").get("/officer/companion").text
+    _bot_key(on, "officer", "from-the-bot", t - 10)
+    assert _ask(on, "from-the-bot").status_code == 401 and _ask(on, here).status_code == 200
+    _bot_key(on, "member", "no-officer", t)
+    assert _ask(on, "no-officer").status_code == 403
+    on.post(on.client("admin"), "/officer/companion", {"act": "revoke", "uid": on.uid("officer")})
+    assert _ask(on, "from-the-bot").status_code == 401 and _ask(on, here).status_code == 401
+    assert "Take my key back" not in on.client("officer").get("/officer/companion").text
 
 
 def test_the_door_wants_a_key_and_an_officer(on):

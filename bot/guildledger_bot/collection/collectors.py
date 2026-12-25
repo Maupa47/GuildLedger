@@ -1,18 +1,23 @@
-"""Collectors set up from Discord (0.6.0): `/collector invite @officer`, a button for that officer, and the bot
-makes their personal upload webhook in #gl-ingest and hands them a ready collector package (zip).
+"""Collectors set up from Discord: `/collector panel` posts one button for every officer who sees that channel
+(or `/collector invite @officer`, a button for that one, 0.6.0). The bot makes their personal upload webhook in
+#gl-ingest and hands them a ready collector package (zip) with their key for the guild website.
 
 - The registry (which webhook belongs to whom) lives in the archive database, next to the uploads. The
   `[collectors]` lines in config.toml keep working beside it.
 - The webhook URL is a secret: it goes into the officer's zip and nowhere else. It is never stored here
   (the bot reads it back from Discord when the officer asks for the package again) and never logged.
+- The website key is made new with every package; only its sha256 is stored (`website_keys`), and the website
+  reads it there (shared/schema.md 10). It opens nothing by itself: the website wants an officer behind it.
 - Database work runs on the bot's worker thread (bot._db); Discord calls on the event loop.
 """
 
 from __future__ import annotations
 
+import hashlib
 import io
 import logging
 import re
+import secrets
 import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -36,6 +41,8 @@ CREATE TABLE IF NOT EXISTS collector_invites(
 CREATE TABLE IF NOT EXISTS collectors(
   webhook_id INTEGER PRIMARY KEY, discord_user_id INTEGER NOT NULL UNIQUE, name TEXT NOT NULL,
   created_at INTEGER NOT NULL, channel_id INTEGER, first_upload_at INTEGER);
+CREATE TABLE IF NOT EXISTS website_keys(
+  user_id INTEGER PRIMARY KEY, name TEXT NOT NULL, hash TEXT NOT NULL, created INTEGER NOT NULL);
 """
 
 STEPS = (
@@ -46,7 +53,9 @@ STEPS = (
     "3. In game: `/amazing` → Settings → **Collector (officers)** → tick the box → *Reload now*"
     " (or type `/gl collector on`, then `/reload`).\n"
     "That is all; it works for every character on your WoW accounts. The zip contains your personal upload"
-    " link: **never share the zip or its `config.toml`**. Guide: `COLLECTOR.md` inside."
+    " link and your key for the guild website: **never share the zip**. Guide: `COLLECTOR.md` inside.\n"
+    "Already have a companion? Close it, unzip this over its folder, start it again. The website key works on"
+    " the PC with your newest package only."
 )
 
 
@@ -105,7 +114,16 @@ class Registry:
         with self.db:
             self.db.execute("DELETE FROM collector_invites WHERE discord_user_id=?", (user_id,))
             self.db.execute("DELETE FROM collectors WHERE discord_user_id=?", (user_id,))
+            self.db.execute("DELETE FROM website_keys WHERE user_id=?", (user_id,))
         return c.webhook_id if c else None
+
+    def new_website_key(self, user_id: int, name: str) -> str:
+        """The officer's key for the website; the one before stops working. Only its hash is kept."""
+        key = secrets.token_urlsafe(32)
+        with self.db:
+            self.db.execute("INSERT OR REPLACE INTO website_keys(user_id, name, hash, created) VALUES(?,?,?,?)",
+                            (user_id, name, hashlib.sha256(key.encode()).hexdigest(), int(self.now())))
+        return key
 
     def names(self) -> dict[int, str]:
         return {r[0]: r[1] for r in self.db.execute("SELECT webhook_id, name FROM collectors")}
@@ -173,6 +191,59 @@ class PackageButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:col:get:(?P
         await interaction.followup.send(text, ephemeral=True, allowed_mentions=NO_MENTIONS, **kw)
 
 
+PANEL = (
+    "## Set up your companion\n"
+    "The companion is a small program on your PC. While you play it sends the guild log, raids and loot to our archive,"
+    " and brings sign-ups and raid weeks from the website into the game.\n\n"
+    "Press the button. Only you see the answer: a zip with everything in it, made for you, and three steps to follow."
+    " You can press it again at any time, for example for a new PC.\n\n"
+    "**Never share the zip.** It holds your personal upload link and your key for the website."
+)
+
+
+def for_officers(channel, server) -> bool:
+    """A channel everybody can see must not hand out upload links."""
+    return channel is not None and server is not None and not channel.permissions_for(server.default_role).view_channel
+
+
+async def label_for(bot: "LedgerBot", user, name: str | None = None) -> str:
+    """The name in the archive: as given, else their main character, else their Discord name."""
+    return clean_name(name or "") or clean_name(await bot._db(bot._links.main_name, user.id) or "") \
+        or clean_name(user.display_name) or f"collector {user.id}"
+
+
+class PanelButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:col:panel"):
+    """One button for all officers: whoever may see its channel may use it (admin, 2026-12-25)."""
+
+    def __init__(self):
+        super().__init__(dpy.ui.Button(label="Get my companion", style=dpy.ButtonStyle.success,
+                                       custom_id="gl:col:panel"))
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match):  # noqa: ARG003
+        return cls()
+
+    async def callback(self, interaction: dpy.Interaction) -> None:
+        bot: LedgerBot = interaction.client  # type: ignore[assignment]
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        user = interaction.user
+        if not for_officers(interaction.channel, interaction.guild):
+            await interaction.followup.send("This channel is open to everybody now, so I hand out nothing here.",
+                                            ephemeral=True)
+            return
+        if await bot._db(bot._collectors.invited, user.id) is None:
+            await bot._db(bot._collectors.invite, user.id, await label_for(bot, user), user.id, interaction.channel_id)
+        text, file = await hand_out(bot, user.id)
+        kw = {"file": file} if file else {}
+        await interaction.followup.send(text, ephemeral=True, allowed_mentions=NO_MENTIONS, **kw)
+
+
+def panel_view() -> dpy.ui.View:
+    view = dpy.ui.View(timeout=None)
+    view.add_item(PanelButton())
+    return view
+
+
 def package_view(uid: int) -> dpy.ui.View:
     view = dpy.ui.View(timeout=None)
     view.add_item(PackageButton(uid))
@@ -214,8 +285,11 @@ async def hand_out(bot: "LedgerBot", user_id: int) -> tuple[str, dpy.File | None
         log.error("collector %s: could not get the webhook: %s", name, e)
         return "Discord refused that just now. Try the button again in a minute.", None
     try:
-        data = await bot._db(lambda: package.build_zip(
-            config_text=package.render_config(url, name, bot.cfg.timezone)))
+        config = package.render_config(url, name, bot.cfg.timezone)
+        website = None
+        if bot.cfg.website_url:
+            website = package.render_website(bot.cfg.website_url, await bot._db(reg.new_website_key, user_id, name))
+        data = await bot._db(lambda: package.build_zip(config_text=config, website_text=website))
     except (package.PackageError, OSError) as e:
         log.error("collector package: %s", e)
         return "The package could not be built on the server (the admin finds the reason in the bot's log).", None
@@ -237,8 +311,7 @@ def register(bot: "LedgerBot") -> None:
             await inter.response.send_message("That is a bot.", ephemeral=True)
             return
         await inter.response.defer(thinking=True)   # public: the invitation is for everyone in the channel to see
-        label = clean_name(name or "") or clean_name(await bot._db(bot._links.main_name, user.id) or "") \
-            or clean_name(user.display_name) or f"collector {user.id}"
+        label = await label_for(bot, user, name)
         await bot._db(bot._collectors.invite, user.id, label, inter.user.id, inter.channel_id)
         await inter.followup.send(
             f"{user.mention}, you are invited to run a **GuildLedger collector** (your PC sends the guild log to"
@@ -246,6 +319,22 @@ def register(bot: "LedgerBot") -> None:
             "Press the button to get your personal package; only you can use it, and you can press it again"
             " later to download the package once more.",
             view=package_view(user.id), allowed_mentions=dpy.AllowedMentions(users=[user]))
+
+    @group.command(name="panel", description="Post one button for all officers: each gets their own companion package")
+    @app_commands.describe(channel="A channel only officers can see (default: this one)")
+    async def panel(inter: dpy.Interaction, channel: dpy.TextChannel | None = None):
+        where = channel or inter.channel
+        if not for_officers(where, inter.guild):
+            await inter.followup.send("Everybody can see that channel. Pick one that only officers can see: whoever"
+                                      " sees the button gets an upload link.", ephemeral=True)
+            return
+        try:
+            await where.send(PANEL, view=panel_view(), allowed_mentions=NO_MENTIONS)
+        except dpy.DiscordException as e:
+            await inter.followup.send(f"I could not write there: {e}", ephemeral=True)
+            return
+        await inter.followup.send(f"Posted in {where.mention}. Whoever sees that channel can use it;"
+                                  " `/collector list` shows who did, `/collector remove` takes it back.", ephemeral=True)
 
     @group.command(name="remove", description="Revoke an officer's collector: deletes their upload link")
     @app_commands.describe(user="The officer")

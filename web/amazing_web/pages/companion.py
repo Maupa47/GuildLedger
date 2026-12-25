@@ -21,12 +21,13 @@ def companion(c: Ctx):
             uid = c.fi("uid", c.user["id"])
             if uid != c.user["id"] and c.level < ADMIN:
                 return c.deny(ADMIN)
-            c.db.x("DELETE FROM companion_keys WHERE user_id=?", (uid,))
+            drop.take_back(c.db, uid)
             c.db.audit(c.user, "companion key taken back", str(uid))
             return c.redirect("/officer/companion", "The key no longer works.")
         return c.redirect("/officer/companion")
-    mine = c.db.w1("SELECT * FROM companion_keys WHERE user_id=?", (c.user["id"],))
-    keys = c.db.w("SELECT * FROM companion_keys ORDER BY name COLLATE NOCASE") if c.level >= ADMIN else []
+    every = drop.keys(c.db)
+    mine = next((k for k in every if k["user_id"] == c.user["id"]), None)
+    keys = every if c.level >= ADMIN else []
     wait = drop.waiting(c.guild, c.on("signup_to_game"), c.on("plan_to_game"))
     return c.render("companion.html", title="Companion", mine=mine, keys=keys,
                     wait={k: len(wait[k]) for k in ("signups", "plans", "answers")})

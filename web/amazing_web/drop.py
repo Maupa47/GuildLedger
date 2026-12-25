@@ -40,12 +40,40 @@ def make_key(db: DB, user_id: int, name: str) -> str:
 
 
 def key_owner(db: DB, key: str) -> int | None:
-    r = db.w1("SELECT user_id, used FROM companion_keys WHERE hash=?", (_hash(key),)) if key else None
+    if not key:
+        return None
+    r = db.w1("SELECT user_id, used FROM companion_keys WHERE hash=?", (_hash(key),))
     if not r:
+        # from the package the bot hands out: good until a newer one is made here or it is taken back here
+        b = db.a1("SELECT user_id, created FROM website_keys WHERE hash=?", (_hash(key),))
+        return b["user_id"] if b and b["created"] > _made_here(db, b["user_id"]) else None
+    b = db.a1("SELECT created FROM website_keys WHERE user_id=?", (r["user_id"],))
+    if b and b["created"] > _made_here(db, r["user_id"]):
         return None
     if now() - (r["used"] or 0) > 60:
         db.x("UPDATE companion_keys SET used=? WHERE user_id=?", (now(), r["user_id"]))
     return r["user_id"]
+
+
+def _made_here(db: DB, user_id: int) -> int:
+    r = db.w1("SELECT created FROM companion_keys WHERE user_id=?", (user_id,))
+    return r["created"] if r else 0
+
+
+def take_back(db: DB, user_id: int) -> None:
+    """No key of this person works any more, the bot's neither: the row stays, with a hash no key has."""
+    db.x("INSERT INTO companion_keys(user_id, name, hash, created) VALUES(?,NULL,?,?) ON CONFLICT(user_id) DO UPDATE SET"
+         " hash=excluded.hash, created=excluded.created, used=NULL", (user_id, f"taken back {user_id}", now()))
+
+
+def keys(db: DB) -> list[dict]:
+    """The keys that work, one per person: { user_id, name, created, used, bot }."""
+    out = {r["user_id"]: {**dict(r), "bot": False} for r in db.w("SELECT user_id, name, hash, created, used FROM companion_keys")}
+    for b in db.a("SELECT user_id, name, hash, created FROM website_keys"):
+        if b["created"] > out.get(b["user_id"], {"created": 0})["created"]:
+            out[b["user_id"]] = {**dict(b), "used": None, "bot": True}
+    live = [k for k in out.values() if not k.pop("hash").startswith("taken back")]
+    return sorted(live, key=lambda k: (k["name"] or "").lower())
 
 
 def key_file(base_url: str, key: str) -> str:

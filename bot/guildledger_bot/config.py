@@ -37,6 +37,7 @@ class BotConfig:
     loot_webhook: str = field(default="", repr=False)  # [loot] #guild-loot channel (empty = no loot posts)
     loot_hold: int = 600  # s: loot and points wait this long, so every collector's copy is merged first
     loot_top: int = 10  # standings shown under a raid summary
+    website_url: str = "https://amazing-forever.com"  # [website] url: goes into the officers' companion package
     loot_wishlists: bool = False  # register /wish and /wishlist (not part of the guild's loot rules)
 
 
@@ -82,6 +83,7 @@ def load(path: str | Path) -> BotConfig:
     cfg.loot_hold = int(loot_.get("hold_seconds", cfg.loot_hold))
     cfg.loot_top = int(loot_.get("standings_top", cfg.loot_top))
     cfg.loot_wishlists = loot_.get("wishlists") is True
+    cfg.website_url = str((raw.get("website", {}) or {}).get("url", cfg.website_url)).rstrip("/")
     storage = raw.get("storage", {}) or {}
     if "db_path" in storage:
         cfg.db_path = Path(storage["db_path"])
