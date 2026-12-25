@@ -74,6 +74,6 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
   beforehand, `Plan.Renumber` keeps its group number free, Propose puts it back as it was.
 
 **Checks**: Open: `docs/dev/checks/discord.md` (Sign-up round 2, DR). Passed (2026-12-24): `docs/dev/archive/checks-done-2026.md`
-(raid organisation O1 to O5, the raid evening O6, OF, ND). `SMOKE_TEST.md` steps 10 to 12. Open: round W5 of `docs/dev/checks/web.md`.
+(raid organisation O1 to O5, the raid evening O6, OF, ND). `SMOKE_TEST.md` steps 10 to 12. Website rounds: `docs/dev/checks/web.md`.
 Tests: `addon/tests/test_hub_raids.py`, `test_hub_org_fix.py`, `test_hub_inbox.py`.
 The raid night's Invite button still uses the website link's stepper (`Features/Web/`, `docs/dev/OPEN.md`).

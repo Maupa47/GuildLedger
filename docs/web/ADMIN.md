@@ -55,8 +55,8 @@ is separate and neither touches the other. **Never run `deploy.ps1 -FirstTime` a
 On from the start: raid sign-up, roster builder, wishlist, craft orders, bank requests, gallery uploads, polls, the
 application form, boss progress on the public page, Wowhead tooltips.
 
-Off from the start: **Send website sign-ups into the game** and **Send website raid plans into the game**. Switch them on
-once round W5 (`docs/dev/checks/web.md`) passed; see "Into the game" below.
+Off from the start: **Send website sign-ups into the game** and **Send website raid plans into the game**. Tested
+(round W5, 2026-12-25), so they can stay on; see "Into the game" below.
 
 Marked **waits** and off: they need the bot round (section 8). Switching one on early does no harm, but nothing happens.
 
@@ -68,6 +68,13 @@ enough. To connect a PC: website > **Officers** > **Companion** > **Get my key f
 companion's folder (next to `config.toml`). The page also shows what is still waiting, and lets the admin take back anybody's
 key. The file is like a password. Members on a pack before 0.14.0 keep seeing their older sign-up in their own hub; the
 officers see the new one.
+
+### From the game
+
+Calendar events, craft orders, bank requests and needs, polls and the bulletin of the Amazing Hub show on the website, marked
+"in the game". They come with a collector's upload, so a few minutes after that collector's `/reload` or logout. The website
+only shows them: they are answered, taken and closed in the game. Nobody sees who voted for what, guests see none of it, and an
+order sent to one crafter shows only to the two.
 
 ## 5. What officers do on the website
 

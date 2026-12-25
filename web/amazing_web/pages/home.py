@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 
+from .. import gamelists
 from ..core import GUEST, OFFICER, VERIFIED, Ctx, many, now, page
 from ..raidweek import week_of
 from .common import my_keys, my_raids, signup_state, week_view
@@ -71,11 +72,15 @@ def needs(c: Ctx, seats: list[dict], signup: dict) -> list[dict]:
                 out.append({"icon": "hammer", "text": f"{o['name']} asks for {o['what']}: you know the recipe", "url": "/crafts/orders", "go": "Look"})
                 if sum(1 for x in out if x["icon"] == "hammer") >= 3:
                     break
+        for o in gamelists.orders(c.guild, mine, now()):
+            if o["state"] == "open" and (o["i_can"] or o["for_me"]) and sum(1 for x in out if x["icon"] == "hammer") < 3:
+                out.append({"icon": "hammer", "text": f"{o['name']} asks for {o['what']} in the game", "url": "/crafts/orders#game", "go": "Look"})
     if c.level >= OFFICER:
         n = c.db.w1("SELECT COUNT(*) n FROM applications WHERE state='new'")["n"]
         if n:
             out.append({"icon": "user", "text": f"{n} new application{'' if n == 1 else 's'}", "url": "/officer", "go": "Open"})
         n = c.db.w1("SELECT COUNT(*) n FROM bank_requests WHERE state='open'")["n"]
+        n += sum(1 for r in gamelists.bank_requests(c.guild, set(), True, now()) if r["state"] == "open")
         if n:
             out.append({"icon": "vault", "text": f"{n} open bank request{'' if n == 1 else 's'}", "url": "/bank", "go": "Open"})
     return out
@@ -107,6 +112,7 @@ def home(c: Ctx):
         d["guild_raid"] = next_guild_raid(c)
     if "bulletin" in want:
         d["notices"] = c.db.w("SELECT * FROM notices WHERE expires IS NULL OR expires>? ORDER BY pinned DESC, created DESC LIMIT 4", (now(),))
+        d["game_notices"] = gamelists.bulletin(g, now()) if c.level >= VERIFIED else []
     if "activity" in want:
         d["feed"] = g.feed(limit=10)
     if "chat" in want:
@@ -114,11 +120,14 @@ def home(c: Ctx):
     if "event" in want:
         ev = c.db.w1("SELECT * FROM events WHERE start>? AND min_level<=? ORDER BY start LIMIT 1", (now() - 3600, c.level))
         d["event"] = ev
+        near = gamelists.events(g, now() - 3600, ev["start"] if ev else now() + 60 * 86400) if c.level >= VERIFIED else []
+        d["game_event"] = near[0] if near else None
         d["event_answer"] = (c.db.w1("SELECT a FROM event_rsvp WHERE event_id=? AND user_id=?", (ev["id"], uid)) or {"a": None})["a"] if ev else None
         d["event_yes"] = c.db.w1("SELECT COUNT(*) n FROM event_rsvp WHERE event_id=? AND a='yes'", (ev["id"],))["n"] if ev else 0
     if "orders" in want:
         d["orders"] = c.db.w("SELECT * FROM orders WHERE state='open' ORDER BY created DESC LIMIT 5")
-        d["orders_n"] = c.db.w1("SELECT COUNT(*) n FROM orders WHERE state='open'")["n"]
+        d["game_orders"] = [o for o in gamelists.orders(g, my_keys(c), now()) if o["state"] == "open"]
+        d["orders_n"] = c.db.w1("SELECT COUNT(*) n FROM orders WHERE state='open'")["n"] + len(d["game_orders"])
     if "loot" in want:
         d["loot"] = g.loot(member=c.member, limit=5) if c.member else []
     if "pulse" in want:

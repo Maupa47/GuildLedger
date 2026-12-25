@@ -103,6 +103,10 @@ sits behind a switch in `/admin` and says so on the page:
 | `auctions` | page hidden | checked Blizzard auction data |
 | `gallery_upload`, `polls`, `orders`, `applications` | on | nothing |
 
+**From the game, shown only** (2026-12-25; `gamelists.py`, the archive's `hub_docs`, `shared/schema.md` 8 "Guild lists"), for verified
+members and up: calendar events (without those of the published raids), open craft orders and one's own, bank needs, polls as
+counts, running notices on Home; bank requests for officers and whoever asked.
+
 ## 7. Blizzard
 
 `blizzard.py` asks `oauth.battle.net` for a token and reads, with namespace `profile-forever-eu`: the character

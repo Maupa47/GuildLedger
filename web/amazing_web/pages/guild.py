@@ -8,11 +8,11 @@ from urllib.parse import quote
 
 from starlette.responses import Response
 
-from .. import catalog, jobs
+from .. import catalog, gamelists, jobs
 from ..archive import STREAMS
 from ..core import GUEST, OFFICER, PUBLIC, VERIFIED, Ctx, local, now, page
 from ..raidweek import mkey, week_of
-from .common import week_view
+from .common import my_keys, week_view
 from .loot import slot_name
 
 
@@ -111,7 +111,7 @@ def orders(c: Ctx):
         d["mats"] = [(int(m[0]), int(m[1]) * o["qty"]) for m in r.get("materials") or []]
         rows.append(d)
     pre = catalog.recipes().get(c.qi("spell"))
-    return c.render("orders.html", title="Craft orders", rows=rows, pre=pre)
+    return c.render("orders.html", title="Craft orders", rows=rows, pre=pre, game=gamelists.orders(g, my_keys(c), now()))
 
 
 # ---------------------------------------------------------------------- bank
@@ -142,7 +142,8 @@ def bank(c: Ctx):
     q = c.q("q").lower()
     reqs = c.db.w("SELECT * FROM bank_requests WHERE (user_id=? OR ?) AND (state IN ('open','approved') OR updated>?) ORDER BY created DESC LIMIT 40",
                   (c.user["id"], int(c.level >= OFFICER), now() - 7 * 86400))
-    return c.render("bank.html", title="Guild bank", b=b, q=c.q("q"), reqs=reqs,
+    return c.render("bank.html", title="Guild bank", b=b, q=c.q("q"), reqs=reqs, needs=gamelists.bank_needs(c.guild),
+                    game_reqs=gamelists.bank_requests(c.guild, my_keys(c), c.level >= OFFICER, now()),
                     hits=[(t["name"], s) for t in b["tabs"] for s in t["slots"] if q and q in s["name"].lower()])
 
 
@@ -164,6 +165,12 @@ def calendar_items(c: Ctx, start: int, end: int, level: int, keys: set[str] | No
     for e in c.db.w("SELECT * FROM events WHERE start>=? AND start<? AND min_level<=? ORDER BY start", (start, end, level)):
         out.append({"t": e["start"], "end": e["end"] or e["start"] + 3600, "title": e["title"], "kind": e["kind"], "mine": False,
                     "url": f"/calendar?e={e['id']}", "text": e["text"] or "", "id": f"event-{e['id']}", "eid": e["id"], "by": e["name"]})
+    if level >= VERIFIED:                           # the hub's own calendar is the guild's, not the guests'
+        mine = my_keys(c)
+        for e in gamelists.events(c.guild, start, end):
+            out.append({"t": e["t"], "end": e["t"] + 3 * 3600, "title": e["title"], "kind": e["kind"], "text": e["text"], "by": e["by"],
+                        "mine": any(a["a"] == "yes" and a["member"] in mine for a in e["answers"]), "game": e,
+                        "url": f"/calendar?g={quote(e['id'])}", "id": f"game-{e['id']}"})
     return sorted(out, key=lambda x: x["t"])
 
 
@@ -213,9 +220,10 @@ def calendar(c: Ctx):
         days.append({"d": d, "out": d.month != first.month, "today": d == today, "items": [x for x in items if lo <= x["t"] < lo + 86400]})
     ev = c.db.w1("SELECT * FROM events WHERE id=? AND min_level<=?", (c.qi("e"), c.level)) if c.qi("e") else None
     rsvp = c.db.w("SELECT * FROM event_rsvp WHERE event_id=? ORDER BY at", (ev["id"],)) if ev else []
+    gev = next((e for e in gamelists.events(c.guild, 0, 1 << 40) if e["id"] == c.q("g")), None) if c.q("g") and c.level >= VERIFIED else None
     upcoming = [x for x in calendar_items(c, now() - 3 * 3600, now() + 21 * 86400, c.level)]
     return c.render("calendar.html", title="Calendar", days=days, first=first, prev=(first - dt.timedelta(days=1)).strftime("%Y-%m"),
-                    next=nxt.strftime("%Y-%m"), ev=ev, rsvp=rsvp, upcoming=upcoming[:12],
+                    next=nxt.strftime("%Y-%m"), ev=ev, gev=gev, rsvp=rsvp, upcoming=upcoming[:12],
                     mine=next((r["a"] for r in rsvp if r["user_id"] == c.user["id"]), None))
 
 

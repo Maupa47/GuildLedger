@@ -11,6 +11,10 @@
     <small class="dim grow" style="flex-basis:140px">{{ p.voters }} voted · asked by {{ p.name }}{% if p.closes and not p.over %} · closes {{ p.closes|ago }}{% endif %}</small>
     {% if level >= OFFICER %}{% if not p.over %}<button class="btn sm ghost" name="act" value="close">Close</button>{% endif %}<button class="btn sm ghost" name="act" value="delete" data-confirm="Remove this poll and its votes?">{{ icon('trash', 's') }}</button>{% endif %}</div></form></section>
 {% else %}<section class="card">{{ m.empty('activity', 'No polls yet') }}</section>{% endfor %}</div>
+{% if game %}<h2 id="game" style="margin-top:22px">Asked in the game</h2><p class="soft">Vote in the Amazing Hub: <b>/amazing</b> &gt; Guild &gt; Polls.</p>
+<div class="grid g2">{% for p in game %}<section class="card{% if p.over %} past{% endif %}"><div class="card-head"><h2>{{ p.title }}</h2><span class="chip {{ '' if p.over else 'ok' }}">{{ 'Closed' if p.over else 'Open' }}</span></div>
+  {% for o in p.opts %}<div class="poll-opt{% if o.mine %} mine{% endif %}"><span class="grow">{{ o.text }}</span><b class="num">{{ o.n }}</b><i style="width:{{ (100 * o.n / (p.top or 1))|round|int }}%"></i></div>{% endfor %}
+  <small class="dim">{{ p.voters }} voted · asked by {{ p.name }} · {{ p.created|ago }}</small></section>{% endfor %}</div>{% endif %}
 {% if level >= OFFICER %}<dialog id="newpoll"><form method="post" class="card" style="border:0">{{ m.csrf_input() }}<input type="hidden" name="act" value="new"><h2>New poll</h2>
   <label class="field"><span class="lbl">Question</span><input type="text" name="title" required maxlength="120"></label>
   <label class="field"><span class="lbl">A line of explanation (optional)</span><input type="text" name="text" maxlength="800"></label>

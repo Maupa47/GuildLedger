@@ -11,6 +11,12 @@
     {% if level >= OFFICER and r.state == 'open' %}<button class="btn sm primary" name="act" value="approved">Approve</button><button class="btn sm ghost" name="act" value="denied">Deny</button>{% endif %}
     {% if level >= OFFICER and r.state == 'approved' %}<button class="btn sm" name="act" value="done">Handed over</button>{% endif %}
     {% if r.user_id == user.id and r.state == 'open' %}<button class="btn sm ghost" name="act" value="cancel">Cancel</button>{% endif %}</form></li>{% endfor %}</ul></section>{% endif %}
+{% if game_reqs %}<section class="card" style="margin-bottom:16px" id="game"><div class="card-head"><h2>{{ 'Requests from the game' if level >= OFFICER else 'My requests from the game' }}</h2><span class="chip info">in the game</span></div>
+  <p class="soft">Officers answer these in the Amazing Hub: <b>/amazing</b> &gt; Bank &gt; Requests.</p>
+  <ul class="list">{% for r in game_reqs %}<li><span class="grow">{{ m.item(r.item_id, r.item_name, None, r.qty) }} <span class="soft">for {{ r.name }}{% if r.note %}: {{ r.note }}{% endif %} · {{ r.created|ago }}</span></span>
+    <span class="chip {{ {'open': 'warn', 'done': 'ok', 'denied': 'bad'}.get(r.state, '') }}">{{ r.state }}{% if r.by and r.state != 'open' %} · {{ r.by }}{% endif %}</span></li>{% endfor %}</ul></section>{% endif %}
+{% if needs %}<section class="card" style="margin-bottom:16px" id="needs"><h2>What the bank needs</h2><ul class="list">{% for n in needs %}<li><span class="grow">{{ m.item(n.item_id, n.name) }}{% if n.note %} <span class="soft">{{ n.note }}</span>{% endif %}</span>
+  <span class="chip {{ 'ok' if n.have >= n.want else 'warn' }}">{{ n.have }} of {{ n.want }}</span></li>{% endfor %}</ul></section>{% endif %}
 {% if b.tabs %}<div class="grid g2">{% for t in b.tabs %}<section class="card"><div class="card-head"><h2>{{ t.name }}</h2><small class="dim">{{ t.slots|length }} stacks · read {{ t.read_at|ago }}</small></div>
   <div class="bankgrid">{% for s in t.slots %}<button type="button" class="bankslot q-{{ s.quality|qual }}" {% if on('bank_requests') %}data-open="req" data-item="{{ s.item_id }}" data-name="{{ s.name }}" data-max="{{ s.count }}"{% endif %} title="{{ s.name }}"><span class="item">{{ s.name }}</span>{% if s.count > 1 %}<b>{{ s.count }}</b>{% endif %}</button>{% endfor %}</div></section>{% endfor %}</div>
 {% else %}<section class="card">{{ m.empty('vault', 'The bank was not read yet', 'It appears after an officer opens the guild bank with the addon and uploads.') }}</section>{% endif %}

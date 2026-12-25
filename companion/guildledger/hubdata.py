@@ -21,7 +21,8 @@ from .svparse import as_dict, as_list
 log = logging.getLogger(__name__)
 
 ROW_TYPES = ("prof", "bank_tab", "bank_money", "bank_log", "altlink", "signup", "raidplan", "raidstats",
-             "trainer", "drop")
+             "trainer", "drop", "calevent", "craftorder", "bankreq", "bankneeds", "poll", "bulletin")
+DOC_TYPES = ROW_TYPES[10:]      # the guild's lists (0.14.0): kept whole in one table, `hub_docs`
 
 DDL = """
 CREATE TABLE IF NOT EXISTS hub_profs(
@@ -68,6 +69,11 @@ CREATE TABLE IF NOT EXISTS drops(
   kind TEXT, encounter_id INTEGER NOT NULL DEFAULT 0, encounter TEXT, npc INTEGER NOT NULL DEFAULT 0,
   item_id INTEGER NOT NULL, item_name TEXT, quality INTEGER, exact INTEGER NOT NULL DEFAULT 0, first_collector TEXT,
   uploaded INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (guild, id));
+-- The guild's lists (0.14.0): calendar events, craft orders, bank requests and needs, polls, the bulletin.
+CREATE TABLE IF NOT EXISTS hub_docs(
+  guild TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL, rev INTEGER NOT NULL DEFAULT 0,
+  at INTEGER NOT NULL DEFAULT 0, gone INTEGER NOT NULL DEFAULT 0, rec TEXT NOT NULL DEFAULT '{}',
+  uploaded INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (guild, kind, id));
 """
 
 
@@ -88,12 +94,13 @@ class HubResult:
     stats: int = 0
     trainer: int = 0
     drops: int = 0
+    docs: int = 0
     skipped: int = 0
 
     @property
     def changed(self) -> int:
         return (self.profs + self.tabs + self.money + self.log_new + self.alts + self.signups + self.plans + self.stats
-                + self.trainer + self.drops)
+                + self.trainer + self.drops + self.docs)
 
     def add(self, other: "HubResult") -> None:
         for k in self.__dataclass_fields__:
@@ -102,7 +109,8 @@ class HubResult:
     def summary(self) -> str:
         return (f"hub: professions {self.profs}, bank tabs {self.tabs}, money {self.money},"
                 f" ledger +{self.log_new}, alt links {self.alts}, raid sign-ups {self.signups}, raid weeks {self.plans},"
-                f" raid counts {self.stats}, trainer levels {self.trainer}, drops +{self.drops}")
+                f" raid counts {self.stats}, trainer levels {self.trainer}, drops +{self.drops},"
+                f" guild lists {self.docs}")
 
 
 def _int(v: Any) -> int | None:
@@ -233,7 +241,60 @@ def rows_from_hub(gdb: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
                                     "ename": _str(d.get("b")), "npc": npc, "item": item,
                                     "quality": _int(it[1]) if len(it) > 1 else None,
                                     "name": _str(it[2]) if len(it) > 2 else "", "exact": int(_int(d.get("x")) == 1)})
+    _lists_from_hub(gdb, out)
     return out
+
+
+def _pick(d: dict[str, Any], *keys: str) -> dict[str, Any]:
+    """The plain values of `keys` that are there (no tables)."""
+    return {k: d[k] for k in keys if isinstance(d.get(k), (str, int, float, bool))}
+
+
+def _lists_from_hub(gdb: dict[str, Any], out: dict[str, list[dict[str, Any]]]) -> None:
+    """The guild's lists (shared/schema.md 8, "Guild lists"). Only the named fields leave the PC."""
+    revs = as_dict(as_dict(gdb.get("sync")).get("rev"))
+
+    def rev(domain: str, key: str) -> int:
+        return _int(as_dict(revs.get(domain)).get(key)) or 0
+
+    cal = as_dict(gdb.get("calendar"))
+    gone = as_dict(cal.get("deleted"))
+    for eid, e in as_dict(cal.get("events")).items():
+        if not isinstance(eid, str) or eid in gone or not isinstance(e, dict) or not _int(e.get("when")):
+            continue
+        rec = _pick(e, "title", "when", "size", "note", "kind", "author", "createdAt", "canceled")
+        rec["rsvps"] = {k: _pick(v, "name", "status", "role", "ts") for k, v in as_dict(e.get("rsvps")).items()
+                        if isinstance(k, str) and isinstance(v, dict) and not v.get("ally")}
+        out["calevent"].append({"id": eid, "rev": rev("event", eid), "at": _int(e.get("createdAt")) or 0, "rec": rec})
+    for eid, ts in gone.items():
+        if isinstance(eid, str):
+            out["calevent"].append({"id": eid, "rev": rev("event", eid), "at": _int(ts) or 0, "gone": True, "rec": {}})
+    for oid, o in as_dict(gdb.get("craftOrders")).items():
+        if isinstance(oid, str) and isinstance(o, dict) and _int(o.get("item")) and _str(o.get("who")):
+            out["craftorder"].append({"id": oid, "at": _int(o.get("at")) or 0, "rec": _pick(
+                o, "who", "item", "n", "mode", "tip", "note", "to", "st", "cr", "ts", "at")})
+    bank = as_dict(gdb.get("guildBank"))
+    for rid, q in as_dict(bank.get("requests")).items():
+        if isinstance(rid, str) and isinstance(q, dict) and _int(q.get("item")) and _str(q.get("who")):
+            out["bankreq"].append({"id": rid, "at": _int(q.get("at")) or 0,
+                                   "rec": _pick(q, "who", "item", "n", "note", "st", "by", "ts", "at")})
+    raw = bank.get("needs")
+    needs = {str(_int(i)): _pick(v, "n", "note", "by", "ts")
+             for i, v in (enumerate(raw, 1) if isinstance(raw, list) else as_dict(raw).items())
+             if _int(i) and isinstance(v, dict) and _int(v.get("n"))}
+    if needs or rev("gbankneed", "needs"):
+        out["bankneeds"].append({"id": "needs", "rev": rev("gbankneed", "needs"), "rec": {"needs": needs}})
+    for pid, p in as_dict(as_dict(gdb.get("polls")).get("list")).items():
+        options = [x for x in as_list(as_dict(p).get("options")) if isinstance(x, str)]
+        if not isinstance(pid, str) or not _str(as_dict(p).get("question")) or len(options) < 2:
+            continue
+        rec = {**_pick(p, "question", "author", "ts", "closed"), "options": options}
+        rec["votes"] = {k: _int(v) for k, v in as_dict(p.get("votes")).items() if isinstance(k, str) and _int(v)}
+        out["poll"].append({"id": pid, "rev": rev("poll", pid), "at": _int(p.get("ts")) or 0, "rec": rec})
+    notes = [_pick(m, "id", "text", "author", "ts", "exp") for m in as_list(as_dict(gdb.get("bulletin")).get("messages"))
+             if isinstance(m, dict) and _str(m.get("text"))]
+    if notes or rev("bulletin", "board"):
+        out["bulletin"].append({"id": "board", "rev": rev("bulletin", "board"), "rec": {"messages": notes}})
 
 
 # ---------------------------------------------------------------------- merge (companion and bot)
@@ -244,6 +305,9 @@ def merge(db: sqlite3.Connection, guild: str, kind: str, rows: Iterable[dict[str
     fn = {"prof": _merge_prof, "bank_tab": _merge_tab, "bank_money": _merge_money, "bank_log": _merge_log,
           "altlink": _merge_alt, "signup": _merge_signup, "raidplan": _merge_plan, "raidstats": _merge_stats,
           "trainer": _merge_trainer, "drop": _merge_drop}.get(kind)
+    if fn is None and kind in DOC_TYPES:
+        def fn(db, guild, r, collector, res):
+            _merge_doc(db, guild, kind, r, res)
     if fn is None:
         return res
     with db:
@@ -386,6 +450,46 @@ def _merge_drop(db, guild, r, collector, res):
     res.drops += 1
 
 
+# how far along an order or a request is: decides when two collectors' rows carry the same second
+_STATE = {"open": 0, "accepted": 1, "mats": 2, "done": 3, "declined": 3, "cancelled": 3}
+
+
+def _merge_doc(db, guild, kind, r, res):
+    """One row of a guild list. What replaces what is the hub's own rule for that list (shared/schema.md 8)."""
+    did, rev, at, gone, rec = str(r["id"]), int(r.get("rev") or 0), int(r.get("at") or 0), int(bool(r.get("gone"))), r["rec"]
+    if not isinstance(rec, dict) or not did or len(did) > 80:
+        raise ValueError("bad list row")
+    old = db.execute("SELECT rev, at, gone, rec FROM hub_docs WHERE guild=? AND kind=? AND id=?", (guild, kind, did)).fetchone()
+    if old:
+        was = json.loads(old["rec"])
+        if old["gone"]:
+            return                                  # deleted in the game: a client that missed it does not bring it back
+        if kind in ("craftorder", "bankreq"):
+            if (at, _STATE.get(rec.get("st"), 0)) <= (old["at"], _STATE.get(was.get("st"), 0)):
+                return
+        elif kind in ("bulletin", "bankneeds"):     # the whole board: the higher revision
+            if rev <= old["rev"]:
+                return
+        elif not gone:
+            new = dict(rec if rev > old["rev"] else was)
+            if kind == "calevent":                  # each member's newest answer, from whoever heard it
+                new["rsvps"] = dict(as_dict(was.get("rsvps")))
+                for k, v in as_dict(rec.get("rsvps")).items():
+                    if (_int(as_dict(v).get("ts")) or 0) > (_int(as_dict(new["rsvps"].get(k)).get("ts")) or -1):
+                        new["rsvps"][k] = v
+            else:                                   # a vote carries no time: the row that came last counts
+                new["votes"] = {**as_dict(was.get("votes")), **as_dict(rec.get("votes"))}
+                new["closed"] = bool(was.get("closed") or rec.get("closed"))
+            rec, rev, at = new, max(rev, old["rev"]), max(at, old["at"])
+    text = json.dumps(rec, sort_keys=True)
+    if old and (old["rev"], old["at"], old["gone"], old["rec"]) == (rev, at, gone, text):
+        return
+    db.execute("INSERT INTO hub_docs(guild, kind, id, rev, at, gone, rec, uploaded) VALUES(?,?,?,?,?,?,?,0)"
+               " ON CONFLICT(guild, kind, id) DO UPDATE SET rev=excluded.rev, at=excluded.at, gone=excluded.gone,"
+               " rec=excluded.rec, uploaded=0", (guild, kind, did, rev, at, gone, text))
+    res.docs += 1
+
+
 def import_hub(db: sqlite3.Connection, data: dict[str, Any], guild_names: dict[str, str], collector: str) -> HubResult:
     """Companion: a parsed AmazingHub.lua into the spool."""
     total = HubResult()
@@ -431,6 +535,9 @@ def pending(db: sqlite3.Connection, guild: str) -> list[tuple[str, dict[str, Any
         out.append(("drop", {"id": r["id"], "t": r["ts_utc"], "inst": r["instance_id"], "iname": r["instance"],
                              "kind": r["kind"], "enc": r["encounter_id"], "ename": r["encounter"], "npc": r["npc"],
                              "item": r["item_id"], "name": r["item_name"], "quality": r["quality"], "exact": r["exact"]}))
+    for r in db.execute("SELECT * FROM hub_docs WHERE guild=? AND uploaded=0", (guild,)):
+        out.append((r["kind"], {"id": r["id"], "rev": r["rev"], "at": r["at"], "gone": bool(r["gone"]),
+                                "rec": json.loads(r["rec"])}))
     return out
 
 
@@ -462,3 +569,6 @@ def mark_uploaded(db: sqlite3.Connection, guild: str, rows: list[tuple[str, dict
                            (guild, r["spell"], r["skill"]))
             elif kind == "drop":
                 db.execute("UPDATE drops SET uploaded=1 WHERE guild=? AND id=?", (guild, r["id"]))
+            elif kind in DOC_TYPES:
+                db.execute("UPDATE hub_docs SET uploaded=1 WHERE guild=? AND kind=? AND id=? AND rec=? AND gone=?",
+                           (guild, kind, r["id"], json.dumps(r["rec"], sort_keys=True), int(bool(r["gone"]))))

@@ -10,7 +10,7 @@ import secrets
 from pathlib import Path
 from urllib.parse import urlparse
 
-from .. import badges, catalog, seed
+from .. import badges, catalog, gamelists, seed
 from ..core import GUEST, LEAD, OFFICER, VERIFIED, Ctx, loads, many, md, now, page
 from ..raidweek import mkey
 from .common import my_keys
@@ -262,7 +262,7 @@ def polls(c: Ctx):
         over = bool(p["closed"] or (p["closes"] and p["closes"] <= now()))
         out.append({**dict(p), "opts": [{"i": i, "text": o, "n": count.get(i, 0), "mine": i in mine} for i, o in enumerate(opts)],
                     "voters": voters, "voted": bool(mine), "over": over, "top": max(count.values(), default=0)})
-    return c.render("polls.html", title="Polls", polls=out)
+    return c.render("polls.html", title="Polls", polls=out, game=gamelists.polls(c.guild, my_keys(c)))
 
 
 # ---------------------------------------------------------------------- the yearly review
