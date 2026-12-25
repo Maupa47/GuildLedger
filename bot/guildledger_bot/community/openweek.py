@@ -35,7 +35,6 @@ class Counts:
     linked: int       # people with a linked character in the guild
     reminded: int     # of the waiting: got at least one private message
     blocked: int      # of the waiting: do not take private messages
-    stopped: int      # of the waiting: pressed "Stop reminding me"
     taken: int        # lost the old role with /setup week end
 
 
@@ -89,18 +88,13 @@ class OpenWeek:
     def due(self, ends: int, limit: int) -> list[int]:
         want = stage(ends, self.now())
         return [r[0] for r in self.db.execute(
-            "SELECT user_id FROM open_week WHERE holds=1 AND stopped=0 AND sent<? ORDER BY sent, user_id LIMIT ?",
+            "SELECT user_id FROM open_week WHERE holds=1 AND sent<? ORDER BY sent, user_id LIMIT ?",
             (want, limit))]
 
     def sent(self, user_id: int, ends: int, delivered: bool) -> None:
         with self.db:
             self.db.execute("UPDATE open_week SET sent=?, blocked=? WHERE user_id=?",
                             (stage(ends, self.now()), 0 if delivered else 1, user_id))
-
-    def stop(self, user_id: int) -> None:
-        with self.db:
-            self.db.execute("INSERT INTO open_week(user_id, holds, stopped) VALUES(?,0,1)"
-                            " ON CONFLICT(user_id) DO UPDATE SET stopped=1", (user_id,))
 
     # ------------------------------------------------------------------ the end and its undo
 
@@ -122,4 +116,4 @@ class OpenWeek:
         def n(where: str) -> int:
             return self.db.execute(f"SELECT COUNT(*) FROM open_week WHERE {where}").fetchone()[0]
         return Counts(n("holds=1"), len(self.linked()), n("holds=1 AND sent>0 AND blocked=0"),
-                      n("holds=1 AND blocked=1"), n("holds=1 AND stopped=1"), n("taken=1"))
+                      n("holds=1 AND blocked=1"), n("taken=1"))

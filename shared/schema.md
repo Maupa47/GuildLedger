@@ -218,7 +218,7 @@ adds a block.
 
 ## 6b. The linking week (2026-12-25)
 
-Bot table in the archive: `open_week(user_id, holds, sent, blocked, stopped, taken)`, one row per person with the old
+Bot table in the archive: `open_week(user_id, holds, sent, blocked, stopped, taken)` (`stopped`: unused), one row per person with the old
 member role and no linked character. The website reads only `holds = 1` (such a person sees what a verified member sees
 and changes nothing) and the bot setting `state` key `setup.week.ends` (unix seconds, shown in the banner). No table or
 no row = nobody. Only the bot writes them; `/setup week end` sets every `holds` to 0. `links` is untouched: a person

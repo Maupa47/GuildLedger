@@ -118,18 +118,6 @@ def test_three_reminders_slowly_day_and_night(world):
     assert len(w.p[BOB].got) == 3, "at night too"
 
 
-def test_stop_reminding_me(world):
-    w = world
-    inter = SimpleNamespace(client=w.bot, user=w.p[BOB], guild=None, said=[])
-
-    async def defer(**kw): pass
-    async def send(text, **kw): inter.said.append(text)
-    inter.response, inter.followup = SimpleNamespace(defer=defer), SimpleNamespace(send=send)
-    asyncio.run(openweek_ui.StopButton().callback(inter))
-    rounds(w)
-    assert w.p[BOB].got == [] and looks(w) == {ANN, BOB, CAT} and "No more reminders" in inter.said[0]
-
-
 def test_when_discord_is_busy_the_person_is_tried_again(world):
     w = world
     good = w.p[ANN].send
@@ -238,7 +226,7 @@ def test_start_refuses_what_cannot_work(roles_with_positions):
 
 def test_the_buttons():
     assert [c.item.label for c in onboarding_ui.gate_view(True).children] == ["Verify", "Get my link code"]
-    assert [c.item.label for c in openweek_ui.reminder_view().children] == ["Get my link code", "Stop reminding me"]
+    assert [c.item.label for c in openweek_ui.reminder_view().children] == ["Get my link code"]
     assert openweek.parse_end(" 2027-01-04   20:00 ", TZ) == ENDS
     assert openweek.stage(ENDS, ENDS) == 0
 
