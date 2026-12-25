@@ -130,5 +130,10 @@ without a link, so LW-1 to LW-8 use a **test role** that only T has.
 
 Result 2026-12-25, run by Claude in the admin's browser with one test account: LW-1, LW-2 (private message at 05:12, after
 the night limit was removed), LW-6 (without the `/unlink` part, T was never linked) passed; LW-7 and LW-8 passed for the
-role and the counts. Open: LW-3, LW-4, LW-5; in LW-7 the website closing at once and the officers' channel line (no
-officers' channel is set yet, `/setup signup`). The test week stays open for LW-3 to LW-5.
+role and the counts. LW-5 passed in two halves: the admin linked their own account with `!link CODE` and **Confirm**, and
+the test account got the linked members' role, lost `Week test` and got the main's name through `/linkapprove`. Open: LW-3,
+LW-4; in LW-5 the yellow bar; in LW-7 the website closing at once and the officers' channel line. The test week was closed
+at 05:46.
+
+**The real week** was started 2026-12-25 06:29 (`/setup week start`, 157 members without a link, end 2027-01-02 20:00).
+Only the admin decides on `/setup week end`.

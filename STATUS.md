@@ -18,7 +18,7 @@ Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OP
 | Backups | VPS, daily 04:30, 14 days | restore check passed 2026-11-12 |
 | Monitoring | `#gl-ops` | **off**: `[ops] webhook` empty (docs/collection/ADMIN.md section 5) |
 | **Part 3: Discord community** | | |
-| Link, roles, sign-up, role menus, forums, loot commands | the same bot | as deployed with 0.11.0; Sign-up 2 built, off until `/setup signup state:on` |
+| Link, roles, sign-up, role menus, forums, loot commands | the same bot | as deployed with 0.11.0; Sign-up 2 on since 2026-12-25 (Verify gives Newcomer) |
 | **Part 4: the website** | | |
 | Guild website | `web/`, service `guildledger-web` on the VPS behind Caddy, `https://amazing-forever.com` | **live** since 2026-12-24 (round W1: passed except Crafts and the calendar button on Brave for Android; W11, W17, W19 open). Round 2 deployed 2026-12-25 (Crafts fixed, chat for every verified member, own roster columns and Home widgets, centred layout, Classic with the hub's art and one font; round W2 passed 2026-12-25). **Rounds 3 and 4 deployed, rounds W3 and W4 passed** (2026-12-25): round 3: the emblem is the flag alone, the profile picture is centred, a character's picture is shown large, Classic has angled corners on every box; round 4: the roster keeps every column on a phone (swipe sideways), the chat starts with the newest line, the search fields on Crafts, Bank, Items and Chat preview their results, Crafts lists the member with the most recipes first, the roster's Professions column shows main professions only. Routes into the game and Discord are switches, off until the bot and addon rounds |
 
@@ -30,7 +30,8 @@ bot then holds chat 60 s before posting.
 0. **0.15.0: link codes without an officer online** (admin, 2026-12-25): released 2026-12-25 (bot, companion,
    CurseForge); the linking week runs since that morning. Left: round LK
    (`docs/dev/checks/discord.md`). Then **the Discord rework** (admin's go 2026-12-25): the linking week is built (`/setup week`, look-only website) and
-   deployed (admin, said 2026-12-25). Round LW (`docs/dev/checks/discord.md`): LW-3 to LW-5 are open, then the admin's yes to the announcement.
+   deployed (admin, said 2026-12-25). Round LW (`docs/dev/checks/discord.md`): LW-3 and LW-4 are open. The
+   real week runs from 2026-12-25 06:29 to 2027-01-02 20:00; after that the admin decides on `/setup week end`.
 
 1. **Officers:** update the pack to 0.15.0 (why: OPEN.md sections 11 to 13); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
 2. **The addon's in-game checks all passed** (admin, 2026-12-24: tested over several days, everything worked); the
