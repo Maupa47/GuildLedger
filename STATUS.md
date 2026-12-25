@@ -9,8 +9,8 @@ Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OP
 | | Where | State |
 |---|---|---|
 | **Part 1: addon pack** | | |
-| Players | CurseForge "Amazing Forever Guild Pack" | 0.13.0 (published, admin, said 2026-12-24) |
-| Code | `main` on GitHub `Maupa47/GuildLedger` (public); CI runs every test on push | 0.11.0 (PRs #22 and #23 merged 2026-12-15); tag `pre-cleanup` marks 0.9.6 |
+| Players | CurseForge "Amazing Forever Guild Pack" | 0.14.0 (published, admin, said 2026-12-25) |
+| Code | `main` on GitHub `Maupa47/GuildLedger` (public); CI runs every test on push | 0.14.0 (PR #36 merged 2026-12-25); tag `pre-cleanup` marks 0.9.6 |
 | **Part 2: collection system** | | |
 | Bot | the VPS (`<server>` = `[deploy] ssh` in `bot\config.toml`), systemd `guildledger-bot` | 0.11.0 (deployed by the admin, 2026-12-15) |
 | Companion release | GitHub release (officers' companions update from it) | `v0.13.0` (2026-12-24; the program is the same as 0.11.0) |
@@ -27,7 +27,7 @@ bot then holds chat 60 s before posting.
 
 ## Next steps (in order)
 
-1. **Officers:** update the pack to 0.11.0 (why: OPEN.md section 11); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
+1. **Officers:** update the pack to 0.14.0 (why: OPEN.md sections 11 to 13); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
 2. **The addon's in-game checks all passed** (admin, 2026-12-24: tested over several days, everything worked); the
    rounds are in `docs/dev/archive/checks-done-2026.md`. Still to note when it happens: the measurements in
    [docs/dev/OPEN.md](docs/dev/OPEN.md) sections 2 and 12.
@@ -56,7 +56,7 @@ bot then holds chat 60 s before posting.
    on the website; deploy the bot first, then round W6 (`docs/dev/checks/web.md`). Left: step 3 (the planner) and the release of
    pack and companion 0.14.0. Blizzard's answers are unmeasured until W8.
    website sign-ups, raid weeks and seat answers go into the game through an officer's companion with a key; it needs the
-   website deployed, a pack and companion 0.14.0 (not released) and round W5 (`docs/dev/checks/web.md`). **0.14.0 is prepared** (version, changelog, package, 2026-12-25); not on CurseForge and not tagged until the admin says so. Then steps 2 (more
+   website deployed, a pack and companion 0.14.0 and round W5 (`docs/dev/checks/web.md`). **0.14.0 is on CurseForge** (admin, said 2026-12-25); the tag `v0.14.0` for the companions is the next step (OPEN.md section 7). Then steps 2 (more
    rows from the game to the website) and 3 (the planner). Blizzard's answers are unmeasured until W8.
 
 ## Known limits

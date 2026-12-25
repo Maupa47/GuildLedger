@@ -70,9 +70,9 @@ The full sheet, open and answered: [QUESTIONS.md](QUESTIONS.md).
 
 ## 7. Releasing
 
-**0.14.0** (website sign-ups, raid weeks and seat answers in the game) is prepared on 2026-12-25: version, changelog,
-package. The Pack zip can go to CurseForge by itself. The tag `v0.14.0` waits for the bot's deployment; if the companion's
-part of pull request #35 shall be in it, merge that and deploy the bot from it first.
+**0.14.0** (website sign-ups, raid weeks and seat answers in the game) is on CurseForge (admin, said 2026-12-25). Left:
+the tag `v0.14.0`, which gives the officers' companions their update. It includes the companion's part of pull request #35
+(merged 2026-12-25), so the bot must run a `main` with #35 first: an older bot throws the new rows away.
 
 0.13.0 is on CurseForge (admin, said 2026-12-24); the GitHub release `v0.13.0` too (2026-12-24); the bot is not deployed yet. Its rounds ND, V1 and RX passed on 2026-12-24 with all the addon's
 rounds (RX, a 0.11.0 client beside 0.13.0, only in the admin's general answer, not reported as its own run). The order: merge; deploy the bot
