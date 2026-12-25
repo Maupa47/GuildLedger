@@ -34,12 +34,12 @@ runs the hub's Lua file).
 | `amazing_web/auth.py` | Sign in with Discord, one-time links, sessions |
 | `amazing_web/archive.py` | everything read from the bot's archive (read-only), merged with the website's own rows |
 | `amazing_web/db.py` | the website's tables (`web.db`) |
-| `amazing_web/pages/` | one file per area: public, roster, raids, loot, guild (crafts, bank, calendar, feed), community, me, officer, admin |
+| `amazing_web/pages/` | one file per area: public, home (the widgets), roster, raids, loot, guild (crafts, bank, calendar, feed, chat), community, me, officer, admin |
 | `amazing_web/planner.py`, `solver.py` | the roster builder's proposals; `solver.py` is a copy of `tools/roster-sim/solver.py` (a test holds them equal) |
 | `amazing_web/looks.py` | Classic and Modern; Modern's own colours as `UI/Style/ModernColours.lua` works them out |
 | `amazing_web/blizzard.py` | character picture and gear (off until checked on the server) |
 | `amazing_web/jobs.py` | reminders and tidying, every ten minutes |
-| `amazing_web/templates/`, `static/` | pages, styles, small scripts; no build step |
+| `amazing_web/templates/`, `static/` | pages, styles, small scripts; no build step. `static/css/base.css` (frame, pieces), `parts.css` (pages), `classic.css` (the Classic look only); `static/img/classic/` = the hub's own art, copied by `python tools/web-art.py` (run it again after `tools/make-hub-art.py`) |
 | `deploy/` | systemd units, `setup-web.sh`, the Caddy helper, `web.example.toml` |
 | `tests/` | pytest |
 

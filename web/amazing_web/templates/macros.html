@@ -2,7 +2,7 @@
 {% if link %}<a class="cc c-{{ cls }}" href="/c/{{ name|urlencode }}">{{ name }}</a>{% else %}<span class="cc c-{{ cls }}">{{ name }}</span>{% endif %}
 {%- endmacro %}
 {% macro avatar(name, cls="", size="") -%}
-<span class="avatar {{ size }} c-{{ cls }}" aria-hidden="true">{{ name|initials }}</span>
+<span class="avatar {{ size }} c-{{ cls }}" aria-hidden="true">{{ icon('user', 'l' if size == 'l' else 's') }}</span>
 {%- endmacro %}
 {% macro item(id, name=None, quality=None, count=0) -%}
 <a class="item q-{{ (quality if quality is not none else item_quality(id))|qual }}" href="/item/{{ id }}" data-item="{{ id }}" data-wowhead="item={{ id }}&amp;domain=forever">{{ name or item_name(id) }}</a>{% if count and count > 1 %}<span class="soft"> ×{{ count }}</span>{% endif %}
@@ -19,4 +19,8 @@
 {%- endmacro %}
 {% macro state_chip(s) -%}
 <span class="chip st-{{ s }}">{{ {'W': 'Want', 'C': 'Can', 'B': 'Backup', 'N': 'No'}.get(s, s) }}</span>
+{%- endmacro %}
+{# one line of in-game chat; an alt's line names the main beside it #}
+{% macro chatline(r) -%}
+<div class="line{% if r.stream == 'o' %} off{% endif %}"><time>{{ r.ts_utc|when('t') }}</time> <b class="cc c-{{ r.cls }}">{{ r.who }}</b>{% if r.main %} <small class="dim">({{ r.main }})</small>{% endif %}{% if r.stream != 'g' %} <small class="chip">{{ r.channel }}</small>{% endif %}{% if r.from_discord %} <small class="chip info">Discord</small>{% endif %} <span>{{ r.text }}</span></div>
 {%- endmacro %}

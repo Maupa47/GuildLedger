@@ -7,7 +7,7 @@
 <div class="row" style="margin-bottom:16px">{% for p in profs %}<a class="chip{% if prof == p.name %} gold{% endif %}" href="?prof={{ p.name|urlencode }}">{{ p.name }} · {{ p.crafters|length }}</a>{% endfor %}</div>
 {% if not searching %}
 <div class="grid g3">{% for p in profs %}<section class="card"><div class="card-head"><h2>{{ p.name }}</h2><a href="?prof={{ p.name|urlencode }}">{{ p.recipes|length }} recipes {{ icon('right', 's') }}</a></div>
-  <ul class="list">{% for cr in p.crafters|sort(attribute='skill', reverse=True) %}{% if loop.index <= 6 %}<li><span class="grow">{{ m.who(cr.who, cr.cls) }}</span><span class="soft">{{ cr.skill or '?' }}</span><a class="chip" href="?who={{ cr.member|urlencode }}&prof={{ p.name|urlencode }}">{{ cr.recipes|length }}</a></li>{% endif %}{% endfor %}</ul>
+  <ul class="list">{% for cr in p.crafters %}{% if loop.index <= 6 %}<li><span class="grow">{{ m.who(cr.who, cr.cls) }}</span><span class="soft">{{ cr.skill or '?' }}</span><a class="chip" href="?who={{ cr.member|urlencode }}&prof={{ p.name|urlencode }}">{{ cr.recipes|length }}</a></li>{% endif %}{% endfor %}</ul>
   {% if p.crafters|length > 6 %}<p class="help">and {{ p.crafters|length - 6 }} more</p>{% endif %}</section>{% endfor %}</div>
 {% if not profs %}<section class="card">{{ m.empty('hammer', 'No professions known yet', 'They appear after members open their profession window in game and an officer uploads.') }}</section>{% endif %}
 {% else %}

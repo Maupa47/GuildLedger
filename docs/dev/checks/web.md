@@ -4,9 +4,9 @@ Run these and paste the results back to Claude Code (what you see in the right c
 check of a round has passed, the round moves to [archive/checks-done-2026.md](../archive/checks-done-2026.md); the
 list of all check files is [README.md](README.md). Check ids are not unique across files: name the round with the id.
 
-No game client is needed for round W1. Everything in it was tried by Claude on a made-up guild (72 automatic tests,
-every page looked at on a phone and a PC in both looks); what only the real server, Discord and Blizzard can show is
-here.
+No game client is needed for these rounds. Everything in them was tried by Claude on a made-up guild (automatic
+tests, every page looked at on a phone and a PC in both looks); what only the real server, Discord, Blizzard and
+your own eyes can show is here.
 
 ## Round W1: first deploy (2026-12-24) — run after `.\tools\deploy-web.ps1 -FirstTime`
 
@@ -34,5 +34,36 @@ member's help for W6 and W7, a phone for W12.
 | W17 | Raids > Roster builder > next week > **Propose a week**; move one player; do **not** publish | raids filled from the sign-ups, the counts per role, the bench; the moved player stays moved after a reload (a draft). Members see nothing of it |
 | W18 | on the server: `systemctl status guildledger-bot guildledger-web`, and the bot's channels in Discord | both "active (running)"; the bot posts as before |
 | W19 | the next morning on the server: `ls /var/lib/guildledger/backups` | a file `web-<date>.db.gz` beside the archive's backups |
+
+Result (admin, 2026-12-25 01:00, "all other tests passed"): passed W1 to W3, W5 to W10, W12, W13, W15, W16 and W18.
+- **W4 failed:** Crafts answered "internal server error". Cause: the real archive has professions without numbers,
+  the made-up guild had none. Fixed in round W2 (W21); the made-up guild now has the real shapes.
+- **W14 in part:** no prompt in Brave on Android; it worked in Brave on a PC. Two more buttons in round W2 (W27).
+- **Still open, "later":** W11 (sign-up), W17 (roster builder), W19 (the backup file: on the PC
+  `ssh -t ubuntu@amazing-forever.com "sudo ls /var/lib/guildledger/backups"`, expect a `web-<date>.db.gz`).
+- Seen on the way and changed in round W2: professions showed the character's name, a "g" stood behind every name in
+  the chat, a found character got its class colour only under the mouse, words were cut in the roster ("HUNTE R").
+
+## Round W2: the changes after the first test (2026-12-25) — run after `git pull` and `.\tools\deploy-web.ps1`
+
+Needs: the pull request merged; a member's help or a second Discord account for W25; an Android phone for W27; the
+game open beside the browser for W31. Press Ctrl+F5 once on the first page, so the browser takes the new styles.
+
+| # | Do | Expect |
+|---|---|---|
+| W20 | PowerShell in the repository: `git pull`, then `.\tools\deploy-web.ps1` (no `-FirstTime`) | green lines, "the website answers"; the site opens and you are still signed in |
+| W21 | **Crafts** | no error page; one card per profession with its name (Alchemy, Tailoring, …), below it characters with their skill; "?" where the game told only that the character has the profession |
+| W22 | **Roster**: look at the table | the Professions column shows the professions' names with the skill ("Alchemy 300"); no round badges with letters; the class is a word ("Hunter"); no word is cut in the middle, only a name of two parts may stand on two lines |
+| W23 | Roster: click the title **Level**, click it again, then **Last seen** | the table sorts by that column; the second click turns the order; a small arrow marks the column |
+| W24 | Roster > **Columns**: untick Raids, tick Joined, move Rank to the top with its arrow, **Save**; then open Roster on your phone | the table has exactly those columns in that order, on the phone too (the first two columns there); Columns > **Back to the usual ones** brings the old table back |
+| W25 | **Chat** in the side menu, as you; then a member without officer rank opens Chat | you: the guild chat, no "g" behind names, a line written from an alt shows the main in brackets behind the name, a channel picker with "Officer". The member: the guild chat, no channel picker, no officer line, also not through the search |
+| W26 | press Ctrl+K, type the first letters of a member's name, do not move the mouse | the name stands in its class colour at once |
+| W27 | Android phone, Brave: Calendar > **Add to my phone's calendar** > **Add to Google Calendar (Android)**; if nothing opens: **Download as a file** | Google Calendar asks whether to add the calendar "Amazing"; or the downloaded file opens in the phone's calendar with your raids |
+| W28 | Home > **Arrange**: untick Points, tick Guild chat, move it to the top, set it to Full, **Save my Home** | Home shows the guild chat on top over the full width and no Points; other members' Home is unchanged; Arrange > **Back to the usual arrangement** undoes it |
+| W29 | PC, browser window maximised on the wide screen | the whole site is one block in the middle; the crest and "Amazing" start at the block's left edge, search, bell and your picture end at its right edge; the side menu sits directly left of the page |
+| W30 | drag the window slowly narrower, down to phone width | first the side menu shrinks to icons; then, before the page gets squeezed, the menu becomes the bar at the bottom in the middle; never a sideways scroll bar on the page |
+| W31 | Classic look, with the guild window open in game beside it: Home, Roster, Raids, Loot, a character | parchment page, leather title bars, corners cut like the addon's boxes, yellow text on buttons, a red main button, black input fields; **one font** everywhere, numbers included. Tell Claude what still looks unlike the game |
+| W32 | Look and settings > **Modern**, Save; open Home and Roster; switch back if you like | Modern looks as before the change (flat, your colours), in the new centred layout |
+| W33 | on the phone: Home, Roster, Chat, Calendar, in Classic | readable without sideways scrolling; the bottom bar changes pages; "More" opens the whole menu with Chat in it |
 
 Result: (pending)

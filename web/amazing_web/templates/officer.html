@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="page-head"><h1>Officers</h1><span class="grow"></span><a class="btn" href="/officer/chat">{{ icon('chat') }}Chat archive</a>{% if on('builder') %}<a class="btn" href="/raids/builder">{{ icon('edit') }}Roster builder</a>{% endif %}</div>
+<div class="page-head"><h1>Officers</h1><span class="grow"></span><a class="btn" href="/chat">{{ icon('chat') }}Guild chat</a>{% if on('builder') %}<a class="btn" href="/raids/builder">{{ icon('edit') }}Roster builder</a>{% endif %}</div>
 <div class="grid g4" style="margin-bottom:16px">
   <a class="card stat" href="#apps"><b>{{ apps|selectattr('state', 'equalto', 'new')|list|length }}</b><span class="lbl">New applications</span></a>
   <a class="card stat" href="#signups"><b>{{ cover.fresh|length }}/{{ sixty }}</b><span class="lbl">Level 60 mains signed up</span></a>

@@ -6,7 +6,6 @@ import hashlib
 
 from .. import catalog, jobs
 from ..core import GUEST, OFFICER, PUBLIC, VERIFIED, Ctx, limited, loads, now, page
-from .common import my_raids, signup_state
 
 PAGES = [("/home", "Home", GUEST), ("/raids", "Raids this week", GUEST), ("/raids/signup", "My raid sign-up", GUEST),
          ("/raids/history", "Raid history", VERIFIED), ("/roster", "Roster", VERIFIED), ("/loot", "Points", GUEST),
@@ -14,7 +13,7 @@ PAGES = [("/home", "Home", GUEST), ("/raids", "Raids this week", GUEST), ("/raid
          ("/crafts", "Crafts", VERIFIED), ("/crafts/orders", "Craft orders", VERIFIED), ("/bank", "Guild bank", VERIFIED),
          ("/calendar", "Calendar", GUEST), ("/guides", "Guides", GUEST), ("/gallery", "Gallery", VERIFIED),
          ("/hall", "Hall of fame", VERIFIED), ("/polls", "Polls", VERIFIED), ("/feed", "Guild feed", VERIFIED),
-         ("/discord", "Discord", VERIFIED), ("/me", "Look and settings", GUEST), ("/officer", "Officers", OFFICER)]
+         ("/chat", "Guild chat", VERIFIED), ("/discord", "Discord", VERIFIED), ("/me", "Look and settings", GUEST), ("/officer", "Officers", OFFICER)]
 
 
 def landing_picture(c: Ctx) -> str | None:
@@ -61,26 +60,6 @@ def privacy(c: Ctx):
     return c.render("privacy.html", title="Privacy")
 
 
-@page("/home", level=GUEST)
-def home(c: Ctx):
-    g = c.guild
-    seats = my_raids(c)
-    polls = []
-    if c.level >= VERIFIED and c.on("polls"):
-        for p in c.db.w("SELECT * FROM polls WHERE closed=0 AND (closes IS NULL OR closes>?) ORDER BY created DESC LIMIT 3", (now(),)):
-            voted = c.db.w1("SELECT 1 FROM poll_votes WHERE poll_id=? AND user_id=?", (p["id"], c.user["id"]))
-            polls.append({**dict(p), "voted": bool(voted)})
-    today = __import__("datetime").datetime.now(c.cfg.tz).strftime("%m-%d")
-    birthdays = [r["name"] for r in c.db.w("SELECT name FROM users WHERE birthday=?", (today,))] if c.level >= VERIFIED else []
-    return c.render(
-        "home.html", title="Home", seats=seats, signup=signup_state(c), balance=g.balance(c.member) if c.member else None,
-        notices=c.db.w("SELECT * FROM notices WHERE expires IS NULL OR expires>? ORDER BY pinned DESC, created DESC LIMIT 4", (now(),)),
-        polls=polls, feed=g.feed(limit=12) if c.level >= VERIFIED else [], birthdays=birthdays,
-        events=c.db.w("SELECT * FROM events WHERE start>? AND min_level<=? ORDER BY start LIMIT 4", (now() - 3600, c.level)),
-        attended=g.attendance.get(c.member, 0) if c.member else 0,
-        wishes=len(g.wishlist(c.member)) if c.member and c.level >= VERIFIED else 0)
-
-
 @page("/api/search", level=GUEST)
 def search(c: Ctx):
     q = c.q("q").lower()
@@ -91,7 +70,7 @@ def search(c: Ctx):
     if c.level >= VERIFIED:
         hits = [m for m in c.guild.members if q in m["member"]]
         hits.sort(key=lambda m: (not m["member"].startswith(q), m["member"]))
-        out += [{"title": m["name"], "url": f"/c/{m['name']}", "kind": m["class"] or "member", "cls": f"cc c-{m['cls']}"} for m in hits[:6]]
+        out += [{"title": m["name"], "url": f"/c/{m['name']}", "kind": m["class_name"] or "member", "cls": f"cc c-{m['cls']}"} for m in hits[:6]]
     for g in c.db.w("SELECT slug, title FROM guides WHERE published=1 AND title LIKE ? LIMIT 4", (f"%{q}%",)):
         out.append({"title": g["title"], "url": f"/guides/{g['slug']}", "kind": "guide"})
     for i in catalog.find_items(q, 7):

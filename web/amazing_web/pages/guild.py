@@ -7,7 +7,8 @@ import datetime as dt
 from starlette.responses import Response
 
 from .. import catalog, jobs
-from ..core import GUEST, OFFICER, PUBLIC, VERIFIED, Ctx, now, page
+from ..archive import STREAMS
+from ..core import GUEST, OFFICER, PUBLIC, VERIFIED, Ctx, local, now, page
 from ..raidweek import mkey, week_of
 from .common import week_view
 
@@ -20,7 +21,7 @@ def crafts(c: Ctx):
     q, prof, who, spell = c.q("q").lower(), c.q("prof"), mkey(c.q("who")), c.qi("recipe")
     profs: dict[str, dict] = {}
     for p in g.profs:
-        e = profs.setdefault(p["name"], {"name": p["name"], "crafters": [], "recipes": set()})
+        e = profs.setdefault(p["name"], {"name": p["name"], "secondary": p["secondary"], "crafters": [], "recipes": set()})
         e["crafters"].append(p)
         e["recipes"].update(p["recipes"])
     known = catalog.recipes()
@@ -45,7 +46,7 @@ def crafts(c: Ctx):
         have = profs.get(prof, {}).get("recipes", set())
         missing = sorted((r for s, r in known.items() if r.get("profession") == prof and s not in have),
                          key=lambda r: -(r.get("learn") or 0))[:30]
-    return c.render("crafts.html", title="Crafts", profs=sorted(profs.values(), key=lambda p: p["name"]), rows=rows[:300],
+    return c.render("crafts.html", title="Crafts", profs=sorted(profs.values(), key=lambda p: (p["secondary"], p["name"])), rows=rows[:300],
                     total=len(rows), q=c.q("q"), prof=prof, who=who, who_name=g.name(who) if who else "", missing=missing,
                     searching=bool(q or prof or who or spell))
 
@@ -171,7 +172,7 @@ def calendar(c: Ctx):
             if e and c.f("a") in ("yes", "maybe", "no"):
                 c.db.x("INSERT INTO event_rsvp(event_id, user_id, name, a, at) VALUES(?,?,?,?,?) ON CONFLICT(event_id, user_id) DO UPDATE SET a=excluded.a, at=excluded.at",
                        (e["id"], c.user["id"], c.name, c.f("a"), now()))
-            return c.redirect(f"/calendar?e={c.fi('id')}")
+            return c.redirect(local(c.f("back"), f"/calendar?e={c.fi('id')}"))
         if c.level < OFFICER:
             return c.deny(OFFICER)
         if act == "new":
@@ -262,3 +263,30 @@ def feed(c: Ctx):
     for r in rows:
         groups.setdefault(dt.datetime.fromtimestamp(r["t"], c.cfg.tz).strftime("%A %d %B"), []).append(r)
     return c.render("feed.html", title="Guild feed", groups=groups, days=days, kind=kind)
+
+
+# ---------------------------------------------------------------------- the guild's chat
+
+MEMBER_STREAMS = ("g",)      # what every member reads: the guild's channel. Officer chat stays with the officers.
+
+
+@page("/chat", level=VERIFIED)
+def chat(c: Ctx):
+    g = c.guild
+    officer = c.level >= OFFICER
+    known = [s for s in g.chat_streams() if officer or s in MEMBER_STREAMS]
+    stream, text, before = c.q("stream"), c.q("q"), c.qi("before")
+    stream = stream if stream in known else ""
+    day = c.q("day")
+    if day and not before:
+        try:
+            before = int(dt.datetime.fromisoformat(day).replace(tzinfo=c.cfg.tz).timestamp()) + 86400
+        except ValueError:
+            pass
+    streams = (stream,) if stream else (() if officer else MEMBER_STREAMS)
+    rows = g.chat(streams, text, before, 200)
+    groups: dict[str, list] = {}
+    for r in reversed(rows):
+        groups.setdefault(dt.datetime.fromtimestamp(r["ts_utc"], c.cfg.tz).strftime("%A %d %B %Y"), []).append(r)
+    return c.render("chat.html", title="Guild chat", groups=groups, streams=[(s, STREAMS.get(s, s)) for s in known] if officer else [],
+                    stream=stream, q=text, day=day, older=rows[-1]["ts_utc"] if len(rows) == 200 else 0, officer=officer)

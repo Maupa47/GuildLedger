@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><a class="soft" href="/home">{{ icon('left', 's') }} Home</a><h1>Arrange Home</h1></div>
+  <p>Tick the widgets you want, move them with the arrows and choose how wide each one is. This is your own Home: nobody else's changes, and it is the same on your phone.</p></div>
+<form method="post" class="card" style="max-width:640px">{{ m.csrf_input() }}
+  <ul class="list reorder" data-reorder>{% for w in widgets %}
+    <li><input type="hidden" name="id" value="{{ w.id }}">
+      <label class="check grow"><input type="checkbox" name="on" value="{{ w.id }}"{% if w.on %} checked{% endif %}> {{ w.title }}</label>
+      <span class="seg"><label><input type="radio" name="span_{{ w.id }}" value="1"{% if w.span == 1 %} checked{% endif %}><span>Half</span></label><label><input type="radio" name="span_{{ w.id }}" value="2"{% if w.span == 2 %} checked{% endif %}><span>Full</span></label></span>
+      <button class="icon-btn" type="button" data-move="-1" aria-label="Move {{ w.title }} up">{{ icon('up', 's') }}</button><button class="icon-btn" type="button" data-move="1" aria-label="Move {{ w.title }} down">{{ icon('down', 's') }}</button></li>{% endfor %}
+  </ul>
+  <div class="row" style="margin-top:16px"><button class="btn primary">Save my Home</button><a class="btn ghost" href="/home">Cancel</a><span class="grow"></span>
+    {% if own %}<button class="btn ghost sm" name="reset" value="1">Back to the usual arrangement</button>{% endif %}</div>
+  <p class="help">On a phone every widget takes the full width. A widget you may not see with your access does not appear in this list.</p>
+</form>
+{% endblock %}

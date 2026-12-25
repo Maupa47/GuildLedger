@@ -3,7 +3,7 @@
 <section class="char-head c-{{ ch.cls }}">
   {% if bliz and bliz.ok and bliz.media.avatar %}<img class="avatar l" src="{{ bliz.media.avatar }}" alt="">{% else %}{{ m.avatar(ch.name, ch.cls, 'l') }}{% endif %}
   <div class="grow"><h1 class="cc">{{ ch.name }}</h1>
-    <div class="row soft"><span>Level {{ ch.level or '?' }} {{ ch.class or '' }}</span><span class="chip gold">{{ ch.rank_name or 'Member' }}</span>
+    <div class="row soft"><span>Level {{ ch.level or '?' }} {{ ch.class_name or '' }}</span><span class="chip gold">{{ ch.rank_name or 'Member' }}</span>
       {% if not ch.in_guild %}<span class="chip bad">left the guild</span>{% endif %}
       {% if is_main and family %}<span class="chip">Main</span>{% elif not is_main %}<span class="chip">Alt of {{ m.who(guild.name(own), guild.index[own].cls if own in guild.index else '') }}</span>{% endif %}
       <span class="dim">seen {{ ch.last_seen|ago }} · with us since {{ ch.first_seen|when('d') }}</span></div>

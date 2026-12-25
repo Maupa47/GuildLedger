@@ -152,18 +152,19 @@ had open and this file did not list:
 | The list and the item card's rolls show only raids this PC was in; nothing is shared between PCs (admin's choice) | known limit |
 | luacheck did not run on this PC; CI runs it on the pull request | tools/luacheck-baseline.py |
 
-## 15. The website (built 2026-12-24, not deployed)
+## 15. The website (live since 2026-12-24; round 2 of 2026-12-25 not deployed)
 
-Spec: `docs/dev/WEB_SPEC.md`. Checks: `docs/dev/checks/web.md` round W1 (after the first deploy; no game needed).
+Spec: `docs/dev/WEB_SPEC.md`. Checks: `docs/dev/checks/web.md`: W11, W17, W19 of round W1, then round W2 (no game needed).
 
 | Open | Why | How it closes |
 |---|---|---|
-| Blizzard's answers for Forever (character, gear, picture) | the build machine cannot reach Blizzard; paths and namespace `profile-forever-eu` are the documented ones, the parsing takes what it finds | W8 on the server (Admin > Blizzard check); then switch `blizzard` on |
-| The server's Caddyfile | it is not in the repository; `web/deploy/caddy_site.py` changes the guild's site block only when it merely serves files, and puts the old file back if Caddy refuses | W1; by hand with the lines the setup prints otherwise |
-| `tools/deploy-web.ps1` on Windows | written and read, its settings replacements are tested as expressions (`web/tests/test_deploy.py`), but it never ran: no PowerShell on the build machine | W1 |
-| Python version on the server (Ubuntu 26.04) with the website's packages | installed and tested here on 3.13 | W1's "check" lines |
 | Routes into the game and Discord (sign-ups, plans, wishes, Discord mirror, messages, raid channels) | not built: switches in `/admin`, off | `docs/dev/WEB_ROUND_BOT.md`, then `docs/dev/WEB_ROUND_ADDON.md` |
 | The website's planner against the hub's Propose | the website uses `tools/roster-sim/solver.py`, which does not know raid hours (`h`) or competitive/relaxed (`m`) | addon round, A4 |
+| Calendar button on Brave for Android | W14: `webcal://` opened nothing there. Two more ways were added (Google Calendar link, file download); neither could be tried here on a real phone | W27 |
+| Shapes of the real archive | Crafts crashed on the live site because the made-up guild had the wrong shapes for professions, chat streams and class words. The made-up guild now copies what the live site showed; tables the live test did not touch may still differ | W21 to W25; any error page: paste its address |
+| Roster columns the admin named and the archive does not hold | race, zone, item level, public and officer note are not uploaded | bot round (upload), addon round |
+| Classic against the game | the frames, the red button and the tabs are drawn to match, the font is a look-alike (Philosopher); how close it feels is the admin's eye | W31 |
+| `docs/dev/DECISIONS.md` summary | longer than its 80 lines since the website's rows (about 100) | the admin's word on what to shorten |
 | Left out of the build | push, 3D, auction prices, roster from Blizzard, Discord gallery import, heat map, raid briefing, points changes by officers, languages | `WEB_SPEC.md` 12; each on the admin's word |
 
 ## Cleanup leftovers

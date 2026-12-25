@@ -71,7 +71,8 @@ harm, but nothing happens: the website would put the change into a waiting list 
 - **Raid leads**: name a linked member as raid lead; they may use the roster builder and write guides.
 - **Notices** for the home page, **not linked to Discord**, **not seen for two weeks**, **how fresh the data is**
   (which collector uploaded when), **addon errors**, and the log of what officers did here.
-- **Chat archive**: the in-game guild and officer chat as collected. Officers only.
+- **Chat** (in the main menu since 2026-12-25): members with a linked character read the guild channel. Officers also
+  choose the officer channel and every other stream the collectors recorded; a member never sees those lines.
 
 **Roster builder** (Raids > Roster builder; raid leads and officers): "Propose a week" seats the sign-ups, drag or
 tap to move players, the sliders change what the planner prefers, **Publish** shows the week on the website and tells

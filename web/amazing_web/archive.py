@@ -18,9 +18,32 @@ CLASSES = ("warrior", "paladin", "hunter", "rogue", "priest", "shaman", "mage", 
            "deathknight", "monk", "demonhunter", "evoker")
 
 
+CLASS_NAMES = {"deathknight": "Death Knight", "demonhunter": "Demon Hunter"}
+# WoW's skill-line ids, the `prof` of a `hub_profs` row (the same table as the bot's community/crafts.py)
+PROFESSIONS = {164: "Blacksmithing", 165: "Leatherworking", 171: "Alchemy", 182: "Herbalism", 186: "Mining",
+               197: "Tailoring", 202: "Engineering", 333: "Enchanting", 393: "Skinning", 755: "Jewelcrafting",
+               773: "Inscription", 185: "Cooking", 129: "First Aid", 356: "Fishing"}
+SECONDARY = {185, 129, 356}
+# a chat row's `stream` (shared/schema.md): the letter the collectors write, and the word the website shows
+STREAMS = {"g": "Guild", "o": "Officer", "d": "Discord", "x": "Other"}
+
+
 def cls_token(name: str | None) -> str:
     t = "".join(c for c in (name or "").lower() if c.isalpha())
     return t if t in CLASSES else ""
+
+
+def class_name(token: str | None) -> str:
+    """"HUNTER" (as the game's roster gives it) or "hunter" -> "Hunter"."""
+    t = cls_token(token)
+    return CLASS_NAMES.get(t, t.capitalize()) if t else (token or "").strip().title()
+
+
+def prof_name(pid: Any) -> str:
+    try:
+        return PROFESSIONS.get(int(pid), f"Profession {int(pid)}")
+    except (TypeError, ValueError):
+        return "Profession"
 
 
 class Guild:
@@ -43,6 +66,7 @@ class Guild:
         for r in self.db.a("SELECT * FROM members WHERE guild=? ORDER BY rank_index, name COLLATE NOCASE", (self.key,)):
             d = dict(r)
             d["member"], d["cls"] = mkey(d["name"]), cls_token(d["class"])
+            d["class_name"] = class_name(d["class"])
             out.append(d)
         return out
 
@@ -323,16 +347,27 @@ class Guild:
 
     @cached_property
     def profs(self) -> list[dict]:
+        """One row per character and profession. `name` is the profession's name and `who` the character's
+        (the archive's own `name` column holds the character); `skill` is None where only the game's roster told
+        of the profession and no addon sent the numbers."""
         out = []
-        for r in self.db.a("SELECT member, prof, name, skill, max, spec, recipes, extra, seen_at FROM hub_profs WHERE guild=?"
-                           " ORDER BY name COLLATE NOCASE", (self.key,)):
+        for r in self.db.a("SELECT member, prof, name, skill, max, spec, recipes, extra, src, seen_at FROM hub_profs WHERE guild=?",
+                           (self.key,)):
             d = dict(r)
+            m = self.index.get(r["member"])
+            if m is not None and not m["in_guild"]:
+                continue
             d["recipes"] = [int(x) for x in as_list(loads(r["recipes"], [])) if str(x).lstrip("-").isdigit()]
-            d["cls"] = (self.index.get(r["member"]) or {}).get("cls", "")
-            d["who"] = self.name(r["member"])
-            d["gone"] = r["member"] in self.index and not self.index[r["member"]]["in_guild"]
+            d["cls"] = (m or {}).get("cls", "")
+            d["who"] = self.name(r["member"]) if m else (r["name"] or short(r["member"]))
+            d["name"] = prof_name(r["prof"])
+            d["secondary"] = r["prof"] in SECONDARY
             out.append(d)
-        return [p for p in out if not p["gone"]]
+        out.sort(key=lambda p: (p["secondary"], p["name"], -(p["skill"] or 0), p["who"].lower()))
+        return out
+
+    def profs_of(self, member: str) -> list[dict]:
+        return [p for p in self.profs if p["member"] == member]
 
     def crafters(self, spell: int) -> list[dict]:
         return [p for p in self.profs if spell in p["recipes"]]
@@ -415,13 +450,15 @@ class Guild:
         out.sort(key=lambda e: -e["t"])
         return out[:limit]
 
-    # ------------------------------------------------------------------ officers: chat archive, collectors, errors
+    # ------------------------------------------------------------------ chat archive (members: the guild channel), collectors, errors
 
-    def chat(self, stream: str = "", text: str = "", before: int = 0, limit: int = 200) -> list[dict]:
+    def chat(self, streams: tuple[str, ...] | list[str] = (), text: str = "", before: int = 0, limit: int = 200) -> list[dict]:
+        """Chat lines, newest first, of the given channels (`STREAMS` letters; none = all). Each line knows its
+        writer's class and, when an alt wrote it, the main."""
         sql, args = "SELECT ts_utc, stream, author, text, from_discord FROM chat WHERE guild=? AND deleted=0", [self.key]
-        if stream:
-            sql += " AND stream=?"
-            args.append(stream)
+        if streams:
+            sql += f" AND stream IN ({','.join('?' * len(streams))})"
+            args += list(streams)
         if text:
             sql += " AND (text LIKE ? ESCAPE '\\' OR author LIKE ? ESCAPE '\\')"
             like = "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
@@ -429,7 +466,17 @@ class Guild:
         if before:
             sql += " AND ts_utc<?"
             args.append(before)
-        return [dict(r) for r in self.db.a(sql + " ORDER BY ts_utc DESC LIMIT ?", (*args, limit))]
+        out = []
+        for r in self.db.a(sql + " ORDER BY ts_utc DESC LIMIT ?", (*args, limit)):
+            d = dict(r)
+            k = mkey(d["author"])
+            m, own = self.index.get(k), self.owner(k)
+            d["who"] = m["name"] if m else short(d["author"])
+            d["cls"] = (m or {}).get("cls", "")
+            d["main"] = self.name(own) if (m and own != k) else ""
+            d["channel"] = STREAMS.get(d["stream"], d["stream"])
+            out.append(d)
+        return out
 
     def chat_streams(self) -> list[str]:
         return [r[0] for r in self.db.a("SELECT DISTINCT stream FROM chat WHERE guild=? ORDER BY stream", (self.key,))]
