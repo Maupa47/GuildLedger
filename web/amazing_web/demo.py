@@ -266,6 +266,7 @@ def build(archive_path: str, db: DB, cfg: Config, seed_no: int = 7, now: int | N
         ex("INSERT INTO beacons(guild,id,ts_utc,sig,feature,version,addon_set,others,sender) VALUES(?,?,?,?,?,?,?,?,?)",
            (GUILD, f"e{i}", now - i * 30000, f"{rng.randrange(16 ** 8):08x}", rng.choice(["Raids", "Loot", "Roster"]), "0.13.0", "", "", rng.choice(raiders)["name"]))
     con.commit()
+    _game_lists(con, people, now)
     con.close()
 
     # ---- the website's own things
@@ -291,6 +292,35 @@ def build(archive_path: str, db: DB, cfg: Config, seed_no: int = 7, now: int | N
              (now - 9000, "Harrow", "Priest", "Healer", "Looking for a relaxed raid guild, two nights a week.", "harrow#0", "Raided the forty before."))
         db.notify(USERS["member"][0], "roster", "The raid week is published", "You have a seat. Tell us if you can come.", "/raids")
         _pictures(db, cfg, people, now)
+
+
+def _game_lists(con, people: list[dict], now: int) -> None:
+    """The hub's calendar, orders, bank requests and needs, polls and bulletin, in the rows a companion uploads."""
+    from guildledger import hubdata
+    con.row_factory = sqlite3.Row
+    key = lambda p: f"{p['name']}-{REALM}"  # noqa: E731
+    boss, officer, asker, other = people[0], people[1], people[20], people[21]
+    makes = {r["item"]: s for s, r in catalog.recipes().items() if r.get("item")}
+    crafted = next((r["prof"], json.loads(r["recipes"])) for r in con.execute("SELECT prof, recipes FROM hub_profs WHERE recipes!='[]'"))[1]
+    item = next((i for i, s in makes.items() if s in crafted and i in catalog.items()), next(iter(makes), 2589))
+    rows = {
+        "calevent": [{"id": "DEMO1", "rev": 2, "at": now, "rec": {
+            "title": "World boss watch", "when": now + 2 * 86400, "size": 40, "note": "Meet at the harbour.", "kind": "PVP",
+            "author": officer["name"], "createdAt": now, "canceled": False,
+            "rsvps": {key(asker): {"name": asker["name"], "status": "yes", "ts": now}, key(other): {"name": other["name"], "status": "tentative", "ts": now}}}}],
+        "craftorder": [{"id": "DEMO2", "at": now - 3600, "rec": {"who": key(asker), "item": item, "n": 2, "mode": "mats", "tip": 50000,
+                        "note": "No hurry.", "st": "open", "ts": now - 3600, "at": now - 3600}}],
+        "bankreq": [{"id": "DEMO3", "at": now - 7200, "rec": {"who": key(other), "item": item, "n": 5, "note": "for the raid", "st": "open",
+                     "ts": now - 7200, "at": now - 7200}}],
+        "bankneeds": [{"id": "needs", "rev": 1, "rec": {"needs": {str(item): {"n": 40, "note": "for the raid nights", "by": officer["name"]}}}}],
+        "poll": [{"id": "DEMO4", "rev": 1, "at": now - 86400, "rec": {"question": "Start half an hour earlier?", "options": ["Yes", "No"],
+                  "author": officer["name"], "ts": now - 86400, "closed": False,
+                  "votes": {key(p): 1 + n % 3 // 2 for n, p in enumerate(people[20:29])}}}],
+        "bulletin": [{"id": "board", "rev": 1, "rec": {"messages": [{"id": "D5", "text": "Bring fire resistance on Wednesday.",
+                      "author": boss["name"], "ts": now - 5000}]}}],
+    }
+    for kind, r in rows.items():
+        hubdata.merge(con, GUILD, kind, r, "demo")
 
 
 def _pictures(db: DB, cfg: Config, people: list[dict], now: int) -> None:

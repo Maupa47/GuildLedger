@@ -40,8 +40,8 @@ If you leave the guild or unlink, the site closes at your next click.
 - **Loot**: the points standings and the rules, the loot history, your **wishlist**, and the item database (where an
   item dropped for us, who crafts it, who won it).
 - **Crafts**: who can craft what; in each profession the member with the most recipes stands first. **Craft
-  orders**: ask for an item; crafters who know the recipe are told.
-- **Bank**: what the guild bank holds; tap an item to ask for it.
+  orders**: ask for an item; crafters who know the recipe are told. Orders placed in the game stand below, marked "in the game".
+- **Bank**: what the guild bank holds, and what it needs; tap an item to ask for it.
 - **Calendar**: raids and guild events. **Add to my phone's calendar** gives your phone one address that keeps itself
   up to date: your raids and the guild's events. Three buttons, because phones differ: **Subscribe** (iPhone, Mac,
   Outlook), **Add to Google Calendar** (Android), and **Download as a file** if neither opens anything (that file is a

@@ -97,3 +97,8 @@ written down: `docs/dev/archive/checks-done-2026.md`). Every one sits behind an 
 | `GetNumTrainerServices`, `GetTrainerServiceInfo`, `GetTrainerServiceSkillReq`, `IsTradeskillTrainer`, `TRAINER_SHOW`, `TRAINER_UPDATE` | used by Blizzard's trainer window |
 | `C_TooltipInfo.GetTrainerService` | documented |
 | `GetLootSourceInfo`, `GetTrainerServiceItemLink` | only seen in other Forever addons, not in the docs: used only behind an existence check (`DropSeen.lua`, `TrainerSeen.lua`), and nothing may depend on them |
+
+## Reading a changed addon file (2026-12-25, website round W5)
+
+`/reload` runs the addon's Lua files again from the disk: a data file of the addon (`Inbox.lua`) that a program outside the game
+rewrote while the game was running is read at the next `/reload`; no fresh login is needed. From the admin's "all tests passed".

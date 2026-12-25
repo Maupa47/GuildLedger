@@ -61,9 +61,10 @@
       {% if level >= VERIFIED %}<li class="{{ 'yes' if wishes else 'no' }}">{{ icon('check' if wishes else 'x', 's') }}<span class="grow">{% if wishes %}{{ wishes }} item{{ '' if wishes == 1 else 's' }} on your wishlist{% else %}<a href="/loot/wishlist">Your wishlist is empty</a>{% endif %}</span></li>{% endif %}
     </ul>
   </section>
-{% elif w.id == 'bulletin' %}{% if notices %}
+{% elif w.id == 'bulletin' %}{% if notices or game_notices %}
   <section class="card span-{{ w.span }}" data-w="bulletin"><h2>From the officers</h2>
     {% for n in notices %}<article class="notice">{% if n.pinned %}<span class="chip gold">{{ icon('pin', 's') }}Pinned</span>{% endif %}<h3>{{ n.title }}</h3><div class="prose">{{ n.text|md }}</div><small class="dim">{{ n.name }} · {{ n.created|ago }}</small></article>{% endfor %}
+    {% for n in game_notices %}<article class="notice"><p>{{ n.text }}</p><small class="dim">{{ n.name }} · {{ n.created|ago }} · from the game's bulletin</small></article>{% endfor %}
   </section>{% endif %}
 {% elif w.id == 'activity' %}
   <section class="card flush span-{{ w.span }}" data-w="activity"><div class="card-head"><h2>In the guild</h2><a href="/feed">Everything {{ icon('right', 's') }}</a></div>
@@ -75,7 +76,8 @@
   </section>
 {% elif w.id == 'event' %}
   <section class="card span-{{ w.span }}" data-w="event"><div class="card-head"><h2>Next event</h2><a href="/calendar">Calendar {{ icon('right', 's') }}</a></div>
-    {% if event %}<b>{{ event.title }}</b><br><small class="soft">{{ event.start|when('f') }}{% if event_yes %} · {{ event_yes }} coming{% endif %}</small>
+    {% if game_event %}<b><a href="/calendar?g={{ game_event.id|urlencode }}">{{ game_event.title }}</a></b><br><small class="soft">{{ game_event.t|when('f') }} · answer in the game's calendar</small>
+    {% elif event %}<b>{{ event.title }}</b><br><small class="soft">{{ event.start|when('f') }}{% if event_yes %} · {{ event_yes }} coming{% endif %}</small>
     <form method="post" action="/calendar" class="row" style="margin-top:10px">{{ m.csrf_input() }}<input type="hidden" name="act" value="rsvp"><input type="hidden" name="id" value="{{ event.id }}"><input type="hidden" name="back" value="/home">
       {% for a, label in [('yes', "I'm in"), ('maybe', 'Maybe'), ('no', 'No')] %}<button class="btn sm{{ ' primary' if event_answer == a else '' }}" name="a" value="{{ a }}">{{ label }}</button>{% endfor %}</form>
     {% else %}<p class="soft">No event is planned. Raids are under <a href="/raids">Raids</a>.</p>{% endif %}
@@ -88,7 +90,7 @@
   </section>
 {% elif w.id == 'orders' %}
   <section class="card flush span-{{ w.span }}" data-w="orders"><div class="card-head"><h2>Craft orders</h2><a href="/crafts/orders">{{ orders_n }} open {{ icon('right', 's') }}</a></div>
-    {% if orders %}<ul class="list">{% for o in orders %}<li><span class="feed-ico">{{ icon('hammer', 's') }}</span><span class="grow">{% if o.item_id %}{{ m.item(o.item_id, o.what) }}{% else %}<b>{{ o.what }}</b>{% endif %}{% if o.qty > 1 %} ×{{ o.qty }}{% endif %}<br><small class="soft">{{ o.name }} · {{ o.created|ago }}</small></span></li>{% endfor %}</ul>
+    {% if orders or game_orders %}<ul class="list">{% for o in (orders|list + game_orders)[:5] %}<li><span class="feed-ico">{{ icon('hammer', 's') }}</span><span class="grow">{% if o.item_id %}{{ m.item(o.item_id, o.what) }}{% else %}<b>{{ o.what }}</b>{% endif %}{% if o.qty > 1 %} ×{{ o.qty }}{% endif %}<br><small class="soft">{{ o.name }} · {{ o.created|ago }}</small></span></li>{% endfor %}</ul>
     {% else %}{{ m.empty('hammer', 'No open order') }}{% endif %}
   </section>
 {% elif w.id == 'loot' %}

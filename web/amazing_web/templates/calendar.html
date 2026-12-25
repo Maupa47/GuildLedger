@@ -10,10 +10,14 @@
     {% for a, label in [('yes', "I'm in"), ('maybe', 'Maybe'), ('no', 'Not this time')] %}<button class="btn sm{% if mine == a %} primary{% endif %}" name="a" value="{{ a }}">{{ label }}</button>{% endfor %}
     <span class="grow"></span>{% if level >= OFFICER %}<button class="btn sm danger" name="act" value="delete" data-confirm="Remove this event?">{{ icon('trash', 's') }}Remove</button>{% endif %}</form>
   {% if rsvp %}<div class="row" style="margin-top:10px">{% for r in rsvp %}<span class="chip {{ {'yes': 'ok', 'maybe': 'warn', 'no': 'bad'}[r.a] }}">{{ r.name }}</span>{% endfor %}</div>{% endif %}</section>{% endif %}
+{% if gev %}<section class="card orn" style="margin-bottom:16px"><div class="card-head"><h2>{{ gev.title }}</h2><span class="chip info">in the game</span></div>
+  <p class="big">{{ gev.t|when('f') }}</p>{% if gev.text %}<p>{{ gev.text }}</p>{% endif %}
+  <p class="soft">Made by {{ gev.by }}. Answer in the Amazing Hub's calendar: <b>/amazing</b> &gt; Guild &gt; Calendar.</p>
+  {% if gev.answers %}<div class="row" style="margin-top:10px">{% for r in gev.answers %}<span class="chip {{ {'yes': 'ok', 'maybe': 'warn', 'no': 'bad'}[r.a] }}">{{ r.name }}</span>{% endfor %}</div>{% endif %}</section>{% endif %}
 <div class="cal hide-s"><div class="cal-head">{% for d in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}<span>{{ d }}</span>{% endfor %}</div>
   <div class="cal-grid">{% for d in days %}<div class="cal-day{% if d.out %} out{% endif %}{% if d.today %} today{% endif %}"><b>{{ d.d.day }}</b>
     {% for x in d['items'] %}<a class="cal-item k-{{ x.kind }}{% if x.mine %} mine{% endif %}" href="{{ x.url }}" title="{{ x.title }}">{{ x.t|when('t') }} {{ x.title }}</a>{% endfor %}</div>{% endfor %}</div></div>
-<section class="card flush{{ '' if false else ' agenda' }}"><h2>Coming up</h2>{% if upcoming %}<ul class="list">{% for x in upcoming %}<li><span class="feed-ico">{{ icon('sword' if x.kind == 'raid' else 'calendar', 's') }}</span><span class="grow"><a href="{{ x.url }}"><b>{{ x.title }}</b></a><br><small class="soft">{{ x.t|when('f') }}{% if x.text and x.kind == 'raid' %} · {{ x.text }}{% endif %}</small></span>{% if x.mine %}<span class="chip gold">your seat</span>{% endif %}</li>{% endfor %}</ul>
+<section class="card flush{{ '' if false else ' agenda' }}"><h2>Coming up</h2>{% if upcoming %}<ul class="list">{% for x in upcoming %}<li><span class="feed-ico">{{ icon('sword' if x.kind == 'raid' else 'calendar', 's') }}</span><span class="grow"><a href="{{ x.url }}"><b>{{ x.title }}</b></a><br><small class="soft">{{ x.t|when('f') }}{% if x.text and x.kind == 'raid' %} · {{ x.text }}{% endif %}</small></span>{% if x.mine %}<span class="chip gold">{{ 'you said yes' if x.game else 'your seat' }}</span>{% endif %}</li>{% endfor %}</ul>
   {% else %}{{ m.empty('calendar', 'Nothing in the next three weeks') }}{% endif %}</section>
 <dialog id="calfeed"><div class="card" style="border:0"><h2>Your raids in your own calendar</h2>
   <p>One tap: your phone or computer subscribes to your seats and the guild's events, and keeps them up to date by itself. A reminder rings one hour before a raid.</p>

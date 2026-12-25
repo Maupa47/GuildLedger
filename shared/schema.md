@@ -294,6 +294,21 @@ hyphen in lower case, `name` that name as written.
 | `trainer` (0.9.4) | `spell, skill, seen` (`packSeen.trainer[spell]`, `packSeen.trainerAt`): the profession skill at which a trainer teaches a recipe | key `spell`; a newer `seen` with another skill replaces |
 | `drop` (0.9.4) | `id, t, inst, iname, kind ("raid"/"dungeon"), enc, ename, npc, item, name, quality, exact` (`packSeen.drops[i]`, one row per item) | `id = "inst\|enc or npc\|item\|floor(t/300)"`; insert-if-absent, the neighbouring five minutes count as the same |
 
+**Guild lists** (0.14.0, admin 2026-12-25; only from the game to the website). One table, `hub_docs(guild, kind, id, rev, at,
+gone, rec JSON, uploaded)`; every row has `id, rev, at, gone, rec`; `rec` holds only the fields named here. The hub's saved
+data does not change. `rev` is the hub's own revision (`sync.rev[<domain>][<key>]`). A bot before 0.14.0 counts and ignores them.
+
+| `type` | From | `rec` | Merge rule |
+|---|---|---|---|
+| `calevent` | `calendar.events[id]`; `calendar.deleted[id]` (`gone`) | `title, when, size, note, kind, author, createdAt, canceled, rsvps {key: name, status, role, ts}` | higher `rev` (domain `event`) replaces; of the answers each member's newest `ts` stays; `gone` is final |
+| `craftorder` | `craftOrders[id]` | `who, item, n, mode, tip, note, to, st, cr, ts, at` | newer `at`; same second: the later state |
+| `bankreq` | `guildBank.requests[id]` | `who, item, n, note, st, by, ts, at` | as `craftorder` |
+| `bankneeds` | `guildBank.needs`, whole, id `needs` | `needs {item: n, note, by, ts}` | higher `rev` (`gbankneed`, `needs`) |
+| `poll` | `polls.list[id]` | `question, options, author, ts, closed, votes {key: option from 1}` | higher `rev` (domain `poll`) replaces the question; votes of all collectors together, the last row counts; `closed` is final |
+| `bulletin` | `bulletin.messages`, whole, id `board` | `messages [id, text, author, ts, exp]` | higher `rev` (`bulletin`, `board`) |
+
+What the website shows of them: `docs/dev/WEB_SPEC.md`. Who voted for what is never shown.
+
 **`packSeen`** (0.9.4, docs/dev/archive/database-instructions.md), in the hub's guild data: `trainer[<recipe spell>] = skill`,
 `trainerAt`, and `drops`, a ring of 300 `{ t, i (instance ID), n (its name), k ("raid"/"dungeon"), e (encounter ID, 0
 none), b (boss name), c (creature ID, 0 none), x (1: the corpse is that boss's, or a creature's that is no boss; 0:
