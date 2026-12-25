@@ -69,22 +69,27 @@ def test_pages_with_an_id_answer(site):
 
 
 def test_the_public_page_names_no_member(site):
-    c = site.client()
     names = [part for m in site.guild.all_members for part in m["name"].split()]       # first names and surnames
     assert len(names) > 40
-    for path in ("/", "/join", "/privacy", "/signin"):
-        r = c.get(path)
-        assert r.status_code == 200
-        words = set(re.findall(r"[A-Za-z']+", text_of(r.text)))
-        assert not words & set(names), f"{path} shows {words & set(names)}"
+    for who, paths in ((None, ("/", "/privacy", "/signin")), ("stranger", ("/", "/join", "/privacy")), ("arrived", ("/", "/privacy"))):
+        c = site.client(who)
+        for path in paths:
+            r = c.get(path)
+            assert r.status_code == 200, (who, path)
+            words = set(re.findall(r"[A-Za-z']+", text_of(r.text)))
+            assert not words & set(names), f"{who} {path} shows {words & set(names)}"
 
 
 def test_a_stranger_with_a_discord_account_sees_only_the_public_pages(site):
     c = site.client("stranger")
     assert c.get("/").status_code == 200
     r = c.get("/home")
-    assert r.status_code == 403 and "/link" in r.text           # the page says how to link the character
+    assert r.status_code == 403 and "not on it" in text_of(r.text)       # the website is for people on our Discord server
     assert c.get("/api/search?q=a").status_code == 403
+    here = site.client("arrived")                               # on the server, no character yet
+    r = here.get("/home")
+    assert r.status_code == 403 and "/link" in r.text           # the page says how to link the character
+    assert "One step left" in here.get("/").text
 
 
 def test_a_guest_sees_their_own_points_and_no_roster(site):

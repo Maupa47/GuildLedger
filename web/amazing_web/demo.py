@@ -24,7 +24,8 @@ REALM = "Forever"
 USERS = {"admin": (900000000000000001, "Maupa (demo)"), "officer": (900000000000000002, "Veyra (demo)"),
          "lead": (900000000000000003, "Tolkar (demo)"), "member": (900000000000000004, "Mirel (demo)"),
          "unlinked": (900000000000000005, "Newcomer (demo)"), "guest": (900000000000000006, "Guest (demo)"),
-         "stranger": (900000000000000007, "Stranger (demo)")}
+         "stranger": (900000000000000007, "Stranger (demo)"),            # signed in with Discord, not on our server
+         "arrived": (900000000000000008, "Just arrived (demo)")}         # on our server, no character named yet
 NAMES = """Aldren Brisa Corvan Dalia Edrik Fenna Garrow Halia Ivor Jessa Kelden Lyra Morvan Nessa Orin Petra Quill Rhea Soren
 Tamsin Ulric Vanya Wendel Xara Yorick Zelda Arlen Bryn Cael Dessa Emrys Faye Gideon Hesper Idris Juna Kasimir Lenore Maddox
 Nyra Osric Perrin Quenby Rowan Sable Thorne Una Varric Willa Xavian Ysolde Zarek Ansel Bellamy Cyra Dorian Elowen Fintan
@@ -128,6 +129,13 @@ def build(archive_path: str, db: DB, cfg: Config, seed_no: int = 7, now: int | N
     for p in people:
         if p["i"] not in (0, 3, 47, 12, 20, 55) and p["in"] and rng.random() < 0.7:
             link(p, 800000000000000000 + p["i"])
+    # who is on the Discord server, as the bot keeps it (shared/schema.md 6c): everybody but the stranger
+    ex("CREATE TABLE IF NOT EXISTS server_members(user_id INTEGER PRIMARY KEY, since INTEGER NOT NULL)")
+    for who, (uid, _) in USERS.items():
+        if who != "stranger":
+            ex("INSERT OR REPLACE INTO server_members VALUES(?,?)", (uid, now - 30 * 86400))
+    for p in people:
+        ex("INSERT OR REPLACE INTO server_members VALUES(?,?)", (800000000000000000 + p["i"], p["joined"]))
     ex("INSERT INTO alt_links(guild,alt,main,author,ts) VALUES(?,?,?,?,?)", (GUILD, f"{people[50]['name']}-{REALM}", f"{people[14]['name']}-{REALM}", people[1]["name"], now - 9 * 86400))
     ex("INSERT INTO claim_pending(user_id,name,class,created_at,status) VALUES(?,?,?,?,?)", (700000000000000001, "Brandel", "Hunter", now - 7200, "open"))
     ex("INSERT INTO collectors VALUES(?,?,?,?,?,?)", (1, 800000000000000001, people[1]["name"], now - 60 * 86400, 1, now - 59 * 86400))

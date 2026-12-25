@@ -84,7 +84,7 @@
 <main id="main">
 {% block content %}{% endblock %}
 <footer class="foot"><span>{{ cfg.guild_name }} · World of Warcraft: Forever · EU</span><a href="/privacy">Privacy</a>
-  {% if not in_app %}<a href="/join">Join us</a>{% endif %}<span class="grow"></span><span>Times are shown in your own time zone.</span></footer>
+  {% if c.outside and on('applications') %}<a href="/join">Join us</a>{% endif %}<span class="grow"></span><span>Times are shown in your own time zone.</span></footer>
 </main>
 </div>
 </div>

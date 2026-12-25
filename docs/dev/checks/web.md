@@ -69,3 +69,24 @@ Only the website changed: no bot, no companion, no addon. Do not publish a real 
 | W85 | **Discard draft** | the page shows what was published before, or an empty week |
 
 Result: (pending)
+
+## Round W8: the website behind the Discord sign-in (2026-12-25) — run after the bot's deploy, then `git pull` and `.\tools\deploy-web.ps1`
+
+Order matters: the bot first (it keeps the list of who is on our Discord server), about five minutes later the website.
+A private window (Ctrl+Shift+N) is a browser that is not signed in. For W90 and W91 you need a second Discord account
+that is not on our server; without one, skip them and say so.
+
+| # | Do | Expect |
+|---|---|---|
+| W86 | private window: open `https://amazing-forever.com` | one box: the flag, "Amazing", a sentence and **Sign in with Discord**. No picture, no numbers, no Discord invite, no "Join us" |
+| W87 | the same window: open `https://amazing-forever.com/roster`, then `/join`, then `/chat` | each time the sign-in box again, nothing of the guild |
+| W88 | your normal browser, signed in: open the website | Home as always; roster, raids, chat open as before |
+| W89 | **Admin** (side menu) > "See the site as…" > the link **open it** in its last line | the page somebody outside the server gets: picture, "Join us", "Our Discord", the counts. Only you as admin can open it this way |
+| W90 | private window: sign in with the Discord account that is NOT on our server | the same page as W89 with a note "You are signed in as …"; `/roster` says "For members of our Discord" |
+| W91 | there: **Join us**, fill it in, **Send**; then open **Join us** again | "Thank you"; the second time the form says an application of this account is waiting and Send is grey. In **Officers** the application shows the account |
+| W92 | ask a member with the old Guild Member role and no linked character to open the website (in the linking week) | they get in and look around (banner of the linking week); before the linking week: "One step left" with the way to **verify-here** |
+| W93 | your phone's calendar that follows the guild calendar (if you added it in W14 or W27): refresh it | still updates: it needs no sign-in |
+| W94 | with an officer's companion running that has a website key: change your raid sign-up on the website, wait five minutes, `/reload` in game | the change is in the hub as before (round W5): the companion's key works without a sign-in |
+| W95 | **Admin** > **Switches** > "Discord invite for signed-in visitors" off, then W89 again; switch it on again | the button "Our Discord" is gone, the form stays; on again it is back |
+
+Result: (pending)

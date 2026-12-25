@@ -152,6 +152,17 @@ class Guild:
     def is_guest(self, uid: int) -> bool:
         return bool(self.db.a("SELECT 1 FROM guests WHERE user_id=?", (uid,)))
 
+    def on_server(self, uid: int) -> bool | None:
+        """Is this Discord account on our server? The bot keeps the list (`server_members`, shared/schema.md 6c): a row
+        is there exactly while the person is. None while the bot has not written the list yet (an older bot)."""
+        if self.db.a("SELECT 1 FROM server_members WHERE user_id=?", (uid,)):
+            return True
+        return False if self.db.a("SELECT 1 FROM server_members LIMIT 1") else None
+
+    def left_server(self, uid: int) -> bool:
+        """The bot saw this account leave the server (its sign-up's `signup_left`)."""
+        return bool(self.db.a("SELECT 1 FROM signup_left WHERE user_id=?", (uid,)))
+
     def looks_only(self, uid: int) -> bool:
         """The linking week: the old Discord member role without a linked character (the bot's openweek.py)."""
         return bool(self.db.a("SELECT 1 FROM open_week WHERE user_id=? AND holds=1", (uid,)))

@@ -10,7 +10,7 @@
 </div>
 <div class="grid g2">
 <section class="card" id="apps"><h2>Applications</h2>{% for a in apps %}<div class="notice"><div class="row"><b class="grow">{{ a.name }}</b><span class="soft">{{ a.cls }} {{ a.role }}</span><span class="chip {{ {'new': 'warn', 'accepted': 'ok', 'declined': ''}[a.state] }}">{{ a.state }}</span></div>
-  {% if a.about %}<p>{{ a.about }}</p>{% endif %}{% if a.exp %}<p class="soft">{{ a.exp }}</p>{% endif %}<small class="dim">Discord: {{ a.discord or 'not given' }} · {{ a.created|ago }}{% if a.decided_by %} · {{ a.decided_by }}{% endif %}</small>
+  {% if a.about %}<p>{{ a.about }}</p>{% endif %}{% if a.exp %}<p class="soft">{{ a.exp }}</p>{% endif %}<small class="dim">Discord: {{ a.discord or 'not given' }}{% if a.user_id %} (<a href="https://discord.com/users/{{ a.user_id }}" rel="noopener">account {{ a.user_id }}</a>){% endif %} · {{ a.created|ago }}{% if a.decided_by %} · {{ a.decided_by }}{% endif %}</small>
   {% if a.state == 'new' %}<form method="post" class="row" style="margin-top:8px">{{ m.csrf_input() }}<input type="hidden" name="id" value="{{ a.id }}"><button class="btn sm primary" name="act" value="accept">Accepted, I invite them</button><button class="btn sm ghost" name="act" value="decline">Decline</button></form>{% endif %}</div>
   {% else %}<p class="soft">No applications.</p>{% endfor %}</section>
 <section class="card" id="week"><h2>This week: who has not answered</h2>{% for r in silent %}<div class="notice"><div class="row"><b class="grow">{{ r.title }}</b><small class="soft">{{ r.start|when('s') }}</small></div>

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{# signed in and on our Discord server, but the bot knows no character of this account yet: the website stays closed #}
+{% block content %}
+<div class="card orn" style="max-width:640px;margin:6vh auto">
+  <h1>{{ icon('shield', 'l') }} One step left</h1>
+  <p>You are signed in as <b>{{ user.name }}</b> and you are on our Discord server. The website opens as soon as it knows your character.</p>
+  <p>In our Discord, open <b>verify-here</b> and follow the steps there: name your character, then link it in game with the code you get.</p>
+  <p class="soft">The link reaches the website with the next upload of an officer's collector, usually within a few hours. Then open this page again.</p>
+  <p class="row"><a class="btn" href="/">Try again</a></p>
+</div>
+{% endblock %}

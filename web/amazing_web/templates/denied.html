@@ -2,9 +2,11 @@
 {% set title = "Not for this account yet" %}
 {% block content %}
 <div class="card orn" style="max-width:640px;margin:6vh auto">
-  <h1>{{ icon('shield', 'l') }} {% if c.looking and need <= VERIFIED %}This page needs a linked character{% else %}This page needs: {{ LEVEL_NAMES[need] }}{% endif %}</h1>
-  <p>You are signed in as <b>{{ user.name }}</b> ({{ LEVEL_NAMES[level] }}).</p>
-  {% if c.looking and need <= VERIFIED %}
+  <h1>{{ icon('shield', 'l') }} {% if c.outside %}For members of our Discord{% elif c.looking and need <= VERIFIED %}This page needs a linked character{% else %}This page needs: {{ LEVEL_NAMES[need] }}{% endif %}</h1>
+  <p>You are signed in as <b>{{ user.name }}</b>{% if not c.outside %} ({{ LEVEL_NAMES[level] }}){% endif %}.</p>
+  {% if c.outside %}
+  <p>The guild's website is for the people on our Discord server, and this account is not on it.</p>
+  {% elif c.looking and need <= VERIFIED %}
   <p>You can look at the rest of the website this week. For this page, link your character: in our Discord, open <b>verify-here</b> and press <b>Get my link code</b>.</p>
   {% elif level < MEMBER %}
   <p>The website does not know a character of yours yet. Two steps, both in our Discord:</p>
@@ -16,6 +18,6 @@
   {% else %}
   <p class="soft">This part is for {{ LEVEL_NAMES[need]|lower }}s. If you think you should see it, ask an officer.</p>
   {% endif %}
-  <p class="row"><a class="btn" href="{{ '/home' if level >= GUEST else '/' }}">Back</a>{% if cfg.discord_invite %}<a class="btn ghost" href="{{ cfg.discord_invite }}" rel="noopener">Open Discord</a>{% endif %}</p>
+  <p class="row"><a class="btn" href="{{ '/home' if level >= GUEST else '/' }}">Back</a>{% if cfg.discord_invite and not c.outside %}<a class="btn ghost" href="{{ cfg.discord_invite }}" rel="noopener">Open Discord</a>{% endif %}</p>
 </div>
 {% endblock %}

@@ -48,21 +48,21 @@ class Headers(BaseHTTPMiddleware):
 
 
 async def media(request: Request) -> Response:
-    """Uploaded pictures: verified members only (real names are in them). The landing picture is public."""
+    """Uploaded pictures: verified members only (real names are in them). The landing picture: whoever is signed in
+    (the page that shows it needs a sign-in too)."""
     name = request.path_params["name"]
     base = Path(request.app.state.cfg.files_dir).resolve()
     kind = request.path_params["kind"]
     if kind not in ("gallery", "thumb", "site") or "/" in name or name.startswith("."):
         return PlainTextResponse("Not found", 404)
-    if kind != "site":
-        c = Ctx(request.app, request)
-        c.load_user()
-        if c.level < VERIFIED:
-            return PlainTextResponse("Sign in first", 403)
+    c = Ctx(request.app, request)
+    c.load_user()
+    if not c.user or (kind != "site" and c.level < VERIFIED):
+        return PlainTextResponse("Sign in first", 403)
     f = (base / kind / name).resolve()
     if base not in f.parents or not f.is_file():
         return PlainTextResponse("Not found", 404)
-    return FileResponse(f, headers={"Cache-Control": "private, max-age=86400" if kind != "site" else "public, max-age=3600"})
+    return FileResponse(f, headers={"Cache-Control": "private, max-age=86400" if kind != "site" else "private, max-age=3600"})
 
 
 async def sw(request: Request) -> Response:
@@ -75,7 +75,7 @@ async def manifest(request: Request) -> Response:
 
 
 async def robots(request: Request) -> Response:
-    return PlainTextResponse("User-agent: *\nAllow: /$\nAllow: /join\nDisallow: /\n")
+    return PlainTextResponse("User-agent: *\nAllow: /$\nDisallow: /\n")
 
 
 def create_app(cfg: Config) -> Starlette:

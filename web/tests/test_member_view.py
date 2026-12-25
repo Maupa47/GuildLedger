@@ -222,8 +222,9 @@ def test_the_emblem_is_the_flag_alone(site):
     assert "<circle" not in svg and "<image" not in svg and "href=\"http" not in svg      # no ring, nothing fetched, our own drawing
     box = [float(n) for n in re.search(r'viewBox="([^"]+)"', svg).group(1).split()]
     assert box[2] < box[3]                                                         # a standing flag, not a round badge
-    page = site.client().get("/").text
+    page = site.client("stranger").get("/").text
     assert 'class="hero-crest"' in page and 'width="112" height="160"' in page
+    assert 'src="/static/img/crest.svg' in site.client().get("/").text           # the welcome page before the sign-in
     for name, size in (("icon-192.png", 192), ("icon-512.png", 512)):
         raw = (STATIC / "img" / name).read_bytes()
         assert raw[:8] == b"\x89PNG\r\n\x1a\n" and int.from_bytes(raw[16:20], "big") == int.from_bytes(raw[20:24], "big") == size
