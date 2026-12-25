@@ -161,7 +161,7 @@ Spec: `docs/dev/WEB_SPEC.md`. Checks: `docs/dev/checks/web.md`: W11, W17, W19 of
 
 | Open | Why | How it closes |
 |---|---|---|
-| The door (2026-12-25): who is on the Discord server | the website reads the bot's `server_members`. Until the bot with that table runs, it lets in whom the bot knows (link, claim, guest, linking week): a Guild Member the bot has no row for sees the page with the invite | deploy the bot before the website; round W8 |
+| The door (2026-12-25): who is on the Discord server | the website reads the bot's `server_members`. Until the bot with that table runs, it lets in whom the bot knows (link, claim, guest, linking week): a Guild Member the bot has no row for sees the page with the invite. Bot and website were deployed together on 2026-12-25 | round W8 (W92: a Guild Member without a character gets in or sees "One step left") |
 | Cloudflare in front of the server | asked 2026-12-25 with the door (protection against floods), not answered | the admin's word |
 | Route into the game (sign-ups, weeks, answers) | round W5 passed 2026-12-25. Left: does an update through CurseForge put the empty `Inbox.lua` back (the companion then writes it again within 5 minutes)? | the first pack update after 0.14.0 on an officer's PC |
 | Routes into Discord (mirror, messages, raid channels) | not built: switches in `/admin`, off | `docs/dev/WEB_ROUND_BOT.md` |
