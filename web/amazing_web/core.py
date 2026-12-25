@@ -136,6 +136,7 @@ class Ctx:
         self._cookies: list[tuple] = []
         self.anon = request.cookies.get(COOKIE_ANON) or ""
         self.guest_name = ""
+        self.looking = False       # the linking week: sees what a verified member sees, changes nothing
 
     # ---- who
 
@@ -159,6 +160,8 @@ class Ctx:
         if not self.main:           # a raid guest's character, as the officer who accepted them wrote it
             g = self.db.w1("SELECT note FROM roles WHERE user_id=? AND role='guest'", (u["id"],))
             self.guest_name = (g["note"] or "").strip() if g else ""
+        if self.real_level < VERIFIED and self.guild.looks_only(u["id"]):
+            self.real_level, self.looking = VERIFIED, True
         va = s["view_as"]
         self.level = va if (va is not None and self.real_level == ADMIN and 0 <= va <= ADMIN) else self.real_level
 
@@ -323,6 +326,11 @@ def limited(key: str, times: int, seconds: int) -> bool:
     return len(hits) > times
 
 
+# What somebody who only looks may still send: signing out and how the site looks for them.
+LOOK_MAY = ("/me", "/home/arrange", "/roster/columns", "/notifications")
+LOOK_TEXT = "You can look at everything this week. To take part, link your character first (in our Discord: verify-here)."
+
+
 def page(path: str, level: int = PUBLIC, methods: tuple[str, ...] = ("GET",), switch: str | None = None,
          csrf: bool = True) -> Callable:
     """Registers `fn(c: Ctx) -> Response`. POSTs need the CSRF token; a switched-off feature answers 404."""
@@ -335,6 +343,10 @@ def page(path: str, level: int = PUBLIC, methods: tuple[str, ...] = ("GET",), sw
             if switch and not c.on(switch):
                 return await run_in_threadpool(c.render, "error.html", 404, title="Switched off",
                                                text="This part of the website is switched off at the moment.")
+            if request.method == "POST" and c.looking and not (path in LOOK_MAY or path.startswith("/auth/")):
+                if request.headers.get("content-type", "").startswith("application/json"):
+                    return c.json({"error": LOOK_TEXT}, 403)
+                return await run_in_threadpool(c.redirect, path if "{" not in path and "GET" in methods else "/home", LOOK_TEXT, "warn")
             if request.method == "POST":
                 ctype = request.headers.get("content-type", "")
                 if ctype.startswith("application/json"):

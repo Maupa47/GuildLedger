@@ -152,6 +152,15 @@ class Guild:
     def is_guest(self, uid: int) -> bool:
         return bool(self.db.a("SELECT 1 FROM guests WHERE user_id=?", (uid,)))
 
+    def looks_only(self, uid: int) -> bool:
+        """The linking week: the old Discord member role without a linked character (the bot's openweek.py)."""
+        return bool(self.db.a("SELECT 1 FROM open_week WHERE user_id=? AND holds=1", (uid,)))
+
+    @cached_property
+    def week_ends(self) -> int | None:
+        r = self.db.a1("SELECT value FROM state WHERE key='setup.week.ends'")
+        return int(r["value"]) if r and str(r["value"]).isdigit() else None
+
     def claim(self, uid: int) -> dict | None:
         r = self.db.a1("SELECT name FROM claims WHERE guild=? AND discord_user_id=? ORDER BY claimed_at DESC", (self.key, uid))
         return dict(r) if r else None

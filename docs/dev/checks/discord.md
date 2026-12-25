@@ -96,3 +96,21 @@ Message History.
 | DR-7 | `/setup raids` without a channel | "Raid posts off"; nothing more is posted |
 
 Result: (pending)
+
+## Linking week (2026-12-25) — after deploying the bot and the website, before the announcement
+
+**You** and **T**, a second Discord account with no linked character. `/setup week start` writes to every member
+without a link, so LW-1 to LW-8 use a **test role** that only T has.
+
+| # | Do | Expect |
+|---|---|---|
+| LW-1 | Make a role `Week test`, give it to T only. `/setup week start role:@Week test ends:` a day in the next week, like `2027-01-04 20:00` | "Preview, nothing has happened. 1 member(s) …" and the text of the message |
+| LW-2 | the same with `sure:True`, between 9:00 and 22:00 | "The week is open until …"; within two minutes T gets the private message with **Get my link code** and **Stop reminding me** |
+| LW-3 | T: open amazing-forever.com, sign in with Discord (wait five minutes after LW-2) | a yellow bar "You are looking around", every page of the menu opens, no Officers page |
+| LW-4 | T: Loot > an item > add to the wishlist, or vote in a poll | nothing is saved; "To take part, link your character first" |
+| LW-5 | T: **Get my link code**, `/gl link CODE` in game; you `/reload`; T: **Confirm** | T has the linked members' role and not `Week test`; T's server name is the main's name; the yellow bar is gone |
+| LW-6 | `/unlink user:@T`, take the linked role from T, give T `Week test` again, wait five minutes; `/setup week end` | "Nothing has happened. 1 member(s) …" |
+| LW-7 | `/setup week end sure:True` | T's website closes at once; within two minutes the role is gone and the officers' channel says "1 member(s)" |
+| LW-8 | `/setup week undo` | T has the role back within two minutes; then `/setup week end sure:True` again to finish the test |
+
+Result: (pending)

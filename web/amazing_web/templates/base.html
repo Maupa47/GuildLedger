@@ -56,6 +56,11 @@
   <span>You see the site as <b>{{ LEVEL_NAMES[level] }}</b>.</span><input type="hidden" name="level" value="6"><input type="hidden" name="back" value="{{ path }}">
   <button class="btn sm" type="submit">Back to admin</button></form>
 {% endif %}
+{% if c.looking %}
+<div class="viewas">{{ icon('eye', 's') }}
+  <span><b>You are looking around.</b> To sign up, wish or order, link your character in our Discord{% if guild.week_ends %} by {{ guild.week_ends|when }}{% endif %}.</span>
+  {% if cfg.discord_invite %}<a class="btn sm" href="{{ cfg.discord_invite }}" rel="noopener">Open Discord</a>{% endif %}</div>
+{% endif %}
 <div class="frame">
 {% if in_app %}
 <nav class="rail" id="rail" aria-label="Main">
