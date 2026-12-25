@@ -23,6 +23,7 @@ CODE_LEN = 8
 CODE_TTL = 1800
 CHAT_CODE_TTL = 600  # "!link CODE" in guild chat: everyone there sees the line, so a shorter life
 CHAT_CODE = re.compile(r"^\s*!link\s+([A-Za-z0-9]{%d})\b" % CODE_LEN)
+CHAT_LOOK_BACK = 3 * 86400  # s: a line's text can come later than the line (members pass it on; they keep it 3 days)
 MAX_OPEN = 3  # open confirmations per Discord user
 
 _DDL = """
@@ -44,6 +45,8 @@ CREATE TABLE IF NOT EXISTS link_welcomed(discord_user_id INTEGER PRIMARY KEY, at
 CREATE TABLE IF NOT EXISTS claims(
   guild TEXT NOT NULL, guid TEXT NOT NULL, name TEXT NOT NULL, discord_user_id INTEGER NOT NULL,
   claimed_at INTEGER NOT NULL, PRIMARY KEY (guild, guid));
+CREATE TABLE IF NOT EXISTS link_chat_seen(
+  guild TEXT NOT NULL, id TEXT NOT NULL, ts_utc INTEGER NOT NULL, PRIMARY KEY (guild, id));
 CREATE TABLE IF NOT EXISTS link_notices(
   id INTEGER PRIMARY KEY AUTOINCREMENT, discord_user_id INTEGER NOT NULL, text TEXT NOT NULL,
   created_at INTEGER NOT NULL, delivered INTEGER NOT NULL DEFAULT 0, shown INTEGER NOT NULL DEFAULT 0);
@@ -171,15 +174,27 @@ class Links:
 
     def _process_chat_codes(self) -> int:
         """Members without the addon type "!link CODE" in guild chat; a collector archives the line with its text.
-        Each chat row is looked at once (by rowid) and then treated like a link request from its author."""
+        Each such line is handled once (link_chat_seen) and then treated like a link request from its author. Nobody
+        may have been collecting when it was written: then the row comes first without text, and the text follows
+        when a member's addon passes it on. So the last days are looked at, not only new rows."""
+        since = int(self.now()) - CHAT_LOOK_BACK
         last = int(self.a.get_state("link.chat_rowid", "0") or 0)
-        rows = self.db.execute(
-            "SELECT rowid, guild, id, ts_utc, author, guid, text, first_collector FROM chat WHERE rowid>? AND"
-            " stream='g' AND text LIKE '%!link %' ORDER BY rowid", (last,)).fetchall()
-        top = self.db.execute("SELECT MAX(rowid) FROM chat").fetchone()[0] or 0
         opened = 0
         with self.db:
+            if last:  # up to 0.14.0 lines were read by row number: what was read then is not read again
+                self.db.execute("INSERT OR IGNORE INTO link_chat_seen(guild, id, ts_utc) SELECT guild, id, ts_utc FROM"
+                                " chat WHERE rowid<=? AND ts_utc>=? AND stream='g' AND text LIKE '%!link %'",
+                                (last, since))
+                self.db.execute("DELETE FROM state WHERE key='link.chat_rowid'")
+            self.db.execute("DELETE FROM link_chat_seen WHERE ts_utc<?", (since - 86400,))
+            rows = self.db.execute(
+                "SELECT c.guild, c.id, c.ts_utc, c.author, c.guid, c.text, c.first_collector FROM chat c"
+                " WHERE c.guild IN (SELECT DISTINCT guild FROM members) AND c.ts_utc>=? AND c.stream='g' AND c.text LIKE '%!link %' AND NOT EXISTS"
+                " (SELECT 1 FROM link_chat_seen s WHERE s.guild=c.guild AND s.id=c.id) ORDER BY c.ts_utc, c.id",
+                (since,)).fetchall()
             for c in rows:
+                self.db.execute("INSERT INTO link_chat_seen(guild, id, ts_utc) VALUES(?,?,?)",
+                                (c["guild"], c["id"], c["ts_utc"]))
                 m = CHAT_CODE.match(c["text"] or "")
                 if not m:
                     continue
@@ -190,8 +205,6 @@ class Links:
                 if result == "confirmation opened":
                     opened += 1
                 self.log.append(f"link code in guild chat from {c['author']}: {result}")
-        if top > last:
-            self.a.set_state("link.chat_rowid", str(top))
         return opened
 
     def _process_row(self, r: Any) -> str:

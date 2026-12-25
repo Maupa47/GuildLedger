@@ -97,6 +97,21 @@ Message History.
 
 Result: (pending)
 
+## Link codes without an officer (0.15.0)
+
+Needs: 0.15.0 on **your** PC (collector) and on a member's (**M**, rank below officer, not linked) and a second
+member's (**B**); the 0.15.0 bot. Vox and Moonboy offline, or on 0.15.0 too.
+
+| # | Do | Expect |
+|---|---|---|
+| LK-1 | You are logged out. M: **Get my link code** in Discord, `/gl link CODE` in game while B is online | M's chat: "link code sent. You are done here …". B: `/gl status`, under Discord link: "Kept for other members until a collector is online: 1." |
+| LK-2 | M logs out. More than 30 minutes later you log in, wait two minutes, then `/reload` | M gets the private message to confirm; B's `/gl status` no longer has the "Kept for other members" line |
+| LK-3 | M, alone online with the pack, types a new code and logs out; later you and M are both online for 20 minutes, then you `/reload` | M gets the private message |
+| LK-4 | You: a new code, `/gl link CODE` on your own PC, `/reload` | "This PC is a collector …", then your private message |
+| LK-5 | You are logged out, B is online: a member without the pack writes `!link CODE` in guild chat. Later you log in, wait three minutes, `/reload` | that member gets the private message |
+
+Result: (pending)
+
 ## Linking week (2026-12-25) — after deploying the bot and the website, before the announcement
 
 **You** and **T**, a second Discord account with no linked character. `/setup week start` writes to every member

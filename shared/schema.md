@@ -132,7 +132,8 @@ dropped), held during a boss-fight lock or a throttle. Every message ≤ 255 byt
 | `G` got | collectors | every 5 s while lines arrived, ≤ 6 ids per message | NORMAL | ≤ 1 per 6 relayed lines |
 | `V` map watch | players with the world map open (pins on) | on opening/changing the map, then every 30 s while open | HIGH | 1 per 30 s per viewer; 200 viewers ≈ 7/s |
 | `L` link request | a member who typed `/gl link CODE` | at once, then every 3 min until a collector answers `Y`, at most 30 min | HIGH | ≤ 10 per linking member |
-| `Y` link received | collectors | answer to `L`, ≤ 1 per code per minute | HIGH | ≤ 1 per `L` |
+| `K` kept link request (0.15.0, admin 2026-12-25): `K code tag t name`, `t` = when the code was typed | the member who typed it, and members who heard its `L` while no collector was online | after a collector's hello (`H`, role `c`, version 0.15.0 or newer): the member at once, ≤ 1 per minute; the others after a random 3–33 s, not when somebody sent the same code in the last 10 min or a `Y` came; at most 7 days | member HIGH, others NORMAL | ≈ 1 per waiting code per 10 min for the whole guild, each client ≤ 1/s; 160 waiting codes ≈ 160 messages once |
+| `Y` link received | collectors | answer to `L` or `K`, ≤ 1 per code per minute | HIGH | ≤ 1 per `L` or `K` |
 | `A` alt | characters of an account that requested a link | once per session, 45 s after login | HIGH | ≤ 1 per login of a linked account |
 | `E` error report (0.8.0) | any player whose GuildLedger or Amazing Hub caught an error (Beacon.lua) | a random 60–300 s after the error; at most 3 per session; never during a boss-fight lock; not at all once 5 other members reported the same signature that day (every client hears every report) | BULK | an error every member hits at once: ≤ 1 000 × 1 over 4 minutes (≈ 4/s), stopping as soon as each client has heard 5; typical: a few per evening |
 | `P` map position | players with sharing on (on by default since decision 6) | only while a `V` for their zone or a parent map was heard in the last 45 s; only after moving 15 units or every 30 s; at most 1 per 3 s with up to 10 sharers heard on that map in the last 30 s, 1 per 5 s with up to 30, 1 per 10 s with more (0.7.0; older clients: 1 per 10 s) | HIGH | 10 sharers: 3.3/s; 30 sharers at 5 s: 6/s; 50 at 10 s: 5/s; nobody looking: 0 |
@@ -208,13 +209,23 @@ every 5 min. The only kind a guest takes from the group; it keeps its own number
 
 SavedVariables: collectors keep `guilds["<clubId>"].links` (ring buffer, 500): `{ id, t, k = "link"|"alt", code?, tag,
 n = sender as the game gives it, g = GUID from the collector's roster if known }`; every account keeps `link =
-{ tag, pending = { code, at, acked }, requested }`. Upload type `link` (same keys). Companion and bot table
+{ tag, pending = { code, at, acked, n }, requested }`. Upload type `link` (same keys). Companion and bot table
 `link_rows(guild, id, ts_utc, kind, code, tag, name, guid, first_collector, uploaded, processed)`.
 Bot tables: `link_codes(code, discord_user_id, created_at, used_at)`, `links(guild, guid, name, discord_user_id, tag,
 linked_at, via_collector)`, `link_blocks(discord_user_id, guild, guid)`, `link_confirms(id, discord_user_id, guild,
 guid, name, tag, code, via_collector, created_at, status open|confirmed|rejected|expired, notified 0|1|2)`,
 `link_user_state(discord_user_id, out_since)`. Only a confirmation by the Discord user creates a `links` row; "Not me"
 adds a block.
+
+**Requests while no collector is online (0.15.0, admin 2026-12-25).** Members keep what they hear in
+`guilds["<clubId>"].linkKeep`: `{ code, tag, t, n }`, at most 200, 7 days, removed by a collector's `Y`; the member
+who typed the code keeps it in `link.pending` (`n` = the character it was typed on). A `K` brings it to a collector
+later. The collector's row then carries `t` = the time the code was typed, which the bot compares with the code's
+lifetime, and `by` = who passed it on (absent when it was the member; the companion ignores `by`). The game vouches
+for the sender of an `L`, not for the name inside a `K`: a `K` from somebody else counts only for a character in the
+collector's member list below officer rank (rank index above 3). A collector also records its own `L`.
+`!link CODE` in guild chat goes the way of every chat line (section 5, `N`/`T`): the bot reads the last 3 days, each
+line once (`link_chat_seen(guild, id, ts_utc)`), so text that arrives after the line still counts.
 
 ## 6b. The linking week (2026-12-25)
 

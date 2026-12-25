@@ -436,7 +436,10 @@ local function onHello(sender, text, me)
     if not ver or me then return end
     local held, given, filled = rest:match("^\t(%d+)\t?(%d*)\t?(%d*)")
     local before = seen[sender]
-    if role == "c" then collectors[sender] = C.Clock() end
+    if role == "c" then
+        collectors[sender] = C.Clock()
+        if ns.Link then ns.Safe("Link.collector", ns.Link.CollectorHeard, ver) end
+    end
     seen[sender] = { ver = ver, role = role, at = C.Clock(), held = tonumber(held), given = tonumber(given),
         filled = tonumber(filled) }
     ns.Debug(string.format("relay: hello from %s (%s, v%s)", sender, role == "c" and "collector" or "member", ver),

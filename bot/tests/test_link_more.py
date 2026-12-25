@@ -109,3 +109,29 @@ def test_first_link_is_reported_once(env):
     assert links.first_link_done(USER) is False
     restarted = Links(a, now=clock)
     assert restarted.first_link_done(USER) is False
+
+
+def test_chat_code_whose_text_comes_later_still_counts(env):
+    """Nobody was collecting: the line arrives without text, a member's addon passes the text on hours later."""
+    a, links, clock = env
+    code = links.new_code(USER)
+    chat(a, "Bob Two", None, T0 + 30, guid="P-BOB", rid="late")
+    chat(a, "Ann One", "hello", T0 + 60, guid="P-ANN", rid="newer")
+    assert links.process() == 0
+    clock.t = T0 + 6 * 3600
+    with a.db:
+        a.db.execute("UPDATE chat SET text=? WHERE id='late'", (f"!link {code}",))
+    assert links.process() == 1
+    assert links.process() == 0
+    (c,) = links.open_for(USER)
+    assert c.name == "Bob Two"
+
+
+def test_chat_codes_read_by_an_older_bot_are_not_read_again(env):
+    a, links, clock = env
+    code = links.new_code(USER)
+    chat(a, "Bob Two", f"!link {code}", T0 + 30, guid="P-BOB")
+    a.set_state("link.chat_rowid", "1")
+    assert links.process() == 0 and links.log == []
+    chat(a, "Ann One", f"!link {code}", T0 + 40, guid="P-ANN", rid="2")
+    assert links.process() == 1

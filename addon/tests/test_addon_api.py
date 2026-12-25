@@ -67,6 +67,8 @@ def test_link_state_is_a_plain_copy():
     info["code"] = "CHANGED"
     assert a.GetLink()["code"] == "ABCD2345"
     game.run(1900)
+    assert a.GetLink()["expired"] is False  # kept for a collector, 7 days
+    game.run(7 * 86400)
     assert a.GetLink()["expired"] is True
 
 

@@ -5,9 +5,10 @@ local _, ns = ...
 local S = {}
 ns.Store = S
 
-S.VERSION = "0.14.0"
+S.VERSION = "0.15.0"
 S.SCHEMA = 3
 S.MAX_LINKS = 500 -- collector: link requests kept until the companion uploads them (ring buffer)
+S.MAX_KEPT_LINKS = 200 -- member role: other members' link requests waiting for a collector
 S.MAX_BEACONS = 500 -- collector: error reports heard from members (shared/schema.md 9), ring buffer
 S.MEMBER_MAX = 2000 -- member role: lines kept for collectors (CLAUDE.md 5.7)
 S.MEMBER_AGE = 3 * 86400
@@ -326,6 +327,46 @@ function S.AddLink(clubId, row)
     while #g.links > S.MAX_LINKS do table.remove(g.links, 1) end
     S.unsaved = S.unsaved + 1
     return true
+end
+
+-- Member role (0.15.0): link requests of others, kept until a collector confirms them. row = { code, tag, t, n }.
+-- The first time a code was heard counts (it is re-sent every few minutes).
+function S.KeepLink(clubId, row)
+    local g = S.Guild(clubId)
+    g.linkKeep = g.linkKeep or {}
+    for _, r in ipairs(g.linkKeep) do
+        if r.code == row.code then return false end
+    end
+    g.linkKeep[#g.linkKeep + 1] = row
+    while #g.linkKeep > S.MAX_KEPT_LINKS do table.remove(g.linkKeep, 1) end
+    S.unsaved = S.unsaved + 1
+    return true
+end
+
+function S.HasKeptLink(clubId, code)
+    for _, r in ipairs(S.Guild(clubId).linkKeep or {}) do
+        if r.code == code then return true end
+    end
+    return false
+end
+
+function S.DropKeptLink(clubId, code)
+    local list = S.Guild(clubId).linkKeep or {}
+    for i = #list, 1, -1 do
+        if list[i].code == code then
+            table.remove(list, i)
+            S.unsaved = S.unsaved + 1
+        end
+    end
+end
+
+-- The kept requests; those older than `cutoff` are dropped first.
+function S.KeptLinks(clubId, cutoff)
+    local list = S.Guild(clubId).linkKeep or {}
+    for i = #list, 1, -1 do
+        if list[i].t < cutoff then table.remove(list, i) end
+    end
+    return list
 end
 
 -- Collector: an error report from a member (Beacon.lua). One row per signature, member and day (the id).
