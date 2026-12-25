@@ -89,4 +89,6 @@ that is not on our server; without one, skip them and say so.
 | W94 | with an officer's companion running that has a website key: change your raid sign-up on the website, wait five minutes, `/reload` in game | the change is in the hub as before (round W5): the companion's key works without a sign-in |
 | W95 | **Admin** > **Switches** > "Discord invite for signed-in visitors" off, then W89 again; switch it on again | the button "Our Discord" is gone, the form stays; on again it is back |
 
-Result: (pending)
+Seen at the deploy (Claude, in the admin's browser, 2026-12-25 05:50, bot and website deployed together): W86, W87 and W88 as expected (signed out: only the welcome text and the sign-in, and roster, chat and the application form lead to the sign-in; signed in as the admin: Home as before). The admin's own answer is still wanted for these three.
+
+Result: (pending; W89 to W95 not run yet)
