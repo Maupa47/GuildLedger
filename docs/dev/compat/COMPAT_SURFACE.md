@@ -10,17 +10,17 @@ The exact global reads and writes come from the compiled code (`test_compat.py`)
 ### GuildLedger
 
 - Interface: `16001`
-- Version: `0.13.0`
+- Version: `0.14.0`
 - SavedVariables: `GuildLedgerDB`
 - files loaded: 13 (0 XML)
 
 ### AmazingHub
 
 - Interface: `16001`
-- Version: `0.13.0`
+- Version: `0.14.0`
 - SavedVariables: `AmazingHubDB`
 - OptionalDeps: `GuildLedger, AmazingHubDev`
-- files loaded: 201 (0 XML)
+- files loaded: 202 (0 XML)
 
 ## 2. Globals written
 
@@ -261,7 +261,7 @@ Templates inherited:
 - `GuildBankFrame`: 2 place(s): AmazingHub/Features/Bank/GuildBankPanel.lua:1469, AmazingHub/Features/Bank/GuildBankPanel.lua:1590
 - `GuildFrame`: 3 place(s): AmazingHub/Core/Core.lua:647, AmazingHub/Core/Core.lua:663, AmazingHub/Core/Core.lua:754
 - `HideUIPanel`: 2 place(s): AmazingHub/Core/Core.lua:663, AmazingHub/Core/Core.lua:664
-- `ItemRefTooltip`: 6 place(s): AmazingHub/Core/Core.lua:1266, AmazingHub/Features/Loot/WishlistSystem.lua:559, AmazingHub/Features/Crafts/RecipeTracker.lua:833, AmazingHub/Features/Crafts/RecipeTracker.lua:840, AmazingHub/Features/Bank/GuildBank.lua:1689, AmazingHub/Features/Crafts/ItemCard.lua:285
+- `ItemRefTooltip`: 6 place(s): AmazingHub/Core/Core.lua:1266, AmazingHub/Features/Loot/WishlistSystem.lua:559, AmazingHub/Features/Crafts/RecipeTracker.lua:833, AmazingHub/Features/Crafts/RecipeTracker.lua:840, AmazingHub/Features/Bank/GuildBank.lua:1689, AmazingHub/Features/Crafts/ItemCard.lua:335
 - `Minimap`: 9 place(s): AmazingHub/UI/Minimap.lua:45, AmazingHub/UI/Minimap.lua:47, AmazingHub/UI/Minimap.lua:51, AmazingHub/UI/Minimap.lua:53, AmazingHub/UI/Minimap.lua:129, AmazingHub/UI/Minimap.lua:131, AmazingHub/UI/Minimap.lua:134, AmazingHub/Features/Compat/CompatLadder.lua:31 …
 - `ShowUIPanel`: 2 place(s): AmazingHub/Core/Compat.lua:372, AmazingHub/Core/Compat.lua:373
 - `ToggleWorldMap`: 2 place(s): AmazingHub/Core/Compat.lua:368, AmazingHub/Core/Compat.lua:369
@@ -292,8 +292,8 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 | kind | guarded on the line | not visibly guarded |
 |---|---|---|
 | chat filter | 0 | 3 |
-| event script | 25 | 42 |
-| frame script | 18 | 1002 |
+| event script | 25 | 43 |
+| frame script | 18 | 1003 |
 | hook body | 0 | 19 |
 | slash | 0 | 1 |
 | timer | 36 | 166 |
@@ -429,42 +429,42 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Loot/LootMaster.lua:1436 (frame script)
 - AmazingHub/Features/Loot/LootMaster.lua:1446 (frame script)
 - AmazingHub/Features/Loot/LootMaster.lua:1448 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:2827 (timer)
-- AmazingHub/Features/Loot/LootMaster.lua:2935 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:2940 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3017 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3018 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3028 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3117 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3124 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3132 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3161 (timer)
-- AmazingHub/Features/Loot/LootMaster.lua:3180 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3316 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3317 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3329 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3338 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3339 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3362 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3404 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3416 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3420 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3427 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3482 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3495 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3507 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3519 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3532 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3543 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3544 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3549 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3574 (timer)
-- AmazingHub/Features/Loot/LootMaster.lua:3642 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3646 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3651 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3768 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3774 (frame script)
-- AmazingHub/Features/Loot/LootMaster.lua:3781 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:2849 (timer)
+- AmazingHub/Features/Loot/LootMaster.lua:2957 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:2962 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3041 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3042 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3052 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3147 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3154 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3162 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3197 (timer)
+- AmazingHub/Features/Loot/LootMaster.lua:3225 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3369 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3370 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3382 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3391 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3392 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3415 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3457 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3469 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3473 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3480 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3535 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3548 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3560 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3572 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3585 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3596 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3597 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3602 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3627 (timer)
+- AmazingHub/Features/Loot/LootMaster.lua:3695 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3699 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3704 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3821 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3827 (frame script)
+- AmazingHub/Features/Loot/LootMaster.lua:3834 (frame script)
 - AmazingHub/Features/Loot/LootCouncil.lua:225 (timer)
 - AmazingHub/Features/Crafts/RecipeTracker.lua:21 (event script)
 - AmazingHub/Features/Crafts/RecipeTracker.lua:142 (timer)
@@ -779,19 +779,19 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Raids/CalendarPanel.lua:323 (frame script)
 - AmazingHub/Features/Raids/CalendarPanel.lua:324 (frame script)
 - AmazingHub/Features/Raids/CalendarPanel.lua:443 (frame script)
-- AmazingHub/Features/Raids/CalendarPanel.lua:464 (frame script)
-- AmazingHub/Features/Raids/CalendarPanel.lua:479 (frame script)
-- AmazingHub/Features/Raids/CalendarPanel.lua:655 (frame script)
-- AmazingHub/Features/Raids/CalendarPanel.lua:658 (frame script)
-- AmazingHub/Features/Raids/CalendarPanel.lua:663 (frame script)
-- AmazingHub/Features/Raids/CalendarPanel.lua:705 (frame script)
-- AmazingHub/Features/Raids/CalendarPanel.lua:739 (frame script)
-- AmazingHub/Features/Raids/CalendarPanel.lua:752 (frame script)
-- AmazingHub/Features/Raids/CalendarPanel.lua:793 (frame script)
-- AmazingHub/Features/Raids/CalendarPanel.lua:796 (frame script)
-- AmazingHub/Features/Raids/CalendarPanel.lua:851 (frame script)
-- AmazingHub/Features/Raids/CalendarPanel.lua:856 (frame script)
-- AmazingHub/Features/Raids/CalendarPanel.lua:861 (frame script)
+- AmazingHub/Features/Raids/CalendarPanel.lua:465 (frame script)
+- AmazingHub/Features/Raids/CalendarPanel.lua:480 (frame script)
+- AmazingHub/Features/Raids/CalendarPanel.lua:656 (frame script)
+- AmazingHub/Features/Raids/CalendarPanel.lua:659 (frame script)
+- AmazingHub/Features/Raids/CalendarPanel.lua:664 (frame script)
+- AmazingHub/Features/Raids/CalendarPanel.lua:706 (frame script)
+- AmazingHub/Features/Raids/CalendarPanel.lua:740 (frame script)
+- AmazingHub/Features/Raids/CalendarPanel.lua:753 (frame script)
+- AmazingHub/Features/Raids/CalendarPanel.lua:794 (frame script)
+- AmazingHub/Features/Raids/CalendarPanel.lua:797 (frame script)
+- AmazingHub/Features/Raids/CalendarPanel.lua:852 (frame script)
+- AmazingHub/Features/Raids/CalendarPanel.lua:857 (frame script)
+- AmazingHub/Features/Raids/CalendarPanel.lua:862 (frame script)
 - AmazingHub/UI/FeaturePanels.lua:194 (frame script)
 - AmazingHub/UI/FeaturePanels.lua:203 (frame script)
 - AmazingHub/UI/FeaturePanels.lua:210 (frame script)
@@ -1461,6 +1461,7 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Raids/OrgDraft.lua:247 (frame script)
 - AmazingHub/Features/Raids/OrgDraft.lua:253 (frame script)
 - AmazingHub/Features/Raids/OrgDraft.lua:276 (frame script)
+- AmazingHub/Features/Raids/OrgInbox.lua:138 (event script)
 - AmazingHub/Features/Raids/OrgWeek.lua:79 (frame script)
 - AmazingHub/Features/Raids/NightLoot.lua:148 (frame script)
 - AmazingHub/Features/Raids/OrgNight.lua:244 (frame script)
@@ -1503,20 +1504,21 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Tour/Tour.lua:627 (timer)
 - AmazingHub/Features/Roster/Guest.lua:448 (timer)
 - AmazingHub/Features/Crafts/TrainerSeen.lua:92 (event script)
-- AmazingHub/Features/Crafts/ItemCard.lua:53 (frame script)
 - AmazingHub/Features/Crafts/ItemCard.lua:54 (frame script)
-- AmazingHub/Features/Crafts/ItemCard.lua:58 (frame script)
-- AmazingHub/Features/Crafts/ItemCard.lua:66 (frame script)
+- AmazingHub/Features/Crafts/ItemCard.lua:55 (frame script)
+- AmazingHub/Features/Crafts/ItemCard.lua:59 (frame script)
 - AmazingHub/Features/Crafts/ItemCard.lua:67 (frame script)
 - AmazingHub/Features/Crafts/ItemCard.lua:68 (frame script)
-- AmazingHub/Features/Crafts/ItemCard.lua:87 (frame script)
-- AmazingHub/Features/Crafts/ItemCard.lua:166 (frame script)
-- AmazingHub/Features/Crafts/ItemCard.lua:169 (frame script)
-- AmazingHub/Features/Crafts/ItemCard.lua:174 (frame script)
-- AmazingHub/Features/Crafts/ItemCard.lua:231 (frame script)
-- AmazingHub/Features/Crafts/ItemCard.lua:234 (timer)
-- AmazingHub/Features/Crafts/ItemCard.lua:241 (frame script)
-- AmazingHub/Features/Crafts/ItemCard.lua:256 (frame script)
+- AmazingHub/Features/Crafts/ItemCard.lua:69 (frame script)
+- AmazingHub/Features/Crafts/ItemCard.lua:98 (frame script)
+- AmazingHub/Features/Crafts/ItemCard.lua:106 (frame script)
+- AmazingHub/Features/Crafts/ItemCard.lua:216 (frame script)
+- AmazingHub/Features/Crafts/ItemCard.lua:219 (frame script)
+- AmazingHub/Features/Crafts/ItemCard.lua:224 (frame script)
+- AmazingHub/Features/Crafts/ItemCard.lua:281 (frame script)
+- AmazingHub/Features/Crafts/ItemCard.lua:284 (timer)
+- AmazingHub/Features/Crafts/ItemCard.lua:291 (frame script)
+- AmazingHub/Features/Crafts/ItemCard.lua:306 (frame script)
 - AmazingHub/Features/Crafts/DropShare.lua:86 (timer)
 - AmazingHub/Features/Crafts/DropShare.lua:100 (timer)
 - AmazingHub/Features/Roster/Names.lua:267 (frame script)
