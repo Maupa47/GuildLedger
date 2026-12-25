@@ -12,6 +12,7 @@ import discord as dpy
 from discord import app_commands
 
 from .common import NO_MENTIONS, esc, reply
+from .openweek_ui import register_week
 from .raidpost import DEFAULT_START, parse_start
 from .onboarding_ui import GATE_TEXT, GATE_TEXT_OLD, gate_view
 from .rolemenus import GROUPS
@@ -72,7 +73,7 @@ def register_setup(bot: "LedgerBot") -> None:
             return
         try:
             on = await bot._db(S.get_bool, "signup.on", False)
-            msg = await channel.send(GATE_TEXT if on else GATE_TEXT_OLD, view=gate_view(), allowed_mentions=NO_MENTIONS)
+            msg = await channel.send(GATE_TEXT if on else GATE_TEXT_OLD, view=gate_view(on), allowed_mentions=NO_MENTIONS)
         except dpy.DiscordException as e:
             await reply(inter, f"I cannot post in {channel.mention}: {e}")
             return
@@ -339,4 +340,5 @@ def register_setup(bot: "LedgerBot") -> None:
                 for e in entries) if entries else "empty"))
         await reply(inter, "\n".join(lines))
 
+    register_week(bot, setup)
     bot.tree.add_command(setup)

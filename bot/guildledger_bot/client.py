@@ -23,13 +23,14 @@ from guildledger.config import resolve_tz
 from .collection import collectors, ingest
 from .collection.ops import Ops
 from .collection.post import make_loot_poster, make_poster, post_loot_once, post_once
-from .community import (bank_ui, items, commands, common, counters, crafts_ui, directory_ui, onboarding_ui,
+from .community import (bank_ui, items, commands, common, counters, crafts_ui, directory_ui, onboarding_ui, openweek_ui,
                         raidpost_ui, roles, rolemenus_ui, setup, signup_ui, titles)
 from .community.bank import Board
 from .community.crafts import CraftForum
 from .community.directory import Directory
 from .community.link import Links
 from .community.onboarding import Gate
+from .community.openweek import OpenWeek
 from .community.raidpost import Board as RaidBoard
 from .community.rolemenus import RoleMenus
 from .community.settings import Settings
@@ -73,6 +74,7 @@ class LedgerBot(dpy.Client):
         self._crafts: CraftForum | None = None
         self._bank: Board | None = None
         self._raids: RaidBoard | None = None
+        self._week: OpenWeek | None = None
         self._owner_nick_logged: set[int] = set()
         self._menu_refusal_logged = False
         self._directory_at = 0.0
@@ -80,6 +82,7 @@ class LedgerBot(dpy.Client):
         self._bank_at = 0.0
         self._raids_at = 0.0
         self._counters_at = 0.0
+        self._week_at = float("-inf")
         self._hooks: dict[int, str] = dict(cfg.collectors)  # webhook ID -> collector name (config + registry)
         self.tree = app_commands.CommandTree(self)
         self._roles_at = 0.0
@@ -115,6 +118,7 @@ class LedgerBot(dpy.Client):
             self._crafts = CraftForum(self._archive)
             self._bank = Board(self._archive)
             self._raids = RaidBoard(self._archive, resolve_tz(self.cfg.timezone))
+            self._week = OpenWeek(self._archive)
 
         def open_background():
             from guildledger import discord as gl_discord
@@ -138,7 +142,8 @@ class LedgerBot(dpy.Client):
         common.defer_all(self.tree)   # every command says "thinking" before its first database call
         self.add_dynamic_items(commands.LinkButton, collectors.PackageButton, onboarding_ui.VerifyButton,
                                onboarding_ui.PickButton, onboarding_ui.CodeButton, rolemenus_ui.RoleSelect,
-                               signup_ui.SignupButton, signup_ui.Menu, signup_ui.PendingButton)
+                               signup_ui.SignupButton, signup_ui.Menu, signup_ui.PendingButton,
+                               openweek_ui.StopButton)
         if not self.once:
             try:
                 if self.cfg.server_id:
@@ -191,6 +196,7 @@ class LedgerBot(dpy.Client):
                 await self._bg(post_loot_once, self._bg_archive, self.cfg, self._loot_poster)
                 await self._bg(self._ops.tick)
                 await self._link_round()
+                await openweek_ui.week_round(self)
                 await self._directory_round()
                 await self._crafts_round()
                 await self._bank_round()

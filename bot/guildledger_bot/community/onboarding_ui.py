@@ -23,7 +23,8 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 GATE_TEXT = ("**Welcome!** Press **Verify** to get access to the server. After a quick check that you are a"
-             " person I ask which character you play; guests are welcome too. Press it again at any time to go on.")
+             " person I ask which character you play; guests are welcome too. Press it again at any time to go on.\n"
+             "Already a member and only need to link your character? Press **Get my link code**.")
 
 GATE_TEXT_OLD = (   # while the new sign-up is off
     "**Welcome!** Press **Verify** to get access to the server. It is a quick check that you are a"
@@ -163,7 +164,9 @@ def code_text(code: str) -> str:
             " confirm the character.")
 
 
-def gate_view() -> dpy.ui.View:
+def gate_view(code: bool = False) -> dpy.ui.View:
     view = dpy.ui.View(timeout=None)
     view.add_item(VerifyButton())
+    if code:
+        view.add_item(CodeButton())   # members who only have to link skip the questions
     return view

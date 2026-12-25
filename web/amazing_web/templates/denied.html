@@ -2,9 +2,11 @@
 {% set title = "Not for this account yet" %}
 {% block content %}
 <div class="card orn" style="max-width:640px;margin:6vh auto">
-  <h1>{{ icon('shield', 'l') }} This page needs: {{ LEVEL_NAMES[need] }}</h1>
+  <h1>{{ icon('shield', 'l') }} {% if c.looking and need <= VERIFIED %}This page needs a linked character{% else %}This page needs: {{ LEVEL_NAMES[need] }}{% endif %}</h1>
   <p>You are signed in as <b>{{ user.name }}</b> ({{ LEVEL_NAMES[level] }}).</p>
-  {% if level < MEMBER %}
+  {% if c.looking and need <= VERIFIED %}
+  <p>You can look at the rest of the website this week. For this page, link your character: in our Discord, open <b>verify-here</b> and press <b>Get my link code</b>.</p>
+  {% elif level < MEMBER %}
   <p>The website does not know a character of yours yet. Two steps, both in our Discord:</p>
   <ol><li>Open the <b>sign-up</b> channel and name your character.</li>
   <li>Link it in game: type <code>/link</code> in Discord, then the code it gives you in game with <code>/gl link CODE</code>.</li></ol>
