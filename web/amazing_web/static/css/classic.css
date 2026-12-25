@@ -170,6 +170,7 @@
 
 /* ---- what floats above the page ---- */
 :root[data-look="classic"] :is(dialog:not(.lightbox), .menu, .pick-list, .toast) { background-color: rgba(12, 9, 6, .97); --edge: var(--bronze); }
+:root[data-look="classic"] ul.pick-list:not([hidden]) { background-color: #0c0906; }      /* a list over a page full of names: nothing shines through */
 :root[data-look="classic"] .toast { --edge: var(--ok); padding: 11px 22px; } :root[data-look="classic"] .toast.warn { --edge: var(--warn); } :root[data-look="classic"] .toast.bad { --edge: var(--danger); }
 :root[data-look="classic"] .menu a:hover, :root[data-look="classic"] .menu button:hover, :root[data-look="classic"] .palette li.on a, :root[data-look="classic"] .palette li a:hover, :root[data-look="classic"] .pick-list a:hover, :root[data-look="classic"] .pick-list li.on a {
   background: linear-gradient(90deg, rgba(255, 209, 0, .16), transparent); box-shadow: none; }

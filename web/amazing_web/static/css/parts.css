@@ -113,11 +113,11 @@ body.landing main { max-width: 1240px; padding-top: 0; }
 .item-head { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 20px; border: 1px solid var(--line); border-left: 4px solid var(--q); border-radius: var(--radius);
   background: linear-gradient(100deg, color-mix(in srgb, var(--q) 14%, var(--panel)), var(--panel) 55%); margin-bottom: 16px; } .item-head h1 { margin: 0 0 6px; color: var(--q) !important; }
 .picker { position: relative; } .pick-list { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: 4px; list-style: none; background: var(--popup); border: 1px solid var(--line-hi);
-  border-radius: var(--radius-s); box-shadow: var(--shadow); max-height: 300px; overflow-y: auto; } .pick-list[hidden] { display: none; }
+  border-radius: var(--radius-s); box-shadow: var(--shadow); max-height: 344px; overflow-y: auto; } .pick-list[hidden] { display: none; }
 .pick-list button, .pick-list a { display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 7px 10px; background: none; border: 0; border-radius: var(--radius-s); font: inherit; cursor: pointer; text-align: left; color: var(--q, var(--text)); }
 .pick-list button:hover, .pick-list button:focus, .pick-list a:hover, .pick-list li.on a { background: var(--panel); text-decoration: none; }
-.picker > input { width: 100%; } .pick-list a { color: inherit; } .pick-list a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .pick-list a small { flex: none; white-space: nowrap; }
-@media (max-width: 759px) { .pick-list a { flex-direction: column; gap: 0; } .pick-list a span { white-space: normal; } }
+.picker > input { width: 100%; } .pick-list a { color: inherit; align-items: baseline; } .pick-list a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .pick-list a small { flex: none; white-space: nowrap; }
+@media (max-width: 759px) { .pick-list a { flex-direction: column; gap: 0; align-items: stretch; } .pick-list a span { white-space: normal; } }
 
 /* ---- bank, calendar ---- */
 .bankgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 5px; }
