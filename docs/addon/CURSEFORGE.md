@@ -140,6 +140,28 @@ Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
 ```
 
+## Changelog for 0.14.0
+
+```
+RAID SIGN-UP AND THE GUILD WEBSITE
+- What you save in the raid sign-up on our guild website now reaches the game too. "My sign-up" then says
+  "Changed on the website" with the date. It can take a while: an officer's PC brings it into the game.
+- Change your sign-up here or there: the newest one counts.
+- I'll be there and Can't make it, answered on the website, show on your raid in the game.
+
+RAID PLANNING (OFFICERS)
+- A raid week published on the website appears in the hub for the whole guild: the raids, the seats and the
+  calendar entries.
+- Planning shows "from the website" beside a sign-up that was saved there.
+- One officer whose PC is connected to the website is enough for the whole guild. The website shows how to
+  connect one: Officers > Companion.
+
+GOOD TO KNOW
+- Please update: on 0.13.0 or older, "My sign-up" keeps showing your older sign-up after you changed it on the
+  website. The officers already see the new one.
+- Nothing else changed. You don't need the website: signing up in the game works as before.
+```
+
 ## Changelog for 0.13.0
 
 ```

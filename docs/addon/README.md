@@ -72,7 +72,7 @@ A guild window with:
     week, your week (click a day: Want, Can, Backup only, No) and single dates for the next six weeks, and from which hour to which hour you can raid (one window for all
     days, from 10:00 to 09:00; empty = the guild's time), and up to three members you would like to raid with (the more names,
     the less each one counts), and whether you like your raids competitive or relaxed (both or neither: any group is fine). **Save**.
-    The line under it says when an officer received it, or that an officer changed or removed it (save again if that is wrong). Each of your characters has its own sign-up; from level 58.
+    The line under it says when an officer received it, or that an officer changed or removed it (save again if that is wrong), or that it was changed on the guild website (the newest counts). Each of your characters has its own sign-up; from level 58.
   - *This week*: your raids (night, start time (3 hours, from 20:00 unless the raid says otherwise), lead, your role). Click **I'll be there** or
     **Can't make it** (the raid lead then puts a backup in). Where you are a backup and why you got no raid.
   - Officers: *Planning* (the sign-ups in numbers, **Edit** and **Remove** beside each one, nights against roles, settings, approve raid leads), *Draft*
