@@ -30,6 +30,7 @@ from .community.crafts import CraftForum
 from .community.directory import Directory
 from .community.link import Links
 from .community.onboarding import Gate
+from .community.onserver import OnServer, on_server_round
 from .community.openweek import OpenWeek
 from .community.raidpost import Board as RaidBoard
 from .community.rolemenus import RoleMenus
@@ -75,6 +76,7 @@ class LedgerBot(dpy.Client):
         self._bank: Board | None = None
         self._raids: RaidBoard | None = None
         self._week: OpenWeek | None = None
+        self._on_server: OnServer | None = None
         self._owner_nick_logged: set[int] = set()
         self._menu_refusal_logged = False
         self._directory_at = 0.0
@@ -83,6 +85,7 @@ class LedgerBot(dpy.Client):
         self._raids_at = 0.0
         self._counters_at = 0.0
         self._week_at = float("-inf")
+        self._on_server_at = float("-inf")
         self._hooks: dict[int, str] = dict(cfg.collectors)  # webhook ID -> collector name (config + registry)
         self.tree = app_commands.CommandTree(self)
         self._roles_at = 0.0
@@ -119,6 +122,7 @@ class LedgerBot(dpy.Client):
             self._bank = Board(self._archive)
             self._raids = RaidBoard(self._archive, resolve_tz(self.cfg.timezone))
             self._week = OpenWeek(self._archive)
+            self._on_server = OnServer(self._archive)
 
         def open_background():
             from guildledger import discord as gl_discord
@@ -140,7 +144,7 @@ class LedgerBot(dpy.Client):
         bank_ui.register_bank(self)
         items.register_items(self)
         common.defer_all(self.tree)   # every command says "thinking" before its first database call
-        self.add_dynamic_items(commands.LinkButton, collectors.PackageButton, onboarding_ui.VerifyButton,
+        self.add_dynamic_items(commands.LinkButton, collectors.PackageButton, collectors.PanelButton, onboarding_ui.VerifyButton,
                                onboarding_ui.PickButton, onboarding_ui.CodeButton, rolemenus_ui.RoleSelect,
                                signup_ui.SignupButton, signup_ui.Menu, signup_ui.PendingButton,
                                openweek_ui.StopButton)
@@ -196,6 +200,7 @@ class LedgerBot(dpy.Client):
                 await self._bg(post_loot_once, self._bg_archive, self.cfg, self._loot_poster)
                 await self._bg(self._ops.tick)
                 await self._link_round()
+                await on_server_round(self)
                 await openweek_ui.week_round(self)
                 await self._directory_round()
                 await self._crafts_round()
@@ -249,10 +254,13 @@ class LedgerBot(dpy.Client):
 
     async def on_member_join(self, member: dpy.Member) -> None:
         if member.guild.id == self.cfg.server_id and self._signup is not None:
+            if not member.bot:
+                await self._db(self._on_server.joined, member.id)
             await self.sync_roles(member.id)   # someone who came back gets their roles again
 
     async def on_raw_member_remove(self, payload: dpy.RawMemberRemoveEvent) -> None:
         if payload.guild_id == self.cfg.server_id and self._signup is not None:
+            await self._db(self._on_server.left, payload.user.id)
             if await self.setting_bool("signup.on", False) and await self._db(self._signup.has_record, payload.user.id):
                 await self._db(self._signup.left_server, payload.user.id)
 

@@ -9,11 +9,12 @@ minutes once.
 
 ## 1. Get your package (Discord)
 
-The guild's GuildLedger admin invites you with `/collector invite`. You get a message with a button
-**Get my collector package**: press it and download the zip the bot shows you (only you can see it).
+In the officers' channel **companion-setup** on Discord, press **Get my companion** (or the button of a personal
+invitation, **Get my collector package**) and download the zip the bot shows you (only you can see it).
 
-The zip contains your personal upload link, which is like a password: **never share the zip or the file
-`config.toml` in it.** Lost it or got a new PC? Press the button again.
+The zip contains your personal upload link, which is like a password: **never share the zip or the files
+`config.toml` and `website.toml` in it.** The second one connects you to the guild website: its sign-ups and raid
+weeks then go into the game. Lost it or got a new PC? Press the button again.
 
 ## 2. Start it (your PC)
 

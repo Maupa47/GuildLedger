@@ -41,7 +41,7 @@ collection system you need in addition:
 
 Slash commands: `/link`, `/unlink`, `/main`, `/chars`, `/whois`, `/seen`, `/joined`, `/activity`, `/dkp`, `/loot`,
 `/item`, `/craft`, `/bank`, right-click → Apps → Characters; officers (Manage Roles): `/linkstatus`, `/linkapprove`,
-`/inactive`, `/roles`, `/catalog status|export`; admins (Manage Server): `/setup …`, `/collector invite|remove|list`.
+`/inactive`, `/roles`, `/catalog status|export`; admins (Manage Server): `/setup …`, `/collector panel|invite|remove|list`.
 
 ### Loot: `/dkp`, `/loot` and the loot channel (optional)
 
@@ -62,6 +62,17 @@ switched off (`[loot] wishlists = true` brings them back; nothing stored is dele
 ## 3. Adding an officer as a collector
 
 Once: give the bot the **Manage Webhooks** permission in `#gl-ingest` (channel → Edit Channel → Permissions).
+
+**One button for all officers (2026-12-25):** `/collector panel channel:#companion-setup` posts a permanent button **Get my
+companion**. Every officer who sees that channel gets their own package from it, without an invitation; the bot refuses a
+channel @everyone can see. Whoever may see the channel may get an upload link, so keep it to officers; taking someone's
+officer role away does not switch their collector off: `/collector remove` does. Steps 2 and 3 are the same for both ways.
+
+The package also holds `website.toml`, the officer's key for the website (sign-ups and raid weeks into the game). It is new
+with every package, and the one before stops working. The address comes from `[website] url` in `bot\config.toml` (default:
+our site; empty: no key).
+
+For one person, by name:
 
 1. In an officer channel: **`/collector invite user:@officer`** (optional `name:` = how the archive calls
    them; default: their linked main character, else their Discord name). Needs *Manage Server*.

@@ -224,6 +224,12 @@ and changes nothing) and the bot setting `state` key `setup.week.ends` (unix sec
 no row = nobody. Only the bot writes them; `/setup week end` sets every `holds` to 0. `links` is untouched: a person
 who only looks never has a row there.
 
+## 6c. Who is on the Discord server (2026-12-25)
+
+Bot table in the archive: `server_members(user_id, since)`, one row per person (no bots) while they are on the server;
+`since` = when the bot first saw them. Refreshed every five minutes from Discord's full member list, and at once when somebody
+joins or leaves. For the website's sign-in. No table or no row at all = the bot does not know yet, not "nobody".
+
 ## 7. Loot outside the game (Amazing Hub's data, 2026-11-18)
 
 Source: Amazing Hub's own SavedVariables file `AmazingHub.lua` (global `AmazingHubDB`, written by the game together
@@ -406,6 +412,10 @@ that officer's hub (`Features/Raids/OrgInbox.lua`) -> the guild (section 5b). On
 Companion), stored as a sha256 only. The file `website.toml` (`url`, `key`) lies beside the companion's `config.toml`; a secret,
 never logged, never committed. `Authorization: Bearer <key>`; 401 = unknown key, 403 = no officer (any more), 429 = too many
 wrong keys. After 401 or 403 the companion empties `Inbox.lua`.
+
+The bot's officer package holds a `website.toml` too: the bot table `website_keys(user_id, name, hash, created)` in the archive,
+same rules, new with every package. Of a person's two keys the later `created` works; taken back on the website = a row in
+`companion_keys` with the hash `taken back <user id>`, later than both. `/collector remove` deletes the bot's.
 
 **The answer** (JSON; the companion writes the same as plain Lua data into the one global `AmazingHubInbox`):
 
