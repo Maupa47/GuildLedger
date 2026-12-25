@@ -21,6 +21,7 @@ def week(site, holds: int | None, ends: int = 1799082000) -> None:
     con.execute("CREATE TABLE IF NOT EXISTS open_week(user_id INTEGER PRIMARY KEY, holds INTEGER NOT NULL DEFAULT 1)")
     con.execute("DELETE FROM open_week")
     if holds is not None:
+        con.execute("INSERT OR REPLACE INTO server_members VALUES(?, 0)", (STRANGER,))     # who holds a role is on the server
         con.execute("INSERT INTO open_week VALUES(?,?)", (STRANGER, holds))
         con.execute("INSERT OR REPLACE INTO state(key, value) VALUES('setup.week.ends', ?)", (str(ends),))
     con.commit()

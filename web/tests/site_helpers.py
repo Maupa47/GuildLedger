@@ -49,7 +49,7 @@ class Site:
         if token:
             return self.db.w1("SELECT csrf FROM sessions WHERE hash=?", (hashlib.sha256(token.encode()).hexdigest(),))["csrf"]
         if not client.cookies.get("amz_c"):
-            client.get("/join")
+            client.get("/signin")
         return client.cookies.get("amz_c")
 
     def post(self, client: TestClient, url: str, data: dict | None = None, **kw):
@@ -57,6 +57,16 @@ class Site:
 
     def post_json(self, client: TestClient, url: str, body: dict):
         return client.post(url, json=body, headers={"X-CSRF": self.csrf(client)})
+
+    def on_server(self, who: str | int, yes: bool = True) -> None:
+        """Puts a Discord account on our server or takes it off, as the bot's list (`server_members`) would say."""
+        uid = who if isinstance(who, int) else self.uid(who)
+        con = sqlite3.connect(self.cfg.archive_db)
+        con.execute("CREATE TABLE IF NOT EXISTS server_members(user_id INTEGER PRIMARY KEY, since INTEGER NOT NULL)")
+        con.execute("INSERT OR REPLACE INTO server_members VALUES(?, 0)" if yes else "DELETE FROM server_members WHERE user_id=?",
+                    (uid,))
+        con.commit()
+        con.close()
 
     def uid(self, who: str) -> int:
         return demo.USERS[who][0]

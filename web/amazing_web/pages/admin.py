@@ -46,7 +46,7 @@ def admin(c: Ctx):
                 Path(c.cfg.files_dir, "site", old).unlink(missing_ok=True)
             c.db.set("landing_image", name)
             c.db.audit(c.user, "landing picture", name)
-            return c.redirect("/admin#picture", "The public page shows the new picture.")
+            return c.redirect("/admin#picture", "The visitors' page shows the new picture.")
         if act == "picture_remove":
             old = c.settings.get("landing_image")
             if old:

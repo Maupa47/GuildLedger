@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 # 2 (2026-12-25): users.prefs, what a member arranged for themselves (roster columns, Home); 3: companion_keys
-SCHEMA = 3
+SCHEMA = 4
 
 DDL = """
 CREATE TABLE IF NOT EXISTS users(
@@ -85,7 +85,7 @@ CREATE INDEX IF NOT EXISTS notifications_user ON notifications(user_id, read, at
 CREATE TABLE IF NOT EXISTS applications(
   id INTEGER PRIMARY KEY, created INTEGER NOT NULL, name TEXT NOT NULL, cls TEXT, role TEXT, about TEXT,
   discord TEXT, exp TEXT, state TEXT NOT NULL DEFAULT 'new', decided_by TEXT, decided_at INTEGER, ip_hash TEXT,
-  note TEXT);
+  note TEXT, user_id INTEGER);
 CREATE TABLE IF NOT EXISTS notes(
   id INTEGER PRIMARY KEY, member TEXT NOT NULL, text TEXT NOT NULL, by INTEGER, name TEXT, at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS awards(
@@ -133,6 +133,8 @@ class DB:
         have = int(con.execute("SELECT value FROM settings WHERE key='schema'").fetchone()[0] or 1)
         if "prefs" not in {r[1] for r in con.execute("PRAGMA table_info(users)")}:
             con.execute("ALTER TABLE users ADD COLUMN prefs TEXT NOT NULL DEFAULT '{}'")
+        if "user_id" not in {r[1] for r in con.execute("PRAGMA table_info(applications)")}:     # 4: the Discord account that applied
+            con.execute("ALTER TABLE applications ADD COLUMN user_id INTEGER")
         if have < SCHEMA:
             con.execute("UPDATE settings SET value=? WHERE key='schema'", (str(SCHEMA),))
 

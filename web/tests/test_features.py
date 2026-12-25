@@ -225,20 +225,31 @@ def test_the_calendar_feed_holds_my_raids_only(site):
 # ---------------------------------------------------------------- applications, officers, admin
 
 def test_an_application_reaches_the_officers(site):
-    anon = site.client()
-    assert site.post(anon, "/join", {"name": "Newbie", "cls": "Mage", "role": "Damage", "about": "<b>hi</b>", "discord": "newbie"}).status_code == 303
-    assert site.post(anon, "/join", {"name": "Robot", "website": "http://spam.example"}).status_code == 303
-    rows = site.db.w("SELECT * FROM applications WHERE name IN ('Newbie', 'Robot')")
+    anon = site.client()                                    # the form needs a Discord sign-in: nobody applies without one
+    r = site.post(anon, "/join", {"name": "Nobody", "about": "hi"})
+    assert r.status_code == 303 and r.headers["location"].startswith("/signin") and anon.get("/join").status_code == 303
+    visitor = site.client("stranger")
+    assert site.post(visitor, "/join", {"name": "Robot", "website": "http://spam.example"}).status_code == 303
+    assert site.post(visitor, "/join", {"name": "Newbie", "cls": "Mage", "role": "Damage", "about": "<b>hi</b>", "discord": "somebody else"}).status_code == 303
+    rows = site.db.w("SELECT * FROM applications WHERE name IN ('Newbie', 'Robot', 'Nobody')")
     assert [r["name"] for r in rows] == ["Newbie"] and "127.0.0.1" not in (rows[0]["ip_hash"] or "") and "testclient" not in rows[0]["ip_hash"]
+    assert rows[0]["user_id"] == site.uid("stranger") and rows[0]["discord"] == "Stranger (demo)"      # the account, not a typed name
+    again = site.post(visitor, "/join", {"name": "Newbie again"})                                      # one open application per account
+    assert again.status_code == 303 and "already" in str(again.headers)
+    assert not site.db.w("SELECT 1 FROM applications WHERE name='Newbie again'") and "disabled" in visitor.get("/join").text
     assert [n for n in site.bell("officer", "approval") if "Newbie" in n["title"]]
     officer = site.client("officer")
     page = officer.get("/officer").text
     assert "Newbie" in page and "<b>hi</b>" not in page and "&lt;b&gt;hi&lt;/b&gt;" in page
     site.post(officer, "/officer", {"act": "accept", "id": rows[0]["id"]})
     assert site.db.w1("SELECT state FROM applications WHERE id=?", (rows[0]["id"],))["state"] == "accepted"
-    for _ in range(4):
-        site.post(anon, "/join", {"name": "Again"})
-    assert site.db.w1("SELECT COUNT(*) n FROM applications WHERE name='Again'")["n"] == 2          # three an hour
+    for _ in range(4):                                       # after the answer the account may write again: once
+        site.post(visitor, "/join", {"name": "Again"})
+    assert site.db.w1("SELECT COUNT(*) n FROM applications WHERE name='Again'")["n"] == 1
+    again = site.db.w1("SELECT id FROM applications WHERE name='Again'")["id"]
+    site.post(officer, "/officer", {"act": "decline", "id": again})
+    site.post(visitor, "/join", {"name": "Third"})           # and not more than two a day from one account
+    assert not site.db.w("SELECT 1 FROM applications WHERE name='Third'")
 
 
 def test_officers_accept_guests_and_name_raid_leads(site):
@@ -247,6 +258,8 @@ def test_officers_accept_guests_and_name_raid_leads(site):
     stranger = site.client("stranger")
     assert stranger.get("/home").status_code == 403
     site.post(officer, "/officer", {"act": "guest_add", "uid": site.uid("stranger"), "char": "Visitor-Otherrealm"})
+    assert stranger.get("/home").status_code == 403          # a raid guest gets in once they are on our Discord server
+    site.on_server("stranger")
     assert stranger.get("/home").status_code == 200 and stranger.get("/roster").status_code == 403
     assert site.post(stranger, "/raids/signup", {"r1": "D", "s40": "1"}).status_code == 303
     assert site.guild.signups["visitor"]["rec"]["r"] == "D"
@@ -271,11 +284,13 @@ def test_the_admin_sets_switches_texts_the_picture_and_makes_links(site):
     assert on == {"polls", "signup_web"}
     assert site.client("member").get("/crafts/orders").status_code == 404
     site.post(admin, "/admin", {"act": "texts", "tagline": "Friendly raiding <i>since</i> 2026", "about": "", "join": "", "raid_start": "19:30"})
-    landing = site.client().get("/").text
-    assert "Friendly raiding &lt;i&gt;since&lt;/i&gt; 2026" in landing
+    outside = site.client("stranger")                         # signed in with Discord, not on our server
+    landing = outside.get("/").text
+    assert "Friendly raiding &lt;i&gt;since&lt;/i&gt; 2026" in landing and "Friendly raiding" not in site.client().get("/").text
     site.post(admin, "/admin", {"act": "picture"}, files=[("picture", ("shot.png", _png((1600, 900)), "image/png"))])
     name = site.db.settings()["landing_image"]
-    assert f"/files/site/{name}" in site.client().get("/").text and site.client().get(f"/files/site/{name}").status_code == 200
+    assert f"/files/site/{name}" in outside.get("/").text and outside.get(f"/files/site/{name}").status_code == 200
+    assert site.client().get(f"/files/site/{name}").status_code == 403 and f"/files/site/{name}" not in site.client().get("/").text
     site.post(admin, "/admin", {"act": "picture_remove"})
     assert not Path(site.cfg.files_dir, "site", name).exists()
     r = site.post(admin, "/admin", {"act": "link", "uid": str(site.uid("member")), "name": "Mirel"})

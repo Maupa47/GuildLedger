@@ -3,12 +3,12 @@
 {% block content %}
 <div class="card orn center" style="max-width:520px;margin:7vh auto;padding:34px 26px">
   <img src="/static/img/crest.svg?v={{ static_v }}" width="67" height="96" alt="">
-  <h1 style="margin-top:12px">Welcome back</h1>
-  <p class="soft">The members' area opens with your Discord account. We only learn your Discord name and picture: no e-mail, no servers, no messages.</p>
+  <h1 style="margin-top:12px">{{ cfg.guild_name }}</h1>
+  <p class="soft">This website is for the people on our Discord server. It opens with your Discord account. We only learn your Discord name and picture: no e-mail, no servers, no messages.</p>
   {% if discord %}<p><a class="btn discord" href="/auth/discord?next={{ next|urlencode }}">{{ icon('chat') }}Sign in with Discord</a></p>
   {% else %}<p class="note warn" style="text-align:left">{{ icon('alert') }}<span>Signing in with Discord is not set up on this server yet (web.toml).</span></p>{% endif %}
   <p class="help">This browser stays signed in for 30 days. Got a sign-in link from our bot? Just open it.</p>
   {% if demo %}<hr><p class="lbl">Test sign-ins (synthetic data)</p>
-  <p class="row" style="justify-content:center">{% for w in ['admin', 'officer', 'lead', 'member', 'unlinked', 'guest', 'stranger'] %}<a class="btn sm" href="/auth/demo/{{ w }}?next={{ next|urlencode }}">{{ w }}</a>{% endfor %}</p>{% endif %}
+  <p class="row" style="justify-content:center">{% for w in ['admin', 'officer', 'lead', 'member', 'unlinked', 'guest', 'arrived', 'stranger'] %}<a class="btn sm" href="/auth/demo/{{ w }}?next={{ next|urlencode }}">{{ w }}</a>{% endfor %}</p>{% endif %}
 </div>
 {% endblock %}

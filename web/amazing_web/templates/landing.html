@@ -20,12 +20,14 @@
     <h1>{{ cfg.guild_name }}</h1>
     <p class="tagline">{{ tagline }}</p>
     <p class="row" style="justify-content:center">
-      {% if user %}<a class="btn primary" href="/home">Open the guild</a>{% else %}<a class="btn primary" href="/signin">{{ icon('user') }}Members' area</a>{% endif %}
-      {% if on('applications') %}<a class="btn" href="/join">Join us</a>{% endif %}
-      {% if cfg.discord_invite %}<a class="btn ghost" href="{{ cfg.discord_invite }}" rel="noopener">Discord</a>{% endif %}
+      {% if level >= GUEST %}<a class="btn primary" href="/home">Open the guild</a>{% endif %}
+      {% if on('applications') %}<a class="btn{{ '' if level >= GUEST else ' primary' }}" href="/join">Join us</a>{% endif %}
+      {% if invite %}<a class="btn ghost" href="{{ invite }}" rel="noopener">Our Discord</a>{% endif %}
     </p>
   </div>
 </section>
+{# who lands here is signed in with Discord and not on our server (or the admin, looking at this page) #}
+<p class="note info" style="margin-top:18px">{{ icon('info') }}<span>You are signed in as <b>{{ user.name }}</b>. The guild's website is for the people on our Discord server{% if on('applications') or invite %}: {% if on('applications') %}tell us about your character{% endif %}{% if on('applications') and invite %} or {% endif %}{% if invite %}come to our Discord{% endif %}{% endif %}. Already on our Discord? Then the website does not know it yet: try again in a few minutes.</span></p>
 <section class="stats-row">
   <div class="stat"><b data-count="{{ stats.members }}">{{ stats.members }}</b><span class="lbl">Members</span></div>
   <div class="stat"><b data-count="{{ stats.sixty }}">{{ stats.sixty }}</b><span class="lbl">At level 60</span></div>

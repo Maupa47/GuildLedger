@@ -30,13 +30,23 @@ on the server, a deploy is "copy and restart". The look and the features do not 
 
 ## 3. Access levels
 
+**The door (2026-12-25, the admin: "only people that are already on the server should be able to get to the actual interface of the page").** Three states before any level counts:
+
+| State | Sees |
+|---|---|
+| not signed in | the welcome page with "Sign in with Discord" (`/`, `/signin`) and `/privacy`. No invite, no form, no guild data, no picture. Every other address redirects to the sign-in |
+| signed in, not on our Discord server (`Ctx.outside`) | `/` with the invite (switch `invite_outside`) and `/join` (switch `applications`); level 0 everywhere else, whatever the bot's tables say |
+| signed in and on the server | the website by level; without a character yet (level 0): the page "One step left" |
+
+"On the server" is `core.on_server`: the bot's table `server_members` (`shared/schema.md` 6c) decides when it has rows. While it is missing or empty the answer is "the bot knows this account" (level 1 or more, or the linking week) and no row in `signup_left`. A Discord id in `admins` is always in. It is asked on every request, so leaving the server closes the website at the next click. Without a sign-in only these answer: `/`, `/signin`, `/privacy`, `/auth/…` (Discord and the one-time link), `/calendar/<key>.ics`, `/api/drop` (a companion's key), `/api/pulse`, `/static`, `/robots.txt` (which allows the first page only). An application carries the Discord account (`applications.user_id`, `web.db` schema 4): one open application per account, two a day, three an hour per address.
+
 The linking week (2026-12-25): a person the bot lists in `open_week` has level 3 (verified) to look at, with a banner,
 and `Ctx.looking` set: every POST except signing out, their own look and settings, columns, Home and notifications is
 refused in `page()`. `/loot/wishlist` and `/raids/signup` need a character and say so.
 
 | Level | Who | How the site knows |
 |---|---|---|
-| 0 Public | anyone | not signed in |
+| 0 Public | nobody on the website proper: see the door | not signed in, or not on the Discord server, or no character named |
 | 1 Guest | approved raid guest | bot table `guests`, or granted on the site by an officer |
 | 2 Member | Discord member who named a character, not yet linked in game | bot table `claims` |
 | 3 Verified | linked character that is in the guild | bot tables `links` + `members.in_guild` |
@@ -50,7 +60,7 @@ and is renewed while used. Cookies: `HttpOnly`, `Secure`, `SameSite=Lax`. Every 
 
 ## 4. Pages
 
-Public: `/` (landing: picture, crest, boss progress without names, how to join), `/join` (application form), `/privacy`.
+Before the door: `/` (the welcome page), `/privacy`. For a signed-in account outside the server: `/` (picture, crest, counts without names, how to join, the invite) and `/join` (application form).
 
 Signed in (level in brackets):
 - `/home` (1) widgets, each member's own choice, order and width (`/home/arrange`; `pages/home.py` `WIDGETS`): next raid and my seat, what waits for me, sign-up, points, readiness, bulletin, activity, guild chat, next event, my raids, craft orders, my loot, guild pulse, guild bank. A widget keeps its page's level and switch.
@@ -106,6 +116,7 @@ sits behind a switch in `/admin` and says so on the page:
 | `blizzard` | pictures and gear hidden | the key in `web.toml`; first contact on the server |
 | `auctions` | page hidden | checked Blizzard auction data |
 | `gallery_upload`, `polls`, `orders`, `applications` | on | nothing |
+| `invite_outside` | on: a signed-in account outside the server sees the invite | nothing |
 
 **From the game, shown only** (2026-12-25; `gamelists.py`, the archive's `hub_docs`, `shared/schema.md` 8 "Guild lists"), for verified
 members and up: calendar events (without those of the published raids), open craft orders and one's own, bank needs, polls as

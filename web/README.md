@@ -5,6 +5,8 @@ no game client (raid sign-up, roster builder, craft orders, guides, gallery, pol
 later rounds: [docs/dev/WEB_SPEC.md](../docs/dev/WEB_SPEC.md). Guides: [docs/web/](../docs/web/).
 
 It is a second service on the bot's server. It **only reads** the bot's archive and keeps its own data in `web.db`.
+Nothing of the guild shows without the Discord sign-in, and only people on our Discord server get the website
+(the door, `docs/dev/WEB_SPEC.md` 3; `tests/test_door.py`).
 Its settings are `/etc/guildledger/web.toml`; it never opens the bot's or the companion's `config.toml`.
 
 ## Try it without the game, Discord or the server

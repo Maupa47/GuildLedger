@@ -16,13 +16,13 @@
   <li><span class="grow">Website version</span><span class="soft">{{ version }}</span></li></ul></section>
 <section class="card"><h2>See the site as…</h2><p class="soft">Look at any page the way another level sees it. A yellow bar on top brings you back.</p>
   <form method="post" action="/auth/view-as" class="row">{{ m.csrf_input() }}<input type="hidden" name="back" value="/home">{% for i, n in levels %}{% if i and i < 6 %}<button class="btn sm" name="level" value="{{ i }}">{{ n }}</button>{% endif %}{% endfor %}</form>
-  <p class="help">The public page: <a href="/?public=1">open it</a>.</p></section>
+  <p class="help">The page of a signed-in visitor who is not on our Discord: <a href="/?public=1">open it</a>.</p></section>
 <form class="card" method="post" id="links">{{ m.csrf_input() }}<input type="hidden" name="act" value="link"><h2>One-time sign-in link</h2><p class="soft">For a member who cannot use "Sign in with Discord". Works once, for 15 minutes. The bot hands these out by itself after the bot round.</p>
   <div class="row"><input type="text" name="uid" placeholder="Discord id" inputmode="numeric" required style="flex:1 1 160px"><input type="text" name="name" placeholder="Name (shown on the link page)" maxlength="40" style="flex:1 1 160px"><button class="btn">Make a link</button></div></form>
 <form class="card" method="post" id="texts">{{ m.csrf_input() }}<input type="hidden" name="act" value="texts"><h2>Texts</h2>
   {% for key, label, rows, val in texts %}<label class="field"><span class="lbl">{{ label }}</span>{% if rows > 1 %}<textarea name="{{ key }}" style="min-height:{{ rows * 24 }}px" placeholder="(the built-in text)">{{ val }}</textarea>{% else %}<input type="text" name="{{ key }}" value="{{ val }}" placeholder="(the built-in text)">{% endif %}</label>{% endfor %}
   <button class="btn">Save the texts</button></form>
-<section class="card" id="picture"><h2>Picture on the public page</h2>
+<section class="card" id="picture"><h2>Picture on the visitors' page</h2>
   {% if picture %}<img src="/files/site/{{ picture }}" alt="" style="border-radius:var(--radius-s);border:1px solid var(--line)">{% else %}<p class="soft">No picture: the drawn landscape shows.</p>{% endif %}
   <div class="note warn" style="margin:10px 0">{{ icon('alert') }}<div>This picture is <b>public</b>. Screenshots with character names over the heads show those names to everybody: take one with names hidden (in game: Ctrl+V hides name plates, Alt+Z the interface).</div></div>
   <form method="post" enctype="multipart/form-data" class="row">{{ m.csrf_input() }}<input type="file" name="picture" accept="image/jpeg,image/png,image/webp" style="flex:1"><button class="btn" name="act" value="picture">{{ icon('upload') }}Use this picture</button>{% if picture %}<button class="btn ghost" name="act" value="picture_remove">Remove</button>{% endif %}</form></section>

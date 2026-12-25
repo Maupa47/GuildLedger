@@ -51,7 +51,9 @@ bot then holds chat 60 s before posting.
    on 2026-12-24 (RX only in the admin's general answer). Left: merge, deploy
    the bot; DR (docs/dev/checks/discord.md) after the bot is deployed.
 
-7. **The website**: the three checks left of round W1 (W11 sign-up, W17 roster builder, W19 backup file). Then
+7. **The website**: the three checks left of round W1 (W11 sign-up, W17 roster builder, W19 backup file). **The door**
+   (2026-12-25, built, not deployed): nothing without the Discord sign-in, and only people on our Discord server get the
+   website; deploy the bot first (it writes `server_members`), then the website, then round W8. Then
    the bot round (`docs/dev/WEB_ROUND_BOT.md`). **The addon round** (`docs/dev/WEB_ROUND_ADDON.md`), step 1 built 2026-12-25:
    website sign-ups, raid weeks and seat answers go into the game through an officer's companion with a key; round W5 passed.
    Step 2: calendar events, craft orders, bank requests and needs, polls and the bulletin of the game show on the website; round

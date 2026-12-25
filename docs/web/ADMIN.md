@@ -17,7 +17,7 @@ You need, before you start:
 | Your Discord user id | Discord > Settings > Advanced > Developer Mode on; then right-click yourself > Copy User ID |
 | The Discord application's **Client ID** and **Client Secret** | discord.com/developers > Applications > the bot's application ("Chatlogger") > OAuth2. "Reset Secret" shows the secret once. It is not the bot token and resetting it does not disturb the bot |
 | The Blizzard client's **Client ID** and **Client Secret** | develop.battle.net > API Access > "Amazing Forever Guild Website". Optional: Enter skips it |
-| An invite link to the Discord server (optional) | for the public page's "Join us" |
+| An invite link to the Discord server (optional) | shown only to somebody who signed in with Discord and is not on our server (Admin > Switches > "Discord invite for signed-in visitors") |
 
 The return address `https://amazing-forever.com/auth/discord/callback` is already entered in the Discord
 application (OAuth2 > Redirects, 2026-12-24).
@@ -42,7 +42,8 @@ is separate and neither touches the other. **Never run `deploy.ps1 -FirstTime` a
 
 1. Open `https://amazing-forever.com`, press **Members' area**, **Sign in with Discord**. You land on Home and the
    side menu shows **Admin**.
-2. **Admin > Picture on the public page**: upload a guild picture. It is public, so take one without names over the
+2. **Admin > Picture on the visitors' page**: upload a guild picture. Since 2026-12-25 only somebody who signed in with
+   Discord sees it (people who are not on our server yet, on their page with the invite); still take one without names over the
    heads (in game Ctrl+V hides name plates, Alt+Z the interface). Without a picture a drawn landscape shows.
 3. **Admin > Texts**: the line under the guild's name, "who we are", "how to join".
 4. **Admin > Blizzard check**: type a character's name. When "Character", "Gear" and "Picture" answer 200, switch on
@@ -53,7 +54,7 @@ is separate and neither touches the other. **Never run `deploy.ps1 -FirstTime` a
 ## 4. The switches (Admin)
 
 On from the start: raid sign-up, roster builder, wishlist, craft orders, bank requests, gallery uploads, polls, the
-application form, boss progress on the public page, Wowhead tooltips.
+application form, the Discord invite for signed-in visitors, boss progress on the page for signed-in visitors, Wowhead tooltips.
 
 Off from the start: **Send website sign-ups into the game** and **Send website raid plans into the game**. Tested
 (round W5, 2026-12-25), so they can stay on; see "Into the game" below.
@@ -80,7 +81,7 @@ order sent to one crafter shows only to the two.
 
 **Officers** (side menu; ranks 0 to 3 of a linked character):
 
-- **Applications** from the public form: read, then "Accepted, I invite them" or "Decline". The invite itself happens
+- **Applications** from the form (only somebody who signed in with Discord can send one; the row shows the account, one open application per account): read, then "Accepted, I invite them" or "Decline". The invite itself happens
   in game.
 - **This week: who has not answered**, **Raid sign-ups** (level 60 mains that are out of date or missing; tap a name
   to enter or correct a sign-up for them).

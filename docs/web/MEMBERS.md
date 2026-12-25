@@ -13,12 +13,14 @@ What you see depends on what the guild knows about you:
 
 | You are | You see |
 |---|---|
-| Not signed in | the public page: the guild, its boss progress (no names), how to join |
+| Not signed in | one page with the button **Sign in with Discord**, nothing about the guild |
+| Signed in, not on our Discord server | the invite to our Discord and the application form, nothing else |
+| Signed in, on our Discord, no character named yet | a page "One step left": open **verify-here** in our Discord |
 | Signed in, character not linked yet | a page that tells you how to link: `/link` in our Discord, then `/gl link CODE` in game |
 | A raid guest an officer accepted | your sign-up, your raids, your points, the calendar, the guides |
 | A member with a linked character | everything below |
 
-If you leave the guild or unlink, the site closes at your next click.
+If you leave the guild, leave our Discord server or unlink, the site closes at your next click.
 
 ## What is there
 

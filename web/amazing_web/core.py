@@ -32,6 +32,7 @@ COOKIE, COOKIE_ANON, COOKIE_FLASH = "amz_s", "amz_c", "amz_f"
 
 # switch -> (on by default, name, what it does / what it waits for)
 SWITCHES: dict[str, tuple[bool, str, str]] = {
+    "invite_outside": (True, "Discord invite for signed-in visitors", "Somebody who signed in with Discord and is not on our server sees the invite link. Off: they see the application form only."),
     "signup_web": (True, "Raid sign-up on the website", "Members fill in and change their raid sign-up here."),
     "builder": (True, "Roster builder", "Raid leads and officers plan the week here and publish it on the website."),
     "signup_to_game": (False, "Send website sign-ups into the game", "Through the companion of an officer who has a key (Officers > Companion), at their next login or /reload."),
@@ -41,8 +42,8 @@ SWITCHES: dict[str, tuple[bool, str, str]] = {
     "bank_requests": (True, "Bank requests", "Members ask for something from the guild bank; officers decide."),
     "gallery_upload": (True, "Gallery uploads", "Verified members upload pictures and add video links."),
     "polls": (True, "Polls", "Officers ask, verified members vote."),
-    "applications": (True, "Application form", "The public page offers a short form; officers see the answers."),
-    "public_progress": (True, "Boss progress on the public page", "Shows which bosses are down, without any names."),
+    "applications": (True, "Application form", "Somebody who signed in with Discord and is not on our server can send a short form; officers see the answers."),
+    "public_progress": (True, "Boss progress on the visitors' page", "Shows a signed-in visitor which bosses are down, without any names."),
     "blizzard": (False, "Character pictures and gear from Blizzard", "Needs the Blizzard key in web.toml; switch on after the check in Admin > Blizzard."),
     "wowhead": (True, "Item tooltips from Wowhead", "Item links show Wowhead's tooltip; the visitor's browser asks wowhead.com for it."),
     "auctions": (False, "Auction prices", "Waits for a check of Blizzard's auction data on the server."),
@@ -137,6 +138,7 @@ class Ctx:
         self.anon = request.cookies.get(COOKIE_ANON) or ""
         self.guest_name = ""
         self.looking = False       # the linking week: sees what a verified member sees, changes nothing
+        self.outside = False       # signed in, but not on our Discord server: no part of the website opens
 
     # ---- who
 
@@ -160,7 +162,10 @@ class Ctx:
         if not self.main:           # a raid guest's character, as the officer who accepted them wrote it
             g = self.db.w1("SELECT note FROM roles WHERE user_id=? AND role='guest'", (u["id"],))
             self.guest_name = (g["note"] or "").strip() if g else ""
-        if self.real_level < VERIFIED and self.guild.looks_only(u["id"]):
+        looks = self.real_level < VERIFIED and self.guild.looks_only(u["id"])
+        if not on_server(self.guild, self.cfg, u["id"], self.real_level >= GUEST or looks):
+            self.real_level, self.outside, self.chars, self.main, self.guest_name = PUBLIC, True, [], None, ""
+        elif looks:
             self.real_level, self.looking = VERIFIED, True
         va = s["view_as"]
         self.level = va if (va is not None and self.real_level == ADMIN and 0 <= va <= ADMIN) else self.real_level
@@ -307,6 +312,18 @@ def access(guild: Guild, db: DB, cfg: Config, uid: int) -> tuple[int, list[dict]
     if uid in cfg.admins:
         level = ADMIN
     return level, chars, main
+
+
+def on_server(guild: Guild, cfg: Config, uid: int, known: bool) -> bool:
+    """The door (admin, 2026-12-25): only people on our Discord server get into the website. The bot's list of the
+    server's members decides. While the bot has not written it yet: whoever the bot knows (`known`: a raid guest, a
+    named or linked character, the linking week) and has not seen leave. An admin of the website always gets in."""
+    if uid in cfg.admins:
+        return True
+    listed = guild.on_server(uid)
+    if listed is not None:
+        return listed
+    return known and not guild.left_server(uid)
 
 
 # ---------------------------------------------------------------------- routes
