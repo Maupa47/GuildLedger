@@ -27,6 +27,9 @@ bot then holds chat 60 s before posting.
 
 ## Next steps (in order)
 
+0. **The Discord rework** (admin's go 2026-12-25): the linking week is built (`/setup week`, look-only website), not
+   deployed. Deploy bot and website, run round LW (`docs/dev/checks/discord.md`), then the admin's yes to the announcement.
+
 1. **Officers:** update the pack to 0.11.0 (why: OPEN.md section 11); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
 2. **The addon's in-game checks all passed** (admin, 2026-12-24: tested over several days, everything worked); the
    rounds are in `docs/dev/archive/checks-done-2026.md`. Still to note when it happens: the measurements in

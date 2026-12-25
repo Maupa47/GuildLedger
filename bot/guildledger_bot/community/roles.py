@@ -18,6 +18,12 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 
+def outranks(member, server) -> bool:
+    """Discord lets a bot rename only people whose highest role is below its own."""
+    me = getattr(server, "me", None)
+    return me is not None and member.top_role >= me.top_role
+
+
 async def sync_roles(bot: "LedgerBot", user_id: int) -> str | None:
     """The one place that decides a person's roles, from the database (signup-instructions F3): Guest, Member,
     Verified, guild rank, class; and the nickname. Nobody without a record is touched (rule 7). Returns what went
@@ -60,6 +66,9 @@ async def sync_roles(bot: "LedgerBot", user_id: int) -> str | None:
         want = {guest_id} - {0}
         if st.kind == "gone" and not guest_id:
             managed.discard(member_id)   # no guest role set up: the member role stays, as before
+    old_id = int(await bot.setting("week.role", 0) or 0)   # the linking week: linking swaps it for the verified role
+    if st.kind == "verified" and old_id and old_id not in want and server.get_role(verified_id) is not None:
+        managed.add(old_id)
     missing = [i for i in want if server.get_role(i) is None]
     try:
         if class_roles:
@@ -90,6 +99,8 @@ async def sync_roles(bot: "LedgerBot", user_id: int) -> str | None:
                     if user_id not in bot._owner_nick_logged:
                         bot._owner_nick_logged.add(user_id)
                         log.info("nickname of the server owner cannot be set by a bot (wanted %r)", nick[:32])
+                elif outranks(member, server):
+                    log.info("nickname of %s cannot be set: their highest role is not below the bot's", user_id)
                 else:
                     await member.edit(nick=nick[:32], reason="GuildLedger: main character")
     except dpy.Forbidden:

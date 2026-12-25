@@ -42,7 +42,7 @@ def history(c: Ctx):
 @page("/loot/wishlist", level=VERIFIED, methods=("GET", "POST"))
 def wishlist(c: Ctx):
     if not c.member:
-        return c.not_found("wishlist")
+        return c.deny(VERIFIED) if c.looking else c.not_found("wishlist")
     if c.request.method == "POST":
         if not c.on("wishlist_web"):
             return c.redirect("/loot/wishlist", "Wishlist changes on the website are switched off.", "warn")
