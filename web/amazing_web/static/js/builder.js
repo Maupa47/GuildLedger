@@ -27,6 +27,13 @@
         <span class="cc">${esc(c ? c.name : k.split("-")[0])}</span>${lead ? '<svg class="i s lead"><use href="/static/img/icons.svg#crown"/></svg>' : ""}
         ${c ? `<small>${c.roles.join("")}${c.lead && !lead ? " ♛" : ""}</small>` : "<small>?</small>"}${r ? "" : (c ? dots(c, +el("bench-night").value) : "")}</button>`;
     }
+    const hh = h => String(h % 24).padStart(2, "0") + ":00";
+    // How many of the seated can come at the raid's hours, and a button when another start suits more of them.
+    function time(r, ck) {
+      if (!ck.total || ck.fit === undefined) return "";
+      return `<span class="chip ${ck.fit < ck.total ? "warn" : "ok"}" title="Without hours in the sign-up a player counts for the usual time only">${hh(ck.start)}: ${ck.fit} of ${ck.total} can come${ck.xt ? `, up to ${ck.xt} h longer` : ""}</span>`
+        + (ck.best_fit > ck.fit ? `<button class="btn sm" type="button" data-b="best" data-id="${esc(r.id)}">Start ${hh(ck.best)} (${ck.best_fit} can)</button>` : "");
+    }
     function draw() {
       const order = [...plan.raids].sort((a, b) => (starts[a.id] || 0) - (starts[b.id] || 0) || b.size - a.size);
       el("board").innerHTML = order.map(r => {
@@ -40,7 +47,7 @@
           <div class="row"><select data-b="night" data-id="${esc(r.id)}" aria-label="Night">${D.days.map(d => `<option value="${d.n}"${d.n === r.night ? " selected" : ""}>${d.name} ${d.date}</option>`).join("")}</select>
             <select data-b="hour" data-id="${esc(r.id)}" aria-label="Start" style="width:auto"><option value="">${String(D.usual).padStart(2, "0")}:00 (usual)</option>${[...Array(24).keys()].map(h => `<option value="${h}"${r.st === h ? " selected" : ""}>${String(h).padStart(2, "0")}:00</option>`).join("")}</select></div>
           <div class="row" style="margin:8px 0"><span class="chip ${ck.open ? "warn" : "ok"}">${ck.total}/${r.size}${ck.open ? ` · ${ck.open} open` : ""}</span>
-            <span class="chip">${r.lead ? "Lead: " + esc(r.lead.split("-")[0]) : "No lead yet"}</span><span class="chip">${ck.classes || 0} classes</span></div>
+            <span class="chip">${r.lead ? "Lead: " + esc(r.lead.split("-")[0]) : "No lead yet"}</span><span class="chip">${ck.classes || 0} classes</span>${time(r, ck)}${ck.styles && ck.styles[0] + ck.styles[1] ? `<span class="chip" title="How they like to raid">${[[ck.styles[0], "competitive"], [ck.styles[1], "relaxed"]].filter(x => x[0]).map(x => x.join(" ")).join(", ")}</span>` : ""}</div>
           ${zone("T")}${zone("H")}${zone("D")}</section>`;
       }).join("") || `<div class="card"><div class="empty"><b>No raids in this week yet</b>Press "Propose a week", or add a raid and seat people from the bench.</div></div>`;
 
@@ -60,7 +67,7 @@
       const c = cand[picked.member], r = picked.from && raid(picked.from), seat = r && r.seats.find(s => mkey(s.k) === picked.member);
       bar.hidden = false;
       bar.innerHTML = `<b class="cc c-${c ? c.cls : ""}">${esc(c ? c.name : picked.member)}</b>
-        <span class="soft">${c ? `offers ${c.roles.map(x => ROLE[x]).join(", ")} · ${c.sizes.join("/")} · up to ${c.n} night${c.n > 1 ? "s" : ""}${c.buddies.length ? " · with " + esc(c.buddies.join(", ")) : ""}` : "no sign-up"}</span><span class="grow"></span>
+        <span class="soft">${c ? `offers ${c.roles.map(x => ROLE[x]).join(", ")} · ${c.sizes.join("/")} · up to ${c.n} night${c.n > 1 ? "s" : ""}${c.buddies.length ? " · with " + esc(c.buddies.join(", ")) : ""}${c.hours ? ` · ${c.hours.slice(0, 2)}:00 to ${c.hours.slice(2)}:00` : ""}${{ C: " · competitive", R: " · relaxed" }[c.style] || ""}${c.reserve ? " · leads if nobody else does" : ""}` : "no sign-up"}</span><span class="grow"></span>
         ${seat ? ["T", "H", "D"].map(x => `<button class="btn sm${seat.r === x ? " primary" : ""}" data-b="role" data-role="${x}">${ROLE[x]}</button>`).join("") +
           `<button class="btn sm" data-b="lead">${r.lead && mkey(r.lead) === picked.member ? "Not lead" : "Make lead"}</button><button class="btn sm danger" data-b="bench">Take off</button>` : '<span class="soft">Now tap a raid.</span>'}
         <button class="btn sm ghost" data-b="unpick">Cancel</button>`;
@@ -78,6 +85,11 @@
         }).catch(() => status("Could not save. Check the connection."));
       }, 350);
     }
+    // Taken out by hand: they count as sat out next week, unless they get another seat of that size (the server checks).
+    function takenOut(member, r) {
+      const all = plan.reasons = plan.reasons || {}, k = Object.keys(all).find(x => mkey(x) === member) || member;
+      all[k] = { ...all[k], [r.size]: "taken out by an officer" };
+    }
     function move(member, from, to, role) {
       const src = from && raid(from), dst = to && to !== "bench" && raid(to), c = cand[member];
       if (dst) {
@@ -90,6 +102,7 @@
       if (src && src !== dst) {
         src.seats = src.seats.filter(s => mkey(s.k) !== member);
         if (src.lead && mkey(src.lead) === member) src.lead = null;
+        if (cand[member]) takenOut(member, src);
       }
       picked = null; changed();
     }
@@ -115,7 +128,7 @@
       el("live").textContent = "Live"; clearTimeout(wt); wt = setTimeout(propose, 300);
     });
     document.addEventListener("click", e => {
-      const b = e.target.closest("[data-b]"), chipEl = e.target.closest(".b-chip"), zone = e.target.closest("[data-zone]");
+      const b = e.target.closest("button[data-b]"), chipEl = e.target.closest(".b-chip"), zone = e.target.closest("[data-zone]");
       if (b) {
         const k = b.dataset.b;
         if (k === "propose") { if (!manual || confirm("Propose again? This replaces the seats you set by hand.")) propose(); }
@@ -124,6 +137,7 @@
           const size = +el("add-size").value, gid = Math.max(-1, ...plan.raids.filter(r => r.size === size).map(r => r.gid)) + 1;
           plan.raids.push({ id: `w${D.week}-${size}-${gid}h`, size, gid, night: 3, seats: [], lead: null, hand: true }); changed();
         }
+        else if (k === "best") { const r = raid(b.dataset.id), h = check.raids[r.id].best; if (h === D.usual) delete r.st; else r.st = h; changed(); }
         else if (k === "remove") { if (confirm("Remove this raid from the week?")) { plan.raids = plan.raids.filter(r => r.id !== b.dataset.id); changed(); } }
         else if (k === "publish") {
           const bad = check.issues.filter(i => i.level === "bad").length;

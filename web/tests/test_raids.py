@@ -129,6 +129,21 @@ def test_builder_propose_edit_publish(site):
     assert site.post_json(lead, "/raids/builder/publish", {"week": week}).status_code == 400
 
 
+def test_a_change_by_hand_keeps_the_start_and_who_sat_out(site):
+    week, lead = week_of() + 1, site.client("lead")
+    plan = site.post_json(lead, "/raids/builder/propose", {"week": week, "tries": 2}).json()["plan"]
+    raid = plan["raids"][0]
+    raid.update(st=18, xt=3)
+    who = mkey(raid["seats"][-1]["k"])
+    plan["reasons"] = {who: {str(raid["size"]): "no seat in your roles"}, "somebody": {"10": "no free night left"}}
+    a = site.post_json(lead, "/raids/builder/save", {"week": week, "plan": plan}).json()
+    got = next(r for r in a["plan"]["raids"] if r["id"] == raid["id"])
+    ck = a["check"]["raids"][raid["id"]]
+    assert got["st"] == ck["start"] == 18 and got.get("xt", 0) == ck["xt"]
+    assert 0 <= ck["fit"] <= ck["best_fit"] <= ck["total"]
+    assert a["plan"]["reasons"] == {"somebody": {"10": "no free night left"}}, "who has a seat did not sit out"
+
+
 def test_a_broken_plan_from_the_browser_is_cleaned(site):
     week = week_of() + 1
     lead = site.client("lead")
@@ -149,17 +164,19 @@ def test_a_seat_without_an_answer_is_reminded_once_a_day_before(site):
     usual = parse_start(site.cfg.raid_start)
     start = when(week, raid["night"], raid.get("st"), usual, site.cfg.tz)
     site.db.x("DELETE FROM answers")
-    assert jobs.remind(site.db, site.cfg, at=start - 30 * 3600) == 0            # too early
-    told = jobs.remind(site.db, site.cfg, at=start - 12 * 3600)
-    mine = [n for n in site.bell("member", "answer")]
+    url = f"/raids?week={week}#r-{raid['id']}"
+
+    def notices(at):                                                            # other raids have their own days
+        jobs.remind(site.db, site.cfg, at=at)
+        return site.db.w1("SELECT COUNT(*) n FROM notifications WHERE url=?", (url,))["n"]
+    assert notices(start - 30 * 3600) == 0                                      # too early
+    told = notices(start - 12 * 3600)
+    mine = [n for n in site.bell("member", "answer") if n["url"] == url]
     had = site.guild.plan(week)["answers"].get(raid["id"], {}).get(seat["k"])
     assert told > 0 and (len(mine) == 1 or had), "told unless the game already has the answer"
-    assert jobs.remind(site.db, site.cfg, at=start - 11 * 3600) == 0            # once
-    url = f"/raids?week={week}#r-{raid['id']}"
-    n = site.db.w1("SELECT COUNT(*) n FROM notifications WHERE url=?", (url,))["n"]
+    assert notices(start - 11 * 3600) == told                                   # once
     site.db.x("DELETE FROM notifications WHERE url=? AND user_id=?", (url, site.uid("member")))
-    jobs.remind(site.db, site.cfg, at=start + 60)                               # not after the start
-    assert site.db.w1("SELECT COUNT(*) n FROM notifications WHERE url=?", (url,))["n"] == n - len(mine)
+    assert notices(start + 60) == told - len(mine)                              # not after the start
 
 
 def test_who_switched_a_kind_of_notice_off_gets_none(site):

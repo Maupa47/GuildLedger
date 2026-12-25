@@ -120,7 +120,7 @@ def builder(c: Ctx):
     cands = planner.candidates(g, week, c.cfg.tz, now())
     w = planner.weights(loads(draft["weights"], {}) if draft else {})
     first = first_day(week, c.cfg.tz)
-    data = {"week": week, "plan": plan, "cands": cands, "weights": w, "check": planner.check(plan, cands),
+    data = {"week": week, "plan": plan, "cands": cands, "weights": w, "check": planner.check(plan, cands, usual(c)[0]),
             "starts": planner.starts(plan, week, usual(c), c.cfg.tz), "usual": usual(c)[0], "raidNames": RAIDS,
             "days": [{"n": i + 1, "name": DAYS[i], "date": (first + dt.timedelta(days=i)).strftime("%d.%m.")} for i in range(7)],
             "sliders": [{"key": k, "label": lab, "min": lo, "max": hi, "help": h} for k, lab, lo, hi, h in planner.SLIDERS],
@@ -134,7 +134,7 @@ def builder(c: Ctx):
 def builder_propose(c: Ctx):
     week = _week(c)
     custom = c.form.get("weights") if isinstance(c.form.get("weights"), dict) else {}
-    plan = planner.propose(c.guild, week, c.cfg.tz, now(), custom, tries=c.fi("tries", 30, 0, 60), by=c.name)
+    plan = planner.propose(c.guild, week, c.cfg.tz, now(), custom, tries=c.fi("tries", 30, 0, 60), by=c.name, usual=usual(c))
     return _store_draft(c, week, plan, custom)
 
 
@@ -147,11 +147,12 @@ def builder_save(c: Ctx):
 
 def _store_draft(c: Ctx, week: int, plan: dict, custom: dict):
     plan = planner.clean_plan(plan, week)
+    cands = planner.candidates(c.guild, week, c.cfg.tz, now())
+    planner.settle(plan, cands, usual(c)[0])
     c.db.x("INSERT INTO plans(week, state, rev, at, by, plan, weights) VALUES(?, 'draft', 0, ?, ?, ?, ?) ON CONFLICT(week, state)"
            " DO UPDATE SET at=excluded.at, by=excluded.by, plan=excluded.plan, weights=excluded.weights",
            (week, now(), c.name, json.dumps(plan, separators=(",", ":")), json.dumps(planner.weights(custom))))
-    cands = planner.candidates(c.guild, week, c.cfg.tz, now())
-    return c.json({"plan": plan, "check": planner.check(plan, cands), "starts": planner.starts(plan, week, usual(c), c.cfg.tz)})
+    return c.json({"plan": plan, "check": planner.check(plan, cands, usual(c)[0]), "starts": planner.starts(plan, week, usual(c), c.cfg.tz)})
 
 
 @page("/raids/builder/publish", level=LEAD, methods=("POST",), switch="builder")

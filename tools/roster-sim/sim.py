@@ -53,7 +53,7 @@ def make_guild(n, rng, holiday=False):
     free = [p for p in players]
     rng.shuffle(free)
     for k in range(0, min(12, len(free) - 1), 2):      # six pairs of friends
-        free[k].buddy, free[k + 1].buddy = free[k + 1].id, free[k].id
+        free[k].buddies, free[k + 1].buddies = [free[k + 1].id], [free[k].id]
     return players
 
 
@@ -78,7 +78,7 @@ def measure(players, plan):
                 want += p.avail[r.night] == "W"
                 first += p.roles[0] == role
     m["classes_10"] = statistics.mean(len(r.classes) for r in plan[10]) if plan[10] else 0
-    m["under6_10"] = sum(len(r.classes) < 6 for r in plan[10])
+    m["few_classes_10"] = sum(len(r.classes) < CLASS_CUT for r in plan[10])
     m["want_share"] = want / seats if seats else 0
     m["first_role_share"] = first / seats if seats else 0
     raids = collections.Counter(len(p.placed) for p in players)
@@ -145,8 +145,8 @@ def two_weeks(n, runs, stay, seed=5000):
 
 
 def fixtures(out_dir, count=30, seed=7000):
-    """Made-up guilds as JSON for the Lua solver's tests (addon/tests/test_hub_raids.py): the players, and the
-    prototype's plain solve of each (plan and value)."""
+    """Made-up guilds as JSON for the Lua solver's tests (addon/tests/test_hub_raids.py): the players, and this
+    solver's weeks for them: the plain solve and the best of a few tries (plan, value and reasons)."""
     import os
     os.makedirs(out_dir, exist_ok=True)
     sizes = [40, 60, 60, 80, 100, 150]
@@ -154,17 +154,33 @@ def fixtures(out_dir, count=30, seed=7000):
         rng = random.Random(seed + i)
         n = sizes[i % len(sizes)]
         players = make_guild(n, rng, holiday=(i % 5 == 4))
-        name = {p.id: p.name for p in players}
-        plan = solve(players)
-        data = {
-            "players": [{"id": p.name, "cls": p.cls, "roles": p.roles, "lead": p.lead, "sizes": sorted(p.sizes),
-                         "max_nights": p.max_nights, "avail": "".join(p.avail), "ilvl": p.ilvl, "satout": p.satout,
-                         "buddy": name.get(p.buddy), "level": 60} for p in players],
-            "plan": [{"size": size, "gid": r.gid, "night": r.night + 1,
-                      "members": [[p.name, role] for p, role in r.members]}
-                     for size in (40, 20, 10) for r in plan[size]],
-            "value": plan_value(plan),
-        }
+        for p in players:       # what sign-ups say since: more friends, a style, a reserve lead, the time, the level
+            p.id = p.name
+            p.buddies = ["P%02d" % (b + 1) for b in p.buddies]
+        for p in players:
+            if rng.random() < 0.2:
+                p.buddies += [q.name for q in rng.sample(players, 2) if q is not p and q.name not in p.buddies][:3 - len(p.buddies)]
+            p.style = rng.choice(["C", "R", None])
+            p.reserve = not p.lead and rng.random() < 0.1
+            p.signed = 1_800_000_000 + rng.randrange(40) * 3600      # some at the same time
+            p.level = 60 if rng.random() < 0.95 else 59
+        if i % 6 == 5:          # a guild where nobody leads
+            for p in players:
+                p.lead = p.reserve = False
+        data = {"players": [{"id": p.id, "cls": p.cls, "roles": p.roles, "lead": p.lead, "reserve": p.reserve,
+                             "sizes": sorted(p.sizes), "max_nights": p.max_nights, "avail": "".join(p.avail),
+                             "ilvl": p.ilvl, "satout": p.satout, "buddies": p.buddies, "style": p.style,
+                             "signed": p.signed, "level": p.level} for p in players], "weeks": []}
+        for tries in (0, 3):
+            seed_rng(7)
+            plan = solve_best_of(players, tries=tries)
+            flat = [r for rosters in plan.values() for r in rosters]
+            data["weeks"].append({
+                "tries": tries, "value": plan_value(plan),
+                "plan": [{"size": r.size, "gid": r.gid, "night": r.night + 1,
+                          "members": [[p.name, role] for p, role in r.members]} for r in flat],
+                "reasons": {p.id: {str(size): why_not(p, size, flat) for size in sorted(p.sizes) if size not in p.placed}
+                            for p in players if p.sizes - set(p.placed)}})
         with open(os.path.join(out_dir, "guild-%02d.json" % i), "w") as f:
             json.dump(data, f)
     return count
