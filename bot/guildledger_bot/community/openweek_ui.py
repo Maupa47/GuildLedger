@@ -35,26 +35,7 @@ def reminder_view() -> dpy.ui.View:
     from .onboarding_ui import CodeButton
     view = dpy.ui.View(timeout=None)
     view.add_item(CodeButton())
-    view.add_item(StopButton())
     return view
-
-
-class StopButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:week:stop"):
-    def __init__(self):
-        super().__init__(dpy.ui.Button(label="Stop reminding me", style=dpy.ButtonStyle.secondary,
-                                       custom_id="gl:week:stop"))
-
-    @classmethod
-    async def from_custom_id(cls, interaction, item, match):  # noqa: ARG003
-        return cls()
-
-    async def callback(self, interaction: dpy.Interaction) -> None:
-        bot: LedgerBot = interaction.client  # type: ignore[assignment]
-        await interaction.response.defer(ephemeral=interaction.guild is not None, thinking=True)
-        await bot._db(bot._week.stop, interaction.user.id)
-        await interaction.followup.send("No more reminders. You can still link at any time: press **Get my link code**"
-                                        " above, or **Verify** on the server.",
-                                        ephemeral=interaction.guild is not None)
 
 
 # ------------------------------------------------------------------------------- the round
@@ -221,8 +202,8 @@ def register_week(bot: "LedgerBot", setup: app_commands.Group) -> None:
         c = await bot._db(bot._week.counts)
         ends = int(await bot.setting("week.ends", 0) or 0)
         await reply(inter, f"**Linking week:** {state}; end {ts(ends, 'F')}\n- linked: {c.linked}\n- not linked yet:"
-                           f" {c.waiting} ({c.reminded} got a private message, {c.blocked} do not take any,"
-                           f" {c.stopped} stopped them)\n- lost the old role: {c.taken}")
+                           f" {c.waiting} ({c.reminded} got a private message, {c.blocked} do not take"
+                           f" any)\n- lost the old role: {c.taken}")
 
     @week.command(name="end", description="Take the old role from everybody without a link, and close the website for them")
     @app_commands.describe(sure="True: do it now. Without it: only says how many it would be")
