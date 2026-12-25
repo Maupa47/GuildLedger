@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>Companion</h1><span class="grow"></span><a class="btn ghost" href="/officer">Back to Officers</a></div>
+<div class="grid g2">
+<section class="card"><h2>Connect my companion</h2>
+  <p>Website sign-ups, published raid weeks and seat answers reach the game through the companion on an officer's PC. One connected officer is enough for the whole guild.</p>
+  {% if mine %}<p>{% if mine.used %}<span class="chip ok">connected</span>{% else %}<span class="chip">not used yet</span>{% endif %} Key made {{ mine.created|ago }}, last used {{ mine.used|ago if mine.used else 'never yet' }}.</p>{% endif %}
+  <ol><li>Press the button and save the file <b>website.toml</b>.</li><li>Put it into the companion's folder, next to <b>config.toml</b>.</li><li>The companion's window says "connected to the website" within a few minutes.</li></ol>
+  <div class="note warn" style="margin:10px 0">{{ icon('alert') }}<div>The file holds your personal key: never send it to anyone.{% if mine %} A new key switches the old one off.{% endif %}</div></div>
+  <form method="post" class="row">{{ m.csrf_input() }}<button class="btn primary" name="act" value="make">{{ 'Get a new key file' if mine else 'Get my key file' }}</button>{% if mine %}<button class="btn ghost" name="act" value="revoke">Take my key back</button>{% endif %}</form></section>
+<section class="card"><h2>Waiting for the game</h2><p class="soft">Goes into the game when a connected officer logs in or types /reload. It leaves this list once a collector's upload shows that the game has it.</p>
+  <ul class="list"><li><span class="grow">Sign-ups</span>{% if on('signup_to_game') %}<b>{{ wait.signups }}</b>{% else %}<span class="chip">switched off</span>{% endif %}</li>
+  <li><span class="grow">Raid weeks</span>{% if on('plan_to_game') %}<b>{{ wait.plans }}</b>{% else %}<span class="chip">switched off</span>{% endif %}</li>
+  <li><span class="grow">Seat answers</span>{% if on('plan_to_game') %}<b>{{ wait.answers }}</b>{% else %}<span class="chip">switched off</span>{% endif %}</li></ul></section>
+{% if level >= ADMIN %}<section class="card" style="grid-column:1/-1"><h2>All keys</h2><ul class="list">{% for k in keys %}<li style="flex-wrap:wrap"><b>{{ k.name }}</b><small class="soft grow">made {{ k.created|ago }}, last used {{ k.used|ago if k.used else 'never yet' }}</small><form method="post">{{ m.csrf_input() }}<input type="hidden" name="uid" value="{{ k.user_id }}"><button class="btn sm ghost" name="act" value="revoke">Take back</button></form></li>{% else %}<li class="soft">Nobody has a key yet.</li>{% endfor %}</ul></section>{% endif %}
+</div>
+{% endblock %}

@@ -85,3 +85,28 @@ second Discord account).
 | W53 | Look and settings > Modern: Crafts search, Roster on the phone | the same behaviour in Modern, with rounded boxes |
 
 Result: (pending)
+
+## Round W5: from the website into the game (2026-12-25) — with the game; before 0.14.0 goes to CurseForge
+
+Needs: the pull request merged; your own companion running from the repository (`companion\start-companion.cmd`); the game;
+for W62 to W64 a second player, best one still on pack 0.13.0. Turn on errors first: `/console scriptErrors 1` or BugSack.
+
+| # | Do | Expect |
+|---|---|---|
+| W54 | PowerShell in the repository: `git pull`, `.\tools\deploy-web.ps1`, then `.\tools\install.ps1 -Copy`; restart the game completely | green lines; the site opens; the game loads without an error |
+| W55 | Website > **Officers** > **Companion** > **Get my key file**; put `website.toml` into the repository's `companion` folder; close the companion's window and start it again | the window says "connected to the website" within a minute; the Companion page says "last used" a moment ago |
+| W56 | Website > **Admin** > Switches: tick **Send website sign-ups into the game** and **Send website raid plans into the game**, Save | the Companion page shows numbers instead of "switched off" |
+| W57 | stay logged in to the game; on the website change your sign-up (another weekday) and Save; wait until the companion's window says "from the website: 1 sign-up(s) …" (up to 5 minutes); in the game type `/reload`, wait 2 minutes, open `/amazing` > **Raids** > **My sign-up** | the new weekday is there, and below "Changed on the website on …". Nothing appeared in chat. **If the old one still shows:** log out completely, log in, wait 2 minutes, look again, and tell which of the two worked |
+| W58 | in the game change the sign-up again and Save; `/reload`; wait 2 minutes | your in-game change stays; the line about the website is gone |
+| W59 | website > **Raids** > **Roster builder**, a coming week: propose or change it, **Publish**; wait for the companion's line; `/reload`; wait 2 minutes; `/amazing` > **Raids** > this week | the same raids, days and players as on the website |
+| W60 | the hub's **Calendar** after W59 | one entry for each raid, none twice; publish a change on the website and repeat: the entries change, no new ones |
+| W61 | website > **Raids**: answer "Can't make it" for your seat; companion's line, `/reload`, 2 minutes | the raid in the hub shows your answer |
+| W62 | a member without a companion (pack 0.14.0) changes their sign-up on the website; you do W57's `/reload` while they are online | their own hub shows it with "Changed on the website"; your Planning list says "from the website" |
+| W63 | a member still on pack 0.13.0 does the same | you see their new sign-up in Planning; their own hub still shows the old one and has no error |
+| W64 | two officers with a key: publish a week on the website, both `/reload` at about the same time | one calendar entry for each raid |
+| W65 | after a normal logout, wait for the companion's upload and 5 minutes; website > Officers > **Companion** | the entries that went into the game are no longer waiting |
+| W66 | PowerShell in the repository: `git status` | `Inbox.lua` is not listed, `website.toml` is not listed |
+| W67 | Companion page > **Take my key back**; wait 5 minutes | the companion's window says the website does not accept the key. Then get a new file for daily use |
+| W68 | BugSack | no new Lua error |
+
+Result: (pending)

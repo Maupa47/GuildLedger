@@ -158,7 +158,9 @@ Spec: `docs/dev/WEB_SPEC.md`. Checks: `docs/dev/checks/web.md`: W11, W17, W19 of
 
 | Open | Why | How it closes |
 |---|---|---|
-| Routes into the game and Discord (sign-ups, plans, wishes, Discord mirror, messages, raid channels) | not built: switches in `/admin`, off | `docs/dev/WEB_ROUND_BOT.md`, then `docs/dev/WEB_ROUND_ADDON.md` |
+| Route into the game (sign-ups, weeks, answers) | built 2026-12-25, never ran in the game: does `/reload` read a changed `Inbox.lua` again, or only a fresh login? Does an update through CurseForge put the empty file back (the companion then writes it again within 5 minutes)? | round W5 of `docs/dev/checks/web.md` |
+| Routes into Discord (mirror, messages, raid channels) | not built: switches in `/admin`, off | `docs/dev/WEB_ROUND_BOT.md` |
+| More rows from the game to the website (calendar, orders, bank requests, polls, bulletin) | not built | `docs/dev/WEB_ROUND_ADDON.md` A3 |
 | The website's planner against the hub's Propose | the website uses `tools/roster-sim/solver.py`, which does not know raid hours (`h`) or competitive/relaxed (`m`) | addon round, A4 |
 | Calendar button on Brave for Android | W14: `webcal://` opened nothing there. Two more ways were added (Google Calendar link, file download); neither could be tried here on a real phone | W27 |
 | Shapes of the real archive | Crafts crashed on the live site because the made-up guild had the wrong shapes for professions, chat streams and class words. The made-up guild now copies what the live site showed; tables the live test did not touch may still differ | W21 to W25; any error page: paste its address |

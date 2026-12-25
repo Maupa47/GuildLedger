@@ -205,6 +205,7 @@ Features\Raids\OrgPlan.lua
 Features\Raids\OrgEdit.lua
 Features\Raids\OrgPlanning.lua
 Features\Raids\OrgDraft.lua
+Features\Raids\OrgInbox.lua
 Features\Raids\OrgWeek.lua
 Features\Raids\NightLoot.lua
 Features\Raids\OrgNight.lua

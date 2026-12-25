@@ -454,8 +454,8 @@ local function buildMine(panel, E)
     function refresh()
         local cfg = Org.Cfg()
         local mine, key = record()
-        -- an officer changed it meanwhile: the form shows what counts now (admin, 2026-12-16)
-        if not E and mine and mine.x and form.at ~= mine.at then form = formOf(mine) end
+        -- an officer or the website changed it meanwhile: the form shows what counts now (admin, 2026-12-16)
+        if not E and mine and Org.FromElsewhere(mine) and form.at ~= mine.at then form = formOf(mine) end
         local held = E and key and Org.Roster()[key]
         local level = E and (held and held.level or cfg.seatLevel) or Org.MyLevel()
         local name = key and (key:match("^([^-]+)") or key) or "this character"

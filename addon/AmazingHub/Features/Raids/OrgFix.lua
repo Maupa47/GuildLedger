@@ -6,6 +6,7 @@
 --   member's own hub adopts it, says on "My sign-up" who changed it, and from then on sends the changed one. The newest
 --   wins: what the member saves afterwards counts (admin, 2026-12-16), and their Save takes `x` away.
 --   A member who was offline comes back with the old one: an officer who holds the change sends it again.
+--   A sign-up saved on the guild website (`web`; admin, 2026-12-25) reaches the member's hub the same way (OrgInbox.lua).
 --   Guests of other guilds are not changed here: their own client keeps their sign-up (Guest.lua).
 --   Screens: Planning's "Edit" and "Remove" (OrgPlanning.lua), the form (OrgPanel.lua). Data: Org.lua.
 ----------------------------------------------------------------------
@@ -37,6 +38,7 @@ local function adopt(key, rec)
     pcall(Org.Mirror, key, rec)
     if key == Org.MyKey() then Org.Spread(rec) end
 end
+Fix.Adopt = adopt   -- OrgInbox.lua: a sign-up saved on the website
 
 -- The sign-up held for a member whom an officer may change, or nil and why not.
 function Fix.Held(key)
@@ -95,7 +97,7 @@ function Fix.Take(env, sender)
             waiting[key] = nil   -- another officer sent it: ours stands down
             local rec = Org.Validate(e.r)
             local mine = db.mine[key]
-            if rec and rec.x and rec.at <= now() + Fix.AHEAD and (mine and (mine.at or 0) < rec.at
+            if rec and Org.FromElsewhere(rec) and rec.at <= now() + Fix.AHEAD and (mine and (mine.at or 0) < rec.at
                 or not mine and key == Org.MyKey())
                 and AmazingHub.IsOfficerByName and AmazingHub:IsOfficerByName(sender) then
                 Org.Store(key, rec, "own", short(key))
@@ -112,7 +114,7 @@ end
 function Fix.Heard(key, rec)
     local C, db = AmazingHub.Compat or {}, Org.DB()
     local held = db and db.signups[key]
-    if not (officer() and C.After and held and held.rec and held.rec.x and type(rec.at) == "number" and rec.at < held.rec.at) then
+    if not (officer() and C.After and held and Org.FromElsewhere(held.rec) and type(rec.at) == "number" and rec.at < held.rec.at) then
         return false
     end
     local r = resent[key] or { n = 0, at = -1e9 }
@@ -122,7 +124,7 @@ function Fix.Heard(key, rec)
         if not waiting[key] then return end
         waiting[key] = nil
         local e = Org.DB() and Org.DB().signups[key]
-        if not (e and e.rec and e.rec.x) then return end
+        if not (e and Org.FromElsewhere(e.rec)) then return end
         resent[key] = { n = r.n + 1, at = now() }
         send(key, e.rec, "BULK")
     end)

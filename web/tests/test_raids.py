@@ -39,7 +39,6 @@ def test_a_member_saves_changes_and_withdraws_the_sign_up(site):
     assert rec["r"] == "D" and rec["n"] == 7 and rec["w"][0] == "N" and "h" not in rec and "b" not in rec and "m" not in rec
     site.post(c, "/raids/signup", {"withdraw": "1"})
     assert site.guild.signups[me]["off"]
-    assert site.db.w1("SELECT COUNT(*) n FROM outbox")["n"] == 0       # nothing is sent to the game before the addon round
 
 
 def test_an_officer_may_enter_a_sign_up_for_somebody_a_member_may_not(site):
@@ -50,13 +49,6 @@ def test_an_officer_may_enter_a_sign_up_for_somebody_a_member_may_not(site):
     assert site.post(officer, "/raids/signup", {**FORM, "for": other["name"]}).status_code == 303
     su = site.guild.signups[other["member"]]
     assert su["src"] == "web" and su["rec"]["x"] and su["rec"]["r"] == "HD"
-
-
-def test_with_the_switch_on_a_sign_up_waits_for_the_game(site):
-    site.db.set("sw_signup_to_game", "1")
-    site.post(site.client("member"), "/raids/signup", FORM)
-    row = site.db.w1("SELECT kind, key FROM outbox")
-    assert (row["kind"], row["key"]) == ("signup", site.member_of("member"))
 
 
 def _my_seat(site, who):

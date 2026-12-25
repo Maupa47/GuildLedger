@@ -13,7 +13,8 @@ words; details after.
 - **Companion**: reads the addons' saved files on a collector's PC and uploads them. **The bot**: archive, Discord
   log channels and the community features (sign-up, links, roles, forums, loot and raid commands).
 - **The website**: `amazing-forever.com`, a second service on the bot's server (`web/`). It only reads the archive;
-  what it sends into the game or Discord waits behind switches for `docs/dev/WEB_ROUND_BOT.md` and `WEB_ROUND_ADDON.md`.
+  sign-ups and raid weeks go into the game through an officer's companion (`shared/schema.md` 10), each route behind a
+  switch; Discord waits for `docs/dev/WEB_ROUND_BOT.md`.
 - **Collector**: an officer whose PC runs the companion and whose GuildLedger has the collector role.
 
 ## Map
@@ -75,7 +76,8 @@ More: `README.md` (overview, settings files). What runs now and what is next: `S
    Lua, companion and bot; update `shared/schema.md` first.
 7. No network, file or OS access from Lua. No screen or memory reading, input injection or clientless bots anywhere.
 8. Tests use synthetic data. Never commit real chat, `config.toml`, databases, logs or webhook URLs; never log a
-   webhook URL or token. Never read `bot/config.toml` or `companion/config.toml`, nor a filled-in `web.toml`.
+   webhook URL or token. Never read `bot/config.toml` or `companion/config.toml`, nor a filled-in `web.toml` or `website.toml`. On the admin's PC
+   `addon/AmazingHub/Inbox.lua` can hold real names: never commit or paste it.
 9. The TOC order is the load order. A file goes into the `.toc` after the files it uses.
 
 ## Testing and releasing

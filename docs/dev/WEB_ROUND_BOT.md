@@ -26,7 +26,7 @@ Tables the bot touches (all exist, all empty):
 | `discord_presence` | replaces | `user_id, name, status ("online"/"idle"/"dnd"), activity, voice (channel name or NULL), at`. The website shows rows younger than 15 minutes |
 | `discord_channels` | replaces | `id, name, kind ("text"/"announcement"/"raid"), sort, writable 0/1, min_level` (3 = verified member, 5 = officer). For a raid channel the website must show it only to that raid's members: **add a column** `raid` (the plan's raid id) and filter in `pages/community.py` `discord()` |
 | `discord_messages` | inserts, trims | `id` (Discord message id), `channel_id, author_id, author, avatar, at, text, attachments` (JSON list of addresses). Keep the last 200 per channel |
-| `outbox` | takes | rows with `taken = 0`: `kind = "discord_post"`, `key` = channel id, `payload` = `{"user_id", "name", "text"}`; set `taken = 1` after posting. Kinds `signup` and `plan` are the addon round's |
+| `outbox` | takes | rows with `taken = 0`: `kind = "discord_post"`, `key` = channel id, `payload` = `{"user_id", "name", "text"}`; set `taken = 1` after posting. Its only kind: the way into the game needs no queue (`shared/schema.md` 10) |
 | `roles` | reads, may insert | `role = "guest"`, `note` = the guest's character: the website's own guest list (phase B5 makes the bot's `guests` table the one source) |
 
 ## Phases
@@ -76,8 +76,8 @@ Tables the bot touches (all exist, all empty):
   (`shared/schema.md` 4), stored in a spool folder the bot's ingest reads. The companion gets a mode `web`. Officers
   keep theirs; members may install the companion too, then their own sign-up, professions and orders arrive at their
   own logout. Size limits, a key per person (revocable in `/admin`), no listing of anything.
-- `GET /api/drop` with the same key hands a companion what waits for the game (`outbox` kinds `signup`, `plan`):
-  the addon round's way down.
+- Built 2026-12-25 with the addon round: `GET /api/drop` and the personal keys (`companion_keys`, `shared/schema.md` 10; for
+  officers only). The upload uses the same key.
 
 **B7. Small things**
 - Gallery import from one Discord channel the admin names (decision 14): pictures posted there are fetched and stored

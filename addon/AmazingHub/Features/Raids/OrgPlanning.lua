@@ -352,6 +352,7 @@ function AmazingHub:CreateOrgPlanning(frame)
             local style = Org.StyleOf(e.rec)
             if style then status = Org.STYLES[style] .. "; " .. status end
             if e.rec.x then status = status .. "; changed by " .. e.rec.x end
+            if e.rec.web then status = status .. "; from the website" end
             local vals = { e.name, "", e.cls, table.concat(roles, " > "), table.concat(sizes, ", "), tostring(e.rec.n), e.week, "", status }
             local cw = content.GetWidth and content:GetWidth()
             for col, fs in ipairs(r.cells) do

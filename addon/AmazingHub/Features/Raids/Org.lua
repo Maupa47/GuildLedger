@@ -124,7 +124,8 @@ local KNOWN = { v = true, at = true, ok = true, r = true, l = true, s = true, n 
     f = true,    -- f: first signed up (first come, first served; admin 2026-12-08)
     h = true,    -- h: the hours I can raid, "FFTT" server time, one window for all days (admin, 2026-12-15)
     m = true,    -- m: "C" competitive, "R" relaxed, "CR" either (admin, 2026-12-16); missing: did not say
-    x = true }   -- x: the officer who changed or removed this sign-up (admin, 2026-12-16; OrgFix.lua)
+    x = true,    -- x: the officer who changed or removed this sign-up (admin, 2026-12-16; OrgFix.lua)
+    web = true } -- web: saved on the guild website (admin, 2026-12-25; OrgInbox.lua)
 Org.FUTURE_MAX, Org.FUTURE_TEXT = 8, 60
 local function keepFuture(rec, out)
     local n = 0
@@ -166,7 +167,8 @@ function Org.Validate(rec)
     local function name(x)   -- an odd further name is dropped, the sign-up stays
         return type(x) == "string" and #x >= 2 and #x <= Org.NAME_MAX and not x:find("[%c|]") and x or nil
     end
-    if rec.off == true then return keepFuture(rec, { v = rec.v, at = rec.at, off = true, x = name(rec.x) }) end
+    if rec.off == true then return keepFuture(rec, { v = rec.v, at = rec.at, off = true, x = name(rec.x),
+        web = rec.web == true or nil }) end
     if rec.off ~= nil then return nil, "withdrawn" end
     local ok = rec.ok
     if ok == nil then ok = rec.at end
@@ -206,7 +208,7 @@ function Org.Validate(rec)
     local e = rec.e == true and not rec.l or nil
     local h = Org.HoursOf(rec.h) and rec.h or nil   -- odd hours are dropped: the guild's time counts instead
     return keepFuture(rec, { v = rec.v, at = rec.at, ok = ok, r = r, l = rec.l, e = e, s = rec.s, n = rec.n, w = rec.w, d = d, b = b,
-        b2 = name(rec.b2), b3 = name(rec.b3), f = f, h = h, x = name(rec.x),
+        b2 = name(rec.b2), b3 = name(rec.b3), f = f, h = h, x = name(rec.x), web = rec.web == true or nil,
         m = Org.STYLES[rec.m] and rec.m or nil })
 end
 
@@ -542,6 +544,10 @@ function Org.Store(key, rec, src, by)
     return fresh
 end
 
+-- Did this sign-up not come from the player's own Save in the game: an officer changed it (x), or it was saved on the
+-- website (web)? The player's hub then takes it over from an officer's relay (OrgFix.lua), and says so.
+function Org.FromElsewhere(rec) return type(rec) == "table" and (rec.x or rec.web) and true or false end
+
 -- When a sign-up was first made: kept through changes and "still right", new after a withdrawal. Sign-ups made
 -- before this was recorded count from their last save.
 function Org.SignedAt(rec) return rec and not rec.off and (rec.f or rec.at) or nil end
@@ -587,7 +593,7 @@ function Org.Save(fields)
         return nil, string.format("Sign-up opens at level %d. You are level %d.", cfg.minLevel, level)
     end
     local old = db.mine[key]
-    local clean, why = Org.Build(fields, key, old, old and old.x and Org.After(old) or serverNow())
+    local clean, why = Org.Build(fields, key, old, Org.FromElsewhere(old) and Org.After(old) or serverNow())
     if not clean then return nil, why end
     db.mine[key] = clean
     pcall(Org.Mirror, key, clean)
@@ -624,7 +630,7 @@ function Org.Withdraw()
     local db, key = Org.DB(), Org.MyKey()
     if not db or not key or not db.mine[key] then return nil end
     -- A field left out never clears a receiver's copy, so a withdrawal is a record of its own (ORG_AUDIT item 2).
-    local rec = { v = Org.VERSION, at = db.mine[key].x and Org.After(db.mine[key]) or serverNow(), off = true }
+    local rec = { v = Org.VERSION, at = Org.FromElsewhere(db.mine[key]) and Org.After(db.mine[key]) or serverNow(), off = true }
     db.mine[key] = rec
     pcall(Org.Mirror, key, rec)
     Org.Store(key, rec, "own", shortName(key))
@@ -651,12 +657,16 @@ function Org.StatusLine()
     if guest() then return guest().StatusLine() end
     local mine, key = Org.Mine()
     if not mine then return "Not signed up yet." end
-    local day = mine.x and Org.DateKey(mine.at)
+    local day = Org.FromElsewhere(mine) and Org.DateKey(mine.at)
     local when = day and string.format("%s.%s.", day:sub(7, 8), day:sub(5, 6))
     if mine.x and mine.off then
         return string.format("Officer %s removed your sign-up on %s Press Save to sign up again.", mine.x, when)
     elseif mine.x then
         return string.format("Officer %s changed your sign-up on %s If something is wrong, change it and press Save.", mine.x, when)
+    elseif mine.web and mine.off then
+        return string.format("Withdrawn on the website on %s Press Save to sign up again.", when)
+    elseif mine.web then
+        return string.format("Changed on the website on %s The newest counts: change it here or there.", when)
     end
     if mine.off then return "Withdrawn. Officers will not plan you until you save again." end
     local r = Org.DB().receipts[key]

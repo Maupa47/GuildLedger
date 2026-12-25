@@ -481,10 +481,13 @@ local function validNew(title, when, kind)
     return title, when
 end
 
-function Calendar:Create(title, when, size, note, kind, shareAlliance)
+-- `id`: only for an event several officers' clients may make at the same time (a raid published on the website,
+-- OrgPlan.lua): all of them make the same one.
+function Calendar:Create(title, when, size, note, kind, shareAlliance, id)
     title, when = validNew(title, when, kind)
     if not title then return end
     local e = newEvent(title, when, size, note, kind, shareAlliance)
+    e.id = id or e.id
     self:_Add(e)
     self:Refresh()
     return e
