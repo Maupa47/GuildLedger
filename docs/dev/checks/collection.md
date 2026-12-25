@@ -59,4 +59,5 @@ Result: (pending)
 | CP-3 | an officer presses the button | only they see a zip and the steps; `/collector list` shows them |
 | CP-4 | they unzip it and start `start-companion.cmd` | "… is connected" in the channel; the companion's window says "connected to the website" |
 
-Result: (pending)
+Result 2026-12-25: CP-1 passed; CP-3 passed with the admin's account (the package was taken back with `/collector remove`,
+because a new package replaces the website key the person had). Open: CP-2, CP-4.
