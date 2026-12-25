@@ -66,4 +66,23 @@ game open beside the browser for W31. Press Ctrl+F5 once on the first page, so t
 | W32 | Look and settings > **Modern**, Save; open Home and Roster; switch back if you like | Modern looks as before the change (flat, your colours), in the new centred layout |
 | W33 | on the phone: Home, Roster, Chat, Calendar, in Classic | readable without sideways scrolling; the bottom bar changes pages; "More" opens the whole menu with Chat in it |
 
+Result: the admin answered W20 to W33 on 2026-12-25 02:21 ("ill answered 20-33 and added 2 things in the end"), but the
+answers did not reach Claude (not in the chat, not in the repository): to be pasted. Named in the chat and changed in
+round W3: the emblem ("not really good", white around it), the profile picture off-centre in its button, the
+character's picture "really small", and boxes of two kinds (square and angled).
+
+## Round W3: emblem, pictures, one shape (2026-12-25) — run after `git pull` and `.\tools\deploy-web.ps1`
+
+Needs: the pull request merged; Ctrl+F5 once on the first page.
+
+| # | Do | Expect |
+|---|---|---|
+| W34 | PowerShell in the repository: `git pull`, then `.\tools\deploy-web.ps1` | green lines; the site opens, you are still signed in |
+| W35 | look at the emblem top left, on the public page (private window) and on the browser's tab | the flag alone: black cloth with two tails, gold border, white tree. No circle, no white around it |
+| W36 | look at your picture top right | it sits in the middle of its box, the box has angled corners, nothing is cut off at one side |
+| W37 | Roster > your character | your character stands large between the two gear columns, about as tall as the columns; head and feet are not cut off. If it is cut or still small: say which, and roughly by how much |
+| W38 | Classic: Home, Raids, Roster, Loot, Bank, Calendar, a character, Look and settings; open the menu under your picture, the search (Ctrl+K) and Roster > Columns | every button, tag, field, countdown box, item, seat, menu and pop-up has angled corners; no round and no plain square box is left. Name any you still find |
+| W39 | Look and settings > Modern, Save; Home and Roster | Modern is as before, with rounded boxes. Say so if Modern should get angled corners too |
+| W40 | on the phone, Classic: Home, a character, Raids | the same shapes; the character's picture stands above the gear, not cut off |
+
 Result: (pending)

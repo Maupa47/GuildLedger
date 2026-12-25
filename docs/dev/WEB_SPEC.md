@@ -122,6 +122,14 @@ copy is stale), yellow text on buttons, black sunk fields. Blizzard's font and f
 (decision 2026-12-25): one free look-alike font, Philosopher (OFL), for all Classic text, and the metal line, the red
 main button and the tabs drawn in CSS. Modern: IBM Plex Sans and Mono (the hub's).
 
+One shape in Classic (decision 2026-12-25): corners cut at 45 degrees. Boxes that are not one of the hub's pieces
+are listed once in `classic.css` ("one shape"): the corners are clipped and the line along each cut is a small
+gradient in the colour `--edge`, which is also the border's colour; a state changes `--edge`, `--k` (the cut's size)
+or `--fill`, never the border or the background picture. A new kind of box joins that list. A test fails on any
+rounded corner in `classic.css`. The emblem (`static/img/crest.svg`) is the flag alone, drawn by us; the app icons
+are rendered from it. A character's picture from Blizzard is a wide sheet with the figure small in its middle: the
+page shows it enlarged in a window between the gear columns (`parts.css` `.render`, `--doll-zoom`).
+
 Layout (`static/css/base.css` "frame"): every page sits in one block of at most `--frame` (1500px), centred; the top
 bar's content and the side menu belong to the block, not to the window. From 1180px the full side menu, from 900px
 icons only, below 900px the bottom bar of the phone view (a centred strip above 560px); the phone's own rules

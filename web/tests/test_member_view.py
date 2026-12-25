@@ -204,7 +204,46 @@ def test_every_page_sits_in_the_centred_block_and_classic_changes_classic_only(s
     page = site.client("member").get("/home").text
     assert '<div class="top-in">' in page and '<div class="frame">' in page
     assert page.index('class="frame"') < page.index('class="rail"') < page.index("<main")
-    for line in (STATIC / "css" / "classic.css").read_text(encoding="utf-8").splitlines():
-        for rule in re.findall(r"(?:^|})\s*([^{}@/][^{}]*)\{", line):
-            flat = re.sub(r"\([^()]*(?:\([^()]*\)[^()]*)*\)", "", rule)            # commas inside :is( ) and :not( ) are one selector
-            assert all(part.strip().startswith(':root[data-look="classic"]') for part in flat.split(",")), rule.strip()[:80]
+    css = re.sub(r"(?s)/\*.*?\*/", "", (STATIC / "css" / "classic.css").read_text(encoding="utf-8"))
+    css = re.sub(r"@media[^{]*\{", "", css)                                         # what is inside a media rule is checked like the rest
+    rules = re.findall(r"(?:^|[{}])\s*([^{}]+?)\s*\{", css)
+    assert len(rules) > 100
+    for rule in rules:
+        flat = rule
+        while re.search(r"\([^()]*\)", flat):                                       # commas inside :is( ), :where( ) and :not( ) are one selector
+            flat = re.sub(r"\([^()]*\)", "", flat)
+        assert all(part.strip().startswith(':root[data-look="classic"]') for part in flat.split(",")), rule.strip()[:80]
+
+
+# ---------------------------------------------------------------- round 3: emblem, pictures, one shape
+
+def test_the_emblem_is_the_flag_alone(site):
+    svg = (STATIC / "img" / "crest.svg").read_text(encoding="utf-8")
+    assert "<circle" not in svg and "<image" not in svg and "href=\"http" not in svg      # no ring, nothing fetched, our own drawing
+    box = [float(n) for n in re.search(r'viewBox="([^"]+)"', svg).group(1).split()]
+    assert box[2] < box[3]                                                         # a standing flag, not a round badge
+    page = site.client().get("/").text
+    assert 'class="hero-crest"' in page and 'width="112" height="160"' in page
+    for name, size in (("icon-192.png", 192), ("icon-512.png", 512)):
+        raw = (STATIC / "img" / name).read_bytes()
+        assert raw[:8] == b"\x89PNG\r\n\x1a\n" and int.from_bytes(raw[16:20], "big") == int.from_bytes(raw[20:24], "big") == size
+
+
+def test_the_profile_picture_fills_its_button_and_the_character_picture_is_enlarged():
+    base = (STATIC / "css" / "base.css").read_text(encoding="utf-8")
+    assert re.search(r"\.icon-btn \{[^}]*padding: 0;", base)                          # a button's own padding pushed the picture aside
+    parts = (STATIC / "css" / "parts.css").read_text(encoding="utf-8")
+    assert re.search(r"\.render img \{[^}]*height: calc\(var\(--doll-zoom, [\d.]+\) \* 100%\)", parts)
+    assert re.search(r"\.render \{[^}]*overflow: hidden", parts)
+
+
+def test_classic_has_one_shape():
+    css = (STATIC / "css" / "classic.css").read_text(encoding="utf-8")
+    assert set(re.findall(r"border-radius: ([^;}]+)", css)) <= {"0", "0 !important"}     # no rounded box in Classic
+    assert re.search(r"--radius: 0px; --radius-s: 0px;", css)
+    block = css[css.index(":where(.btn.primary"):css.index("clip-path")]
+    for box in (".btn.ghost", ".chip", "select", "textarea", ".search-btn", ".icon-btn", ".avatar", ".cd", ".badge", ".toast", ".menu", "dialog",
+                ".slot", ".seat", ".bankslot", ".cal", ".shot", ".note"):
+        assert re.search(re.escape(box) + r"[,\s:)]", block), box
+    for piece in ("piece-card.png", "piece-button.png", "piece-well.png", "piece-bar.png"):     # the hub's own cut pieces stay
+        assert piece in css

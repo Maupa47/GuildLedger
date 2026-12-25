@@ -56,11 +56,16 @@ body.landing main { max-width: 1240px; padding-top: 0; }
 .badge small { color: var(--label); font-size: .75rem; display: block; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .badge.gold { border-color: color-mix(in srgb, var(--gold) 60%, transparent); } .badge.gold .i { color: var(--gold); box-shadow: 0 0 12px color-mix(in srgb, var(--gold) 35%, transparent); }
 .badge.silver .i { color: #cfd6e2; } .badge.bronze .i { color: #c98a55; }
-.doll { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 340px) minmax(0, 1fr); gap: 14px; align-items: center; }
-.doll-col { display: grid; gap: 6px; } .doll-col.r .slot { text-align: right; border-left: 0; border-right: 3px solid var(--q, var(--line)); }
+.doll { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 340px) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+.doll-col { display: grid; gap: 6px; align-content: center; } .doll-col.r .slot { text-align: right; border-left: 0; border-right: 3px solid var(--q, var(--line)); }
 .slot { padding: 6px 10px; background: var(--well); border-left: 3px solid var(--q, var(--line)); border-radius: var(--radius-s); min-height: 46px; display: grid; align-content: center; }
 .slot small { display: block; color: var(--label-dim); font-size: .75rem; } .slot.empty-slot { opacity: .5; }
-.doll-mid { display: grid; justify-items: center; gap: 10px; } .doll-mid img { max-height: 460px; object-fit: contain; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .6)); }
+.doll-mid { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 10px; min-width: 0; }
+/* Blizzard's picture is a wide, mostly empty sheet with the character small in its middle (about half its height):
+   the sheet is shown larger than its window, so the character fills it. --doll-zoom = sheet height / window height. */
+.render { position: relative; width: calc(100% + 60px); margin: 0 -30px; height: 100%; min-height: 400px; overflow: hidden; pointer-events: none; }
+.render img { position: absolute; left: 50%; top: 50%; height: calc(var(--doll-zoom, 1.75) * 100%); width: auto; max-width: none;
+  transform: translate(-50%, -54%); filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .6)); }
 .doll-none { display: grid; justify-items: center; gap: 8px; padding: 40px 10px; text-align: center; color: var(--label-dim); }
 .doll-bottom { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
 @media (max-width: 759px) { .doll { grid-template-columns: 1fr 1fr; } .doll-mid { grid-column: 1 / -1; order: -1; } .doll-bottom { grid-template-columns: 1fr; } }
@@ -146,6 +151,7 @@ body.landing main { max-width: 1240px; padding-top: 0; }
 .lightbox { max-width: 96vw; width: auto; background: none; border: 0; box-shadow: none; } .lightbox figure { margin: 0; } .lightbox img { max-width: 96vw; max-height: 88vh; border-radius: var(--radius); display: block; }
 .lightbox figcaption { text-align: center; padding: 8px; color: #fff; }
 .podium { list-style: none; margin: 0; padding: 0; } .podium li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent); } .podium li:last-child { border: 0; }
+.podium .num, .podium li > small { white-space: nowrap; flex: none; } .podium .grow { min-width: 0; overflow-wrap: normal; overflow: hidden; text-overflow: ellipsis; }
 .podium .rank { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 600 .75rem var(--body); background: var(--well); color: var(--label); flex: none; }
 .podium .p1 .rank { background: var(--gold); color: var(--on-gold); } .podium .p2 .rank { background: #cfd6e2; color: #1c2230; } .podium .p3 .rank { background: #c98a55; color: #24140a; } .podium .p1 { font-size: 1.05rem; }
 .record h2 .i { vertical-align: -3px; }

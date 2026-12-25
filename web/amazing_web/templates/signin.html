@@ -2,7 +2,7 @@
 {% set title = "Sign in" %}
 {% block content %}
 <div class="card orn center" style="max-width:520px;margin:7vh auto;padding:34px 26px">
-  <img src="/static/img/crest.svg?v={{ static_v }}" width="96" height="96" alt="">
+  <img src="/static/img/crest.svg?v={{ static_v }}" width="67" height="96" alt="">
   <h1 style="margin-top:12px">Welcome back</h1>
   <p class="soft">The members' area opens with your Discord account. We only learn your Discord name and picture: no e-mail, no servers, no messages.</p>
   {% if discord %}<p><a class="btn discord" href="/auth/discord?next={{ next|urlencode }}">{{ icon('chat') }}Sign in with Discord</a></p>
