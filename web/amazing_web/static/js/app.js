@@ -77,6 +77,45 @@
     });
   }
 
+  // ---- a page's own search field shows what it would find while one types (data-suggest = which page)
+  function suggest() {
+    for (const input of $$("input[data-suggest]")) {
+      const list = input.parentElement.querySelector(".pick-list");
+      if (!list) continue;
+      let at = -1, seq = 0, timer;
+      const items = () => $$("li", list);
+      const mark = () => items().forEach((li, i) => li.classList.toggle("on", i === at));
+      const close = () => { list.hidden = true; at = -1; mark(); };
+      const load = () => {
+        const mine = ++seq, q = input.value.trim();
+        if (q.length < 2) { close(); return; }
+        const stream = input.form && input.form.elements.stream ? input.form.elements.stream.value : "";
+        fetch("/api/suggest?in=" + encodeURIComponent(input.dataset.suggest) + "&q=" + encodeURIComponent(q) + (stream ? "&stream=" + encodeURIComponent(stream) : ""))
+          .then(r => r.ok ? r.json() : []).then(rows => {
+            if (mine !== seq) return;
+            list.replaceChildren(...rows.map(r => {
+              const li = document.createElement("li"), a = document.createElement("a"), span = document.createElement("span"), small = document.createElement("small");
+              a.href = r.url; span.textContent = r.title; if (r.cls) span.className = r.cls;
+              small.textContent = r.ts ? new Date(r.ts * 1000).toLocaleString(undefined, FMT.s) : r.note || "";   // a time in the visitor's own clock, as everywhere
+              small.className = "dim"; a.append(span, small); li.append(a); return li;
+            }));
+            at = -1; list.hidden = !rows.length;
+          }).catch(() => {});
+      };
+      input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(load, 140); });
+      input.addEventListener("focus", () => { if (list.children.length && input.value.trim().length >= 2) list.hidden = false; });
+      input.addEventListener("keydown", e => {
+        if (list.hidden) return;
+        const n = items().length;
+        if (e.key === "ArrowDown") { e.preventDefault(); at = (at + 1) % n; mark(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); at = (at - 1 + n) % n; mark(); }
+        else if (e.key === "Enter" && at >= 0) { e.preventDefault(); items()[at].querySelector("a").click(); }
+        else if (e.key === "Escape") { e.preventDefault(); close(); }
+      });
+      document.addEventListener("click", e => { if (!input.parentElement.contains(e.target)) close(); });
+    }
+  }
+
   // ---- the search palette
   function palette() {
     const dlg = $("#palette");
@@ -146,7 +185,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    times(); countdowns(); menus(); palette(); pulse(); lightbox(); lookSwitch();
+    times(); countdowns(); menus(); palette(); suggest(); pulse(); lightbox(); lookSwitch();
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
   });
 })();

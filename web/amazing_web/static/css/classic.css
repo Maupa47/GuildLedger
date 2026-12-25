@@ -1,13 +1,14 @@
 /* The Classic look, as the hub draws it in game (addon/AmazingHub/UI/Style/StyleForever.lua, StyleKit.lua):
-   a dark parchment page in a bronze frame, leather bars, containers with corners cut at 45 degrees, yellow text on
-   buttons, a red main button, black input fields. The parchment, the leather and the cut-corner pieces are the
-   hub's own art (img/classic/*.png, copied by tools/web-art.py). Blizzard's frame art and font stay in the game:
-   the metal line, the red button and the tabs are drawn here to match, and the font is a free look-alike.
-   Everything is scoped to the look, so Modern is untouched. */
+   a dark parchment page in a bronze frame, leather bars, yellow text on buttons, a red main button, black fields.
+   One shape for everything: corners cut at 45 degrees, as the hub's boxes have them. The parchment, the leather and
+   the cut-corner pieces of cards, wells, bars and plain buttons are the hub's own art (img/classic/*.png, copied by
+   tools/web-art.py); every other box gets the same cut from the "one shape" block below. Blizzard's frame art and
+   font stay in the game: the metal line, the red button and the tabs are drawn here to match, and the font is a
+   free look-alike. Everything is scoped to the look, so Modern is untouched. */
 :root[data-look="classic"] {
-  --radius: 2px; --radius-s: 2px; --bronze: #8c7143; --bronze-lo: #5c4a2e; --bronze-hi: #c8a55a; --ink: #0b0907;
+  --radius: 0px; --radius-s: 0px; --bronze: #8c7143; --bronze-lo: #5c4a2e; --bronze-hi: #c8a55a; --ink: #0b0907;
   --card-bg: none; --leather: linear-gradient(rgba(10, 7, 4, .42), rgba(10, 7, 4, .6)), url("../img/classic/leather.png");
-  --page: url("../img/classic/parchment.png");
+  --page: url("../img/classic/parchment.png"); --stuck: #30271e; --stuck-head: #251e17;
   scrollbar-color: var(--bronze-lo) #0d0b09;
 }
 :root[data-look="classic"] body { background: #0c0a08 var(--texture); }
@@ -38,8 +39,7 @@
 @media (max-width: 1179px) { :root[data-look="classic"] .rail a { padding: 4px 0; } }
 @media (max-width: 899px) { :root[data-look="classic"] .rail.open { background: #14100c var(--page); } :root[data-look="classic"] .rail.open a { padding: 5px 8px; }
   :root[data-look="classic"] .tabbar { background: var(--leather); backdrop-filter: none; border-top: 1px solid var(--bronze); border-color: var(--bronze); } }
-:root[data-look="classic"] .search-btn { border-radius: 3px; background: var(--ink); border: 1px solid #000; box-shadow: inset 0 0 0 1px var(--bronze-lo), inset 0 2px 5px rgba(0, 0, 0, .8); }
-:root[data-look="classic"] .icon-btn { border-radius: 3px; } :root[data-look="classic"] .icon-btn:hover { background: rgba(0, 0, 0, .3); border-color: var(--bronze-lo); }
+@media (min-width: 561px) and (max-width: 899px) { :root[data-look="classic"] .tabbar { height: 64px; border: 8px solid transparent; border-image: url("../img/classic/piece-card.png") 12 fill / 8px / 0 round; background: none; box-shadow: none; } }
 
 /* ---- containers: the hub's pieces, corners cut ---- */
 :root[data-look="classic"] .card { background: none; border: 12px solid transparent; border-image: url("../img/classic/piece-card.png") 12 fill / 12px / 0 round;
@@ -58,7 +58,33 @@
 :root[data-look="classic"] .card > h2:first-of-type, :root[data-look="classic"] .card-head h2 { color: var(--text); font-size: 1.04rem; letter-spacing: .03em; text-shadow: 0 1px 0 #000; }
 :root[data-look="classic"] .card-head h2 { border: 0; margin: 0; padding: 0; }
 :root[data-look="classic"] .card-head a { color: var(--gold); text-shadow: 0 1px 0 #000; }
-:root[data-look="classic"] .char-head, :root[data-look="classic"] .item-head, :root[data-look="classic"] .slide { border-color: var(--bronze-lo); box-shadow: inset 0 0 0 1px #120d08, 0 0 0 1px #120d08; }
+
+/* ---- one shape: every box that is not one of the hub's pieces gets the same cut corners ----
+   The corners are clipped; the 1px line along each cut is a small gradient in that corner, in the colour --edge,
+   which is also the border's colour. --k = the cut's size, --fill = a picture or gradient behind the box (the
+   plain colour stays `background-color`). Left and right borders may differ (--edge-l, --edge-r: quality and class
+   bars). Shape and edge are !important because the base styles set them per state in many places; a state
+   changes --edge, --k or --fill here instead. An outer glow would be clipped: states use the edge. */
+:root[data-look="classic"] :where(.btn.primary, .btn.ghost, .btn.danger, .btn.discord, .chip, kbd, .dot,
+    input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=hidden], .palette input), select, textarea,
+    .seg, .search-btn, .icon-btn, .avatar, .cd, .feed-ico, .podium .rank, .badge, .note, .toast, .menu, .pick-list, dialog:not(.lightbox),
+    .stats-row, .classbar, .char-head, .item-head, .slide, .slot, .bankslot, .seat, .b-chip, .b-picked, .dategrid label, .cal, .cal-item,
+    .linkcard, .shot, .yt, .poll-opt, .lookcard span, .tintbox, pre.raw) {
+  --k: 6px; --edge: var(--line);
+  border-radius: 0 !important; box-shadow: none;
+  border-color: var(--edge) !important; border-left-color: var(--edge-l, var(--edge)) !important; border-right-color: var(--edge-r, var(--edge)) !important;
+  clip-path: polygon(var(--k) 0, calc(100% - var(--k)) 0, 100% var(--k), 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, var(--k) 100%, 0 calc(100% - var(--k)), 0 var(--k));
+  background-image: linear-gradient(135deg, var(--edge) calc(var(--k) * .7071 + 1px), transparent 0), linear-gradient(225deg, var(--edge) calc(var(--k) * .7071 + 1px), transparent 0),
+    linear-gradient(315deg, var(--edge) calc(var(--k) * .7071 + 1px), transparent 0), linear-gradient(45deg, var(--edge) calc(var(--k) * .7071 + 1px), transparent 0), var(--fill, none) !important;
+  background-size: calc(var(--k) + 2px) calc(var(--k) + 2px), calc(var(--k) + 2px) calc(var(--k) + 2px), calc(var(--k) + 2px) calc(var(--k) + 2px), calc(var(--k) + 2px) calc(var(--k) + 2px), 100% 100% !important;
+  background-position: 0 0, 100% 0, 100% 100%, 0 100%, 0 0 !important; background-repeat: no-repeat !important; background-origin: border-box !important;
+}
+:root[data-look="classic"] :focus-visible { outline-offset: -2px; border-radius: 0; }
+/* sizes of the cut */
+:root[data-look="classic"] :is(.chip, .seat, .b-chip, .bankslot, .dot) { --k: 4px; } :root[data-look="classic"] :is(kbd, .cal-item) { --k: 3px; }
+:root[data-look="classic"] :is(.cd, .feed-ico, .podium .rank, .seg, .classbar, .btn.sm, .avatar.s) { --k: 5px; }
+:root[data-look="classic"] :is(.menu, .pick-list, .toast, .badge, .lookcard span) { --k: 8px; }
+:root[data-look="classic"] :is(.char-head, .item-head, .slide, .stats-row, .cal, .shot, .b-picked, dialog:not(.lightbox), .avatar.l) { --k: 12px; }
 
 /* ---- buttons: yellow text on a cut piece; the main one red, as the game's ---- */
 :root[data-look="classic"] .btn { border: 8px solid transparent; border-image: url("../img/classic/piece-button.png") 8 fill / 8px / 0 round; background: none; color: var(--gold);
@@ -67,55 +93,85 @@
 :root[data-look="classic"] .btn:active { border-image-source: url("../img/classic/piece-button-pressed.png"); transform: none; }
 :root[data-look="classic"] .btn[disabled], :root[data-look="classic"] .btn.off { border-image-source: url("../img/classic/piece-button-disabled.png"); color: var(--disabled); opacity: 1; }
 :root[data-look="classic"] .btn.sm { padding: 0 3px; }
-:root[data-look="classic"] .btn.primary { border: 1px solid #1c0705; border-image: none; border-radius: 3px; padding: 0 16px; color: var(--gold); font-weight: 700;
-  background: linear-gradient(180deg, #a8261a 0%, #84160d 46%, #690e08 54%, #4f0a05 100%); text-shadow: 0 1px 1px #000;
-  box-shadow: inset 0 0 0 1px #c89a44, inset 0 2px 0 1px rgba(255, 190, 150, .22), 0 1px 3px rgba(0, 0, 0, .6); }
-:root[data-look="classic"] .btn.primary:hover { filter: brightness(1.2); color: #fff3b0; }
+:root[data-look="classic"] :is(.btn.primary, .btn.ghost, .btn.danger, .btn.discord) { border: 1px solid; border-image: none; padding: 0 16px; }
+:root[data-look="classic"] :is(.btn.primary, .btn.ghost, .btn.danger, .btn.discord).sm { padding: 0 11px; }
+:root[data-look="classic"] :is(.btn.primary, .btn.ghost, .btn.danger, .btn.discord):is([disabled], .off) { opacity: .5; }
+:root[data-look="classic"] .btn.primary { --edge: #c89a44; --fill: linear-gradient(180deg, #a8261a 0%, #84160d 46%, #690e08 54%, #4f0a05 100%);
+  background-color: #690e08; color: var(--gold); font-weight: 700; text-shadow: 0 1px 1px #000; }
+:root[data-look="classic"] .btn.primary:hover { filter: brightness(1.2); color: #fff3b0; --edge: #f3dc8a; }
 :root[data-look="classic"] .btn.primary:active { filter: brightness(.85); }
-:root[data-look="classic"] .btn.primary.sm { padding: 0 11px; }
-:root[data-look="classic"] .btn.ghost, :root[data-look="classic"] .btn.danger { border: 1px solid var(--bronze-lo); border-image: none; border-radius: 2px; padding: 0 15px; background: rgba(0, 0, 0, .2); color: var(--text-soft); }
-:root[data-look="classic"] .btn.ghost:hover { border-color: var(--gold); color: var(--text); }
-:root[data-look="classic"] .btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, #000); }
-:root[data-look="classic"] .btn.ghost.sm, :root[data-look="classic"] .btn.danger.sm { padding: 0 10px; }
-:root[data-look="classic"] .btn.discord { border: 1px solid #3c45b8; border-image: none; border-radius: 3px; padding: 0 22px; background: #5865f2; color: #fff; text-shadow: none; font-weight: 700; }
+:root[data-look="classic"] .btn.ghost { background-color: rgba(0, 0, 0, .2); color: var(--text-soft); }
+:root[data-look="classic"] .btn.ghost:hover { --edge: var(--gold); color: var(--text); background-color: rgba(0, 0, 0, .3); }
+:root[data-look="classic"] .btn.danger { --edge: color-mix(in srgb, var(--danger) 55%, #000); background-color: rgba(0, 0, 0, .2); color: var(--danger); }
+:root[data-look="classic"] .btn.danger:hover { --edge: var(--danger); background-color: rgba(0, 0, 0, .3); }
+:root[data-look="classic"] .btn.discord { --edge: #7983f5; background-color: #5865f2; color: #fff; text-shadow: none; font-weight: 700; padding: 0 22px; }
 
 /* ---- fields: black, sunk into the page ---- */
-:root[data-look="classic"] :is(input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=hidden]), select, textarea) {
-  background-color: var(--ink); border: 1px solid #000; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--bronze-lo), inset 0 2px 5px rgba(0, 0, 0, .8); }
-:root[data-look="classic"] :is(input, select, textarea):focus { border-color: #000; box-shadow: inset 0 0 0 1px var(--gold), 0 0 0 3px rgba(255, 209, 0, .16); }
-:root[data-look="classic"] .palette input { box-shadow: none; border: 0; border-bottom: 1px solid var(--bronze-lo); background: none; border-radius: 0; }
-:root[data-look="classic"] .seg { background: var(--ink); border-color: var(--bronze-lo); }
+:root[data-look="classic"] :is(input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=hidden]), select, textarea) { background-color: var(--ink); }
+:root[data-look="classic"] :is(input, select, textarea):focus { --edge: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+:root[data-look="classic"] .palette input { box-shadow: none; border: 0; border-bottom: 1px solid var(--bronze-lo); background: none; }
+:root[data-look="classic"] .search-btn { background-color: var(--ink); } :root[data-look="classic"] .search-btn:hover { --edge: var(--bronze); color: var(--text); }
+:root[data-look="classic"] .icon-btn { --edge: transparent; } :root[data-look="classic"] .icon-btn:hover { --edge: var(--line); background-color: rgba(0, 0, 0, .3); }
+:root[data-look="classic"] .dot { --edge: transparent; }
+:root[data-look="classic"] .seg { background-color: var(--ink); }
 :root[data-look="classic"] .seg input:checked + span { background: linear-gradient(180deg, #ffe04d, #d9b200); font-weight: 700; }
 :root[data-look="classic"] .seg.state input:checked + span.W { background: var(--want); } :root[data-look="classic"] .seg.state input:checked + span.C { background: var(--can); }
 :root[data-look="classic"] .seg.state input:checked + span.B { background: var(--backup); } :root[data-look="classic"] .seg.state input:checked + span.N { background: var(--no); }
 
-/* ---- tabs: the game's, on top of the page ---- */
+/* ---- tabs: the game's, on top of the page; the two upper corners cut ---- */
 :root[data-look="classic"] .tabs { gap: 3px; padding: 0 6px; border-bottom: 1px solid var(--bronze-lo); }
-:root[data-look="classic"] .tabs a { border: 1px solid var(--bronze-lo); border-bottom: 0; border-radius: 7px 7px 0 0; background: var(--leather); color: var(--label);
-  padding: 8px 18px; margin-bottom: 0; font-weight: 400; }
+:root[data-look="classic"] .tabs a { --k: 7px; --edge: var(--bronze-lo); --tab: var(--leather); border: 1px solid var(--edge); border-bottom: 0; border-radius: 0; color: var(--label);
+  padding: 8px 18px; margin-bottom: 0; font-weight: 400;
+  clip-path: polygon(var(--k) 0, calc(100% - var(--k)) 0, 100% var(--k), 100% 100%, 0 100%, 0 var(--k));
+  background: linear-gradient(135deg, var(--edge) calc(var(--k) * .7071 + 1px), transparent 0) 0 0 / calc(var(--k) + 2px) calc(var(--k) + 2px) no-repeat border-box,
+    linear-gradient(225deg, var(--edge) calc(var(--k) * .7071 + 1px), transparent 0) 100% 0 / calc(var(--k) + 2px) calc(var(--k) + 2px) no-repeat border-box, var(--tab); }
 :root[data-look="classic"] .tabs a:hover { color: var(--text); }
-:root[data-look="classic"] .tabs a[aria-current] { color: #fff; border-color: var(--bronze); background: linear-gradient(rgba(255, 244, 219, .07), rgba(255, 244, 219, .02)), var(--page);
-  box-shadow: 0 1px 0 #2e251c; }
+:root[data-look="classic"] .tabs a[aria-current] { color: #fff; --edge: var(--bronze); --tab: linear-gradient(rgba(255, 244, 219, .09), rgba(255, 244, 219, .03)), var(--page); }
 
 /* ---- lists and tables ---- */
 :root[data-look="classic"] .tbl th { background: rgba(0, 0, 0, .22); letter-spacing: .09em; border-bottom: 1px solid var(--bronze-lo); font-weight: 400; }
 :root[data-look="classic"] .tbl tbody tr:nth-child(even) { background: rgba(255, 244, 219, .028); }
 :root[data-look="classic"] .tbl tbody tr:hover { background: linear-gradient(90deg, transparent, rgba(255, 209, 0, .1) 18%, rgba(255, 209, 0, .1) 82%, transparent); }
+@media (max-width: 759px) { :root[data-look="classic"] .tbl.keep th:first-child { background: var(--stuck-head); } }
 :root[data-look="classic"] .tbl tr.me { background: linear-gradient(90deg, transparent, rgba(255, 209, 0, .13) 12%, rgba(255, 209, 0, .13) 88%, transparent); }
-:root[data-look="classic"] .chip { border-radius: 2px; background: rgba(0, 0, 0, .34); border-color: var(--bronze-lo); }
-:root[data-look="classic"] .bar { background: var(--ink); border-color: #000; box-shadow: 0 0 0 1px var(--bronze-lo); border-radius: 1px; height: 10px; }
+:root[data-look="classic"] .chip { background-color: rgba(0, 0, 0, .34); }
+:root[data-look="classic"] .chip.ok { --edge: color-mix(in srgb, var(--ok) 45%, transparent); } :root[data-look="classic"] .chip.warn { --edge: color-mix(in srgb, var(--warn) 45%, transparent); }
+:root[data-look="classic"] .chip.bad { --edge: color-mix(in srgb, var(--danger) 45%, transparent); } :root[data-look="classic"] .chip.gold { --edge: color-mix(in srgb, var(--gold) 45%, transparent); }
+:root[data-look="classic"] .chip.info { --edge: color-mix(in srgb, var(--info) 45%, transparent); }
+:root[data-look="classic"] .bar { background: var(--ink); border-color: #000; box-shadow: 0 0 0 1px var(--bronze-lo); border-radius: 0; height: 10px; }
 :root[data-look="classic"] .bar > i { border-radius: 0; background: linear-gradient(180deg, #ffe56b, #ffd100 45%, #b38f00); }
-:root[data-look="classic"] .cd, :root[data-look="classic"] .feed-ico, :root[data-look="classic"] .avatar { background: var(--ink); border-color: var(--bronze-lo); }
-:root[data-look="classic"] .feed-ico, :root[data-look="classic"] .avatar { border-radius: 3px; }
-:root[data-look="classic"] .note { border-radius: 2px; background-color: rgba(0, 0, 0, .28); }
+:root[data-look="classic"] :is(.cd, .feed-ico, .avatar, .podium .rank) { background-color: var(--ink); }
+:root[data-look="classic"] .avatar { --edge: var(--line-hi); } :root[data-look="classic"] .avatar.l { --edge: var(--cc, var(--line-hi)); }
+:root[data-look="classic"] .icon-btn > .avatar { width: 36px; height: 36px; }
+:root[data-look="classic"] .podium .p1 .rank { background-color: var(--gold); } :root[data-look="classic"] .podium .p2 .rank { background-color: #cfd6e2; } :root[data-look="classic"] .podium .p3 .rank { background-color: #c98a55; }
+:root[data-look="classic"] .podium .rank { border: 1px solid; --edge: transparent; }
+:root[data-look="classic"] .note { --edge: color-mix(in srgb, var(--info) 40%, transparent); background-color: rgba(0, 0, 0, .28); } :root[data-look="classic"] .note.warn { --edge: color-mix(in srgb, var(--warn) 45%, transparent); }
+:root[data-look="classic"] .badge { background-color: rgba(0, 0, 0, .3); padding-right: 16px; } :root[data-look="classic"] .badge.gold { --edge: color-mix(in srgb, var(--gold) 60%, transparent); }
+:root[data-look="classic"] .badge .i { border-radius: 0; box-shadow: none; }
+:root[data-look="classic"] .char-head { --fill: linear-gradient(100deg, color-mix(in srgb, var(--cc, var(--gold)) 18%, var(--panel)), var(--panel) 60%); }
+:root[data-look="classic"] .item-head { --edge-l: var(--q); --fill: linear-gradient(100deg, color-mix(in srgb, var(--q) 14%, var(--panel)), var(--panel) 55%); }
+:root[data-look="classic"] .slide { --fill: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--gold) 16%, var(--panel)), var(--panel) 60%); }
+:root[data-look="classic"] .slide.s2 { --fill: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--danger) 16%, var(--panel)), var(--panel) 60%); }
+:root[data-look="classic"] .slide.s3 { --fill: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--info) 18%, var(--panel)), var(--panel) 60%); }
+:root[data-look="classic"] .slide.s4 { --fill: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--epic) 16%, var(--panel)), var(--panel) 60%); }
+:root[data-look="classic"] .slot { border-style: solid; border-width: 1px 1px 1px 3px; --edge-l: var(--q, var(--line)); }
+:root[data-look="classic"] .doll-col.r .slot { border-width: 1px 3px 1px 1px; --edge-l: var(--edge); --edge-r: var(--q, var(--line)); }
+:root[data-look="classic"] :is(.seat, .b-chip) { --edge-l: var(--cc, var(--line-hi)); } :root[data-look="classic"] :is(.seat, .b-chip):hover { --edge: var(--gold); }
+:root[data-look="classic"] .seat.me { --edge: var(--gold); background-color: color-mix(in srgb, var(--gold) 12%, var(--well)); }
+:root[data-look="classic"] .b-chip.av-B { --edge: var(--backup); } :root[data-look="classic"] .b-chip.av-N { --edge: var(--no); } :root[data-look="classic"] .b-chip.picked { --edge: var(--gold); outline: 0; }
+:root[data-look="classic"] .bankslot { --edge-l: var(--q, var(--line)); } :root[data-look="classic"] .bankslot:hover { --edge: var(--gold); }
+:root[data-look="classic"] .b-picked { --edge: var(--gold); } :root[data-look="classic"] .dategrid label.set { --edge: currentColor; }
+:root[data-look="classic"] .cal-item { --edge: transparent; --edge-l: var(--info); } :root[data-look="classic"] .cal-item.k-raid { --edge-l: var(--danger); } :root[data-look="classic"] .cal-item.mine { --edge-l: var(--gold); }
+:root[data-look="classic"] .linkcard:hover, :root[data-look="classic"] .poll-opt.mine, :root[data-look="classic"] .lookcard input:checked + span { --edge: var(--gold); }
+:root[data-look="classic"] .lookcard input:checked + span { background-color: color-mix(in srgb, var(--gold) 8%, var(--well)); }
+:root[data-look="classic"] .shot a.yt { --edge: transparent; --k: 0px; } :root[data-look="classic"] :is(.weekdots i, .role, .like, .lookcard i, .prose code, .menu a, .menu button, .palette li a, .pick-list button, .pick-list a) { border-radius: 0; }
 :root[data-look="classic"] hr { background: linear-gradient(90deg, transparent, var(--bronze), transparent); }
 :root[data-look="classic"] .stat b { font-weight: 700; text-shadow: 0 1px 0 #000; }
 
-/* ---- what floats above the page: the game's tooltip frame ---- */
-:root[data-look="classic"] :is(dialog:not(.lightbox), .menu, .pick-list, .toast) { background: rgba(12, 9, 6, .97); border: 1px solid #120d08; border-radius: 5px;
-  box-shadow: 0 0 0 1px var(--bronze), 0 0 0 2px #120d08, var(--shadow); }
-:root[data-look="classic"] .toast { border-radius: 4px; box-shadow: 0 0 0 1px var(--ok), 0 0 0 2px #120d08, var(--shadow); }
-:root[data-look="classic"] .toast.warn { box-shadow: 0 0 0 1px var(--warn), 0 0 0 2px #120d08, var(--shadow); } :root[data-look="classic"] .toast.bad { box-shadow: 0 0 0 1px var(--danger), 0 0 0 2px #120d08, var(--shadow); }
-:root[data-look="classic"] .menu a:hover, :root[data-look="classic"] .menu button:hover, :root[data-look="classic"] .palette li.on a, :root[data-look="classic"] .palette li a:hover {
+/* ---- what floats above the page ---- */
+:root[data-look="classic"] :is(dialog:not(.lightbox), .menu, .pick-list, .toast) { background-color: rgba(12, 9, 6, .97); --edge: var(--bronze); }
+:root[data-look="classic"] ul.pick-list:not([hidden]) { background-color: #0c0906; }      /* a list over a page full of names: nothing shines through */
+:root[data-look="classic"] .toast { --edge: var(--ok); padding: 11px 22px; } :root[data-look="classic"] .toast.warn { --edge: var(--warn); } :root[data-look="classic"] .toast.bad { --edge: var(--danger); }
+:root[data-look="classic"] .menu a:hover, :root[data-look="classic"] .menu button:hover, :root[data-look="classic"] .palette li.on a, :root[data-look="classic"] .palette li a:hover, :root[data-look="classic"] .pick-list a:hover, :root[data-look="classic"] .pick-list li.on a {
   background: linear-gradient(90deg, rgba(255, 209, 0, .16), transparent); box-shadow: none; }
 :root[data-look="classic"] dialog > .card, :root[data-look="classic"] dialog > form.card { border: 0; border-image: none; padding: 16px 18px; }

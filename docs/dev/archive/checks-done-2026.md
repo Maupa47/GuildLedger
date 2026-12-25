@@ -1835,3 +1835,31 @@ Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few d
 | B6-2 | `/craft` for a high recipe | "learn ..." or "trainer"; no "skill 1" |
 
 Result: all passed (admin, 2026-12-24: "ive tested the addon over the last few days and everything worked"; the rows were not reported one by one). B3-1, B3-2, B6-1 and B6-2 are Discord checks and stay open (docs/dev/OPEN.md section 3); B0-3's print was not pasted.
+
+## Website W2: the changes after the first test (2026-12-25) — run after `git pull` and `.\tools\deploy-web.ps1`
+
+Needs: the pull request merged; a member's help or a second Discord account for W25; an Android phone for W27; the
+game open beside the browser for W31. Press Ctrl+F5 once on the first page, so the browser takes the new styles.
+
+| # | Do | Expect |
+|---|---|---|
+| W20 | PowerShell in the repository: `git pull`, then `.\tools\deploy-web.ps1` (no `-FirstTime`) | green lines, "the website answers"; the site opens and you are still signed in |
+| W21 | **Crafts** | no error page; one card per profession with its name (Alchemy, Tailoring, …), below it characters with their skill; "?" where the game told only that the character has the profession |
+| W22 | **Roster**: look at the table | the Professions column shows the professions' names with the skill ("Alchemy 300"); no round badges with letters; the class is a word ("Hunter"); no word is cut in the middle, only a name of two parts may stand on two lines |
+| W23 | Roster: click the title **Level**, click it again, then **Last seen** | the table sorts by that column; the second click turns the order; a small arrow marks the column |
+| W24 | Roster > **Columns**: untick Raids, tick Joined, move Rank to the top with its arrow, **Save**; then open Roster on your phone | the table has exactly those columns in that order, on the phone too (the first two columns there); Columns > **Back to the usual ones** brings the old table back |
+| W25 | **Chat** in the side menu, as you; then a member without officer rank opens Chat | you: the guild chat, no "g" behind names, a line written from an alt shows the main in brackets behind the name, a channel picker with "Officer". The member: the guild chat, no channel picker, no officer line, also not through the search |
+| W26 | press Ctrl+K, type the first letters of a member's name, do not move the mouse | the name stands in its class colour at once |
+| W27 | Android phone, Brave: Calendar > **Add to my phone's calendar** > **Add to Google Calendar (Android)**; if nothing opens: **Download as a file** | Google Calendar asks whether to add the calendar "Amazing"; or the downloaded file opens in the phone's calendar with your raids |
+| W28 | Home > **Arrange**: untick Points, tick Guild chat, move it to the top, set it to Full, **Save my Home** | Home shows the guild chat on top over the full width and no Points; other members' Home is unchanged; Arrange > **Back to the usual arrangement** undoes it |
+| W29 | PC, browser window maximised on the wide screen | the whole site is one block in the middle; the crest and "Amazing" start at the block's left edge, search, bell and your picture end at its right edge; the side menu sits directly left of the page |
+| W30 | drag the window slowly narrower, down to phone width | first the side menu shrinks to icons; then, before the page gets squeezed, the menu becomes the bar at the bottom in the middle; never a sideways scroll bar on the page |
+| W31 | Classic look, with the guild window open in game beside it: Home, Roster, Raids, Loot, a character | parchment page, leather title bars, corners cut like the addon's boxes, yellow text on buttons, a red main button, black input fields; **one font** everywhere, numbers included. Tell Claude what still looks unlike the game |
+| W32 | Look and settings > **Modern**, Save; open Home and Roster; switch back if you like | Modern looks as before the change (flat, your colours), in the new centred layout |
+| W33 | on the phone: Home, Roster, Chat, Calendar, in Classic | readable without sideways scrolling; the bottom bar changes pages; "More" opens the whole menu with Chat in it |
+
+Result: all passed (admin, 2026-12-25 02:39, on the live site after `.\tools\deploy-web.ps1`; every row answered
+"yes", W27 "works"). Two rows came with a wish: W24 "on mobile if more than 3 columns are selected i cant swipe left
+right to see other columns", W25 "messages should start with the newest one". Beside the rows: the emblem, the
+profile picture off-centre, the character's picture "really small" and boxes of two kinds (round W3); search fields
+that preview their results, Crafts ordered by recipes, main professions only in the roster (round W4).

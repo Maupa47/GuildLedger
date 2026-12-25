@@ -60,7 +60,8 @@ Signed in (level in brackets):
 - `/feed` (3) guild feed. `/guides`, `/guides/<slug>` (1) guides; editing (4).
 - `/gallery` (3) pictures and video links. `/hall` (3) hall of fame and badges. `/polls` (3). `/review/<year>` (3).
 - `/discord` (3) who is online, announcements, mirrored channels (filled by the bot round).
-- Search: the magnifier or Ctrl+K (1; `/api/search`). `/me` (1) look, language, notifications, privacy, sessions. `/notifications` (1).
+- Search: the magnifier or Ctrl+K (1; `/api/search`). A page's own search field (Crafts, Bank, Items, Chat) previews its results while one types (`/api/suggest?in=<page>&q=`, script `suggest()` in `app.js`, field `data-suggest`): each kind keeps its page's level, the chat its channels (members: the guild channel only); Enter without a chosen row is the page's normal search.
+- Orders that hold (2026-12-25): the chat and Home's chat widget start with the newest line ("Older" at the bottom); a profession's card on Crafts starts with the member who knows the most recipes; the roster's Professions column lists main professions only (the character's page lists all); on a phone the roster keeps every chosen column and scrolls sideways with the name column fixed. `/me` (1) look, language, notifications, privacy, sessions. `/notifications` (1).
 - `/officer` (5) cockpit: applications, guests, sign-up coverage, link state, inactive members, collectors, addon errors, notes.
 - `/admin` (6) switches, landing picture and texts, roles, one-time links, Blizzard check, audit log.
 
@@ -121,6 +122,14 @@ parchment and leather, its cut-corner pieces as `border-image` for cards, wells,
 copy is stale), yellow text on buttons, black sunk fields. Blizzard's font and frame art are not ours to hand out
 (decision 2026-12-25): one free look-alike font, Philosopher (OFL), for all Classic text, and the metal line, the red
 main button and the tabs drawn in CSS. Modern: IBM Plex Sans and Mono (the hub's).
+
+One shape in Classic (decision 2026-12-25): corners cut at 45 degrees. Boxes that are not one of the hub's pieces
+are listed once in `classic.css` ("one shape"): the corners are clipped and the line along each cut is a small
+gradient in the colour `--edge`, which is also the border's colour; a state changes `--edge`, `--k` (the cut's size)
+or `--fill`, never the border or the background picture. A new kind of box joins that list. A test fails on any
+rounded corner in `classic.css`. The emblem (`static/img/crest.svg`) is the flag alone, drawn by us; the app icons
+are rendered from it. A character's picture from Blizzard is a wide sheet with the figure small in its middle: the
+page shows it enlarged in a window between the gear columns (`parts.css` `.render`, `--doll-zoom`).
 
 Layout (`static/css/base.css` "frame"): every page sits in one block of at most `--frame` (1500px), centred; the top
 bar's content and the side menu belong to the block, not to the window. From 1180px the full side menu, from 900px

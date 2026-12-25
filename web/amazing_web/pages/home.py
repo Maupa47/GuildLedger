@@ -110,7 +110,7 @@ def home(c: Ctx):
     if "activity" in want:
         d["feed"] = g.feed(limit=10)
     if "chat" in want:
-        d["chat"] = list(reversed(g.chat(("g",), limit=9)))
+        d["chat"] = g.chat(("g",), limit=9)            # newest first, as on the chat page
     if "event" in want:
         ev = c.db.w1("SELECT * FROM events WHERE start>? AND min_level<=? ORDER BY start LIMIT 1", (now() - 3600, c.level))
         d["event"] = ev

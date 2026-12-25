@@ -15,11 +15,11 @@
 {% set cls_q = cls %}
 {% set right = ['level', 'raids', 'points'] %}
 <section class="card flush"><div class="tbl-wrap"><table class="tbl keep" id="roster">
-<thead><tr>{{ th('name', 'Character') }}{% for k in cols %}{{ th(k, titles[k], ('n ' if k in right else '') ~ ('hide-s' if loop.index > 2 else '')) }}{% endfor %}</tr></thead>
+<thead><tr>{{ th('name', 'Character') }}{% for k in cols %}{{ th(k, titles[k], 'n' if k in right else '') }}{% endfor %}</tr></thead>
 <tbody>{% for r in rows %}
 <tr{% if r.member == c.member %} class="me"{% endif %}>
   <td class="name">{{ m.who(r.name, r.cls) }}{% if 'main' not in cols %}{% if r.main %}<small class="dim">alt of {{ r.main_name }}</small>{% elif r.alts %}<small class="dim">{{ r.alts }} alt{{ 's' if r.alts > 1 else '' }}</small>{% endif %}{% endif %}</td>
-  {% for k in cols %}{% set hs = ' hide-s' if loop.index > 2 else '' %}
+  {% for k in cols %}{% set hs = '' %}
   {% if k == 'class' %}<td class="nowrap{{ hs }}"><span class="cc c-{{ r.cls }}">{{ r.class_name }}</span></td>
   {% elif k == 'level' %}<td class="n{{ hs }}">{{ r.level or '' }}</td>
   {% elif k == 'rank' %}<td class="nowrap soft{{ hs }}">{{ r.rank_name or '' }}</td>
@@ -36,7 +36,7 @@
 </section>
 <dialog class="sheet" id="cols" aria-label="Columns">
   <form method="post" action="/roster/columns">{{ m.csrf_input() }}
-    <h2>Columns</h2><p class="soft">Tick what you want to see and move it with the arrows. The first two stay on a phone. Only you see this choice.</p>
+    <h2>Columns</h2><p class="soft">Tick what you want to see and move it with the arrows. On a phone, swipe the table sideways to see them all. Only you see this choice.</p>
     <ul class="list reorder" data-reorder>{% for k in choose %}
       <li><label class="check grow"><input type="checkbox" name="col" value="{{ k }}"{% if k in cols %} checked{% endif %}> {{ titles[k] }}</label>
         <button class="icon-btn" type="button" data-move="-1" aria-label="Move {{ titles[k] }} up">{{ icon('up', 's') }}</button><button class="icon-btn" type="button" data-move="1" aria-label="Move {{ titles[k] }} down">{{ icon('down', 's') }}</button></li>{% endfor %}

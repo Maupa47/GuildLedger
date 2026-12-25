@@ -19,7 +19,7 @@
 <section class="card orn doll-card">
   {% if bliz and bliz.ok %}
   <div class="doll"><div class="doll-col">{% for k in left %}{{ slot(k) }}{% endfor %}</div>
-    <div class="doll-mid">{% if bliz.media.get('main-raw') or bliz.media.main %}<img src="{{ bliz.media.get('main-raw') or bliz.media.main }}" alt="{{ ch.name }} as Blizzard's armory shows the character" loading="lazy">{% else %}<div class="doll-none">{{ icon('user', 'l') }}<small>Blizzard has no picture yet. It appears a few hours after the character logs out.</small></div>{% endif %}
+    <div class="doll-mid">{% if bliz.media.get('main-raw') or bliz.media.main %}<div class="render"><img src="{{ bliz.media.get('main-raw') or bliz.media.main }}" alt="{{ ch.name }} as Blizzard's armory shows the character" loading="lazy"></div>{% else %}<div class="doll-none">{{ icon('user', 'l') }}<small>Blizzard has no picture yet. It appears a few hours after the character logs out.</small></div>{% endif %}
       {% if bliz.profile.ilvl %}<div class="chip gold">Item level {{ bliz.profile.ilvl }}</div>{% endif %}</div>
     <div class="doll-col r">{% for k in right %}{{ slot(k) }}{% endfor %}</div></div>
   <div class="doll-bottom">{% for k in bottom %}{{ slot(k) }}{% endfor %}</div>

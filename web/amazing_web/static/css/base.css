@@ -69,12 +69,12 @@ hr { border: 0; height: 1px; background: linear-gradient(90deg, transparent, var
   border-bottom: 1px solid var(--line); }
 .top-in { position: relative; max-width: var(--frame); height: 100%; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 0 14px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--gold); font: 700 1.1rem var(--head); letter-spacing: .1em; }
-.brand:hover { text-decoration: none; } .brand img { width: 34px; height: 34px; }
+.brand:hover { text-decoration: none; } .brand img { width: auto; height: 38px; }
 .top .grow { flex: 1; }
 .search-btn { display: flex; align-items: center; gap: 8px; min-width: 0; height: 36px; padding: 0 12px; border-radius: 999px;
   background: var(--well); border: 1px solid var(--line); color: var(--label); cursor: pointer; font: inherit; }
 .search-btn kbd { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; color: var(--label-dim); }
-.icon-btn { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid transparent;
+.icon-btn { position: relative; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 1px solid transparent;
   background: none; color: var(--text-soft); cursor: pointer; }
 .icon-btn:hover { background: var(--panel); color: var(--text); border-color: var(--line); }
 .dot { position: absolute; top: 4px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--danger);
@@ -201,6 +201,12 @@ a.chip:hover { text-decoration: none; border-color: var(--gold); color: var(--te
 .tbl th, .tbl td { overflow-wrap: normal; word-break: normal; } .tbl.keep td { white-space: nowrap; } .tbl.keep td.name, .tbl.keep td.soft:not(.nowrap) { white-space: normal; }
 .tbl td.name small { display: block; white-space: nowrap; } .tbl td.name { min-width: 9em; }
 @media (max-width: 899px) { .tbl th, .tbl td { padding-inline: 8px; } .tbl td.name { min-width: 7em; } }
+/* a wide table on a phone: it scrolls sideways under the finger, the first column (the name) stays in place */
+.tbl-wrap { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+@media (max-width: 759px) { .tbl.keep th:first-child, .tbl.keep td:first-child { position: sticky; left: 0; z-index: 1; background: var(--stuck, var(--panel)); box-shadow: 1px 0 0 var(--line); }
+  .tbl.keep th:first-child { z-index: 2; background: var(--stuck-head, var(--stuck, var(--panel))); }
+  .tbl.keep tr.me td:first-child { background: color-mix(in srgb, var(--gold) 9%, var(--stuck, var(--panel))); }
+  .tbl.keep td.name { min-width: 0; max-width: 42vw; } }
 .sortmark { display: inline-block; vertical-align: -3px; margin-left: 2px; color: var(--gold); } .tbl th[aria-sort] a { color: var(--text); }
 .tbl th a { color: inherit; } .tbl tr.me { background: color-mix(in srgb, var(--gold) 9%, transparent); }
 .list { list-style: none; margin: 0; padding: 0; } .list > li { display: flex; align-items: center; gap: 12px; padding: 10px 0;

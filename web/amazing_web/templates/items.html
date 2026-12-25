@@ -2,7 +2,7 @@
 {% block content %}
 <div class="page-head"><h1>Items</h1><span class="chip">{{ known|num }} items known</span>
   <p>The guild's own item database: what dropped where in our raids, who can craft it, who won it.</p></div>
-<form method="get" class="row" style="margin-bottom:16px"><input type="search" name="q" value="{{ q }}" placeholder="Search an item by name…" style="flex:1" autofocus aria-label="Item name"><button class="btn primary">{{ icon('search') }}Search</button></form>
+<form method="get" class="row" style="margin-bottom:16px"><span class="picker" style="flex:1"><input type="search" name="q" value="{{ q }}" placeholder="Search an item by name…" autofocus aria-label="Item name" data-suggest="items" autocomplete="off"><ul class="pick-list" hidden></ul></span><button class="btn primary">{{ icon('search') }}Search</button></form>
 {% if q %}
 <section class="card flush">{% if found %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th class="hide-s">Slot</th><th class="n">Item level</th><th class="n hide-s">Needs level</th></tr></thead><tbody>
   {% for i in found %}<tr><td>{{ m.item(i.id, i.name, i.quality) }}</td><td class="hide-s soft">{{ i.slot }}</td><td class="n">{{ i.ilvl or '' }}</td><td class="n hide-s soft">{{ i.req or '' }}</td></tr>{% endfor %}</tbody></table></div>

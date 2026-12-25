@@ -66,6 +66,9 @@ def test_a_character_is_read_and_kept_for_six_hours(make_site, monkeypatch):
     b.character("Dalia")
     assert len(calls) == 4, "the second look comes from the cache"
     assert "s3cret" not in "".join(str(r["body"]) for r in site.db.w("SELECT body FROM blizzard_cache"))
+    site.db.set("sw_blizzard", "1")                                             # the page shows the picture in its enlarging window
+    page = site.client("officer").get("/c/Dalia").text
+    assert '<div class="render"><img src="https://render.worldofwarcraft.com/x.png"' in page
 
 
 def test_a_character_blizzard_does_not_know_is_asked_again_only_after_a_while(make_site, monkeypatch):
