@@ -41,8 +41,9 @@ Commands (all optional):
 | `/gl dev on` / `off` | Developer mode: reports in chat of what GuildLedger sends and receives (missing chat text asked for, lines received from whom, what is still missing). Off by default; also in the hub's Settings |
 
 **Discord link (opt-in):** in your guild's Discord type `/link`; the bot answers with an 8-character code. Type
-that code in game with `/gl link CODE` (or into the box in the hub's Ledger tab). When an officer's collector is
-online, Discord asks you to confirm. Your other characters are offered to you too; press "Not me" for anything
+that code in game with `/gl link CODE` (or into the box in the hub's Ledger tab). No officer needs to be
+online: your game and every guild member online with the pack keep the code and pass it on to the next officer's
+collector (up to 7 days). Then Discord asks you to confirm. Your other characters are offered to you too; press "Not me" for anything
 that is not yours. `/unlink` in Discord removes the link.
 
 ## Amazing Hub: `/amazing`

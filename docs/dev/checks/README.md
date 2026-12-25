@@ -19,4 +19,4 @@ those rounds that need the bot or Discord are listed in `docs/dev/OPEN.md` secti
 **A new round** goes into the feature's file (a new file for a new feature, plus a row here): numbered checks, each
 one click by click with the expected result, and a "Result:" line. `docs/dev/OPEN.md` names what is still open.
 
-Also open in [discord.md](discord.md): round LW, the linking week (LW-1 to LW-8), before the announcement.
+Also open in [discord.md](discord.md): round LK, link codes without an officer (LK-1 to LK-5, 0.15.0); round LW, the linking week (LW-1 to LW-8), before the announcement.

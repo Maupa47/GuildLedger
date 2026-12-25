@@ -27,7 +27,9 @@ bot then holds chat 60 s before posting.
 
 ## Next steps (in order)
 
-0. **The Discord rework** (admin's go 2026-12-25): the linking week is built (`/setup week`, look-only website) and
+0. **0.15.0: link codes without an officer online** (admin, 2026-12-25; the linking week waits for it): built; left:
+   merge, deploy the bot, tag `v0.15.0`, CurseForge (changelog in `docs/addon/CURSEFORGE.md`), round LK
+   (`docs/dev/checks/discord.md`). Then **the Discord rework** (admin's go 2026-12-25): the linking week is built (`/setup week`, look-only website) and
    deployed (admin, said 2026-12-25). Round LW (`docs/dev/checks/discord.md`): LW-3 to LW-5 are open, then the admin's yes to the announcement.
 
 1. **Officers:** update the pack to 0.14.0 (why: OPEN.md sections 11 to 13); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).

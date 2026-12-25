@@ -140,6 +140,20 @@ Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
 ```
 
+## Changelog for 0.15.0
+
+```
+LINKING YOUR CHARACTER TO DISCORD
+- /gl link CODE now works when no officer is online. Your game and every guild member online with this version
+  keep your code and pass it on as soon as an officer's PC is there. You don't have to type it again.
+- It counts when you type the code, not when it arrives. So type it within 30 minutes of getting it in Discord;
+  the private message to confirm can come later.
+- Officers: /gl link on the PC that collects the guild chat works too.
+
+GOOD TO KNOW
+- Please update, even if you are linked already: the more of us have this version, the surer a code arrives.
+```
+
 ## Changelog for 0.14.0
 
 ```

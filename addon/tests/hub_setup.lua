@@ -4,7 +4,7 @@ local function eq(a, b, what) if a ~= b then error("FAIL: " .. what .. ": " .. t
 local loaded, look, roster = { ["BigWigs"] = "v412|cff00ff00x" }, "amazinghub", {}
 C_AddOns = { IsAddOnLoaded = function(n) return loaded[n] ~= nil end,
   GetAddOnMetadata = function(n, f) return f == "Version" and loaded[n] or nil end }
-AmazingHub = { VERSION = "0.14.0", db = { members = {}, altLinks = {}, settings = {} }, Compat = {}, L = {},
+AmazingHub = { VERSION = "0.15.0", db = { members = {}, altLinks = {}, settings = {} }, Compat = {}, L = {},
   Style = { Current = function() return look end }, Org = { MyKey = function() return "Me-R" end, Roster = function() return roster end } }
 function AmazingHub:GetSetting() end
 dofile(ADDON .. "/Features/Roster/ChatTag.lua")
