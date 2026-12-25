@@ -97,7 +97,7 @@ class Templates:
         e = self.env
         e.filters.update(gold=_gold, ago=_ago, when=self.when, md=lambda t: Markup(md.render(t or "")),
                          qual=lambda q: catalog.QUALITY.get(q if isinstance(q, int) else 1, "common"),
-                         tojson_attr=lambda v: json.dumps(v, separators=(",", ":")), initials=self.initials,
+                         tojson_attr=lambda v: json.dumps(v, separators=(",", ":")),
                          num=lambda n: f"{int(n or 0):,}".replace(",", "\u202f"),
                          pts=lambda n: f"{(n or 0):g}" if isinstance(n, (int, float)) else "0")
         e.globals.update(icon=self.icon, version=__version__, static_v=_static_version, LEVEL_NAMES=LEVEL_NAMES,
@@ -110,11 +110,6 @@ class Templates:
         t = dt.datetime.fromtimestamp(ts, self.cfg.tz)
         fmt = {"f": "%a %d %b %Y, %H:%M", "d": "%d %b %Y", "t": "%H:%M", "D": "%A %d %B", "s": "%d.%m. %H:%M"}[style]
         return Markup(f'<time datetime="{t.isoformat()}" data-t="{style}">{escape(t.strftime(fmt))}</time>')
-
-    @staticmethod
-    def initials(name: str | None) -> str:
-        parts = [p for p in (name or "?").replace("-", " ").split() if p]
-        return (parts[0][0] + (parts[1][0] if len(parts) > 1 else "")).upper() if parts else "?"
 
     @staticmethod
     def icon(name: str, cls: str = "") -> Markup:
@@ -193,6 +188,21 @@ class Ctx:
 
     def text(self, key: str, default: str = "") -> str:
         return self.settings.get("text_" + key) or default
+
+    def pref(self, key: str, default: Any = None) -> Any:
+        """What this member arranged for themselves (roster columns, the Home page): kept with their account."""
+        prefs = loads((self.user or {}).get("prefs"), {})
+        return prefs.get(key, default) if isinstance(prefs, dict) else default
+
+    def set_pref(self, key: str, value: Any) -> None:
+        prefs = loads(self.user.get("prefs"), {})
+        prefs = prefs if isinstance(prefs, dict) else {}
+        if value is None:
+            prefs.pop(key, None)
+        else:
+            prefs[key] = value
+        self.user["prefs"] = json.dumps(prefs, separators=(",", ":"))
+        self.db.x("UPDATE users SET prefs=? WHERE id=?", (self.user["prefs"], self.user["id"]))
 
     # ---- answers
 

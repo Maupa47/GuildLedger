@@ -1,25 +1,48 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="page-head"><h1>Roster</h1><span class="chip">{{ total }} characters</span><span class="chip">{{ sixty }} at level 60</span><span class="grow"></span>
-  <input type="search" placeholder="Filter by name…" data-filter="#roster tbody tr" style="max-width:220px" aria-label="Filter by name"></div>
-<div class="classbar" aria-label="Level 60 characters by class">{% for k, n in by_class %}<a class="c-{{ k }}{% if cls == k %} on{% endif %}" href="?class={{ '' if cls == k else k }}" style="flex:{{ n }}" title="{{ k|title }}: {{ n }}"><span>{{ n }}</span></a>{% endfor %}</div>
+  <input type="search" placeholder="Filter by name…" data-filter="#roster tbody tr" style="max-width:220px" aria-label="Filter by name">
+  <button class="btn" type="button" data-open="cols">{{ icon('columns') }}Columns</button></div>
+<div class="classbar" aria-label="Level 60 characters by class">{% for k, n in by_class %}<a class="c-{{ k }}{% if cls == k %} on{% endif %}" href="?class={{ '' if cls == k else k }}&sort={{ sort }}" style="flex:{{ n }}" title="{{ k|title }}: {{ n }}"><span>{{ n }}</span></a>{% endfor %}</div>
 <form class="row" method="get" style="margin:14px 0">
   <select name="class" data-auto aria-label="Class" style="width:auto"><option value="">All classes</option>{% for k, n in classes %}<option value="{{ k }}"{% if cls == k %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
   <select name="rank" data-auto aria-label="Rank" style="width:auto"><option value="">All ranks</option>{% for i, n in ranks %}<option value="{{ i }}"{% if rank == i|string %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
   <select name="view" data-auto aria-label="Show" style="width:auto"><option value="">Mains and alts</option><option value="mains"{% if view == 'mains' %} selected{% endif %}>Mains only</option></select>
-  <input type="hidden" name="sort" value="{{ sort }}">
+  <input type="hidden" name="sort" value="{{ sort }}"><input type="hidden" name="dir" value="{{ 'asc' if asc else 'desc' }}">
 </form>
-{% macro th(key, label, cls="") %}<th class="{{ cls }}"><a href="?sort={{ key }}&class={{ cls_q }}&rank={{ rank }}&view={{ view }}">{{ label }}{% if sort == key %} ▾{% endif %}</a></th>{% endmacro %}
+{# a column's title sorts by it; a second click turns the order round #}
+{% macro th(key, label, cls="") %}{% set to = (not asc) if sort == key else first_asc[key] %}<th class="{{ cls }}"{% if sort == key %} aria-sort="{{ 'ascending' if asc else 'descending' }}"{% endif %}><a href="?sort={{ key }}&dir={{ 'asc' if to else 'desc' }}&class={{ cls_q }}&rank={{ rank }}&view={{ view }}" title="Sort by {{ label|lower }}">{{ label }}{% if sort == key %}<span class="sortmark">{{ icon('up' if asc else 'down', 's') }}</span>{% endif %}</a></th>{% endmacro %}
 {% set cls_q = cls %}
-<section class="card flush"><div class="tbl-wrap"><table class="tbl" id="roster">
-<thead><tr>{{ th('name', 'Character') }}{{ th('class', 'Class', 'hide-s') }}{{ th('level', 'Level', 'n') }}{{ th('rank', 'Rank') }}<th class="hide-s">Professions</th>{{ th('raids', 'Raids', 'n hide-s') }}{{ th('seen', 'Seen', 'hide-s') }}{% if level >= OFFICER %}<th class="hide-s">Discord</th>{% endif %}</tr></thead>
+{% set right = ['level', 'raids', 'points'] %}
+<section class="card flush"><div class="tbl-wrap"><table class="tbl keep" id="roster">
+<thead><tr>{{ th('name', 'Character') }}{% for k in cols %}{{ th(k, titles[k], ('n ' if k in right else '') ~ ('hide-s' if loop.index > 2 else '')) }}{% endfor %}</tr></thead>
 <tbody>{% for r in rows %}
 <tr{% if r.member == c.member %} class="me"{% endif %}>
-  <td><span class="row" style="flex-wrap:nowrap;gap:10px">{{ m.avatar(r.name, r.cls) }}<span>{{ m.who(r.name, r.cls) }}{% if r.main %}<br><small class="dim">alt of {{ guild.name(r.main) }}</small>{% elif r.alts %}<br><small class="dim">{{ r.alts }} alt{{ 's' if r.alts > 1 else '' }}</small>{% endif %}</span></span></td>
-  <td class="hide-s soft">{{ r.class or '' }}</td><td class="n">{{ r.level or '' }}</td><td class="soft">{{ r.rank_name or '' }}</td>
-  <td class="hide-s soft">{{ r.profs|join(', ') }}</td><td class="n hide-s">{{ r.raids or '' }}</td><td class="hide-s dim nowrap">{{ r.last_seen|ago }}</td>
-  {% if level >= OFFICER %}<td class="hide-s">{% if r.linked %}<span class="chip ok">linked</span>{% else %}<span class="chip">not linked</span>{% endif %}</td>{% endif %}
+  <td class="name">{{ m.who(r.name, r.cls) }}{% if 'main' not in cols %}{% if r.main %}<small class="dim">alt of {{ r.main_name }}</small>{% elif r.alts %}<small class="dim">{{ r.alts }} alt{{ 's' if r.alts > 1 else '' }}</small>{% endif %}{% endif %}</td>
+  {% for k in cols %}{% set hs = ' hide-s' if loop.index > 2 else '' %}
+  {% if k == 'class' %}<td class="nowrap{{ hs }}"><span class="cc c-{{ r.cls }}">{{ r.class_name }}</span></td>
+  {% elif k == 'level' %}<td class="n{{ hs }}">{{ r.level or '' }}</td>
+  {% elif k == 'rank' %}<td class="nowrap soft{{ hs }}">{{ r.rank_name or '' }}</td>
+  {% elif k == 'profs' %}<td class="soft{{ hs }}">{% for p in r.profs %}<span class="nowrap">{{ p.name }}{% if p.skill %} <span class="dim">{{ p.skill }}</span>{% endif %}{% if not loop.last %},{% endif %}</span> {% endfor %}</td>
+  {% elif k == 'raids' %}<td class="n{{ hs }}">{{ r.raids or '' }}</td>
+  {% elif k == 'seen' %}<td class="nowrap dim{{ hs }}">{{ r.last_seen|ago }}</td>
+  {% elif k == 'points' %}<td class="n{{ hs }}">{% if r.points is not none %}{{ r.points|pts }}{% endif %}</td>
+  {% elif k == 'main' %}<td class="nowrap soft{{ hs }}">{% if r.main %}alt of {{ m.who(r.main_name, guild.index.get(r.main, {}).get('cls', '')) }}{% elif r.alts %}{{ r.alts }} alt{{ 's' if r.alts > 1 else '' }}{% endif %}</td>
+  {% elif k == 'joined' %}<td class="nowrap dim{{ hs }}">{{ r.first_seen|when('d') }}</td>
+  {% elif k == 'discord' %}<td class="nowrap{{ hs }}">{% if r.linked %}<span class="chip ok">linked</span>{% else %}<span class="chip">not linked</span>{% endif %}</td>
+  {% endif %}{% endfor %}
 </tr>{% endfor %}</tbody></table></div>
 {% if not rows %}{{ m.empty('users', 'Nobody matches', 'Change the filters above.') }}{% endif %}
 </section>
+<dialog class="sheet" id="cols" aria-label="Columns">
+  <form method="post" action="/roster/columns">{{ m.csrf_input() }}
+    <h2>Columns</h2><p class="soft">Tick what you want to see and move it with the arrows. The first two stay on a phone. Only you see this choice.</p>
+    <ul class="list reorder" data-reorder>{% for k in choose %}
+      <li><label class="check grow"><input type="checkbox" name="col" value="{{ k }}"{% if k in cols %} checked{% endif %}> {{ titles[k] }}</label>
+        <button class="icon-btn" type="button" data-move="-1" aria-label="Move {{ titles[k] }} up">{{ icon('up', 's') }}</button><button class="icon-btn" type="button" data-move="1" aria-label="Move {{ titles[k] }} down">{{ icon('down', 's') }}</button></li>{% endfor %}
+    </ul>
+    <div class="row" style="margin-top:14px"><button class="btn primary">Save</button><button class="btn ghost" type="button" data-close>Cancel</button><span class="grow"></span>
+      {% if own_cols %}<button class="btn ghost sm" name="reset" value="1">Back to the usual ones</button>{% endif %}</div>
+  </form>
+</dialog>
 {% endblock %}

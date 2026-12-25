@@ -9,14 +9,14 @@ import time
 from pathlib import Path
 from typing import Any
 
-SCHEMA = 1
+SCHEMA = 2      # 2 (2026-12-25): users.prefs, what a member arranged for themselves (roster columns, Home)
 
 DDL = """
 CREATE TABLE IF NOT EXISTS users(
   id INTEGER PRIMARY KEY, name TEXT NOT NULL DEFAULT '', avatar TEXT, created INTEGER NOT NULL, seen INTEGER,
   look TEXT NOT NULL DEFAULT 'classic', base TEXT, accent TEXT, lang TEXT NOT NULL DEFAULT 'en',
   hide_feed INTEGER NOT NULL DEFAULT 0, birthday TEXT, cal_key TEXT, notify TEXT NOT NULL DEFAULT '{}',
-  calm INTEGER NOT NULL DEFAULT 0);
+  calm INTEGER NOT NULL DEFAULT 0, prefs TEXT NOT NULL DEFAULT '{}');
 CREATE TABLE IF NOT EXISTS sessions(
   hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created INTEGER NOT NULL, seen INTEGER NOT NULL,
   expires INTEGER NOT NULL, ua TEXT, csrf TEXT NOT NULL, view_as INTEGER);
@@ -121,7 +121,17 @@ class DB:
         con = self.web()
         con.executescript(DDL)
         con.execute("INSERT OR IGNORE INTO settings(key, value) VALUES('schema', ?)", (str(SCHEMA),))
+        self._migrate(con)
         con.commit()
+
+    @staticmethod
+    def _migrate(con: sqlite3.Connection) -> None:
+        """Brings a `web.db` of an older version up to this one. Only ever adds: an older website still reads it."""
+        have = int(con.execute("SELECT value FROM settings WHERE key='schema'").fetchone()[0] or 1)
+        if "prefs" not in {r[1] for r in con.execute("PRAGMA table_info(users)")}:
+            con.execute("ALTER TABLE users ADD COLUMN prefs TEXT NOT NULL DEFAULT '{}'")
+        if have < SCHEMA:
+            con.execute("UPDATE settings SET value=? WHERE key='schema'", (str(SCHEMA),))
 
     # ------------------------------------------------------------------ connections
 

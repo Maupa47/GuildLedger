@@ -49,23 +49,25 @@ and is renewed while used. Cookies: `HttpOnly`, `Secure`, `SameSite=Lax`. Every 
 Public: `/` (landing: picture, crest, boss progress without names, how to join), `/join` (application form), `/privacy`.
 
 Signed in (level in brackets):
-- `/home` (1) now: next raid and my seat, my points, sign-up state, feed, polls, notices.
-- `/roster` (3), `/c/<name>` (3; guests see their own): characters, picture and gear from Blizzard, professions, points, loot, raids, alts, badges.
+- `/home` (1) widgets, each member's own choice, order and width (`/home/arrange`; `pages/home.py` `WIDGETS`): next raid and my seat, what waits for me, sign-up, points, readiness, bulletin, activity, guild chat, next event, my raids, craft orders, my loot, guild pulse, guild bank. A widget keeps its page's level and switch.
+- `/roster` (3): a click on a column's title sorts; "Columns" = which columns and their order, each member's own (`pages/roster.py` `COLUMNS`: class, level, rank, professions, raids, last seen, points, main and alts, joined; Discord link for officers). `/c/<name>` (3; guests see their own): characters, picture and gear from Blizzard, professions, points, loot, raids, alts, badges.
+- `/chat` (3) the in-game chat archive: the guild channel for every verified member, every other stream (officer, Discord, other) for officers only; a line from an alt names the main (decision 2026-12-25).
 - `/raids` (1) this week and the next: published plan, my seat and answer; `/raids/signup` (1) the sign-up; `/raids/history`, `/raids/<id>` (3); `/raids/builder` (4) roster builder with the planner and live weights.
 - `/loot` (1 own balance, 3 all) standings; `/loot/history` (3); `/loot/wishlist` (3); `/items`, `/item/<id>` (1) item database with sources, crafters, bank stock, winners.
 - `/crafts` (3) who crafts what; `/crafts/orders` (3) craft orders.
 - `/bank` (3) tabs and gold; `/bank/log` (5).
-- `/calendar` (1) raids and events; one-button calendar feed (`/calendar/<key>.ics`).
+- `/calendar` (1) raids and events; the calendar feed (`/calendar/<key>.ics`) as a subscription (`webcal://`), as an "Add to Google Calendar" link and as a file to download, because not every phone browser hands `webcal://` to a calendar app.
 - `/feed` (3) guild feed. `/guides`, `/guides/<slug>` (1) guides; editing (4).
 - `/gallery` (3) pictures and video links. `/hall` (3) hall of fame and badges. `/polls` (3). `/review/<year>` (3).
 - `/discord` (3) who is online, announcements, mirrored channels (filled by the bot round).
 - Search: the magnifier or Ctrl+K (1; `/api/search`). `/me` (1) look, language, notifications, privacy, sessions. `/notifications` (1).
-- `/officer` (5) cockpit: applications, guests, sign-up coverage, link state, inactive members, collectors, addon errors, notes; `/officer/chat` (5) the in-game chat archive.
+- `/officer` (5) cockpit: applications, guests, sign-up coverage, link state, inactive members, collectors, addon errors, notes.
 - `/admin` (6) switches, landing picture and texts, roles, one-time links, Blizzard check, audit log.
 
 ## 5. Data the website owns (`web.db`)
 
-`users` (Discord id, name, avatar, look, colours, privacy, birthday, notification choices, calendar key), `sessions`
+`users` (Discord id, name, avatar, look, colours, privacy, birthday, notification choices, calendar key, and `prefs`:
+the member's own roster columns and Home widgets as JSON, schema 2; `db.py` `_migrate` adds the column to an older file), `sessions`
 (only the token's hash), `login_links` (hash, one use), `oauth_states`, `roles` (raid lead, website guest),
 `settings` (switches, texts, the landing picture), `audit`, `signups` (website sign-ups, the hub's `rec` format),
 `plans` (a draft and a published week, the hub's plan format), `answers`, `events` and `event_rsvp` (calendar),
@@ -111,15 +113,26 @@ answer of a test call so the first contact on the server can be checked and the 
 
 Two looks, as in the hub: **Classic** (leather, parchment, gold; default) and **Modern** (flat, dark). Colours are CSS
 variables on `<html data-look>`. Modern takes a base and an accent colour of the member's choice, worked out as the
-hub does (`UI/Style/ModernColours.lua` `Tint.Tokens`, mirrored in `looks.py`, tested on the same cases). Fonts: IBM
-Plex Sans and Mono (the hub's). Phone first: a bottom bar on small screens, a side rail on wide ones.
+hub does (`UI/Style/ModernColours.lua` `Tint.Tokens`, mirrored in `looks.py`, tested on the same cases).
+
+Classic follows the hub's window (`static/css/classic.css`, every rule scoped to `data-look="classic"`): the hub's own
+parchment and leather, its cut-corner pieces as `border-image` for cards, wells, buttons and section bars
+(`static/img/classic/*.png`, copied from `addon/AmazingHub/Media/*.tga` by `tools/web-art.py`; a test fails when a
+copy is stale), yellow text on buttons, black sunk fields. Blizzard's font and frame art are not ours to hand out
+(decision 2026-12-25): one free look-alike font, Philosopher (OFL), for all Classic text, and the metal line, the red
+main button and the tabs drawn in CSS. Modern: IBM Plex Sans and Mono (the hub's).
+
+Layout (`static/css/base.css` "frame"): every page sits in one block of at most `--frame` (1500px), centred; the top
+bar's content and the side menu belong to the block, not to the window. From 1180px the full side menu, from 900px
+icons only, below 900px the bottom bar of the phone view (a centred strip above 560px); the phone's own rules
+(hidden columns, round search button) start below 760px. Table cells never break inside a word.
 
 ## 9. Rules kept
 
 - Rule 8: tests and the demo use synthetic data (`amazing_web.demo`). Pictures with names live on the server only.
 - The website never reads `bot/config.toml` or `companion/config.toml`.
 - Nothing here changes a saved key, a schema number or a message format (rule 6). The later rounds do, with decisions.
-- The in-game chat archive is for officers only.
+- The in-game chat archive: the guild channel for verified members, every other stream for officers only (decision 2026-12-25).
 - No copied guide text: guides are our own words, videos are embedded from their host, other sites are link cards.
 
 ## 10. Later rounds (instruction files)

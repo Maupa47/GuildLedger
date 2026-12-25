@@ -38,7 +38,7 @@ def test_no_page_crashes_and_every_page_keeps_its_level(site, who):
     # a few pages by hand, so that a wrong level in the code is noticed
     gates = {"/home": 1, "/raids": 1, "/loot": 1, "/guides": 1, "/calendar": 1, "/me": 1, "/roster": 3, "/crafts": 3, "/bank": 3,
              "/gallery": 3, "/hall": 3, "/feed": 3, "/loot/history": 3, "/raids/history": 3, "/raids/builder": 4,
-             "/officer": 5, "/officer/chat": 5, "/bank/log": 5, "/admin": 6, "/admin/blizzard": 6}
+             "/chat": 3, "/home/arrange": 1, "/officer": 5, "/bank/log": 5, "/admin": 6, "/admin/blizzard": 6}
     assert set(gates) <= set(need)
     for path, level in gates.items():
         r = c.get(path)
@@ -58,7 +58,7 @@ def test_pages_with_an_id_answer(site):
     c = site.client("officer")
     for path in (f"/raids/{raid['id']}", f"/item/{item}", f"/c/{name}", "/guides/loot-rules", "/guides/loot-rules/edit",
                  "/review/2026", f"/loot/history?who={name}", "/crafts?q=bag", f"/raids/signup?for={name}",
-                 f"/raids/builder?week={week_of() + 1}", "/officer/chat?q=the", "/api/search?q=on", "/api/items?q=ring",
+                 f"/raids/builder?week={week_of() + 1}", "/chat?q=the", "/chat?stream=o", "/roster?sort=profs&dir=desc", "/roster?sort=points", "/crafts?prof=Alchemy", "/api/search?q=on", "/api/items?q=ring",
                  "/api/recipes?q=bag", "/calendar?m=2027-01", "/feed?kind=loot", "/items?q=sword", "/me/tint?base=%23203050"):
         assert c.get(path).status_code == 200, path
     for path in ("/c/Nobodyatall", "/item/999999999", "/raids/nothing", "/guides/none", "/review/1999", "/no/such/page"):
@@ -67,7 +67,7 @@ def test_pages_with_an_id_answer(site):
 
 def test_the_public_page_names_no_member(site):
     c = site.client()
-    names = [m["name"] for m in site.guild.all_members]
+    names = [part for m in site.guild.all_members for part in m["name"].split()]       # first names and surnames
     assert len(names) > 40
     for path in ("/", "/join", "/privacy", "/signin"):
         r = c.get(path)
@@ -86,7 +86,7 @@ def test_a_stranger_with_a_discord_account_sees_only_the_public_pages(site):
 
 def test_a_guest_sees_their_own_points_and_no_roster(site):
     c = site.client("guest")
-    names = {m["name"] for m in site.guild.members}
+    names = {part for m in site.guild.members for part in m["name"].split()}     # first names and surnames
     words = set(re.findall(r"[A-Za-z']+", text_of(c.get("/loot").text)))
     assert not words & names
     assert all(row["kind"] in ("page", "guide", "item") for row in c.get("/api/search?q=a").json())
@@ -100,7 +100,7 @@ def test_a_raids_names_show_only_to_its_seats_leads_and_officers(site):
     in_mine = {mkey(s["k"]) for r in raids_of(plan) if r["id"] in mine for s in seats_of(r)}
     others = {mkey(s["k"]) for r in raids_of(plan) if r["id"] not in mine for s in seats_of(r)} - in_mine
     assert others, "the synthetic week needs a raid the member is not in"
-    only_there = {site.guild.name(k) for k in others}
+    only_there = {part for k in others for part in site.guild.name(k).split()}
     page = text_of(site.client("member").get(f"/raids?week={week}").text)
     assert not set(re.findall(r"[A-Za-z']+", page)) & only_there
     lead = text_of(site.client("lead").get(f"/raids?week={week}").text)

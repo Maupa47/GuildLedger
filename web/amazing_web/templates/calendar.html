@@ -17,8 +17,11 @@
   {% else %}{{ m.empty('calendar', 'Nothing in the next three weeks') }}{% endif %}</section>
 <dialog id="calfeed"><div class="card" style="border:0"><h2>Your raids in your own calendar</h2>
   <p>One tap: your phone or computer subscribes to your seats and the guild's events, and keeps them up to date by itself. A reminder rings one hour before a raid.</p>
-  <p><a class="btn primary wide" href="webcal://{{ cfg.base_url.split('://')[1] }}/calendar/{{ user.cal_key }}.ics">{{ icon('calendar') }}Subscribe</a></p>
-  <p class="help">If nothing opens (Google Calendar on a computer): copy the address and paste it under "Other calendars → From URL".</p>
+  {% set feed = cfg.base_url ~ '/calendar/' ~ user.cal_key ~ '.ics' %}{% set webcal = 'webcal://' ~ cfg.base_url.split('://')[1] ~ '/calendar/' ~ user.cal_key ~ '.ics' %}
+  <p><a class="btn primary wide" href="{{ webcal }}">{{ icon('calendar') }}Subscribe (iPhone, Mac, Outlook)</a></p>
+  <p><a class="btn wide" href="https://calendar.google.com/calendar/r?cid={{ webcal|urlencode }}" target="_blank" rel="noopener">{{ icon('external') }}Add to Google Calendar (Android)</a></p>
+  <p><a class="btn ghost wide" href="{{ feed }}" download="amazing.ics">{{ icon('download') }}Download as a file</a></p>
+  <p class="help">Subscribing and Google Calendar keep themselves up to date. The file is a copy of today: it does not change by itself. If a button does nothing in your browser, use the next one or copy the address below into your calendar ("add by URL").</p>
   <div class="row"><input type="text" readonly value="{{ cfg.base_url }}/calendar/{{ user.cal_key }}.ics" style="flex:1" aria-label="Calendar address"><button class="btn sm" type="button" data-copy="{{ cfg.base_url }}/calendar/{{ user.cal_key }}.ics">Copy</button></div>
   <p class="help">The address is yours alone: whoever has it sees your raid times. You can make a new one in your settings.</p>
   <button class="btn ghost" type="button" data-close>Close</button></div></dialog>

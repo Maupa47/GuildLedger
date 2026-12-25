@@ -22,17 +22,27 @@ If you leave the guild or unlink, the site closes at your next click.
 
 ## What is there
 
-- **Home**: your next raid with a countdown and the "I'll be there" / "Can't make it" buttons, your points, the state
-  of your raid sign-up, notices from the officers, what happened in the guild.
+- **Home**: your next raid with a countdown and the "I'll be there" / "Can't make it" buttons, what waits for you,
+  your points, the state of your raid sign-up, notices from the officers, what happened in the guild. Home is made of
+  widgets. **Arrange** (top right) is yours alone: tick the widgets you want, move them with the arrows, choose half or
+  full width. More widgets wait there: guild chat, the next event, your raids, craft orders, your loot, the guild's
+  pulse, the bank. "Back to the usual arrangement" undoes it. Your phone shows the same Home.
 - **Raids**: the published week. You see the line-up of the raids you sit in. **My sign-up** is the same form as in
   the addon: roles, which raids, how many nights, your week, single dates, who you like to raid with.
-- **Roster**: every character with class, level and rank; a character's page shows professions, raids, loot and badges.
+- **Roster**: every character with class, level, rank, professions, raids and when it was last seen. Click a column's
+  title to sort by it, click again to turn the order. **Columns** (top right) chooses which columns you see and in
+  which order: also points, main and alts, and the day a character joined. A character's page shows professions,
+  raids, loot and badges.
+- **Chat**: the guild chat from the game, as the officers' PCs recorded it, with search and a day picker. When an alt
+  wrote, the main's name stands behind it in brackets. Officer chat is for officers.
 - **Loot**: the points standings and the rules, the loot history, your **wishlist**, and the item database (where an
   item dropped for us, who crafts it, who won it).
 - **Crafts**: who can craft what. **Craft orders**: ask for an item; crafters who know the recipe are told.
 - **Bank**: what the guild bank holds; tap an item to ask for it.
 - **Calendar**: raids and guild events. **Add to my phone's calendar** gives your phone one address that keeps itself
-  up to date: your raids and the guild's events.
+  up to date: your raids and the guild's events. Three buttons, because phones differ: **Subscribe** (iPhone, Mac,
+  Outlook), **Add to Google Calendar** (Android), and **Download as a file** if neither opens anything (that file is a
+  copy of today and does not update itself).
 - **Guides**: how the guild's tools work and the raid guides our leads write.
 - **Gallery**: pictures of the guild, for members only. **Hall of fame**: first kills and records. **Polls**.
 - The **bell** on top collects what concerns you: a published week with your seat, a changed seat, a raid tomorrow you
@@ -41,8 +51,8 @@ If you leave the guild or unlink, the site closes at your next click.
 
 ## Your settings (your picture on top, "Look and settings")
 
-- **Look**: Classic (like the game) or Modern. In Modern you can pick your own main and accent colour, worked out the
-  same way as in the addon's window.
+- **Look**: Classic (parchment, leather and the addon's own frames, like the guild window in game) or Modern (flat). In
+  Modern you can pick your own main and accent colour, worked out the same way as in the addon's window.
 - **Privacy**: stay out of the guild feed; a birthday only if you enter one (day and month).
 - **Notifications**: which lines the bell shows.
 - **Signed-in browsers**: sign all other browsers out.

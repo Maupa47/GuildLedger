@@ -1,8 +1,6 @@
-"""The officers' cockpit and the in-game chat archive."""
+"""The officers' cockpit."""
 
 from __future__ import annotations
-
-import datetime as dt
 
 from ..core import OFFICER, Ctx, now, page
 from ..raidweek import week_of
@@ -79,19 +77,7 @@ def cockpit(c: Ctx):
 
 
 @page("/officer/chat", level=OFFICER)
-def chat(c: Ctx):
-    g = c.guild
-    stream, text, before = c.q("stream"), c.q("q"), c.qi("before")
-    day = c.q("day")
-    if day and not before:
-        try:
-            before = int(dt.datetime.fromisoformat(day).replace(tzinfo=c.cfg.tz).timestamp()) + 86400
-        except ValueError:
-            pass
-    rows = g.chat(stream, text, before, 200)
-    groups: dict[str, list] = {}
-    for r in reversed(rows):
-        groups.setdefault(dt.datetime.fromtimestamp(r["ts_utc"], c.cfg.tz).strftime("%A %d %B %Y"), []).append(r)
-    cls = {m["name"]: m["cls"] for m in g.all_members}
-    return c.render("chat.html", title="Chat archive", groups=groups, streams=g.chat_streams(), stream=stream, q=text, day=day,
-                    older=rows[-1]["ts_utc"] if len(rows) == 200 else 0, cls=cls)
+def old_chat(c: Ctx):
+    """The chat archive's address until 2026-12-25, when it opened to every member."""
+    q = c.request.url.query
+    return c.redirect("/chat" + ("?" + q if q else ""))

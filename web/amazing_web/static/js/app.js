@@ -57,6 +57,12 @@
       if (dlg) $("#" + dlg.dataset.open)?.showModal();
       if (e.target.matches("dialog")) e.target.close();           // a click on the backdrop
       if (e.target.closest("[data-close]")) e.target.closest("dialog")?.close();
+      const mv = e.target.closest("[data-move]");            // a list the visitor puts in order (roster columns, Home)
+      if (mv) {
+        const li = mv.closest("li"), up = mv.dataset.move === "-1";
+        const other = up ? li.previousElementSibling : li.nextElementSibling;
+        if (other) { other[up ? "before" : "after"](li); mv.focus(); }
+      }
     });
     document.addEventListener("submit", e => {
       const msg = e.target.dataset.confirm || e.submitter?.dataset.confirm;

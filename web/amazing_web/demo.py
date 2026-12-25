@@ -30,6 +30,11 @@ Tamsin Ulric Vanya Wendel Xara Yorick Zelda Arlen Bryn Cael Dessa Emrys Faye Gid
 Nyra Osric Perrin Quenby Rowan Sable Thorne Una Varric Willa Xavian Ysolde Zarek Ansel Bellamy Cyra Dorian Elowen Fintan
 Greer Hollis Isolde Jorah""".split()
 CLASSES = ["Warrior", "Paladin", "Hunter", "Rogue", "Priest", "Mage", "Warlock", "Druid"]
+# Forever's characters carry a surname: some of the made-up ones do too, as in the real roster
+SURNAMES = {"Aldren": "Moonvale", "Corvan": "Ashgrove", "Fenna": "Brightwater", "Halia": "Stormhollow", "Morvan": "Yarrowmere",
+            "Quill": "Underbough", "Tamsin": "Greywether", "Kasimir": "Thistledown", "Elowen": "Marrowind"}
+PROF_IDS = {"Blacksmithing": 164, "Leatherworking": 165, "Alchemy": 171, "Herbalism": 182, "Mining": 186, "Tailoring": 197,
+            "Engineering": 202, "Enchanting": 333, "Skinning": 393, "Cooking": 185, "First Aid": 129, "Fishing": 356}
 ROLES = {"Warrior": ["TD", "DT", "D"], "Paladin": ["HT", "H", "TH", "DH"], "Hunter": ["D"], "Rogue": ["D"],
          "Priest": ["H", "HD", "DH"], "Mage": ["D"], "Warlock": ["D"], "Druid": ["HT", "TD", "DH", "H"]}
 RANKS = ["Guild Master", "Council", "Officer", "Class Lead", "Raider", "Member", "Initiate"]
@@ -85,7 +90,8 @@ def build(archive_path: str, db: DB, cfg: Config, seed_no: int = 7, now: int | N
 
     # ---- characters: 58 in the guild, 4 who left
     people = []
-    for i, name in enumerate(NAMES):
+    for i, first in enumerate(NAMES):
+        name = f"{first} {SURNAMES[first]}" if first in SURNAMES else first
         cls = CLASSES[i % len(CLASSES)] if i > 7 else CLASSES[i]
         rank = 0 if i == 0 else 1 if i < 3 else 2 if i < 6 else 3 if i < 9 else 4 if i < 36 else 5 if i < 52 else 6
         level = 60 if i < 46 else rng.randint(24, 59)
@@ -96,7 +102,7 @@ def build(archive_path: str, db: DB, cfg: Config, seed_no: int = 7, now: int | N
         people.append(p)
         ex("INSERT INTO members VALUES(?,?,?,?,?,?,?,?,?,?)",
            (GUILD, p["guid"], name, joined, now - rng.randint(0, 5) * 86400 if inside else now - 30 * 86400, inside,
-            RANKS[rank], rank, level, cls))
+            RANKS[rank], rank, level, cls.upper()))      # the game's roster gives the class as "HUNTER"
         ex("INSERT INTO events(guild,id,ts_utc,precise,kind,name,guid,actor,detail,src) VALUES(?,?,?,?,?,?,?,?,?,?)",
            (GUILD, f"join|{name}", joined, 1, "join", name, p["guid"], None, None, "sys"))
     for p in people[58:]:
@@ -229,12 +235,16 @@ def build(archive_path: str, db: DB, cfg: Config, seed_no: int = 7, now: int | N
            (GUILD, wk, 2, now - 2 * 86400, f"{people[1]['name']}-{REALM}", json.dumps(plan), json.dumps(answers)))
 
     # ---- professions, bank, chat, addon errors
-    for p in rng.sample([q for q in people if q["in"]], 34):
-        for prof in rng.sample(sorted(by_prof), min(2, len(by_prof))):
-            spells = sorted(by_prof[prof])
-            known = rng.sample(spells, min(len(spells), rng.randint(8, 60)))
+    # the archive's `name` is the character's name and `prof` the game's skill-line id; a "native" row is a
+    # profession the game's roster told of, without numbers or recipes
+    for n, p in enumerate(rng.sample([q for q in people if q["in"]], 38)):
+        for prof in rng.sample(sorted(PROF_IDS), 2):
+            spells = sorted(by_prof.get(prof, []))
+            native = n % 6 == 5 or not spells
+            known = [] if native else rng.sample(spells, min(len(spells), rng.randint(8, 60)))
             ex("INSERT OR IGNORE INTO hub_profs(guild,member,prof,name,skill,max,spec,recipes,extra,src,seen_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-               (GUILD, p["member"], sorted(by_prof).index(prof) + 100, prof, rng.randint(150, 300), 300, None, json.dumps(known), "[]", "addon", now - 86400))
+               (GUILD, p["member"], PROF_IDS[prof], p["name"], None if native else rng.randint(150, 300), None if native else 300, None,
+                json.dumps(known), "[]", "native" if native else "addon", now - 86400))
     for tab, tname in enumerate(["Consumables", "Materials", "Raid gear", "Recipes"], 1):
         pool = mats if tab < 3 else (rares or epics)
         slots = [[s, rng.choice(pool), rng.choice([1, 5, 10, 20]) if tab < 3 else 1] for s in rng.sample(range(1, 99), 30)] if pool else []
@@ -251,7 +261,7 @@ def build(archive_path: str, db: DB, cfg: Config, seed_no: int = 7, now: int | N
     for i in range(160):
         who = rng.choice([p for p in people if p["in"]])
         ex("INSERT INTO chat(guild,id,stream,ts_utc,author,guid,text,src) VALUES(?,?,?,?,?,?,?,?)",
-           (GUILD, f"c{i}", "officer" if i % 9 == 0 else "guild", now - i * 1700, who["name"], who["guid"], rng.choice(CHAT), "demo"))
+           (GUILD, f"c{i}", "o" if i % 9 == 0 else "g", now - i * 1700, who["name"], who["guid"], rng.choice(CHAT), "demo"))
     for i in range(6):
         ex("INSERT INTO beacons(guild,id,ts_utc,sig,feature,version,addon_set,others,sender) VALUES(?,?,?,?,?,?,?,?,?)",
            (GUILD, f"e{i}", now - i * 30000, f"{rng.randrange(16 ** 8):08x}", rng.choice(["Raids", "Loot", "Roster"]), "0.13.0", "", "", rng.choice(raiders)["name"]))
