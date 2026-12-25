@@ -45,6 +45,13 @@ nothing is lost: next time it sends everything it missed.
 
 `autostart-on.cmd` / `autostart-off.cmd` switch the automatic start on and off later.
 
+## Connect it to the guild website (optional)
+
+Website sign-ups and raid weeks reach the game through officers' companions. On `https://amazing-forever.com`: **Officers** >
+**Companion** > **Get my key file**. Put the file `website.toml` into the companion's folder, next to `config.toml`. Within a
+minute the window says "connected to the website". From then on your next login or `/reload` brings the website's
+changes into the game. The file is your personal key: **never share it**. To stop: "Take my key back" on the same page.
+
 ## Updates
 
 - **The companion updates itself** when it starts (it fetches the newest version from the project's GitHub

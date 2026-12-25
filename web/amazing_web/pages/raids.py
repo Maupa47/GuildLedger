@@ -67,6 +67,7 @@ def signup(c: Ctx):
     if c.request.method == "POST":
         if c.f("withdraw"):
             rec.update(at=now(), off=True)
+            rec.pop("x", None)             # an earlier officer's change is not who withdraws now
             if other:
                 rec["x"] = c.name
             _save_signup(c, target, other or c.name, rec, off=True)
@@ -93,8 +94,6 @@ def _save_signup(c: Ctx, member: str, name: str, rec: dict, off: bool) -> None:
     c.db.x("INSERT INTO signups(member, name, user_id, at, off, rec) VALUES(?,?,?,?,?,?) ON CONFLICT(member) DO UPDATE SET"
            " name=excluded.name, user_id=excluded.user_id, at=excluded.at, off=excluded.off, rec=excluded.rec",
            (member, name, c.user["id"], rec["at"], int(off), json.dumps(rec, separators=(",", ":"))))
-    if c.on("signup_to_game"):
-        c.db.x("INSERT INTO outbox(at, kind, key, payload) VALUES(?,?,?,?)", (now(), "signup", member, json.dumps(rec)))
 
 
 # ---------------------------------------------------------------------- raids that happened
@@ -171,8 +170,6 @@ def builder_publish(c: Ctx):
            " DO UPDATE SET rev=excluded.rev, at=excluded.at, by=excluded.by, plan=excluded.plan",
            (week, rev, now(), c.name, json.dumps(plan, separators=(",", ":"))))
     c.db.x("DELETE FROM plans WHERE week=? AND state='draft'", (week,))
-    if c.on("plan_to_game"):
-        c.db.x("INSERT INTO outbox(at, kind, key, payload) VALUES(?,?,?,?)", (now(), "plan", str(week), json.dumps(plan)))
     # tell everybody whose seats changed
     def seats(p):
         out: dict[str, set] = {}

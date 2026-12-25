@@ -55,8 +55,19 @@ is separate and neither touches the other. **Never run `deploy.ps1 -FirstTime` a
 On from the start: raid sign-up, roster builder, wishlist, craft orders, bank requests, gallery uploads, polls, the
 application form, boss progress on the public page, Wowhead tooltips.
 
-Marked **waits** and off: they need the bot round or the addon round (section 8). Switching one on early does no
-harm, but nothing happens: the website would put the change into a waiting list nobody collects yet.
+Off from the start: **Send website sign-ups into the game** and **Send website raid plans into the game**. Switch them on
+once round W5 (`docs/dev/checks/web.md`) passed; see "Into the game" below.
+
+Marked **waits** and off: they need the bot round (section 8). Switching one on early does no harm, but nothing happens.
+
+### Into the game
+
+The companion on an officer's PC fetches what is new on the website every five minutes and puts it into the hub's
+folder; the hub reads it at that officer's next login or `/reload` and passes it on to the guild. One officer is
+enough. To connect a PC: website > **Officers** > **Companion** > **Get my key file**, put the file `website.toml` into the
+companion's folder (next to `config.toml`). The page also shows what is still waiting, and lets the admin take back anybody's
+key. The file is like a password. Members on a pack before 0.14.0 keep seeing their older sign-up in their own hub; the
+officers see the new one.
 
 ## 5. What officers do on the website
 
@@ -77,9 +88,9 @@ harm, but nothing happens: the website would put the change into a waiting list 
 **Roster builder** (Raids > Roster builder; raid leads and officers): "Propose a week" seats the sign-ups, drag or
 tap to move players, the sliders change what the planner prefers, **Publish** shows the week on the website and tells
 everybody whose seat changed. The planner here is the repository's Python planner (`tools/roster-sim`); the addon's
-own Propose button also knows raid hours and "competitive or relaxed", which this one does not yet. Until the addon
-round the game does not learn a website plan: publish in the addon as before, and use the website's builder to
-prepare or for weeks you publish on the website only. Where both exist, the newer one shows here.
+own Propose button also knows raid hours and "competitive or relaxed", which this one does not yet. With "Send website
+raid plans into the game" on, a published week also appears in the hub (section 4, "Into the game"); with it off it stays on
+the website. Where both exist, the newer one counts.
 
 **Guides**: raid leads and officers write; "Start this guide" makes a frame with the raid's bosses. Write in our own
 words; other sites are linked, not copied. Videos: paste YouTube addresses.
@@ -118,5 +129,6 @@ words; other sites are linked, not copied. Videos: paste YouTube addresses.
   unlinked members, Discord shows on the website, notifications as Discord messages, a channel and a voice room per
   raid. It needs three more bot permissions (Manage Channels, Manage Roles, Manage Events) and two switches in the
   Developer Portal (Server Members Intent, Presence Intent).
-- **Addon round** ([../dev/WEB_ROUND_ADDON.md](../dev/WEB_ROUND_ADDON.md)): website sign-ups, plans and wishes reach
-  the game through the companion; calendar, orders and polls travel both ways. One in-game test round.
+- **Addon round** ([../dev/WEB_ROUND_ADDON.md](../dev/WEB_ROUND_ADDON.md)): the way into the game is built (section 4). Still to
+  come: calendar events, craft orders, bank requests, polls and the bulletin of the game on the website, and the
+  hub's planner knowledge in the website's builder.

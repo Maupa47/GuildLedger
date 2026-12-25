@@ -97,13 +97,13 @@ def clean_rec(form: dict, old: dict | None, now: int) -> dict:
     rec["d"] = dates
     for key in ("b", "b2", "b3"):
         name = str(form.get(key, "")).strip()
-        if 2 <= len(name) <= 48:
+        if 2 <= len(name.encode()) <= 48 and not re.search(r"[\x00-\x1f\x7f|]", name):
             rec[key] = name
         else:
             rec.pop(key, None)
     h = str(form.get("h", "")).strip()
-    if re.fullmatch(r"\d{4}", h) and int(h[:2]) < 24 and int(h[2:]) <= 24:
-        rec["h"] = h
+    if re.fullmatch(r"\d{4}", h) and int(h[:2]) < 24 and int(h[2:]) <= 24 and int(h[:2]) != int(h[2:]) % 24:
+        rec["h"] = h[:2] + "00" if h[2:] == "24" else h      # the hub writes midnight as 00
     else:
         rec.pop("h", None)
     m = "".join(c for c in "CR" if c in str(form.get("m", "")).upper())

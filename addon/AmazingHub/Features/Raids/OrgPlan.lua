@@ -709,8 +709,9 @@ local function publish(action, data, priority)
     end
 end
 
--- One calendar event per raid: created, updated, or cancelled when the raid is gone (section 9).
-function Plan.SyncEvents(plan, oldPlan, cfg)
+-- One calendar event per raid: created, updated, or cancelled when the raid is gone (section 9). `idOf` names a new
+-- event (Plan.FromWebsite); without it the calendar does.
+function Plan.SyncEvents(plan, oldPlan, cfg, idOf)
     local Cal, o = AmazingHub.Calendar, db()
     if not Cal or not o then return 0 end
     local events, done, keep = Cal.GetEvents and Cal:GetEvents() or {}, 0, {}
@@ -721,7 +722,7 @@ function Plan.SyncEvents(plan, oldPlan, cfg)
         if e and not e.canceled then
             pcall(Cal.Update, Cal, id, title, when, raid.size, note, "RAID")
         else
-            local ok, made = pcall(Cal.Create, Cal, title, when, raid.size, note, "RAID")
+            local ok, made = pcall(Cal.Create, Cal, title, when, raid.size, note, "RAID", nil, idOf and idOf(raid))
             if ok and type(made) == "table" then o.events[raid.id] = made.id end
         end
         keep[raid.id] = true
@@ -735,6 +736,17 @@ function Plan.SyncEvents(plan, oldPlan, cfg)
         end
     end
     return done
+end
+
+-- The calendar events of a new plan. Their ids travel with it, so another officer can update the same events.
+local function withEvents(o, doc, held, idOf)
+    local v = doc.v
+    v.ev = {}
+    Plan.SyncEvents(v, held and held.v, Org.Cfg(), idOf)
+    for _, r in ipairs(v.raids) do v.ev[r.id] = o.events[r.id] end
+end
+local function sendPlan(week, doc)
+    publish("plan", { rev = doc.rev, at = doc.at, by = doc.by, v = doc.v, ans = Plan.Answers(week) }, "NORMAL")
 end
 
 -- Officers: publish a plan (a draft, or a changed published plan). Returns the document.
@@ -753,12 +765,8 @@ function Plan.Publish(plan)
     local doc = { rev = ((type(held) == "table" and held.rev) or 0) + 1, at = serverNow(),
         by = short(Org.MyKey()), v = clean }
     o.plans[week] = doc
-    -- the raids' event ids travel too, so another officer can update the same events
-    clean.ev = {}
-    for _, r in ipairs(clean.raids) do clean.ev[r.id] = o.events[r.id] end
-    Plan.SyncEvents(clean, held and held.v, Org.Cfg())
-    for _, r in ipairs(clean.raids) do clean.ev[r.id] = o.events[r.id] end
-    publish("plan", { rev = doc.rev, at = doc.at, by = doc.by, v = clean, ans = Plan.Answers(week) }, "NORMAL")
+    withEvents(o, doc, held)
+    sendPlan(week, doc)
     o.drafts[week] = nil
     if Org.OnChanged then pcall(Org.OnChanged) end
     -- guest mode tells the guests at once (Features/Roster/Guest.lua; cleanup C4b, it wrapped this before)
@@ -905,6 +913,34 @@ local function takeAnswer(week, raidId, key, a, t)
     return true
 end
 Plan.TakeAnswer = takeAnswer
+
+-- Officers, from OrgInbox.lua: a week published on the website (`doc`, may be nil) and seat answers given there
+-- (`answers` = { { id = raid, k = member, a = "yes"|"no", t } }). Kept when newer than what this client has, and then
+-- sent once, as a week published here. A draft of this officer stays. Returns whether anything was new.
+function Plan.FromWebsite(week, doc, answers)
+    local o = db()
+    if not isOfficer() or not o or type(week) ~= "number" then return false end
+    local held, new = o.plans[week], false
+    local v = type(doc) == "table" and Plan.Validate(doc.v) or nil
+    if v and v.week == week and Org.DocNewer(held, doc) and not (type(held) == "table" and held.at >= doc.at) then
+        for id, ev in pairs(v.ev) do o.events[id] = o.events[id] or ev end
+        local mine = { rev = doc.rev, at = doc.at, by = type(doc.by) == "string" and doc.by:sub(1, 48) or "website", v = v }
+        o.plans[week] = mine
+        -- two officers who get the same week before they hear each other make the same events
+        withEvents(o, mine, held, function(raid) return ("p%s.%d"):format(raid.id, mine.rev) end)
+        new = true
+    end
+    for _, e in ipairs(type(answers) == "table" and answers or {}) do
+        if type(e) == "table" and type(e.id) == "string" and type(e.k) == "string"
+            and takeAnswer(week, e.id, AmazingHub:LocalMemberKey(e.k), e.a, e.t) then new = true end
+    end
+    if not new then return false end
+    Org.NoteHeard("p" .. week)
+    sendPlan(week, o.plans[week])
+    if Org.OnChanged then pcall(Org.OnChanged) end
+    if AmazingHub.Guest and AmazingHub.Guest.Published then AmazingHub.Guest.Published() end
+    return true
+end
 
 local function onPlan(env, sender)
     if not (AmazingHub.IsOfficerByName and AmazingHub:IsOfficerByName(sender)) then return end

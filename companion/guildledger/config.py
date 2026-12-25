@@ -24,6 +24,7 @@ class Config:
     mode: str = "direct"
     collector: str = "collector"
     data_dir: Path = field(default_factory=lambda: Path("."))
+    config_dir: Path = field(default_factory=lambda: Path("."))  # config.toml's own folder; website.toml lies there too
     chat_webhook: str = field(default="", repr=False)
     roster_webhook: str = field(default="", repr=False)
     ingest_webhook: str = field(default="", repr=False)
@@ -82,7 +83,7 @@ def load(path: str | Path | None) -> Config:
         raise ConfigError(f"{path}: {e}") from e
 
     base = path.resolve().parent
-    cfg = Config(data_dir=base)
+    cfg = Config(data_dir=base, config_dir=base)
     # mode / timezone / data_dir: in [general] since 0.5.2; at the top level in older config files.
     general = raw.get("general", {}) or {}
 

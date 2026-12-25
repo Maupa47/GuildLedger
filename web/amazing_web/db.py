@@ -9,7 +9,8 @@ import time
 from pathlib import Path
 from typing import Any
 
-SCHEMA = 2      # 2 (2026-12-25): users.prefs, what a member arranged for themselves (roster columns, Home)
+# 2 (2026-12-25): users.prefs, what a member arranged for themselves (roster columns, Home); 3: companion_keys
+SCHEMA = 3
 
 DDL = """
 CREATE TABLE IF NOT EXISTS users(
@@ -103,6 +104,8 @@ CREATE INDEX IF NOT EXISTS discord_messages_ch ON discord_messages(channel_id, a
 CREATE TABLE IF NOT EXISTS outbox(
   id INTEGER PRIMARY KEY, at INTEGER NOT NULL, kind TEXT NOT NULL, key TEXT, payload TEXT NOT NULL,
   taken INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS companion_keys(
+  user_id INTEGER PRIMARY KEY, name TEXT, hash TEXT NOT NULL UNIQUE, created INTEGER NOT NULL, used INTEGER);
 """
 
 

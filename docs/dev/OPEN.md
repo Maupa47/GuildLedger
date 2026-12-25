@@ -70,6 +70,10 @@ The full sheet, open and answered: [QUESTIONS.md](QUESTIONS.md).
 
 ## 7. Releasing
 
+**0.14.0** (website sign-ups, raid weeks and seat answers in the game) is prepared on 2026-12-25: version, changelog,
+package. The Pack zip can go to CurseForge by itself. The tag `v0.14.0` waits for the bot's deployment; if the companion's
+part of pull request #35 shall be in it, merge that and deploy the bot from it first.
+
 0.13.0 is on CurseForge (admin, said 2026-12-24); the GitHub release `v0.13.0` too (2026-12-24); the bot is not deployed yet. Its rounds ND, V1 and RX passed on 2026-12-24 with all the addon's
 rounds (RX, a 0.11.0 client beside 0.13.0, only in the admin's general answer, not reported as its own run). The order: merge; deploy the bot
 (`tools/deploy.ps1`); push the tag (the officers' companions then update themselves: never before the bot is
@@ -158,7 +162,9 @@ Spec: `docs/dev/WEB_SPEC.md`. Checks: `docs/dev/checks/web.md`: W11, W17, W19 of
 
 | Open | Why | How it closes |
 |---|---|---|
-| Routes into the game and Discord (sign-ups, plans, wishes, Discord mirror, messages, raid channels) | not built: switches in `/admin`, off | `docs/dev/WEB_ROUND_BOT.md`, then `docs/dev/WEB_ROUND_ADDON.md` |
+| Route into the game (sign-ups, weeks, answers) | built 2026-12-25, never ran in the game: does `/reload` read a changed `Inbox.lua` again, or only a fresh login? Does an update through CurseForge put the empty file back (the companion then writes it again within 5 minutes)? | round W5 of `docs/dev/checks/web.md` |
+| Routes into Discord (mirror, messages, raid channels) | not built: switches in `/admin`, off | `docs/dev/WEB_ROUND_BOT.md` |
+| More rows from the game to the website (calendar, orders, bank requests, polls, bulletin) | not built | `docs/dev/WEB_ROUND_ADDON.md` A3 |
 | The website's planner against the hub's Propose | the website uses `tools/roster-sim/solver.py`, which does not know raid hours (`h`) or competitive/relaxed (`m`) | addon round, A4 |
 | Calendar button on Brave for Android | W14: `webcal://` opened nothing there. Two more ways were added (Google Calendar link, file download); neither could be tried here on a real phone | W27 |
 | Shapes of the real archive | Crafts crashed on the live site because the made-up guild had the wrong shapes for professions, chat streams and class words. The made-up guild now copies what the live site showed; tables the live test did not touch may still differ | W21 to W25; any error page: paste its address |

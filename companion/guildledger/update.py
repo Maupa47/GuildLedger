@@ -28,7 +28,7 @@ BASE_URL = f"https://github.com/{REPO}/releases/latest/download/"
 ZIP_NAME = "GuildLedger-companion.zip"
 VERSION_NAME = "companion-version.txt"  # one line: "<version> <sha256 of the zip>"
 MAX_ZIP = 5 * 1024 * 1024
-PROTECTED = {"config.toml", "spool.db", "state.json", "watch.lock"}
+PROTECTED = {"config.toml", "website.toml", "spool.db", "state.json", "watch.lock"}
 _TOP_OK = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.(cmd|md|toml|txt)$")
 _CODE_OK = re.compile(r"^guildledger/[A-Za-z0-9_]+\.py$")
 

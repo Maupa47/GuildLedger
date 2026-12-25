@@ -9,7 +9,7 @@ cores, raiders, attendance, readiness and raid tools, and a card on the screen w
 `Readiness.lua`, `Resistances.lua`, `RaidPlan.lua`, `Calendar.lua`, `GameCalendar.lua`, `RaidTools.lua`,
 `ConsumableChecker.lua`, `SpecChecker.lua`, `RaidPlanPanel.lua`, `RaiderPanel.lua`, `CalendarPanel.lua`,
 `CorePanel.lua`, `AuditPanel.lua`, `RaidToolsPanel.lua`, `RaidHUD.lua`; ours `OrgSolver.lua`, `Org.lua`, `OrgFix.lua`, `OrgPool.lua`,
-`OrgPlan.lua`, `OrgEdit.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgWeek.lua`, `NightLoot.lua`, `OrgNight.lua`, `OrgPanel.lua`, `RaidFixes.lua`,
+`OrgPlan.lua`, `OrgEdit.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgInbox.lua`, `OrgWeek.lua`, `NightLoot.lua`, `OrgNight.lua`, `OrgPanel.lua`, `RaidFixes.lua`,
 `RaidNews.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): `DataCollector:GetBroadcastData` ends with `Org.Broadcasting`,
@@ -39,6 +39,9 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
 - Officers correct a member's sign-up or take it off (`OrgFix.lua`; admin, 2026-12-16): a newer record with the officer's
   name in `x`, sent as a `relay` of one. The member's hub takes it only from an officer (`Fix.Take`) and says who did it; the
   member's next Save is newer and drops `x`. Guests are never changed here.
+- From the website (`OrgInbox.lua`; admin, 2026-12-25; `shared/schema.md` 10): sign-ups (marked `web`), published weeks and
+  answers from `Inbox.lua` go through the same merges as another officer's message (`Org.Store`, `Plan.FromWebsite`), 45 to 90 s
+  after login; an officer's hub passes on what was new, a member's hub takes only its own sign-ups. Never a chat line.
 - Competitive or relaxed (`m`; admin, 2026-12-16) is a wish: `w_style` per raid counts in the solver at most once, below
   an open seat and who signed up first. Both or neither = no preference (`Org.StyleOf`).
 - The draft by hand (`OrgEdit.lua`; admin, 2026-12-16): `Plan.Choices` offers every role a player named; a raid with `hand` or
@@ -71,5 +74,6 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
   beforehand, `Plan.Renumber` keeps its group number free, Propose puts it back as it was.
 
 **Checks**: Open: `docs/dev/checks/discord.md` (Sign-up round 2, DR). Passed (2026-12-24): `docs/dev/archive/checks-done-2026.md`
-(raid organisation O1 to O5, the raid evening O6, OF, ND). `SMOKE_TEST.md` steps 10 to 12. Tests: `addon/tests/test_hub_raids.py`, `test_hub_org_fix.py`.
+(raid organisation O1 to O5, the raid evening O6, OF, ND). `SMOKE_TEST.md` steps 10 to 12. Open: round W5 of `docs/dev/checks/web.md`.
+Tests: `addon/tests/test_hub_raids.py`, `test_hub_org_fix.py`, `test_hub_inbox.py`.
 The raid night's Invite button still uses the website link's stepper (`Features/Web/`, `docs/dev/OPEN.md`).

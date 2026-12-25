@@ -4,7 +4,7 @@
 <div class="page-head"><h1>{{ 'Sign-up of ' ~ other if other else 'Raid sign-up' }}</h1>
   {% if state %}<span class="chip {{ {'fresh': 'ok', 'aging': 'warn', 'stale': 'bad', 'none': ''}[state.state] }}">{{ {'fresh': 'Up to date', 'aging': 'Please confirm', 'stale': 'Out of date', 'none': 'Not signed up'}[state.state] }}</span>{% endif %}
   <p>You sign up once, not every week. It counts while you confirmed it in the last 21 days: saving this page confirms it.{% if su and not su.off %} Last saved {{ su.at|ago }} {{ 'on the website' if su.src == 'web' else 'in game' }}{% if R.x %} by officer {{ R.x }}{% endif %}.{% endif %}</p></div>
-{% if not on('signup_to_game') %}{{ m.waits("A sign-up saved here counts on the website and in the roster builder right away. The game learns it with the addon round; until then the newer of your in-game and your website sign-up is used here.") }}<br>{% endif %}
+{% if on('signup_to_game') %}<p class="help">Counts on the website right away. It reaches the game when an officer with a connected companion next logs in or types /reload; the newest of the two always counts.</p>{% else %}{{ m.waits("A sign-up saved here counts on the website and in the roster builder right away. It does not go into the game: that is switched off at the moment. The newer of your in-game and your website sign-up is used here.") }}<br>{% endif %}
 <form method="post" class="stack">{{ m.csrf_input() }}{% if other %}<input type="hidden" name="for" value="{{ target }}">{% endif %}
 <section class="card"><h2>Roles</h2><p class="soft">In the order you like them. A tank or healer with a second role is easier to seat.</p>
   <div class="grid g3">{% for i, label in [(1, 'First choice'), (2, 'Second'), (3, 'Third')] %}{% set cur = (R.r or '')[i-1:i] %}
