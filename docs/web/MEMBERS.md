@@ -31,13 +31,16 @@ If you leave the guild or unlink, the site closes at your next click.
   the addon: roles, which raids, how many nights, your week, single dates, who you like to raid with.
 - **Roster**: every character with class, level, rank, professions, raids and when it was last seen. Click a column's
   title to sort by it, click again to turn the order. **Columns** (top right) chooses which columns you see and in
-  which order: also points, main and alts, and the day a character joined. A character's page shows professions,
-  raids, loot and badges.
-- **Chat**: the guild chat from the game, as the officers' PCs recorded it, with search and a day picker. When an alt
+  which order: also points, main and alts, and the day a character joined. On a phone, swipe the table sideways
+  to see every column; the name stays in place. The Professions column lists the main professions; a character's
+  page shows all of them (also cooking, first aid and fishing), raids, loot and badges.
+- **Chat**: the guild chat from the game, as the officers' PCs recorded it, the newest line on top, with search and a
+  day picker. When an alt
   wrote, the main's name stands behind it in brackets. Officer chat is for officers.
 - **Loot**: the points standings and the rules, the loot history, your **wishlist**, and the item database (where an
   item dropped for us, who crafts it, who won it).
-- **Crafts**: who can craft what. **Craft orders**: ask for an item; crafters who know the recipe are told.
+- **Crafts**: who can craft what; in each profession the member with the most recipes stands first. **Craft
+  orders**: ask for an item; crafters who know the recipe are told.
 - **Bank**: what the guild bank holds; tap an item to ask for it.
 - **Calendar**: raids and guild events. **Add to my phone's calendar** gives your phone one address that keeps itself
   up to date: your raids and the guild's events. Three buttons, because phones differ: **Subscribe** (iPhone, Mac,
@@ -47,7 +50,8 @@ If you leave the guild or unlink, the site closes at your next click.
 - **Gallery**: pictures of the guild, for members only. **Hall of fame**: first kills and records. **Polls**.
 - The **bell** on top collects what concerns you: a published week with your seat, a changed seat, a raid tomorrow you
   have not answered, a craft order for a recipe you know.
-- **Search** (the magnifier, or Ctrl+K): members, items, recipes, guides, pages.
+- **Search** (the magnifier, or Ctrl+K): members, items, recipes, guides, pages. The search fields on Crafts, Bank,
+  Items and Chat show what they would find while you type: click a row, or press Enter to search as usual.
 
 ## Your settings (your picture on top, "Look and settings")
 

@@ -41,7 +41,8 @@ def roster(c: Ctx):
     points = {s["member"]: s["current"] for s in g.standings}
     by_member: dict[str, list[dict]] = {}
     for p in g.profs:
-        by_member.setdefault(p["member"], []).append(p)
+        if not p["secondary"]:                      # the column shows the main professions; cooking, first aid and fishing are on the character's page
+            by_member.setdefault(p["member"], []).append(p)
     rows = []
     for m in g.members:
         own = g.owner(m["member"])

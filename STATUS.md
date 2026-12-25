@@ -20,7 +20,7 @@ Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OP
 | **Part 3: Discord community** | | |
 | Link, roles, sign-up, role menus, forums, loot commands | the same bot | as deployed with 0.11.0; Sign-up 2 built, off until `/setup signup state:on` |
 | **Part 4: the website** | | |
-| Guild website | `web/`, service `guildledger-web` on the VPS behind Caddy, `https://amazing-forever.com` | **live** since 2026-12-24 (round W1: passed except Crafts and the calendar button on Brave for Android; W11, W17, W19 open). Round 2 deployed 2026-12-25 (Crafts fixed, chat for every verified member, own roster columns and Home widgets, centred layout, Classic with the hub's art and one font; round W2's answers not received yet). **Round 3 built, not deployed** (2026-12-25): the emblem is the flag alone, the profile picture is centred, a character's picture is shown large, Classic has angled corners on every box; update: `git pull`, `.\tools\deploy-web.ps1`, then round W3 (`docs/dev/checks/web.md`). Routes into the game and Discord are switches, off until the bot and addon rounds |
+| Guild website | `web/`, service `guildledger-web` on the VPS behind Caddy, `https://amazing-forever.com` | **live** since 2026-12-24 (round W1: passed except Crafts and the calendar button on Brave for Android; W11, W17, W19 open). Round 2 deployed 2026-12-25 (Crafts fixed, chat for every verified member, own roster columns and Home widgets, centred layout, Classic with the hub's art and one font; round W2 passed 2026-12-25). **Rounds 3 and 4 built, not deployed** (2026-12-25): round 3: the emblem is the flag alone, the profile picture is centred, a character's picture is shown large, Classic has angled corners on every box; round 4: the roster keeps every column on a phone (swipe sideways), the chat starts with the newest line, the search fields on Crafts, Bank, Items and Chat preview their results, Crafts lists the member with the most recipes first, the roster's Professions column shows main professions only; update: `git pull`, `.\tools\deploy-web.ps1`, then rounds W3 and W4 (`docs/dev/checks/web.md`). Routes into the game and Discord are switches, off until the bot and addon rounds |
 
 Discord is only as current as the last `/reload` or logout of any collector (WoW writes addon data only then); the
 bot then holds chat 60 s before posting.
@@ -48,8 +48,8 @@ bot then holds chat 60 s before posting.
    on 2026-12-24 (RX only in the admin's general answer). Left: merge, deploy
    the bot; DR (docs/dev/checks/discord.md) after the bot is deployed.
 
-7. **The website**: merge the third round's pull request (2026-12-25), `.\tools\deploy-web.ps1`, run round W3, paste
-   round W2's answers, and the three checks left of W1. Then
+7. **The website**: merge the third and the fourth round's pull requests (2026-12-25), `.\tools\deploy-web.ps1`, run
+   rounds W3 and W4, and the three checks left of W1. Then
    the bot round (`docs/dev/WEB_ROUND_BOT.md`), then the addon round (`docs/dev/WEB_ROUND_ADDON.md`) with one in-game
    round. Blizzard's answers are unmeasured until W8.
 

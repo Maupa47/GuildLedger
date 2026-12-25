@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="page-head"><h1>Guild chat</h1><p>The guild's in-game chat as the collectors recorded it{% if officer %}. Members read the guild channel; the other channels are for officers{% endif %}.</p></div>
+<div class="page-head"><h1>Guild chat</h1><p>The guild's in-game chat as the collectors recorded it, the newest line on top{% if officer %}. Members read the guild channel; the other channels are for officers{% endif %}.</p></div>
 <form method="get" class="row" style="margin-bottom:14px">{% if streams|length > 1 %}<select name="stream" style="width:auto" aria-label="Channel"><option value="">All channels</option>{% for s, label in streams %}<option value="{{ s }}"{% if stream == s %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endif %}
-  <input type="search" name="q" value="{{ q }}" placeholder="Search text or name…" style="flex:1 1 180px" aria-label="Search"><input type="date" name="day" value="{{ day }}" style="width:auto" aria-label="Up to this day"><button class="btn primary">{{ icon('search') }}Show</button></form>
-{% if older %}<p class="center"><a class="btn sm" href="?stream={{ stream }}&q={{ q|urlencode }}&before={{ older }}">{{ icon('left', 's') }}Older</a></p>{% endif %}
+  <span class="picker" style="flex:1 1 240px"><input type="search" name="q" value="{{ q }}" placeholder="Search text or name…" aria-label="Search" data-suggest="chat" autocomplete="off"><ul class="pick-list" hidden></ul></span><input type="date" name="day" value="{{ day }}" style="width:auto" aria-label="Up to this day"><button class="btn primary">{{ icon('search') }}Show</button></form>
 {% for day_name, rows in groups.items() %}<h3 class="lbl" style="margin:16px 0 6px">{{ day_name }}</h3><section class="card chatlog">{% for r in rows %}{{ m.chatline(r) }}{% endfor %}</section>
 {% else %}<section class="card">{{ m.empty('chat', 'No lines match') }}</section>{% endfor %}
+{% if older %}<p class="center" style="margin-top:16px"><a class="btn sm" href="?stream={{ stream }}&q={{ q|urlencode }}&before={{ older }}">Older {{ icon('down', 's') }}</a></p>{% endif %}
 {% endblock %}

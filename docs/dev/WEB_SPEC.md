@@ -60,7 +60,8 @@ Signed in (level in brackets):
 - `/feed` (3) guild feed. `/guides`, `/guides/<slug>` (1) guides; editing (4).
 - `/gallery` (3) pictures and video links. `/hall` (3) hall of fame and badges. `/polls` (3). `/review/<year>` (3).
 - `/discord` (3) who is online, announcements, mirrored channels (filled by the bot round).
-- Search: the magnifier or Ctrl+K (1; `/api/search`). `/me` (1) look, language, notifications, privacy, sessions. `/notifications` (1).
+- Search: the magnifier or Ctrl+K (1; `/api/search`). A page's own search field (Crafts, Bank, Items, Chat) previews its results while one types (`/api/suggest?in=<page>&q=`, script `suggest()` in `app.js`, field `data-suggest`): each kind keeps its page's level, the chat its channels (members: the guild channel only); Enter without a chosen row is the page's normal search.
+- Orders that hold (2026-12-25): the chat and Home's chat widget start with the newest line ("Older" at the bottom); a profession's card on Crafts starts with the member who knows the most recipes; the roster's Professions column lists main professions only (the character's page lists all); on a phone the roster keeps every chosen column and scrolls sideways with the name column fixed. `/me` (1) look, language, notifications, privacy, sessions. `/notifications` (1).
 - `/officer` (5) cockpit: applications, guests, sign-up coverage, link state, inactive members, collectors, addon errors, notes.
 - `/admin` (6) switches, landing picture and texts, roles, one-time links, Blizzard check, audit log.
 

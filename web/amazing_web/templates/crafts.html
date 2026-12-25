@@ -2,7 +2,7 @@
 {% block content %}
 <div class="page-head"><h1>Crafts</h1><span class="grow"></span>{% if on('orders') %}<a class="btn" href="/crafts/orders">{{ icon('hammer') }}Craft orders</a>{% endif %}
   <p>Who in the guild can craft what. Recipes are read when a member opens the profession window with the addon.</p></div>
-<form method="get" class="row" style="margin-bottom:14px"><input type="search" name="q" value="{{ q }}" placeholder="Search a recipe, e.g. bag, potion, sword…" style="flex:1" aria-label="Recipe">
+<form method="get" class="row" style="margin-bottom:14px"><span class="picker" style="flex:1"><input type="search" name="q" value="{{ q }}" placeholder="Search a recipe, e.g. bag, potion, sword…" aria-label="Recipe" data-suggest="crafts" autocomplete="off"><ul class="pick-list" hidden></ul></span>
   {% if prof %}<input type="hidden" name="prof" value="{{ prof }}">{% endif %}<button class="btn primary">{{ icon('search') }}Search</button>{% if searching %}<a class="btn ghost" href="/crafts">Clear</a>{% endif %}</form>
 <div class="row" style="margin-bottom:16px">{% for p in profs %}<a class="chip{% if prof == p.name %} gold{% endif %}" href="?prof={{ p.name|urlencode }}">{{ p.name }} · {{ p.crafters|length }}</a>{% endfor %}</div>
 {% if not searching %}

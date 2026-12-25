@@ -201,6 +201,12 @@ a.chip:hover { text-decoration: none; border-color: var(--gold); color: var(--te
 .tbl th, .tbl td { overflow-wrap: normal; word-break: normal; } .tbl.keep td { white-space: nowrap; } .tbl.keep td.name, .tbl.keep td.soft:not(.nowrap) { white-space: normal; }
 .tbl td.name small { display: block; white-space: nowrap; } .tbl td.name { min-width: 9em; }
 @media (max-width: 899px) { .tbl th, .tbl td { padding-inline: 8px; } .tbl td.name { min-width: 7em; } }
+/* a wide table on a phone: it scrolls sideways under the finger, the first column (the name) stays in place */
+.tbl-wrap { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+@media (max-width: 759px) { .tbl.keep th:first-child, .tbl.keep td:first-child { position: sticky; left: 0; z-index: 1; background: var(--stuck, var(--panel)); box-shadow: 1px 0 0 var(--line); }
+  .tbl.keep th:first-child { z-index: 2; background: var(--stuck-head, var(--stuck, var(--panel))); }
+  .tbl.keep tr.me td:first-child { background: color-mix(in srgb, var(--gold) 9%, var(--stuck, var(--panel))); }
+  .tbl.keep td.name { min-width: 0; max-width: 42vw; } }
 .sortmark { display: inline-block; vertical-align: -3px; margin-left: 2px; color: var(--gold); } .tbl th[aria-sort] a { color: var(--text); }
 .tbl th a { color: inherit; } .tbl tr.me { background: color-mix(in srgb, var(--gold) 9%, transparent); }
 .list { list-style: none; margin: 0; padding: 0; } .list > li { display: flex; align-items: center; gap: 12px; padding: 10px 0;

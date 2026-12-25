@@ -8,7 +8,7 @@
 :root[data-look="classic"] {
   --radius: 0px; --radius-s: 0px; --bronze: #8c7143; --bronze-lo: #5c4a2e; --bronze-hi: #c8a55a; --ink: #0b0907;
   --card-bg: none; --leather: linear-gradient(rgba(10, 7, 4, .42), rgba(10, 7, 4, .6)), url("../img/classic/leather.png");
-  --page: url("../img/classic/parchment.png");
+  --page: url("../img/classic/parchment.png"); --stuck: #30271e; --stuck-head: #251e17;
   scrollbar-color: var(--bronze-lo) #0d0b09;
 }
 :root[data-look="classic"] body { background: #0c0a08 var(--texture); }
@@ -132,6 +132,7 @@
 :root[data-look="classic"] .tbl th { background: rgba(0, 0, 0, .22); letter-spacing: .09em; border-bottom: 1px solid var(--bronze-lo); font-weight: 400; }
 :root[data-look="classic"] .tbl tbody tr:nth-child(even) { background: rgba(255, 244, 219, .028); }
 :root[data-look="classic"] .tbl tbody tr:hover { background: linear-gradient(90deg, transparent, rgba(255, 209, 0, .1) 18%, rgba(255, 209, 0, .1) 82%, transparent); }
+@media (max-width: 759px) { :root[data-look="classic"] .tbl.keep th:first-child { background: var(--stuck-head); } }
 :root[data-look="classic"] .tbl tr.me { background: linear-gradient(90deg, transparent, rgba(255, 209, 0, .13) 12%, rgba(255, 209, 0, .13) 88%, transparent); }
 :root[data-look="classic"] .chip { background-color: rgba(0, 0, 0, .34); }
 :root[data-look="classic"] .chip.ok { --edge: color-mix(in srgb, var(--ok) 45%, transparent); } :root[data-look="classic"] .chip.warn { --edge: color-mix(in srgb, var(--warn) 45%, transparent); }
@@ -163,13 +164,13 @@
 :root[data-look="classic"] .cal-item { --edge: transparent; --edge-l: var(--info); } :root[data-look="classic"] .cal-item.k-raid { --edge-l: var(--danger); } :root[data-look="classic"] .cal-item.mine { --edge-l: var(--gold); }
 :root[data-look="classic"] .linkcard:hover, :root[data-look="classic"] .poll-opt.mine, :root[data-look="classic"] .lookcard input:checked + span { --edge: var(--gold); }
 :root[data-look="classic"] .lookcard input:checked + span { background-color: color-mix(in srgb, var(--gold) 8%, var(--well)); }
-:root[data-look="classic"] .shot a.yt { --edge: transparent; --k: 0px; } :root[data-look="classic"] :is(.weekdots i, .role, .like, .lookcard i, .prose code, .menu a, .menu button, .palette li a, .pick-list button) { border-radius: 0; }
+:root[data-look="classic"] .shot a.yt { --edge: transparent; --k: 0px; } :root[data-look="classic"] :is(.weekdots i, .role, .like, .lookcard i, .prose code, .menu a, .menu button, .palette li a, .pick-list button, .pick-list a) { border-radius: 0; }
 :root[data-look="classic"] hr { background: linear-gradient(90deg, transparent, var(--bronze), transparent); }
 :root[data-look="classic"] .stat b { font-weight: 700; text-shadow: 0 1px 0 #000; }
 
 /* ---- what floats above the page ---- */
 :root[data-look="classic"] :is(dialog:not(.lightbox), .menu, .pick-list, .toast) { background-color: rgba(12, 9, 6, .97); --edge: var(--bronze); }
 :root[data-look="classic"] .toast { --edge: var(--ok); padding: 11px 22px; } :root[data-look="classic"] .toast.warn { --edge: var(--warn); } :root[data-look="classic"] .toast.bad { --edge: var(--danger); }
-:root[data-look="classic"] .menu a:hover, :root[data-look="classic"] .menu button:hover, :root[data-look="classic"] .palette li.on a, :root[data-look="classic"] .palette li a:hover {
+:root[data-look="classic"] .menu a:hover, :root[data-look="classic"] .menu button:hover, :root[data-look="classic"] .palette li.on a, :root[data-look="classic"] .palette li a:hover, :root[data-look="classic"] .pick-list a:hover, :root[data-look="classic"] .pick-list li.on a {
   background: linear-gradient(90deg, rgba(255, 209, 0, .16), transparent); box-shadow: none; }
 :root[data-look="classic"] dialog > .card, :root[data-look="classic"] dialog > form.card { border: 0; border-image: none; padding: 16px 18px; }

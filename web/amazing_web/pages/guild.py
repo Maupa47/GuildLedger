@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import datetime as dt
 
+from urllib.parse import quote
+
 from starlette.responses import Response
 
 from .. import catalog, jobs
@@ -11,6 +13,7 @@ from ..archive import STREAMS
 from ..core import GUEST, OFFICER, PUBLIC, VERIFIED, Ctx, local, now, page
 from ..raidweek import mkey, week_of
 from .common import week_view
+from .loot import slot_name
 
 
 # ---------------------------------------------------------------------- crafts
@@ -24,6 +27,8 @@ def crafts(c: Ctx):
         e = profs.setdefault(p["name"], {"name": p["name"], "secondary": p["secondary"], "crafters": [], "recipes": set()})
         e["crafters"].append(p)
         e["recipes"].update(p["recipes"])
+    for e in profs.values():                        # who knows the most recipes stands first
+        e["crafters"].sort(key=lambda p: (-len(p["recipes"]), -(p["skill"] or 0), p["who"].lower()))
     known = catalog.recipes()
     rows = []
     if q or prof or who or spell:
@@ -270,6 +275,65 @@ def feed(c: Ctx):
 MEMBER_STREAMS = ("g",)      # what every member reads: the guild's channel. Officer chat stays with the officers.
 
 
+def _streams_for(c: Ctx, stream: str) -> tuple[str, ...]:
+    """The chat channels this visitor may read, narrowed to the one asked for when they may read it."""
+    officer = c.level >= OFFICER
+    if stream and stream in c.guild.chat_streams() and (officer or stream in MEMBER_STREAMS):
+        return (stream,)
+    return () if officer else MEMBER_STREAMS
+
+
+SUGGEST_LEVEL = {"items": GUEST, "crafts": VERIFIED, "bank": VERIFIED, "chat": VERIFIED}
+
+
+@page("/api/suggest", level=GUEST)
+def suggest(c: Ctx):
+    """What a page's search field would find, while the visitor types: [{title, url, note, cls}]. `in` names the
+    page; each keeps its page's level, and the chat keeps its channels."""
+    where, q = c.q("in"), c.q("q").strip()
+    need = SUGGEST_LEVEL.get(where)
+    if need is None or c.level < need or len(q) < 2:
+        return c.json([])
+    g, low, out = c.guild, q.lower(), []
+    if where == "items":
+        for i in catalog.find_items(q, 8):
+            it = catalog.items().get(i) or {}
+            note = " · ".join(x for x in (slot_name(it.get("slot")), f"item level {it['ilvl']}" if it.get("ilvl") else "") if x)
+            out.append({"title": catalog.name_of(i), "url": f"/item/{i}", "note": note or "item",
+                        "cls": "item q-" + catalog.QUALITY.get(catalog.quality_of(i), "common")})
+    elif where == "crafts":
+        names = sorted({p["name"] for p in g.profs if low in p["name"].lower()})
+        out += [{"title": n, "url": "/crafts?prof=" + quote(n), "note": "profession"} for n in names[:3]]
+        known: dict[int, int] = {}
+        for p in g.profs:
+            for s in p["recipes"]:
+                known[s] = known.get(s, 0) + 1
+        found = catalog.find_recipes(q, 60)             # what somebody in the guild can make comes first
+        found.sort(key=lambda r: (int(r["spell"]) not in known, not (r.get("name") or "").lower().startswith(low), r.get("name") or ""))
+        for r in found[:8]:
+            n = known.get(int(r["spell"]), 0)
+            out.append({"title": r["name"], "url": f"/crafts?recipe={r['spell']}" if n else "/crafts?q=" + quote(r["name"]),
+                        "note": f"{r.get('profession') or 'recipe'} · " + (f"{n} crafter{'s' if n != 1 else ''}" if n else "nobody yet")})
+    elif where == "bank":
+        seen: dict[str, dict] = {}
+        for t in g.bank["tabs"]:
+            for s in t["slots"]:
+                if low in s["name"].lower():
+                    e = seen.setdefault(s["name"], {"n": 0, "q": s["quality"]})
+                    e["n"] += s["count"]
+        for name in sorted(seen, key=lambda n: (not n.lower().startswith(low), n))[:8]:
+            out.append({"title": name, "url": "/bank?q=" + quote(name), "note": f"{seen[name]['n']} in the bank",
+                        "cls": "item q-" + catalog.QUALITY.get(seen[name]["q"], "common")})
+    elif where == "chat":
+        stream = c.q("stream")
+        for r in g.chat(_streams_for(c, stream), q, 0, 6):
+            at = dt.datetime.fromtimestamp(r["ts_utc"], c.cfg.tz)
+            text = r["text"] if len(r["text"]) <= 70 else r["text"][:69] + "…"
+            out.append({"title": f"{r['who']}: {text}", "note": f"{at:%d.%m. %H:%M}", "ts": r["ts_utc"],
+                        "url": f"/chat?q={quote(q)}&before={r['ts_utc'] + 1}" + (f"&stream={quote(stream)}" if stream else "")})
+    return c.json(out)
+
+
 @page("/chat", level=VERIFIED)
 def chat(c: Ctx):
     g = c.guild
@@ -286,7 +350,7 @@ def chat(c: Ctx):
     streams = (stream,) if stream else (() if officer else MEMBER_STREAMS)
     rows = g.chat(streams, text, before, 200)
     groups: dict[str, list] = {}
-    for r in reversed(rows):
+    for r in rows:                                  # newest first: the day on top is today, its first line the latest
         groups.setdefault(dt.datetime.fromtimestamp(r["ts_utc"], c.cfg.tz).strftime("%A %d %B %Y"), []).append(r)
     return c.render("chat.html", title="Guild chat", groups=groups, streams=[(s, STREAMS.get(s, s)) for s in known] if officer else [],
                     stream=stream, q=text, day=day, older=rows[-1]["ts_utc"] if len(rows) == 200 else 0, officer=officer)
