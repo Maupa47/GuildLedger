@@ -1,17 +1,14 @@
 ----------------------------------------------------------------------
--- Amazing Hub - First-run onboarding wizard
--- A small welcome flow shown once (settings.onboarded) so new users
--- understand what the addon does, how to open it, and what is shared.
+-- Amazing Hub - First-run welcome
+-- Two pages shown once (settings.onboarded): choose the look, then where to start. Everything else
+-- is taught by the "Start here" list on the Now page, one thing at a time (StartHere.lua; admin,
+-- 2026-12-26, it was six pages and a tour of fourteen steps).
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local C = AmazingHub.Colors
 local L = AmazingHub.L
 local Style = AmazingHub.Style
 local WHITE = "Interface\\Buttons\\WHITE8x8"
-
--- Retail has no loot master and no attunements (ADR-0026): its welcome, getting-started, privacy and
--- officer steps say what it does have (issues #177, #185: the wishlist and the Loot settings are retail's).
-local RETAIL = AmazingHub.Client.isRetail
 
 local STEPS = {
     {
@@ -23,35 +20,10 @@ local STEPS = {
     },
     {
         title = L["Welcome to Amazing Hub"],
-        body  = (RETAIL and L["An all-in-one guild suite: roster, raid attendance, cores, recruitment, professions, leadership tools and audits — all synced between guildmates who run the addon."]
-            or "The guild's window: members, raid sign-up and calendar, loot points, professions and the guild bank, shared between everybody who has the pack.")
+        body  = "The guild's window: raids, loot, crafts and more.\n\n"
+            .. "|cffFFD700!|r  The first page has a short list: start there. Each yellow ! is one thing you can do.\n\n"
+            .. "Open it any time with J or the minimap button."
             .. "\n\n|cff888888" .. L["Made with care by "] .. "|cffFFD700Maupa|r|r",
-    },
-    {
-        title = L["Getting started"],
-        body  = RETAIL and L["Open it anytime with /amazing, the minimap button, or a key binding. Click any guildmate to see their full character — gear, spec and professions."]
-            or "Open it anytime with /amazing, the minimap button, or a key binding. Click any guildmate to see their character: gear and professions.",
-    },
-    {
-        title = L["The guild button"],
-        body  = L["By default the guild button (and \"J\") opens Amazing Hub. Prefer Blizzard's own guild window — chat history, news? Turn this off; you can still open Amazing Hub from the minimap button."],
-        guildButtonToggle = true,  -- render the hijack checkbox on this step
-    },
-    {
-        title = L["Data & privacy"],
-        body  = RETAIL and L["Amazing Hub shares your gear, professions, spec and wishlist with guildmates running the addon, so everyone sees the same roster. Officer notes and trials stay officer-only."]
-            or "Amazing Hub shares your gear, professions, spec and raid sign-up with guildmates who have the pack, so everyone sees the same. Officer notes stay officer-only.",
-    },
-    {
-        title = L["Your raid roles"],
-        body  = L["Which roles can you play? Pick any that apply. Your guild's Raiders list picks this up automatically, so officers don't have to set it for you. You can change it later in Settings."],
-        roleStep = true,  -- render the self-service role picker on this step
-    },
-    {
-        title = L["Officer tools"],
-        body  = RETAIL and L["As an officer you unlock leadership tools. In Settings > Guild rules, set which guild ranks count as officers. In the Loot window's Rule tab, choose how the guild hands out loot: free roll, Wishlist or DKP."]
-            or "As an officer you plan the raids in Raids > Planning and hand out loot with points. Read Loot > Rules once: prices, points, and what happens to an item nobody wants.",
-        officer = true,
     },
 }
 
@@ -83,22 +55,6 @@ local function BuildFrame()
     body:SetJustifyV("TOP")
     body:SetWordWrap(true)
     f.body = body
-
-    -- Per-step interactive control: the guild-button takeover toggle. Only shown on the
-    -- step flagged guildButtonToggle; applies immediately (default on = opens Amazing Hub).
-    local gbToggle = UI:CreateCheckbox(f, L["Guild button opens Amazing Hub"], 18)
-    gbToggle:SetPoint("TOPLEFT", 24, -196)
-    gbToggle.checkbox.onChanged = function(_, checked)
-        AmazingHub:SetSetting("hijackGuildButton", checked and true or false)
-    end
-    gbToggle:Hide()
-    f.gbToggle = gbToggle
-
-    -- Per-step self-service role picker (shown only on the roleStep).
-    local rolePick = AmazingHub:CreateRolePicker(f)
-    rolePick:SetPoint("TOPLEFT", 24, -186)
-    rolePick:Hide()
-    f.rolePick = rolePick
 
     -- The style step's cards (#375): each one its style's name, a sample of the look (a flat button, or
     -- the game's red button) and what it is; the chosen one marked as every selection is.
@@ -148,17 +104,8 @@ local function BuildFrame()
     nextBtn:SetPoint("BOTTOMRIGHT", -16, 16)
     f.nextBtn = nextBtn
 
-    local settingsBtn = UI:CreateButton(f, L["Open Settings"], 120, 24)
-    -- Beside Next, not centred: "Finish and reload" grows Next leftwards past the middle in the longer
-    -- languages, and a centred button sat under it (ruRU, frFR; #375).
-    settingsBtn:SetPoint("BOTTOMRIGHT", nextBtn, "BOTTOMLEFT", -8, 0)
-    settingsBtn:SetScript("OnClick", function()
-        AmazingHub.UI:OpenWindow("settings")
-    end)
-    f.settingsBtn = settingsBtn
-
     f.step = 1
-    f.steps = STEPS  -- replaced per-show by ShowOnboarding (officer filtering)
+    f.steps = STEPS  -- replaced per-show by ShowOnboarding (one style only: no style step)
 
     local function render()
         local s = f.steps[f.step]
@@ -168,25 +115,10 @@ local function BuildFrame()
         f.backBtn:SetShown(f.step > 1)
         -- A style picked that is not the one on screen: the last button says it reloads (#375).
         local reload = f.chosen ~= nil and f.chosen ~= f.startStyle
-        f.nextBtn.label:SetText(f.step < #f.steps and L["Next"] or (reload and L["Finish and reload"] or L["Finish"]))
+        f.nextBtn.label:SetText(f.step < #f.steps and L["Next"] or (reload and L["Finish and reload"] or "Open my list"))
         for _, card in ipairs(f.styleCards) do
             card:SetShown(s.styleStep and Style:Has(card.id) or false)
             UI:SetSelected(card, card.id == f.chosen)
-        end
-        f.settingsBtn:SetShown(f.step == #f.steps)
-        -- Guild-button takeover toggle: only on its step, reflecting the live setting.
-        if s.guildButtonToggle then
-            f.gbToggle.checkbox:SetChecked(AmazingHub:IsGuildButtonHijacked())
-            f.gbToggle:Show()
-        else
-            f.gbToggle:Hide()
-        end
-        -- Self-service role picker: only on the role step.
-        if s.roleStep then
-            f.rolePick.refresh()
-            f.rolePick:Show()
-        else
-            f.rolePick:Hide()
         end
     end
 
@@ -227,6 +159,7 @@ local function BuildFrame()
                 afterCombat:RegisterEvent("PLAYER_REGEN_ENABLED")
             end
             f:Hide()
+            AmazingHub.UI:OpenWindow("home")   -- the "Start here" list
         end
     end)
 
@@ -240,12 +173,11 @@ function AmazingHub:ShowOnboarding()
     if not self.onboardingFrame then
         self.onboardingFrame = BuildFrame()
     end
-    -- Officer-only steps (e.g. loot system) are skipped for non-officers, and the style step where the
-    -- client draws one style only (#375).
-    local steps, officer = {}, self:IsOfficer()
+    -- No style step where the client draws one style only (#375).
+    local steps = {}
     local both = #Style:Available() > 1
     for _, s in ipairs(STEPS) do
-        if (not s.officer or officer) and (not s.styleStep or both) then steps[#steps + 1] = s end
+        if not s.styleStep or both then steps[#steps + 1] = s end
     end
     self.onboardingFrame.steps = steps
     self.onboardingFrame.step = 1
@@ -256,8 +188,6 @@ function AmazingHub:ShowOnboarding()
     self.onboardingFrame.chosen = (saved and Style:Has(saved)) and saved or Style:Current()
     self.onboardingFrame.render()
     self.onboardingFrame:Show()
-    -- Amazing Hub (cleanup C4b, Tour): when the wizard closes, the guided tour follows (Features/Tour/Tour.lua).
-    if AmazingHub.PackTour then AmazingHub.PackTour.FollowWizard(self.onboardingFrame) end
 end
 
 -- Show the wizard once, on first run in a guild.

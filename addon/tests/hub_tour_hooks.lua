@@ -1,73 +1,163 @@
--- Cleanup C4b, Tour: what the tour adds to other files' functions, through the real functions, with the whole hub
--- loaded in TOC order. Joined after hub_frames.lua (check, CreateFrame, A, UI) by test_hub_tour.py.
---   1. the main window, once made, looks for the tour each time it opens (Features/Tour/Tour.lua);
---   2. the hub's first-run wizard (Features/Tour/Onboarding.lua) hands over to the tour when it closes, hooked once;
---   3. /amazing tour starts it from the first step and /amazing tour skip ends it, before the hub's own commands.
--- Each step looks up PackTour's function when it runs (guest mode, Features/Roster/Guest.lua, replaces them for a
--- guest), so the checks swap in a recorder. These steps used to wrap UI:GetMainWindow, AmazingHub:ShowOnboarding and
--- the /amazing command from outside; the checks hold before and after they moved inside those functions.
+-- Features/Tour/ on the whole hub loaded in TOC order, through the real functions. Joined after hub_frames.lua (check,
+-- CreateFrame, A, UI) by test_hub_tour.py: the /amazing command, the "Start here" list and its ticks, the ! on the
+-- tabs, the texts, the "?" card, the first-run welcome, and the practice roll, which sends nothing and keeps nothing.
+local Tour, Start, Lessons, Practice, Help = A.PackTour, A.StartHere, A.Lessons, A.PracticeRoll, A.PageHelp
+check(Tour and Start and Lessons and Practice and Help, "all loaded")
+IsInGuild = function() return true end
+GetServerTime = GetServerTime or function() return 1796900000 end
+GetRealmName = GetRealmName or function() return "Realm" end
+UnitName = UnitName or function() return "Gil", nil end
+UnitFullName = UnitFullName or function() return "Gil", "Realm" end
+UnitClass = UnitClass or function() return "Mage", "MAGE" end
+UnitLevel = UnitLevel or function() return 60 end
 
-local Tour = A.PackTour
-check(Tour ~= nil, "the tour is loaded")
-local calls = {}
-local function record(name) return function() calls[#calls + 1] = name end end
-local real = { MaybeStart = Tour.MaybeStart, Restart = Tour.Restart, Stop = Tour.Stop }
-Tour.MaybeStart, Tour.Restart, Tour.Stop = record("maybe"), record("restart"), record("stop")
-local function took(...)
-  local want = { ... }
-  local same = #calls == #want
-  for i = 1, #want do same = same and calls[i] == want[i] end
-  local got = table.concat(calls, ",")
-  calls = {}
-  return same, got
+local win = UI:GetMainWindow()
+win:SetActiveTab("raids")   -- builds the raid screens
+check(A.OrgPanelFrame and A.OrgPanelFrame.views, "the raid screens are built")
+
+-- ── What the member did, and which tabs they have ──
+local level, mine, seats, linked = 60, nil, {}, {}
+A.Org.MyLevel = function() return level end
+A.Org.Mine = function() return mine end
+A.OrgPlan.WeeksNow = function() return { 1 } end
+A.OrgPlan.Mine = function() return { seats = seats } end
+A.Ledger.API = function() return { GetLink = function() return linked end } end
+local hasTab = Lessons.HasTab
+Lessons.HasTab = function() return true end
+AmazingHubDB = AmazingHubDB or {}
+AmazingHubDB.startHere = nil
+local function shows(want, what)
+  local list, ticked, all = Start.List()
+  local out = {}
+  for _, x in ipairs(list) do out[#out + 1] = x.entry.id .. (x.done and "+" or "") end
+  local got = table.concat(out, ",")
+  check(got == want, what .. ": " .. got)
+  return ticked, all
 end
 
--- ── 1. The window looks for the tour each time it opens ──
-local win = UI:GetMainWindow()
-check(win ~= nil, "the window is made")
-check(took(), "making the window starts nothing")
-win:Hide(); win:Show()
-local ok, got = took("maybe")
-check(ok, "opening the window asks the tour once: " .. got)
-UI:GetMainWindow(); win:Hide(); win:Show()
-ok, got = took("maybe")
-check(ok, "a later call hooks nothing more: " .. got)
+-- ── 1. The list: ticked by what was really done ──
+local ticked, all = shows("open+,raid,roll,discord", "a new member at 60")
+check(ticked == 1 and all == 4, "1 of 4 done")
+seats = { { raid = {} } }
+shows("raid,answer,roll,discord", "a seat in a raid adds an entry; four at most, no open one pushed out by a tick")
+mine = { at = 5 }
+seats = { { raid = {}, answer = { a = "no" } } }
+ticked, all = shows("open+,raid+,roll,discord", "signed up and answered, also with a no")
+check(ticked == 3 and all == 5, "3 of 5 done: " .. ticked .. " of " .. all)
+mine = { at = 6, off = true }
+shows("open+,raid,roll,discord", "a sign-up taken back is open again")
+mine = { at = 7 }
+seats = {}
+linked = { requested = 123 }
+shows("open+,raid+,roll,discord+", "a code sent ticks Discord")
+linked = {}
+shows("open+,raid+,roll,discord+", "and it stays ticked for the account")
+AmazingHubDB.startHere = nil
+linked = { code = "ABCDEFGH", expired = true }
+shows("open+,raid+,roll,discord", "a code that ran out does not count")
+Start.TakeOff("discord")
+shows("open+,raid+,roll", "the x takes an entry off")
+Start.MarkDone("roll")
+check(#Start.List() == 0 and #Start.Pending() == 0, "nothing open: no list at all, no ticks left standing")
+level = 20
+shows("open+,roll+,crafter", "below the sign-up level: crafts, no raid")
+Start.PutAway()
+check(#Start.List() == 0, "/amazing tour skip puts the list away")
+Start.Open()
+shows("open+,roll+,discord,crafter", "/amazing tour brings back what is not done")
+IsInGuild = function() return false end
+check(#Start.Pending() == 0, "no guild, no list")
+IsInGuild = function() return true end
+A.OrgPlan.WeeksNow = function() error("broken") end
+check(#Start.Pending() == 2, "an error in one entry's data leaves the others standing")
+A.OrgPlan.WeeksNow = function() return { 1 } end
 
--- ── 2. The first-run wizard hands over to the tour when it closes ──
+-- ── 2. The ! sits on the tabs of the open entries ──
+local function marked()
+  local out = {}
+  for _, tab in ipairs(win.tabs) do if tab.startMark and tab.startMark:IsShown() then out[#out + 1] = tab.key end end
+  return table.concat(out, ",")
+end
+Start.PaintTabs()
+check(marked():find("recipes") and not marked():find("raids"), "the ! on Crafts, not on Raids: " .. marked())
+Start.PutAway()
+check(marked() == "", "gone with the list")
+Lessons.HasTab = hasTab
+
+-- ── 3. Texts: every tab has its "?", a few words each ──
+for _, def in ipairs(UI:AllFeatures()) do
+  if def.tab ~= false then check(Lessons.PAGES[def.id], "the ? has a text for the tab " .. def.id .. " (Lessons.PAGES)") end
+end
+for key, page in pairs(Lessons.PAGES) do
+  check(#page >= 2 and #page <= 4, key .. ": a sentence and up to three points")
+  for _, line in ipairs(page) do check(#line <= 60, key .. ": a few words, not " .. #line .. ": " .. line) end
+  check(not page.entry or Start.Entry(page.entry), key .. ": its lesson exists")
+end
+for _, e in ipairs(Lessons.ENTRIES) do
+  check(#e.title <= 24 and #e.text <= 50, e.id .. ": short enough for its row")
+  check(e.lesson or e.id == "open", e.id .. ": has a lesson")
+  check(not e.lesson or #e.lesson.steps <= 3, e.id .. ": three steps at most")
+  for _, s in ipairs(e.lesson and e.lesson.steps or {}) do
+    if type(s.text) == "string" then check(#s.text + #(type(s.hint) == "string" and s.hint or "") <= 110, e.id .. "/" .. s.id .. ": a few words") end
+    if s.sub then check(s.sub == "organisation" or A.OrgPanelFrame.views[s.sub], e.id .. "/" .. s.id .. ": the sub-tab exists") end
+  end
+end
+
+-- the card
+win.activeTab = "raids"
+local card = CreateFrame("Frame")
+card.title, card.go, card.lines = card:CreateFontString(), CreateFrame("Button"), {}
+card.go.label = card:CreateFontString()
+for i = 1, 4 do card.lines[i] = card:CreateFontString() end
+check(Help.Fill(card, "raids") and card.lines[1]:GetText() == Lessons.PAGES.raids[1], "the ? card says what the page is for")
+check(Help.Fill(card, "nothing") == false, "no card for a page without a text")
+
+-- ── 4. The practice roll: nothing is sent, no points move, nothing is kept ──
+local sent = {}
+for _, spot in ipairs({ { A.LootMaster, "SendAnswer" }, { A.SyncService, "Publish" }, { A.CommSystem, "Broadcast" },
+  { A.CommSystem, "Send" }, { A.Compat, "GuardedChat" } }) do
+  local tbl, name = spot[1], spot[2]
+  if tbl and tbl[name] then tbl[name] = function() sent[#sent + 1] = name end end
+end
+SendChatMessage = function() sent[#sent + 1] = "chat" end
+if C_ChatInfo then C_ChatInfo.SendAddonMessage = function() sent[#sent + 1] = "addon message" end end
+local function winner(key) return Practice.Rows(key, "Me")[1].n end
+check(winner("MS") == "Me" and winner("OS") == "Bramble" and winner("PASS") == "Bramble", "main spec first, then the roll")
+check(#Practice.Rows("PASS", "Me") == 2 and #Practice.OTHERS == 2, "a pass has no roll")
+check(Lessons.WhoWins("MS"):find("You win") and Lessons.WhoWins("OS"):find("Bramble") and Lessons.WhoWins("PASS"):find("passed"),
+  "the lesson says the same")
+check(Practice.Open(), "the practice window opens")
+local popup = Practice.Popup()
+check(popup and popup.practice and Practice.answer == nil, "marked as practice")
+check(#popup.answerButtons >= 3, "main spec, off spec and pass")
+popup.answerButtons[1]:Fire("OnClick")
+check(Practice.answer == "MS" and Practice.Popup() == popup, "answered, and it stays to show the result")
+check(Lessons.WhatItCosts():find(tostring(A.LootPack.Price()), 1, true), "the price is the guild's")
+Practice.Close()
+check(Practice.Popup() == nil and Practice.answer == nil, "closed: nothing is kept")
+check(#sent == 0, "nothing was sent: " .. table.concat(sent, ","))
+
+-- ── 5. The first-run welcome: two pages at most, then the list ──
 A:ShowOnboarding()
 local wiz = A.onboardingFrame
-check(wiz ~= nil and wiz.shown, "the wizard shows")
-check(took(), "showing it starts nothing")
-wiz:Hide()
-ok, got = took("maybe")
-check(ok, "closing the wizard asks the tour: " .. got)
-A:ShowOnboarding()
-wiz:Hide()
-ok, got = took("maybe")
-check(ok, "shown and closed again: asked once, not twice: " .. got)
+check(wiz and wiz.shown and #wiz.steps <= 2, "two pages at most")
+local went
+local openWindow = UI.OpenWindow
+UI.OpenWindow = function(_, id) went = id return true end
+for _ = 1, #wiz.steps do wiz.nextBtn:Fire("OnClick") end
+UI.OpenWindow = openWindow
+check(not wiz.shown and went == "home", "the last button opens the Now page: " .. tostring(went))
+check(not Tour.running, "and starts nothing on its own")
 
--- ── 3. /amazing tour and /amazing tour skip ──
--- (A command the tour does not take goes on to the hub's own; one of those opens the window, which asks the tour.)
-Tour.MaybeStart = function() end
-local cmd = SlashCmdList.AMAZINGHUB
-cmd("tour")
-ok, got = took("restart")
-check(ok, "/amazing tour restarts it: " .. got)
-cmd("  Tour  ")
-ok, got = took("restart")
-check(ok, "in any case and with spaces: " .. got)
-cmd("tour skip")
-ok, got = took("stop")
-check(ok, "/amazing tour skip ends it: " .. got)
-cmd("TOUR SKIP")
-ok, got = took("stop")
-check(ok, "also in capitals: " .. got)
-cmd("tour later")
-ok, got = took()
-check(ok, "another word after tour is not the tour's: " .. got)
-cmd("tours")
-ok, got = took()
-check(ok, "nor a longer word: " .. got)
-
-Tour.MaybeStart, Tour.Restart, Tour.Stop = real.MaybeStart, real.Restart, real.Stop
+-- ── 6. /amazing tour and /amazing tour skip, before the hub's own commands ──
+local calls = {}
+Tour.Restart, Tour.Stop = function() calls[#calls + 1] = "list" end, function() calls[#calls + 1] = "stop" end
+local function took(msg)
+  calls = {}
+  SlashCmdList.AMAZINGHUB(msg)
+  return table.concat(calls, ",")
+end
+check(took("tour") == "list" and took("  Tour  ") == "list", "/amazing tour, in any case and with spaces")
+check(took("tour skip") == "stop" and took("TOUR SKIP") == "stop", "/amazing tour skip")
+check(took("tour later") == "" and took("tours") == "", "other words are not the tour's")
 return "ok"

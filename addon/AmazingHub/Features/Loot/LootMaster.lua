@@ -2131,7 +2131,7 @@ end
 -- The roll popup's list of everybody's answers (admin, 2026-12-20; drawn by LootScreens).
 function LootMaster:RefreshLiveRolls()
     local popup, LS = self.rollPopup, AmazingHub.LootScreens
-    if not (popup and popup.liveRolls and LS and LS.FillLiveRolls) then return end
+    if not (popup and popup.liveRolls and LS and LS.FillLiveRolls) or popup.practice then return end
     local labels = {}
     for _, r in ipairs(self.heard and self.heard.spec and self.heard.spec.responses or {}) do labels[r.key] = r.label end
     LS.FillLiveRolls(popup, self:HeardRollsList(), labels, isSelf)
@@ -2956,6 +2956,7 @@ function LootMaster:BuildAnswerControls(f, ask, itemLink, width, foot)
             AmazingHub:Print(L["That answer needs a note."])
             return
         end
+        if ask.practice then ask.practice(r.key); LootMaster:Answered(f); return end   -- PracticeRoll.lua: nothing is sent
         LootMaster:SendAnswer(r.key, bid, note)
         if r.ask == "bid" then
             -- The popup stays: a bid may be refused, or raised.
@@ -2968,7 +2969,9 @@ function LootMaster:BuildAnswerControls(f, ask, itemLink, width, foot)
 
     -- One button an answer, then Pass.
     for i, r in ipairs(ask.responses) do
-        local b = UI:CreateButton(f, r.label, 90, 26)
+        -- "Main spec" instead of MS (admin, 2026-12-26: new members do not know the letters); the label sent is unchanged.
+        local LS = AmazingHub.LootScreens
+        local b = UI:CreateButton(f, LS and LS.ButtonText and LS.ButtonText(r.key, r.label) or r.label, #ask.responses == 2 and 112 or 90, 26)
         if i == 1 then UI:SetButtonVariant(b, "primary") end   -- the rule's first answer, as the design leads with it
         b:SetScript("OnClick", function() answer(r) end)
         buttons[#buttons + 1] = b
@@ -2976,6 +2979,7 @@ function LootMaster:BuildAnswerControls(f, ask, itemLink, width, foot)
     local passBtn = UI:CreateButton(f, L["Pass"], 90, 26)
     UI:SetButtonVariant(passBtn, "ghost")
     passBtn:SetScript("OnClick", function()
+        if ask.practice then ask.practice("PASS"); LootMaster:Answered(f); return end
         LootMaster:SendAnswer("PASS", 0, "")
         LootMaster:Answered(f)
     end)
@@ -3059,7 +3063,7 @@ end
 
 local POPUP_W   = 380
 local POPUP_PAD = 14
-local POPUP_FOOT = 30   -- the rule's line and the timer under the buttons
+local POPUP_FOOT = 36   -- 30 until 0.15.0: the rule's text takes two lines and touched the buttons; the rule's line and the timer under the buttons
 
 function LootMaster:ShowRollPopup(itemLink, duration, itemId, ask)
     local C, UI = AmazingHub.Colors, AmazingHub.UI
@@ -3070,6 +3074,7 @@ function LootMaster:ShowRollPopup(itemLink, duration, itemId, ask)
     -- caller made, and with none the popup floated over the world.
     local f = UI:CreatePanel(UIParent, "AmazingHubRollPopup")
     f.link = itemLink
+    f.practice = ask and ask.practice and true or nil   -- the "Start here" list's pretend item (PracticeRoll.lua)
     f:SetWidth(POPUP_W)
     f:SetPoint("TOP", UIParent, "TOP", 0, -120)
     UI:StylePopup(f)
@@ -3207,6 +3212,7 @@ function LootMaster:ShowRollPopup(itemLink, duration, itemId, ask)
     local note = ask and string.format(L["Rule of %s: %s. The roll is drawn by the master looter's addon and shows here."],
         core ~= "" and core or L["the guild"], AmazingHub.LootRule:ModelName(rule))
         or L["Rolls by /roll: 1-100 for the first answer, 1-99 for the second."]
+    if f.practice then note = "Practice: nothing is sent and no points change." end
     local noteText = UI:CreateText(f, note, 9, C.labelDim.r, C.labelDim.g, C.labelDim.b)
     noteText:SetPoint("BOTTOMLEFT", POPUP_PAD, 10)
     noteText:SetWidth(POPUP_W - POPUP_PAD * 2)
@@ -3216,7 +3222,7 @@ function LootMaster:ShowRollPopup(itemLink, duration, itemId, ask)
     if f.liveRolls then
         f.liveBase = y + 12 + ROW_H + extra + POPUP_FOOT
         self.rollPopup = f   -- the list reads the popup it fills
-        self:RefreshLiveRolls()
+        if f.practice then AmazingHub.LootScreens.FillLiveRolls(f, {}) else self:RefreshLiveRolls() end
     end
 
     -- The time left: the clock in the header, a thin bar at the foot, red and a sound in the last 5s.
