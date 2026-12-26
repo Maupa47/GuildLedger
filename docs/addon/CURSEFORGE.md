@@ -51,7 +51,7 @@ The pack contains two addons. Each works on its own; together they show each oth
   everyone or to one crafter (who gets a whisper); each order says who brings the materials.
 - **Search** — the box in the title bar finds members (also by rank or class), recipes, items, the guild bank,
   every setting and places like "raid sign-up". Words may come in any order.
-- **Guild** — calendar, activity and polls. **Bank** — the guild bank's contents. **Ledger** — the Discord link.
+- **Calendar** — raids, events and birthdays by month. **Guild** — activity, bulletin and polls. **Bank** — the guild bank's contents. **Ledger** — the Discord link.
 - **A guided tour** leads you through the important places the first time you open the hub (about a minute).
 - **Classic or Modern look** — looks like the game's own windows by default; *Settings → Interface style*
   switches to a flat, dark Modern look in colours you choose.
@@ -95,7 +95,7 @@ channel. Lines an officer has received are deleted from your copy right away.
 
 ## 🛡️ For guild officers
 
-- **Raids → Organisation:** *Planning* (the sign-ups in numbers, correct or remove a sign-up, what limits the raids,
+- **Raids:** *Planning* (the sign-ups in numbers, correct or remove a sign-up, what limits the raids,
   approving raid leads, all settings), *Draft* (**Propose**, change seats or add a raid by hand, **Publish**), *Raid night* (invite, who is missing or
   runs no raid addon, tonight's loot, **Close the night** counts who came).
 - **Loot:** award and charge points, the raid's boss kills pay by themselves; the numbers (price, off-spec share,
@@ -138,6 +138,19 @@ three times a session.
 
 Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS* — thank you!
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
+```
+
+## Changelog for the next version (collected until the release)
+
+```
+FEWER TABS
+- Raids: My sign-up and This week (officers: also Planning, Draft, Raid night) are right under Raids now.
+- Calendar has its own tab at the top.
+- Audit and Raid Tools are gone. Officers find Sync under Leadership.
+
+LOOT
+- Loot master: the new button "Call /roll" shows the item to the whole raid and asks for /roll.
+- Shift + left click on the item in the loot popup links it in chat. Pointing at it shows its tooltip.
 ```
 
 ## Changelog for 0.15.0

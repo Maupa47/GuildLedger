@@ -365,6 +365,7 @@ addon/AmazingHub/Features/Leadership/Newcomer.lua W212 2
 addon/AmazingHub/Features/Leadership/NoteDates.lua W212 14
 addon/AmazingHub/Features/Leadership/RemindPanel.lua W212 1
 addon/AmazingHub/Features/Leadership/RemindPanel.lua W432 1
+addon/AmazingHub/Features/Leadership/SyncPanel.lua W212 1
 addon/AmazingHub/Features/Leadership/TrialTracker.lua W212 10
 addon/AmazingHub/Features/Leadership/UI/ModAlerts.lua W212 4
 addon/AmazingHub/Features/Leadership/UI/ModAlerts.lua W432 2
@@ -416,7 +417,6 @@ addon/AmazingHub/Features/Now/Agora.lua W212 8
 addon/AmazingHub/Features/Now/Dashboard.lua W212 1
 addon/AmazingHub/Features/Now/Digest.lua W212 2
 addon/AmazingHub/Features/Pack/PackMigrate.lua W212 1
-addon/AmazingHub/Features/Raids/AuditPanel.lua W212 1
 addon/AmazingHub/Features/Raids/Calendar.lua W212 14
 addon/AmazingHub/Features/Raids/CalendarPanel.lua W113 NO 2
 addon/AmazingHub/Features/Raids/CalendarPanel.lua W113 YES 2
@@ -459,10 +459,6 @@ addon/AmazingHub/Features/Raids/RaidPlan.lua W113 UnitExists 2
 addon/AmazingHub/Features/Raids/RaidPlan.lua W113 UnitIsGroupAssistant 2
 addon/AmazingHub/Features/Raids/RaidPlan.lua W212 5
 addon/AmazingHub/Features/Raids/RaidPlanPanel.lua W113 tinsert 1
-addon/AmazingHub/Features/Raids/RaidTools.lua W113 GetRaidRosterInfo 1
-addon/AmazingHub/Features/Raids/RaidTools.lua W113 UnitExists 1
-addon/AmazingHub/Features/Raids/RaidTools.lua W212 3
-addon/AmazingHub/Features/Raids/RaidToolsPanel.lua W212 1
 addon/AmazingHub/Features/Raids/RaidTracker.lua W113 UnitExists 2
 addon/AmazingHub/Features/Raids/RaidTracker.lua W113 UnitIsConnected 1
 addon/AmazingHub/Features/Raids/RaidTracker.lua W113 tinsert 4

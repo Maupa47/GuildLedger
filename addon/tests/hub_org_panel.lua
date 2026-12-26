@@ -103,6 +103,17 @@ dofile(ADDON .. "/Features/Raids/OrgNight.lua")
 dofile(ADDON .. "/Features/Raids/OrgPanel.lua")
 local Org = AmazingHub.Org
 
+-- The screens' tabs are the Raids tab's (Features/Roster/RosterFrame.lua, addon/tests/hub_tabs.lua): a button each here.
+local panel
+local function makePanel()
+  AmazingHub:CreateOrgPanel(panel)
+  for _, v in ipairs(panel.viewList) do
+    v.button = button(panel, v.label)
+    v.button:SetShown(not v.officers or officer)
+    v.button.scripts.OnClick = function() panel.SelectView(v.key) end
+  end
+end
+
 local function find(text)
   for _, o in ipairs(all) do
     if rawget(o, "label") and o.label.text == text then return o end
@@ -116,8 +127,8 @@ end
 
 -- Below level 58: one line, no form.
 level = 57
-local panel = obj(nil, "Panel")
-AmazingHub:CreateOrgPanel(panel)
+panel = obj(nil, "Panel")
+makePanel()
 check(findText("^Sign%-up opens at level 58%. You are level 57%.$"), "the level line")
 check(not find("Save").shown, "no form below level 58")
 
@@ -125,7 +136,7 @@ check(not find("Save").shown, "no form below level 58")
 all = {}
 level = 60
 panel = obj(nil, "Panel")
-AmazingHub:CreateOrgPanel(panel)
+makePanel()
 check(find("Save").shown, "the form at level 60")
 find("Healer").scripts.OnClick()
 check(findText("Only one role: you get a raid seat less often"), "a healer alone is warned")
@@ -207,7 +218,7 @@ AmazingHub.db.org.signups["Ann Tester-Realm"] = { rec = { v = 1, at = clock, ok 
 officer = true
 all = {}
 panel = obj(nil, "Panel")
-AmazingHub:CreateOrgPanel(panel)
+makePanel()
 check(find("Planning").shown, "officers see Planning")
 find("Planning").scripts.OnClick()
 check(find("Next week, from Wed 16.12") and find("This week, from Wed 09.12"), "the week to plan")
@@ -270,7 +281,7 @@ AmazingHub.Calendar = { GetEvents = function() return events end,
   Update = function() end, Cancel = function() end, Rsvp = function() end }
 all = {}
 panel = obj(nil, "Panel")
-AmazingHub:CreateOrgPanel(panel)
+makePanel()
 check(find("This week") and find("Draft").shown, "This week and Draft views")
 find("Draft").scripts.OnClick()
 check(findText("^No draft for this week%. 10 raiders in the pool%. Propose makes one%.$"), "no draft yet")
@@ -331,7 +342,7 @@ AmazingHub.Compat.PlayerName = function() return "Heal One" end
 officer = false
 all = {}
 panel = obj(nil, "Panel")
-AmazingHub:CreateOrgPanel(panel)
+makePanel()
 find("This week").scripts.OnClick()
 check(findText("^Next week, from Wed 16%.12$"), "next week's plan shown")
 check(findText("Your role: healer%.$"), "my seat and role")
@@ -343,7 +354,7 @@ check(findText("^Healers: Heal One %(no%), Heal Two$") or findText("^Healers: He
 AmazingHub.Compat.PlayerName = function() return "Nobody Here" end
 all = {}
 panel = obj(nil, "Panel")
-AmazingHub:CreateOrgPanel(panel)
+makePanel()
 find("This week").scripts.OnClick()
 check(not findText("^Healers: ") and not findText("^The whole plan") and not findText("^Your raids"), "no other raids' rosters")
 print("ok")

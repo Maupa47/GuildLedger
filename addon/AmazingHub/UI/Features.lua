@@ -24,8 +24,14 @@ UI:RegisterFeature({
 
 UI:RegisterFeature({
     id = "raids", label = L["Raids"], order = 20,
-    subs = { "sessions", "raiders", "cores", "audit", "raidtools" },
+    subs = { "sessions", "raiders", "cores" },   -- the raid organisation's own come first (Features/Raids/Org.lua)
     build = function(c, win) AmazingHub:CreateRaidHubPanel(c, win) end,
+})
+
+-- The month grid; until 2026-12-26 the Guild tab's first sub-tab (admin).
+UI:RegisterFeature({
+    id = "calendar", label = L["Calendar"], order = 25,
+    build = function(c) AmazingHub:CreateCalendarPanel(c) end,
 })
 
 -- One Loot window for every member (issue #346): the rule, the accounts, the lists and the history.
@@ -60,7 +66,7 @@ UI:RegisterFeature({
 -- (Achievements, the website's, was removed in cleanup C3 step 3b.)
 UI:RegisterFeature({
     id = "guild", label = L["Guild"], order = 50,
-    subs = { "calendar", "activity", "bulletin", "cta", "polls", "chat", "journal" },
+    subs = { "activity", "bulletin", "cta", "polls", "chat", "journal" },
     build = function(c, win) AmazingHub:CreateGuildHub(c, win) end,
 })
 

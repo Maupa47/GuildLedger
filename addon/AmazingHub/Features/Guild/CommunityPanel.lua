@@ -861,7 +861,6 @@ end
 -- one (issue #367); it is WoW: Forever's. (Achievements, the website's, led the bar where it was offered
 -- (#373); it was removed in cleanup C3 step 3b.)
 local HUB_SUBTABS = {
-    { key = "calendar", label = L["Calendar"] },
     { key = "activity", label = L["Activity"] },
     { key = "bulletin", label = L["Bulletin"] },
     { key = "rules",    label = L["Rules"] },
@@ -880,9 +879,9 @@ local function hubOffers(key, failed)
     return false
 end
 
--- Where Guild opens: Calendar (#373).
+-- Where Guild opens: Activity, its first sub-tab since Calendar became a tab of the window (admin, 2026-12-26).
 local function hubDefault()
-    return "calendar"
+    return "activity"
 end
 
 function AmazingHub:CreateGuildHub(parent, _mainFrame)
@@ -897,7 +896,6 @@ function AmazingHub:CreateGuildHub(parent, _mainFrame)
     UI:StyleSubTabBar(bar)
 
     local builders = {
-        calendar = function(p) return AmazingHub:CreateCalendarSub(p) end,
         activity = BuildActivitySub, bulletin = BuildBulletinSub, polls = BuildPollsSub, cta = BuildCallToArmsSub,
         rules = BuildGuildRulesSub,
         chat = function(p) return AmazingHub:CreateGuildChatFeed(p, GAP) end,
@@ -930,7 +928,7 @@ function AmazingHub:CreateGuildHub(parent, _mainFrame)
     end
 
     local subTabBtns = {}
-    -- A sub-tab not offered (switched off, or not on this client) falls back to the calendar, deep
+    -- A sub-tab not offered (switched off, or not on this client) falls back to Activity, deep
     -- links included.
     local function selectSub(key, filter)
         if not hubOffers(key, failed) then key = hubDefault() end
@@ -941,10 +939,10 @@ function AmazingHub:CreateGuildHub(parent, _mainFrame)
         for k, btn in pairs(subTabBtns) do btn:SetActive(k == key) end
         local info = parent.subPanels[key]
         if info and info.refresh then AmazingHub:SafeCall(info.refresh) end
-        -- A deep link's filter goes to the sub-panel that takes one (the calendar: a day).
+        -- A deep link's filter goes to the sub-panel that takes one.
         if filter ~= nil and info and info.panel.ApplyFilter then AmazingHub:SafeCall(info.panel.ApplyFilter, filter) end
     end
-    parent.SelectSub = selectSub   -- deep links: /amazing calendar, /amazing open journal, the Now tab
+    parent.SelectSub = selectSub   -- deep links: /amazing open journal, the Now tab
 
     -- A tab is as wide as its label: five at a fixed 120px ran off a narrow window (issue #108).
     for _, t in ipairs(HUB_SUBTABS) do

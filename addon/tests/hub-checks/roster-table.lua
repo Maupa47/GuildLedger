@@ -729,7 +729,7 @@ end
 
 -- ── The Raids screen: Core Sign-up moved here from the footer (#377) ────
 do
-  for _, n in ipairs({ "CreateRaidsPanel", "CreateRaiderPanel", "CreateCoresPanel", "CreateAuditPanel", "CreateRaidToolsPanel" }) do
+  for _, n in ipairs({ "CreateRaidsPanel", "CreateRaiderPanel", "CreateCoresPanel" }) do
     AmazingHub[n] = AmazingHub[n] or function() end
   end
   local isOfficer, officer = AmazingHub.IsOfficer, true
