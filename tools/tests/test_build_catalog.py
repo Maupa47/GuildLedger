@@ -139,6 +139,7 @@ def test_public_lists_fill_what_the_files_hide_and_give_way_to_what_was_seen(tmp
     names = json.loads((tmp_path / "shared/catalog/names.json").read_text("utf-8"))["names"]
     assert names["82"] == "Listed Token" and names["81"] == "Seen Blade"
     src = (tmp_path / "addon/AmazingHub/Data/ItemSources.lua").read_text("utf-8")
+    assert '[82]="Listed Token",' in src and '[80]="' not in src
     assert "[80]={{900,3,0,0,0}}," in src and "[81]={{900,3,2,9,1}}," in src and '[3]={"Third",900,2},' in src
 
 

@@ -129,6 +129,7 @@ AmazingHubItemSources = {
   instances = { [900] = { "Cave", "raid" }, [33] = { "Keep", "dungeon" } },
   bosses = { [1] = { "First", 900, 1 }, [3] = { "Third", 900, 2 } },
   items = { [1] = { { 900, 3, 3, 500, 1 }, { 900, 1, 1, 900, 0 } }, [951] = { { 33, 0, 1, 5, 1 } }, [960] = { { 900, 1, 0, 0, 0 } } },
+  names = { [960] = "Listed Token" },
 }
 local I = dofile(ADDON .. "/Features/Crafts/ItemDB.lua")
 check(AmazingHubItemSources == nil, "the global is dropped")
@@ -140,6 +141,7 @@ eq(card(1), "WHERE IT DROPS\nCave · Third: seen 3 times, last day500\nCave · F
   .. "P7, day7\nP6, day6\nP5, day5\nP4, day4\nP3, day3", "two sources and the last five winners")
 eq(card(901), "CRAFTED\n2 members can make it.", "a crafted item")
 eq(card(2), "WHERE IT DROPS\nNobody in the guild has seen it drop yet.", "an unknown item")
+eq(I.Facts(960).name, "Listed Token", "a name the client does not know yet")
 eq(card(960), "WHERE IT DROPS\nCave · First: listed, not seen by us yet", "only a public list names it")
 AmazingHub.db.packSeen.drops = { { t = 700, i = 900, n = "Cave", k = "raid", e = 1, b = "First", x = 1, items = { { 960, 4, "Listed" } } } }
 eq(card(960), "WHERE IT DROPS\nCave · First: seen once, last day700", "seen: the list gives way")

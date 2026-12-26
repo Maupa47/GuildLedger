@@ -273,7 +273,8 @@ def render_learn(recipes: list[dict], unknown: set[int], build: str, date: str) 
             + f"AmazingHubRecipeLearn = {{\ncap = {SKILL_CAP},\nlearn = {{\n" + "\n".join(rows) + "\n}}\n")
 
 
-def render_sources(instances: list[dict], seen: dict, build: str, date: str, listed: dict | None = None) -> str:
+def render_sources(instances: list[dict], seen: dict, build: str, date: str, listed: dict | None = None,
+                   unnamed: dict[int, str] | None = None) -> str:
     files_i = {i["id"]: i for i in instances}
     order = {b["id"]: n for i in instances for n, b in enumerate(i["bosses"], 1)}
     files_b = {b["id"]: b["name"] for i in instances for b in i["bosses"]}
@@ -309,6 +310,8 @@ def render_sources(instances: list[dict], seen: dict, build: str, date: str, lis
         src = sorted(items[iid], key=lambda s: (-s["count"], -s["last"], s.get("instance", 0), s.get("encounter", 0)))
         out.append(f"[{iid}]={{" + ",".join(
             f"{{{s.get('instance', 0)},{s.get('encounter', 0)},{s['count']},{s['last']},{s['exact']}}}" for s in src) + "},")
+    out += ["},", "names = {   -- items with a source that ItemCatalog.lua does not have (tokens, recipes, books)"]
+    out += [f"[{i}]={lua_str((unnamed or {})[i])}," for i in sorted(items) if i in (unnamed or {})]
     return "\n".join(out) + "\n}}\n"
 
 
@@ -341,6 +344,8 @@ def run(root: Path, build: str, date: str, t: dict, seen: dict, listed: dict | N
     items = add_hidden_items(build_items(t), names, seen, listed, t)
     for s in [*seen["items"], *(i for d in listed["drops"] for i in d["items"])]:
         names.setdefault(s["id"], s.get("name") or str(s["id"]))
+    in_catalog = {i["id"] for i in items}
+    unnamed = {k: v for k, v in names.items() if k not in in_catalog}
     recipes, instances = build_recipes(t, seen), build_instances(t)
     up = root / "addon" / "AmazingHub" / "Data" / "ProfCatalogForever.lua"
     unknown = upstream_unknown(up.read_text("utf-8")) if up.is_file() else set()
@@ -349,7 +354,7 @@ def run(root: Path, build: str, date: str, t: dict, seen: dict, listed: dict | N
     js = lambda d: json.dumps({**meta, **d}, ensure_ascii=False, separators=(",", ":"))  # noqa: E731
     out = {data / "ItemCatalog.lua": (render_lua(items, build, date), MAX_LUA_BYTES),
            data / "RecipeLearn.lua": (render_learn(recipes, unknown, build, date), MAX_DATA_BYTES),
-           data / "ItemSources.lua": (render_sources(instances, seen, build, date, listed), MAX_DATA_BYTES),
+           data / "ItemSources.lua": (render_sources(instances, seen, build, date, listed, unnamed), MAX_DATA_BYTES),
            cat / "items.json": (js({"items": items}), 0), cat / "recipes.json": (js({"recipes": recipes}), 0),
            cat / "names.json": (js({"names": {str(k): v for k, v in sorted(names.items())}}), 0),
            cat / "instances.json": (js({"instances": instances}), 0),

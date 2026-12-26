@@ -11,6 +11,7 @@ local data = AmazingHubItemSources
 AmazingHubItemSources = nil
 if not (AmazingHub.Client and AmazingHub.Client.game == "FOREVER" and type(data) == "table") then data = {} end
 I.instances, I.bosses, I.items = data.instances or {}, data.bosses or {}, data.items or {}
+I.names = data.names or {}   -- items with a source that are not in the catalogue (tokens, recipes)
 
 I.OTHER = "Other drops"
 I.UNSEEN = "Source not seen yet"
@@ -110,7 +111,7 @@ function I.Facts(id)
             if it[1] == id and it[3] ~= "" then return { name = it[3], quality = it[2] } end
         end
     end
-    return { name = "Item " .. tostring(id) }
+    return { name = I.names[id] or "Item " .. tostring(id) }
 end
 
 local BIND = { [1] = "binds on pickup", [2] = "binds on equip" }
