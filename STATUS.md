@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-24. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
+Last updated: 2026-12-26. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
 Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OPEN.md). Finished work:
 [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md).
 
@@ -40,6 +40,8 @@ bot then holds chat 60 s before posting.
 3. **Discord checks**, now that the bot is deployed: OPEN.md section 3 (with the few Discord rows of the addon's
    rounds). Monitoring webhook for `#gl-ops`.
 4. Raid bugs come first: fixed on `main`, released from there.
+   Waits for the next pack and website deploy: whoever gave a seat back no longer counts as "sat out last week"
+   (round DN, `docs/dev/checks/raids.md`).
 5. The UI preview was compared with the game in both looks (2026-12-15). The hub display faults found on
    the way and by the admin are fixed, the sign-up's answers have colours; round V1 passed in game 2026-12-24;
    they go out with 0.13.0.

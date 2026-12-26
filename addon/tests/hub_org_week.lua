@@ -316,7 +316,18 @@ check(kept and #kept.raids >= 1 and kept.raids[1].night == 1 and kept.raids[1].g
 local inKept = {}
 for _, s in ipairs(kept.raids[1].seats) do inKept[s.k] = s.r end
 check(inKept[K("Lead One")] == "T" and inKept[K("Heal One")] == "H" and not inKept[K("Dps Two")], "kept seats, the gone one replaced")
-check(Plan.SatOut(NEXT)[K("Dps One")] and not Plan.SatOut(NEXT)[K("Heal One")], "sat out last week: from the plan before")
+check(not Plan.SatOut(NEXT)[K("Heal One")], "a seated raider did not sit out")
+check(not Plan.SatOut(NEXT)[K("Dps One")], "who gave the seat back is not placed first the week after")
+do
+  local last = Plan.Published(WEEK)
+  local held = last.reasons
+  last.reasons = { [K("Spare Heal")] = { [10] = "no seat in your roles" }, [K("Dps One")] = { [10] = "taken out by an officer" } }
+  check(Plan.SatOut(NEXT)[K("Spare Heal")], "sat out last week: from the plan before")
+  check(not Plan.SatOut(NEXT)[K("Dps One")], "said no, then taken out by hand: did not sit out either")
+  last.reasons[K("Dps One")][20] = "no raid on your nights"
+  check(Plan.SatOut(NEXT)[K("Dps One")], "gave back the 10, but got no 20: sat out")
+  last.reasons = held
+end
 
 -- 7. Catch-up: the digest names the plan; a client without it asks; one officer answers with plan and answers.
 local d = Org.Digest()
