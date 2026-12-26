@@ -9,7 +9,7 @@
     <a class="btn ghost" href="https://www.wowhead.com/forever/item={{ i }}" rel="noopener noreferrer" target="_blank">Wowhead {{ icon('external', 's') }}</a></div>
 </section>
 <div class="grid g2">
-  <section class="card"><h2>Where it drops</h2>{% if sources %}<ul class="list">{% for s in sources %}<li><span class="grow"><b>{{ s.encounter_name or 'Trash' }}</b><br><small class="soft">{{ s.instance_name }}</small></span><small class="dim">seen {{ s.count }}× · last {{ s.last_ts|ago }}</small></li>{% endfor %}</ul>
+  <section class="card"><h2>Where it drops</h2>{% if sources %}<ul class="list">{% for s in sources %}<li><span class="grow"><b>{{ s.encounter_name or 'Trash' }}</b><br><small class="soft">{{ s.instance_name }}</small></span><small class="dim">{% if s.count %}seen {{ s.count }}× · last {{ s.last_ts|ago }}{% else %}listed, not seen by us yet{% endif %}</small></li>{% endfor %}</ul>
     {% else %}<p class="soft">We have not seen it drop in our raids{% if recipes %}: it is crafted{% endif %}.</p>{% endif %}</section>
   {% if level >= VERIFIED %}<section class="card"><div class="card-head"><h2>Who won it</h2>{% if wish_count %}<span class="chip">{{ wish_count }} wish{{ '' if wish_count == 1 else 'es' }}</span>{% endif %}</div>
     {% if winners %}<ul class="list">{% for l in winners %}<li><span class="grow">{{ m.who(l.name, l.cls) }}</span><small class="dim">{{ l.ts_utc|when('d') }}</small></li>{% endfor %}</ul>{% else %}<p class="soft">Nobody yet.</p>{% endif %}

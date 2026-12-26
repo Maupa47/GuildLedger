@@ -41,6 +41,17 @@ def test_wishlist_on_the_website(site):
     assert len(site.guild.wishlist(me)) == have
 
 
+def test_public_loot_lists_fill_the_items_page(site):
+    c = site.client("member")
+    page = c.get("/items").text
+    assert "Hyjal Summit" in page and "The Barrow Deeps" in page
+    page = c.get("/items?instance=2981").text
+    assert "Dreamcaller" in page and "listed" in page
+    assert page.index("Bandalar, Summit Guardian") < page.index("The Wild King") < page.index("Howling Peak Helm")  # raid order, trash last
+    assert "listed, not seen by us yet" in c.get("/item/278206").text
+    assert any(i["id"] == 278206 for i in c.get("/api/items?q=dreamcaller").json())
+
+
 def test_who_wishes_for_an_item_is_for_officers(site):
     wish = site.db.a1("SELECT item_id, name FROM wishes WHERE guild=?", (site.guild.key,))
     assert wish
