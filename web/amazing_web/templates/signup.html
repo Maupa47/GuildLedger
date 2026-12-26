@@ -1,45 +1,60 @@
 {% extends "base.html" %}
+{% block head %}<script src="/static/js/signup.js?v={{ static_v }}" defer></script>{% endblock %}
+{% macro roles(x, tail) %}<div class="su-roles" data-name="{{ x.name }}">{% for i in [1, 2, 3] %}{% set cur = x.r[i-1:i] %}<select name="r{{ i }}{{ tail }}" aria-label="{{ ['First', 'Second', 'Third'][i-1] }} role of {{ x.name }}"><option value="">{{ '–' if i > 1 else 'Pick a role' }}</option>
+    {% for code, name in [('T', 'Tank'), ('H', 'Healer'), ('D', 'Damage')] %}<option value="{{ code }}"{% if cur == code %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>{% endfor %}</div>{% endmacro %}
 {% block content %}
-{% set R = rec %}
+{% set R = rec %}{% set several = su_chars|length > 1 %}
 <div class="page-head"><h1>{{ 'Sign-up of ' ~ other if other else 'Raid sign-up' }}</h1>
   {% if state %}<span class="chip {{ {'fresh': 'ok', 'aging': 'warn', 'stale': 'bad', 'none': ''}[state.state] }}">{{ {'fresh': 'Up to date', 'aging': 'Please confirm', 'stale': 'Out of date', 'none': 'Not signed up'}[state.state] }}</span>{% endif %}
-  <p>You sign up once, not every week. It counts while you confirmed it in the last 21 days: saving this page confirms it.{% if su and not su.off %} Last saved {{ su.at|ago }} {{ 'on the website' if su.src == 'web' else 'in game' }}{% if R.x %} by officer {{ R.x }}{% endif %}.{% endif %}</p></div>
+  <p>You sign up once, not every week{% if several %}, for all your characters together{% endif %}. It counts while you confirmed it in the last 21 days: saving confirms it.{% if live %} Last saved {{ su.at|ago }} {{ 'on the website' if su.src == 'web' else 'in game' }}{% if R.x %} by officer {{ R.x }}{% endif %}.{% endif %}</p></div>
 {% if on('signup_to_game') %}<p class="help">Counts on the website right away. It reaches the game when an officer with a connected companion next logs in or types /reload; the newest of the two always counts.</p>{% else %}{{ m.waits("A sign-up saved here counts on the website and in the roster builder right away. It does not go into the game: that is switched off at the moment. The newer of your in-game and your website sign-up is used here.") }}<br>{% endif %}
-<form method="post" class="stack">{{ m.csrf_input() }}{% if other %}<input type="hidden" name="for" value="{{ target }}">{% endif %}
-<section class="card"><h2>Roles</h2><p class="soft">In the order you like them. A tank or healer with a second role is easier to seat.</p>
-  <div class="grid g3">{% for i, label in [(1, 'First choice'), (2, 'Second'), (3, 'Third')] %}{% set cur = (R.r or '')[i-1:i] %}
-  <div class="field"><span class="lbl">{{ label }}</span><div class="seg">{% if i > 1 %}<label><input type="radio" name="r{{ i }}" value=""{% if not cur %} checked{% endif %}><span>None</span></label>{% endif %}
-    {% for code, name in [('T', 'Tank'), ('H', 'Healer'), ('D', 'Damage')] %}<label><input type="radio" name="r{{ i }}" value="{{ code }}"{% if cur == code or (i == 1 and not cur and code == 'D') %} checked{% endif %}><span>{{ name }}</span></label>{% endfor %}</div></div>{% endfor %}</div>
-  <label class="check"><input type="checkbox" name="l" value="1"{% if R.l %} checked{% endif %}><span>I offer to <b>lead a raid</b></span></label>
-  <label class="check"><input type="checkbox" name="e" value="1"{% if R.e %} checked{% endif %}><span>Only as a reserve raid lead, when nobody else can</span></label>
+<form method="post" class="stack" id="signup" data-mode="{{ 'all' if other else 'view' if live else 'steps' }}" data-days="{{ days|join(',') }}" data-max="{{ max_dates }}">{{ m.csrf_input() }}{% if other %}<input type="hidden" name="for" value="{{ target }}">{% endif %}
+<nav class="su-steps" data-su="chips" aria-label="Steps" hidden></nav>
+<section class="card" data-step="role" data-title="{{ 'Characters' if several else 'Role' }}"><h2>{{ 'Who do you raid with?' if several else 'What do you play?' }}</h2>
+  <p class="soft">The roles in the order you like them. A tank or healer with a second role gets a seat more often.</p>
+  <div class="su-chars">{% for x in su_chars %}{% set tail = '' if loop.first else '_' ~ x.member %}<div class="su-char">
+    <div><b class="cc c-{{ x.cls }}">{{ x.name }}</b><br><small class="soft">{{ x.cls_name }}{% if x.level %}, level {{ x.level }}{% endif %}</small></div>{{ roles(x, tail) }}
+    {% if several %}<div class="seg" role="group" aria-label="How much do you want to raid on {{ x.name }}?">{% for p, label in prios %}<label><input type="radio" name="p{{ tail }}" value="{{ p }}"{% if x.p == p %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div>{% endif %}</div>{% endfor %}</div>
+  {% if several %}<p class="help">You get one seat a night, whichever character it is. Your days and dates count for all of them.</p>{% endif %}
+  <h3>Would you lead a raid?</h3><div class="seg">{% for code, label in [('yes', 'Yes, gladly'), ('res', 'Only in an emergency'), ('no', 'No')] %}<label><input type="radio" name="lead" value="{{ code }}"{% if live and code == ('yes' if R.l else 'res' if R.e else 'no') %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div>
+  <p class="help">An officer approves raid leads. In an emergency means: when nobody else can.</p>
 </section>
-<section class="card"><h2>Which raids, how often</h2>
-  <div class="row">{% for size, bit in [(10, 1), (20, 2), (40, 4)] %}<label class="check" style="margin:0"><input type="checkbox" name="s{{ size }}" value="1"{% if ((R.s or 7) // bit) % 2 == 1 %} checked{% endif %}><span>{{ raid_names[size] }} ({{ size }})</span></label>{% endfor %}</div>
-  <div class="grid g3" style="margin-top:14px">
-    <label class="field"><span class="lbl">Nights a week at most</span><select name="n">{% for i in range(1, 8) %}<option{% if (R.n or 2) == i %} selected{% endif %}>{{ i }}</option>{% endfor %}</select></label>
-    <div class="field"><span class="lbl">I can raid from … to (server time, optional)</span><div class="row" style="flex-wrap:nowrap"><select name="h1" aria-label="From hour"><option value="">any</option>{% for h in range(24) %}<option value="{{ h }}"{% if R.h and R.h[:2]|int == h %} selected{% endif %}>{{ '%02d'|format(h) }}:00</option>{% endfor %}</select>
-      <select name="h2" aria-label="To hour"><option value="">any</option>{% for h in range(24) %}<option value="{{ h }}"{% if R.h and R.h[2:]|int == h %} selected{% endif %}>{{ '%02d'|format(h) }}:00</option>{% endfor %}</select></div>
-      <div class="help">Raids usually start at {{ '%02d:%02d'|format(start[0], start[1]) }} server time.</div></div>
-    <div class="field"><span class="lbl">How I like to raid</span><label class="check"><input type="checkbox" name="mC" value="C"{% if 'C' in (R.m or '') %} checked{% endif %}><span>Competitive</span></label>
-      <label class="check"><input type="checkbox" name="mR" value="R"{% if 'R' in (R.m or '') %} checked{% endif %}><span>Relaxed</span></label></div>
-  </div>
+<section class="card" data-step="raids" data-title="Raids"><h2>Which raids, and how often?</h2><p class="soft">Pick every raid you would go to.</p>
+  <div class="row">{% for size, bit in [(10, 1), (20, 2), (40, 4)] %}<label class="check" style="margin:0"><input type="checkbox" name="s{{ size }}" value="1" data-label="{{ raid_names[size] }}"{% if live and ((R.s or 7) // bit) % 2 == 1 %} checked{% endif %}><span>{{ raid_names[size] }} ({{ size }})</span></label>{% endfor %}</div>
+  <h3>How many nights a week at most?</h3><div class="seg">{% for i in range(1, 8) %}<label><input type="radio" name="n" value="{{ i }}"{% if live and (R.n or 2) == i %} checked{% endif %}><span>{{ i }}</span></label>{% endfor %}</div>
+  <p class="help">You are never planned for more than this, however many days you mark{% if several %}, all your characters together{% endif %}.</p>
 </section>
-<section class="card"><h2>Your week</h2><p class="soft"><b class="st-W">Want</b>: I'd love to raid that night. <b class="st-C">Can</b>: I'm free. <b class="st-B">Backup</b>: only if a seat stays empty. <b class="st-N">No</b>.</p>
-  <div class="weekgrid">{% for d in days %}{% set di = loop.index0 %}{% set cur = (R.w or 'NNNNNNN')[loop.index0:loop.index0 + 1] %}
+<section class="card" data-step="week" data-title="My week"><h2>Your usual week</h2>
+  <p class="soft"><b class="st-W">Want</b>: I'd love to raid that night. <b class="st-C">Can</b>: I'm free, you can plan me. <b class="st-B">Backup</b>: only if somebody drops out. <b class="st-N">No</b>: never.</p>
+  <div class="weekgrid">{% for d in days %}{% set di = loop.index0 %}{% set cur = (R.w or '')[loop.index0:loop.index0 + 1] %}
     <div class="wg-row"><b>{{ d }}</b><div class="seg state">{% for code, name in [('W', 'Want'), ('C', 'Can'), ('B', 'Backup'), ('N', 'No')] %}<label><input type="radio" name="w{{ di }}" value="{{ code }}"{% if cur == code %} checked{% endif %}><span class="{{ code }}">{{ name }}</span></label>{% endfor %}</div></div>{% endfor %}
   </div>
+  <h3>Hours (only if yours differ)</h3><div class="row" style="flex-wrap:nowrap;max-width:320px"><select name="h1" aria-label="From hour"><option value="">any</option>{% for h in range(24) %}<option value="{{ h }}"{% if R.h and R.h[:2]|int == h %} selected{% endif %}>{{ '%02d'|format(h) }}:00</option>{% endfor %}</select><span>to</span>
+    <select name="h2" aria-label="To hour"><option value="">any</option>{% for h in range(24) %}<option value="{{ h }}"{% if R.h and R.h[2:]|int == h %} selected{% endif %}>{{ '%02d'|format(h) }}:00</option>{% endfor %}</select></div>
+  <p class="help">Raids usually start at {{ '%02d:%02d'|format(start[0], start[1]) }} server time and last 3 hours.</p>
 </section>
-<section class="card"><h2>Single dates</h2><p class="soft">A holiday, a birthday, a free evening: set one date apart from your usual week. Past dates fall away by themselves.</p>
-  <div class="dategrid">{% for d in dates %}{% set key = d.strftime('%Y%m%d') %}{% set cur = (R.d or {}).get(key, '') %}
-    <label class="{{ 'set st-' ~ cur if cur else '' }}"><span>{{ d.strftime('%a') }}<b>{{ d.strftime('%d.%m.') }}</b></span>
-      <select name="d_{{ key }}" aria-label="{{ d.strftime('%A %d %B') }}"><option value="">as usual</option>{% for code, name in [('W', 'Want'), ('C', 'Can'), ('B', 'Backup'), ('N', 'No')] %}<option value="{{ code }}"{% if cur == code %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>{% endfor %}</div>
+<section class="card" data-step="dates" data-title="Dates"><h2 data-su="dates-title">Is anything different in the next weeks?</h2><p class="soft">A holiday, a birthday, a free evening: set that date apart from your usual week. Past dates fall away by themselves.</p>
+  <div class="dategrid cal7">{% for d in dates %}{% set key = d.strftime('%Y%m%d') %}{% set cur = (R.d or {}).get(key, '') %}{% if d < today %}<div class="past"><span>{{ d.strftime('%a') }}<b>{{ d.strftime('%d.%m.') }}</b></span></div>{% else %}
+    <label data-day="{{ loop.index0 % 7 }}"><span>{{ d.strftime('%a') }}<b>{{ d.strftime('%d.%m.') }}</b></span>
+      <select name="d_{{ key }}" aria-label="{{ d.strftime('%A %d %B') }}"><option value="">as usual</option>{% for code, name in [('W', 'Want'), ('C', 'Can'), ('B', 'Backup'), ('N', 'No')] %}<option value="{{ code }}"{% if cur == code %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>{% endif %}{% endfor %}</div>
+  <label class="check" data-su="same" hidden style="margin-top:12px"><input type="checkbox" name="same" value="1"><span>Nothing is different</span></label>
 </section>
-<section class="card"><h2>I'd like to raid with</h2><p class="soft">Up to three guild members. The planner tries to put you in the same group; it is a wish, not a promise.</p>
-  <div class="grid g3">{% for k in ['b', 'b2', 'b3'] %}<input type="text" name="{{ k }}" value="{{ R[k] or '' }}" list="members" maxlength="48" placeholder="Character name" aria-label="Raid with"{% if loop.index > 1 %}{% endif %}>{% endfor %}</div>
+<section class="card" data-step="group" data-title="Group"><h2>Your group</h2><p class="soft">Both are wishes: they help the planner, they promise nothing. You can skip this page.</p>
+  <h3>How do you like to raid?</h3><div class="row"><label class="check" style="margin:0"><input type="checkbox" name="mC" value="C"{% if 'C' in (R.m or '') %} checked{% endif %}><span>Competitive</span></label>
+    <label class="check" style="margin:0"><input type="checkbox" name="mR" value="R"{% if 'R' in (R.m or '') %} checked{% endif %}><span>Relaxed</span></label></div>
+  <h3>Who would you like to raid with?</h3><p class="soft">Up to three guild members. With more names, each one counts less.</p>
+  <div class="grid g3">{% for k in ['b', 'b2', 'b3'] %}<input type="text" name="{{ k }}" value="{{ R[k] or '' }}" list="members" maxlength="48" placeholder="Character name" aria-label="Raid with">{% endfor %}</div>
   <datalist id="members">{% for n in names %}<option value="{{ n }}">{% endfor %}</datalist>
 </section>
-<div class="row savebar"><button class="btn primary" type="submit">{{ icon('check') }}{{ 'Save and confirm' if su and not su.off else 'Sign up' }}</button>
-  {% if su and not su.off %}<button class="btn danger" name="withdraw" value="1" data-confirm="Withdraw the sign-up? The planner will not seat {{ 'this player' if other else 'you' }} any more.">Withdraw</button>{% endif %}
-  <a class="btn ghost" href="/raids">Back</a></div>
+<section class="card" data-su="summary" hidden><h2 data-su="summary-title">Is this right?</h2><p class="soft" data-su="summary-sub">This is how the planner reads your sign-up.</p><dl class="su-sum" data-su="sum"></dl></section>
+<section class="card" data-su="know" hidden><h2>Good to know</h2><p>Seats are given on Friday for the week from Wednesday. On a day with Want or Can you can get a seat, and the raid counts on you.</p>
+  <p>If a day changes, change it here before Friday: that is always fine. Cancelling after the raids are set leaves a hole in the group.</p></section>
+<p class="su-hint" data-su="hint" role="status" hidden></p>
+<div class="row savebar"><button class="btn" type="button" data-su="back" hidden>Back</button>
+  <button class="btn primary" type="button" data-su="next" hidden>Next</button>
+  <button class="btn primary" type="submit" data-su="save">{{ icon('check') }}{{ 'Save and confirm' if live else 'Sign up' }}</button>
+  <button class="btn" type="button" data-su="all" hidden>Go through all steps</button>
+  {% if live %}<button class="btn danger" name="withdraw" value="1" data-su="off" data-confirm="Withdraw the sign-up? The planner will not seat {{ 'this player' if other else 'you' }} any more{% if several %}, on any character{% endif %}.">Withdraw</button>{% endif %}
+  <a class="btn ghost" href="/raids" data-su="leave">Back to the raids</a></div>
 </form>
 {% endblock %}

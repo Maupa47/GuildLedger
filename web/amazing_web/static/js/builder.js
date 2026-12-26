@@ -14,6 +14,9 @@
     let plan = D.plan, check = D.check, starts = D.starts, weights = D.weights, picked = null, manual = D.state !== "empty", timer, busy = 0;
 
     const raid = id => plan.raids.find(r => r.id === id);
+    const ofPlayer = m => D.cands.filter(c => c.player === (cand[m] ? cand[m].player : m)).map(c => c.member);
+    // the raids somebody sits in, with any of their characters
+    const playerIn = m => plan.raids.filter(r => r.seats.some(s => mkey(s.k) === m || ofPlayer(m).includes(mkey(s.k))));
     const seatedIn = m => plan.raids.filter(r => r.seats.some(s => mkey(s.k) === m));
     const key = c => D.realm ? `${c.name}-${D.realm}` : c.name;
     const status = t => { el("status").textContent = t; };
@@ -25,7 +28,7 @@
       const cls = c ? c.cls : "";
       return `<button type="button" class="b-chip c-${cls}${picked && picked.member === mkey(k) ? " picked" : ""}${st ? " av-" + st : ""}" draggable="true" data-member="${esc(mkey(k))}" data-from="${esc(r || "")}">
         <span class="cc">${esc(c ? c.name : k.split("-")[0])}</span>${lead ? '<svg class="i s lead"><use href="/static/img/icons.svg#crown"/></svg>' : ""}
-        ${c ? `<small>${c.roles.join("")}${c.lead && !lead ? " ♛" : ""}</small>` : "<small>?</small>"}${r ? "" : (c ? dots(c, +el("bench-night").value) : "")}</button>`;
+        ${c && c.alt ? `<small title="${esc(c.alt)}">${["", "1st", "2nd", "if needed"][c.prio]}</small>` : ""}${c ? `<small>${c.roles.join("")}${c.lead && !lead ? " ♛" : ""}</small>` : "<small>?</small>"}${r ? "" : (c ? dots(c, +el("bench-night").value) : "")}</button>`;
     }
     const hh = h => String(h % 24).padStart(2, "0") + ":00";
     // How many of the seated can come at the raid's hours, and a button when another start suits more of them.
@@ -52,7 +55,7 @@
       }).join("") || `<div class="card"><div class="empty"><b>No raids in this week yet</b>Press "Propose a week", or add a raid and seat people from the bench.</div></div>`;
 
       const night = +el("bench-night").value, role = el("bench-role").value;
-      const bench = D.cands.filter(c => !seatedIn(c.member).length && !c.stale && (!role || c.roles.includes(role)) && (!night || "WC".includes(c.avail[night - 1])));
+      const bench = D.cands.filter(c => !seatedIn(c.member).length && !(playerIn(c.member).length && (!night || playerIn(c.member).some(r => r.night === night))) && !c.stale && (!role || c.roles.includes(role)) && (!night || "WC".includes(c.avail[night - 1])));
       $('[data-zone="bench"]').innerHTML = bench.map(c => chip(c, c.name, "", night, false)).join("") || '<p class="soft">Nobody left on the bench for this filter.</p>';
       const seats = plan.raids.reduce((n, r) => n + r.seats.length, 0), stale = D.cands.filter(c => c.stale).length;
       el("summary").innerHTML = `<span class="chip">${D.cands.length} sign-ups</span><span class="chip">${plan.raids.length} raids</span><span class="chip">${seats} seats filled</span>
@@ -67,7 +70,7 @@
       const c = cand[picked.member], r = picked.from && raid(picked.from), seat = r && r.seats.find(s => mkey(s.k) === picked.member);
       bar.hidden = false;
       bar.innerHTML = `<b class="cc c-${c ? c.cls : ""}">${esc(c ? c.name : picked.member)}</b>
-        <span class="soft">${c ? `offers ${c.roles.map(x => ROLE[x]).join(", ")} · ${c.sizes.join("/")} · up to ${c.n} night${c.n > 1 ? "s" : ""}${c.buddies.length ? " · with " + esc(c.buddies.join(", ")) : ""}${c.hours ? ` · ${c.hours.slice(0, 2)}:00 to ${c.hours.slice(2)}:00` : ""}${{ C: " · competitive", R: " · relaxed" }[c.style] || ""}${c.reserve ? " · leads if nobody else does" : ""}` : "no sign-up"}</span><span class="grow"></span>
+        <span class="soft">${c && c.alt ? esc(c.alt) + " · " : ""}${c ? `offers ${c.roles.map(x => ROLE[x]).join(", ")} · ${c.sizes.join("/")} · up to ${c.n} night${c.n > 1 ? "s" : ""}${c.buddies.length ? " · with " + esc(c.buddies.join(", ")) : ""}${c.hours ? ` · ${c.hours.slice(0, 2)}:00 to ${c.hours.slice(2)}:00` : ""}${{ C: " · competitive", R: " · relaxed" }[c.style] || ""}${c.reserve ? " · leads if nobody else does" : ""}` : "no sign-up"}</span><span class="grow"></span>
         ${seat ? ["T", "H", "D"].map(x => `<button class="btn sm${seat.r === x ? " primary" : ""}" data-b="role" data-role="${x}">${ROLE[x]}</button>`).join("") +
           `<button class="btn sm" data-b="lead">${r.lead && mkey(r.lead) === picked.member ? "Not lead" : "Make lead"}</button><button class="btn sm danger" data-b="bench">Take off</button>` : '<span class="soft">Now tap a raid.</span>'}
         <button class="btn sm ghost" data-b="unpick">Cancel</button>`;

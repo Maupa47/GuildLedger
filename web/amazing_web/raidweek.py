@@ -15,6 +15,7 @@ RAIDS = {10: "Barrow Deeps", 20: "Hyjal Summit", 40: "Onyxia's Lair"}
 DAYS = ["Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Monday", "Tuesday"]
 ROLES = (("T", "Tanks"), ("H", "Healers"), ("D", "Damage"))
 STATES = {"W": "Want", "C": "Can", "B": "Backup", "N": "No"}
+MAX_DATES = 20                # single dates in a sign-up (the hub's Org.MAX_DATES)
 SIZE_BITS = {10: 1, 20: 2, 40: 4}
 
 
@@ -100,7 +101,7 @@ def clean_rec(form: dict, old: dict | None, now: int) -> dict:
     rec["w"] = (w + "NNNNNNN")[:7]
     dates = {}
     for k, v in (form.get("d") or {}).items():
-        if re.fullmatch(r"\d{8}", str(k)) and v in ("W", "C", "B", "N") and len(dates) < 20:
+        if re.fullmatch(r"\d{8}", str(k)) and v in ("W", "C", "B", "N") and len(dates) < MAX_DATES:
             dates[str(k)] = v
     rec["d"] = dates
     for key in ("b", "b2", "b3"):

@@ -124,4 +124,4 @@ def character(c: Ctx):
         badges=badges.of(g, c.db, m["member"]),
         wishes=g.wishlist(m["member"]) if (mine or c.level >= OFFICER) else None,
         notes=c.db.w("SELECT * FROM notes WHERE member=? ORDER BY at DESC", (own,)) if c.level >= OFFICER else [],
-        signup=g.signups.get(own) if (mine or c.level >= OFFICER) else None)
+        signup=g.signup_of(own) if (mine or c.level >= OFFICER) else None)

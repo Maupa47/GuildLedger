@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import pytest
 from site_helpers import REPO
 
-from amazing_web import planner
+from amazing_web import alts, planner
 from amazing_web.raidweek import WEEK, WEEK_ORIGIN, mkey, raids_of, seats_of
 
 NOW, NEXT = 1796900000, 1094      # Thursday 2026-12-10; the raid week after it
@@ -19,8 +19,9 @@ ROLES = {"WARRIOR": ["TD", "DT", "D"], "PALADIN": ["HD", "TD", "DH"], "PRIEST": 
 HOURS = [None, None, "1923", "1822", "2000", "2002", "1800", "2101", "1012"]
 
 
-def _guild(seed: int, n: int):
-    """The same guild twice: as the website's archive shows it, and as the hub's tables."""
+def _guild(seed: int, n: int, twinks: int = 0):
+    """The same guild twice: as the website's archive shows it, and as the hub's tables. `twinks`: so many players bring
+    a second character, half of them a third."""
     rng = random.Random(seed)
     names = [f"P{i:03d}" for i in range(n)]
     hours = HOURS + ["1822"] * 9 * (seed % 2)        # every second guild likes to start early
@@ -48,12 +49,31 @@ def _guild(seed: int, n: int):
         index[m] = {"member": m, "name": name, "cls": cls, "class": cls.title(), "level": level, "in_guild": 1}
         signups[m] = {"name": name, "rec": rec, "off": 0, "src": "game", "at": rec["at"]}
         roster[f"{name}-Realm"] = {"name": name, "level": level, "class": cls, "seen": NOW}
+    links = {}
+    if twinks:
+        free = rng.sample(names, len(names))
+        for i in range(twinks):
+            main, *alts_ = [free.pop() for _ in range(2 + i % 2)]
+            chars = [main, *alts_]
+            links.update({x: main for x in alts_})
+            told = {x: (rng.choice([1, 1, 2, 3, 0]), recs[x]["r"]) for x in chars}
+            for x in chars:
+                rec = recs[x]
+                if rng.random() < 0.7:                    # an older client's record names nobody
+                    rec["p"] = told[x][0]
+                    rec.update({f"a{j}": f"{told[o][0]}{told[o][1]} {o}" for j, o in enumerate([o for o in chars if o != x], 1)})
+            if i % 3 == 0:                                # known only from the others' records
+                gone = alts_[-1]
+                del recs[gone], signups[mkey(gone)]
+    owner = {mkey(k): mkey(v) for k, v in links.items()}
     sat_out = {f"{x}-Realm": {"10": "no seat in your roles"} for x in rng.sample(names, n // 5)}
     plans = {NEXT - 1: {"plan": {"raids": [], "reasons": sat_out}}}
-    web = SimpleNamespace(key="g", index=index, signups=signups, plan=plans.get, name=lambda k: index[k]["name"],
+    web = SimpleNamespace(key="g", index=index, signups=alts.merge(signups, lambda k: owner.get(k, k), lambda k: index[k]["name"], index.__contains__),
+                          owner=lambda k: owner.get(k, k), plan=plans.get, name=lambda k: index[k]["name"],
                           db=SimpleNamespace(a1=lambda *a: None))
-    game = ({f"{k}-Realm": r for k, r in recs.items()}, roster, {f"{k}-Realm": True for k, r in recs.items() if r.get("l")},
-            {k: True for k in sat_out}, NEXT, NOW)
+    leads = {f"{index[k]['name']}-Realm": True for k, su in web.signups.items() if su["rec"].get("l")}    # everybody who offered counts here
+    game = ({f"{k}-Realm": r for k, r in recs.items()}, roster, leads,
+            {k: True for k in sat_out}, NEXT, NOW, {f"{k}-Realm": f"{v}-Realm" for k, v in links.items()})
     return web, game
 
 
@@ -69,10 +89,14 @@ def propose_in_game():
     return lambda *a: run(*(table(x) for x in a))
 
 
-@pytest.mark.parametrize("seed,n", [(s, n) for s, n in enumerate([12, 14, 25, 40, 40, 60, 60, 60, 90, 90])])
-def test_the_website_proposes_the_games_week(propose_in_game, seed, n):
+CASES = [(s, n, 0) for s, n in enumerate([12, 14, 25, 40, 40, 60, 60, 60, 90, 90])]
+CASES += [(20 + s, n, n // 5) for s, n in enumerate([14, 25, 40, 40, 60, 60, 60, 90, 90, 90])]     # players with several characters
+
+
+@pytest.mark.parametrize("seed,n,twinks", CASES)
+def test_the_website_proposes_the_games_week(propose_in_game, seed, n, twinks):
     assert WEEK_ORIGIN + NEXT * WEEK > NOW
-    web, game = _guild(seed, n)
+    web, game = _guild(seed, n, twinks)
     ours = planner.propose(web, NEXT, TZ, NOW)
     theirs = propose_in_game(*game)
 
@@ -85,7 +109,10 @@ def test_the_website_proposes_the_games_week(propose_in_game, seed, n):
     assert got == want
     assert ours["reasons"] == {mkey(k): {str(size): why for size, why in v.items()} for k, v in theirs.reasons.items()}
     assert len(got) >= n // 30, "the case says something"
-    if seed % 2 and n >= 60:
+    if twinks:
+        nights = [(web.owner(mkey(s["k"])), r["night"]) for r in raids_of(ours) for s in seats_of(r)]
+        assert len(nights) == len(set(nights)), "one seat a night, whichever character it is"
+    elif seed % 2 and n >= 60:
         assert any(r[3] for r in got), "a raid at its own hour"
 
 

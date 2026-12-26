@@ -4,15 +4,16 @@ The proposal uses the planner of tools/roster-sim (`solver.py`, copied unchanged
 two files equal), which follows the hub's Propose: the same sign-ups give the same week, seats and raid hours, with the
 hub's default settings (web/tests/test_planner_game.py compares them). What the archive does not hold and the hub
 uses: the officers' own planner settings, who is approved as a lead (here everybody who offered counts), pins, closed
-nights, who was not online for two weeks. Both write the same plan format (shared/schema.md 8).
+nights, who was not online for two weeks. A player's characters share one sign-up and one seat a night (`alts.py`). Both write the same plan format (shared/schema.md 8).
 """
 
 from __future__ import annotations
 
 import datetime as dt
+from collections import Counter
 from typing import Any
 
-from . import solver
+from . import alts, solver
 from .archive import Guild
 from .raidweek import DAYS, RAIDS, SIZE_BITS, as_list, hours_of, mkey, raids_of, seats_of, state_on, when
 
@@ -65,7 +66,7 @@ def candidates(guild: Guild, week: int, tz: dt.tzinfo, now: int) -> list[dict]:
     out = []
     for member, su in guild.signups.items():
         rec = su["rec"]
-        if su["off"] or rec.get("off"):
+        if su["off"] or rec.get("off") or rec.get("p") == 0:      # 0: not raiding on this one
             continue
         m = guild.index.get(member)
         if m is not None and not m["in_guild"]:
@@ -82,8 +83,13 @@ def candidates(guild: Guild, week: int, tz: dt.tzinfo, now: int) -> list[dict]:
             "avail": "".join(state_on(rec, week, n, tz) for n in range(1, 8)),
             "buddies": [mkey(rec[k]) for k in ("b", "b2", "b3") if rec.get(k)],
             "stale": bool(ok and now - ok > STALE_DAYS * 86400), "style": rec.get("m") or "", "hours": rec.get("h") or "",
+            "player": guild.owner(member), "prio": rec.get("p") or 1,
             "src": su["src"], "at": su["at"], "signed": rec.get("f") or rec.get("at") or su["at"],
         })
+    several = Counter(c["player"] for c in out)
+    for c in out:
+        c["alt"] = (alts.NAMES[c["prio"]].lower() + (f", alt of {guild.name(c['player'])}" if c["player"] != c["member"] else "")
+                    if several[c["player"]] > 1 else "")
     return sorted(out, key=lambda c: c["name"].lower())
 
 
@@ -106,21 +112,27 @@ def propose(guild: Guild, week: int, tz: dt.tzinfo, now: int, custom: dict | Non
     everybody = candidates(guild, week, tz, now)
     cands = sorted((c for c in everybody if not c["stale"] and c["member_of"] and (c["level"] or 60) >= MIN_LEVEL),
                    key=lambda c: c["name"])
-    sat_out = who_sat_out(guild.plan(week - 1))
+    sat_out = {guild.owner(k) for k in who_sat_out(guild.plan(week - 1))}      # by player
     known = {c["member"] for c in cands}
     players = []
     for c in cands:
         players.append(solver.Player(
             id=c["member"], name=c["name"], cls=c["cls"] or "?", roles=c["roles"], lead=c["lead"], sizes=set(c["sizes"]),
             max_nights=c["n"], avail=list(c["avail"]), ilvl=0.0,
-            satout=c["member"] in sat_out, buddies=[b for b in c["buddies"] if b in guild.index],
+            satout=c["player"] in sat_out, buddies=[b for b in c["buddies"] if b in guild.index],
             reserve=c["reserve"], style=c["style"] if c["style"] in ("C", "R") else None, signed=c["signed"],
-            level=c["level"]))
+            level=c["level"], player=c["player"], prio=c["prio"]))
     w = weights(custom)
     solver.seed_rng(week)            # the same sign-ups and weights give the same week
     result = solver.solve_best_of(players, tries=max(0, min(60, tries)), W=w) if players else {}
     realm = realm_of(guild)
     raids, reasons = [], {}
+    # why not: once per player, for the character they like best, and only for a raid none of theirs is in
+    face: dict = {}
+    for p in players:
+        f, low = face.get(p.player), (p.level or 60) < solver.SEAT_LEVEL
+        if f is None or (low, p.prio) < ((f.level or 60) < solver.SEAT_LEVEL, f.prio):
+            face[p.player] = p
     for size in (40, 20, 10):
         rosters = result.get(size, [])
         for r in rosters:
@@ -130,7 +142,7 @@ def propose(guild: Guild, week: int, tz: dt.tzinfo, now: int, custom: dict | Non
                 "lead": _key(lead.name, realm) if lead else None,
                 "seats": [{"k": _key(p.name, realm), "r": role} for p, role in r.members]})
         for p in players:
-            if size in p.sizes and size not in p.placed:
+            if face[p.player] is p and size in p.sizes and size not in p.placed and size not in p.me.placed:
                 reasons.setdefault(mkey(p.name), {})[str(size)] = solver.why_not(p, size, rosters)
     plan = {"week": week, "mode": "web", "raids": raids, "reasons": reasons, "by": by}
     hours = {c["member"]: c["hours"] for c in everybody}
@@ -233,7 +245,9 @@ def check(plan: dict, cands: list[dict], usual: int = USUAL[0]) -> dict:
     """What to tell the officer about a plan: per raid counts and open seats, and the problems."""
     by = {c["member"]: c for c in cands}
     hours = {c["member"]: c["hours"] for c in cands}
-    issues, nights, sizes = [], {}, {}
+    issues, nights, sizes = [], {}, {}       # nights by player, sizes by character: a second character may fill an open seat
+    player = lambda k: by[k]["player"] if k in by else k                                                          # noqa: E731
+    seated_as: dict[str, list[str]] = {}
     out_raids = {}
     for raid in raids_of(plan):
         t = solver.TEMPLATES[raid["size"]]
@@ -245,7 +259,9 @@ def check(plan: dict, cands: list[dict], usual: int = USUAL[0]) -> dict:
             count[s["r"]] += 1
             c = by.get(k)
             who = c["name"] if c else s["k"].split("-")[0]
-            nights.setdefault(k, []).append(raid["night"])
+            nights.setdefault(player(k), []).append(raid["night"])
+            if who not in seated_as.setdefault(player(k), []):
+                seated_as[player(k)].append(who)
             sizes.setdefault(k, []).append(raid["size"])
             if c is None:
                 issues.append({"raid": raid["id"], "who": who, "level": "warn", "text": "has no sign-up"})
@@ -277,16 +293,17 @@ def check(plan: dict, cands: list[dict], usual: int = USUAL[0]) -> dict:
                                  "count": count, "total": total, "open": raid["size"] - total, "classes": len(classes),
                                  "need": {"T": t["tmin"], "H": t["heal"]}}
     for k, ns in nights.items():
-        c = by.get(k)
-        who = c["name"] if c else k.title()
+        c = by.get(k) or next((c for c in cands if c["player"] == k), None)
+        who = " and ".join(seated_as[k])
         for n in {n for n in ns if ns.count(n) > 1}:
             issues.append({"raid": "", "who": who, "level": "bad", "text": f"sits in two raids on {DAYS[n - 1]}"})
         if c and len(set(ns)) > c["n"]:
             issues.append({"raid": "", "who": who, "level": "warn", "text": f"has {len(set(ns))} nights, asked for at most {c['n']}"})
-        for size in {s for s in sizes[k] if sizes[k].count(s) > 1}:
-            issues.append({"raid": "", "who": who, "level": "warn", "text": f"sits in two raids of size {size}"})
+    for k, of in sizes.items():
+        for size in {s for s in of if of.count(s) > 1}:
+            issues.append({"raid": "", "who": by[k]["name"] if k in by else k.title(), "level": "warn", "text": f"sits in two raids of size {size}"})
     seated = set(nights)
-    bench = [c for c in cands if c["member"] not in seated and not c["stale"]]
+    bench = {c["player"] for c in cands if c["player"] not in seated and not c["stale"]}
     return {"raids": out_raids, "issues": issues, "seated": len(seated), "bench": len(bench)}
 
 

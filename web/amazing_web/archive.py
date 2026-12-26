@@ -10,7 +10,7 @@ import time
 from functools import cached_property
 from typing import Any
 
-from . import catalog
+from . import alts, catalog
 from .db import DB, loads
 from .raidweek import as_list, mkey, raids_of, seats_of, short
 
@@ -325,7 +325,8 @@ class Guild:
 
     @cached_property
     def signups(self) -> dict[str, dict]:
-        """member -> {member, name, at, off, rec, src}: the newer of the game's and the website's counts."""
+        """member -> {member, name, at, off, rec, src}: the newer of the game's and the website's counts, and a player's
+        characters are read as one sign-up (alts.merge)."""
         out: dict[str, dict] = {}
         for r in self.db.a("SELECT member, name, at, off, rec FROM raid_signups WHERE guild=?", (self.key,)):
             out[r["member"]] = {"member": r["member"], "name": r["name"], "at": r["at"] or 0, "off": bool(r["off"]),
@@ -335,7 +336,28 @@ class Guild:
             if had is None or r["at"] >= had["at"]:
                 out[r["member"]] = {"member": r["member"], "name": r["name"], "at": r["at"], "off": bool(r["off"]),
                                     "rec": loads(r["rec"], {}) or {}, "src": "web"}
-        return out
+        return alts.merge(out, self.owner, self.name, self.index.__contains__)
+
+    def signup_of(self, member: str) -> dict | None:
+        """This character's sign-up; when only another of the player's characters is signed up, theirs, not raiding here."""
+        su = self.signups.get(member)
+        if su and not su["off"]:
+            return su
+        for other in self.player(member):
+            o = self.signups.get(other)
+            if o and not o["off"]:
+                return {**o, "member": member, "name": self.name(member), "rec": {**o["rec"], "p": 0}}
+        return su
+
+    def player(self, member: str) -> list[str]:
+        """The player's other characters (member keys)."""
+        main = self.owner(member)
+        return [k for k in [main, *self.chars_of.get(main, [])] if k != member]
+
+    def raid_chars(self, member: str) -> list[str]:
+        """The player's other characters that may sign up, the highest level first (the hub's Alts.Others)."""
+        ms = [m for m in (self.index.get(k) for k in self.player(member)) if m and m["in_guild"] and (m["level"] or 0) >= 58]
+        return [m["member"] for m in sorted(ms, key=lambda m: (-m["level"], m["name"]))[:len(alts.FIELDS)]]
 
     def plan(self, week: int) -> dict | None:
         """The published week: {week, rev, at, by, plan, answers, src}; the newer of game and website."""

@@ -84,6 +84,19 @@ body.landing main { max-width: 1240px; padding-top: 0; }
 .dategrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
 .dategrid label { background: var(--well); border: 1px solid var(--line); border-radius: var(--radius-s); padding: 8px; display: grid; gap: 6px; }
 .dategrid label span { display: flex; justify-content: space-between; color: var(--label); font-size: .82rem; } .dategrid label b { color: var(--text); }
+@media (min-width: 900px) { .dategrid.cal7 { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+@media (max-width: 899px) { .dategrid .past { display: none; } }
+.dategrid .past { padding: 9px; opacity: .45; } .dategrid .past span { display: flex; justify-content: space-between; font-size: .82rem; }
+.dategrid.cal7 label:not(.set) select { color: inherit; }
+#signup [hidden] { display: none; } #signup h3 { margin: 18px 0 8px; }
+.su-steps { display: flex; flex-wrap: wrap; gap: 6px; } .su-steps .chip { cursor: pointer; font: inherit; font-size: .88rem; min-height: 34px; padding: 0 12px; }
+.su-steps .chip:disabled { opacity: .45; cursor: default; } .su-steps .chip.now { border-color: var(--gold); color: var(--gold); box-shadow: inset 0 -2px var(--gold); }
+.su-chars { display: grid; gap: 14px; } .su-char { display: grid; grid-template-columns: minmax(130px, 170px) auto 1fr; gap: 8px 18px; align-items: center; } .su-char > .seg { justify-self: start; }
+.su-roles { display: flex; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 1099px) { .su-char { grid-template-columns: 1fr; } }
+@media (max-width: 479px) { .su-char > .seg { display: grid; grid-template-columns: 1fr 1fr; } .su-char > .seg span { text-align: center; } }
+.su-sum { display: grid; grid-template-columns: minmax(80px, 120px) 1fr auto; gap: 12px 14px; align-items: start; margin: 0; } .su-sum dt { color: var(--gold); } .su-sum dd { margin: 0; }
+.su-hint { color: var(--gold); margin: 0; }
 .dategrid select { min-height: 32px; padding: 2px 6px; font-size: .88rem; } .dategrid label.set { border-color: currentColor; }
 .savebar { position: sticky; bottom: 0; padding: 12px 0; background: linear-gradient(180deg, transparent, var(--bg) 35%); z-index: 5; }
 @media (max-width: 899px) { .savebar { bottom: 72px; } }
