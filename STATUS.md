@@ -33,6 +33,9 @@ bot then holds chat 60 s before posting.
    deployed (admin, said 2026-12-25). Round LW (`docs/dev/checks/discord.md`): LW-3 and LW-4 are open. The
    real week runs from 2026-12-25 06:29 to 2027-01-02 20:00; after that the admin decides on `/setup week end`.
 
+   **Item database** (2026-12-26): game build 1.60.1.71619, raid items and boss drops of the open raids; goes out with the
+   next pack, bot and website deploy. Then round DB (`docs/dev/checks/crafts.md`) and the wishlist under Raids (plan sent).
+
 1. **Officers:** update the pack to 0.15.0 (why: OPEN.md sections 11 to 13); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
 2. **The addon's in-game checks all passed** (admin, 2026-12-24: tested over several days, everything worked); the
    rounds are in `docs/dev/archive/checks-done-2026.md`. Still to note when it happens: the measurements in

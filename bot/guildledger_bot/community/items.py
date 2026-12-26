@@ -62,13 +62,18 @@ def answer(db, item: int) -> str:
         lines.append("Where the guild saw it drop:")
         lines += [f"- {esc(sources.place(s) or '?')}: {s['count']}x, last {ts(s['last_ts'], 'd')}"
                   + ("" if s["exact"] else " (estimated)") for s in src[:5]]
+    have = {(s["instance_id"], s["encounter_id"]) for s in src}
+    listed = [s for s in catalog.listed().get(item, []) if (s["instance_id"], s["encounter_id"]) not in have]
+    if listed:
+        lines.append("On public loot lists, not seen by the guild yet:")
+        lines += [f"- {esc(sources.place(s) or '?')}" for s in listed[:5]]
     made = [r for r in catalog.recipes() if r.get("item") == item]
     crafters = crafts._crafters(db) if made else []
     for r in made[:RECIPES_SHOWN]:
         n = sum(1 for c in crafters if int(r["spell"]) in c["spells"])
         lines.append(f"Crafted: {esc(r['name'])} ({esc(r['profession'])}, {catalog.learn_text(r)}), "
                      + (f"{n} crafter{'s' if n != 1 else ''} in the guild: `/craft`" if n else "nobody in the guild yet"))
-    if not src and not made:
+    if not src and not listed and not made:
         lines.append("The guild has not seen it drop yet.")
     held = sum(bank._holdings(db)[0].get(item, {}).values())
     if held:
