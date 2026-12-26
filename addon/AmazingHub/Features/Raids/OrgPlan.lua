@@ -15,11 +15,17 @@ local floor = math.floor
 Plan.MAX_RAIDS = 20
 Plan.NOTE_MAX, Plan.TITLE_MAX = 500, 60   -- the hub's event editor cuts longer ones (ORG_AUDIT item 5)
 Plan.LATE_NO = 12 * 3600                  -- "no" less than 12 hours before the raid (counted in O5)
+Plan.CANNOT = "said they cannot make it"   -- the reason of a seat given back; the website's planner.py reads the same words
 Plan.RESEND_EVERY = 600                   -- officers re-send the plan's calendar events at most every 10 min
 Plan.ROLE_NAMES = { T = "tank", H = "healer", D = "damage" }
 Plan.ROLE_PLURAL = { T = "Tanks", H = "Healers", D = "Damage" }
 
 local function serverNow() return type(GetServerTime) == "function" and GetServerTime() or time() end
+-- The record of every raid night (OrgRecord.lua) hears of each published week and each answer.
+local function record(what, ...)
+    local R = AmazingHub.OrgRecord
+    if R then AmazingHub:SafeCall(R[what], ...) end
+end
 local function short(key) return type(key) == "string" and (key:match("^([^-]+)") or key) or "?" end
 Plan.short = short
 local function isOfficer() return AmazingHub.IsOfficer and AmazingHub:IsOfficer() or false end
@@ -674,11 +680,22 @@ function Plan.Answers(week)
     return o.answers[week]
 end
 
--- Who sat out last week: asked for a raid in last week's plan and got none (decision 15).
+-- Who sat out last week: asked for a raid in last week's plan and got none (decision 15). Whoever had a seat of that
+-- size and gave it back did not sit out, whether a backup was put in or an officer took them out by hand.
 function Plan.SatOut(week)
     local last = Plan.Published(week - 1)
     local out = {}
-    if last then for key in pairs(last.reasons or {}) do out[key] = true end end
+    if not last then return out end
+    local gaveBack = {}   -- ["key|size"], from the answers; a raid's id is "week-size-group"
+    for id, byKey in pairs(Plan.Answers(week - 1)) do
+        local size = tostring(id):match("^%d+%-(%d+)%-")
+        for key, a in pairs(byKey) do if size and a.a == "no" then gaveBack[key .. "|" .. size] = true end end
+    end
+    for key, bySize in pairs(last.reasons or {}) do
+        for size, why in pairs(bySize) do
+            if why ~= Plan.CANNOT and not gaveBack[key .. "|" .. size] then out[key] = true end
+        end
+    end
     return out
 end
 
@@ -765,6 +782,7 @@ function Plan.Publish(plan)
     local doc = { rev = ((type(held) == "table" and held.rev) or 0) + 1, at = serverNow(),
         by = short(Org.MyKey()), v = clean }
     o.plans[week] = doc
+    record("Plan", week, doc)
     withEvents(o, doc, held)
     sendPlan(week, doc)
     o.drafts[week] = nil
@@ -910,6 +928,7 @@ local function takeAnswer(week, raidId, key, a, t)
     local held = ans[raidId][key]
     if held and held.t >= t then return false end
     ans[raidId][key] = { a = a, t = t }
+    record("Answer", raidId, key, a, t)
     return true
 end
 Plan.TakeAnswer = takeAnswer
@@ -926,6 +945,7 @@ function Plan.FromWebsite(week, doc, answers)
         for id, ev in pairs(v.ev) do o.events[id] = o.events[id] or ev end
         local mine = { rev = doc.rev, at = doc.at, by = type(doc.by) == "string" and doc.by:sub(1, 48) or "website", v = v }
         o.plans[week] = mine
+        record("Plan", week, mine)
         -- two officers who get the same week before they hear each other make the same events
         withEvents(o, mine, held, function(raid) return ("p%s.%d"):format(raid.id, mine.rev) end)
         new = true
@@ -960,11 +980,14 @@ local function onPlan(env, sender)
     if Org.DocNewer(held, d) or sameButTimed then
         o.plans[v.week] = { rev = d.rev, at = d.at, by = type(d.by) == "string" and d.by:sub(1, 48) or short(sender), v = v }
         for id, ev in pairs(v.ev or {}) do o.events[id] = ev end
+        record("Plan", v.week, o.plans[v.week])
     end
     if type(d.ans) == "table" then
         for raidId, byKey in pairs(d.ans) do
             if type(byKey) == "table" then
                 for key, a in pairs(byKey) do
+                    -- the record also takes the answer of somebody whose seat went to a backup
+                    if type(a) == "table" then record("Answer", raidId, AmazingHub:LocalMemberKey(key), a.a, a.t) end
                     if type(a) == "table" then takeAnswer(v.week, raidId, AmazingHub:LocalMemberKey(key), a.a, a.t) end
                 end
             end
@@ -1016,7 +1039,7 @@ function Plan.PutIn(week, raidId, outKey, inKey, role)
         local i = seatIndex(raid, outKey)
         if i then role = role or raid.seats[i].r; table.remove(raid.seats, i) end
         copy.reasons[outKey] = copy.reasons[outKey] or {}
-        copy.reasons[outKey][raid.size] = "said they cannot make it"
+        copy.reasons[outKey][raid.size] = Plan.CANNOT
     end
     if seatIndex(raid, inKey) then return nil end
     table.insert(raid.seats, { k = inKey, r = role or "D" })

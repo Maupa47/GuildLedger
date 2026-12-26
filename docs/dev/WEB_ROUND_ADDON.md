@@ -9,8 +9,8 @@ Lua, companion and bot, old and new clients in one guild).
 **State (2026-12-25):** the admin's go is given ("Go, as recommended"). Step 1 = A1 and A2 is built, with the download half
 of phase B6 (`GET /api/drop`, the keys); round W5 passed. Step 2 = A3 is built (`shared/schema.md` 8 "Guild lists"); round
 W6 passed. Step 3 = A4 is built and waits for round W7 of `checks/web.md`. The format that holds is
-`shared/schema.md` 10, not the sketch in A1. Decided: only up for calendar, orders, polls (A3); wishes do not go into the
-game.
+`shared/schema.md` 10, not the sketch in A1. Decided: only up for calendar, orders, polls (A3); wishes did not go into the
+game until 2026-12-26 (`checks/wishes.md`).
 
 ## What exists
 

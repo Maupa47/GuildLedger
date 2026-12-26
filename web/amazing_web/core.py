@@ -38,7 +38,7 @@ SWITCHES: dict[str, tuple[bool, str, str]] = {
     "signup_to_game": (False, "Send website sign-ups into the game", "Through the companion of an officer who has a key (Officers > Companion), at their next login or /reload."),
     "plan_to_game": (False, "Send website raid plans into the game", "Published raid weeks and the answers to seats, the same way."),
     "wishlist_web": (True, "Wishlist changes on the website", "Members change the wishlists of their characters here. A wish is information only."),
-    "wishlist_all": (True, "Everybody sees all wishlists", "Verified members see who wishes for what. Off: only their own lists; officers see all. The game's Amazing Hub always shows them to members."),
+    "wishlist_all": (True, "Everybody sees all wishlists", "Verified members see who wishes for what. Off: only their own lists; officers see all. The game's Amazing Hub shows them to every member either way."),
     "wishes_to_game": (False, "Send website wishlists into the game", "Through the companion of an officer who has a key, the same way as sign-ups."),
     "orders": (True, "Craft orders", "Members ask for a craft, crafters take the order."),
     "bank_requests": (True, "Bank requests", "Members ask for something from the guild bank; officers decide."),

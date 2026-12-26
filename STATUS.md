@@ -34,7 +34,10 @@ bot then holds chat 60 s before posting.
    real week runs from 2026-12-25 06:29 to 2027-01-02 20:00; after that the admin decides on `/setup week end`.
 
    **Item database** (2026-12-26): game build 1.60.1.71619, raid items and boss drops of the open raids; goes out with the
-   next pack, bot and website deploy. Then round DB (`docs/dev/checks/crafts.md`) and the wishlist under Raids (plan sent).
+   next pack, bot and website deploy. Our raids' own drops are in
+   (export of 2026-12-26). Then round DB (`docs/dev/checks/crafts.md`).
+   **Wishlists** (2026-12-26, built, not released): Raids > Wishlists, the website's Loot > Wishlist, and the way between them
+   (new companion). Then round WL (`docs/dev/checks/wishes.md`). A new game build is looked for daily (workflow `catalog-check`).
 
 1. **Officers:** update the pack to 0.15.0 (why: OPEN.md sections 11 to 13); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
 2. **The addon's in-game checks all passed** (admin, 2026-12-24: tested over several days, everything worked); the
@@ -43,6 +46,10 @@ bot then holds chat 60 s before posting.
 3. **Discord checks**, now that the bot is deployed: OPEN.md section 3 (with the few Discord rows of the addon's
    rounds). Monitoring webhook for `#gl-ops`.
 4. Raid bugs come first: fixed on `main`, released from there.
+   Waits for the next pack and website deploy: whoever gave a seat back no longer counts as "sat out last week"
+   (round DN, `docs/dev/checks/raids.md`).
+   **Declines and no-shows** (admin, 2026-12-26): step 1 built, every raid night is recorded by itself (round NR); next: the
+   Data tab in Leadership, then the weight in the roster. Deploy the bot before the pack.
 5. The UI preview was compared with the game in both looks (2026-12-15). The hub display faults found on
    the way and by the admin are fixed, the sign-up's answers have colours; round V1 passed in game 2026-12-24;
    they go out with 0.13.0.

@@ -119,3 +119,12 @@ def test_a_guest_is_left_to_the_officer_and_problems_with_hours_are_named():
     seen = planner.check({"raids": [raid]}, planner.candidates(web, NEXT, TZ, NOW))
     assert "can raid 15:00 to 18:00, the raid is 20:00 to 23:00" in [i["text"] for i in seen["issues"]]
     assert (seen["raids"]["x"]["fit"], seen["raids"]["x"]["best"], seen["raids"]["x"]["best_fit"]) == (0, 15, 1)
+
+
+def test_who_gave_the_seat_back_did_not_sit_out():
+    last = {"plan": {"reasons": {"Put Out-R": {"10": planner.CANNOT}, "No Seat-R": {"10": "no seat in your roles"},
+                                 "By Hand-R": {"10": "taken out by an officer"},
+                                 "No Twenty-R": {"10": planner.CANNOT, "20": "no raid on your nights"}}},
+            "answers": {"7-10-0": {"By Hand-R": {"a": "no", "t": 1}, "No Seat-R": {"a": "yes", "t": 1}}}}
+    assert planner.who_sat_out(last) == {mkey("No Seat-R"), mkey("No Twenty-R")}   # as addon/tests/hub_org_week.lua
+    assert planner.who_sat_out(None) == set()

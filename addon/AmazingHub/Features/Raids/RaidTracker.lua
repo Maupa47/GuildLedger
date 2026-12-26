@@ -567,6 +567,7 @@ function RaidTracker:EndSession(away, at)
     -- Save session
     local sessionID = self.currentRaid.startTime
     AmazingHub.db.raidTracker.sessions[sessionID] = self.currentRaid
+    if AmazingHub.OrgRecord then AmazingHub:SafeCall(AmazingHub.OrgRecord.Ended, self.currentRaid) end   -- Amazing Hub
 
     -- Only count attendance if this was a guild raid (≥50% guild members)
     if self:IsGuildRaid(self.currentRaid) then
@@ -667,6 +668,8 @@ function RaidTracker:TakeSnapshot(reason)
         members = members,
         count = self:CountTable(members),
     })
+    -- Amazing Hub: who was there, for the planned raid's record (Features/Raids/OrgRecord.lua)
+    if AmazingHub.OrgRecord then AmazingHub:SafeCall(AmazingHub.OrgRecord.Seen, self.currentRaid, members) end
     -- A size the game had not given at the start is read again while in the same raid (#90),
     -- before the detection, which tells a raid's format by it (#132).
     if not self.currentRaid.size then

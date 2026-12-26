@@ -183,6 +183,13 @@ Spec: `docs/dev/WEB_SPEC.md`. Checks: `docs/dev/checks/web.md`: W11, W17, W19 of
 | `docs/dev/DECISIONS.md` summary | longer than its 80 lines since the website's rows (about 100) | the admin's word on what to shorten |
 | Left out of the build | push, 3D, auction prices, roster from Blizzard, Discord gallery import, heat map, raid briefing, points changes by officers, languages | `WEB_SPEC.md` 12; each on the admin's word |
 
+## 16. Item database and wishlists (built 2026-12-26, not released)
+
+- Rounds DB (`docs/dev/checks/crafts.md`) and WL (`docs/dev/checks/wishes.md`).
+- To confirm by the admin: the whole guild sees every wishlist (Claude's choice).
+- Raid sizes: the game's group list (`Data/GroupActivities.lua`) gives Hyjal Summit and The Barrow Deeps 40 players, public
+  guides say 20 and 10. Not measured; nothing was changed.
+
 ## Cleanup leftovers
 
 Things a cleanup phase left on purpose, with the reason (`docs/dev/archive/cleanup-instructions.md` section 5 item 8).
