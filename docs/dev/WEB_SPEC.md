@@ -67,7 +67,7 @@ Signed in (level in brackets):
 - `/roster` (3): a click on a column's title sorts; "Columns" = which columns and their order, each member's own (`pages/roster.py` `COLUMNS`: class, level, rank, professions, raids, last seen, points, main and alts, joined; Discord link for officers). `/c/<name>` (3; guests see their own): characters, picture and gear from Blizzard, professions, points, loot, raids, alts, badges.
 - `/chat` (3) the in-game chat archive: the guild channel for every verified member, every other stream (officer, Discord, other) for officers only; a line from an alt names the main (decision 2026-12-25).
 - `/raids` (1) this week and the next: published plan, my seat and answer; `/raids/signup` (1) the sign-up; `/raids/history`, `/raids/<id>` (3); `/raids/builder` (4) roster builder with the planner and live weights.
-- `/loot` (1 own balance, 3 all) standings; `/loot/history` (3); `/loot/wishlist` (3); `/items`, `/item/<id>` (1) item database with sources, crafters, bank stock, winners.
+- `/loot` (1 own balance, 3 all) standings; `/loot/history` (3); `/loot/wishlist` (3; `?for=` a character, the lists of others behind the switch `wishlist_all`, off = officers only); `/items`, `/item/<id>` (1) item database with sources, crafters, bank stock, winners.
 - `/crafts` (3) who crafts what; `/crafts/orders` (3) craft orders.
 - `/bank` (3) tabs and gold; `/bank/log` (5).
 - `/calendar` (1) raids and events; the calendar feed (`/calendar/<key>.ics`) as a subscription (`webcal://`), as an "Add to Google Calendar" link and as a file to download, because not every phone browser hands `webcal://` to a calendar app.
@@ -86,7 +86,7 @@ the member's own roster columns and Home widgets as JSON, schema 2; `db.py` `_mi
 (only the token's hash), `login_links` (hash, one use), `oauth_states`, `roles` (raid lead, website guest),
 `settings` (switches, texts, the landing picture), `audit`, `signups` (website sign-ups, the hub's `rec` format),
 `plans` (a draft and a published week, the hub's plan format), `answers`, `events` and `event_rsvp` (calendar),
-`orders` (craft orders), `bank_requests`, `wishes` (website wishlist changes), `guides`, `guide_history`, `media` and
+`orders` (craft orders), `bank_requests`, `wishlists` (one per character: `member, user_id, at, w`; the old `wishes` is only read once, to fill it), `guides`, `guide_history`, `media` and
 `media_likes` (gallery), `polls`, `poll_votes`, `notices`, `notifications` (the bell), `applications`, `notes`
 (officer notes), `awards`, `blizzard_cache`, and for the bot round `discord_presence`, `discord_channels`,
 `discord_messages` and `outbox` (changes waiting for Discord); `companion_keys` for the way into the game.

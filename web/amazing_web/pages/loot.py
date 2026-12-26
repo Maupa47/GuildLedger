@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import json
+from urllib.parse import urlencode
+
 from .. import catalog
 from ..core import GUEST, OFFICER, VERIFIED, Ctx, local, now, page
 from ..raidweek import mkey
+from .common import my_keys
 
 SLOTS = {"INVTYPE_HEAD": "Head", "INVTYPE_NECK": "Neck", "INVTYPE_SHOULDER": "Shoulder", "INVTYPE_CLOAK": "Back", "INVTYPE_CHEST": "Chest",
          "INVTYPE_ROBE": "Chest", "INVTYPE_WRIST": "Wrist", "INVTYPE_HAND": "Hands", "INVTYPE_WAIST": "Waist", "INVTYPE_LEGS": "Legs",
@@ -51,27 +55,68 @@ def history(c: Ctx):
                     who_name=c.guild.name(who) if who else "", q=c.qi("q", 3))
 
 
+WISHES_MAX = 30           # as in the hub (Features/Wishes/Wishes.lua, W.MAX)
+
+
 @page("/loot/wishlist", level=VERIFIED, methods=("GET", "POST"))
 def wishlist(c: Ctx):
-    if not c.member:
-        return c.deny(VERIFIED) if c.looking else c.not_found("wishlist")
-    if c.request.method == "POST":
+    """One list per character: a member's own to change, the others' to read."""
+    if not c.member and c.looking:
+        return c.deny(VERIFIED)
+    g, post = c.guild, c.request.method == "POST"
+    mine = sorted((k for k in my_keys(c) if (g.index.get(k) or {}).get("in_guild")), key=lambda k: (k != c.member, k))
+    who = mkey(c.f("for") if post else c.q("for")) or (mine[0] if mine else "")
+    see_all = c.on("wishlist_all") or c.level >= OFFICER
+    own = who in mine
+    if post:
+        if not own:
+            return c.deny(VERIFIED)
+        here = "/loot/wishlist?" + urlencode({k: v for k, v in (("for", who), ("raid", c.f("raid")), ("boss", c.f("boss"))) if v})
         if not c.on("wishlist_web"):
-            return c.redirect("/loot/wishlist", "Wishlist changes on the website are switched off.", "warn")
-        item = c.fi("item")
-        if c.f("remove") and item:
-            c.db.x("INSERT INTO wishes(member, item_id, item_name, offspec, at, removed) VALUES(?,?,?,?,?,1) ON CONFLICT(member, item_id)"
-                   " DO UPDATE SET removed=1, at=excluded.at", (c.member, item, catalog.name_of(item), 0, now()))
-            return c.redirect("/loot/wishlist", "Removed.")
-        if item and (item in catalog.items() or item in catalog.names()):
-            if len(c.guild.wishlist(c.member)) >= 30:
-                return c.redirect("/loot/wishlist", "A wishlist holds 30 items at most.", "warn")
-            c.db.x("INSERT INTO wishes(member, item_id, item_name, offspec, at, removed) VALUES(?,?,?,?,?,0) ON CONFLICT(member, item_id)"
-                   " DO UPDATE SET removed=0, offspec=excluded.offspec, at=excluded.at",
-                   (c.member, item, catalog.name_of(item), int(bool(c.f("offspec"))), now()))
-            return c.redirect(local(c.f("back"), "/loot/wishlist"), f"{catalog.name_of(item)} is on your wishlist.")
-        return c.redirect("/loot/wishlist", "Pick an item from the list that appears while you type.", "warn")
-    return c.render("wishlist.html", title="My wishlist", wishes=c.guild.wishlist(c.member))
+            return c.redirect(here, "Wishlist changes on the website are switched off.", "warn")
+        return _change_wish(c, who, local(c.f("back"), here))
+    if who and not own and (not see_all or not (g.index.get(who) or {}).get("in_guild")):
+        return c.deny(OFFICER) if not see_all else c.not_found("wishlist")
+    raids = g.open_raids
+    raid = c.qi("raid") if c.qi("raid") in raids else next(iter(raids), 0)
+    others = [{"member": m, "name": g.name(m), "cls": g.index[m].get("cls", ""), "n": len(r["w"])} for m, r in g.wishlists.items()
+              if r["w"] and (g.index.get(m) or {}).get("in_guild")] if see_all else []
+    return c.render("wishlist.html", title="Wishlists", who=who, who_name=g.name(who) if who else "", own=own,
+                    own_chars=[(k, g.name(k)) for k in mine], wishes=g.wishlist(who) if who else [], raids=raids, raid=raid,
+                    boss=c.q("boss"), others=sorted(others, key=lambda r: r["name"]), max=WISHES_MAX,
+                    count={i: len(r) for i, r in g.wished.items()} if see_all else {})
+
+
+def _change_wish(c: Ctx, who: str, back: str):
+    g, item = c.guild, c.fi("item")
+    held = g.wishlists.get(who, {"at": 0, "w": []})
+    w = list(held["w"])
+    at = next((n for n, i in enumerate(w) if abs(i) == item), None)
+    name, act = catalog.name_of(item), c.f("act") or "add"
+    if act == "add" and at is None:
+        if not g.raid_item(item):
+            return c.redirect(back, "Only items of the raids that are open.", "warn")
+        if len(w) >= WISHES_MAX:
+            return c.redirect(back, f"A wishlist holds {WISHES_MAX} items at most.", "warn")
+        w.append(item)
+        said = f"{name} is on the wishlist of {g.name(who)}."
+    elif at is None or act == "add":
+        return c.redirect(back)
+    elif act == "remove":
+        del w[at]
+        said = f"{name} is removed."
+    elif act == "spec":
+        w[at] = -w[at]
+        said = f"{name}: {'off' if w[at] < 0 else 'main'} spec."
+    elif act == "up" and at > 0:
+        w[at - 1], w[at] = w[at], w[at - 1]
+        said = f"{name} is one place higher."
+    else:
+        return c.redirect(back)
+    c.db.x("INSERT INTO wishlists(member, user_id, at, w) VALUES(?,?,?,?) ON CONFLICT(member) DO UPDATE SET"
+           " user_id=excluded.user_id, at=excluded.at, w=excluded.w",
+           (who, c.user["id"], max(now(), held["at"] + 1), json.dumps(w)))
+    return c.redirect(back, said)
 
 
 @page("/api/items", level=GUEST)
@@ -94,10 +139,7 @@ def items(c: Ctx):
                       "ilvl": it.get("ilvl"), "req": it.get("req")})
     wished = []
     if c.level >= VERIFIED and not q:
-        count: dict[int, int] = {}
-        for r in g.db.a("SELECT item_id, COUNT(*) n FROM wishes WHERE guild=? GROUP BY item_id", (g.key,)):
-            count[r["item_id"]] = r["n"]
-        wished = sorted(count.items(), key=lambda kv: -kv[1])[:12]
+        wished = sorted(((i, len(rows)) for i, rows in g.wished.items()), key=lambda kv: (-kv[1], kv[0]))[:12]
     drop_ids: dict[int, tuple[str, set[int]]] = {}
     for r in g.db.a("SELECT instance_id, instance_name, item_id FROM item_sources WHERE guild=?", (g.key,)):
         drop_ids.setdefault(r["instance_id"], (r["instance_name"] or "?", set()))[1].add(r["item_id"])
@@ -127,5 +169,5 @@ def item(c: Ctx):
     mine = c.member and any(w["item_id"] == i for w in g.wishlist(c.member)) if verified else False
     return c.render("item.html", title=catalog.name_of(i), i=i, it=it or {}, name=catalog.name_of(i), quality=catalog.quality_of(i),
                     slot=slot_name((it or {}).get("slot")), sources=g.sources(i), recipes=recipes, used=used,
-                    winners=g.loot(item_id=i, limit=30) if verified else [], wishers=wishers if c.level >= OFFICER else [],
-                    wish_count=len(wishers), mine=mine, stock=g.bank["stock"].get(i, 0) if verified else 0)
+                    winners=g.loot(item_id=i, limit=30) if verified else [], wishers=wishers if c.level >= OFFICER or c.on("wishlist_all") else [],
+                    wish_count=len(wishers), mine=mine, can_wish=mine or g.raid_item(i), stock=g.bank["stock"].get(i, 0) if verified else 0)

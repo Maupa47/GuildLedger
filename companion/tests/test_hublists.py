@@ -19,6 +19,8 @@ DB = {{
       ["E9"] = {{ ["title"] = "Still here", ["when"] = {T0} }}, ["bad"] = 7 }},
     ["deleted"] = {{ ["E9"] = {T0 + 5} }},
   }},
+  ["wishBook"] = {{ ["lists"] = {{ ["Alia Testwood-Forever"] = {{ ["at"] = {T0}, ["w"] = {{ 19019, -18832 }} }}, ["Bad-Forever"] = 3 }},
+      ["sent"] = {{ ["Alia Testwood-Forever"] = 1 }} }},
   ["craftOrders"] = {{ ["O1"] = {{ ["id"] = "O1", ["who"] = "Alia Testwood-Forever", ["item"] = 2589, ["n"] = 2, ["st"] = "open",
       ["ts"] = {T0}, ["at"] = {T0}, ["rg"] = {{ 1, 2 }} }} }},
   ["guildBank"] = {{ ["requests"] = {{ ["R1"] = {{ ["id"] = "R1", ["who"] = "Bram Exampleson", ["item"] = 2589, ["n"] = 1, ["st"] = "open",
@@ -56,6 +58,7 @@ def test_the_lists_are_read_and_only_the_named_fields_leave():
     assert "rg" not in out["craftorder"][0]["rec"] and out["craftorder"][0]["at"] == T0
     assert out["bankneeds"][0]["rec"]["needs"] == {"2589": {"n": 40, "note": "raid"}} and out["bankneeds"][0]["rev"] == 2
     assert out["poll"][0]["rec"]["votes"] == {"Alia Testwood-Forever": 1} and out["poll"][0]["rec"]["options"] == ["Yes", "No"]
+    assert out["wish"] == [{"id": "alia testwood", "at": T0, "rec": {"w": [19019, -18832]}}]
     assert out["bulletin"][0]["rev"] == 4 and "seen" not in out["bulletin"][0]["rec"]
 
 
@@ -118,3 +121,10 @@ def test_the_board_goes_by_its_revision_and_can_be_emptied(tmp_path):
 def test_a_bad_row_is_skipped_not_fatal(tmp_path):
     res = hubdata.merge(db_of(tmp_path), G, "poll", [{"id": "x", "rec": "no"}, {"rec": {}}, {"id": "ok", "rec": {}}], "t")
     assert (res.skipped, res.docs) == (2, 1)
+
+
+def test_the_newer_wishlist_of_a_character_counts(tmp_path):
+    db = db_of(tmp_path)
+    assert put(db, "wish", id="alia", at=T0, rec={"w": [5]}) == 1
+    assert put(db, "wish", id="alia", at=T0, rec={"w": [6]}) == 0 and put(db, "wish", id="alia", at=T0 - 1, rec={"w": []}) == 0
+    assert put(db, "wish", id="alia", at=T0 + 1, rec={"w": []}) == 1 and rec(db, "wish", "alia")["rec"] == {"w": []}

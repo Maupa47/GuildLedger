@@ -3,7 +3,7 @@
 -- docs/dev/archive/database-instructions.md B5. One card for an item (opened from the search, Loot > Items, Loot > History, the
 -- bank's list and the loot table), the Loot > Items browser, the tooltip line "Drops: raid · boss" (a setting, on by
 -- default), and for officers the loot table's word on a recipe: who knows it already. Facts: ItemDB.lua.
--- No wishlist, no reserve, no price: not part of the guild's loot rules (LootPack.lua).
+-- No wishlist, no reserve, no price on the card: wishes are information only and have their own place (Raids > Wishlists).
 ----------------------------------------------------------------------
 local I = AmazingHub.ItemDB
 local UI, C = AmazingHub.UI, AmazingHub.Colors
@@ -34,6 +34,7 @@ local function linked(id)
     if link and HandleModifiedItemClick then HandleModifiedItemClick(link) end
     return true
 end
+K.Icon, K.Tooltip, K.NoTooltip, K.Linked = icon, tooltip, noTooltip, linked   -- the wishlists (Features/Wishes/WishPanel.lua)
 
 ----------------------------------------------------------------------
 -- The card

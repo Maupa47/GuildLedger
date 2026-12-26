@@ -233,6 +233,8 @@ Data\ItemSources.lua
 Features\Crafts\ItemDB.lua
 Features\Crafts\ItemCard.lua
 Features\Crafts\DropShare.lua
+Features\Wishes\Wishes.lua
+Features\Wishes\WishPanel.lua
 Features\Raids\RaidFixes.lua
 Features\Roster\Names.lua
 Features\Raids\RaidNews.lua
