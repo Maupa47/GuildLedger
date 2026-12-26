@@ -76,12 +76,10 @@ function Pool.Build(signups, roster, members, leads, cfg, keys, now, accepted, l
         local rec = type(e) == "table" and e.rec
         local m = roster and roster[key]
         local name = m and m.name and (m.name:match("^([^-]+)") or m.name) or (key:match("^([^-]+)") or key)
-        if type(rec) ~= "table" then
-            -- nothing
+        if type(rec) ~= "table" or rec.p == 0 and not rec.off then
+            -- nothing, or not raiding on this one
         elseif rec.off then
             if not live[who[key]] then out.withdrawn = out.withdrawn + 1 end
-        elseif rec.p == 0 then
-            -- not raiding on this one
         elseif not m and rec.gc and next(roster or {}) then   -- a guest: class and level are in the sign-up
             local entry = { id = key, name = name, cls = rec.gc, roles = rolesOf(rec.r), lead = false, offered = false,
                 sizes = sizesOf(rec.s), max_nights = rec.n, ilvl = 0, level = rec.gl, satout = false, rec = rec,

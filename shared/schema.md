@@ -152,7 +152,7 @@ own sign-up from it (`x`, section 8). Every row is sent since O5. `cfg` and
 
 | Kind | Sender | When | Priority | Worst case, whole guild |
 |---|---|---|---|---|
-| `org` field in the member data `BC` (no new kind; O2) | each character with a sign-up | with its member broadcast: every 300 s, on a save, when answering a request (≥ 120 s apart) | BULK | +1 chunk per broadcast (≈ 75 B on the wire; ≈ 120 B with three names to raid with, 0.13.0; `m` + 5 B, `x` + the officer's name, only on a sign-up an officer changed); 110 raiders ≤ 22 extra/min; 1 000 signed up ≤ 200/min |
+| `org` field in the member data `BC` (no new kind; O2) | each character with a sign-up | with its member broadcast: every 300 s, on a save, when answering a request (≥ 120 s apart) | BULK | +1 chunk per broadcast (≈ 75 B on the wire; ≈ 120 B with three names to raid with, 0.13.0; `m` + 5 B, `x` + the officer's name, only on a sign-up an officer changed; `p` and `a1`-`a5` + ≈ 20 B per further character, only for players with several); 110 raiders ≤ 22 extra/min; 1 000 signed up ≤ 200/min |
 | `setup` field in the member data `BC` (no new kind; 0.13.0, admin 2026-12-15): `{ l = "c"\|"m" (Classic or Modern look), a = { dbm = version, bw = version } }`; `a` empty = neither DBM nor BigWigs runs, `a` or `setup` missing = not known; a version ≤ 24 printable characters; nothing about any other addon | every client | with its member broadcast, as `org` | BULK | ≈ 30 B, no chunk of its own; older clients keep it unread |
 | `seen` receipt (O2) | officers | at most once a minute per officer, only when sign-ups new to it were stored; ≤ 20 keys per message | BULK | 1–2 messages per officer per minute; 5 officers ≤ 10/min; usually 0 |
 | `relay` sign-ups (O2) | officers | after answering a request for data (`CommSystem:_Answer`, ≥ 120 s apart), at most every 10 min per officer; only sign-ups stored in the last 3 days, ≤ 60 per message | BULK | 60 sign-ups ≈ 2 KB ≈ 9 chunks; 5 officers ≤ 5 relays per 10 min |
@@ -404,6 +404,13 @@ next own Save drops it. Odd values of both are dropped, the sign-up stays. Older
 `web` (0.14.0, admin 2026-12-25; true): saved on the guild website. The member's hub takes such a record from an officer's relay
 as it takes one with `x`; the next own Save drops it. A client up to 0.13.0 keeps and passes it on, but its own member's hub
 does not take the sign-up over: it goes on showing the older one.
+`p` (after 0.15.0, admin 2026-12-26; 0 to 3): how much the player wants to raid on this character, 1 first choice, 2 also good, 3 only if
+needed, 0 not raiding; missing = 1. `a1` to `a5`: the player's other characters, `"<p><roles> <name>"` ("2T Alto", "0 Alto"; ≤ 60 characters, the
+sign-up of an older client has none). The characters the alt links join are one player and read together (`Alts.Merge`): the newest record gives
+the shared fields (`at ok s n w d h b b2 b3 m l e x web`), the earliest `f` counts, and for each character the newest word on it gives `r` and `p`, its
+own record before a sibling's at the same moment. A name that is no linked character of the sender is ignored. Odd values are dropped, the
+sign-up stays. Older clients keep all six and pass them on as future fields, and plan each character by its own record.
+`w_prio1`, `w_prio2`, `w_prio3` in `cfg` (6, 3, 0): what a seat for such a character adds; only the difference to `w_prio1` counts.
 Compatibility rules (Org.lua): a reader takes any `v` ≥ 1 by these fields; plain fields it does not know (up to 8,
 numbers, booleans, text ≤ 60) are kept and passed on, so an older client never drops what a newer one added. A new
 meaning for an existing field needs a new field name instead. The account's own sign-ups are also kept in

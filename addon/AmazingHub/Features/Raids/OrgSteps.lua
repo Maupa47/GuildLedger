@@ -184,8 +184,8 @@ function Steps.Build(panel)
                 changed()
             end)
             local list = {}
-            for n, p in ipairs(AmazingHub.OrgAlts and AmazingHub.OrgAlts.ORDER or {}) do list[n] = { p, AmazingHub.OrgAlts.NAMES[p], 116 } end
-            r.prio = choices(f, list, 28, function(p) F.SetPriority(S.form, i, p); changed() end)
+            for n, prio in ipairs(AmazingHub.OrgAlts and AmazingHub.OrgAlts.ORDER or {}) do list[n] = { prio, AmazingHub.OrgAlts.NAMES[prio], 116 } end
+            r.prio = choices(f, list, 28, function(prio) F.SetPriority(S.form, i, prio); changed() end)
             function r.Show(on, several)
                 r.name:SetShown(on and several); r.info:SetShown(on and several)
                 for _, b in ipairs(r.roles.buttons) do b:SetShown(on) end

@@ -52,6 +52,28 @@ level 58 or more that is **not** signed up (or press **Withdraw** first; that gi
 
 Result: (pending)
 
+## Raids AL: one sign-up for all your characters (2026-12-26)
+
+Before: `.\tools\install.ps1 -Copy`, restart the game, `/console scriptErrors 1` or BugSack. You need two characters of level 58 or more on your
+account, both in the guild (called Main and Alt here). Log in once on each.
+
+| # | Do | Expect |
+|---|---|---|
+| AL-1 | With Main and Alt **not** linked: on Main `/amazing` > **Raids** > **My sign-up**, first step (or **Change** beside "Role") | "What do you play?" for Main only, and a line that names Alt with the button **Link my characters** |
+| AL-2 | Press it; an officer confirms under **Loot > Points > Alts** | The page becomes "Who do you raid with?" with a row for Main and one for Alt |
+| AL-3 | Main: a role, **First choice**. Alt: another role, **Also good**. Go through the steps, **Sign up** | The overview says "For all your characters" and names both with roles and priority |
+| AL-4 | Log in on Alt, open **My sign-up** | The same days, raids and wishes; nothing to fill in |
+| AL-5 | On Alt click a date, pick **No**, **Save**; log in on Main | Main shows the same date as No |
+| AL-6 | On Main set Alt to **Not raiding**, **Save**; as an officer open **Raids > Planning** | Alt is no longer in the list; the number of sign-ups did not change |
+| AL-7 | Set Alt back to **Also good**; officer: **Planning** | Alt's line says "also good, alt of Main" |
+| AL-8 | Officer: **Raids > Draft**, **Propose** | Main and Alt never sit in raids on the same night; everybody else has a first seat before one of them has a second |
+| AL-9 | In the draft, click a seat of the night where Main sits and look at **Replace with** | Alt is not offered as a free player for that night |
+| AL-10 | Publish. Log in on the character that has **no** seat, open **This week** | "With ...:" your other character's raid, and that you answer on that character |
+| AL-11 | Press **Withdraw** on Main, look at Alt | Both are off the list |
+| AL-12 | BugSack | No new Lua error |
+
+Result: (pending)
+
 ## Round DN: a seat given back is not "sat out" (2026-12-26)
 
 Needs a published raid week in which somebody said "Can't make it" and an officer used **Put in ...**.

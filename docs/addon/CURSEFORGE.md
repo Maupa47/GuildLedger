@@ -158,6 +158,11 @@ RAID SIGN-UP, STEP BY STEP
   beside a line. Your sign-up stays valid; please go through the steps once.
 - Every two days a small window asks whether your next raid days are still right. Change a day right there.
   Never in a fight or an instance. Settings > Chat switches it off. It replaces the question on Thursdays.
+- One sign-up for all your characters: days, dates and raids count for each of them. Per character you choose the
+  roles and how much you want to raid on it: First choice, Also good, Only if needed or Not raiding.
+  You get one seat a night, whichever character it is. Your characters must be linked; the first page helps.
+- Officers: Propose knows who plays which characters and never plans two of them on one night. Three new numbers
+  in Planning say how much a character's priority counts. All officers who plan should update.
 - Not signed up and not interested? "I don't raid" on the weekly card stops it.
 
 FEWER TABS

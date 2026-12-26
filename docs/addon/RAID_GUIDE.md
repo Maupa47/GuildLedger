@@ -15,6 +15,7 @@ Post this in Discord:
 > Install or update **Amazing Forever Guild Pack** (CurseForge), then type `/amazing` in game.
 >
 > **1. Sign up** (once; from level 58, seated at 60): **Raids > My sign-up**. Six short steps: your roles in order (tanks and healers: a second role gets you a seat more often) and whether you would lead; the raids and how many nights; your usual week; dates that differ; competitive or relaxed and up to three members you would like to raid with; a last look, then **Sign up**. **Want** and **Can**: you can get a seat that day. **Backup**: only if somebody drops out. **No**: never. Raids last 3 hours; each raid starts when most of its members can come. Sign up early: when there are too many, whoever signed up first gets the seat.
+> Several characters? Link them once: then one sign-up counts for all, and you say for each how much you want to raid on it. One seat a night, whichever character it is.
 > **2. Look at your week**: **Raids > This week**. Press **I'll be there** or **Can't make it**. Every two days a small window shows your next raid days: **Yes, still right**, or click a day to change it.
 > **3. Be online** before the start, and not in another group. You get an invite.
 >
@@ -70,6 +71,8 @@ A raid week starts on Wednesday. Normally the next week is published on Friday e
    whoever may lead. In Draft, **No raids on** closes a night for that week (press it before Propose). Under the raids, Draft lists who has no raid at all that week (with the reason), and who has no 10 or no 20 and can look for a group. Accepted guests are listed too, marked [guest], so those left over can form a group together. Without one, a reserve lead leads; without that, the raid is planned with no lead yet (in red). **Accept guest** for players outside the guild.
    In the list of sign-ups, **Edit** beside a name corrects a member's sign-up, **Remove** takes them off it. They see who did
    it; what they save afterwards counts. Somebody removed stays in a plan you already published until you change it.
+   A member with several characters counts once in the numbers; the list names each character ("also good, alt of ..."). Everybody gets a first
+   seat before anybody gets a second one; a character marked "only if needed" is used when the seat would stay empty.
 2. **Draft**: the same week, **Propose**. Change what you like: click a seat to take somebody out, pin them, let them play
    their other role, or pick who takes the seat under **Replace with**; **+ tank**, **+ healer**, **+ damage** put somebody in; the menu for the night.
    **Add a raid ...** makes another group or a second night: pick it and the night, **Add**, then fill it. Red lines name broken rules. Tick **keep this raid as it

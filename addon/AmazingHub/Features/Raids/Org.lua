@@ -1,9 +1,9 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - raid organisation, data and sync (Amazing Forever Guild Pack; our own file, not upstream)
 -- docs/dev/archive/organisation-instructions.md section 8, phase O2; the hub's side in docs/dev/archive/ORG_AUDIT.md.
---   A sign-up is the character's own: it rides in that character's member data as the field `org`
---   (DataCollector:GetBroadcastData). Per character (admin, 2026-12-01): every character of the account may have its
---   own. Only the member and, since 0.13.0 (admin, 2026-12-16), an officer may change it (OrgFix.lua).
+--   A sign-up rides in the member data of its character as the field `org` (DataCollector:GetBroadcastData), one record
+--   per character; since 2026-12-26 (admin) the characters of a player share one sign-up, read together in
+--   OrgAlts.lua. Only the member and, since 0.13.0 (admin, 2026-12-16), an officer may change it (OrgFix.lua).
 --   Officers pass sign-ups on (domain "org", action "relay") and confirm what they stored ("seen"),
 --   which the member's screen shows as "Received by <officer>".
 --   Its screens (OrgPanel.lua) are the Raids tab's first sub-tabs; Cores, Raiders and the Core Sign-up button are hidden
