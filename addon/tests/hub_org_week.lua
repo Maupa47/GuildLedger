@@ -110,6 +110,25 @@ local built, cfg = Plan.PoolFor(WEEK)
 local problems, total = Plan.Check(draft, built.pool, cfg, Org.Leads())
 check(total == 0, "a proposed plan breaks no rule")
 
+-- 1b. Declines and no-shows reach the pool with their words; the weight at 0 switches them off (admin, 2026-12-26).
+do
+  AmazingHub.OrgStrikes = { Now = function() return { [K("Dps One")] = { strikes = 4 } } end, Line = function() return "1 no-show in 8 weeks" end }
+  local function dps()
+    local b = Plan.PoolFor(WEEK)
+    for _, p in ipairs(b.pool) do if p.id == K("Dps One") then return p, b.pool end end
+  end
+  local p, pool = dps()
+  check(p.strikes == 4 and p.unreliable == "1 no-show in 8 weeks", "strikes in the pool")
+  for _, q in ipairs(pool) do check(q == p or (q.strikes == 0 and not q.unreliable), "nobody else has any") end
+  local was = Org.DEFAULTS.w_reliable
+  check(was == 8, "on by default")
+  Org.DEFAULTS.w_reliable = 0
+  p = dps()
+  Org.DEFAULTS.w_reliable = was
+  check(p.strikes == 0 and not p.unreliable, "weight 0: strikes change nothing")
+  AmazingHub.OrgStrikes = nil
+end
+
 -- 2. Hand edits that break each hard rule are marked and named.
 local function broken(edit, words)
   local copy = Plan.Copy(draft)

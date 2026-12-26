@@ -29,8 +29,8 @@ local function raidLabel(rec) return AmazingHub.OrgPlan.raidName(rec.size) end
 ----------------------------------------------------------------------
 Data.PAGES = {
     { key = "raiders", text = "Raiders", sort = "strikes",
-        note = "Every raid of the last weeks, by player (alts count for their main). Strikes are for a coming version of Propose: today "
-            .. "they change nothing. Click a raider for each raid.",
+        note = "Every raid of the last weeks, by player (alts count for their main). Propose seats raiders with "
+            .. "strikes later (its weight: Raids > Planning). Click a raider for each raid.",
         empty = "No published raid is recorded yet. Raids are recorded by themselves from this version on.",
         cols = { { "name", "Raider", 150 }, { "strikes", "Strikes", 72 }, { "seats", "Seats", 50 }, { "came", "Came", 50 },
             { "late", "Late", 44 }, { "declined", "Declined", 66 }, { "noshow", "No-show", 64 }, { "excused", "Excused", 62 },

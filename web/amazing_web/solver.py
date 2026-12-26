@@ -45,6 +45,7 @@ WEIGHTS = {
     "can": 3,            # seated on a day marked "can"
     "role": [4, 2, 0],   # first, second, third choice of role
     "satout": 8,         # sat out last week: placed first
+    "reliable": 8,       # taken off for ten strikes or more (declines, no-shows), less for fewer; 0 = off
     "stay": 0,           # same group as last week (0 in the start phase)
     "buddy": 5,          # everybody under "I'd like to raid with ..." is in the group; one of two names: half of it
     "class_missing": 20, # a new class while a 10 has fewer than CLASS_CUT classes
@@ -56,6 +57,7 @@ WEIGHTS = {
     "lead_reserve": 10,  # a raid led by a reserve lead, in the week's value
     "style": 6,          # competitive ("C") or relaxed ("R") players together
 }
+STRIKES = 10      # more strikes than this take no more off
 CLASS_CUT = 5     # a 10 wants this many classes
 SEAT_LEVEL = 60   # seated only from this level
 MIN_FILL = {40: 0.6, 20: 0.9, 10: 0.9}   # a group needs this share of its seats from the guild, a tank, a healer
@@ -73,6 +75,7 @@ class Player:
     avail: list            # seven states, Wednesday first
     ilvl: float
     satout: bool = False
+    strikes: float = 0     # for declines and no-shows (reliability.py)
     buddies: list = field(default_factory=list)  # ids of those they would like to raid with, at most three
     reserve: bool = False  # leads only when nobody else does
     style: str = None      # "C" or "R"; None = either, both or nothing said
@@ -152,11 +155,17 @@ def style_fit(p, n):
     return (n["C"] - n["R"] if p.style == "C" else n["R"] - n["C"]) / (n["C"] + n["R"])
 
 
+def unreliable(W, p):
+    """What a player's strikes take off: in proportion, up to STRIKES."""
+    return W["reliable"] * min(p.strikes, STRIKES) / STRIKES
+
+
 def seat_score(p, role, r, W, scarce):
     s = W["want"] if p.avail[r.night] == "W" else W["can"]
     s += W["role"][p.roles.index(role)]
     if p.satout:
         s += W["satout"]
+    s -= unreliable(W, p)
     if r.gid is not None and p.last.get(r.size) == r.gid:
         s += W["stay"]
     if p.cls not in r.classes:
@@ -383,8 +392,10 @@ def plan_value(plan, W=WEIGHTS):
             # at most one W["style"] per raid: a filled seat is always worth more than players who fit each other
             v += W["style"] * ((c - x) ** 2 / (c + x) / r.size if c + x else 0)
             for p, role in r.members:
-                v += (W["want"] if p.avail[r.night] == "W" else W["can"]) + W["role"][p.roles.index(role)]
-                v += W["satout"] if p.satout else 0
+                x = (W["want"] if p.avail[r.night] == "W" else W["can"]) + W["role"][p.roles.index(role)]
+                x += W["satout"] if p.satout else 0
+                # a seat with somebody unreliable is still worth more than an empty one
+                v += max(min(x, 1), x - unreliable(W, p))
     return v
 
 
@@ -397,20 +408,21 @@ def restore(players, snap):
         p.nights, p.placed = set(snap[p.id][0]), dict(snap[p.id][1])
 
 
+def _turn(p):
+    """Whose turn comes first: who sat out last week and has no strikes, then the fewer strikes, then who sat out, then
+    the earlier sign-up."""
+    return not (p.satout and not p.strikes), p.strikes, not p.satout, p.signed
+
+
 def _before(a, b):
-    """Whose turn comes first: those who sat out last week, then by the time of the sign-up."""
-    if not a.signed or not b.signed:
-        return False
-    if a.satout != b.satout:
-        return a.satout
-    return a.signed < b.signed
+    return bool(a.signed and b.signed) and _turn(a) < _turn(b)
 
 
 def first_come(players, plan):
     """First come, first served, on the finished week: somebody without a seat takes the same role's seat from whoever
     comes after them. Never from a lead; never when a 10 would fall under CLASS_CUT classes."""
     line = sorted((p for p in players if p.signed and (p.level is None or p.level >= SEAT_LEVEL)),
-                  key=lambda p: (not p.satout, p.signed, str(p.id)))
+                  key=lambda p: (*_turn(p), str(p.id)))
 
     def swap_one():
         for size, rosters in plan.items():

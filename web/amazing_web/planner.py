@@ -26,6 +26,7 @@ SLIDERS = [  # key, label, min, max, what it does
     ("want", "Wants the night", 0, 20, "How much a seat on a night marked Want counts."),
     ("can", "Can come", 0, 20, "How much a seat on a night marked Can counts."),
     ("satout", "Sat out last week", 0, 20, "Players without a seat last week are placed first."),
+    ("reliable", "Reliable", 0, 50, "What ten strikes take off (declines and no-shows, Officers > Data), less for fewer. 0 = off."),
     ("buddy", "Raids with a friend", 0, 20, "The players named under \"I'd like to raid with\" are in the same group."),
     ("class_missing", "Missing class (10)", 0, 40, "A class the ten does not have yet, while it has fewer than five."),
     ("style", "Same style", 0, 20, "Players who like it competitive sit together, and so do relaxed ones. 0 = off."),
@@ -62,7 +63,7 @@ def realm_of(guild: Guild) -> str:
 
 def candidates(guild: Guild, week: int, tz: dt.tzinfo, now: int) -> list[dict]:
     """Everyone whose sign-up counts for this week, with their seven states."""
-    out = []
+    out, by = [], guild.strikes(now)
     for member, su in guild.signups.items():
         rec = su["rec"]
         if su["off"] or rec.get("off"):
@@ -82,6 +83,7 @@ def candidates(guild: Guild, week: int, tz: dt.tzinfo, now: int) -> list[dict]:
             "avail": "".join(state_on(rec, week, n, tz) for n in range(1, 8)),
             "buddies": [mkey(rec[k]) for k in ("b", "b2", "b3") if rec.get(k)],
             "stale": bool(ok and now - ok > STALE_DAYS * 86400), "style": rec.get("m") or "", "hours": rec.get("h") or "",
+            "strikes": by.get(guild.owner(member), {}).get("strikes", 0),
             "src": su["src"], "at": su["at"], "signed": rec.get("f") or rec.get("at") or su["at"],
         })
     return sorted(out, key=lambda c: c["name"].lower())
@@ -108,15 +110,15 @@ def propose(guild: Guild, week: int, tz: dt.tzinfo, now: int, custom: dict | Non
                    key=lambda c: c["name"])
     sat_out = who_sat_out(guild.plan(week - 1))
     known = {c["member"] for c in cands}
+    w = weights(custom)
     players = []
     for c in cands:
         players.append(solver.Player(
             id=c["member"], name=c["name"], cls=c["cls"] or "?", roles=c["roles"], lead=c["lead"], sizes=set(c["sizes"]),
             max_nights=c["n"], avail=list(c["avail"]), ilvl=0.0,
-            satout=c["member"] in sat_out, buddies=[b for b in c["buddies"] if b in guild.index],
+            satout=c["member"] in sat_out, strikes=c["strikes"] if w["reliable"] else 0, buddies=[b for b in c["buddies"] if b in guild.index],
             reserve=c["reserve"], style=c["style"] if c["style"] in ("C", "R") else None, signed=c["signed"],
             level=c["level"]))
-    w = weights(custom)
     solver.seed_rng(week)            # the same sign-ups and weights give the same week
     result = solver.solve_best_of(players, tries=max(0, min(60, tries)), W=w) if players else {}
     realm = realm_of(guild)

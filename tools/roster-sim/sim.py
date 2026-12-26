@@ -164,12 +164,13 @@ def fixtures(out_dir, count=30, seed=7000):
             p.reserve = not p.lead and rng.random() < 0.1
             p.signed = 1_800_000_000 + rng.randrange(40) * 3600      # some at the same time
             p.level = 60 if rng.random() < 0.95 else 59
+            p.strikes = rng.choice([1, 2.5, 4, 13.5]) if i % 2 and rng.random() < 0.2 else 0
         if i % 6 == 5:          # a guild where nobody leads
             for p in players:
                 p.lead = p.reserve = False
         data = {"players": [{"id": p.id, "cls": p.cls, "roles": p.roles, "lead": p.lead, "reserve": p.reserve,
                              "sizes": sorted(p.sizes), "max_nights": p.max_nights, "avail": "".join(p.avail),
-                             "ilvl": p.ilvl, "satout": p.satout, "buddies": p.buddies, "style": p.style,
+                             "ilvl": p.ilvl, "satout": p.satout, "strikes": p.strikes, "buddies": p.buddies, "style": p.style,
                              "signed": p.signed, "level": p.level} for p in players], "weeks": []}
         for tries in (0, 3):
             seed_rng(7)

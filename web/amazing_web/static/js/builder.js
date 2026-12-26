@@ -67,7 +67,7 @@
       const c = cand[picked.member], r = picked.from && raid(picked.from), seat = r && r.seats.find(s => mkey(s.k) === picked.member);
       bar.hidden = false;
       bar.innerHTML = `<b class="cc c-${c ? c.cls : ""}">${esc(c ? c.name : picked.member)}</b>
-        <span class="soft">${c ? `offers ${c.roles.map(x => ROLE[x]).join(", ")} · ${c.sizes.join("/")} · up to ${c.n} night${c.n > 1 ? "s" : ""}${c.buddies.length ? " · with " + esc(c.buddies.join(", ")) : ""}${c.hours ? ` · ${c.hours.slice(0, 2)}:00 to ${c.hours.slice(2)}:00` : ""}${{ C: " · competitive", R: " · relaxed" }[c.style] || ""}${c.reserve ? " · leads if nobody else does" : ""}` : "no sign-up"}</span><span class="grow"></span>
+        <span class="soft">${c ? `offers ${c.roles.map(x => ROLE[x]).join(", ")} · ${c.sizes.join("/")} · up to ${c.n} night${c.n > 1 ? "s" : ""}${c.buddies.length ? " · with " + esc(c.buddies.join(", ")) : ""}${c.hours ? ` · ${c.hours.slice(0, 2)}:00 to ${c.hours.slice(2)}:00` : ""}${{ C: " · competitive", R: " · relaxed" }[c.style] || ""}${c.strikes ? ` · ${c.strikes} strike${c.strikes === 1 ? "" : "s"}` : ""}${c.reserve ? " · leads if nobody else does" : ""}` : "no sign-up"}</span><span class="grow"></span>
         ${seat ? ["T", "H", "D"].map(x => `<button class="btn sm${seat.r === x ? " primary" : ""}" data-b="role" data-role="${x}">${ROLE[x]}</button>`).join("") +
           `<button class="btn sm" data-b="lead">${r.lead && mkey(r.lead) === picked.member ? "Not lead" : "Make lead"}</button><button class="btn sm danger" data-b="bench">Take off</button>` : '<span class="soft">Now tap a raid.</span>'}
         <button class="btn sm ghost" data-b="unpick">Cancel</button>`;

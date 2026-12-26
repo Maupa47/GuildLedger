@@ -384,7 +384,7 @@ seen from / to; missing: nobody recorded the raid), gone (the plan that dropped 
 what they mean is worked out when read (`Record.Result`). Two records of a raid are joined field by field: earliest `p f b`, latest `q o l e gone`,
 answers together, the later `x` and `y`. Row `raidnight`: `id, week, rec`, the same merge in `hubdata.merge_night`; table
 `raid_nights(guild, id, week, start, rec JSON, uploaded)`. A bot that does not know the row counts and ignores it.
-**Officers' settings** (`cfg`): `w_style` (0.13.0; -50 to 50, 6 by default; 0 = off): how strongly Propose puts players of the
+**Officers' settings** (`cfg`): `w_reliable` (after 0.15.0; 0 to 50, 8 by default; 0 = off): how much declines and no-shows take off in Propose; an older client drops it. `w_style` (0.13.0; -50 to 50, 6 by default; 0 = off): how strongly Propose puts players of the
 same style together. An older client drops it; without it the default counts.
 `remindDays` (after 0.15.0, admin 2026-12-26; 0 to 30, 2 by default; 0 = off): days after a sign-up was last confirmed until the player's hub
 asks again. It sends nothing by itself; "still right" is an own Save (one member broadcast, one receipt), so with 2 days up to 110

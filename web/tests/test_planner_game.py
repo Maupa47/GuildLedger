@@ -49,11 +49,13 @@ def _guild(seed: int, n: int):
         signups[m] = {"name": name, "rec": rec, "off": 0, "src": "game", "at": rec["at"]}
         roster[f"{name}-Realm"] = {"name": name, "level": level, "class": cls, "seen": NOW}
     sat_out = {f"{x}-Realm": {"10": "no seat in your roles"} for x in rng.sample(names, n // 5)}
+    strikes = {f"{x}-Realm": rng.choice([1, 2.5, 4, 13.5]) for x in rng.sample(names, n // 5)}
     plans = {NEXT - 1: {"plan": {"raids": [], "reasons": sat_out}}}
-    web = SimpleNamespace(key="g", index=index, signups=signups, plan=plans.get, name=lambda k: index[k]["name"],
+    web = SimpleNamespace(key="g", index=index, signups=signups, plan=plans.get, name=lambda k: index[k]["name"], owner=lambda k: k,
+                          strikes=lambda now: {mkey(k): {"strikes": v} for k, v in strikes.items()},
                           db=SimpleNamespace(a1=lambda *a: None))
     game = ({f"{k}-Realm": r for k, r in recs.items()}, roster, {f"{k}-Realm": True for k, r in recs.items() if r.get("l")},
-            {k: True for k in sat_out}, NEXT, NOW)
+            {k: True for k in sat_out}, NEXT, NOW, strikes)
     return web, game
 
 
