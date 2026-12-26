@@ -24,6 +24,10 @@ A.OrgPlan.Mine = function() return { seats = seats } end
 A.Ledger.API = function() return { GetLink = function() return linked end } end
 local hasTab = Lessons.HasTab
 Lessons.HasTab = function() return true end
+local wishlist, openRaids, officer = {}, {}, false
+A.Wishes.Mine = function() return wishlist end
+A.Wishes.Raids = function() return openRaids end
+A.IsOfficer = function() return officer end
 AmazingHubDB = AmazingHubDB or {}
 AmazingHubDB.startHere = nil
 local function shows(want, what)
@@ -59,7 +63,16 @@ Start.TakeOff("discord")
 shows("open+,raid+,roll", "the x takes an entry off")
 Start.MarkDone("roll")
 check(#Start.List() == 0 and #Start.Pending() == 0, "nothing open: no list at all, no ticks left standing")
-level = 20
+openRaids = { { id = 1, name = "Barrow Deeps", bosses = {} } }
+AmazingHubDB.startHere = { done = { roll = 1, discord = 1 } }
+shows("open+,raid+,roll+,wish", "nothing wished for yet")
+wishlist = { { item = 1 } }
+officer = true
+shows("open+,raid+,plan,night", "an officer has two more")
+officer = false
+check(#Start.List() == 0, "a member does not")
+AmazingHubDB.startHere = { done = { roll = 1 }, off = { discord = true } }
+level, openRaids = 20, {}
 shows("open+,roll+,crafter", "below the sign-up level: crafts, no raid")
 Start.PutAway()
 check(#Start.List() == 0, "/amazing tour skip puts the list away")
@@ -99,7 +112,7 @@ for _, e in ipairs(Lessons.ENTRIES) do
   check(not e.lesson or #e.lesson.steps <= 3, e.id .. ": three steps at most")
   for _, s in ipairs(e.lesson and e.lesson.steps or {}) do
     if type(s.text) == "string" then check(#s.text + #(type(s.hint) == "string" and s.hint or "") <= 110, e.id .. "/" .. s.id .. ": a few words") end
-    if s.sub then check(s.sub == "organisation" or A.OrgPanelFrame.views[s.sub], e.id .. "/" .. s.id .. ": the sub-tab exists") end
+    if s.sub then check(s.sub == "organisation" or A.OrgPanelFrame.views[s.sub] or s.sub == "accounts" or win.tabPanels.raids.SubTab(s.sub), e.id .. "/" .. s.id .. ": the sub-tab exists") end
   end
 end
 

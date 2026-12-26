@@ -103,6 +103,62 @@ local ANSWER = { id = "answer", steps = {
         at = { "right", "left", "inside" }, corner = "BOTTOMRIGHT" },
 } }
 
+-- A wish for an item (Features/Wishes/): the player clicks the sub-tab and one Wish button.
+local function wishes() return AmazingHub.Wishes end
+local function wished() local W = wishes(); return #(W and try(W.Mine) or {}) end
+local function wishTab()
+    local w = AmazingHub.RosterFrame
+    local raids = w and w.tabPanels and w.tabPanels.raids
+    return raids and raids.SubTab and raids.SubTab("wishes")
+end
+local wishedBefore
+
+local WISH = { id = "wish", steps = {
+    Tour.TabStep("raids", "Wishlists are here."),
+    { id = "wish-tab", title = "Wishlists", text = "What drops in our raids, boss by boss.", hint = "Click Wishlists.",
+        needs = "raids", tab = "raids",
+        target = function() local t = wishTab(); return t and t.button end,
+        done = function() local t = wishTab(); return t and t.panel:IsVisible() end,
+        act = function() local w = AmazingHub.RosterFrame; w.tabPanels.raids.SelectSub("wishes") end,
+        at = { "below", "right", "above" } },
+    { id = "wish", title = "Wish for an item", text = "A wish is no roll and costs nothing.",
+        hint = "Click Wish beside an item.", later = true,
+        needs = "raids", tab = "raids", sub = "wishes",
+        enter = function() wishedBefore = wished() end,
+        target = function() local t = wishTab(); return t and t.panel end,
+        done = function() return wished() > (wishedBefore or 0) end,
+        at = { "left", "right", "inside" }, align = "bottom", corner = "BOTTOMRIGHT" },
+} }
+
+----------------------------------------------------------------------
+-- Officers: two walks through the pages they need. They press nothing, so nothing is planned or invited.
+----------------------------------------------------------------------
+local function officer() return try(AmazingHub.IsOfficer, AmazingHub) and true or false end
+local function officerStep(id, view, title, text)
+    return { id = id, title = title, text = text, needs = "raids", tab = "raids", sub = view,
+        skip = function() return not officer() end,
+        target = function() local v = orgView(view); return v and v.frame end,
+        at = { "left", "right", "inside" }, corner = "BOTTOMRIGHT" }
+end
+local function markWhenFinished(id)
+    return function(finished) if finished then AmazingHub.StartHere.MarkDone(id) end end
+end
+
+local PLAN = { id = "plan", steps = {
+    officerStep("planning", "planning", "1. Planning", "Who signed up, and what is missing. Approve the raid leads here."),
+    officerStep("draft", "draft", "2. Draft", "Propose builds the raids. Click a seat to change it. Nobody sees it until you press Publish."),
+    officerStep("after", "week", "3. This week", "After publishing: who can't make it, and who can take the seat."),
+}, onEnd = markWhenFinished("plan") }
+
+local NIGHT = { id = "night", steps = {
+    officerStep("invite", "night", "1. Before the raid", "Invite does one step per click. The list says who is missing."),
+    { id = "table", title = "2. The loot", text = "Master looter: open the boss, the loot table comes up. Open Roll, then Award. The points land here.",
+        needs = "loot", tab = "loot", sub = "accounts", skip = function() return not officer() end,
+        target = function(w) return w.tabPanels and w.tabPanels.loot end,
+        at = { "left", "right", "inside" }, corner = "BOTTOMRIGHT" },
+    officerStep("close", "night", "3. After the raid", "Close the night while everybody is still in the group. It counts who came."),
+}, onEnd = markWhenFinished("night") }
+
 ----------------------------------------------------------------------
 -- Loot: the practice roll (Features/Loot/PracticeRoll.lua)
 ----------------------------------------------------------------------
@@ -170,9 +226,7 @@ local CRAFTER = { id = "crafter", steps = {
         target = function() local p = crafts(); return p and p.searchBox end,
         done = function() local p = crafts(); return p and p.RecipeOpen and p.RecipeOpen() end,
         at = { "above", "left", "below" } },
-}, onEnd = function(finished)
-    if finished then AmazingHub.StartHere.MarkDone("crafter") end
-end }
+}, onEnd = markWhenFinished("crafter") }
 
 ----------------------------------------------------------------------
 -- The entries, in the order they stand in the list
@@ -200,6 +254,18 @@ Lessons.ENTRIES = {
         for_ = function() return Lessons.HasTab("ledger") and link() ~= nil end,
         done = function() local l = link(); return l ~= nil and (l.requested or (l.code ~= nil and not l.expired)) or false end,
         lesson = DISCORD },
+    { id = "wish", tab = "raids", title = "Wish for an item", text = "Show the raid what you hope for.", keep = true,
+        for_ = function()
+            local W = wishes()
+            return Lessons.HasTab("raids") and W ~= nil and oldEnough() and #(try(W.Raids) or {}) > 0
+        end,
+        done = function() return wished() > 0 end, lesson = WISH },
+    { id = "plan", tab = "raids", title = "Plan a raid week", text = "For officers: from sign-ups to raids.", keep = true,
+        for_ = function() return officer() and Lessons.HasTab("raids") and AmazingHub.CreateOrgPanel ~= nil end,
+        done = function() return false end, lesson = PLAN },
+    { id = "night", tab = "raids", title = "Run a loot night", text = "For officers: invite, loot, close the night.", keep = true,
+        for_ = function() return officer() and Lessons.HasTab("raids") and AmazingHub.CreateOrgPanel ~= nil end,
+        done = function() return false end, lesson = NIGHT },
     { id = "crafter", tab = "recipes", title = "Find a crafter", text = "Who in the guild can make what.", keep = true,
         for_ = function() return Lessons.HasTab("recipes") and not oldEnough() end,
         done = function() return false end, lesson = CRAFTER },
@@ -215,7 +281,7 @@ Lessons.PAGES = {
     roster = { "Everybody in the guild.", "Click a member to see gear and professions.", "Click a column's title to sort by it.",
         "Search by name, class or rank." },
     raids = { "How you get into raids.", "My sign-up: your roles and your nights.",
-        "The officers build the groups from the sign-ups.", "This week: your raid. Say if you come.", entry = "raid" },
+        "This week: your raid. Say if you come.", "Wishlists: the items you hope for.", entry = "raid" },
     calendar = { "The guild's events, month by month.", "Click a day to see its events and say if you come.",
         "Your raid seats are in Raids, under This week." },
     loot = { "Your loot points and how items are given out.", "You earn points by raiding.", "Only the winner of an item pays points.",
