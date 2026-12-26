@@ -1335,7 +1335,7 @@ local CLASS_BUFFS_MAP = {
 }
 
 -- TBC's raid buffs. WoW: Forever lists none, as the site's Forever catalogue does on purpose,
--- and the core screen leaves the section out (issue #92). Retail's are Raid Tools' (below).
+-- and the core screen leaves the section out (issue #92). Retail has none here either since Raid Tools went (2026-12-26).
 local IMPORTANT_BUFFS_LIST = not AmazingHub.Client.isAnniversary and {} or {
     { name = "Battle Shout",          src = "WARRIOR" },
     { name = "Blessing of Kings",     src = "PALADIN" },
@@ -1380,14 +1380,6 @@ function CoreManager:GetComposition(coreName)
     end
 
     local buffStatus = {}
-    local RT = AmazingHub.RaidTools
-    if AmazingHub.Client.isRetail and RT then
-        -- Retail's are Raid Tools' Midnight buffs, one class each, named by the client: one list
-        -- for both screens (issue #184).
-        for i, b in ipairs(RT:ResolveCoverage(RT.BUFFS, classCount)) do
-            buffStatus[#buffStatus + 1] = { name = b.name, covered = b.covered, source = next(RT.BUFFS[i].classes) }
-        end
-    end
     for _, entry in ipairs(IMPORTANT_BUFFS_LIST) do
         buffStatus[#buffStatus + 1] = {
             name    = entry.name,

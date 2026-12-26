@@ -33,9 +33,8 @@ def test_my_signup_screen_builds_clicks_and_saves():
     assert _run_lua(lj, Path(__file__).with_name("hub_org_panel.lua"), HUB) == "ok"
 
 
-def test_raids_tab_has_organisation_first_and_hides_cores_and_raiders():
+def test_raids_tab_hides_cores_and_raiders():
     text = (HUB / "Features/Roster/RosterFrame.lua").read_text(encoding="utf-8")
-    assert text.count('key = "organisation"') == 1 and 'SetSubTab("organisation")' in text
     assert "RaidSubsHidden" in text and "not hide.signup" in text
     toc = (HUB / "AmazingHub.toc").read_text(encoding="utf-8")
     assert toc.index("Features\\Raids\\Org.lua") < toc.index("Features\\Raids\\OrgPanel.lua")

@@ -46,7 +46,7 @@ Errors recorded: 5 kinds
 | 8 | Empty the box, type `linen` | an entry under ITEMS | |good
 | 9 | Empty the box, type `widget` | under SETTINGS: "Widgets on the Now page: which, order, size". Click it: Settings opens on its page | |good
 | **Raid sign-up** (only on a character that **is already signed up** and with version 0.9.4 or newer; otherwise skip 10 to 12) | | | | good
-| 10 | Raids > **Organisation** > **My sign-up**. Under "Single dates", click the **last** date once, then **Save**. (This is your real sign-up: the last date is weeks away, and saving again keeps your place in "first come, first served".) | as an officer: "Saved. You are an officer: your sign-up is in your own list."; as a member a line that begins with "Saved." | | good
+| 10 | Raids > **My sign-up**. Under "Single dates", click the **last** date once, then **Save**. (This is your real sign-up: the last date is weeks away, and saving again keeps your place in "first come, first served".) | as an officer: "Saved. You are an officer: your sign-up is in your own list."; as a member a line that begins with "Saved." | | good
 | 11 | `/reload`, open the same page again | the date is still as you set it | | good
 | 12 | Click the same date until it looks as before, then **Save** | "Saved." again | | good
 | **Loot** | | | |good

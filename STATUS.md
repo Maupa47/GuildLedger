@@ -66,6 +66,10 @@ bot then holds chat 60 s before posting.
    left: `.\tools\deploy-web.ps1` and round W7 (`docs/dev/checks/web.md`). **0.14.0 is on CurseForge** (admin, said 2026-12-25);
    the GitHub release `v0.14.0` too (2026-12-25). Blizzard's answers are unmeasured until W8.
 
+8. **Fewer tabs and two loot helpers** (admin, 2026-12-26; built, not released): the raid screens right under Raids, Calendar
+   at the top, Sync under Leadership, Audit and Raid Tools gone; "Call /roll", Shift + click on loot. Left: round TB
+   (`docs/dev/checks/raids.md`).
+
 ## Known limits
 
 The collection system's limits (chat text only when someone saw the line live, history about 27 h, roster

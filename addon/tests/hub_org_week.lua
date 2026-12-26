@@ -243,7 +243,7 @@ local ev = events.E1
 check(ev.title == "Barrow Deeps \194\183 group 1" and ev.size == 10 and ev.kind == "RAID", "event title and size")
 -- the note: what a member on pack 0.8.0 reads
 check(#ev.note <= 500 and ev.note:find("^Lead: Lead One%. Tanks: Lead One, Tank Two%. Healers: Heal One, Heal Two%. Damage: ")
-  and ev.note:find("Answers and changes: Raids > Organisation%.$"), "the note: " .. ev.note)
+  and ev.note:find("Answers and changes: Raids > This week%.$"), "the note: " .. ev.note)
 -- the event only for those seated in it (admin, 2026-12-09); not a plan's event: always shown
 check(Plan.HideEvent(ev), "Cid Officer has no seat: the event is hidden")
 me = "Heal One"

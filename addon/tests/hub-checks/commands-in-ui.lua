@@ -45,7 +45,7 @@ local IN_UI = {
   -- The guild's rules are the Guild hub's Rules sub-tab, for every member (issue #407).
   rules       = { { "Features/Guild/CommunityPanel.lua", "BuildGuildRulesSub" } },
   polls       = { { "Features/Guild/CommunityPanel.lua", "BuildPollsSub" } },
-  calendar    = { { "Features/Guild/CommunityPanel.lua", "CreateCalendarSub" } },
+  calendar    = { { "UI/Features.lua", "AmazingHub:CreateCalendarPanel(c)" } },
   cta         = { { "Features/Guild/CommunityPanel.lua", "BuildCallToArmsSub" } },
   analytics   = { { "Features/Roster/RosterFrame.lua", "AmazingHub.GuildAnalytics:Show()" } },
   find        = { { "UI/Window.lua", "AmazingHub.Search:Show()" } },
@@ -62,12 +62,11 @@ local IN_UI = {
   style       = { { "UI/Style/StylePreview.lua", "self:Apply(id)" }, { "UI/SettingsPanel.lua", "AmazingHub.Style:ShowPreview()" } },
   probe       = { { "UI/SettingsPanel.lua", "AmazingHub.Probe:Run()" } },
   ["probe chat"] = { { "UI/SettingsPanel.lua", "AmazingHub.Probe:RunChat()" } },
-  perf        = { { "Features/Raids/AuditPanel.lua", "AmazingHub.Perf:Print()" } },
-  ["perf reset"] = { { "Features/Raids/AuditPanel.lua", "AmazingHub.Perf:Reset()" } },
+  perf        = { { "Features/Leadership/SyncPanel.lua", "AmazingHub.Perf:Print()" } },
+  ["perf reset"] = { { "Features/Leadership/SyncPanel.lua", "AmazingHub.Perf:Reset()" } },
   reset       = { { "UI/SettingsPanel.lua", "AmazingHub:EraseGuildData()" } },
-  -- The Raid HUD is TBC's; on retail the readiness tab is the way in (issue #187).
-  cons        = { { "Features/Raids/RaidHUD.lua", "AmazingHub.ConsumableChecker:CheckRaid()" },
-                  { "Features/Raids/AuditPanel.lua", "AmazingHub:ShowConsumablePopup()" } },
+  -- The Raid HUD is TBC's, as the check is.
+  cons        = { { "Features/Raids/RaidHUD.lua", "AmazingHub.ConsumableChecker:CheckRaid()" } },
   consreport  = { { "Features/Raids/RaidHUD.lua", 'AmazingHub.ConsumableChecker:ReportToChat("RAID")' } },
   trial       = { { "Features/Roster/RosterFrame.lua", "AmazingHub.TrialTracker:AddTrial(key)" } },
   note        = { { "Features/Roster/RosterFrame.lua", "AmazingHub.OfficerNotes:AddNote(" } },
@@ -86,9 +85,7 @@ local IN_UI = {
   exportatt   = { { "UI/SettingsPanel.lua", 'L["Test Attendance Export"]' } },
   export      = { { "UI/SettingsPanel.lua", 'L["Export Data"]' } },
   wish        = { { "Features/Roster/RosterFrame.lua", 'L["My Wishlist"]' } },
-  mergeraids  = { { "Features/Raids/AuditPanel.lua", "AmazingHub:MergeRaidSessions()" } },
-  specs       = { { "Features/Raids/AuditPanel.lua", "AmazingHub.SpecChecker:ScanGroup()" } },
-  attune      = { { "Features/Raids/AuditPanel.lua", "BuildAttuneSub" } },
+  mergeraids  = { { "Features/Leadership/SyncPanel.lua", "AmazingHub:MergeRaidSessions()" } },
   signup      = { { "Features/Roster/RosterFrame.lua", "AmazingHub:ShowCoreSignupFrame()" } },   -- the Raids screen's button (#377)
   ban         = { { "Features/Leadership/ManagementPanel.lua", "AmazingHub.BanList:Add(" } },
   -- Leadership > Bulk actions (issue #420): its Next, Skip and Stop are the panel's buttons.
@@ -116,11 +113,13 @@ local ALIAS = {
   calendar = { "cal", "events" }, analytics = { "stats" }, find = { "search" },
   map = { "guildmap" },
   cons = { "consumables" }, lm = { "lootmaster" }, web = { "companion" }, exportatt = { "exportattendance" },
-  attune = { "attunements" }, signup = { "unsignup" }, ban = { "tempban", "unban", "banlist" },
+  signup = { "unsignup" }, ban = { "tempban", "unban", "banlist" },
   birthday = { "aniversario" },
 }
 -- Chat-only, and why.
 local CHAT_ONLY = {
+  -- Raids > Audit went (admin, 2026-12-26), and with it the buttons of these two.
+  specs = "reads the group's talents for the roster's Spec column", attune = "does nothing on WoW: Forever", attunements = "attune's alias",
   help = "prints the list of commands", commands = "help's alias",
   lfg = "says 'Not in a guild' to a player with no guild; does nothing in one (C3 step 3d)", recruiting = "lfg's alias",
   resscan = "debug: the resistance scan, printed",
