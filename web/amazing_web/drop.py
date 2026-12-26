@@ -1,6 +1,6 @@
 """What waits for the game: the answer of `GET /api/drop` (shared/schema.md 10).
 
-Nothing is queued: each call compares the website's sign-ups, published weeks and seat answers with what the archive
+Nothing is queued: each call compares the website's sign-ups, published weeks, seat answers and wishlists with what the archive
 already got back from the game. What the game has at the same time or newer is left out, so the list empties itself,
 and any number of companions may ask. The companion writes the answer into the hub's `Inbox.lua`; the hub reads it with
 `Features/Raids/OrgInbox.lua`.
@@ -22,6 +22,7 @@ from .raidweek import mkey, raids_of, seats_of, week_of
 VERSION = 1
 SIGNUP_DAYS = 30          # an older sign-up no longer counts anywhere
 MAX_SIGNUPS = 400
+MAX_WISHLISTS = 400
 _NAME_BAD = re.compile(r"[\x00-\x1f\x7f|]")
 
 
@@ -173,11 +174,22 @@ def _answers(g: Guild, names: _Names, weeks: list[int]) -> list[dict]:
     return out
 
 
-def waiting(g: Guild, signups: bool, plans: bool) -> dict:
+def _wishes(g: Guild, names: _Names) -> list[dict]:
+    linked = {g.owner(m) for m in g.uid_by_member}
+    out = []
+    for member, rec in g.wishlists.items():            # a list the game has at the same time or newer is not "web"
+        m = g.index.get(member)
+        if rec["src"] == "web" and m and m["in_guild"] and g.owner(member) in linked:
+            out.append({"k": names.key(member), "at": rec["at"], "w": rec["w"]})
+    return sorted(out, key=lambda r: -r["at"])[:MAX_WISHLISTS]
+
+
+def waiting(g: Guild, signups: bool, plans: bool, wishes: bool = False) -> dict:
     """Everything that waits for the game. A switch that is off leaves its lists empty."""
     names, week = _Names(g), week_of()
     weeks = [week + i for i in range(9)]               # this one and the eight the builder reaches
     return {"v": VERSION, "at": now(), "guild": g.cfg.guild_name,
             "signups": _signups(g, names) if signups else [],
             "plans": _plans(g, names, weeks) if plans else [],
-            "answers": _answers(g, names, weeks) if plans else []}
+            "answers": _answers(g, names, weeks) if plans else [],
+            "wishes": _wishes(g, names) if wishes else []}

@@ -45,9 +45,9 @@
     {% if balance %}<p class="soft">Earned {{ balance.earned|pts }}, spent {{ balance.spent|pts }}. One balance for all of the player's characters.</p>{% else %}<p class="soft">No points yet.</p>{% endif %}
     {% if log %}<ul class="list">{% for p in log %}<li><span class="grow">{{ p.reason or p.kind }}</span><b class="{{ 'st-W' if p.delta > 0 else 'st-N' }}">{{ '%+g'|format(p.delta) }}</b><small class="dim nowrap">{{ p.ts_utc|when('d') }}</small></li>{% endfor %}</ul>{% endif %}
   </section>
-  {% if wishes is not none %}<section class="card"><div class="card-head"><h2>Wishlist</h2>{% if mine %}<a href="/loot/wishlist">Change {{ icon('right', 's') }}</a>{% endif %}</div>
+  {% if wishes is not none %}<section class="card"><div class="card-head"><h2>Wishlist</h2>{% if mine %}<a href="/loot/wishlist?for={{ ch.member|urlencode }}">Change {{ icon('right', 's') }}</a>{% endif %}</div>
     {% if wishes %}<ul class="list">{% for w in wishes %}<li><span class="grow">{{ m.item(w.item_id, w.item_name, w.quality) }}</span>{% if w.offspec %}<span class="chip">off spec</span>{% endif %}</li>{% endfor %}</ul>{% else %}<p class="soft">No wishes.</p>{% endif %}
-    <p class="help">Only the player and officers see this.</p></section>{% endif %}
+    <p class="help">{{ 'Every verified member sees this.' if on('wishlist_all') else 'Only the player and officers see this.' }} A wish reserves nothing.</p></section>{% endif %}
   {% if level >= OFFICER %}<section class="card"><h2>Officers' notes</h2>
     {% for n in notes %}<div class="notice"><div class="prose">{{ n.text }}</div><form method="post" class="row"><small class="dim grow">{{ n.name }} · {{ n.at|ago }}</small>{{ m.csrf_input() }}<button class="btn sm ghost" name="del_note" value="{{ n.id }}" data-confirm="Remove this note?">{{ icon('trash', 's') }}</button></form></div>{% endfor %}
     <form method="post" style="margin-top:12px">{{ m.csrf_input() }}<textarea name="note" placeholder="Only officers see notes." style="min-height:64px" maxlength="1000"></textarea><button class="btn sm" style="margin-top:8px">Add note</button></form>

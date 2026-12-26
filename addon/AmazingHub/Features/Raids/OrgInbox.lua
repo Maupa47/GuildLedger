@@ -1,6 +1,7 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - raid organisation, what comes from the guild website (Amazing Forever Guild Pack 0.14.0; our own file)
---   Admin, 2026-12-25: sign-ups, published raid weeks and seat answers of the website go into the game. An officer's
+--   Admin, 2026-12-25: sign-ups, published raid weeks and seat answers of the website go into the game (wishlists
+--   since 2026-12-26: Features/Wishes/Wishes.lua takes them). An officer's
 --   companion writes them into Inbox.lua (`AmazingHubInbox`, shared/schema.md 10); the game loads that file at login and
 --   /reload. Nothing here reads a file.
 --   Each entry takes the way a message from another officer takes: the newest sign-up counts (Org.Store), the higher
@@ -78,6 +79,8 @@ function In.Take()
     local signups = list(box.signups)
     for i = 1, math.min(#signups, In.MAX_SIGNUPS) do rows[#rows + 1] = takeSignup(signups[i], isOfficer) end
     relay(rows)
+    local Wishes = AmazingHub.Wishes
+    if Wishes and Wishes.FromWebsite then Wishes.FromWebsite(box.wishes, isOfficer) end
     local Plan = AmazingHub.OrgPlan
     if isOfficer and Plan and Plan.FromWebsite then
         local this = Org.WeekNum(now())

@@ -80,9 +80,9 @@ def test_after_signing_in_nobody_is_sent_to_another_site(site):
     for bad in ("//evil.example", "https://evil.example", "/\\evil.example"):
         assert c.get("/signin", params={"next": bad}).headers["location"] == "/home"
     assert c.get("/signin", params={"next": "/roster"}).headers["location"] == "/roster"
-    item = next(iter(__import__("amazing_web.catalog", fromlist=["x"]).items()))
+    item = next(iter(next(iter(site.guild.open_raids.values()))["items"]))
     r = site.post(c, "/loot/wishlist", {"item": item, "back": "//evil.example/x"})
-    assert r.headers["location"] == "/loot/wishlist"
+    assert r.headers["location"].startswith("/loot/wishlist?for=")
     admin = site.client("admin")
     assert site.post(admin, "/auth/view-as", {"level": 6, "back": "//evil.example"}).headers["location"] == "/home"
 

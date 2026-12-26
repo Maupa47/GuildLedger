@@ -34,7 +34,7 @@ MAX_BYTES = 2 * 1024 * 1024
 MAX_DEPTH = 10
 HEADER = ("-- Written by the GuildLedger companion with what waits on the guild website (shared/schema.md 10).\n"
           "-- Data only: this file is executed by the game. Overwritten whenever something changes.\n")
-EMPTY: dict[str, Any] = {"v": 1, "signups": [], "plans": [], "answers": []}
+EMPTY: dict[str, Any] = {"v": 1, "signups": [], "plans": [], "answers": [], "wishes": []}
 
 
 class DropError(RuntimeError):
@@ -101,7 +101,9 @@ def read(data: bytes) -> dict[str, Any]:
         raise DropError("the website speaks a newer format: the companion needs an update")
     if not isinstance(d.get("guild"), str) or not all(isinstance(d.get(k), list) for k in ("signups", "plans", "answers")):
         raise DropError("the website's answer is incomplete")
-    return {k: d[k] for k in ("v", "at", "guild", "signups", "plans", "answers") if k in d}
+    if not isinstance(d.get("wishes", []), list):      # a website before the wishlists sends none
+        raise DropError("the website's answer is incomplete")
+    return {k: d[k] for k in ("v", "at", "guild", "signups", "plans", "answers", "wishes") if k in d}
 
 
 # ---------------------------------------------------------------------- the Lua file
@@ -234,6 +236,6 @@ class Drop:
             return 0
         self._say(logging.INFO, "connected to the website: its sign-ups and raid weeks go into the game")
         if n:
-            log.info("from the website: %d sign-up(s), %d raid week(s), %d answer(s) wait for your next login or /reload",
-                     *(len(drop[k]) for k in ("signups", "plans", "answers")))
+            log.info("from the website: %d sign-up(s), %d raid week(s), %d answer(s), %d wishlist(s) wait for your next login or"
+                     " /reload", *(len(drop.get(k, [])) for k in ("signups", "plans", "answers", "wishes")))
         return n

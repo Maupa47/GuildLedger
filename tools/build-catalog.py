@@ -165,6 +165,12 @@ def load_listed(path: Path) -> dict:
     return json.loads(path.read_text("utf-8")) if path.is_file() else {"version": 1, "drops": []}
 
 
+# The random ending of a green or blue drop ("Celestial Crown of the Owl"): the item itself has none.
+RANDOM_END = re.compile(r" of (the (Tiger|Bear|Gorilla|Boar|Monkey|Falcon|Wolf|Eagle|Whale|Owl|Bandit|Champion|Sorcerer|Physician"
+                        r"|Prophet|Invoker|Beast|Hierophant|Soldier|Elder)|Strength|Agility|Stamina|Intellect|Spirit|Power|Defense"
+                        r"|Healing|(Arcane|Fiery|Frozen|Nature's|Shadow) Wrath)$")
+
+
 def add_hidden_items(items: list[dict], names: dict[int, str], seen: dict, listed: dict, t: dict) -> list[dict]:
     """Items the files hide, by what the guild saw, else by the public lists (only what can be worn; their quality is
     not known: 1, plain white). Where the files know an item, the files win; slot and kind are always the files'."""
@@ -179,7 +185,8 @@ def add_hidden_items(items: list[dict], names: dict[int, str], seen: dict, liste
         items.append({"id": iid, "name": name, "quality": quality, "slot": slot, "ilvl": 0, "req": 0, "bind": 0,
                       "kind": KINDS.get((num(r.get("ClassID")), num(r.get("SubclassID"))), ""), how: True})
     for s in seen["items"]:
-        add(s["id"], s.get("name") or "", s.get("quality") or 0, "seen")
+        name, quality = s.get("name") or "", s.get("quality") or 0
+        add(s["id"], RANDOM_END.sub("", name) if quality in (2, 3) else name, quality, "seen")
     for d in listed["drops"]:
         for i in d["items"]:
             add(i["id"], i["name"], 1, "listed")

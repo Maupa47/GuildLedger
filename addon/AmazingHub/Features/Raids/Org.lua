@@ -1229,6 +1229,6 @@ do
         for i = #def.subs, 1, -1 do
             if Org.HIDDEN_SUBS[def.subs[i]] then table.remove(def.subs, i) end
         end
-        for i, key in ipairs({ "mine", "week", "planning", "draft", "night" }) do table.insert(def.subs, i, key) end
+        for i, key in ipairs({ "mine", "week", "wishes", "planning", "draft", "night" }) do table.insert(def.subs, i, key) end
     end
 end
