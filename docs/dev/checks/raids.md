@@ -99,7 +99,7 @@ Needs a raid night recorded with at least one decline or no-show (Leadership > D
 
 | ID | Do | Expect |
 |---|---|---|
-| RW-1 | Raids > Planning, scroll to "The solver's weights" | a line "Taken off for: declines and no-shows (0 = off; Leadership > Data)" with 8 |
+| RW-1 | Raids > Planning, scroll to "The solver's weights" | a line "Taken off for: declines and no-shows (0 = off)" with 8 |
 | RW-2 | Raids > Draft, **Propose** for a week with more sign-ups than seats | raiders with strikes lose the last seats to raiders without; a raid that is not full still seats them |
 | RW-3 | the list "No raid at all this week" under the draft | behind a raider with strikes: "placed later: 1 no-show in 8 weeks" (their own numbers) |
 | RW-4 | set the weight to 0, Save, **Propose** again | strikes change nothing, "placed later" is gone; set it back to 8 |
