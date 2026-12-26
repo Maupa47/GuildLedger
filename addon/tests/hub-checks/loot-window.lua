@@ -571,8 +571,8 @@ local function lootTab(UI)
     elseif inUI and line:match("%.lua$") and not line:match("^Data\\") then uiFiles[#uiFiles + 1] = line:gsub("\\", "/") end
   end
   -- 96 with PointsSync, OrgFix and OrgEdit.lua (2026-12-16); 97 with OrgInbox.lua (2026-12-25).
-  -- 96 without Audit and Raid Tools (2026-12-26).
-  check(#uiFiles == 96, "the files once in UI/ are all read: " .. #uiFiles)
+  -- 96 without Audit and Raid Tools (2026-12-26); 97 with OrgRecord.lua (2026-12-26).
+  check(#uiFiles == 97, "the files once in UI/ are all read: " .. #uiFiles)
   for _, w in ipairs(WRITES) do
     for _, path in ipairs(uiFiles) do
       if path ~= w[2] and path ~= "Features/Loot/LootPack.lua" and path ~= "Features/Loot/LootScreens.lua" then   -- Amazing Hub: LootPack saves no setting; LootScreens draws the Rules tab in place of LootWindow
