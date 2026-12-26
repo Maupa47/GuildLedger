@@ -5,6 +5,7 @@
 --   nowhere: a corrected record corrects the strikes. Per player, not per character. The website works them out the same
 --   way (web/amazing_web/reliability.py); addon/tests/strikes_cases.json holds the cases both must pass.
 ----------------------------------------------------------------------
+local Record = AmazingHub.OrgRecord
 local Strikes = {}
 AmazingHub.OrgStrikes = Strikes
 
