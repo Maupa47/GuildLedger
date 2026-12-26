@@ -9,8 +9,8 @@ cores, raiders, attendance and readiness, and a card on the screen when somethin
 `Readiness.lua`, `Resistances.lua`, `RaidPlan.lua`, `Calendar.lua`, `GameCalendar.lua`,
 `ConsumableChecker.lua`, `SpecChecker.lua`, `RaidPlanPanel.lua`, `RaiderPanel.lua`, `CalendarPanel.lua`,
 `CorePanel.lua`, `RaidHUD.lua`; ours `OrgSolver.lua`, `Org.lua`, `OrgFix.lua`, `OrgPool.lua`,
-`OrgPlan.lua`, `OrgRecord.lua`, `OrgStrikes.lua`, `OrgEdit.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgInbox.lua`, `OrgWeek.lua`, `NightLoot.lua`, `OrgNight.lua`, `OrgPanel.lua`, `RaidFixes.lua`,
-`RaidNews.lua`.
+`OrgPlan.lua`, `OrgRecord.lua`, `OrgStrikes.lua`, `OrgEdit.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgInbox.lua`, `OrgWeek.lua`, `NightLoot.lua`, `OrgNight.lua`, `OrgForm.lua`,
+`OrgSteps.lua`, `OrgPanel.lua`, `RaidFixes.lua`, `RaidNews.lua`, `OrgRemind.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): `DataCollector:GetBroadcastData` ends with `Org.Broadcasting`,
 `StoreReceivedData` hands over to `Org.Storing`, `CommSystem:_Answer` ends with `Org.Answered`, `CommSystem:FullSync` (the Sync
@@ -26,7 +26,7 @@ gone; the readiness, enchant and spec modules stay, other screens read them. Tes
 
 **Saved data** (in `AmazingHubDB`, per guild unless said): `cores`, `raidTracker`, `raiders`, `calendar`,
 `attendancePenalties`, `raidLeaderRanks`, `consumableChecks`, and `org` (inside it: `signups`, `mine`, `receipts`,
-`plans`, `news` (with `weekly`, the raid week of the last Thursday question), `hours3` (the guild master's client
+`plans`, `news` (with `weekly`, the raid week of the last Thursday question to who is not signed up), `hours3` (the guild master's client
 set raids to 3 hours once) and the `cfgDoc`, `leadsDoc`, `guestsDoc`, `statsDoc` revisions); account-wide
 `AmazingHubDB.orgMine`. A draft's raid may carry `lock` (kept whole, never sent); a sign-up `h` (raid hours), a
 published raid `st` and `xt` (its own start hour, how much longer it could run); a sign-up `m` (competitive or relaxed) and `x`
@@ -59,6 +59,11 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
 - The draft by hand (`OrgEdit.lua`; admin, 2026-12-16): `Plan.Choices` offers every role a player named; a raid with `hand` or
   `second` may hold players with a seat in that size already, but never two raids on one night; such raids are kept whole on
   Propose again, a second night's first one too.
+- My sign-up (`OrgSteps.lua`; admin, 2026-12-26): one question a page, `OrgForm.Missing` says what a page still needs, and nothing
+  is filled in for a first sign-up. Signed up: the overview; its calendar's changes wait for Save. The officers' Edit is
+  `OrgPanel.lua`'s one-page form. `news[key].steps`: this character went through the steps once.
+- The reminder (`OrgRemind.lua`; same day): `remindDays` after `ok`, shown by RaidNews's timer when its card is not up; it shows the
+  next week that is not published. `news[key].later` = "Later" was pressed; `news[key].noraid` = "I don't raid" on the weekly card.
 - Withdrawing is a record of its own, `{ v, at, off = true }` (`Org.Withdraw`): a field left out never clears a
   receiver's copy.
 - Officers' documents (`cfg`, `leads`, `guests`, `stats`, `su` and the published plans; `Org.DocNewer`): the higher

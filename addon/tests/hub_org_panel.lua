@@ -1,4 +1,4 @@
--- Raids > Organisation, "My sign-up" (addon/AmazingHub/Features/Raids/OrgPanel.lua): built on fake frames, clicked through,
+-- Raids > Organisation: "My sign-up" in steps (addon/AmazingHub/Features/Raids/OrgSteps.lua) and the views (OrgPanel.lua): built on fake frames, clicked through,
 -- saved. Synthetic names only. Run by addon/tests/test_hub_raids.py with ADDON = the AmazingHub folder.
 ADDON = ADDON or "."
 
@@ -6,7 +6,7 @@ local function check(cond, what)
   if not cond then error("FAIL: " .. what, 0) end
 end
 
-local NOOP = { __index = function() return function() end end }
+local NOOP = { __index = function(_, k) if type(k) == "string" and k:match("^%u") then return function() end end end }
 local all = {}
 local function obj(parent, kind)
   local o = setmetatable({ parent = parent, kind = kind, shown = true, scripts = {}, hooks = {}, text = "", enabled = true }, NOOP)
@@ -16,10 +16,12 @@ local function obj(parent, kind)
   function o:Hide() self.shown = false end
   function o:IsShown() return self.shown end
   function o:IsVisible() return self.shown end
-  function o:SetText(t) self.text = t end
+  function o:SetText(t) self.text = t; if kind == "EditBox" and self.hooks.OnTextChanged then self.hooks.OnTextChanged(self, false) end end
   function o:GetText() return self.text end
   function o:SetScript(k, fn) self.scripts[k] = fn end
   function o:HookScript(k, fn) self.hooks[k] = fn end
+  function o:GetWidth() return 0 end
+  function o:GetStringHeight() return 12 end
   function o:SetEnabled(v) self.enabled = v and true or false end
   function o:HasFocus() return false end
   return o
@@ -100,6 +102,8 @@ dofile(ADDON .. "/Features/Raids/OrgPlanning.lua")
 dofile(ADDON .. "/Features/Raids/OrgDraft.lua")
 dofile(ADDON .. "/Features/Raids/OrgWeek.lua")
 dofile(ADDON .. "/Features/Raids/OrgNight.lua")
+dofile(ADDON .. "/Features/Raids/OrgForm.lua")
+dofile(ADDON .. "/Features/Raids/OrgSteps.lua")
 dofile(ADDON .. "/Features/Raids/OrgPanel.lua")
 local Org = AmazingHub.Org
 
@@ -130,65 +134,63 @@ level = 57
 panel = obj(nil, "Panel")
 makePanel()
 check(findText("^Sign%-up opens at level 58%. You are level 57%.$"), "the level line")
-check(not find("Save").shown, "no form below level 58")
+check(not find("Next").parent.shown, "no steps below level 58")
 
--- At 60: the form; click roles, a raid, a day, a date; save.
+-- At 60, not signed up: the steps, one question a page; Next waits for the answer.
 all = {}
 level = 60
 panel = obj(nil, "Panel")
 makePanel()
-check(find("Save").shown, "the form at level 60")
-find("Healer").scripts.OnClick()
+local F, S = AmazingHub.OrgForm, AmazingHub.OrgSteps.S
+local function click(b, ...) b.scripts.OnClick(b, ...) end
+-- a button of the page that shows now
+local function on(text)
+  local page = S.pages[S.mode == "view" and "view" or F.STEPS[S.step][1]].frame
+  for _, o in ipairs(all) do
+    if rawget(o, "label") and o.parent == page and o.label.text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") == text then return o end
+  end
+end
+local nextB = find("Next")
+check(S.mode == "steps" and S.step == 1 and nextB.shown and not nextB.enabled, "step 1, Next waits")
+check(findText("^Pick at least one role%.$") and not find("Cancel").shown, "and says why")
+click(find("2  Raids") or find("|cff7d72632  Raids|r"))
+check(S.step == 1, "a later step cannot be opened yet")
+click(on("Healer"))
 check(findText("Only one role: you get a raid seat less often"), "a healer alone is warned")
-find("Damage").scripts.OnClick()
-check(not findText("Only one role") and findText("a second role gives you more seats"), "two roles: the plain hint")
-check(find("1 · Healer") and find("2 · Damage"), "roles show their order")
-local days = {}
-for _, o in ipairs(all) do
-  if rawget(o, "label") and o.label.text:find("^%a%a%a · No$") then days[#days + 1] = o end
-end
-check(#days == 7 and days[1].label.text == "Wed · No", "seven days from Wednesday: " .. tostring(days[1] and days[1].label.text))
-days[1].scripts.OnClick()
-days[2].scripts.OnClick(); days[2].scripts.OnClick()
-check(days[1].label.text == "Wed · Want" and days[2].label.text == "Thu · Can", "days step")
-check(days[1].state == "W" and days[2].state == "C" and days[3].state == "N", "each day carries its answer's colour")
-days[3].scripts.OnClick(); days[3].scripts.OnClick(); days[3].scripts.OnClick()
-check(days[3].label.text == "Fri · Backup only" and days[3].state == "B", "backup")
-days[3].scripts.OnClick()
-check(days[3].state == "N", "and back to no")
-check(findText("three or more nights"), "the hint with fewer than three nights")
-local raid
-for _, o in ipairs(all) do
-  if rawget(o, "label") and o.label.text == "Hyjal Summit (20)" then raid = o end
-end
-raid.checkbox.checked = true
-raid.checkbox.onChanged(raid.checkbox, true)
--- how they like to raid (admin, 2026-12-16)
-local comp, relaxed = find("Competitive"), find("Relaxed")
-check(comp and relaxed and comp.shown and not comp.checkbox.checked, "two boxes, neither ticked")
-comp.checkbox.onChanged(comp.checkbox, true); relaxed.checkbox.onChanged(relaxed.checkbox, true)
-check(comp.checkbox.checked and relaxed.checkbox.checked, "both may be ticked")
-relaxed.checkbox.onChanged(relaxed.checkbox, false)
-local dateBtn
-for _, o in ipairs(all) do
-  if rawget(o, "label") and o.label.text == "24.12" then dateBtn = o end
-end
-check(dateBtn and dateBtn.enabled, "a date six weeks ahead is offered")
-dateBtn.scripts.OnClick(dateBtn)
-check(dateBtn.label.text == "24.12 W" and dateBtn.state == "W" and not dateBtn.dim, "a date override is marked")
-for _, o in ipairs(all) do
-  if rawget(o, "label") and o.label.text == "25.12" then check(rawget(o, "state") == nil, "a date like its weekday has no line") end
-end
+click(on("Damage"))
+check(not findText("Only one role") and on("1 · Healer") and on("2 · Damage"), "roles show their order")
+check(not nextB.enabled and findText("^Would you lead a raid%? Pick an answer%.$"), "the question about leading needs an answer")
+click(on("Only in an emergency"))
+check(nextB.enabled, "answered")
+click(nextB)
+check(S.step == 2 and S.pages.raids.frame.shown and not S.pages.role.frame.shown and not nextB.enabled, "one page at a time")
+click(on("Hyjal Summit (20)")); click(on("Onyxia's Lair (40)")); click(on("Onyxia's Lair (40)"))
+check(findText("^Pick how many nights a week%.$"), "no number of nights is taken for them")
+click(on("3")); click(nextB)
+
+-- My week: nothing filled in, every day answered by a click on the answer itself
+local cells = {}
+for _, o in ipairs(all) do if rawget(o, "day") then cells[o.day .. o.choice] = o end end
+local function lit() local n = 0; for _, o in pairs(cells) do if o.selected then n = n + 1 end end; return n end
+check(S.step == 3 and lit() == 0 and findText("^Every day needs an answer%.$"), "no day is filled in")
+click(cells["1W"]); click(cells["2C"]); click(cells["3B"]); click(cells["3N"])
+check(lit() == 3 and cells["3N"].selected and cells["1W"].state == "W" and S.form.w == "WCN????", "one answer a day: " .. S.form.w)
+check(not nextB.enabled and findText("^4 days still need an answer%.$"), "counts what is left")
+for i = 4, 7 do click(cells[i .. "N"]) end
+check(nextB.enabled and findText("three or more days"), "all answered; the hint with fewer than three days")
 -- raid hours (admin, 2026-12-15)
-local fromDD, toDD
+local other = find("I can only raid at other hours")
+local dds = {}
 for _, o in ipairs(all) do
   local opts = rawget(o, "options")
-  if opts and opts[1] and opts[1].text == "20:00 to 23:00" then fromDD = o end
-  if opts and opts[1] and opts[1].text == "10:00" and opts[24] and opts[24].text == "09:00" and #opts == 24 then toDD = o end
+  if opts and #opts == 24 and opts[1].text == "10:00" and opts[24].text == "09:00" then dds[#dds + 1] = o end
 end
-check(fromDD and toDD and fromDD.value == -1 and findText("The guild raids 20:00 to 23:00"), "hours: the guild's time, by its hours, at first")
+local fromDD, toDD = dds[1], dds[2]
+check(not fromDD.shown and S.form.h == nil, "hours: the guild's time at first")
+other.checkbox.onChanged(other.checkbox, true)
+check(fromDD.shown and fromDD.value == 20 and toDD.value == 23, "then from the guild's hours")
 fromDD.onSelect(fromDD, 18)
-check(toDD.value == 21, "from 18:00: to 21:00 (a raid's length) at first")
+check(toDD.value == 21, "from 18:00: to 21:00 (a raid's length)")
 toDD.onSelect(toDD, 1)
 check(toDD.value == 1, "to 01:00, past midnight")
 fromDD.onSelect(fromDD, 2)
@@ -199,18 +201,91 @@ check(findText("rarely fit"), "a window shorter than a raid warns")
 toDD.onSelect(toDD, 23)
 local Plan = AmazingHub.OrgPlan
 check(Plan.TimeLabel({ hours = 3, slotHour = 20, slotMinute = 0 }, { st = 17 }, true) == "17:00 to 20:00 server time", "a raid's own time")
-find("Save").scripts.OnClick()
-local mine = Org.Mine()
-check(mine and mine.h == "1823" and mine.r == "HD" and mine.s == 2 and mine.w == "WCNNNNN" and mine.d["20261224"] == "W",
-  "saved: " .. tostring(mine and mine.w))
-check(mine.m == "C", "saved as competitive")
-check(findText("Not received by an officer yet"), "the status line")
-check(find("Withdraw").shown and not find("Still right").shown, "withdraw shown, still right only after 14 days")
+click(nextB)
 
--- A past date is not offered.
-for _, o in ipairs(all) do
-  if rawget(o, "label") and o.label.text == "09.12" then check(not o.enabled, "a past date cannot be clicked") end
-end
+-- Dates: "Nothing is different" or a date
+check(S.step == 4 and not nextB.enabled and on("Nothing is different"), "the dates need an answer too")
+click(on("Nothing is different"))
+check(nextB.enabled, "nothing is different")
+local cal = S.pages.dates.calendar
+local function cell(key) for _, b in ipairs(cal.cells) do if b.dateKey == key then return b end end end
+check(not cell("20261209") and not cal.cells[1].enabled, "a past date cannot be clicked")
+local d = cell("20261224")   -- a Thursday: Can in the usual week
+check(d and d.enabled and d.answer.text == "Can" and not d.selected, "filled in from the usual week")
+click(d)
+check(cal.menu.frame.shown and cal.menu.title.text == "Thu 24.12" and cal.menu.buttons.C.selected, "a click asks for the answer")
+click(cal.menu.buttons.W)
+check(not cal.menu.frame.shown and d.answer.text == "Want" and d.selected and d.state == "W" and S.form.d["20261224"] == "W", "a date is marked")
+click(d); click(cal.menu.buttons.C)
+check(S.form.d == nil, "the usual answer is no exception")
+click(d); click(cal.menu.buttons.W); click(d); click(cal.menu.usual)
+check(S.form.d == nil and d.answer.text == "Can", "as in my usual week")
+click(d); click(cal.menu.buttons.W)
+click(nextB)
+
+-- Group: may be skipped; a wrong name is said here, not at the end
+check(S.step == 5 and nextB.enabled, "the group can be skipped")
+click(on("Competitive"))
+S.form.b = "Nobody Known"
+click(nextB)
+check(S.step == 5 and not nextB.enabled and findText("^\"Nobody Known\" is not on the guild's member list%.$"), "a name nobody has")
+S.form.b = "Ann Tester"
+S.go("steps", 5)
+click(nextB)
+check(S.step == 6 and nextB.label.text == "Sign up" and Org.Mine() == nil, "Check, nothing saved yet")
+check(findText("^Healer, then damage%. Leads a raid in an emergency%.$") and findText("^Hyjal Summit, 3 nights a week at most$")
+  and findText("^Competitive, with Ann Tester$") and findText("^Thu 24%.12 .*want"), "the sign-up in words")
+local change
+for _, o in ipairs(all) do if rawget(o, "label") and o.label.text == "Change" and o.parent == S.pages.check.frame then change = change or o end end
+click(change)
+check(S.step == 1 and find("6  Check") == nil, "Change goes back to a step")
+S.go("steps", 6)
+click(nextB)
+local mine = Org.Mine()
+check(mine and mine.h == "1823" and mine.r == "HD" and mine.s == 2 and mine.n == 3 and mine.w == "WCNNNNN" and mine.d["20261224"] == "W"
+  and mine.e == true and mine.l == nil and mine.m == "C" and mine.b == "Ann Tester", "saved: " .. tostring(mine and mine.w))
+check(mine.lead == nil and mine.same == nil, "the form's own fields are not saved")
+
+-- Signed up: the overview.
+check(S.mode == "view" and S.pages.view.frame.shown and findText("Not received by an officer yet"), "the overview and the status line")
+check(not nextB.shown and not find("Still right").shown, "nothing to save, no Still right on the first day")
+check(not findText("^New: the sign%-up goes step by step").shown, "who went through the steps is not asked to")
+local vcal = S.pages.view.calendar
+local v
+for _, b in ipairs(vcal.cells) do if b.dateKey == "20261225" then v = b end end
+click(v); click(vcal.menu.buttons.W)
+check(S.dirty and nextB.shown and nextB.label.text == "Save" and find("Undo").shown and Org.Mine().d["20261225"] == nil, "a changed date waits for Save")
+click(find("Undo"))
+check(not S.dirty and not nextB.shown and S.form.d["20261225"] == nil, "Undo")
+click(v); click(vcal.menu.buttons.W)
+clock = clock + 5
+click(nextB)
+check(Org.Mine().d["20261225"] == "W" and Org.Mine().f == mine.f and not S.dirty, "saved, the place in the order kept")
+S.go("one", 2)
+check(nextB.label.text == "Save" and find("Cancel").shown and on("2"), "Change opens one page")
+click(on("2")); click(find("Cancel"))
+check(S.mode == "view" and Org.Mine().n == 3 and S.form.n == 3, "Cancel changes nothing")
+S.go("one", 2); click(on("2")); clock = clock + 5; click(nextB)
+check(S.mode == "view" and Org.Mine().n == 2, "saved at once")
+-- a day later: Still right; an older sign-up is asked to go through the steps
+Org.Mine().ok = clock - 90000
+AmazingHub.db.org.news = nil
+S.go("view")
+check(find("Still right").shown and findText("^New: the sign%-up goes step by step").shown, "Still right, and the steps once")
+click(find("Still right"))
+check(Org.Mine().ok == clock, "confirmed")
+-- saved elsewhere (the reminder, the website): the overview follows
+Org.Mine().at = Org.Mine().at + 1; Org.Mine().n = 5
+S.go("view")
+check(S.form.n == 5 and findText("5 nights a week at most"), "follows a sign-up saved elsewhere")
+local asked
+AmazingHub.ShowDialog = function(_, which, _, _, data) asked = { which = which, data = data } end
+click(find("Withdraw"))
+check(asked.which == "AMAZINGHUB_ORG_WITHDRAW" and not Org.Mine().off, "Withdraw asks first")
+asked.data.go()
+check(Org.Mine().off and S.mode == "steps" and S.step == 1 and S.form.w == F.OPEN and findText("Withdrawn%. Officers will not plan you"), "withdrawn: the steps again")
+clock = clock + 5
+check(Org.Save({ r = "HD", s = 2, n = 3, w = "WCNNNNN" }) and not Org.Mine().off, "and signed up again")
 -- Members see no Planning button; officers see Planning with the numbers, the nights and the list.
 check(not find("Planning").shown, "no Planning for a member")
 AmazingHub.db.org.signups["Ann Tester-Realm"] = { rec = { v = 1, at = clock, ok = clock, r = "TD", l = true, s = 1, n = 2,
@@ -243,7 +318,7 @@ do
     if rawget(o, "label") and o.label.text == "1 \194\183 Tank" then form.tank = o end
     if rawget(o, "label") and o.label.text == "Save" then form.save = o; n = n + 1 end
   end
-  check(form.cancel and form.cancel.shown and form.tank and n == 2, "filled from the sign-up; Save and Cancel")
+  check(form.cancel and form.cancel.shown and form.tank and form.save and n >= 1, "filled from the sign-up; Save and Cancel")
   form.cancel.scripts.OnClick()
   check(panel.ActiveView() == "planning" and held().x == nil, "Cancel changes nothing")
   find("Edit").scripts.OnClick(find("Edit"))
