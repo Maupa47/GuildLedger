@@ -319,6 +319,10 @@ function AmazingHub:CreateProfessionsPanel(parent, _win)
         detail.onReflow = function() panel:Refresh() end
     end
 
+    -- For the "Start here" lesson (Features/Tour/Lessons.lua): whether a recipe is open, and where the search field is.
+    function panel.RecipeOpen() return state.mode == "recipes" and state.open ~= nil end
+    panel.searchBox = search
+
     local empty = UI:CreateText(list, "", 11, C.textSoft.r, C.textSoft.g, C.textSoft.b)
     empty:SetPoint("CENTER", 0, 20)
 

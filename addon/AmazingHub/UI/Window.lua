@@ -31,6 +31,7 @@ local TAB_GAP      = 2
 local TAB_MIN_W    = 48
 local TAB_TEXT_PAD = 18      -- 20 until the Groups tab (#341): an officer's sixteen tabs still fit at 1000px
 local MORE_W       = 36
+local HELP_W       = 26      -- Amazing Hub: the "?" at the right end of the tabs (Features/Tour/PageHelp.lua)
 local FOOT_H       = 22
 local FOOT_PAD     = 10
 local LINK_PAD     = 4       -- a footer link's button past its label, each side (#377)
@@ -307,10 +308,14 @@ local function createWindow()
     end
 
     local more = UI:SetButtonVariant(UI:CreateButton(rule, "", MORE_W, 22), "ghost")
-    more:SetPoint("RIGHT", rule, "RIGHT", -RULE_PAD, 0)
+    more:SetPoint("RIGHT", rule, "RIGHT", -(RULE_PAD + HELP_W), 0)
     more:SetScript("OnClick", function(self) showTabMenu(f, self, f.overflow) end)
     more:Hide()
     f.more = more
+    local help = UI:CreateButton(rule, "?", HELP_W - 4, 20)
+    help:SetPoint("RIGHT", rule, "RIGHT", -RULE_PAD, 0)
+    help:Hide()
+    f.helpButton = help
 
     local selector = UI:SetButtonVariant(UI:CreateButton(rule, "", 120, 22), "ghost")
     selector:SetPoint("LEFT", rule, "LEFT", RULE_PAD, 0)
@@ -472,6 +477,7 @@ local function createWindow()
         end
         self.overflow = {}
         more:Hide()
+        if AmazingHub.PageHelp then AmazingHub.PageHelp.TabChanged(self) end
         selector:SetShown(self.band == "watch")
         if self.band == "watch" then
             local def = UI:GetFeature(self.activeTab)
@@ -490,7 +496,7 @@ local function createWindow()
             widths[i] = math.max(TAB_MIN_W, math.ceil(tab.label:GetStringWidth()) + TAB_TEXT_PAD)
             if tab.key == self.activeTab then active = i end
         end
-        local visible, hidden = UI:FitTabs(widths, w - 2 * RULE_PAD - officerGap, TAB_GAP, MORE_W, active)
+        local visible, hidden = UI:FitTabs(widths, w - 2 * RULE_PAD - HELP_W - officerGap, TAB_GAP, MORE_W, active)
         local x, placed = RULE_PAD, {}
         for _, i in ipairs(visible) do
             local tab = shown[i]

@@ -561,8 +561,8 @@ Guest.TABS = { raids = true, loot = true }
 -- For a guest (each asked by the function named, which otherwise goes on as before): UI:IsFeatureAllowed and
 -- UI:AllFeatures keep these tabs only; AmazingHub:ToggleRoster opens the window (upstream opens its guild finder for a
 -- guildless player), OpenGuildFinder the raid sign-up; AmazingHub:IsOfficer and IsGuildButtonHijacked answer false
--- (J is the game's); the first-run wizard (ShowOnboarding, MaybeShowOnboarding) and the tour (PackTour.Start,
--- MaybeStart) do not start: their steps wait for tabs a guest does not have; AmazingHub.RaidSubsHidden answers
+-- (J is the game's); the first-run wizard (ShowOnboarding, MaybeShowOnboarding) and the lessons (PackTour.Start,
+-- the "Start here" list, the "?") do not show: their steps wait for tabs a guest does not have; AmazingHub.RaidSubsHidden answers
 -- Guest.RaidSubs(), AmazingHub.LootHidden asks Guest.LootSubHidden.
 function Guest.Tab(def) return type(def) == "table" and Guest.TABS[def.id] == true end
 function Guest.Tabs(list)

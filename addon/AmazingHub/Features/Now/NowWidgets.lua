@@ -643,6 +643,11 @@ function Now.Panel(panel, win)
     end
     panel.widgets = cards
 
+    -- Over the widgets, as wide as the page, while it has something to show: the "Start here" list (Features/Tour/).
+    local banner
+    if AmazingHub.StartHere then AmazingHub:SafeCall(function() banner = AmazingHub.StartHere.Banner(home) end) end
+    panel.banner = banner
+
     local width, shown = 0, {}
 
     -- Replaces upstream's grid layout (it calls this before every fill).
@@ -652,6 +657,18 @@ function Now.Panel(panel, win)
         shown = Now.Shown(cards)
         local w = math.max(MIN_W, width)
         local g = UI.Agora.Gutter and UI.Agora.Gutter(w) or GUTTER
+        local top = 0
+        if banner then
+            local h = banner.Height(w)
+            banner:SetShown(h > 0)
+            if h > 0 then
+                banner:ClearAllPoints()
+                banner:SetPoint("TOPLEFT", 0, 0)
+                banner:SetSize(w, h)
+                banner.Fill()
+                top = h + g
+            end
+        end
         local cols = Now.Grid(w, #shown, g)
         local spans = {}
         for i, e in ipairs(shown) do spans[i] = Now.Span(e.id) end
@@ -661,11 +678,12 @@ function Now.Panel(panel, win)
             local p, h = places[i], spans[i]
             local eh = h * ch + (h - 1) * g
             e.card:ClearAllPoints()
-            e.card:SetPoint("TOPLEFT", p.col * (cw + g), -(p.row * (ch + g)))
+            e.card:SetPoint("TOPLEFT", p.col * (cw + g), -(top + p.row * (ch + g)))
             e.card:SetSize(cw, eh)
             e.card.innerW, e.card.innerH = math.max(1, cw - 2 * PAD), math.max(1, eh - BODY_TOP - PAD)
             e.card:Show()
         end
+        used = used + top
         home:SetSize(w, math.max(1, used))
         content:SetHeight(math.max(1, used))
         dash.cols, dash.cardW, dash.cardH = cols, cw, ch
