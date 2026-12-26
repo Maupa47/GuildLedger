@@ -38,7 +38,7 @@ Now.WIDGETS = {
     { id = "orders",   label = "Craft orders",                        on = true },
     { id = "chat",     label = "Guild chat",                          on = true,  card = 6 },
     { id = "activity", label = "Activity",                            on = true },
-    { id = "myraids",  label = "My raids (Raids > Organisation)",     on = true },
+    { id = "myraids",  label = "My raids (Raids > This week)",     on = true },
     { id = "bulletin", label = "Bulletin (only while a notice runs)", on = true },
     { id = "event",    label = "Next event, with your answer",        on = true,  card = 1 },
     { id = "pulse",    label = "Guild pulse",                         on = true,  card = 3 },
@@ -328,8 +328,8 @@ local OWN = {}
 OWN.raid = { build = function(parent)
     local A = UI.Agora
     local raid
-    local card = makeCard(parent, T("Next raid"):upper(), allowed("guild") and function()
-        UI:OpenWindow("guild", "calendar", raid and raid.when)
+    local card = makeCard(parent, T("Next raid"):upper(), allowed("calendar") and function()
+        UI:OpenWindow("calendar", nil, raid and raid.when)
     end or nil)
     local name = newText(card.body, nil, "memberName", C.text)
     name:SetPoint("TOPLEFT", 0, 0)

@@ -772,7 +772,7 @@ function UI:GetMainWindow()
 end
 
 -- Show the window on tab `id`, then on sub-tab `sub`, with `filter` applied
--- where that sub-tab takes one (Guild › Calendar takes a day). The one opener
+-- where that sub-tab takes one (the Calendar tab takes a day). The one opener
 -- every entry point uses. Returns true when the tab opened.
 function UI:OpenWindow(id, sub, filter)
     local def = self:GetFeature(id)
@@ -824,7 +824,7 @@ function UI:OpenWindow(id, sub, filter)
     if store().collapsed or f.band == "bar" then f:ToggleCollapsed() end
     if not f:SetActiveTab(id, true) then return false end
     local panel = f.tabPanels[id]
-    if sub and panel.SelectSub then panel.SelectSub(sub, filter) end
+    if (sub or filter ~= nil) and panel.SelectSub then panel.SelectSub(sub, filter) end
     return true
 end
 

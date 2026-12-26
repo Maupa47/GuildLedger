@@ -419,7 +419,7 @@ local function run(style)
     style .. ": the calendar is a ghost link")
   check(cal.w == cal.label:GetStringWidth() + 8 and at(cal) == 0, style .. ": as wide as its label and 4px either side, flush left")
   fire(cal, "OnClick")
-  check(kit.opened and kit.opened[1] == "guild" and kit.opened[2] == "calendar" and kit.opened[3] == KARAZHAN,
+  check(kit.opened and kit.opened[1] == "calendar" and kit.opened[2] == nil and kit.opened[3] == KARAZHAN,
     style .. ": that opens the calendar on the raid's day")
 
   -- ── Rows: 24px, a line between them, the right-hand caption ────────────
@@ -629,7 +629,7 @@ local function run(style)
   AmazingHub.UI.IsFeatureAllowed = function() return false end
   P.Refresh()
   check(not P.openCalendar.shown and select(2, at(P.needsTitle)) == select(2, at(P.clock)) - 40 - 28,
-    style .. ": no calendar link while the Guild tab is off, and nothing left in its place")
+    style .. ": no calendar link while the Calendar tab is off, and nothing left in its place")
   AmazingHub.UI.IsFeatureAllowed = function() return true end
 
   -- ── The bulletin (issue #418): between needs me and activity, while a notice runs ──

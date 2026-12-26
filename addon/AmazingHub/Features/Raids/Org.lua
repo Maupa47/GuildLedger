@@ -6,7 +6,7 @@
 --   own. Only the member and, since 0.13.0 (admin, 2026-12-16), an officer may change it (OrgFix.lua).
 --   Officers pass sign-ups on (domain "org", action "relay") and confirm what they stored ("seen"),
 --   which the member's screen shows as "Received by <officer>".
---   Raids > Organisation is the first sub-tab; Cores, Raiders and the Core Sign-up button are hidden
+--   Its screens (OrgPanel.lua) are the Raids tab's first sub-tabs; Cores, Raiders and the Core Sign-up button are hidden
 --   (their data stays). The patch that adds the sub-tab: docs/dev/archive/HUB_PATCHES.md section 10.
 ----------------------------------------------------------------------
 local Org = {}
@@ -1230,8 +1230,8 @@ do
     local def = UI and UI.GetFeature and UI:GetFeature("raids")
     if type(def) == "table" and type(def.subs) == "table" then
         for i = #def.subs, 1, -1 do
-            if Org.HIDDEN_SUBS[def.subs[i]] or def.subs[i] == "organisation" then table.remove(def.subs, i) end
+            if Org.HIDDEN_SUBS[def.subs[i]] then table.remove(def.subs, i) end
         end
-        table.insert(def.subs, 1, "organisation")
+        for i, key in ipairs({ "mine", "week", "planning", "draft", "night" }) do table.insert(def.subs, i, key) end
     end
 end

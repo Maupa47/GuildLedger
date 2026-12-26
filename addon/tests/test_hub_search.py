@@ -131,7 +131,7 @@ def test_title_bar_search_groups_its_results():
     assert head.split(",") == ["0", "members=1", "recipes=2", "items=8", "bank=1", "settings=1", "tabs=1", "Linen Cloak",
                                "Linen Cloth", "tabs:Bank", "settings", "truetruefalse", "members:1", "members:Linnea Brook",
                                "recipes:Linen Cloak", "tabs:Raid sign-up"]
-    assert opened == "bank:nil,reveal:interface,raids:organisation"
+    assert opened == "bank:nil,reveal:interface,raids:mine"
 
 
 def test_search_steps_through_the_real_functions():

@@ -175,7 +175,7 @@ function Plan.Note(raid, cfg)
         if open[r] > 0 then openText[#openText + 1] = open[r] .. " " .. Plan.ROLE_NAMES[r] end
     end
     local tail = (#openText > 0 and ("Open: " .. table.concat(openText, ", ") .. ". ") or "")
-        .. "Answers and changes: Raids > Organisation."
+        .. "Answers and changes: Raids > This week."
     local head = table.concat(parts, " ") .. " Damage: "
     local dmg, shown = {}, 0
     for i, name in ipairs(by.D) do

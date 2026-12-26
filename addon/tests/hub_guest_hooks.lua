@@ -35,7 +35,6 @@ local all = UI:AllFeatures()
 check(ids(all).raids and ids(all).loot and #all > 2, "a member's menu holds more than raids and loot")
 check(Compat.AllowedOutbound("GUILD") == true, "a member's guild line goes out")
 check(not A.LootHidden("sub:accounts"), "a member sees loot accounts")
-check(not A.RaidSubsHidden().raidtools, "a member keeps the raid tools")
 
 -- the sign-up of a guest who has joined the guild comes along into the member's data
 local myKey = Org.MyKey()
@@ -73,7 +72,7 @@ for _, d in ipairs(all) do check(Guest.TABS[d.id], "a guest's menu: raids and lo
 check(UI:IsFeatureAllowed({ id = "home" }) == false and UI:IsFeatureAllowed("x") == false, "no other tab for a guest")
 check(A:IsOfficer() == false, "a guest is no officer here")
 check(A:IsGuildButtonHijacked() == false, "J is the game's")
-check(A.RaidSubsHidden().raidtools == true and A.RaidSubsHidden().audit == true, "a guest's raid sub-tabs")
+check(A.RaidSubsHidden().sessions == true and A.RaidSubsHidden().cores == true, "a guest's raid sub-tabs")
 check(A.LootHidden("sub:accounts") == true and A.LootHidden("sub:lists") == true, "a guest's loot sub-tabs")
 check(A.PackTour.Start() == false, "no tour for a guest")
 check(A.PackTour.MaybeStart() == nil and not A.PackTour.running, "the tour does not start on its own")

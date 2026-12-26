@@ -429,105 +429,92 @@ end
 
 ----------------------------------------------------------------------
 ----------------------------------------------------------------------
--- Raid Hub: single container with a sub-tab bar that hosts the four
--- raid-related panels (Sessions, Cores, Audit, Raid Tools).
+-- Raid Hub: one sub-tab bar for the raid organisation's screens (Features/Raids/OrgPanel.lua) and, where an
+-- officer switched them on, the original hub's Sessions, Raiders and Cores. One level since 2026-12-26 (admin):
+-- Organisation had a bar of its own, and Audit and Raid Tools stood beside it.
 ----------------------------------------------------------------------
 function AmazingHub:CreateRaidHubPanel(container, mainFrame)
-    local SUB_H = 28  -- sub-tab bar height
+    local SUB_H = 28       -- sub-tab bar height
+    local SUB_MIN_W = 70   -- narrowest a sub-tab may be drawn
+    local SUB_PAD = 20     -- label padding inside a sub-tab
 
-    ----------------------------------------------------------------
-    -- Sub-tab bar
-    ----------------------------------------------------------------
+    -- Anchored on the left only: UI:FlowBar reads GetWidth to wrap (as ManagementPanel).
     local subBar = CreateFrame("Frame", nil, container)
-    subBar:SetPoint("TOPLEFT", 0, 0)
-    subBar:SetPoint("TOPRIGHT", 0, 0)
-    subBar:SetHeight(SUB_H)
-
+    subBar:SetPoint("TOPLEFT", 10, -8)
+    subBar:SetSize(400, SUB_H)
     UI:StyleSubTabBar(subBar)
 
-    ----------------------------------------------------------------
-    -- Sub-panels (all fill the area below the sub-tab bar)
-    ----------------------------------------------------------------
+    -- Hung from the bar, so a bar wrapped onto two rows pushes the content down.
     local function MakeSubPanel()
         local p = CreateFrame("Frame", nil, container)
-        p:SetPoint("TOPLEFT", 0, -SUB_H)
-        p:SetPoint("BOTTOMRIGHT", 0, 0)
+        p:SetPoint("TOPLEFT", subBar, "BOTTOMLEFT", 0, -UI.GAP)
+        p:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", -10, 0)
         p:Hide()
         return p
     end
 
+    local orgPanel     = MakeSubPanel()
+    -- The raid organisation's screens keep the whole width: they have their own small margin, and the sign-up needs it
+    -- in the narrowest window.
+    orgPanel:SetPoint("TOPLEFT", subBar, "BOTTOMLEFT", -10, -UI.GAP)
+    orgPanel:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", 0, 0)
     local sessPanel    = MakeSubPanel()
     local raidersPanel = MakeSubPanel()
     local coresPanel   = MakeSubPanel()
-    local auditPanel   = MakeSubPanel()
-    local rtPanel      = MakeSubPanel()
 
     -- Populate each sub-panel using the existing builders
+    if AmazingHub.CreateOrgPanel then AmazingHub:SafeCall(AmazingHub.CreateOrgPanel, AmazingHub, orgPanel) end
     AmazingHub:CreateRaidsPanel(sessPanel, mainFrame)
     if AmazingHub.CreateRaiderPanel then AmazingHub:CreateRaiderPanel(raidersPanel, mainFrame) end
     AmazingHub:CreateCoresPanel(coresPanel)           -- new signature (no contentTop)
-    AmazingHub:CreateAuditPanel(auditPanel, mainFrame)
-    AmazingHub:CreateRaidToolsPanel(rtPanel, mainFrame)
 
-    ----------------------------------------------------------------
-    -- Sub-tab definitions (Cores is officer-only)
-    ----------------------------------------------------------------
-    -- Amazing Hub: Raids > Organisation comes first (Features/Raids/OrgPanel.lua)
-    local orgPanel = MakeSubPanel()
-    if AmazingHub.CreateOrgPanel then AmazingHub:SafeCall(AmazingHub.CreateOrgPanel, AmazingHub, orgPanel, mainFrame) end
-    local SUBTABS = {
-        { key = "organisation", label = "Organisation", panel = orgPanel, officerOnly = false },
-        { key = "sessions",  label = L["Sessions"],   panel = sessPanel,    officerOnly = false },
-        { key = "raiders",   label = L["Raiders"],    panel = raidersPanel, officerOnly = false },
-        { key = "cores",     label = L["Cores"],      panel = coresPanel,   officerOnly = true  },
-        { key = "audit",     label = L["Audit"],      panel = auditPanel,   officerOnly = false },
-        { key = "raidtools", label = L["Raid Tools"], panel = rtPanel,      officerOnly = false },
-    }
-    -- Amazing Hub: sub-tabs the pack hides (Features/Raids/Org.lua; their data stays)
+    -- `view`: one of the raid organisation's screens, all in orgPanel.
+    local SUBTABS = {}
+    for _, v in ipairs(orgPanel.viewList or {}) do
+        SUBTABS[#SUBTABS + 1] = { key = v.key, label = v.label, panel = orgPanel, view = v, officerOnly = v.officers }
+    end
+    -- Sub-tabs the pack hides (Features/Raids/Org.lua; their data stays)
     local hide = (AmazingHub.RaidSubsHidden and AmazingHub.RaidSubsHidden()) or {}
-    for i = #SUBTABS, 1, -1 do
-        if hide[SUBTABS[i].key] then table.remove(SUBTABS, i) end
+    for _, st in ipairs({
+        { key = "sessions",  label = L["Sessions"],   panel = sessPanel },
+        { key = "raiders",   label = L["Raiders"],    panel = raidersPanel },
+        { key = "cores",     label = L["Cores"],      panel = coresPanel, officerOnly = true },
+    }) do
+        if not hide[st.key] then SUBTABS[#SUBTABS + 1] = st end
     end
 
     local activeSubTab = nil
-    local subTabBtns   = {}
 
-    local function SetSubTab(key)
-        -- Defence at the selection point: the button for an officer-only
-        -- sub-tab is simply never drawn for non-officers, but SelectSub is
-        -- also reachable directly (deep link from /amazing open raids <sub>),
-        -- so a non-officer key must be refused here too.
-        for _, st in ipairs(SUBTABS) do
-            if st.key == key and st.officerOnly and not AmazingHub:IsOfficer() then return end
-        end
-        local known = false -- Amazing Hub: an unknown or hidden key leaves the tab as it is
-        for _, st in ipairs(SUBTABS) do if st.key == key then known = true end end
-        if not known then return end
+    local function mayOpen(st) return not st.officerOnly or AmazingHub:IsOfficer() end
+    local function mark(key)
         activeSubTab = key
-        for _, t in ipairs(subTabBtns) do t:SetActive(t.key == key) end
-        for _, st in ipairs(SUBTABS) do
-            if st.key == key then st.panel:Show() else st.panel:Hide() end
-        end
+        for _, st in ipairs(SUBTABS) do st.button:SetActive(st.key == key) end
     end
 
-    local prevBtn = nil
+    -- "organisation" was the tab the first five were under: links to it open the one of them that showed last.
+    local function SetSubTab(key)
+        if key == "organisation" then key = orgPanel.ActiveView and orgPanel.ActiveView() or nil end
+        if key == "edit" then key = "planning" end
+        -- An unknown, hidden or officers' key leaves the tab as it is: SelectSub is also reached by deep links.
+        local def
+        for _, st in ipairs(SUBTABS) do if st.key == key and mayOpen(st) then def = st end end
+        if not def then return end
+        for _, st in ipairs(SUBTABS) do if st.panel ~= def.panel then st.panel:Hide() end end
+        mark(key)
+        def.panel:Show()
+        if def.view then orgPanel.SelectView(key) end
+    end
+
     for _, st in ipairs(SUBTABS) do
-        -- Skip officer-only sub-tabs for non-officers
-        local visible = not st.officerOnly or AmazingHub:IsOfficer()
-        if visible then
-            local btn = UI:CreateTab(subBar, st.label, 110, true)
-            if prevBtn then
-                btn:SetPoint("LEFT", prevBtn, "RIGHT", 2, 0)
-            else
-                btn:SetPoint("LEFT", 4, 0)
-            end
-            btn.key = st.key
-            btn:SetScript("OnClick", function() SetSubTab(st.key) end)
-
-            subTabBtns[#subTabBtns + 1] = btn
-            prevBtn = btn
-        end
+        local btn = UI:CreateTab(subBar, st.label, SUB_MIN_W, true)
+        btn:SetWidth(math.max(SUB_MIN_W, math.ceil(btn.label:GetStringWidth()) + SUB_PAD))
+        btn.key = st.key
+        btn:SetScript("OnClick", function() SetSubTab(st.key) end)
+        st.button = btn
+        if st.view then st.view.button = btn end   -- for the tour
     end
+    -- A screen opened from inside another one (Planning's Edit, the tour, the raid card).
+    orgPanel.OnView = mark
 
     -- Core Sign-up (#377): it left the window's footer for the screen it belongs to, at the right of
     -- the sub-tab bar so every Raids sub-tab has it. Any member signs up, so no rank gate. Where the
@@ -538,23 +525,40 @@ function AmazingHub:CreateRaidHubPanel(container, mainFrame)
         if AmazingHub.ShowCoreSignupFrame then AmazingHub:ShowCoreSignupFrame() end
     end)
     container.signupButton = signup
-    UI:MakeResponsive(subBar, function(_, w)
-        local used = 4
-        for _, t in ipairs(subTabBtns) do used = used + t:GetWidth() + 2 end
-        signup:SetShown(not hide.signup and used + UI.GAP + signup:GetWidth() + UI.GAP <= w) -- Amazing Hub
-    end)
 
-    -- Default to Sessions sub-tab
-    container:SetScript("OnShow", function()
-        if not activeSubTab then
-            SetSubTab("organisation") -- Amazing Hub
+    -- The tabs this player has, side by side; an officer's come and go with the rank.
+    local function layoutTabs()
+        local shown, used = {}, 0
+        for _, st in ipairs(SUBTABS) do
+            st.button:SetShown(mayOpen(st))
+            if mayOpen(st) then
+                shown[#shown + 1] = st.button
+                used = used + st.button:GetWidth() + 4
+            end
         end
+        UI:FlowBar(subBar, shown, { gap = 4, rowGap = 4, rowH = SUB_H })
+        signup:SetShown(not hide.signup and used + UI.GAP + signup:GetWidth() + UI.GAP <= subBar:GetWidth())
+    end
+    UI:MakeResponsive(container, function(_, w)
+        subBar:SetWidth(math.max(SUB_MIN_W, w - 20))
+        layoutTabs()
     end)
+    layoutTabs()
 
-    SetSubTab("organisation")
+    local function openFirst()
+        SetSubTab("organisation")
+        if not activeSubTab and SUBTABS[1] then SetSubTab(SUBTABS[1].key) end
+    end
+    container:SetScript("OnShow", function()
+        layoutTabs()
+        for _, st in ipairs(SUBTABS) do
+            if st.key == activeSubTab and not mayOpen(st) then activeSubTab = nil end   -- no officer any more
+        end
+        if not activeSubTab then openFirst() end
+    end)
+    openFirst()
 
-    -- Exposed so the hub and /amazing can deep-link a sub-tab (same contract as
-    -- CommunityPanel / AlliancePanel).
+    -- Exposed so the hub and /amazing can deep-link a sub-tab (same contract as CommunityPanel).
     container.SelectSub = SetSubTab
 end
 

@@ -28,6 +28,7 @@ local SUBTABS = {
     { key = "marks",    label = L["Notes and marks"] },
     -- Amazing Hub: who runs DBM or BigWigs, Classic or Modern (Features/Leadership/PlayerSetup.lua)
     { key = "setup",    label = "Addons and look" },
+    { key = "sync",     label = L["Sync"] },   -- from Raids > Audit (admin, 2026-12-26): SyncPanel.lua
     -- The officers' chat alerts and their rules (issues #404, #405): Features/Leadership/UI/ModAlerts.lua builds both.
     { key = "alerts",   label = L["Chat alerts"] },
     { key = "alertrules", label = L["Alert rules"] },
@@ -1220,6 +1221,7 @@ function AmazingHub:CreateManagementPanel(parent, _mainFrame)
         remind   = function(p) return AmazingHub.BuildRemindSub and AmazingHub:BuildRemindSub(p) end,
         marks    = function(p) return AmazingHub.BuildMarksSub and AmazingHub:BuildMarksSub(p) end,
         setup    = function(p) return AmazingHub.BuildSetupSub and AmazingHub:BuildSetupSub(p) end,
+        sync     = function(p) return AmazingHub.BuildSyncSub and AmazingHub:BuildSyncSub(p) end,
         alerts   = function(p) return AmazingHub.BuildModAlertsSub and AmazingHub:BuildModAlertsSub(p) end,
         alertrules = function(p) return AmazingHub.BuildModRulesSub and AmazingHub:BuildModRulesSub(p) end,
     }

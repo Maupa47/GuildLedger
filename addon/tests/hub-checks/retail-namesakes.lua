@@ -218,13 +218,6 @@ GetNumGroupMembers = function() return 2 end
 group = PI:_GroupMembers()
 check(#group == 1 and group[1].full == "Bob-Gallywix" and group[1].name == "Bob", "a party member keeps their realm")
 
--- Raid Tools reads the same roster: a secret name is skipped, never matched.
-dofile(ADDON .. "/Features/Raids/RaidTools.lua")
-function IsInRaid() return true end
-ok, group = pcall(AmazingHub.RaidTools.GetSource, AmazingHub.RaidTools)
-check(ok and #group == 1 and group[1].class == "MAGE", "Raid Tools skips a secret raid name without raising")
-function IsInRaid() return false end
-
 -- ── 3. Retail: ranks, the roster log and the raid's guild check ────────
 local GM = AmazingHub.GuildManager
 check(GM:GetRosterIndex("Bob-Gallywix") == 2 and GM:GetRankIndex("Bob-Gallywix") == 4, "the rank of Bob-Gallywix is his own")

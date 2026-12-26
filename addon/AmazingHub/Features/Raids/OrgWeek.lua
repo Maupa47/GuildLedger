@@ -1,5 +1,5 @@
 ----------------------------------------------------------------------
--- Amazing Hub - Raids > Organisation > This week (Amazing Forever Guild Pack; our own file, not upstream)
+-- Amazing Hub - Raids > This week (Amazing Forever Guild Pack; our own file, not upstream)
 -- docs/dev/archive/organisation-instructions.md section 9 "This week" and "Answers", phase O4: my raids with
 -- I'll be there / Can't make it, where I am a backup, why I got no raid, open seats with their backups and
 -- Put in (officers and raid leads), the whole plan to read (officers; members see their own raids). This week and, once published, next week.
