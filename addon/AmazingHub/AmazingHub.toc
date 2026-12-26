@@ -209,6 +209,8 @@ Features\Raids\OrgInbox.lua
 Features\Raids\OrgWeek.lua
 Features\Raids\NightLoot.lua
 Features\Raids\OrgNight.lua
+Features\Raids\OrgForm.lua
+Features\Raids\OrgSteps.lua
 Features\Raids\OrgPanel.lua
 Features\Loot\LootPack.lua
 Features\Loot\LootScreens.lua
@@ -230,4 +232,5 @@ Features\Crafts\DropShare.lua
 Features\Raids\RaidFixes.lua
 Features\Roster\Names.lua
 Features\Raids\RaidNews.lua
+Features\Raids\OrgRemind.lua
 Features\Leadership\PlayerSetup.lua

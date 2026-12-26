@@ -18,7 +18,8 @@ Org.DEFAULTS = {
     seatLevel = 60,         -- seated only at this level (the hub's level cap)
     staleDays = 21,         -- a sign-up not confirmed for this long no longer counts
     seenDays = 14,          -- nor one whose character was not seen for this long
-    stillRightDays = 14,    -- the "Still right" button shows after this long
+    stillRightDays = 14,    -- before 2026-12-26: when the "Still right" button showed; kept for older clients
+    remindDays = 2,         -- the reminder asks again this long after the last answer; 0 = off (admin, 2026-12-26)
     slotHour = 20, slotMinute = 0, hours = 3,   -- raids from 20:00 server time (decision 6), 3 hours (admin, 2026-12-15; was 2)
     -- seats (decision 8) and the guild's minimum share per size, in % (decision 10)
     t10min = 2, t10max = 2, h10 = 2, t20min = 3, t20max = 4, h20 = 4, t40min = 4, t40max = 6, h40 = 8,
@@ -36,7 +37,7 @@ Org.DEFAULTS = {
 -- Range of every number a cfg message may carry: { low, high }. Switches are the false defaults above.
 Org.CFG_RANGE = {
     minLevel = { 1, 60 }, seatLevel = { 1, 60 }, staleDays = { 1, 90 }, seenDays = { 1, 90 },
-    stillRightDays = { 1, 90 }, slotHour = { 0, 23 }, slotMinute = { 0, 59 }, hours = { 1, 8 },
+    stillRightDays = { 1, 90 }, remindDays = { 0, 30 }, slotHour = { 0, 23 }, slotMinute = { 0, 59 }, hours = { 1, 8 },
     t10min = { 1, 10 }, t10max = { 1, 10 }, h10 = { 1, 10 }, t20min = { 1, 20 }, t20max = { 1, 20 }, h20 = { 1, 20 },
     t40min = { 1, 40 }, t40max = { 1, 40 }, h40 = { 1, 40 }, fill10 = { 10, 100 }, fill20 = { 10, 100 }, fill40 = { 10, 100 },
     w_want = { -50, 50 }, w_can = { -50, 50 }, w_role1 = { -50, 50 }, w_role2 = { -50, 50 }, w_role3 = { -50, 50 },
@@ -660,15 +661,15 @@ function Org.StatusLine()
     local day = Org.FromElsewhere(mine) and Org.DateKey(mine.at)
     local when = day and string.format("%s.%s.", day:sub(7, 8), day:sub(5, 6))
     if mine.x and mine.off then
-        return string.format("Officer %s removed your sign-up on %s Press Save to sign up again.", mine.x, when)
+        return string.format("Officer %s removed your sign-up on %s Go through the steps to sign up again.", mine.x, when)
     elseif mine.x then
-        return string.format("Officer %s changed your sign-up on %s If something is wrong, change it and press Save.", mine.x, when)
+        return string.format("Officer %s changed your sign-up on %s If something is wrong, change it.", mine.x, when)
     elseif mine.web and mine.off then
-        return string.format("Withdrawn on the website on %s Press Save to sign up again.", when)
+        return string.format("Withdrawn on the website on %s Go through the steps to sign up again.", when)
     elseif mine.web then
         return string.format("Changed on the website on %s The newest counts: change it here or there.", when)
     end
-    if mine.off then return "Withdrawn. Officers will not plan you until you save again." end
+    if mine.off then return "Withdrawn. Officers will not plan you until you sign up again." end
     local r = Org.DB().receipts[key]
     if r and r.at == mine.at then
         if r.by == "you" then return "Saved. You are an officer: your sign-up is in your own list." end

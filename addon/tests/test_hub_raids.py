@@ -137,6 +137,11 @@ def test_the_raid_news_card():
     assert _run_lua(_luajit(), Path(__file__).with_name("hub_news.lua"), HUB) == "ok"
 
 
+def test_the_reminder_asks_every_two_days():
+    """Features/Raids/OrgRemind.lua (admin, 2026-12-26): when it asks, which week it shows, a day changed in it."""
+    assert _run_lua(_luajit(), Path(__file__).with_name("hub_remind.lua"), HUB) == "ok"
+
+
 def test_raids_and_roster_steps_through_the_real_functions():
     """Cleanup C4b, Raids and Roster: the raid fixes (secret tooltips, trades by the whole name), the organisation in
     the member data, answers, calendar and invites; Roster's join dates, role icons and whole names; on the whole hub
