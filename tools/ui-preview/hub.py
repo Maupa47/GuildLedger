@@ -248,8 +248,8 @@ def render_scene(opt: Options) -> Scene:
             if err:
                 errors.append(f"loading {p.relative_to(ROOT).as_posix()}: {err}")
 
-    # A returning player: the tour and the first-run wizard are done (Features/Tour/).
-    step(f"AmazingHubDB = AmazingHubDB or {{}}; AmazingHubDB.packTour = 99; AmazingHubDB.style = '{STYLES[opt.style]}'")
+    # A returning player: the first-run welcome is done (Features/Tour/).
+    step(f"AmazingHubDB = AmazingHubDB or {{}}; AmazingHubDB.style = '{STYLES[opt.style]}'")
     for addon in addons:
         step(f"PREVIEW.fire('ADDON_LOADED', '{addon}')")
     step("PREVIEW.fire('PLAYER_LOGIN')")

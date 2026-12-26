@@ -64,7 +64,7 @@ local function setItem(b, item, x)
     b.name:SetTextColor(q.r, q.g, q.b)
 end
 
-function AmazingHub:CreateWishPanel(p)
+function AmazingHub.CreateWishPanel(_, p)
     local state = { raid = nil, boss = "", query = "", view = "mine", key = nil, item = nil }
     local left, right = CreateFrame("Frame", nil, p), CreateFrame("Frame", nil, p)
     left:SetPoint("TOPLEFT", 0, 0)
@@ -185,12 +185,12 @@ function AmazingHub:CreateWishPanel(p)
             fillBosses()
         end
     end
-    function raid:onSelect(value) state.raid = value fillBosses() tell() draw() end
-    function boss:onSelect(value) state.boss = value tell() draw() end
+    raid.onSelect = function(_, value) state.raid = value fillBosses() tell() draw() end
+    boss.onSelect = function(_, value) state.boss = value tell() draw() end
     local turn = 0
-    box:HookScript("OnTextChanged", function(self)   -- a moment after the last letter
+    box:HookScript("OnTextChanged", function(field)   -- a moment after the last letter
         turn = turn + 1
-        local mine, q = turn, self:GetText() or ""
+        local mine, q = turn, field:GetText() or ""
         Compat.After(0.25, function()
             if mine ~= turn or q == state.query then return end
             state.query = q

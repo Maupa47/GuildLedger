@@ -6,7 +6,8 @@ and the loot council vote run in a raid.
 
 **Files, in load order**: the original hub's `WishlistSystem.lua`, `SoftResSystem.lua`, `LootTracker.lua`,
 `LootRule.lua`, `LootMaster.lua`, `LootCouncil.lua`, `Points.lua`, `LootEquity.lua`, `LootWindow.lua`,
-`PointsPanel.lua`, `UI/LootCouncil.lua`; ours `WishImport.lua`, `LootPack.lua`, `LootScreens.lua`, `LootAlts.lua`, `PointsSync.lua`, `RaidDrops.lua`.
+`PointsPanel.lua`, `UI/LootCouncil.lua`; ours `WishImport.lua`, `LootPack.lua`, `LootScreens.lua`, `LootAlts.lua`, `PointsSync.lua`, `PracticeRoll.lua` (the tutorial's pretend roll:
+`LootMaster` calls `ask.practice` instead of sending an answer, `Features/Tour/`), `RaidDrops.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): the hub's loot functions (`Core.lua`, `LootRule.lua`,
 `LootMaster.lua`, `Points.lua`, `SoftResSystem.lua`, `WishlistSystem.lua`, `CoreManager.lua`, `LootWindow.lua`,

@@ -194,8 +194,8 @@ S.PLACES = {
     { "Join our Discord (invitation)", "home", "discord", "discord join invite invitation server voice",
       function() if AmazingHub.ShowDiscordInvite then AmazingHub:ShowDiscordInvite() end end },
     { "Settings", "settings", nil, "settings options preferences config" },
-    -- 0.9.2: the guided tour; its own action instead of a tab
-    { "Guided tour (welcome tutorial)", "home", "tour", "tour tutorial welcome guide help intro introduction first steps",
+    -- The "Start here" list (Features/Tour/StartHere.lua); its own action instead of a tab
+    { "Start here (short lessons)", "home", "tour", "tour tutorial welcome guide help intro introduction first steps",
       function() if AmazingHub.PackTour and AmazingHub.PackTour.Restart then AmazingHub.PackTour.Restart() end end },
 }
 

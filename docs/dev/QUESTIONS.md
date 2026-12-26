@@ -178,4 +178,4 @@ companions update from)
 | Does it act for the player? | No; only a craft order you send also whispers the crafter |
 | Is my position on the guild map shared? | Yes, but never stored; `/gl map share off` stops it |
 | Does it report errors? | Yes, to the guild's collectors, without names or chat text |
-| Must everybody do the tour? | Yes, once |
+| Must everybody do the tutorial? | Only the two welcome pages; the "Start here" list is there until it is done or taken off |

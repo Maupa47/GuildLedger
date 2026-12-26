@@ -99,6 +99,7 @@ function AmazingHub:CreateLedgerPanel(parent)
     end
     codeBox:SetScript("OnEnterPressed", submit)
     linkBtn:SetScript("OnClick", submit)
+    AmazingHub.Ledger.linkRow = { box = codeBox, button = linkBtn }   -- for the lesson (Features/Tour/Lessons.lua)
 
     -- Collectors: link requests waiting for the next save (GuildLedger 0.7.0, GetLinkQueue).
     local sendBtn = UI:CreateButton(content, "Send now", 100)

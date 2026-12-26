@@ -92,8 +92,10 @@ A guild window with:
   search, the bank or *History*) for its card: where it drops, who crafts it, the bank's stock, who won it (click a name: who rolled what). The roll window lists everybody's answers and rolls
   as they come in. *History → All drops*: every green or better item your PC saw
   drop in a raid, per night, with who got it.
-- **Tour**: the first time you open the hub a guided tour leads you through the important places, ending on the raid
-  sign-up (about a minute; closing the hub pauses it); `/amazing tour` again.
+- **Start here**: the first card on the Now page, a short list of what you can do: get into a raid, practise a loot roll,
+  connect your Discord. Each line has a lesson of a few clicks and is ticked when you really did it; the x takes a line
+  off. A yellow ! marks the tabs it leads to. The **?** at the right end of the tabs explains the open page.
+  `/amazing tour` brings the list back, `/amazing tour skip` puts it away.
 
 Shift + click links items from any hub list (materials, wishlists, loot, search results). Every search field has
 an × to empty it. A hub window comes to the front when it opens or is clicked; a window closed while folded to
