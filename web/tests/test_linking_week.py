@@ -51,7 +51,7 @@ def test_the_whole_website_to_look_at(site):
 def test_nothing_can_be_changed(site, url):
     week(site, 1)
     c = site.client("stranger")
-    before = {t: site.db.w1(f"SELECT COUNT(*) n FROM {t}")["n"] for t in ("wishes", "orders", "outbox", "answers", "bank_requests")
+    before = {t: site.db.w1(f"SELECT COUNT(*) n FROM {t}")["n"] for t in ("wishlists", "orders", "outbox", "answers", "bank_requests")
               if site.db.w1("SELECT 1 FROM sqlite_master WHERE name=?", (t,))}
     assert before
     r = site.post(c, url, {"act": "add"})

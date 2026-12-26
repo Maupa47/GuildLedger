@@ -81,7 +81,7 @@ check(Org, "Org loaded")
 check(AmazingHub.SyncService.OFFICER_DOMAINS.org == true, "org is an officer domain")
 check(AmazingHub.SyncService.MEMBER_ACTIONS.org.answer and AmazingHub.SyncService.MEMBER_ACTIONS.org.want, "member actions")
 check(handlers.org == Org.OnSync, "handler registered")
-check(table.concat(features.raids.subs, ",") == "mine,week,planning,draft,night", "subs: " .. table.concat(features.raids.subs, ","))
+check(table.concat(features.raids.subs, ",") == "mine,week,wishes,planning,draft,night", "subs: " .. table.concat(features.raids.subs, ","))
 local hidden = AmazingHub.RaidSubsHidden()
 check(hidden.cores and hidden.raiders and hidden.signup and hidden.sessions, "hidden sub-tabs")
 local eRec = { v = 1, at = 1796900000, r = "D", s = 1, n = 1, w = "WNNNNNN", e = true }

@@ -448,6 +448,11 @@ end
 -- (Core/Commands.lua) asks this first.
 function LP.Command(msg)
     local m = (type(msg) == "string" and msg or ""):lower():gsub("^%s+", "")
+    -- Wishlists are back since 2026-12-26, as information only, in a place of their own (Features/Wishes/).
+    if AmazingHub.CreateWishPanel and (m:match("^wish") or m:match("^open%s+wishlist")) then
+        AmazingHub.UI:OpenWindow("raids", "wishes")
+        return true
+    end
     if m:match("^wish") or m:match("^softres") or m:match("^open%s+wishlist")
         or m:match("^open%s+loot%s+lists") then
         say(LP.NOT_HERE)

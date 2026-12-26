@@ -4,8 +4,8 @@
   <div class="grow"><h1 class="item">{{ name }}</h1>
     <div class="row soft">{% if slot %}<span>{{ slot }}{% if it.kind %} · {{ it.kind|capitalize }}{% endif %}</span>{% endif %}{% if it.ilvl %}<span class="chip">Item level {{ it.ilvl }}</span>{% endif %}{% if it.req %}<span class="chip">Needs level {{ it.req }}</span>{% endif %}
       {% if it.bind %}<span class="chip">{{ {1: 'Binds when picked up', 2: 'Binds when equipped', 3: 'Binds when used'}.get(it.bind, 'Binds') }}</span>{% endif %}{% if stock %}<span class="chip ok">{{ stock }} in the guild bank</span>{% endif %}</div></div>
-  <div class="row">{% if level >= VERIFIED and on('wishlist_web') and c.member %}<form method="post" action="/loot/wishlist">{{ m.csrf_input() }}<input type="hidden" name="item" value="{{ i }}"><input type="hidden" name="back" value="/item/{{ i }}">
-    {% if mine %}<button class="btn" name="remove" value="1">{{ icon('star') }}On my wishlist · remove</button>{% else %}<button class="btn primary">{{ icon('star') }}Wish for it</button>{% endif %}</form>{% endif %}
+  <div class="row">{% if level >= VERIFIED and on('wishlist_web') and c.member and can_wish %}<form method="post" action="/loot/wishlist">{{ m.csrf_input() }}<input type="hidden" name="item" value="{{ i }}"><input type="hidden" name="back" value="/item/{{ i }}">
+    {% if mine %}<button class="btn" name="act" value="remove">{{ icon('star') }}On my wishlist · remove</button>{% else %}<button class="btn primary">{{ icon('star') }}Wish for it</button>{% endif %}</form>{% endif %}
     <a class="btn ghost" href="https://www.wowhead.com/forever/item={{ i }}" rel="noopener noreferrer" target="_blank">Wowhead {{ icon('external', 's') }}</a></div>
 </section>
 <div class="grid g2">
@@ -13,7 +13,7 @@
     {% else %}<p class="soft">We have not seen it drop in our raids{% if recipes %}: it is crafted{% endif %}.</p>{% endif %}</section>
   {% if level >= VERIFIED %}<section class="card"><div class="card-head"><h2>Who won it</h2>{% if wish_count %}<span class="chip">{{ wish_count }} wish{{ '' if wish_count == 1 else 'es' }}</span>{% endif %}</div>
     {% if winners %}<ul class="list">{% for l in winners %}<li><span class="grow">{{ m.who(l.name, l.cls) }}</span><small class="dim">{{ l.ts_utc|when('d') }}</small></li>{% endfor %}</ul>{% else %}<p class="soft">Nobody yet.</p>{% endif %}
-    {% if wishers %}<hr><div class="lbl">Wished by (officers see this)</div><div class="row" style="margin-top:6px">{% for w in wishers %}<a class="chip" href="/c/{{ w.name|urlencode }}">{{ w.name }}{% if w.offspec %} · off spec{% endif %}</a>{% endfor %}</div>{% endif %}</section>{% endif %}
+    {% if wishers %}<hr><div class="lbl">Wished by</div><div class="row" style="margin-top:6px">{% for w in wishers %}<a class="chip" href="/c/{{ w.name|urlencode }}">{{ w.name }}{% if w.offspec %} · off spec{% endif %}</a>{% endfor %}</div>{% endif %}</section>{% endif %}
   {% for r in recipes %}<section class="card"><div class="card-head"><h2>Crafted: {{ r.name }}</h2><span class="chip">{{ r.profession }}{% if r.learn %} · skill {{ r.learn }}{% endif %}</span></div>
     {% if r.mats %}<div class="lbl">Materials</div><ul class="list">{% for mid, n in r.mats %}<li><span class="grow">{{ m.item(mid) }}</span><span class="soft">×{{ n }}</span></li>{% endfor %}</ul>{% endif %}
     {% if level >= VERIFIED %}<div class="lbl" style="margin-top:10px">Who can craft it</div>

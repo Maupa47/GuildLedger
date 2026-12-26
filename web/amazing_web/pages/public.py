@@ -9,7 +9,7 @@ from ..core import ADMIN, GUEST, OFFICER, PUBLIC, VERIFIED, Ctx, limited, loads,
 
 PAGES = [("/home", "Home", GUEST), ("/raids", "Raids this week", GUEST), ("/raids/signup", "My raid sign-up", GUEST),
          ("/raids/history", "Raid history", VERIFIED), ("/roster", "Roster", VERIFIED), ("/loot", "Points", GUEST),
-         ("/loot/history", "Loot history", VERIFIED), ("/loot/wishlist", "My wishlist", VERIFIED), ("/items", "Item database", GUEST),
+         ("/loot/history", "Loot history", VERIFIED), ("/loot/wishlist", "Wishlists", VERIFIED), ("/items", "Item database", GUEST),
          ("/crafts", "Crafts", VERIFIED), ("/crafts/orders", "Craft orders", VERIFIED), ("/bank", "Guild bank", VERIFIED),
          ("/calendar", "Calendar", GUEST), ("/guides", "Guides", GUEST), ("/gallery", "Gallery", VERIFIED),
          ("/hall", "Hall of fame", VERIFIED), ("/polls", "Polls", VERIFIED), ("/feed", "Guild feed", VERIFIED),

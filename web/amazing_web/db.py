@@ -9,8 +9,8 @@ import time
 from pathlib import Path
 from typing import Any
 
-# 2 (2026-12-25): users.prefs, what a member arranged for themselves (roster columns, Home); 3: companion_keys
-SCHEMA = 4
+# 2 (2026-12-25): users.prefs, what a member arranged for themselves (roster columns, Home); 3: companion_keys; 5: wishlists
+SCHEMA = 5
 
 DDL = """
 CREATE TABLE IF NOT EXISTS users(
@@ -57,6 +57,8 @@ CREATE TABLE IF NOT EXISTS bank_requests(
 CREATE TABLE IF NOT EXISTS wishes(
   member TEXT NOT NULL, item_id INTEGER NOT NULL, item_name TEXT, offspec INTEGER NOT NULL DEFAULT 0,
   at INTEGER NOT NULL, removed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(member, item_id));
+CREATE TABLE IF NOT EXISTS wishlists(
+  member TEXT PRIMARY KEY, user_id INTEGER, at INTEGER NOT NULL, w TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS guides(
   id INTEGER PRIMARY KEY, slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'general',
   instance_id INTEGER, summary TEXT, body TEXT NOT NULL DEFAULT '', videos TEXT NOT NULL DEFAULT '[]',
@@ -135,6 +137,14 @@ class DB:
             con.execute("ALTER TABLE users ADD COLUMN prefs TEXT NOT NULL DEFAULT '{}'")
         if "user_id" not in {r[1] for r in con.execute("PRAGMA table_info(applications)")}:     # 4: the Discord account that applied
             con.execute("ALTER TABLE applications ADD COLUMN user_id INTEGER")
+        if have < 5:    # one list per player (`wishes`) becomes the list of the main character
+            lists: dict[str, list] = {}
+            for m, item, off, at in con.execute("SELECT member, item_id, offspec, at FROM wishes WHERE removed=0 ORDER BY offspec, at").fetchall():
+                row = lists.setdefault(m, [0, []])
+                row[0] = max(row[0], at)
+                row[1].append(-item if off else item)
+            con.executemany("INSERT OR IGNORE INTO wishlists(member, at, w) VALUES(?,?,?)",
+                            [(m, at, json.dumps(w[:30])) for m, (at, w) in lists.items()])
         if have < SCHEMA:
             con.execute("UPDATE settings SET value=? WHERE key='schema'", (str(SCHEMA),))
 

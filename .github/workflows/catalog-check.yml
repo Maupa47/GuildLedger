@@ -1,0 +1,38 @@
+name: catalog-check
+
+# Looks once a day whether Blizzard published a newer WoW: Forever build than the one the item database was made from
+# (tools/build-catalog.py --check). If so it opens one issue for that build; it changes no file. How to update the
+# database: docs/dev/DATABASE.md.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compare with the newest build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          out=$(python tools/build-catalog.py --check); code=$?
+          set -e
+          echo "$out"
+          new=$(echo "$out" | sed -n 's/^catalogue: .*, newest: \([0-9.]*\).*$/\1/p')
+          if [ -z "$new" ]; then echo "No answer about the newest build."; exit 1; fi
+          if [ "$code" -eq 0 ]; then exit 0; fi
+          title="Item database: new game build $new"
+          if gh issue list --state all --limit 200 --json title --jq '.[].title' | grep -Fxq "$title"; then exit 0; fi
+          gh issue create --title "$title" \
+            --body "WoW: Forever has a new build, $new. The item and recipe database should be updated: docs/dev/DATABASE.md, or ask Claude for it (skill update-catalog)."

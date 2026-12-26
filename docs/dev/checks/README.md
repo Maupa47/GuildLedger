@@ -9,6 +9,7 @@ the round with the id. The 15-minute round after every change is [../SMOKE_TEST.
 | File | Open rounds |
 |---|---|
 | [crafts.md](crafts.md) | DB raid items and where they drop (DB-1 to DB-6) |
+| [wishes.md](wishes.md) | WL wishlists in the game and on the website (WL-1 to WL-12) |
 | [collection.md](collection.md) | loot outside the game (D0 to D8), easy collector setup (E1 to E8) |
 | [discord.md](discord.md) | community round 0.7.0 (C0 to C18), sign-up 2 F0, sign-up round 2 (S0 to S20), DR the bot's raid posts |
 | [raids.md](raids.md) | TB fewer tabs, "Call /roll", Shift + click on loot (TB-1 to TB-11); SU the sign-up in steps (SU-1 to SU-14); DN a seat given back is not "sat out" (DN-1); NR the record of a raid night (NR-1 to NR-3) |

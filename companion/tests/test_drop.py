@@ -181,3 +181,12 @@ def test_the_key_goes_to_the_website_only():
     assert [p for p, _ in seen] == ["/a/api/drop", "/b/api/drop", "/c/api/drop"]
     assert seen[0][1] == f"Bearer {KEY}"
     assert KEY not in repr(drop.Site(base, KEY))
+
+
+def test_wishlists_reach_the_hubs_file(tmp_path, game):
+    sv, box = game
+    key_file(tmp_path)
+    make(tmp_path, {**ANSWER, "wishes": [{"k": "Ann Brook-Realm", "at": 1796900000, "w": [19019, -18832]}]}).tick([sv])
+    assert parse(box.read_text())["AmazingHubInbox"]["wishes"] == [{"k": "Ann Brook-Realm", "at": 1796900000, "w": [19019, -18832]}]
+    with pytest.raises(drop.DropError):
+        drop.read(json.dumps({**ANSWER, "wishes": 5}).encode())
