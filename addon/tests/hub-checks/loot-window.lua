@@ -808,8 +808,7 @@ local function popup()
   function RandomRoll(a, b) rolled = a .. "-" .. b end
   LM:ShowRollPopup(LINK1, 30, 28770, nil)
   f = LM.rollPopup
-  check(#buttons(f, "Main spec") == 1 and #buttons(f, "Off spec") == 1 and #buttons(f, "Pass") == 1,
-    "a loot master from before: main spec, off spec, Pass")
+  check(#buttons(f, "MS") == 1 and #buttons(f, "OS") == 1 and #buttons(f, "Pass") == 1, "a loot master from before: MS, OS, Pass")
   check(f.ruleText.text:find("/roll", 1, true), "and the line says they are /roll")
   click(f, "OS")
   check(rolled == "1-99", "OS is /roll 1-99")
