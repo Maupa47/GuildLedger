@@ -93,6 +93,11 @@ Checks B0-1 to B5-6 passed on 2026-12-24 (section 1); the Discord ones (B3-1, B3
 bot before the companion 0.9.4 is released.** Not built: the comparison with a loot addon (B8, optional) and a CI job
 that checks for new game data by itself (ask the admin first). Decision D (members share drops in game): yes, built (DropShare.lua).
 
+2026-12-26: rebuilt on build 1.60.1.71619 with the open raids' drops from public lists. Open: round DB (`checks/crafts.md`);
+`/catalog export` was never merged (`seen.json` is empty); raid items have no quality or item level in the database
+(`docs/dev/DATABASE.md`): the client could be asked for them in game (not built); `GroupActivities.lua` gives Hyjal
+Summit and The Barrow Deeps 40 players, public guides say 20 and 10.
+
 ## 10. Carried over from STATUS.md (2026-12-12)
 
 The version notes and the old "Next steps" of `STATUS.md` moved to `docs/dev/archive/DONE-2026.md`; what they still

@@ -33,6 +33,9 @@ bot then holds chat 60 s before posting.
    deployed (admin, said 2026-12-25). Round LW (`docs/dev/checks/discord.md`): LW-3 and LW-4 are open. The
    real week runs from 2026-12-25 06:29 to 2027-01-02 20:00; after that the admin decides on `/setup week end`.
 
+   **Item database** (2026-12-26): game build 1.60.1.71619, raid items and boss drops of the open raids; goes out with the
+   next pack, bot and website deploy. Then round DB (`docs/dev/checks/crafts.md`) and the wishlist under Raids (plan sent).
+
 0b. **The new tutorial** (admin, 2026-12-26), part 1 built, not released: the Start here list, the practice roll, the "?" on
    every page instead of the tour. Left: round ST (`docs/dev/checks/tour.md`), part 2 after the new sign-up and the
    wishlist (OPEN.md, row Tutorial), three members try it before the release.

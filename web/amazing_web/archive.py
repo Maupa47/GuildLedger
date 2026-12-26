@@ -420,19 +420,28 @@ class Guild:
     # ------------------------------------------------------------------ items: where they drop
 
     def sources(self, item_id: int) -> list[dict]:
-        return [dict(r) for r in self.db.a(
-            "SELECT instance_name, kind, encounter_name, exact, count, last_ts FROM item_sources WHERE guild=? AND item_id=?"
-            " ORDER BY count DESC", (self.key, item_id))]
+        """Where the guild saw it drop, then where only a public loot list says so (count 0)."""
+        out = [dict(r) for r in self.db.a(
+            "SELECT instance_id, encounter_id, instance_name, kind, encounter_name, exact, count, last_ts FROM item_sources"
+            " WHERE guild=? AND item_id=? ORDER BY count DESC", (self.key, item_id))]
+        have = {(r["instance_id"], r["encounter_id"]) for r in out}
+        return out + [{**r, "count": 0, "last_ts": 0} for r in catalog.listed()
+                      if r["item"] == item_id and (r["instance"], r["encounter"]) not in have]
 
     def drops_of(self, instance_id: int) -> dict[str, list[dict]]:
-        """boss name -> items seen dropping there."""
+        """boss name -> items seen dropping there, then those only a public loot list names (count 0); bosses in raid order."""
         out: dict[str, list[dict]] = {}
+        bosses = [b["name"] for b in (catalog.instances().get(instance_id) or {}).get("bosses") or []]
         for r in self.db.a("SELECT item_id, encounter_name, count FROM item_sources WHERE guild=? AND instance_id=?"
                            " ORDER BY count DESC", (self.key, instance_id)):
             out.setdefault(r["encounter_name"] or "Trash", []).append(
                 {"item_id": r["item_id"], "name": catalog.name_of(r["item_id"]),
                  "quality": catalog.quality_of(r["item_id"]), "count": r["count"]})
-        return out
+        for r in catalog.listed():
+            rows = out.setdefault(r["encounter_name"] or "Trash", []) if r["instance"] == instance_id else None
+            if rows is not None and all(x["item_id"] != r["item"] for x in rows):
+                rows.append({"item_id": r["item"], "name": catalog.name_of(r["item"]), "quality": catalog.quality_of(r["item"]), "count": 0})
+        return dict(sorted(out.items(), key=lambda kv: (bosses.index(kv[0]) if kv[0] in bosses else 999, kv[0])))
 
     # ------------------------------------------------------------------ the feed
 

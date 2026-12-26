@@ -11,6 +11,7 @@ local data = AmazingHubItemSources
 AmazingHubItemSources = nil
 if not (AmazingHub.Client and AmazingHub.Client.game == "FOREVER" and type(data) == "table") then data = {} end
 I.instances, I.bosses, I.items = data.instances or {}, data.bosses or {}, data.items or {}
+I.names = data.names or {}   -- items with a source that are not in the catalogue (tokens, recipes)
 
 I.OTHER = "Other drops"
 I.UNSEEN = "Source not seen yet"
@@ -62,6 +63,7 @@ local function ownDrops()
 end
 
 -- The sources of an item, the one seen most often first: { inst, enc, count, last, exact, instName, bossName }.
+-- count 0: only a public loot list says so (shared/catalog/listed.json), nobody in the guild has seen it.
 function I.Sources(id)
     local out = {}
     for _, s in ipairs(I.items[id] or {}) do
@@ -71,7 +73,12 @@ function I.Sources(id)
     end
     for _, s in ipairs(ownDrops()[id] or {}) do
         local known
-        for _, o in ipairs(out) do if o.inst == s.inst and o.enc == s.enc then known = true end end
+        for n, o in ipairs(out) do
+            if o.inst == s.inst and o.enc == s.enc then
+                known = true
+                if o.count == 0 then out[n] = s end   -- the pack had it from a public list only
+            end
+        end
         if not known then out[#out + 1] = s end
     end
     table.sort(out, function(a, b)
@@ -104,7 +111,7 @@ function I.Facts(id)
             if it[1] == id and it[3] ~= "" then return { name = it[3], quality = it[2] } end
         end
     end
-    return { name = "Item " .. tostring(id) }
+    return { name = I.names[id] or "Item " .. tostring(id) }
 end
 
 local BIND = { [1] = "binds on pickup", [2] = "binds on equip" }
@@ -168,8 +175,9 @@ function I.Card(id)
     local drops = { "WHERE IT DROPS" }
     for i, s in ipairs(I.Sources(id)) do
         if i > 4 then break end
-        drops[#drops + 1] = string.format("%s: seen %s, last %s%s", I.Place(s), s.count == 1 and "once" or s.count .. " times",
-            day(s.last), s.exact and "" or " (estimated)")
+        drops[#drops + 1] = s.count == 0 and I.Place(s) .. ": listed, not seen by us yet"
+            or string.format("%s: seen %s, last %s%s", I.Place(s), s.count == 1 and "once" or s.count .. " times",
+                day(s.last), s.exact and "" or " (estimated)")
     end
     local ids, n = I.Crafted(id)
     if #drops == 1 and not ids then drops[2] = "Nobody in the guild has seen it drop yet." end
