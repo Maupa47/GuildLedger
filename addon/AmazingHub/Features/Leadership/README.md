@@ -8,7 +8,8 @@ tab of its own: it opens nowhere since C3).
 **Files, in load order**: the original hub's `MemberMarks.lua`, `NoteDates.lua`, `BanList.lua`, `Discipline.lua`,
 `ModAlerts.lua`, `ModFlood.lua`, `Newcomer.lua`, `GuildRules.lua`, `TrialTracker.lua`, `GuildManager.lua`,
 `ModPresets.lua`, `BulkActions.lua`, `AddonReminder.lua`, `WarnDialog.lua`, `UI/ModAlerts.lua`, `BulkPanel.lua`,
-`RemindPanel.lua`, `MarksPanel.lua`, `ManagementPanel.lua`; ours `PlayerSetup.lua`.
+`RemindPanel.lua`, `MarksPanel.lua`, `ManagementPanel.lua`, `SyncPanel.lua` (who has the addon and which version; until
+2026-12-26 Raids > Audit > Sync); ours `PlayerSetup.lua`.
 
 **Saved data** (in `AmazingHubDB`, per guild unless said): `banList`, `discipline`, `managementLog`, `modAlerts`,
 `modPresets`, `reminders`, `trials`.

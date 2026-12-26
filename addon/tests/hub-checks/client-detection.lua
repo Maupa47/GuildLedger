@@ -207,7 +207,6 @@ for _, case in ipairs(CLIENTS) do
   AmazingHub.State.startup.failed = {}
   dofile(ADDON .. "/Features/Raids/ConsumableChecker.lua")
   dofile(ADDON .. "/Features/Loot/WishlistSystem.lua")
-  dofile(ADDON .. "/Features/Raids/RaidTools.lua")
   -- Consumables: TBC's table on Anniversary, retail's checker without its list since cleanup C3; none on Forever.
   local cons = case.tbc or case.retail == true
   check((AmazingHub.ConsumableChecker ~= nil) == cons,
@@ -223,15 +222,6 @@ for _, case in ipairs(CLIENTS) do
     check((AmazingHub.Wishlist:GetItemInterest(RAID_ITEM) ~= nil) == case.tbc,
       "the TBC raid catalogue is " .. (case.tbc and "" or "not ") .. "seeded on " .. case.label)
   end
-  local cds = {}
-  for _, cd in ipairs(AmazingHub.RaidTools:ResolveCoverage(AmazingHub.RaidTools.COOLDOWNS, { SHAMAN = 1, HUNTER = 1, DRUID = 1 })) do
-    cds[cd.name] = cd.covered
-  end
-  check((cds["Bloodlust/Heroism"] ~= nil) == case.tbc and (cds["Misdirection"] ~= nil) == case.tbc,
-    "Bloodlust/Heroism and Misdirection are " .. (case.tbc and "" or "not ") .. "in Raid Tools on " .. case.label)
-  -- Retail has its own list, named by the client from the spell (issue #166): the battle rez is Rebirth.
-  local rez = case.retail and "Rebirth" or "Battle Rez"
-  check(cds[rez] == true and cds["Innervate"] == true, "generic raid cooldowns stay in Raid Tools on " .. case.label)
 end
 
 -- ── 4. The hub and the Settings list ────────────────────────────────────

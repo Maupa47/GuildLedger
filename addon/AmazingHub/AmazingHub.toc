@@ -116,7 +116,6 @@ Features\Journal\Journal.lua
 Data\ForeverDungeons.lua
 Features\Journal\DungeonLog.lua
 Features\Search\Search.lua
-Features\Raids\RaidTools.lua
 Features\Raids\ConsumableChecker.lua
 Features\Raids\SpecChecker.lua
 Features\Roster\GuildAnalytics.lua
@@ -159,11 +158,10 @@ Features\Leadership\RemindPanel.lua
 Features\Leadership\MarksPanel.lua
 Features\Raids\CorePanel.lua
 Features\Leadership\ManagementPanel.lua
-Features\Raids\AuditPanel.lua
+Features\Leadership\SyncPanel.lua
 Features\Loot\PointsPanel.lua
 Features\Loot\UI\LootCouncil.lua
 Features\Guild\CommunityPanel.lua
-Features\Raids\RaidToolsPanel.lua
 UI\Minimap.lua
 Features\Groups\UI\PugInspector.lua
 Features\Tour\Onboarding.lua

@@ -106,7 +106,7 @@ end
 
 ----------------------------------------------------------------------
 -- The readiness panel on WoW: Forever (issue #220): who sits where, and what a core has at the cap.
--- Business logic only: Features/Raids/AuditPanel.lua draws it.
+-- Business logic only. Its screen (Raids > Audit) went on 2026-12-26; the Now tab, Settings and the exports read it.
 ----------------------------------------------------------------------
 
 -- Each row's seats, { core, role, main }, one per core: a raider may be on several. A reserve is no

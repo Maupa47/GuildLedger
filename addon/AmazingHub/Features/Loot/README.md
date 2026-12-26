@@ -6,7 +6,8 @@ and the loot council vote run in a raid.
 
 **Files, in load order**: the original hub's `WishlistSystem.lua`, `SoftResSystem.lua`, `LootTracker.lua`,
 `LootRule.lua`, `LootMaster.lua`, `LootCouncil.lua`, `Points.lua`, `LootEquity.lua`, `LootWindow.lua`,
-`PointsPanel.lua`, `UI/LootCouncil.lua`; ours `WishImport.lua`, `LootPack.lua`, `LootScreens.lua`, `LootAlts.lua`, `PointsSync.lua`, `RaidDrops.lua`.
+`PointsPanel.lua`, `UI/LootCouncil.lua`; ours `WishImport.lua`, `LootPack.lua`, `LootScreens.lua`, `LootAlts.lua`, `PointsSync.lua`, `PracticeRoll.lua` (the tutorial's pretend roll:
+`LootMaster` calls `ask.practice` instead of sending an answer, `Features/Tour/`), `RaidDrops.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): the hub's loot functions (`Core.lua`, `LootRule.lua`,
 `LootMaster.lua`, `Points.lua`, `SoftResSystem.lua`, `WishlistSystem.lua`, `CoreManager.lua`, `LootWindow.lua`,
@@ -67,5 +68,9 @@ stay in the code (decision 5 of 2026-12-01).
   admin, 2026-12-15): from the loot window (`DropSeen.lua` calls `RaidDrops.FromWindow`) and the game's loot lines
   (`CHAT_MSG_LOOT`), one row per item. Shown in Loot > History > All drops and on Raid night's Loot page.
 
-**Checks**: Passed (2026-12-24): `docs/dev/archive/checks-done-2026.md` (ND; L1, L2, L3, L5, PS, LR; the raid evening L6). Open: L5-8 and RE-20 in Discord (`docs/dev/OPEN.md` section 3).
+- "Call /roll" in the loot table (`LootMaster:CallForRolls`; admin, 2026-12-26) only says the item and "/roll" to the raid
+  (raid warning from the leader or an assistant, else raid chat): it opens no roll. `/roll`s count only while a roll is open.
+- Shift + left click on an item in the roll popup and the loot table links it (`HandleModifiedItemClick`).
+
+**Checks**: Open: round TB in `docs/dev/checks/raids.md`. Passed (2026-12-24): `docs/dev/archive/checks-done-2026.md` (ND; L1, L2, L3, L5, PS, LR; the raid evening L6). Open: L5-8 and RE-20 in Discord (`docs/dev/OPEN.md` section 3).
 `SMOKE_TEST.md` steps 13 and 14. Tests: `addon/tests/test_hub_loot.py` (with `hub_loot_live.lua`), `test_hub_points_sync.py`.

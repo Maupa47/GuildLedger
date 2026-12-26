@@ -603,6 +603,8 @@ local function onboarding(opts)
   end
   function AmazingHub:IsOfficer() return false end
   AmazingHub.onboardingFrame = nil
+  popups.opened = nil
+  function AmazingHub.UI:OpenWindow(id) popups.opened = id return true end
   dofile(ADDON .. "/Features/Tour/Onboarding.lua")
   AmazingHub:ShowOnboarding()
   return AmazingHub.onboardingFrame
@@ -646,9 +648,10 @@ ob = onboarding({ db = {} })
 cardsShown = shownCards(ob)
 cardsShown[2].scripts.OnClick(cardsShown[2])
 cardsShown[1].scripts.OnClick(cardsShown[1])
-check(finish(ob) == "Finish", "picked back to the style on screen, the last button just finishes")
+check(finish(ob) == "Open my list", "picked back to the style on screen, the last button just finishes")
 ob.nextBtn.scripts.OnClick(ob.nextBtn)
 check(not popups.reloaded and AmazingHub.db.settings.onboarded == true, "and nothing reloads")
+check(popups.opened == "home", "it opens the Now page, where the Start here list is")
 
 -- A style applied in Settings with "Later" on its reload, then the welcome replayed: that style is the
 -- chosen card, and finishing reloads to it.
@@ -659,9 +662,6 @@ cardsShown = shownCards(ob)
 check(same(cardsShown[2].border, Cn.gold) and not same(cardsShown[1].border, Cn.gold),
   "a style saved but not reloaded yet is the chosen card")
 check(finish(ob) == "Finish and reload", "and finishing reloads to apply it")
-local sp = ob.settingsBtn.points[1]
-check(sp and sp[1] == "BOTTOMRIGHT" and sp[2] == ob.nextBtn and sp[3] == "BOTTOMLEFT",
-  "Open Settings sits beside the last button, so a longer Finish never covers it")
 
 -- Finished in combat: the game refuses a reload then (ADDON_ACTION_BLOCKED, seen in game). The wizard
 -- closes and says why, and the reload is offered, behind a click, the moment combat ends.
@@ -684,6 +684,6 @@ check(#popups == offered, "a saved style that is the one on screen by then offer
 
 ob = onboarding({ db = {}, noArt = true })
 check(ob.title.text == "Welcome to Amazing Hub" and not shownCards(ob)[1], "a client with one style has no style step")
-check(finish(ob) == "Finish", "and finishes without a reload")
+check(finish(ob) == "Open my list", "and finishes without a reload")
 
 print(("style: %d checks passed"):format(checks))

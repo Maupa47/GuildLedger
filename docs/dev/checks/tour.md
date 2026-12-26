@@ -1,0 +1,34 @@
+# In-game checks: the tutorial (Start here)
+
+How to use this file: do the steps in order, note under "Result" what differs. `/console scriptErrors 1` or BugSack, so that
+Lua errors are visible. When every check of a round has passed, the round moves whole to
+[archive/checks-done-2026.md](../archive/checks-done-2026.md); the list of all check files is
+[README.md](README.md). Check ids are not unique across files: name the round with the id.
+
+## Tour ST: the Start here list, the practice roll, the "?" (2026-12-26)
+
+Before: `.\tools\install.ps1 -Copy`, restart the game. No second player needed. ST-9 needs a character below level 58, ST-10 a
+group.
+
+| # | Do | Expect |
+|---|---|---|
+| ST-1 | `/amazing` | No tour starts. At the top of **Now** a card **START HERE**, at most four lines. What you have done has a green tick (signed up: "Get into a raid"); "Win your first item" is open, because nobody has practised yet |
+| ST-2 | Look at the tabs | A yellow **!** on **Loot**, and on the tab of every other open line; none on a tab without one |
+| ST-3 | Click **Practise** | The loot roll window opens with "Practice Sword", beside it a box "A boss dropped a sword". The window says: nothing is sent and no points change |
+| ST-4 | Click **Main spec** | Bramble 61, Oakley 97 and you with 84 are listed; the box says you win, because main spec goes first |
+| ST-5 | **Next**, then **Done** | "What it costs" names the guild's prices; then both windows are gone. On **Now** the line is ticked, or the whole card is gone if it was the last one. Your points in **Loot > Points** are unchanged |
+| ST-6 | On **Raids** click the **?** at the right end of the tabs | A card says what the page is for, with a button **Show me**. A click on another tab closes it |
+| ST-7 | Click **?** on Raids again, then **Show me** | A gold frame on the Raids tab, then on your sign-up; the box has a **Later** button and an **X**. The X ends it and nothing changed |
+| ST-8 | The **?** on every other tab, once | Each has its own text, nothing is cut off or lies over another text |
+| ST-9 | On a character below level 58: `/amazing` | "Find a crafter" instead of "Get into a raid"; its **Show me** leads to Crafts and ends when you open a recipe |
+| ST-10 | Start any lesson, then get into combat; after combat look again | The box is hidden in combat and back afterwards, no error |
+| ST-11 | `/amazing tour skip`, then `/amazing tour` | The card is gone; then it is back with what is not done |
+| ST-12 | **Settings > Profile > Getting started > Open the Start here list** | The Now page with the list |
+| ST-13 | Close the hub, type `/run AmazingHub:SetSetting("onboarded", false)`, then `/reload` | The welcome has two pages; its last button **Open my list** opens Now |
+| ST-14 | `/amazing`, make the window as narrow as it goes | The list keeps title and button; the **?** is still there and no tab lies under it |
+| ST-15 | BugSack | No new Lua error |
+
+Result: (pending)
+
+**Before the release**: three members who hardly know the hub try it while the admin watches and says nothing. Can each of
+them, without a question, sign up for a raid and say how a loot roll works? What they stumble on is fixed first.

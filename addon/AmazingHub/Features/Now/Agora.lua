@@ -131,7 +131,7 @@ function Agora:NeedsMe()
     if inGame and cal.MyRsvp and not cal:MyRsvp(raid) and raid.when - now() <= ANSWER_WITHIN then
         local title = raid.title or "?"   -- a member's or the site's text (#377)
         add(normal, string.format(L["You have not answered: %s"],
-            AmazingHub.SanitizeUserText and AmazingHub:SanitizeUserText(title) or title), "guild", "calendar", raid.when)
+            AmazingHub.SanitizeUserText and AmazingHub:SanitizeUserText(title) or title), "calendar", nil, raid.when)
     end
 
     if AmazingHub:IsOfficer() then
@@ -437,7 +437,7 @@ function AmazingHub:CreateNowPanel(panel, win)
     local openCal = UI:SetButtonVariant(UI:CreateButton(column, L["Open calendar"], 40, 26), "ghost")
     -- Its mono label and 4px either side (the sketch's "b g"): CreateButton grows only a label that spills.
     openCal:SetWidth(math.ceil(openCal.label:GetStringWidth() or 0) + 8)
-    openCal:SetScript("OnClick", function() UI:OpenWindow("guild", "calendar", raid and raid.when) end)
+    openCal:SetScript("OnClick", function() UI:OpenWindow("calendar", nil, raid and raid.when) end)
     panel.raidTitle, panel.raidName, panel.raidMeta = raidTitle, raidName, raidMeta
     panel.clock, panel.openCalendar = clock, openCal
 
@@ -506,7 +506,7 @@ function AmazingHub:CreateNowPanel(panel, win)
         tickClock()
         place(clock, y)
         y = y + lineH(clock, 40)
-        local cal = allowed("guild")
+        local cal = allowed("calendar")
         openCal:SetShown(cal)
         if cal then
             place(openCal, y + LINE_GAP + 2)

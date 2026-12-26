@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-24. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
+Last updated: 2026-12-26. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
 Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OPEN.md). Finished work:
 [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md).
 
@@ -33,6 +33,10 @@ bot then holds chat 60 s before posting.
    deployed (admin, said 2026-12-25). Round LW (`docs/dev/checks/discord.md`): LW-3 and LW-4 are open. The
    real week runs from 2026-12-25 06:29 to 2027-01-02 20:00; after that the admin decides on `/setup week end`.
 
+0b. **The new tutorial** (admin, 2026-12-26), part 1 built, not released: the Start here list, the practice roll, the "?" on
+   every page instead of the tour. Left: round ST (`docs/dev/checks/tour.md`), part 2 after the new sign-up and the
+   wishlist (OPEN.md, row Tutorial), three members try it before the release.
+
 1. **Officers:** update the pack to 0.15.0 (why: OPEN.md sections 11 to 13); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
 2. **The addon's in-game checks all passed** (admin, 2026-12-24: tested over several days, everything worked); the
    rounds are in `docs/dev/archive/checks-done-2026.md`. Still to note when it happens: the measurements in
@@ -63,6 +67,10 @@ bot then holds chat 60 s before posting.
    W6 passed. Step 3: the roster builder's planner knows raid hours and competitive or relaxed and proposes the game's week;
    left: `.\tools\deploy-web.ps1` and round W7 (`docs/dev/checks/web.md`). **0.14.0 is on CurseForge** (admin, said 2026-12-25);
    the GitHub release `v0.14.0` too (2026-12-25). Blizzard's answers are unmeasured until W8.
+
+8. **Fewer tabs and two loot helpers** (admin, 2026-12-26; built, not released): the raid screens right under Raids, Calendar
+   at the top, Sync under Leadership, Audit and Raid Tools gone; "Call /roll", Shift + click on loot. Left: round TB
+   (`docs/dev/checks/raids.md`).
 
 ## Known limits
 

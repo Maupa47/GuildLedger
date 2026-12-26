@@ -974,7 +974,7 @@ end
 
 ----------------------------------------------------------------------
 -- Where the time goes (issue #324): calls, milliseconds and bytes per label since login or the last
--- reset, for /amazing perf and Audit > Sync. A report of high CPU came with no logs, and nothing kept
+-- reset, for /amazing perf and Leadership > Sync. A report of high CPU came with no logs, and nothing kept
 -- how often the guild's traffic or the roster events arrive. Session only; two clock reads a call.
 ----------------------------------------------------------------------
 local Perf = {}

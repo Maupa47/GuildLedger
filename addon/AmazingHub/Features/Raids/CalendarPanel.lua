@@ -407,7 +407,7 @@ local function confirmEndSeries(e)
 end
 
 ----------------------------------------------------------------------
--- Build the calendar into a Guild-hub sub-panel; return its refresh fn.
+-- Build the calendar into a panel; return its refresh fn.
 ----------------------------------------------------------------------
 function AmazingHub:CreateCalendarSub(panel)
     local f = CreateFrame("Frame", nil, panel)
@@ -878,15 +878,30 @@ function AmazingHub:CreateCalendarSub(panel)
 
     -- Live-refresh while visible as synced events/RSVPs arrive.
     if AmazingHub.Calendar then
-        AmazingHub.Calendar.uiRefresh = function() if panel:IsShown() then f.Render() end end
+        AmazingHub.Calendar.uiRefresh = function() if panel:IsVisible() then f.Render() end end
     end
 
     return f.Render
 end
 
 ----------------------------------------------------------------------
--- Entry point (command): open the roster on the Guild hub's Calendar sub-tab.
+-- The Calendar tab of the window, with the margins of the other tabs. A deep link hands it a day.
+----------------------------------------------------------------------
+function AmazingHub:CreateCalendarPanel(parent)
+    local panel = CreateFrame("Frame", nil, parent)
+    panel:SetPoint("TOPLEFT", 10, 0)
+    panel:SetPoint("BOTTOMRIGHT", -10, 10)
+    local refresh = self:CreateCalendarSub(panel)
+    parent:SetScript("OnShow", function() AmazingHub:SafeCall(refresh) end)
+    parent.SelectSub = function(_, when)
+        if when ~= nil then AmazingHub:SafeCall(panel.ApplyFilter, when) end
+    end
+    parent.calendar = panel
+end
+
+----------------------------------------------------------------------
+-- Entry point (command)
 ----------------------------------------------------------------------
 function AmazingHub:ShowCalendar()
-    AmazingHub.UI:OpenWindow("guild", "calendar")
+    AmazingHub.UI:OpenWindow("calendar")
 end

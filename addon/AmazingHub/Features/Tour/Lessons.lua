@@ -79,11 +79,10 @@ local RAID = { id = "raid", steps = {
         at = { "below", "right", "above" } },
     { id = "signup", title = "Sign up", text = "Take your time: your roles, the raids you want, your nights.",
         hint = "Then press Save at the bottom.", later = true,
-        needs = "raids", tab = "raids", sub = "organisation",
+        needs = "raids", tab = "raids", sub = "mine",
         enter = function()
             local mine = signUp()
             signedBefore = mine and mine.at or 0
-            selectView("mine")
         end,
         target = function() local v = orgView("mine"); return v and v.frame end,
         done = function()
@@ -97,11 +96,8 @@ local ANSWER = { id = "answer", steps = {
     Tour.TabStep("raids", "Your raid is planned."),
     { id = "week", title = "This week", text = "Tell the raid lead if you come, so nobody waits for you.",
         hint = "Click I'll be there or Can't make it.", later = true,
-        needs = "raids", tab = "raids", sub = "organisation",
-        enter = function()
-            selectView("week")
-            answeredBefore = select(2, Lessons.MyRaids())
-        end,
+        needs = "raids", tab = "raids", sub = "week",
+        enter = function() answeredBefore = select(2, Lessons.MyRaids()) end,
         target = function() local v = orgView("week"); return v and v.frame end,
         done = function() return select(2, Lessons.MyRaids()) > (answeredBefore or 0) end,
         at = { "right", "left", "inside" }, corner = "BOTTOMRIGHT" },
@@ -128,7 +124,7 @@ end
 local ROLL = { id = "roll", steps = {
     { id = "drop", title = "A boss dropped a sword", text = "You can use it. Only you see this window.",
         hint = "Main spec, off spec or pass: click one.", free = true, later = true,
-        enter = function() practice().Open() end,
+        enter = function() practice().Close(); practice().Open() end,   -- Back starts it over
         target = popup, lost = gone,
         done = function() return practice().answer ~= nil end,
         at = { "right", "left", "below" } },
@@ -220,6 +216,8 @@ Lessons.PAGES = {
         "Search by name, class or rank." },
     raids = { "How you get into raids.", "My sign-up: your roles and your nights.",
         "The officers build the groups from the sign-ups.", "This week: your raid. Say if you come.", entry = "raid" },
+    calendar = { "The guild's events, month by month.", "Click a day to see its events and say if you come.",
+        "Your raid seats are in Raids, under This week." },
     loot = { "Your loot points and how items are given out.", "You earn points by raiding.", "Only the winner of an item pays points.",
         "Main spec goes first, then the higher roll.", entry = "roll" },
     recipes = { "Who in the guild can make what.", "Search an item, then click it to see its crafters.",

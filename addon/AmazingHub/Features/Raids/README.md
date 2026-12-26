@@ -1,14 +1,14 @@
 # Raids
 
-The Raids tab. Members sign up for the week's raids (Organisation > My sign-up); officers plan the week (pool, draft,
+The Raids tab. Members sign up for the week's raids (My sign-up); officers plan the week (pool, draft,
 the solver that fills the groups), publish it, run the raid night and close it. Also the hub's calendar and events,
-cores, raiders, attendance, readiness and raid tools, and a card on the screen when something about the raids needs you
+cores, raiders, attendance and readiness, and a card on the screen when something about the raids needs you
 (RaidNews).
 
 **Files, in load order**: the original hub's `CoreManager.lua`, `RaidTracker.lua`, `RaiderRoster.lua`, `GearAudit.lua`,
-`Readiness.lua`, `Resistances.lua`, `RaidPlan.lua`, `Calendar.lua`, `GameCalendar.lua`, `RaidTools.lua`,
+`Readiness.lua`, `Resistances.lua`, `RaidPlan.lua`, `Calendar.lua`, `GameCalendar.lua`,
 `ConsumableChecker.lua`, `SpecChecker.lua`, `RaidPlanPanel.lua`, `RaiderPanel.lua`, `CalendarPanel.lua`,
-`CorePanel.lua`, `AuditPanel.lua`, `RaidToolsPanel.lua`, `RaidHUD.lua`; ours `OrgSolver.lua`, `Org.lua`, `OrgFix.lua`, `OrgPool.lua`,
+`CorePanel.lua`, `RaidHUD.lua`; ours `OrgSolver.lua`, `Org.lua`, `OrgFix.lua`, `OrgPool.lua`,
 `OrgPlan.lua`, `OrgEdit.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgInbox.lua`, `OrgWeek.lua`, `NightLoot.lua`, `OrgNight.lua`, `OrgPanel.lua`, `RaidFixes.lua`,
 `RaidNews.lua`.
 
@@ -18,6 +18,11 @@ button) calls `Org.SyncNow`, `Calendar:GetUpcoming`
 with `OrgPlan.Upcoming`; `CompanionImport:CanInvite` asks `OrgNight.CanInvite` first. `RaidFixes`: `Core/Compat.lua`'s
 tooltip reads call `Readable`, `TradePartner` `WholeName`; `LootMaster`'s trade events hand over to `TradeShow` and
 `TradeAccepted`. Tests: `hub_raids_hooks.lua` (on the whole hub).
+
+**Tabs** (admin, 2026-12-26): My sign-up, This week, Planning, Draft and Raid night are the Raids tab's own sub-tabs, made in
+`Features/Roster/RosterFrame.lua` (`CreateRaidHubPanel`) from `OrgPanelFrame.viewList`; the old key `organisation` still
+opens the screen that showed last. The calendar is a tab of the window (`CreateCalendarPanel`). Audit and Raid Tools are
+gone; the readiness, enchant and spec modules stay, other screens read them. Tests: `test_hub_tabs.py`.
 
 **Saved data** (in `AmazingHubDB`, per guild unless said): `cores`, `raidTracker`, `raiders`, `calendar`,
 `attendancePenalties`, `raidLeaderRanks`, `consumableChecks`, and `org` (inside it: `signups`, `mine`, `receipts`,

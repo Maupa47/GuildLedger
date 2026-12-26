@@ -1,13 +1,9 @@
--- The core on retail (issue #184), run against the real Core/Compat.lua, Features/Raids/CoreManager.lua and
--- Features/Raids/RaidTools.lua under a stubbed retail client, and the same files as WoW: Forever and as TBC
--- Anniversary.
+-- The core on retail (issue #184), run against the real Core/Compat.lua and Features/Raids/CoreManager.lua under a
+-- stubbed retail client, and the same files as WoW: Forever and as TBC Anniversary.
 --
--- The core screen's raid-buff coverage was TBC's list and empty everywhere else, so retail showed no
--- buffs at all, while Raid Tools has Midnight's. And the role a member starts in came from the class
--- alone, while on retail the client names the role of the spec a member plays. This proves retail's
--- composition reads Raid Tools' table (one list, named by the client from the spell), that a scanned
--- spec sets the role a member starts in, melee or ranged by the spec, and that Forever and
--- Anniversary keep their lists and their class roles.
+-- The role a member starts in came from the class alone, while on retail the client names the role of the spec a
+-- member plays. This proves that a scanned spec sets the role a member starts in, melee or ranged by the spec, and
+-- that Forever and Anniversary keep their class roles and Anniversary its raid buffs.
 --
 --   luajit -e 'ADDON="."' ../tests/hub-checks/retail-core.lua
 --
@@ -46,9 +42,8 @@ local function load(game)
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Utils.lua")
   dofile(ADDON .. "/Features/Raids/CoreManager.lua")
-  dofile(ADDON .. "/Features/Raids/RaidTools.lua")
   AmazingHub.db = { cores = {}, members = {} }
-  return AmazingHub.CoreManager, AmazingHub.RaidTools
+  return AmazingHub.CoreManager
 end
 
 local function withCore(CM, members)
@@ -56,31 +51,15 @@ local function withCore(CM, members)
   return CM:GetComposition("Main")
 end
 
--- ── 1. Retail: the composition's buffs are Raid Tools' ─────────────────
-local CM, RT = load("retail")
+-- ── 1. Retail: the composition has no buff list ─────────────────
+local CM = load("retail")
 check(AmazingHub.Client.isRetail, "the stub is retail")
 local comp = withCore(CM, {
   ["Ana-Azralon"] = { class = "PRIEST", role = "healer" },
   ["Bo-Gallywix"] = { class = "MAGE", role = "rdps" },
   ["Cy-Azralon"]  = { class = "EVOKER", role = "rdps" },
 })
-check(#comp.buffStatus == #RT.BUFFS and #RT.BUFFS > 0, "retail lists every one of Raid Tools' buffs")
-local want = RT:ResolveCoverage(RT.BUFFS, RT:GetClassCounts({ { class = "PRIEST" }, { class = "MAGE" }, { class = "EVOKER" } }))
-for i, w in ipairs(want) do
-  local got = comp.buffStatus[i]
-  check(got and got.name == w.name and got.covered == w.covered,
-    "buff " .. i .. " is Raid Tools' own entry, in its order (" .. tostring(w.name) .. ")")
-end
-local byName = {}
-for _, b in ipairs(comp.buffStatus) do byName[b.name] = b end
-check(byName["spell:21562"] and byName["spell:21562"].covered, "Power Word: Fortitude is named by the client and covered by the priest")
-check(byName["spell:1459"] and byName["spell:1459"].covered, "Arcane Intellect is covered by the mage")
-check(byName["spell:364342"] and byName["spell:364342"].covered, "Blessing of the Bronze is covered by the evoker")
-check(byName["spell:6673"] and not byName["spell:6673"].covered, "Battle Shout is missing: no warrior")
-check(byName["spell:21562"].source == "PRIEST", "a buff still names the class that brings it")
-C_Spell = nil
-comp = withCore(CM, { ["Ana-Azralon"] = { class = "PRIEST" } })
-check(comp.buffStatus[1].name == "Power Word: Fortitude", "a spell the client cannot name falls back to Raid Tools' English")
+check(#comp.buffStatus == 0, "retail lists no raid buffs since Raid Tools went (2026-12-26)")
 
 -- ── 2. Retail: a scanned spec sets the role a member starts in ─────────
 local M = AmazingHub.db.members

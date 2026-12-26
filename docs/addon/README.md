@@ -62,13 +62,14 @@ A guild window with:
   recipe, or the plans. **Craft orders**: send one to everyone or to one crafter, who then also gets a whisper;
   each order says who brings the materials. For an enchant, *Ask them* whispers the enchanter.
 - **Bank**: the guild bank's contents from the last member with the hub who opened it.
-- **Guild**: calendar, activity, polls
+- **Calendar**: the month with raids, events, birthdays; a tab of its own
+- **Guild**: activity, bulletin, polls
 - **Ledger**: what GuildLedger is doing and the Discord link box
 - **Settings**: every section folds open and closed; *Chat messages* switches the pack's chat lines on (off by
   default: the pack stays quiet, only answers to your own commands and clicks show); *World map* has the map switches and the look of the guild
   members' dots: round or square, size, outline, a colour per class; *Chat → Guild chat* sets the tag others see
   in front of your guild chat lines ("My own tag": letters of your main's name, in their order); *Interface → UI scale* from 60 % to 140 %.
-- **Raids** (*Raids → Organisation*); the whole evening step by step: `RAID_GUIDE.md`:
+- **Raids**; the whole evening step by step: `RAID_GUIDE.md`:
   - *My sign-up*: your roles in order (a tank or healer with no second role is warned: fewer seats), the raids you want, how many nights a
     week, your week (click a day: Want, Can, Backup only, No) and single dates for the next six weeks, and from which hour to which hour you can raid (one window for all
     days, from 10:00 to 09:00; empty = the guild's time), and up to three members you would like to raid with (the more names,
@@ -90,8 +91,10 @@ A guild window with:
   search, the bank or *History*) for its card: where it drops, who crafts it, the bank's stock, who won it (click a name: who rolled what). The roll window lists everybody's answers and rolls
   as they come in. *History → All drops*: every green or better item your PC saw
   drop in a raid, per night, with who got it.
-- **Tour**: the first time you open the hub a guided tour leads you through the important places, ending on the raid
-  sign-up (about a minute; closing the hub pauses it); `/amazing tour` again.
+- **Start here**: the first card on the Now page, a short list of what you can do: get into a raid, practise a loot roll,
+  connect your Discord. Each line has a lesson of a few clicks and is ticked when you really did it; the x takes a line
+  off. A yellow ! marks the tabs it leads to. The **?** at the right end of the tabs explains the open page.
+  `/amazing tour` brings the list back, `/amazing tour skip` puts it away.
 
 Shift + click links items from any hub list (materials, wishlists, loot, search results). Every search field has
 an × to empty it. A hub window comes to the front when it opens or is clicked; a window closed while folded to

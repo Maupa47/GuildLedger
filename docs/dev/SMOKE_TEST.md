@@ -46,7 +46,7 @@ Errors recorded: 5 kinds
 | 8 | Empty the box, type `linen` | an entry under ITEMS | |good
 | 9 | Empty the box, type `widget` | under SETTINGS: "Widgets on the Now page: which, order, size". Click it: Settings opens on its page | |good
 | **Raid sign-up** (only on a character that **is already signed up** and with version 0.9.4 or newer; otherwise skip 10 to 12) | | | | good
-| 10 | Raids > **Organisation** > **My sign-up**. Under "Single dates", click the **last** date once, then **Save**. (This is your real sign-up: the last date is weeks away, and saving again keeps your place in "first come, first served".) | as an officer: "Saved. You are an officer: your sign-up is in your own list."; as a member a line that begins with "Saved." | | good
+| 10 | Raids > **My sign-up**. Under "Single dates", click the **last** date once, then **Save**. (This is your real sign-up: the last date is weeks away, and saving again keeps your place in "first come, first served".) | as an officer: "Saved. You are an officer: your sign-up is in your own list."; as a member a line that begins with "Saved." | | good
 | 11 | `/reload`, open the same page again | the date is still as you set it | | good
 | 12 | Click the same date until it looks as before, then **Save** | "Saved." again | | good
 | **Loot** | | | |good
@@ -56,8 +56,8 @@ Errors recorded: 5 kinds
 | 15 | Crafts: pick a profession, click a recipe | the recipe's materials are listed | | good
 | **Settings** | | | | good
 | 16 | Settings: open each page (Profile, Interface, Chat and alerts, Modules, Guild rules, Data and support), and on each page every folded heading | each page and each heading opens, no Lua error | | good
-| 17 | Settings > **Profile** > heading "Getting started" > **Start the guided tour** | a small box "Amazing Hub" and a gold frame around the window | |
-| 18 | Type `/amazing tour skip` | box and frame are gone | | good
+| 17 | Settings > **Profile** > heading "Getting started" > **Open the Start here list** | the Now page with the card START HERE (or a chat line that everything on it is done) | |
+| 18 | Type `/amazing tour skip` | the card is gone | | good
 | **The pack's own checks** | | | |
 | 19 | Type `/amazing selftest`. Write the numbers here → | in the chat: "SelfTest: ... passed, ... failed". The first run sets the standard: write down every line with FAIL or ERROR. Later runs must show no new FAIL or ERROR line (fewer passed is fine after a phase that removes something) | | Fail layout.scroll_child_follows_frame -- inital width 588 wnat 590 but all others good
 | 20 | Type `/amazing compat` | a window "Other addons: report ..." that says "Stepped back: nothing". Close it | |

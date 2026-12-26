@@ -571,7 +571,8 @@ local function lootTab(UI)
     elseif inUI and line:match("%.lua$") and not line:match("^Data\\") then uiFiles[#uiFiles + 1] = line:gsub("\\", "/") end
   end
   -- 96 with PointsSync, OrgFix and OrgEdit.lua (2026-12-16); 97 with OrgInbox.lua (2026-12-25).
-  check(#uiFiles == 97, "the files once in UI/ are all read: " .. #uiFiles)
+  -- 96 without Audit and Raid Tools (2026-12-26); 100 with the tutorial's four files (same day).
+  check(#uiFiles == 100, "the files once in UI/ are all read: " .. #uiFiles)
   for _, w in ipairs(WRITES) do
     for _, path in ipairs(uiFiles) do
       if path ~= w[2] and path ~= "Features/Loot/LootPack.lua" and path ~= "Features/Loot/LootScreens.lua" then   -- Amazing Hub: LootPack saves no setting; LootScreens draws the Rules tab in place of LootWindow
@@ -807,7 +808,8 @@ local function popup()
   function RandomRoll(a, b) rolled = a .. "-" .. b end
   LM:ShowRollPopup(LINK1, 30, 28770, nil)
   f = LM.rollPopup
-  check(#buttons(f, "MS") == 1 and #buttons(f, "OS") == 1 and #buttons(f, "Pass") == 1, "a loot master from before: MS, OS, Pass")
+  check(#buttons(f, "Main spec") == 1 and #buttons(f, "Off spec") == 1 and #buttons(f, "Pass") == 1,
+    "a loot master from before: main spec, off spec, Pass")
   check(f.ruleText.text:find("/roll", 1, true), "and the line says they are /roll")
   click(f, "OS")
   check(rolled == "1-99", "OS is /roll 1-99")

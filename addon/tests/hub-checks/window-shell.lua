@@ -472,7 +472,7 @@ local bindings = read("Bindings.xml")
 check(bindings:find('name="AMAZINGHUB_TOGGLE"', 1, true) and bindings:find('category="ADDONS"', 1, true)
   and bindings:find("AmazingHub:ToggleRoster()", 1, true), "the key binding, in the AddOns category, opens the window")
 check(read("Features/Now/Digest.lua"):find("AmazingHub:ToggleRoster()", 1, true)
-  and read("Features/Tour/Onboarding.lua"):find('OpenWindow("settings")', 1, true),
+  and read("Features/Tour/Onboarding.lua"):find('OpenWindow("home")', 1, true),
   "the digest and onboarding open the window through the same calls")
 
 do
@@ -1953,7 +1953,7 @@ do
     "UI:ToggleWindow(", "UI:CloseAllWindows(", "UI:IsWindowOpen(", "UI:RaiseWindow(", 'VisibleFeatures("hub")', "def.hub" }) do
     check(not all:find(stale, 1, true), "nothing refers to " .. stale)
   end
-  for _, p in ipairs({ "Features/Leadership/ManagementPanel.lua", "Features/Raids/AuditPanel.lua", "Features/Raids/RaidToolsPanel.lua", "Features/Guild/CommunityPanel.lua",
+  for _, p in ipairs({ "Features/Leadership/ManagementPanel.lua", "Features/Guild/CommunityPanel.lua",
     "UI/AlliancePanel.lua" }) do
     check(read(p):find("parent.SelectSub = selectSub", 1, true), p .. " exposes its sub-tabs")
   end
@@ -1964,11 +1964,9 @@ do
   -- Building these panels would pull in most of the addon; their bars are checked where they are made.
   for _, bars in ipairs({
     { "Features/Leadership/ManagementPanel.lua", "local TAB_H = 28", "    bar:SetSize(400, TAB_H)\n    UI:StyleSubTabBar(bar)\n", "UI:CreateTab(bar, t.label, TAB_MIN_W, true)" },
-    { "Features/Raids/AuditPanel.lua", "    bar:SetHeight(28)\n    UI:StyleSubTabBar(bar)\n", "UI:CreateTab(bar, t.label, 130, true)" },
-    { "Features/Raids/RaidToolsPanel.lua", "    bar:SetHeight(28)\n    UI:StyleSubTabBar(bar)\n", "UI:CreateTab(bar, t.label, 130, true)" },
     { "UI/AlliancePanel.lua", "    bar:SetSize(400, 28)\n    UI:StyleSubTabBar(bar)\n", "UI:CreateTab(bar, t.label, TAB_MIN_W, true)" },
     { "Features/Roster/RosterFrame.lua", "    bar:SetSize(300, 28)\n    UI:StyleSubTabBar(bar)\n", "UI:CreateTab(bar, t.label, 90, true)" },
-    { "Features/Roster/RosterFrame.lua", "subBar:SetHeight(SUB_H)", "    UI:StyleSubTabBar(subBar)\n", "UI:CreateTab(subBar, st.label, 110, true)" },
+    { "Features/Roster/RosterFrame.lua", "subBar:SetSize(400, SUB_H)", "    UI:StyleSubTabBar(subBar)\n", "UI:CreateTab(subBar, st.label, SUB_MIN_W, true)" },
   }) do
     local src = read(bars[1]):gsub("\r\n", "\n")
     local ok = true

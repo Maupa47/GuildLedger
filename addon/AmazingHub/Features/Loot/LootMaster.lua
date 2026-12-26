@@ -1155,6 +1155,22 @@ function LootMaster:DoNormalAnnounce(itemLink, _lootSlot, itemId, topEntry, prio
 end
 
 ----------------------------------------------------------------------
+-- "Call /roll" (admin, 2026-12-26): the item to the whole raid with a word on how to roll, for the players without the
+-- pack. It only talks: it opens no roll, and changes nothing about who wins or what is recorded. A raid warning from the
+-- leader or an assistant (the game takes one from nobody else), a raid line from anybody else.
+----------------------------------------------------------------------
+function LootMaster:CallForRolls(itemLink)
+    if not itemLink then return false end
+    if not IsInRaid() and not self.testMode then
+        AmazingHub:Print(L["You must be in a raid to announce loot."])
+        return false
+    end
+    self:SafeSendChat(("%s  -  want it? Type /roll (main spec) or /roll 99 (off spec)"):format(itemLink),
+        AmazingHub.Compat.IsLeaderOrAssist() and "RAID_WARNING" or "RAID")
+    return true
+end
+
+----------------------------------------------------------------------
 -- The raid warning that opens a roll. With the answers every guild had (MS and OS by a roll) it is the
 -- line of before, by loot system. With answers of the guild's own (issue #334) it names the /roll of
 -- the first two when they ask for one, and says that the rest, and any bid, go by the AmazingHub window.
@@ -3022,6 +3038,29 @@ end
 -- they stand in the rule (their reserve, their places on the lists, the rule's counters and, where it
 -- spends points, the balance and what entering costs), then the rule's buttons and one line naming
 -- the rule. The buttons are BuildAnswerControls', as before; this lays the rest out above them.
+-- Over an item's name `fs`: its tooltip, and Shift + left click puts its link into the open chat box (admin, 2026-12-26).
+local function shiftLinks(link)
+    if not (link and IsShiftKeyDown and IsShiftKeyDown()) then return false end
+    if HandleModifiedItemClick then HandleModifiedItemClick(link) end
+    return true
+end
+local function itemHit(parent, fs, linkOf)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetPoint("TOPLEFT", fs, "TOPLEFT", 0, 2)
+    b:SetPoint("BOTTOMRIGHT", fs, "BOTTOMRIGHT", 0, -2)
+    b:SetScript("OnClick", function() shiftLinks(linkOf()) end)
+    b:SetScript("OnEnter", function(self)
+        local link = linkOf()
+        if not link then return end
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+        GameTooltip:SetHyperlink(link)
+        GameTooltip:AddLine("Shift + click: link it in chat", 0.6, 0.6, 0.6)
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return b
+end
+
 local POPUP_W   = 380
 local POPUP_PAD = 14
 local POPUP_FOOT = 36   -- 30 until 0.15.0: the rule's text takes two lines and touched the buttons; the rule's line and the timer under the buttons
@@ -3063,6 +3102,7 @@ function LootMaster:ShowRollPopup(itemLink, duration, itemId, ask)
     itemText:SetWidth(POPUP_W - POPUP_PAD * 2)
     itemText:SetJustifyH("LEFT")
     f.itemText = itemText
+    f.itemHit = itemHit(f, itemText, function() return itemLink end)
     y = y + 18
     local what = self:ItemLine(itemLink)
     if what ~= "" then
@@ -3492,16 +3532,14 @@ function LootMaster:BuildLootTable()
     mine[1]:SetPoint("RIGHT", mine[2], "LEFT", -4, 0)
     mineLabel:SetPoint("RIGHT", mine[1], "LEFT", -6, 0)
     f.itemText:SetPoint("RIGHT", mineLabel, "LEFT", -8, 0)
+    f.itemHit = itemHit(right, f.itemText, function() return f.selected and f.selected.link end)
     f.strip, f.forBox, f.forAnswer, f.forBid, f.mine, f.forEnter = strip, forBox, forAnswer, forBid, mine, forEnter
     f.mineLabel = mineLabel
 
-    -- The window is never narrower than the strip (the bid's box included, and the translation's
+    -- The window is never narrower than the strip or the buttons under the list (the bid's box included, and the translation's
     -- longer label and button): below that, its controls ran into each other.
     local stripW = forLabel:GetStringWidth() + 6 + forBox:GetWidth() + 6 + forAnswer:GetWidth()
         + 6 + forBid:GetWidth() + 6 + forEnter:GetWidth()
-    local minW = math.max(TABLE_MIN_W, math.ceil(stripW) + TABLE_PAD * 2 + TABLE_LIST_W + 14)
-    if f.SetResizeBounds then f:SetResizeBounds(minW, TABLE_MIN_H) elseif f.SetMinResize then f:SetMinResize(minW, TABLE_MIN_H) end
-    if f:GetWidth() < minW then f:SetWidth(minW) end
 
     -- The candidates.
     -- The shared header row: no fill, a 1px rule under it, ending where the rows end (#371).
@@ -3532,24 +3570,44 @@ function LootMaster:BuildLootTable()
     f.status:SetPoint("RIGHT", right, "RIGHT", 0, 0)
     f.status:SetJustifyH("LEFT")
 
-    -- Award · End now (or Open roll) · Disenchant · Cancel.
+    -- Award · End now (or Open roll) · Disenchant · Cancel · Call /roll.
     local awardBtn = UI:CreateButton(right, L["Award"], 150, 26)
     UI:SetButtonVariant(awardBtn, "primary")
     awardBtn:SetPoint("BOTTOMLEFT", 0, 0)
-    local endBtn = UI:CreateButton(right, L["End now"], 100, 26)
+    local endBtn = UI:CreateButton(right, L["End now"], 90, 26)
     endBtn:SetPoint("LEFT", awardBtn, "RIGHT", 6, 0)
     endBtn:SetScript("OnClick", function()
         LootMaster:EndRolling(true)    -- a click: the winner line goes out on Forever too (#63)
         LootMaster:RefreshRollFrame()
     end)
-    local openBtn = UI:CreateButton(right, L["Open Roll"], 100, 26)
+    local openBtn = UI:CreateButton(right, L["Open Roll"], 90, 26)
     openBtn:SetPoint("LEFT", awardBtn, "RIGHT", 6, 0)
-    local deBtn = UI:CreateButton(right, L["Disenchant"], 100, 26)
+    local deBtn = UI:CreateButton(right, L["Disenchant"], 90, 26)
     deBtn:SetPoint("LEFT", endBtn, "RIGHT", 6, 0)
-    local cancelBtn = UI:CreateButton(right, L["Cancel"], 80, 26)
+    local cancelBtn = UI:CreateButton(right, L["Cancel"], 70, 26)
     UI:SetButtonVariant(cancelBtn, "danger")
     cancelBtn:SetPoint("LEFT", deBtn, "RIGHT", 6, 0)
-    f.awardBtn, f.endBtn, f.openBtn, f.deBtn, f.cancelBtn = awardBtn, endBtn, openBtn, deBtn, cancelBtn
+    local callBtn = UI:CreateButton(right, "Call /roll", 90, 26)
+    callBtn:SetPoint("LEFT", cancelBtn, "RIGHT", 6, 0)
+    f.awardBtn, f.endBtn, f.openBtn, f.deBtn, f.cancelBtn, f.callBtn = awardBtn, endBtn, openBtn, deBtn, cancelBtn, callBtn
+    local footW = awardBtn:GetWidth() + math.max(endBtn:GetWidth(), openBtn:GetWidth()) + deBtn:GetWidth()
+        + cancelBtn:GetWidth() + callBtn:GetWidth() + 4 * 6
+    local minW = math.max(TABLE_MIN_W, math.ceil(math.max(stripW, footW)) + TABLE_PAD * 2 + TABLE_LIST_W + 14)
+    if f.SetResizeBounds then f:SetResizeBounds(minW, TABLE_MIN_H) elseif f.SetMinResize then f:SetMinResize(minW, TABLE_MIN_H) end
+    if f:GetWidth() < minW then f:SetWidth(minW) end
+
+    callBtn:SetScript("OnClick", function()
+        if f.selected and LootMaster:CallForRolls(f.selected.link) then
+            f.status:SetText("The raid was asked to /roll.")
+        end
+    end)
+    callBtn:SetScript("OnEnter", function(btn)
+        GameTooltip:SetOwner(btn, "ANCHOR_TOP")
+        GameTooltip:SetText("Call /roll", 1, 1, 1)
+        GameTooltip:AddLine("Shows the item to the whole raid and asks for /roll. Open Roll first, so that the addon counts the rolls.", 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+    end)
+    callBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     awardBtn:SetScript("OnClick", function()
         local item, who = f.selected, f.chosen
@@ -3699,6 +3757,7 @@ function LootMaster:RefreshRollFrame()
             row.state:SetPoint("BOTTOMLEFT", 6, 4)
             row.state:SetPoint("RIGHT", row, "RIGHT", -6, 0)
             row:SetScript("OnClick", function(self)
+                if shiftLinks(self.item.link) then return end
                 f.selected, f.picked = self.item, nil
                 LootMaster:RefreshRollFrame()
             end)
@@ -3926,6 +3985,7 @@ function LootMaster:RefreshRollFrame()
     if rolling then f.endBtn:Enable() else f.endBtn:Disable() end
     if item and not ours and isML then f.openBtn:Enable() else f.openBtn:Disable() end
     if item and isML then f.deBtn:Enable() else f.deBtn:Disable() end
+    if item and (isML or AmazingHub:IsOfficer()) then f.callBtn:Enable() else f.callBtn:Disable() end
     if ours then f.cancelBtn:Enable() else f.cancelBtn:Disable() end
     if self:LastAward() then f.undoBtn:Enable() else f.undoBtn:Disable() end
     self:UpdateRollTimer()
