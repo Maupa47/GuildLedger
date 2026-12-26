@@ -945,7 +945,8 @@ local function holder(plan, raidId, key)
 end
 
 -- An answer is kept when its sender holds the seat in the plan this client has, and it is newer.
-local function takeAnswer(week, raidId, key, a, t)
+-- `y` = why they cannot (OrgRecord.lua, Record.WHY), when they said it.
+local function takeAnswer(week, raidId, key, a, t, y)
     local plan = Plan.Published(week)
     if not holder(plan, raidId, key) then return false end
     if (a ~= "yes" and a ~= "no") or type(t) ~= "number" then return false end
@@ -953,8 +954,8 @@ local function takeAnswer(week, raidId, key, a, t)
     ans[raidId] = ans[raidId] or {}
     local held = ans[raidId][key]
     if held and held.t >= t then return false end
-    ans[raidId][key] = { a = a, t = t }
-    record("Answer", raidId, key, a, t)
+    ans[raidId][key] = { a = a, t = t, y = a == "no" and type(y) == "string" and #y == 1 and y or nil }
+    record("Answer", raidId, key, a, t, y)
     return true
 end
 Plan.TakeAnswer = takeAnswer
@@ -1013,8 +1014,8 @@ local function onPlan(env, sender)
             if type(byKey) == "table" then
                 for key, a in pairs(byKey) do
                     -- the record also takes the answer of somebody whose seat went to a backup
-                    if type(a) == "table" then record("Answer", raidId, AmazingHub:LocalMemberKey(key), a.a, a.t) end
-                    if type(a) == "table" then takeAnswer(v.week, raidId, AmazingHub:LocalMemberKey(key), a.a, a.t) end
+                    if type(a) == "table" then record("Answer", raidId, AmazingHub:LocalMemberKey(key), a.a, a.t, a.y) end
+                    if type(a) == "table" then takeAnswer(v.week, raidId, AmazingHub:LocalMemberKey(key), a.a, a.t, a.y) end
                 end
             end
         end
@@ -1026,21 +1027,24 @@ local function onAnswer(env, sender)
     local d = env.data
     if type(d) ~= "table" or type(d.w) ~= "number" or type(d.id) ~= "string" then return end
     local key = AmazingHub:LocalMemberKey(sender)
-    if takeAnswer(d.w, d.id, key, d.a, d.t) and Org.OnChanged then pcall(Org.OnChanged) end
+    if takeAnswer(d.w, d.id, key, d.a, d.t, d.y) and Org.OnChanged then pcall(Org.OnChanged) end
 end
 
 -- A seated member: "I'll be there" / "Can't make it". Also the calendar's own answer for the raid's event.
-function Plan.Answer(week, raidId, yes)
+-- `why`: the reason for a "no" said before, one letter; the calendar has the "no" already.
+function Plan.Answer(week, raidId, yes, why)
     local key = Org.MyKey()
     local plan = Plan.Published(week)
     local seat = holder(plan, raidId, key)
     if not seat then return nil, "You hold no seat in that raid." end
     local a, t = yes and "yes" or "no", serverNow()
-    takeAnswer(week, raidId, key, a, t)
-    publish("answer", { w = week, id = raidId, a = a, t = t }, "NORMAL")
+    local held = (Plan.Answers(week)[raidId] or {})[key]
+    if why and held then t = math.max(t, held.t + 1) end   -- a click in the same second is still the newer answer
+    takeAnswer(week, raidId, key, a, t, why)
+    publish("answer", { w = week, id = raidId, a = a, t = t, y = why }, "NORMAL")
     local o, Cal = db(), AmazingHub.Calendar
     local ev = o and o.events[raidId]
-    if Cal and Cal.Rsvp and ev then pcall(Cal.Rsvp, Cal, ev, a, Org.ROLE_KEYS[seat.r]) end
+    if Cal and Cal.Rsvp and ev and not why then pcall(Cal.Rsvp, Cal, ev, a, Org.ROLE_KEYS[seat.r]) end
     if Org.OnChanged then pcall(Org.OnChanged) end
     -- a guest's answer goes out soon (Features/Roster/Guest.lua; cleanup C4b, it wrapped this before)
     local G = AmazingHub.Guest

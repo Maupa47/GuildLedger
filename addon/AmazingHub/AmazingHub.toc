@@ -203,6 +203,7 @@ Features\Raids\OrgFix.lua
 Features\Raids\OrgPool.lua
 Features\Raids\OrgPlan.lua
 Features\Raids\OrgRecord.lua
+Features\Raids\OrgStrikes.lua
 Features\Raids\OrgEdit.lua
 Features\Raids\OrgPlanning.lua
 Features\Raids\OrgDraft.lua
@@ -241,3 +242,4 @@ Features\Roster\Names.lua
 Features\Raids\RaidNews.lua
 Features\Raids\OrgRemind.lua
 Features\Leadership\PlayerSetup.lua
+Features\Leadership\DataPanel.lua

@@ -104,6 +104,27 @@ Only the website changed. The admin's words: "your last entries" under the point
 
 Result: (pending)
 
+## Round W10: the officers' Data page (2026-12-26) — run after `git pull`, the bot deploy and `.\tools\deploy-web.ps1`
+
+Raiders and raid nights stay empty until an officer with the next pack version was in a raid and the companion ran.
+
+| # | Do | Expect |
+|---|---|---|
+| W98 | the website > **Officers** > **Data** | downloads on top; below them the raiders and raid nights, the same numbers as in game |
+| W99 | press **Points** and **Raids** under "Download as a spreadsheet", open both in Excel | columns split, dates readable, names with their special letters right |
+
+Result: (pending)
+
+## Round W11: strikes in the roster builder (2026-12-26)
+
+| ID | Do | Expect |
+|---|---|---|
+| W100 | Roster builder, open the weights | a slider "Reliable" at 8 |
+| W101 | tap a raider who has strikes on Officers > Data | the bar below names them ("4 strikes") |
+| W102 | **Propose**, then again with "Reliable" at 0 | with 8 raiders with strikes get the last seats, with 0 the earlier sign-up does |
+
+Result: (pending)
+
 ## Round SW: the sign-up in steps, one for all characters (2026-12-26) — run after `git pull` and `.\tools\deploy-web.ps1`
 
 Deploy it together with the pack that has rounds SU and AL (`raids.md`): otherwise website and game propose different weeks.

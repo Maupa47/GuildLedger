@@ -9,7 +9,7 @@ cores, raiders, attendance and readiness, and a card on the screen when somethin
 `Readiness.lua`, `Resistances.lua`, `RaidPlan.lua`, `Calendar.lua`, `GameCalendar.lua`,
 `ConsumableChecker.lua`, `SpecChecker.lua`, `RaidPlanPanel.lua`, `RaiderPanel.lua`, `CalendarPanel.lua`,
 `CorePanel.lua`, `RaidHUD.lua`; ours `OrgSolver.lua`, `OrgSeats.lua` (its last steps: who signed up first, second seats), `Org.lua`, `OrgAlts.lua` (one sign-up for all characters of a player), `OrgFix.lua`, `OrgPool.lua`,
-`OrgPlan.lua`, `OrgRecord.lua`, `OrgEdit.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgInbox.lua`, `OrgWeek.lua`, `NightLoot.lua`, `OrgNight.lua`, `OrgForm.lua`,
+`OrgPlan.lua`, `OrgRecord.lua`, `OrgStrikes.lua`, `OrgEdit.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgInbox.lua`, `OrgWeek.lua`, `NightLoot.lua`, `OrgNight.lua`, `OrgForm.lua`,
 `OrgSteps.lua`, `OrgPanel.lua`, `RaidFixes.lua`, `RaidNews.lua`, `OrgRemind.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): `DataCollector:GetBroadcastData` ends with `Org.Broadcasting`,
@@ -41,6 +41,12 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
 - Every raid night is recorded without a click (`OrgRecord.lua`; admin, 2026-12-26): seats, answers and who was in the group, on
   officers' clients only; facts are stored, `Record.Result` says what they mean. `OrgPlan.lua` tells it of plans and answers,
   `RaidTracker.lua` of who is there (`Seen`) and of a raid's end (`Ended`). Close the night stays as it was.
+  Who was paid for a boss was there too (`Record.FromPoints`).
+- What declines and no-shows cost (`OrgStrikes.lua`; admin, 2026-12-26: "Both ends"): worked out when read, stored nowhere, shown
+  in Leadership > Data. In the roster (`w_reliable`, 0 to 50, 8 by default, 0 = off): ten strikes take the whole weight off a seat's
+  worth, and on the finished week strikes come before the sign-up's time (`before` in `OrgSolver.lua`): sat out and none, then
+  the fewer, then sat out, then the earlier. A seat is never left empty for it. Only the officer's draft names the reason. The website does the same in `web/amazing_web/reliability.py`: change both,
+  and `addon/tests/strikes_cases.json`.
 - A member's sign-up travels with their member data and is stored under the sender's key (`Org.Storing`; the key is
   built from the sender's name), so nothing in it can name another character. Officers pass copies among themselves
   (`relay`, sent only by officers); a copy replaces a held sign-up only when it is newer (`Org.Store`, `Org.Newer`).

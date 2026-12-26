@@ -95,6 +95,29 @@ check(res.raids[1].gid == 0 and m.DpsA == nil and m.DpsG == "D", "kept out of th
 res = S.Solve({ players = list, pins = { seats = { { id = "DpsG", size = 10, gid = 0, role = "T" } } } })
 check(seatsOf(res.raids[1]).DpsG ~= "T", "a pin to a role the raider did not name is ignored")
 
+-- 6b. Declines and no-shows (admin, 2026-12-26): the last seat goes to whoever has fewer strikes, before the earlier
+-- sign-up and before "sat out last week"; a clean raider who sat out still comes first; an empty seat still goes to anybody.
+do
+  local function last(a, b)   -- eleven for a 10: two mages alike but for a and b; who is seated?
+    local l = ten()
+    for i, p in ipairs(l) do p.signed = 100 + i end
+    l[10] = P("MageA", "Mage", { "D" }, nil, a)
+    l[11] = P("MageB", "Mage", { "D" }, nil, b)
+    local s = seatsOf(S.Solve({ players = l, seed = 1 }).raids[1])
+    check((s.MageA == nil) ~= (s.MageB == nil), "one of the two is seated")
+    return s.MageA and "A" or "B"
+  end
+  check(last({ signed = 200 }, { signed = 300 }) == "A", "no strikes: the earlier sign-up")
+  check(last({ signed = 200, strikes = 3 }, { signed = 300 }) == "B", "strikes: the later sign-up without any")
+  check(last({ signed = 200, strikes = 4 }, { signed = 300, strikes = 1 }) == "B", "the fewer strikes")
+  check(last({ signed = 200, strikes = 4, satout = true }, { signed = 300 }) == "B", "sat out, but with strikes: no turn first")
+  check(last({ signed = 200 }, { signed = 300, satout = true }) == "B", "sat out without strikes: first")
+  local l = ten()
+  for _, p in ipairs(l) do p.strikes = 60 end
+  local all = S.Solve({ players = l }).raids[1]
+  check(all and #all.seats == 10, "nobody else signed up: everybody with strikes still raids")
+end
+
 -- 7. Keep groups with one member gone.
 local last = { [10] = { { gid = 0, night = 1, members = {} } } }
 for _, p in ipairs(ten()) do
@@ -180,7 +203,7 @@ local calls, steps2 = 0, 0
 local function timeUp() calls = calls + 1; return calls % 5 == 0 end
 while not run:Step(timeUp) do steps2 = steps2 + 1 end
 check(steps2 > 30 and key(run:Result()) == a1, "paused solves give the same week: " .. steps2 .. " steps")
-check(S.Solve({ players = list, seed = 42 }).value >= S.SolvePlain({ players = list }).value, "best of tries is at least the plain solve")
+check(S.Solve({ players = list, seed = 42 }).value >= S.Solve({ players = list, tries = 0 }).value, "best of tries is at least the plain solve")
 check(S.pyround(2.5) == 2 and S.pyround(3.5) == 4 and S.pyround(2.6) == 3, "Python's rounding")
 
 -- First come, first served: one damage dealer too many.
@@ -295,7 +318,7 @@ do
   local l = twenty()
   for _, p in ipairs(l) do if p.id == "XDpsA" or p.id == "XDpsB" then p.ilvl = 100 end end
   local pins = { seats = { { id = "XDpsA", size = 10, gid = 0, role = "D" }, { id = "XDpsB", size = 10, gid = 0, role = "D" } } }
-  local res = S.SolvePlain({ players = l, pins = pins, seed = 2 })
+  local res = S.Solve({ players = l, pins = pins, seed = 2, tries = 0 })
   local where = {}
   for _, r in ipairs(res.raids) do for _, s in ipairs(r.seats) do where[s.id] = r.gid end end
   check(where.XDpsA == 0 and where.XDpsB == 0, "both pinned raiders stay in group 1: " .. tostring(where.XDpsA) .. "/" .. tostring(where.XDpsB))

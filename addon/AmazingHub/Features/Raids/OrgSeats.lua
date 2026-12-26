@@ -10,10 +10,14 @@ local seat_score, classesWithout = P.seat_score, P.classesWithout
 
 -- First come, first served (admin, 2026-12-08; not in the prototype, idle for players without `signed`). On the
 -- finished week, somebody without a seat takes the same role's seat from whoever comes after them: those who sat
--- out last week first (decision 15), then by the time of the sign-up. Never from a lead, a pinned raider or, in
+-- out last week first (decision 15), then by the time of the sign-up. With the weight "reliable" on, strikes come before
+-- both (admin, 2026-12-26): sat out and none, then the fewer, then as before. Never from a lead, a pinned raider or, in
 -- keep groups, a member of last week's group; never when a 10 would fall under six classes.
 local function before(a, b)
     if not a.signed or not b.signed then return false end
+    local x, y = a.satout and a.strikes == 0, b.satout and b.strikes == 0
+    if x ~= y then return x end
+    if a.strikes ~= b.strikes then return a.strikes < b.strikes end
     if a.satout ~= b.satout then return a.satout end
     return a.signed < b.signed
 end

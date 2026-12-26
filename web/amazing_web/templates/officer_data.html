@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+{% if detail %}
+<div class="page-head"><h1>{{ heading }}</h1><span class="grow"></span><a class="btn" href="/officer/data">{{ icon('left') }}All data</a></div>
+{% if one and not night %}<p class="soft">{{ one.strikes }} strikes. Each raid shows what it added or took away. Excuse somebody or correct a raid in game: Leadership &gt; Data.</p>
+{% else %}<p class="soft">{{ detail[0].rec.st|when('f') }}</p>{% endif %}
+<section class="card flush"><div class="tbl-wrap"><table class="tbl"><thead><tr>{% if one and not night %}<th>When</th><th>Raid</th>{% else %}<th>Raider</th>{% endif %}<th>Result</th><th class="n">Strikes</th></tr></thead><tbody>
+{% for e in detail %}<tr>{% if one and not night %}<td class="dim nowrap">{{ e.rec.st|when('s') }}</td>{% endif %}<td>{{ e.name }}</td>
+  <td><span class="chip {{ {'noshow': 'bad', 'declined': 'warn', 'came': 'ok'}.get(e.what, '') }}">{{ e.words }}</span></td><td class="n">{% if e.cost %}{{ '%+.1f'|format(e.cost) }}{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% else %}
+<div class="page-head"><h1>Data</h1><span class="grow"></span><a class="btn" href="/officer">{{ icon('left') }}Officers</a></div>
+<section class="card"><h2>Download as a spreadsheet</h2><p class="soft">Opens in Excel. Everything the officers' PCs uploaded, not only what this page shows.</p>
+  <div class="row">{% for k, text in sheets.items() %}<a class="btn sm" href="/officer/data/{{ k }}.csv" download>{{ icon('download', 's') }}{{ text }}</a>{% endfor %}</div></section>
+<section class="card flush" style="margin-top:16px"><h2 style="padding:14px 16px 0">Raiders</h2><p class="soft" style="padding:0 16px">Alts count for their main. Strikes: a no-show 4; a decline 3 right after publishing or in the last 12 hours, down to 1 in between; more often costs more; each raid attended takes 1 away; 8 weeks. The roster builder seats raiders with strikes later; its slider "Reliable" says how much, 0 = off.</p>
+{% if raiders %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Raider</th><th class="n">Strikes</th><th class="n">Seats</th><th class="n">Came</th><th class="n hide-s">Late</th><th class="n">Declined</th><th class="n">No-show</th><th class="n hide-s">Excused</th><th class="hide-s">Last raid</th></tr></thead><tbody>
+{% for p in raiders %}<tr><td><a class="cc c-{{ p.cls }}" href="?who={{ p.key|urlencode }}">{{ p.name }}</a></td><td class="n"><b>{{ p.strikes }}</b></td><td class="n">{{ p.seats }}</td><td class="n">{{ p.came }}</td><td class="n hide-s">{{ p.late }}</td><td class="n">{{ p.declined }}</td><td class="n">{{ p.noshow }}</td><td class="n hide-s">{{ p.excused }}</td><td class="dim nowrap hide-s">{{ p.last|when('d') }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ m.empty('sword', 'No raid night on record yet', "Raid nights appear after a raid, once an officer's companion uploads them.") }}{% endif %}</section>
+{% if nights %}<section class="card flush" style="margin-top:16px"><h2 style="padding:14px 16px 0">Raid nights</h2>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>When</th><th>Raid</th><th class="n">Came</th><th class="n hide-s">Without a seat</th><th class="n hide-s">Late</th><th class="n">Declined</th><th class="n">No-show</th></tr></thead><tbody>
+{% for r in nights %}<tr><td class="nowrap">{{ r.st|when('s') }}</td><td><a href="?night={{ r.id|urlencode }}">{{ r.name }}</a> <small class="dim">{{ r.size }}{% if r.note %}, {{ r.note }}{% endif %}</small></td><td class="n">{{ r.came }}</td><td class="n hide-s">{{ r.extra }}</td><td class="n hide-s">{{ r.late }}</td><td class="n">{{ r.declined }}</td><td class="n">{{ '' if r.note else r.noshow }}</td></tr>{% endfor %}
+</tbody></table></div></section>{% endif %}
+{% endif %}
+{% endblock %}

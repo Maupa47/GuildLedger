@@ -67,13 +67,17 @@ def _guild(seed: int, n: int, twinks: int = 0):
                 del recs[gone], signups[mkey(gone)]
     owner = {mkey(k): mkey(v) for k, v in links.items()}
     sat_out = {f"{x}-Realm": {"10": "no seat in your roles"} for x in rng.sample(names, n // 5)}
+    strikes = {f"{x}-Realm": rng.choice([1, 2.5, 4, 13.5]) for x in rng.sample(names, n // 5)}
+    strikes = {f"{links.get(k[:-6], k[:-6])}-Realm": v for k, v in strikes.items()}      # a player's, not a character's
+    by_player = {mkey(k): {"strikes": v} for k, v in strikes.items()}
     plans = {NEXT - 1: {"plan": {"raids": [], "reasons": sat_out}}}
     web = SimpleNamespace(key="g", index=index, signups=alts.merge(signups, lambda k: owner.get(k, k), lambda k: index[k]["name"], index.__contains__),
                           owner=lambda k: owner.get(k, k), plan=plans.get, name=lambda k: index[k]["name"],
+                          strikes=lambda now: by_player,
                           db=SimpleNamespace(a1=lambda *a: None))
     leads = {f"{index[k]['name']}-Realm": True for k, su in web.signups.items() if su["rec"].get("l")}    # everybody who offered counts here
     game = ({f"{k}-Realm": r for k, r in recs.items()}, roster, leads,
-            {k: True for k in sat_out}, NEXT, NOW, {f"{k}-Realm": f"{v}-Realm" for k, v in links.items()})
+            {k: True for k in sat_out}, NEXT, NOW, strikes, {f"{k}-Realm": f"{v}-Realm" for k, v in links.items()})
     return web, game
 
 

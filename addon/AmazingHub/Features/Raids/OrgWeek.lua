@@ -121,6 +121,17 @@ function AmazingHub:CreateOrgWeek(frame)
                         Plan.Answer(week, raid.id, false); note = "Your seat is open now; the raid lead sees the backups."; refresh()
                     end, a == "no")
                     y = y + 30
+                    if a == "no" then   -- why, if they like (admin's plan of 2026-12-26): one click, officers see it
+                        y = y + line("Why not? One click helps the officers plan (optional):", LEFT, y, 740, GREY, 11) + 4
+                        for i, w in ipairs({ { "u", "Something came up" }, { "s", "My sign-up was wrong" }, { "o", "Another reason" } }) do
+                            button(w[2], LEFT + (i - 1) * 166, y, 160, function()
+                                Plan.Answer(week, raid.id, false, w[1])
+                                note = w[1] == "s" and "Thank you. Please correct it under My sign-up." or "Thank you."
+                                refresh()
+                            end, s.answer.y == w[1])
+                        end
+                        y = y + 30
+                    end
                 end
                 for _, s in ipairs(mine.others) do
                     y = y + line(string.format("With %s: %s on %s, as %s. Log in with %s to answer.", s.other, raidTitle(s.raid),

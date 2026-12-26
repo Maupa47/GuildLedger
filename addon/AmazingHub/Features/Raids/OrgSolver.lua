@@ -29,6 +29,7 @@ S.WEIGHTS = {
     can = 3,              -- seated on a day marked "can"
     role = { 4, 2, 0 },   -- first, second, third choice of role
     satout = 8,           -- sat out last week: placed first
+    reliable = 8,         -- taken off for ten strikes or more, less for fewer; 0 = off (admin, 2026-12-26)
     buddy = 5,            -- everybody they "would like to raid with" is in the group; one of two names: half of it
     class_missing = 20,   -- a new class while a 10 has fewer than CLASS_CUT classes
     class_extra = 3,      -- a new class above six
@@ -40,6 +41,7 @@ S.WEIGHTS = {
     style = 0,            -- competitive ("C") or relaxed ("R") players together (admin, 2026-12-16; the hub's setting: 6)
 }
 S.MIN_FILL = { [40] = 0.6, [20] = 0.9, [10] = 0.9 }   -- decision 10
+S.STRIKES = 10   -- more strikes than this take no more off
 S.TRIES, S.JITTER, S.SEAT_LEVEL = 30, 4, 60
 
 S.REASONS = {
@@ -94,6 +96,7 @@ local function makePlayer(src, me)
         satout = src.satout and true or false, buddies = src.buddies or { src.buddy }, level = tonumber(src.level),
         signed = tonumber(src.signed), placed = {}, out = {}, me = me,
         prio = (src.prio == 2 or src.prio == 3) and src.prio or 1,
+        strikes = tonumber(src.strikes) or 0,
         style = (src.style == "C" or src.style == "R") and src.style or nil,
     }
     for _, r in ipairs(src.roles or {}) do
@@ -215,13 +218,15 @@ function S.prioScore(W, p)
     local P = W.prio or S.WEIGHTS.prio
     return P[p.prio] - P[1]
 end
+-- What a player's strikes take off (OrgStrikes.lua): in proportion, up to S.STRIKES.
+local function unreliable(W, p) return (W.reliable or 0) * math.min(p.strikes, S.STRIKES) / S.STRIKES end
 
 local function seat_score(ctx, p, role, r, scarce)
     local W = ctx.W
     local s = (p.avail[r.night] == "W") and W.want or W.can
     s = s + W.role[indexOf(p.roles, role)]
     if p.satout then s = s + W.satout end
-    s = s + S.prioScore(W, p)
+    s = s + S.prioScore(W, p) - unreliable(W, p)
     if not r.classes[p.cls] then
         if r.size == 10 then
             s = s + ((r.nclasses < r.ctx.classCut) and W.class_missing or W.class_extra)
@@ -508,9 +513,10 @@ local function plan_value(ctx, plan)
             v = v + (W.style or 0) * (n.C + n.R > 0 and (n.C - n.R) ^ 2 / (n.C + n.R) / size or 0)
             for _, m in ipairs(r.members) do
                 local p, role = m[1], m[2]
-                v = v + ((p.avail[r.night] == "W") and W.want or W.can) + W.role[indexOf(p.roles, role)]
-                if p.satout then v = v + W.satout end
-                v = v + S.prioScore(W, p)
+                local x = ((p.avail[r.night] == "W") and W.want or W.can) + W.role[indexOf(p.roles, role)]
+                if p.satout then x = x + W.satout end
+                -- a seat with somebody unreliable, or on a character they like less, is still worth more than an empty one
+                v = v + math.max(math.min(x, 1), x + S.prioScore(W, p) - unreliable(W, p))
             end
         end
     end
@@ -717,11 +723,6 @@ local function result(ctx, plan, value)
     return { raids = raids, reasons = reasons, backups = backups, value = value, mode = ctx.mode }
 end
 
-local function solveOnce(ctx)
-    if ctx.mode == "keep" then return solve_repair(ctx) end
-    return solve(ctx)
-end
-
 -- Runs the tries one at a time: run:Step() does one solve and returns true when all are done.
 -- run:Step(timeUp) also pauses inside a solve whenever timeUp() returns true, and goes on at the next Step: the
 -- game passes a clock check so no frame does more than its share (O1-2: one solve of 150 raiders took 113 ms in
@@ -735,7 +736,7 @@ function S.Start(input)
     local co = coroutine.create(function()
         while run.done < run.total do
             ctx.jitter = (run.done > 0) and ctx.jitterOf or nil
-            local plan = solveOnce(ctx)
+            local plan = ((ctx.mode == "keep") and solve_repair or solve)(ctx)
             local v = plan_value(ctx, plan)
             if run.best == nil or v > run.bestValue then
                 run.best, run.bestValue, run.bestSnap = plan, v, snapshot(ctx.players)
@@ -770,14 +771,6 @@ function S.Solve(input)
     local run = S.Start(input)
     while not run:Step() do end
     return run:Result()
-end
-
--- The plain solve only (no tries): what tools/roster-sim/solver.py's solve() gives, for the tests.
-function S.SolvePlain(input)
-    local copy = {}
-    for k, v in pairs(input) do copy[k] = v end
-    copy.tries = 0
-    return S.Solve(copy)
 end
 
 return S

@@ -30,6 +30,7 @@ Org.DEFAULTS = {
     w_tank_missing = 40,    -- an empty tank seat (admin, 2026-12-09: tanks first)
     w_prio1 = 6, w_prio2 = 3, w_prio3 = 0,   -- first choice, also good, only if needed (admin, 2026-12-26)
     w_style = 6,            -- competitive or relaxed players together (admin, 2026-12-16)
+    w_reliable = 8,         -- taken off for ten strikes: declines and no-shows (admin, 2026-12-26); 0 = off
     classCut = 5,           -- a 10 wants this many classes
     tries = 30,
     second10 = false, second20 = false, second40 = false,   -- a second night per size (decision 20), off
@@ -43,7 +44,7 @@ Org.CFG_RANGE = {
     t40min = { 1, 40 }, t40max = { 1, 40 }, h40 = { 1, 40 }, fill10 = { 10, 100 }, fill20 = { 10, 100 }, fill40 = { 10, 100 },
     w_want = { -50, 50 }, w_can = { -50, 50 }, w_role1 = { -50, 50 }, w_role2 = { -50, 50 }, w_role3 = { -50, 50 },
     w_satout = { -50, 50 }, w_buddy = { -50, 50 }, w_class_missing = { -50, 50 }, w_class_extra = { -50, 50 },
-    w_scarce = { -50, 50 }, w_seat_missing = { -50, 50 }, w_tank_missing = { -100, 100 }, w_style = { -50, 50 },
+    w_scarce = { -50, 50 }, w_seat_missing = { -50, 50 }, w_tank_missing = { -100, 100 }, w_style = { -50, 50 }, w_reliable = { 0, 50 },
     w_prio1 = { -50, 50 }, w_prio2 = { -50, 50 }, w_prio3 = { -50, 50 }, classCut = { 1, 9 },
     tries = { 0, 100 },
 }
