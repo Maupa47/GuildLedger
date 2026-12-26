@@ -18,6 +18,16 @@ def slot_name(slot) -> str:
     return SLOTS.get(str(slot), str(slot or "").replace("INVTYPE_", "").replace("_", " ").replace("-", " ").capitalize())
 
 
+def _entries(g, rows: list[dict]) -> list[dict]:
+    """Points entries with the character they were written for: its name as the game spells it and its class colour.
+    (Admin, 2026-12-26: the list showed the boss only. All characters of a player share one balance, so the name says
+    which one was there.)"""
+    for p in rows:
+        m = g.index.get(p["member"]) or {}
+        p["who"], p["cls"] = p["name"] or m.get("name") or p["member"], m.get("cls", "")
+    return rows
+
+
 @page("/loot", level=GUEST)
 def points(c: Ctx):
     g = c.guild
@@ -27,7 +37,9 @@ def points(c: Ctx):
         rows = [mine] if mine else []
     for r in rows:
         r["raids"] = g.attendance.get(r["member"], 0)
-    return c.render("loot.html", title="Points", rows=rows, mine=mine, log=g.points_log(c.member, 15) if c.member else [],
+    return c.render("loot.html", title="Points", rows=rows, mine=mine,
+                    log=_entries(g, g.points_log(c.member, 15)) if c.member else [],
+                    guild_log=_entries(g, g.points_log(None, 30)) if c.level >= OFFICER else [],
                     top=max((r["current"] or 0 for r in rows), default=0))
 
 
