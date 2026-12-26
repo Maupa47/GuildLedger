@@ -10,9 +10,10 @@ the round with the id. The 15-minute round after every change is [../SMOKE_TEST.
 |---|---|
 | [collection.md](collection.md) | loot outside the game (D0 to D8), easy collector setup (E1 to E8) |
 | [discord.md](discord.md) | community round 0.7.0 (C0 to C18), sign-up 2 F0, sign-up round 2 (S0 to S20), DR the bot's raid posts |
-| [web.md](web.md) | the guild website: W1 first deploy (W11, W17, W19 left), W7 the roster builder with hours and style (W80 to W85), W8 the website behind the Discord sign-in (W86 to W95) |
+| [raids.md](raids.md) | TB fewer tabs, "Call /roll", Shift + click on loot (TB-1 to TB-11); SU the sign-up in steps (SU-1 to SU-14) |
+| [web.md](web.md) | the guild website: W1 first deploy (W11, W17, W19 left), W7 the roster builder with hours and style (W80 to W85), W8 the website behind the Discord sign-in (W86 to W95), W9 the points entries with names (W96, W97) |
 
-The hub's files (hub, now, compat, raids, loot, roster, crafts) have no open round: all their rounds passed on
+The hub's other files (hub, now, compat, loot, roster, crafts) have no open round: all their earlier rounds passed on
 2026-12-24 (admin: tested the addon over several days, everything worked) and are in the archive. The few rows of
 those rounds that need the bot or Discord are listed in `docs/dev/OPEN.md` section 3.
 

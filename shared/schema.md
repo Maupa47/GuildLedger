@@ -373,6 +373,9 @@ seat in that size already); without it an older client shows the raid as any oth
 `second`/`of` raid as before (`id` = first night's id + "-2").
 **Officers' settings** (`cfg`): `w_style` (0.13.0; -50 to 50, 6 by default; 0 = off): how strongly Propose puts players of the
 same style together. An older client drops it; without it the default counts.
+`remindDays` (after 0.15.0, admin 2026-12-26; 0 to 30, 2 by default; 0 = off): days after a sign-up was last confirmed until the player's hub
+asks again. It sends nothing by itself; "still right" is an own Save (one member broadcast, one receipt), so with 2 days up to 110
+raiders cost at most about 55 extra saves a day, inside the budgets of `org` and `seen` (section 5b).
 
 **Sign-up format** (`org.signups[key].rec`, docs/dev/archive/organisation-instructions.md 8 A): `v` (1), `at`, `ok`, `r`
 (roles "THD" in order), `l`, `e` (true: reserve lead), `s` (raids 1/2/4 added), `n`, `w` (7 states from the reset day), `d` (dates), `b`, `off`,

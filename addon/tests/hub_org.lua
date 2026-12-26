@@ -28,7 +28,7 @@ end
 
 local timers, published, broadcasts, roles = {}, {}, 0, nil
 local officer = false
-local features = { raids = { subs = { "sessions", "raiders", "cores", "audit", "raidtools" } } }
+local features = { raids = { subs = { "sessions", "raiders", "cores" } } }
 local handlers = {}
 AmazingHub = {
   db = { profile = {}, members = {} },
@@ -77,11 +77,11 @@ dofile(ADDON .. "/Features/Raids/Org.lua")
 local Org = AmazingHub.Org
 check(Org, "Org loaded")
 
--- Wiring: the domain, member actions, handler; Organisation first, Cores and Raiders gone.
+-- Wiring: the domain, member actions, handler; its five screens first, Cores and Raiders gone.
 check(AmazingHub.SyncService.OFFICER_DOMAINS.org == true, "org is an officer domain")
 check(AmazingHub.SyncService.MEMBER_ACTIONS.org.answer and AmazingHub.SyncService.MEMBER_ACTIONS.org.want, "member actions")
 check(handlers.org == Org.OnSync, "handler registered")
-check(table.concat(features.raids.subs, ",") == "organisation,audit,raidtools", "subs: " .. table.concat(features.raids.subs, ","))
+check(table.concat(features.raids.subs, ",") == "mine,week,planning,draft,night", "subs: " .. table.concat(features.raids.subs, ","))
 local hidden = AmazingHub.RaidSubsHidden()
 check(hidden.cores and hidden.raiders and hidden.signup and hidden.sessions, "hidden sub-tabs")
 local eRec = { v = 1, at = 1796900000, r = "D", s = 1, n = 1, w = "WNNNNNN", e = true }

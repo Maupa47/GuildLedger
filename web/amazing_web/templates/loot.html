@@ -13,6 +13,8 @@
     <li><b>10</b> points per boss, <b>20</b> per raid night.</li><li>Start <b>30</b>, at most <b>90</b>, lowest <b>-30</b> (guests 0).</li>
     <li>Every item costs <b>30</b> (off spec <b>20</b>).</li><li>Main spec before off spec, then the <b>higher roll</b>; points decide only between equal rolls.</li>
     <li>All your characters share one balance.</li></ul></section>
-  {% if log %}<section class="card"><h2>Your last entries</h2><ul class="list">{% for p in log %}<li><span class="grow">{{ p.reason or p.kind }}<br><small class="dim">{{ p.ts_utc|when('s') }}</small></span><b class="{{ 'st-W' if p.delta > 0 else 'st-N' }}">{{ '%+g'|format(p.delta) }}</b></li>{% endfor %}</ul></section>{% endif %}
+  {% macro entries(rows) %}<ul class="list">{% for p in rows %}<li><span class="grow">{{ m.who(p.who, p.cls) }} <span class="soft">{{ p.reason or p.kind }}</span><br><small class="dim">{{ p.ts_utc|when('s') }}</small></span><b class="{{ 'st-W' if p.delta > 0 else 'st-N' if p.delta < 0 else 'dim' }}">{{ '%+g'|format(p.delta) }}</b></li>{% endfor %}</ul>{% endmacro %}
+  {% if log %}<section class="card" id="mine"><h2>Your last entries</h2>{{ entries(log) }}</section>{% endif %}
+  {% if guild_log %}<section class="card" id="everybody"><h2>Last entries of the guild</h2><p class="soft">Officers see this list: who got or spent points, newest first.</p>{{ entries(guild_log) }}</section>{% endif %}
 </div></div>
 {% endblock %}

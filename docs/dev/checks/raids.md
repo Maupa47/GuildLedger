@@ -5,4 +5,49 @@ Lua errors are visible. When every check of a round has passed, the round moves 
 [archive/checks-done-2026.md](../archive/checks-done-2026.md); the list of all check files is
 [README.md](README.md). Check ids are not unique across files: name the round with the id.
 
-No open round (all passed 2026-12-24; they are in the archive).
+Earlier rounds all passed on 2026-12-24; they are in the archive.
+
+## Raids TB: fewer tabs, "Call /roll" and Shift + click on loot (2026-12-26)
+
+Before: `.\tools\install.ps1 -Copy`, restart the game, `/console scriptErrors 1` or BugSack. TB-6 to TB-9 need a raid
+group; two people are enough (make the group a raid).
+
+| # | Do | Expect |
+|---|---|---|
+| TB-1 | `/amazing`, look at the tabs | **Calendar** stands between Raids and Loot |
+| TB-2 | Click **Raids** | One row of sub-tabs: My sign-up, This week, Planning, Draft, Raid night. No Organisation, Audit or Raid Tools |
+| TB-3 | Click each of the five | Each opens the screen it opened before; your sign-up is unchanged |
+| TB-4 | Click **Calendar**, then **Guild** | The month as before; Guild opens on Activity and has no Calendar |
+| TB-5 | Click **Leadership > Sync**, then **Sync now** | The list who has the addon and which version |
+| TB-6 | In a raid as leader or assistant: as master looter, Alt + click an item in your bags (the loot table opens) and press **Call /roll** | One raid warning with the item, "want it? Type /roll (main spec) or /roll 99 (off spec)" |
+| TB-7 | The other player types `/roll` while the roll is open | The roll appears in the loot table as before |
+| TB-8 | In the roll popup: open a chat box (Enter), then Shift + left click the item's name | The item's link is in the chat box. Pointing at the name shows its tooltip |
+| TB-9 | The same on an item in the loot table's left list | The link is in the chat box; the selected item does not change |
+| TB-10 | A member who is no officer opens Raids | My sign-up and This week only; no Leadership tab |
+| TB-11 | BugSack | No new Lua error |
+
+Result: (pending)
+
+## Raids SU: the sign-up in steps and the reminder (2026-12-26)
+
+Before: `.\tools\install.ps1 -Copy`, restart the game, `/console scriptErrors 1` or BugSack. SU-1 to SU-6 need a character of
+level 58 or more that is **not** signed up (or press **Withdraw** first; that gives up its place in the order of sign-ups, so use an alt).
+
+| # | Do | Expect |
+|---|---|---|
+| SU-1 | `/amazing` > **Raids** > **My sign-up** | "What do you play?" with three roles; six steps on top; **Next** is grey and a yellow line says what is missing |
+| SU-2 | Click a role, then an answer under "Would you lead a raid?", then **Next** | Step 2, "Which raids, and how often?"; step 1 on top is green |
+| SU-3 | Pick a raid and a number of nights, **Next** | "Your usual week": no day has an answer; the four columns say what they mean |
+| SU-4 | Answer all seven days, one click each | The line counts down ("3 days still need an answer."), then **Next** is red and works |
+| SU-5 | On "Is anything different ...": click a date, pick **No** | A small menu opens at the date; afterwards the date is marked. **Next** works |
+| SU-6 | **Next** past the group page, read "Is this right?", **Sign up** | The page shows your answers in words; then the overview "Your raid sign-up" with the calendar |
+| SU-7 | In the overview click a date, pick another answer, then **Undo**; again, then **Save** | "Not saved yet." beside the buttons; Undo takes it back; Save keeps it |
+| SU-8 | Press **Change** beside "Raids", change the nights, **Save** | Only that page opens; you are back at the overview with the new number |
+| SU-9 | On a character that was signed up before the update: open **My sign-up** | The overview with your old answers and a yellow line asking you to go through the steps once; **Go through all steps** has them filled in |
+| SU-10 | Pull the window as narrow as it goes and look at steps 3 and 4 and the overview; the same in the other look (Settings > Interface) | Nothing is cut off or on top of each other |
+| SU-11 | On a level 60 character whose sign-up was confirmed more than two days ago: log in and wait up to a minute | "Can you still raid on these days?" with seven days. No line in chat |
+| SU-12 | Click a day in it, pick an answer, **Save**; `/reload` and wait a minute | The window closes; My sign-up shows the change; the window does not come back |
+| SU-13 | As an officer: **Raids > Planning**, **Edit** beside a member, **Cancel** | The one-page form as before; back at the list, nothing changed |
+| SU-14 | BugSack | No new Lua error |
+
+Result: (pending)

@@ -14,8 +14,8 @@ Post this in Discord:
 > **How raiding works**
 > Install or update **Amazing Forever Guild Pack** (CurseForge), then type `/amazing` in game.
 >
-> **1. Sign up** (once; from level 58, seated at 60): **Raids > Organisation > My sign-up**. Click your roles in order (tanks and healers: a second role gets you a seat more often), the raids you want, how many nights, your days, from which hour to which hour you can raid, up to three members you would like to raid with, and whether you like it competitive or relaxed. **Save**. Raids last 3 hours; each raid starts when most of its members can come. Sign up early: when there are too many, whoever signed up first gets the seat.
-> **2. Look at your week**: **Raids > Organisation > This week**. Press **I'll be there** or **Can't make it**. Every Thursday the Raid News card asks whether your sign-up is still right: **Still right**, or **Open** to change it.
+> **1. Sign up** (once; from level 58, seated at 60): **Raids > My sign-up**. Six short steps: your roles in order (tanks and healers: a second role gets you a seat more often) and whether you would lead; the raids and how many nights; your usual week; dates that differ; competitive or relaxed and up to three members you would like to raid with; a last look, then **Sign up**. **Want** and **Can**: you can get a seat that day. **Backup**: only if somebody drops out. **No**: never. Raids last 3 hours; each raid starts when most of its members can come. Sign up early: when there are too many, whoever signed up first gets the seat.
+> **2. Look at your week**: **Raids > This week**. Press **I'll be there** or **Can't make it**. Every two days a small window shows your next raid days: **Yes, still right**, or click a day to change it.
 > **3. Be online** before the start, and not in another group. You get an invite.
 >
 > **Loot**
@@ -39,7 +39,7 @@ bosses pay points only when the leader is an officer, and only an officer's loot
 2. **Loot > Points > Alts**: confirm the raiding alts, if the button shows a number.
 3. **Loot > Rules**, at the bottom: the guild's **Disenchanters** and **Bank characters** (one list for all officers).
    An item goes to the first of them who is in the raid; with no disenchanter in the raid nothing is given.
-4. **Raids > Organisation > Raid night**: press **Start raid** (or **Invite**). Each click does one step: invite, make
+4. **Raids > Raid night**: press **Start raid** (or **Invite**). Each click does one step: invite, make
    a raid, invite the rest, arrange the groups. The lines below say who is missing.
 5. Set the game's loot method to **Master Looter**.
 
@@ -57,7 +57,7 @@ Wrong person: **Undo last award** (bottom left) gives the points back. Get the i
 
 ### After the raid
 
-1. While the raiders are still in the group: **Raids > Organisation > Raid night > Close the night**.
+1. While the raiders are still in the group: **Raids > Raid night > Close the night**.
 2. Everybody leaves the instance. A short while later each raider has 20 points for the night (**Loot > Points**).
    Raiders who stood by: type the name under *Who*, reason **Standby**, **Award**.
 3. A collector types `/reload`, with the companion running: Discord and the archive get the evening.
@@ -66,7 +66,7 @@ Wrong person: **Undo last award** (bottom left) gives the points back. Get the i
 
 A raid week starts on Wednesday. Normally the next week is published on Friday evening.
 
-1. **Raids > Organisation > Planning**: pick the week. The gold line says what limits the raids. **Approve lead** for
+1. **Raids > Planning**: pick the week. The gold line says what limits the raids. **Approve lead** for
    whoever may lead. In Draft, **No raids on** closes a night for that week (press it before Propose). Under the raids, Draft lists who has no raid at all that week (with the reason), and who has no 10 or no 20 and can look for a group. Accepted guests are listed too, marked [guest], so those left over can form a group together. Without one, a reserve lead leads; without that, the raid is planned with no lead yet (in red). **Accept guest** for players outside the guild.
    In the list of sign-ups, **Edit** beside a name corrects a member's sign-up, **Remove** takes them off it. They see who did
    it; what they save afterwards counts. Somebody removed stays in a plan you already published until you change it.

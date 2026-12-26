@@ -179,15 +179,16 @@ end
 
 -- Places inside the tabs, with the words people use for them (0.9.0): { label, tab, sub, words }.
 S.PLACES = {
-    { "Raid sign-up", "raids", "organisation", "raid signup sign up roster nights availability organisation" },
-    { "This week's raids", "raids", "organisation", "raid plan week my raids seat backup" },
+    { "Raid sign-up", "raids", "mine", "raid signup sign up roster nights availability organisation" },
+    { "This week's raids", "raids", "week", "raid plan week my raids seat backup" },
     { "Loot rules", "loot", "rule", "loot rules dkp points price main spec off spec" },
     { "Points (DKP)", "loot", "accounts", "points dkp standings balance award charge" },
     { "Loot history", "loot", "history", "loot history items won" },
     { "Loot items: where they drop", "loot", "items", "loot items drops boss raid dungeon database where drop" },
     { "Craft orders", "recipes", nil, "craft order crafting enchant profession recipe crafter" },
     { "Guild bank", "bank", nil, "guild bank gold items ledger" },
-    { "Guild calendar", "guild", "calendar", "calendar events dates" },
+    { "Guild calendar", "calendar", nil, "calendar events dates" },
+    { "Who has the addon (Sync)", "management", "sync", "sync addon version outdated last seen performance" },
     { "Member list", "roster", nil, "roster members list players" },
     { "Discord link (Ledger)", "ledger", nil, "discord link code ledger" },
     { "Join our Discord (invitation)", "home", "discord", "discord join invite invitation server voice",

@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-24. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
+Last updated: 2026-12-26. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
 Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OPEN.md). Finished work:
 [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md).
 
@@ -63,6 +63,12 @@ bot then holds chat 60 s before posting.
    W6 passed. Step 3: the roster builder's planner knows raid hours and competitive or relaxed and proposes the game's week;
    left: `.\tools\deploy-web.ps1` and round W7 (`docs/dev/checks/web.md`). **0.14.0 is on CurseForge** (admin, said 2026-12-25);
    the GitHub release `v0.14.0` too (2026-12-25). Blizzard's answers are unmeasured until W8.
+
+8. **Fewer tabs and two loot helpers** (admin, 2026-12-26; built, not released): the raid screens right under Raids, Calendar
+   at the top, Sync under Leadership, Audit and Raid Tools gone; "Call /roll", Shift + click on loot. Left: round TB
+   (`docs/dev/checks/raids.md`).
+9. **The raid sign-up in steps** (admin, 2026-12-26): part 1 is built, not released (six steps, overview with the calendar,
+   reminder every two days). Left: round SU (`docs/dev/checks/raids.md`), then alts with a priority, then the website.
 
 ## Known limits
 

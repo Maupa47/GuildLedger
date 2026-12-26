@@ -194,7 +194,7 @@ function CommSystem:SyncCounters()
              topReason = top, topCount = topN, senders = st.senders }
 end
 
--- How a drop reason reads to the player (Audit > Sync).
+-- How a drop reason reads to the player (Leadership > Sync).
 CommSystem.DROP_REASON_TEXT = {
     decode = L["could not decode"], decompress = L["could not decompress"], chunks = L["chunks lost"],
     rejected = L["missing name or class"], stale = L["older than stored"],
@@ -910,7 +910,7 @@ end
 
 ----------------------------------------------------------------------
 -- Sync health: who is running Amazing Hub, who is on an outdated version,
--- and when each member last synced data. Drives the Audit > Sync view.
+-- and when each member last synced data. Drives the Leadership > Sync view.
 -- Returns (rows, withAddonCount, outdatedCount). Each row:
 -- { name, key, class, online, hasAddon, version, outdated, lastUpdate }
 ----------------------------------------------------------------------

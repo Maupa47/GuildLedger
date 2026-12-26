@@ -173,11 +173,6 @@ local function src(path)
   f:close()
   return s
 end
-local audit = src("Features/Raids/AuditPanel.lua")
-check(audit:find("local hasAttune, hasCons = AmazingHub.AttunementTracker ~= nil, AmazingHub.ConsumableChecker ~= nil", 1, true)
-  and audit:find("if hasAttune then\n?%s*targetBtn = UI:CreateButton") and audit:find('if hasAttune then hcol(L["ATTUNE"]', 1, true)
-  and audit:find('if hasCons then hcol(L["CONSUMES"]', 1, true),
-  "readiness offers a raid target and the attunement and consumables columns only with their modules")
 local fp = src("UI/FeaturePanels.lua")
 -- The guild's penalties are Settings > Guild rules since issue #367.
 check(src("UI/SettingsPanel.lua"):find('if AmazingHub.ConsumableChecker then\n?%s*penalties%[#penalties %+ 1%] = { key = "NO_CONSUMES"')
