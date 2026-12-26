@@ -74,8 +74,8 @@ check(A:IsOfficer() == false, "a guest is no officer here")
 check(A:IsGuildButtonHijacked() == false, "J is the game's")
 check(A.RaidSubsHidden().sessions == true and A.RaidSubsHidden().cores == true, "a guest's raid sub-tabs")
 check(A.LootHidden("sub:accounts") == true and A.LootHidden("sub:lists") == true, "a guest's loot sub-tabs")
-check(A.PackTour.Start() == false, "no tour for a guest")
-check(A.PackTour.MaybeStart() == nil and not A.PackTour.running, "the tour does not start on its own")
+check(A.PackTour.Start(A.Lessons.ENTRIES[2].lesson) == false and not A.PackTour.running, "no lesson for a guest")
+check(#A.StartHere.List() == 0 and #A.StartHere.Pending() == 0, "no Start here list for a guest")
 A.onboardingFrame = nil
 A:ShowOnboarding(); A:MaybeShowOnboarding()
 check(A.onboardingFrame == nil, "no first-run wizard for a guest")
@@ -125,17 +125,10 @@ local shown, undoShow = spy(A, "ShowOnboarding")
 local wasSetting = A.GetSetting
 A.GetSetting = function(self, k) if k == "onboarded" then return false end return wasSetting(self, k) end
 A:MaybeShowOnboarding()
-A.GetSetting = function(self, k) if k == "onboarded" then return true end return wasSetting(self, k) end
-local wasSeen = AmazingHubDB.packTour
-AmazingHubDB.packTour = nil
-local later, undoAfter = spy(Compat, "After")
-local started, undoStart = spy(A.PackTour, "Start")
-A.PackTour.MaybeStart()
-undoStart(); undoAfter(); undoShow()
+undoShow()
 A.GetSetting = wasSetting
-AmazingHubDB.packTour = wasSeen
 check(#shown == 0, "no first-run wizard for a guest of another guild")
-check(#later == 0 and #started == 0, "no tour for a guest of another guild")
+check(#A.StartHere.Pending() == 0, "no Start here list for a guest of another guild")
 
 member()
 return "ok"

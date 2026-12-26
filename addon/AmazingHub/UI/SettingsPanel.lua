@@ -400,9 +400,10 @@ PAGES.profile = function(F)
     end
 
     F:Section(L["Getting started"])
-    -- Amazing Hub: the guided tour (Features/Tour/Tour.lua), not the old first-run intro
-    F:Buttons({ { "Start the guided tour", function() if AmazingHub.PackTour then AmazingHub.PackTour.Restart() end end, w = 190 } })
-    F:Note("The welcome tutorial: a walk through the hub's important places (/amazing tour).", { gap = 6 })
+    -- Amazing Hub: the "Start here" list (Features/Tour/StartHere.lua), not the old first-run intro
+    F:Buttons({ { "Open the Start here list", function() if AmazingHub.PackTour then AmazingHub.PackTour.Restart() end end, w = 190 } })
+    F:Note("Short lessons on the first page: raids, loot, Discord (/amazing tour). The ? on every page says what it is for.", { gap = 6 })
+    F:Note("What the pack shares: your gear, professions, spec and raid sign-up go to guild members who have it. Officer notes stay with the officers.", { gap = 6 })
 end
 
 PAGES.interface = function(F)

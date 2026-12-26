@@ -1,19 +1,35 @@
 # Tour
 
-The guided first look at the hub (once per account, and on command), and the first-run welcome that lets a new player
-pick a style.
+Teaches the hub one thing at a time (admin, 2026-12-26; before: a tour of fourteen steps everybody had to go through).
 
-**Files, in load order**: the original hub's `Onboarding.lua`; ours `Tour.lua`.
+- **The first-run welcome**: two pages, the look and where to start. The only part that is compulsory.
+- **"Start here"**: the first card on the Now page, at most four things a member can do, each with a yellow "!" (also on
+  its tab) and a button that plays a lesson of up to three steps on the real page. An entry is ticked by what the member
+  really did, never by clicking through; the x takes it off. With nothing left to do the card is gone.
+- **The practice roll**: the real roll window with a pretend item (`Features/Loot/PracticeRoll.lua`); nothing is sent.
+- **The "?"** at the right end of the tabs: what the open page is for, and its lesson.
 
-**Joined to the rest** (cleanup C4b, wraps nothing; `test_tour_wraps_no_function_of_another_file`): the window's
-OnShow step registers with `UI:OnMainWindow`; `AmazingHub:ShowOnboarding` (`Onboarding.lua`) ends with
-`PackTour.FollowWizard`; the `/amazing` command (`Core/Commands.lua`) asks `PackTour.Command` first. Guest mode
-(`Features/Roster/Guest.lua`) still replaces `PackTour.Start` and `MaybeStart` for a guest (Roster's step).
+**Files, in load order**: the original hub's `Onboarding.lua`; ours `Tour.lua` (plays a lesson: the gold frame, the box
+beside it), `Lessons.lua` (the entries, the lessons, the texts of the "?"), `StartHere.lua` (the card, the ticks, the "!"
+on the tabs), `PageHelp.lua` (the "?").
 
-**Saved data** (in `AmazingHubDB`, per guild unless said): account-wide `AmazingHubDB.packTour`, `AmazingHubDB.style`.
+**A new lesson**: an entry in `Lessons.ENTRIES` (its fields: the file's head comment; a step's fields: `Tour.lua`). **A new
+tab** needs a text in `Lessons.PAGES`; the test fails without one. Texts: a few words, no abbreviations; the test counts.
+
+**Joined to the rest** (wraps nothing; `test_tour_wraps_no_function_of_another_file`): `Now/NowWidgets.lua` makes room
+for `StartHere.Banner` and refreshes it; `UI/Window.lua` has the "?" button and tells `PageHelp.TabChanged`; the
+`/amazing` command (`Core/Commands.lua`) asks `PackTour.Command` first; the Settings button and the search open the list
+through `PackTour.Restart`. The lessons read `OrgPanelFrame.views` (Raids), `Ledger.linkRow` and the Crafts panel's
+`searchBox` and `RecipeOpen`. A guest has no list, no lesson and no "?" (`PackTour.Start`, `StartHere.Pending`,
+`PageHelp.TabChanged` ask `Guest.Is`).
+
+**Saved data** (account-wide): `AmazingHubDB.startHere` = `{ done = { [entry] = time }, off = { [entry] = true } }`,
+`AmazingHubDB.style`. `AmazingHubDB.packTour`, the old tour's version, is no longer read.
 
 **Messages**: none.
 
-**Checks**: Passed:
-`docs/dev/archive/checks-done-2026.md`: CT8 to CT11; 0.9.0 before distributing (the tour), 2026-12-24. `SMOKE_TEST.md` steps 17 and 18. Tests:
-`addon/tests/test_hub_tour.py` (`hub_tour_hooks.lua`: on the whole hub).
+**Known limit**: the addon knows that a Discord code was sent, not that Discord confirmed it; a member linked another way
+takes the entry off with the x.
+
+**Checks**: `docs/dev/checks/tour.md` (round ST). Tests: `addon/tests/test_hub_tour.py` (`hub_tour.lua`: the player with
+a made-up lesson; `hub_tour_hooks.lua`: list, texts, practice roll, welcome, on the whole hub).
