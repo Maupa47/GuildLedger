@@ -178,7 +178,7 @@ Tour.STEPS = {
             if ok and type(min) == "number" and type(level) == "number" and level < min then
                 return string.format(T("Opens at level %d. Come back then and sign up."), min)
             end
-            return T("Roles, nights, Save. Do it now.")
+            return T("Six short steps. Do it now.")
         end,
         needs = "raids", tab = "raids", sub = "organisation",
         skip = function() return AmazingHub.CreateOrgPanel == nil end,

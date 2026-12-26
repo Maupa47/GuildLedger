@@ -245,7 +245,7 @@ tick(0.1)
 check(not box.next.shown, "the player clicks it")
 view = "mine"
 tick(0.1)
-check(step() == 14 and box.title.text == "Sign up!" and box.text.text == "Roles, nights, Save. Do it now.", "the last step: sign up")
+check(step() == 14 and box.title.text == "Sign up!" and box.text.text == "Six short steps. Do it now.", "the last step: sign up")
 check(box.next.label.text == "Done", "Done on the last step")
 local n = 0
 for _ in pairs(spots) do n = n + 1 end

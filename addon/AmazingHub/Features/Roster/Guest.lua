@@ -107,8 +107,8 @@ end
 -- Org.StatusLine for a guest.
 function Guest.StatusLine()
     local mine, key = Org.Mine()
-    if not mine then return "You are a guest: fill this in and press Save to raid with <" .. Guest.GUILD .. ">. Their officers keep your sign-up." end
-    if mine.off then return "Withdrawn. You will not be planned until you save again." end
+    if not mine then return "You are a guest: go through these steps to raid with <" .. Guest.GUILD .. ">. Their officers keep your sign-up." end
+    if mine.off then return "Withdrawn. You will not be planned until you sign up again." end
     local db = Guest.DB()
     local r, i = db.receipts[key], db.info[key]
     if not (r and r.at == mine.at) then

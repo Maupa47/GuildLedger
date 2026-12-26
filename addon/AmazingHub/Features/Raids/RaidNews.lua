@@ -4,8 +4,8 @@
 --   Raiders and guests: a new seat, a changed or lost seat, another start time of their raid, a seat not answered yet
 --   (once per login). Who signed up and got no seat: once, when the week's raids are published (admin, 2026-12-15).
 --   Officers: a seated player who cannot come, a guest waiting to be accepted.
---   Every level 60 guild character, once a raid week from Thursday on: is the raid sign-up still right (admin,
---   2026-12-15; in game only).
+--   Every level 60 guild character without a sign-up, once a raid week from Thursday on: sign up, or "I don't raid",
+--   which stops the question (admin, 2026-12-15 and 2026-12-26; in game only). Who is signed up: OrgRemind.lua.
 -- What was shown is remembered per character when the card is clicked, so nothing is missed by logging out. Never in
 -- combat or during the tour; Settings > Chat switches it off. Nothing goes into chat.
 -- Loads after Guest.lua.
@@ -41,6 +41,7 @@ local function memory()
     if type(m.told) ~= "table" then m.told = {} end
     return m
 end
+News.Memory = memory   -- OrgRemind.lua
 
 local function dayText(days)
     local _, m, d = Org.CivilFromDays(days)
@@ -51,7 +52,7 @@ local function title(raid)
 end
 
 -- The weekly question (admin, 2026-12-15): from Thursday on (the raid week's second day), once per raid week and
--- character, every guild character at the seat level. Returns the line and whether "Still right" fits, or nil.
+-- character, every guild character at the seat level that is not signed up. Returns the line and the week, or nil.
 News.WEEKLY_FROM = 2   -- the raid week's day: 1 = Wednesday (the reset), 2 = Thursday
 function News.Weekly(m)
     local level = Org.MyLevel and Org.MyLevel() or 0
@@ -61,12 +62,10 @@ function News.Weekly(m)
     if G and G.Is and G.Is() then return nil end   -- guests: not of the guild
     local week = Plan.WeeksNow()[1]
     local first = select(2, Org.WeekKeys(week))
-    if type(first) ~= "number" or Org.Today() < first + News.WEEKLY_FROM - 1 or m.weekly == week then return nil end
+    if type(first) ~= "number" or Org.Today() < first + News.WEEKLY_FROM - 1 or m.weekly == week or m.noraid then return nil end
     local mine = Org.Mine and Org.Mine()
-    if type(mine) == "table" and not mine.off then
-        return "Weekly check: is your raid sign-up still right? Press Still right, or Open to change it.", true, week
-    end
-    return "Weekly check: you are not signed up for raids. Press Open to sign up.", false, week
+    if type(mine) == "table" and not mine.off then return nil end
+    return "You are not signed up for raids. Press Open to sign up.", week
 end
 
 -- The week is published and this character, signed up by then, has no seat in it: the line, or nil (admin, 2026-12-15).
@@ -138,7 +137,7 @@ function News.Diff()
     end
     table.sort(lost)
     for _, t in ipairs(lost) do lines[#lines + 1] = t end
-    local weekly, still, week = News.Weekly(m)
+    local weekly, week = News.Weekly(m)
     if weekly then
         if #lines == 0 then view = "mine" end
         lines[#lines + 1] = weekly
@@ -175,7 +174,7 @@ function News.Diff()
         if mine == 0 and #more > 0 then view = "planning" end
     end
     if not officer() then seen = m.seen end   -- the rank may not be known yet
-    return lines, { seats = seats, seen = seen, asked = asked, told = told, weekly = week, still = still }, view
+    return lines, { seats = seats, seen = seen, asked = asked, told = told, weekly = week }, view
 end
 
 -- The player has seen it.
@@ -210,6 +209,15 @@ local function popup(name, width, height)
     return f
 end
 
+News.Popup = popup   -- OrgRemind.lua
+
+-- Opens Raids at one of its views.
+function News.Open(view)
+    UI:OpenWindow("raids", "organisation")
+    local function select() local p = AmazingHub.OrgPanelFrame; if p and p.SelectView then p.SelectView(view) end end
+    if Compat.After then Compat.After(0.1, function() AmazingHub:SafeCall(select) end) else select() end
+end
+
 local card
 local function build()
     local f = popup("AmazingHubRaidNews", W, 120)
@@ -227,18 +235,16 @@ local function build()
     f.open:SetScript("OnClick", function()
         f:Hide()
         News.Commit(f.state)
-        UI:OpenWindow("raids", "organisation")
-        local view = f.view
-        local function select() local p = AmazingHub.OrgPanelFrame; if p and p.SelectView then p.SelectView(view) end end
-        if Compat.After then Compat.After(0.1, function() AmazingHub:SafeCall(select) end) else select() end
+        News.Open(f.view)
     end)
-    -- the weekly question's answer: the sign-up is saved again as it is (Org.StillRight)
-    f.still = UI:CreateButton(f, "Still right", 110, 24)
-    f.still:SetPoint("BOTTOM", 0, PAD)
-    f.still:SetScript("OnClick", function()
+    -- the weekly question's other answer: this character is not asked again
+    f.never = UI:CreateButton(f, "I don't raid", 110, 24)
+    f.never:SetPoint("BOTTOM", 0, PAD)
+    f.never:SetScript("OnClick", function()
         f:Hide()
         News.Commit(f.state)
-        if Org.StillRight then AmazingHub:SafeCall(Org.StillRight) end
+        local m = memory()
+        if m then m.noraid = true end
     end)
     f.ok = UI:CreateButton(f, "OK", 110, 24)
     f.ok:SetPoint("BOTTOMRIGHT", -PAD, PAD)
@@ -246,12 +252,17 @@ local function build()
     return f
 end
 
+-- Not now: a fight, or the tour.
+function News.Busy()
+    if type(InCombatLockdown) == "function" and InCombatLockdown() then return true end
+    if Compat.IsEncounterInProgress and Compat.IsEncounterInProgress() then return true end
+    return AmazingHub.PackTour and AmazingHub.PackTour.running and true or false
+end
+
 -- Shows, updates or hides the card. Returns the number of lines.
 function News.Check()
     if not News.On() then if card then card:Hide() end return 0 end
-    if type(InCombatLockdown) == "function" and InCombatLockdown() then return 0 end
-    if Compat.IsEncounterInProgress and Compat.IsEncounterInProgress() then return 0 end
-    if AmazingHub.PackTour and AmazingHub.PackTour.running then return 0 end
+    if News.Busy() then return 0 end
     local lines, state, view = News.Diff()
     if #lines == 0 then
         if card then card:Hide() end
@@ -264,7 +275,7 @@ function News.Check()
     for i = 1, math.min(#lines, News.LINES) do shown[i] = lines[i] end
     if #lines > News.LINES then shown[#shown + 1] = string.format("and %d more.", #lines - News.LINES) end
     card.state, card.view = state, view
-    card.still:SetShown(state and state.still and true or false)
+    card.never:SetShown(state and state.weekly and true or false)
     card.body:SetText(table.concat(shown, "\n"))
     card:SetHeight(PAD * 2 + 24 + math.ceil(card.body:GetStringHeight() or 14) + 12 + 24)
     card:Show()
@@ -312,7 +323,10 @@ if type(CreateFrame) == "function" then
         if started or not (C_Timer and C_Timer.NewTicker) then return end
         started = true
         -- the first look 30 s after login: the officers' newest plan has arrived by then
-        C_Timer.After(15, function() C_Timer.NewTicker(15, function() AmazingHub:SafeCall(News.Check) end) end)
+        C_Timer.After(15, function() C_Timer.NewTicker(15, function()
+            AmazingHub:SafeCall(News.Check)
+            if AmazingHub.OrgRemind then AmazingHub:SafeCall(AmazingHub.OrgRemind.Check) end
+        end) end)
     end)
 end
 
