@@ -73,8 +73,7 @@ AmazingHub = {
     Publish = function(_, dom, act, data) published[#published + 1] = { dom = dom, act = act, data = data }; return "id" end,
     GetRevision = function() return 1 end },
   Points = { Get = function() return 30 end },
-  PackTour = { Start = function() if G() then return false end return "tour" end,
-    MaybeStart = function() if G() then return end return "tour" end },
+  PackTour = { Start = function() if G() then return false end return "tour" end },
   LootHidden = function(key) if G() and G().LootSubHidden(key) then return true end return false end,
 }
 local Compat = AmazingHub.Compat

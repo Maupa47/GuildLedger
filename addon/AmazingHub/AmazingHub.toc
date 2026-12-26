@@ -217,7 +217,11 @@ Features\Loot\LootPack.lua
 Features\Loot\LootScreens.lua
 Features\Loot\LootAlts.lua
 Features\Loot\PointsSync.lua
+Features\Loot\PracticeRoll.lua
 Features\Tour\Tour.lua
+Features\Tour\Lessons.lua
+Features\Tour\StartHere.lua
+Features\Tour\PageHelp.lua
 Features\Roster\Guest.lua
 Data\ItemCatalog.lua
 Features\Crafts\ItemCatalog.lua

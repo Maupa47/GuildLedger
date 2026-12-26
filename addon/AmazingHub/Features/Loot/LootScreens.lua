@@ -414,6 +414,13 @@ end
 ----------------------------------------------------------------------
 LS.ANSWER_NAMES = { MS = "main spec", OS = "off spec", PASS = "pass" }
 
+-- A roll popup's button in words: "MS · 30" as "Main spec · 30". Any other label stays as the loot master wrote it.
+function LS.ButtonText(key, label)
+    local name = (key == "MS" and "Main spec") or (key == "OS" and "Off spec") or nil
+    if not name or type(label) ~= "string" or label:sub(1, #key) ~= key then return label end
+    return name .. label:sub(#key + 1)
+end
+
 -- The lines of an entry's rolls (pure), or nil when it has none: "Ann, main spec, 87 (won)". Not numbered: a raider's
 -- hub knows the answers and rolls, not the points the winner was also picked by.
 function LS.RollLines(entry)

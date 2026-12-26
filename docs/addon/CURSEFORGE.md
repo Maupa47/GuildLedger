@@ -52,7 +52,8 @@ The pack contains two addons. Each works on its own; together they show each oth
 - **Search** — the box in the title bar finds members (also by rank or class), recipes, items, the guild bank,
   every setting and places like "raid sign-up". Words may come in any order.
 - **Calendar** — raids, events and birthdays by month. **Guild** — activity, bulletin and polls. **Bank** — the guild bank's contents. **Ledger** — the Discord link.
-- **A guided tour** leads you through the important places the first time you open the hub (about a minute).
+- **Start here** — a short list on the first page shows you how to get into a raid, practise a loot roll and connect
+  your Discord, one thing at a time. The **?** beside the tabs explains the page you are on.
 - **Classic or Modern look** — looks like the game's own windows by default; *Settings → Interface style*
   switches to a flat, dark Modern look in colours you choose.
 
@@ -76,7 +77,7 @@ channel. Lines an officer has received are deleted from your copy right away.
 | Command | |
 |---|---|
 | `/amazing` | open the guild window |
-| `/amazing tour` | the tour of the important places again |
+| `/amazing tour` | the "Start here" list again |
 | `/amazing help` | all hub commands |
 | `/amazing craft <item>` | who in the guild can craft it |
 | `/amazing search <text>` | search everything |
@@ -143,6 +144,13 @@ Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
 ## Changelog for the next version (collected until the release)
 
 ```
+START HERE
+- The long tour is gone. The Now page shows a short list instead: get into a raid, practise a loot roll, connect
+  your Discord. A line is ticked when you really did it, and the list disappears when nothing is left.
+- Practise a loot roll with a pretend item: the real window, made-up players, no points.
+- The ? beside the tabs explains the page you are on.
+- The loot popup's buttons say Main spec and Off spec instead of MS and OS.
+
 RAID SIGN-UP, STEP BY STEP
 - My sign-up asks one thing at a time: roles, raids, your week, dates that differ, your group, a last look.
 - Want, Can, Backup and No stand side by side, each with what it means. No day is filled in for you.

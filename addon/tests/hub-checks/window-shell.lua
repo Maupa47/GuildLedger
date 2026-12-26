@@ -472,7 +472,7 @@ local bindings = read("Bindings.xml")
 check(bindings:find('name="AMAZINGHUB_TOGGLE"', 1, true) and bindings:find('category="ADDONS"', 1, true)
   and bindings:find("AmazingHub:ToggleRoster()", 1, true), "the key binding, in the AddOns category, opens the window")
 check(read("Features/Now/Digest.lua"):find("AmazingHub:ToggleRoster()", 1, true)
-  and read("Features/Tour/Onboarding.lua"):find('OpenWindow("settings")', 1, true),
+  and read("Features/Tour/Onboarding.lua"):find('OpenWindow("home")', 1, true),
   "the digest and onboarding open the window through the same calls")
 
 do

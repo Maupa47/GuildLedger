@@ -36,6 +36,10 @@ bot then holds chat 60 s before posting.
    **Item database** (2026-12-26): game build 1.60.1.71619, raid items and boss drops of the open raids; goes out with the
    next pack, bot and website deploy. Then round DB (`docs/dev/checks/crafts.md`) and the wishlist under Raids (plan sent).
 
+0b. **The new tutorial** (admin, 2026-12-26), part 1 built, not released: the Start here list, the practice roll, the "?" on
+   every page instead of the tour. Left: round ST (`docs/dev/checks/tour.md`), part 2 after the wishlist
+   (OPEN.md, row Tutorial), three members try it before the release.
+
 1. **Officers:** update the pack to 0.15.0 (why: OPEN.md sections 11 to 13); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
 2. **The addon's in-game checks all passed** (admin, 2026-12-24: tested over several days, everything worked); the
    rounds are in `docs/dev/archive/checks-done-2026.md`. Still to note when it happens: the measurements in
