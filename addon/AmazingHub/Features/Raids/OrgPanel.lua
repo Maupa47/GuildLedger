@@ -1,5 +1,5 @@
 ----------------------------------------------------------------------
--- Amazing Hub - Raids > Organisation, the screens (Amazing Forever Guild Pack; our own file, not upstream)
+-- Amazing Hub - Raids, the raid organisation's screens (Amazing Forever Guild Pack; our own file, not upstream)
 -- docs/dev/archive/organisation-instructions.md section 9. Phase O2: "My sign-up" (this character's raid sign-up).
 -- "This week" and "Planning" follow in O3/O4. Data and sync: Org.lua. The same form corrects a member's sign-up for an
 -- officer (Planning's "Edit", admin 2026-12-16; OrgFix.lua).
@@ -561,16 +561,14 @@ local function buildMine(panel, E)
     end
 end
 
--- Raids > Organisation: a bar with the views (My sign-up; Planning for officers, OrgPlanning.lua).
+-- The raid organisation's screens: My sign-up, This week and the officers' three. Their tabs are the Raids tab's own
+-- sub-tabs (admin, 2026-12-26; Features/Roster/RosterFrame.lua): `panel.viewList` names them in order
+-- (`officers`: theirs alone), `panel.OnView(key)` is called with the one that shows. `panel.views[key]`, its button set
+-- there, is what the tour reads.
 function AmazingHub:CreateOrgPanel(panel)
-    local bar = CreateFrame("Frame", nil, panel)
-    bar:SetPoint("TOPLEFT", 0, 0)
-    bar:SetPoint("TOPRIGHT", 0, 0)
-    bar:SetHeight(26)
     local function view()
         local f = CreateFrame("Frame", nil, panel)
-        f:SetPoint("TOPLEFT", 0, -28)
-        f:SetPoint("BOTTOMRIGHT", 0, 0)
+        f:SetAllPoints(panel)
         f:Hide()
         return f
     end
@@ -607,9 +605,9 @@ function AmazingHub:CreateOrgPanel(panel)
         for _, v in ipairs(views) do
             local on = v.key == key
             v.frame:SetShown(on)
-            if v.button then UI:SetSelected(v.button, on) end
             if on and v.refresh then AmazingHub:SafeCall(v.refresh) end
         end
+        if panel.OnView then panel.OnView(key == "edit" and "planning" or key) end
     end
     function panel.EditSignup(key)
         edit.E.key = key
@@ -621,39 +619,16 @@ function AmazingHub:CreateOrgPanel(panel)
         panel.planningNote = note   -- OrgPlanning.lua shows it over the list
         select("planning")
     end
-    for _, v in ipairs(views) do
-        local b = UI:CreateButton(bar, v.label, 110, 22)
-        b:SetScript("OnClick", function() select(v.key) end)
-        v.button = b
-    end
-    -- Side by side, narrower where the window is too narrow for all five.
-    local function placeButtons()
-        local w = bar:GetWidth() or 0
-        local step = w > 100 and math.min(116, math.floor((w - 4) / #views)) or 116
-        for i, v in ipairs(views) do
-            v.button:ClearAllPoints()
-            v.button:SetPoint("LEFT", 4 + (i - 1) * step, 0)
-            v.button:SetWidth(step - 6)
-        end
-    end
-    placeButtons()
-    if UI.MakeResponsive then UI:MakeResponsive(bar, placeButtons) end
-    local function showButtons()
-        local officer = AmazingHub:IsOfficer()
-        for _, v in ipairs(views) do v.button:SetShown(not v.officers or officer) end
-        select(active)
-    end
     Org.OnChanged = function()
         for _, v in ipairs(views) do
             if v.refresh and v.frame:IsVisible() then AmazingHub:SafeCall(v.refresh) end
         end
     end
-    panel:HookScript("OnShow", showButtons)
-    showButtons()
+    panel:HookScript("OnShow", function() select(active) end)
+    select(active)
     panel.SelectView = select
-    -- For the tour (Tour.lua): each view's button and frame, and which view shows.
-    panel.views = {}
-    for _, v in ipairs(views) do panel.views[v.key] = { button = v.button, frame = v.frame } end
+    panel.viewList, panel.views = views, {}
+    for _, v in ipairs(views) do panel.views[v.key] = v end
     panel.ActiveView = function() return active end
     AmazingHub.OrgPanelFrame = panel
 end
