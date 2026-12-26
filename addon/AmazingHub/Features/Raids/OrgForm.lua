@@ -41,6 +41,30 @@ function F.Of(mine)
     return { r = "", s = 0, w = F.OPEN, at = type(mine) == "table" and mine.at or nil }
 end
 
+-- The player's characters in the form, this one first: { name, class, level, r, p, mine }. `f.others` = the others
+-- (OrgAlts.lua); without them there is this one, always raiding.
+function F.Several(f) return f.others and #f.others > 0 or false end
+function F.Chars(f)
+    local key = Org.MyKey()
+    local m = key and Org.Roster()[key] or {}
+    local out = { { name = key and (key:match("^([^-]+)") or key) or "this character", class = m.class, level = Org.MyLevel(),
+        r = f.r or "", p = F.Several(f) and (f.p or 1) or 1, mine = true } }
+    for _, c in ipairs(f.others or {}) do out[#out + 1] = c end
+    return out
+end
+-- Character `i` of F.Chars: a role clicked, a priority picked. A role picked for one that is not raiding brings it in.
+function F.ClickRole(f, i, role)
+    if i == 1 then
+        f.r = Org.ToggleRole(f.p == 0 and "" or f.r, role)
+        if f.p == 0 then f.p = 1 end
+    else
+        local c = f.others[i - 1]
+        c.r = Org.ToggleRole(c.p == 0 and "" or c.r, role)
+        if c.p == 0 then c.p = 2 end
+    end
+end
+function F.SetPriority(f, i, p) if i == 1 then f.p = p else f.others[i - 1].p = p end end
+
 function F.SetLead(f, answer)
     f.lead, f.l, f.e = answer, answer == "yes" or nil, answer == "res" or nil
 end
@@ -48,7 +72,14 @@ end
 -- What `step` still needs, in a sentence, or nil when it is answered.
 function F.Missing(f, step)
     if step == "role" then
-        if (f.r or "") == "" then return "Pick at least one role." end
+        local raiding = 0
+        for _, c in ipairs(F.Chars(f)) do
+            if c.p > 0 then
+                raiding = raiding + 1
+                if c.r == "" then return F.Several(f) and "Pick a role for " .. c.name .. "." or "Pick at least one role." end
+            end
+        end
+        if raiding == 0 then return "Pick at least one character to raid with." end
         if not f.lead and not guest() then return "Would you lead a raid? Pick an answer." end
     elseif step == "raids" then
         if (f.s or 0) < 1 then return "Pick at least one raid." end
@@ -107,11 +138,24 @@ end
 
 function F.Words(f, step)
     if step == "role" then
-        local roles = {}
-        for i = 1, #(f.r or "") do roles[i] = Org.ROLE_NAMES[f.r:sub(i, i)]:lower() end
-        local text = join(roles, ", then ")
-        text = text:sub(1, 1):upper() .. text:sub(2)
-        return text .. (f.lead == "yes" and ". Leads a raid gladly (an officer approves it)." or f.lead == "res" and ". Leads a raid in an emergency." or "")
+        local function roles(r)
+            local list = {}
+            for i = 1, #r do list[i] = Org.ROLE_NAMES[r:sub(i, i)]:lower() end
+            local text = join(list, ", then ")
+            return text:sub(1, 1):upper() .. text:sub(2)
+        end
+        if F.Several(f) then   -- a line per character
+            local out = {}
+            for _, c in ipairs(F.Chars(f)) do
+                if c.p > 0 then out[#out + 1] = c.name .. ": " .. roles(c.r) .. " (" .. AmazingHub.OrgAlts.NAMES[c.p]:lower() .. ")" end
+            end
+            local off = {}
+            for _, c in ipairs(F.Chars(f)) do if c.p == 0 then off[#off + 1] = c.name end end
+            if #off > 0 then out[#out + 1] = "Not raiding: " .. table.concat(off, ", ") end
+            if f.lead == "yes" or f.lead == "res" then out[#out + 1] = f.lead == "yes" and "Leads a raid gladly (an officer approves it)." or "Leads a raid in an emergency." end
+            return table.concat(out, "\n")
+        end
+        return roles(f.r or "") .. (f.lead == "yes" and ". Leads a raid gladly (an officer approves it)." or f.lead == "res" and ". Leads a raid in an emergency." or "")
     elseif step == "raids" then
         local raids = {}
         for _, raid in ipairs(Org.RAIDS) do if F.HasRaid(f, raid.bit) then raids[#raids + 1] = raid.name end end

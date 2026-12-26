@@ -14,7 +14,7 @@ AmazingHub = {
 function AmazingHub:IsOfficer() return true end
 function AmazingHub:IsOfficerByName() return true end
 function AmazingHub:SafeCall(fn, ...) return pcall(fn, ...) end
-for _, file in ipairs({ "Org", "OrgPool", "OrgSolver", "OrgPlan" }) do dofile(ADDON .. "/Features/Raids/" .. file .. ".lua") end
+for _, file in ipairs({ "Org", "OrgAlts", "OrgPool", "OrgSolver", "OrgSeats", "OrgPlan" }) do dofile(ADDON .. "/Features/Raids/" .. file .. ".lua") end
 local Org, Pool, Solver, Plan = AmazingHub.Org, AmazingHub.OrgPool, AmazingHub.OrgSolver, AmazingHub.OrgPlan
 
 return function(signups, roster, leads, satout, week, now)

@@ -35,6 +35,8 @@ local SETTINGS = {
     { "The solver's weights", {
         { "w_want", "Seated on a \"want\" night" }, { "w_can", "Seated on a \"can\" night" },
         { "w_role1", "First role" }, { "w_role2", "Second role" }, { "w_role3", "Third role" },
+        { "w_prio1", "Character: first choice" }, { "w_prio2", "Character: also good" },
+        { "w_prio3", "Character: only if needed" },
         { "w_satout", "Sat out last week" }, { "w_buddy", "The person they asked for is in the raid" },
         { "classCut", "Classes a 10 should have" },
         { "w_class_missing", "A new class in a 10 below that" }, { "w_class_extra", "A new class in a 10 above that" },
@@ -278,7 +280,7 @@ function AmazingHub:CreateOrgPlanning(frame)
         local keys, first = Org.WeekKeys(week)
         local db = Org.DB() or { signups = {} }
         local built = Pool.Build(db.signups, Org.Roster(), AmazingHub.db and AmazingHub.db.members, Org.Leads(), cfg, keys, now,
-            Org.Guests())
+            Org.Guests(), AmazingHub.OrgAlts and AmazingHub.OrgAlts.Links())
         local n = Pool.Numbers(built, cfg)
 
         numbers[1]:SetText(string.format("Signed up: %d. Not counted: %d stale, %d below level %d, %d withdrawn, %d gone from the guild.",
@@ -310,7 +312,8 @@ function AmazingHub:CreateOrgPlanning(frame)
         for _, p in ipairs(built.pool) do
             local status = (type(p.level) == "number" and p.level < cfg.seatLevel) and ("level " .. p.level) or ""
             entries[#entries + 1] = { key = p.id, name = p.name, cls = p.cls, rec = p.rec, week = p.avail, status = status,
-                offered = p.offered, reserve = p.reserve, approved = Org.Leads()[p.id] and true or false }
+                offered = p.offered, reserve = p.reserve, approved = Org.Leads()[p.id] and true or false,
+                prio = p.several and p.prio or nil, player = p.several and p.player ~= p.id and p.player or nil }
         end
         for _, g in ipairs(built.guests) do
             entries[#entries + 1] = { key = g.id, name = g.name, cls = g.cls, rec = g.rec, week = g.avail, guest = "accepted",
@@ -351,6 +354,10 @@ function AmazingHub:CreateOrgPlanning(frame)
             end
             local style = Org.StyleOf(e.rec)
             if style then status = Org.STYLES[style] .. "; " .. status end
+            if e.prio then   -- one of several characters of a player
+                status = AmazingHub.OrgAlts.NAMES[e.prio]:lower() .. (e.player and ", alt of " .. (e.player:match("^([^-]+)") or e.player) or "")
+                    .. "; " .. status
+            end
             if e.rec.x then status = status .. "; changed by " .. e.rec.x end
             if e.rec.web then status = status .. "; from the website" end
             local vals = { e.name, "", e.cls, table.concat(roles, " > "), table.concat(sizes, ", "), tostring(e.rec.n), e.week, "", status }

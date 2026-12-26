@@ -104,7 +104,7 @@ strmatch, strfind = string.match, string.find
 dofile(ADDON .. "/Libs/LibStub.lua")
 dofile(ADDON .. "/Libs/LibDeflate.lua")
 dofile(ADDON .. "/Libs/LibSerialize.lua")
-for _, f in ipairs({ "Raids/OrgSolver", "Raids/Org", "Raids/OrgPool", "Raids/OrgPlan", "Raids/OrgDraft", "Raids/OrgNight",
+for _, f in ipairs({ "Raids/OrgSolver", "Raids/OrgSeats", "Raids/Org", "Raids/OrgAlts", "Raids/OrgPool", "Raids/OrgPlan", "Raids/OrgDraft", "Raids/OrgNight",
                      "Roster/Guest" }) do dofile(ADDON .. "/Features/" .. f .. ".lua") end
 local Org, Plan, Guest, UI = AmazingHub.Org, AmazingHub.OrgPlan, AmazingHub.Guest, AmazingHub.UI
 local K = function(name) return name .. "-Realm" end

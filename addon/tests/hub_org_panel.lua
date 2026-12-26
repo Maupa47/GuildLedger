@@ -93,7 +93,9 @@ function AmazingHub:SafeCall(fn, ...)
 end
 
 dofile(ADDON .. "/Features/Raids/OrgSolver.lua")
+dofile(ADDON .. "/Features/Raids/OrgSeats.lua")
 dofile(ADDON .. "/Features/Raids/Org.lua")
+dofile(ADDON .. "/Features/Raids/OrgAlts.lua")
 dofile(ADDON .. "/Features/Raids/OrgFix.lua")
 dofile(ADDON .. "/Features/Raids/OrgPool.lua")
 dofile(ADDON .. "/Features/Raids/OrgPlan.lua")
@@ -286,6 +288,46 @@ asked.data.go()
 check(Org.Mine().off and S.mode == "steps" and S.step == 1 and S.form.w == F.OPEN and findText("Withdrawn%. Officers will not plan you"), "withdrawn: the steps again")
 clock = clock + 5
 check(Org.Save({ r = "HD", s = 2, n = 3, w = "WCNNNNN" }) and not Org.Mine().off, "and signed up again")
+-- Several characters: a row each with roles and priority; linking the ones seen on the account
+do
+  local before, single = Org.Mine(), S.form.others
+  check(#single == 0 and F.STEPS[1][2] == "Role" and find("1  Role"), "one character: as above")
+  local A, roster = AmazingHub.OrgAlts, GetGuildRosterInfo
+  function GetNumGuildMembers() return 2 end
+  function GetGuildRosterInfo(i) return i == 1 and "Ann Tester" or "Alt Myself", "Member", 3, 60, nil, nil, nil, nil, true, nil, "MAGE" end
+  clock = clock + 60
+  AmazingHubDB = { accountChars = { ["Me Myself-Realm"] = { level = 60 }, ["Alt Myself-Realm"] = { level = 60 } } }
+  AmazingHub.AltAutoDetect = { _GuildSet = function() return {} end,
+    DetectOwnAlts = function() if not AmazingHub.db.altLinks then return { main = "Me Myself-Realm", group = { "Me Myself-Realm", "Alt Myself-Realm" } } end end,
+    LinkOwnAlts = function(_, main, group) AmazingHub.db.altLinks = { [group[2]] = main } end }
+  S.go("steps", 1)
+  check(on("Link my characters").shown and findText("^Found on your account and not linked yet: Alt Myself%."), "offers to link")
+  click(on("Link my characters"))
+  check(not on("Link my characters").shown and findText("^Who do you raid with%?$") and find("1  Characters"), "linked: a row each")
+  check(#S.form.others == 1 and S.form.p == 1 and S.form.others[1].p == 0 and nextB.enabled, "the other one is not raiding until they say so")
+  local rows = {}
+  for _, o in ipairs(all) do if rawget(o, "label") and o.parent == S.pages.role.frame and o.shown then
+    local t = o.label.text
+    rows[t] = rows[t] or {}; table.insert(rows[t], o)
+  end end
+  check(#rows["Only if needed"] == 2 and #rows["Not raiding"] == 2 and rows["Not raiding"][2].selected and rows["First choice"][1].selected, "priorities")
+  click(rows["Also good"][2])
+  check(not nextB.enabled and findText("^Pick a role for Alt Myself%.$"), "a raiding character needs a role")
+  click(rows["Tank"][2])
+  check(nextB.enabled and S.form.others[1].r == "T" and F.Words(S.form, "role"):find("Alt Myself: Tank %(also good%)"), "in words: " .. F.Words(S.form, "role"))
+  click(rows["Not raiding"][1]); click(rows["Not raiding"][2])
+  check(findText("^Pick at least one character to raid with%.$"), "at least one")
+  click(rows["First choice"][1]); click(rows["Only if needed"][2])
+  clock = clock + 5
+  S.go("one", 1); click(nextB)
+  check(Org.Mine().p == 1 and Org.Mine().a1 == "3T Alt Myself" and AmazingHub.db.org.mine["Alt Myself-Realm"].p == 3, "saved for both")
+  check(findText("^For all your characters%. "), "the overview says so")
+  AmazingHub.db.altLinks, AmazingHub.AltAutoDetect, AmazingHubDB = nil, nil, nil
+  AmazingHub.db.org.mine["Alt Myself-Realm"], AmazingHub.db.org.signups["Alt Myself-Realm"] = nil, nil
+  function GetNumGuildMembers() return 1 end
+  GetGuildRosterInfo = roster
+  clock = clock + 60
+end
 -- Members see no Planning button; officers see Planning with the numbers, the nights and the list.
 check(not find("Planning").shown, "no Planning for a member")
 AmazingHub.db.org.signups["Ann Tester-Realm"] = { rec = { v = 1, at = clock, ok = clock, r = "TD", l = true, s = 1, n = 2,

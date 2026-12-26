@@ -36,7 +36,8 @@ local function adopt(key, rec)
     local db = Org.DB()
     db.mine[key] = rec
     pcall(Org.Mirror, key, rec)
-    if key == Org.MyKey() then Org.Spread(rec) end
+    local A = AmazingHub.OrgAlts
+    if A and A.Even() then Org.Spread(Org.Mine()) elseif key == Org.MyKey() then Org.Spread(rec) end
 end
 Fix.Adopt = adopt   -- OrgInbox.lua: a sign-up saved on the website
 
@@ -45,9 +46,12 @@ function Fix.Held(key)
     if not officer() or guest() then return nil, "Only officers can do this." end
     local db = Org.DB()
     local e = db and db.signups[key]
-    if not (type(e) == "table" and type(e.rec) == "table") then return nil, "There is no sign-up of this player here." end
-    if e.rec.gc then return nil, "A guest's sign-up is their own: accept or remove the guest instead." end
-    return e.rec
+    local rec = type(e) == "table" and e.rec
+    -- with several characters: what the player's newest record says, also of one never heard itself (OrgAlts.lua)
+    if AmazingHub.OrgAlts and db then rec = AmazingHub.OrgAlts.RecOf(db.signups, key) or rec end
+    if type(rec) ~= "table" then return nil, "There is no sign-up of this player here." end
+    if rec.gc then return nil, "A guest's sign-up is their own: accept or remove the guest instead." end
+    return rec
 end
 
 local function put(key, rec)

@@ -33,6 +33,12 @@ def test_my_signup_screen_builds_clicks_and_saves():
     assert _run_lua(lj, Path(__file__).with_name("hub_org_panel.lua"), HUB) == "ok"
 
 
+def test_one_signup_for_all_characters_of_a_player():
+    """Features/Raids/OrgAlts.lua and OrgSeats.lua (admin, 2026-12-26): shared days, priority, one seat a night."""
+    lj = _luajit()
+    assert _run_lua(lj, Path(__file__).with_name("hub_org_alts.lua"), HUB) == "ok"
+
+
 def test_raids_tab_hides_cores_and_raiders():
     text = (HUB / "Features/Roster/RosterFrame.lua").read_text(encoding="utf-8")
     assert "RaidSubsHidden" in text and "not hide.signup" in text

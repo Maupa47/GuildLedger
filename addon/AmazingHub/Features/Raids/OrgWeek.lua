@@ -122,6 +122,10 @@ function AmazingHub:CreateOrgWeek(frame)
                     end, a == "no")
                     y = y + 30
                 end
+                for _, s in ipairs(mine.others) do
+                    y = y + line(string.format("With %s: %s on %s, as %s. Log in with %s to answer.", s.other, raidTitle(s.raid),
+                        dateLabel(first + s.raid.night - 1), Plan.ROLE_NAMES[s.role], s.other), LEFT, y) + 4
+                end
                 for _, raid in ipairs(mine.backup) do
                     y = y + line(string.format("Backup for %s on %s.", raidTitle(raid), dateLabel(first + raid.night - 1)),
                         LEFT, y) + 4
@@ -130,7 +134,7 @@ function AmazingHub:CreateOrgWeek(frame)
                     y = y + line(string.format("No %s for you this week: %s.", Plan.raidName(r.size), r.why), LEFT, y,
                         740, GREY) + 4
                 end
-                if #mine.seats == 0 and #mine.backup == 0 and #mine.reasons == 0 then
+                if #mine.seats == 0 and #mine.others == 0 and #mine.backup == 0 and #mine.reasons == 0 then
                     y = y + line("You have no raid in this week's plan.", LEFT, y, 740, GREY) + 4
                 end
                 y = y + 8

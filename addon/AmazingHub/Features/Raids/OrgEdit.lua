@@ -26,13 +26,15 @@ function Plan.Choices(plan, raid, pool, cfg, role)
         for i, r in ipairs(p.roles) do
             if role == nil or r == role then
                 out[#out + 1] = { key = p.id, name = p.name, role = r, pref = i, state = f.state, roles = p.roles,
-                    guest = p.guest, also = f.also, signed = p.signed or math.huge }
+                    guest = p.guest, also = f.also, second = f.second, prio = p.prio or 1, signed = p.signed or math.huge }
             end
         end
     end
     table.sort(out, function(a, b)
         if (a.guest and 1 or 0) ~= (b.guest and 1 or 0) then return not a.guest end
         if a.state ~= b.state then return rank[a.state] < rank[b.state] end
+        if (a.second and 1 or 0) ~= (b.second and 1 or 0) then return not a.second end
+        if a.prio ~= b.prio then return a.prio < b.prio end
         if a.pref ~= b.pref then return a.pref < b.pref end
         if a.signed ~= b.signed then return a.signed < b.signed end
         if a.name ~= b.name then return a.name < b.name end
@@ -47,6 +49,7 @@ function Plan.ChoiceText(c, sayRole)
     for _, r in ipairs(c.roles) do if r ~= c.role then more[#more + 1] = Plan.ROLE_NAMES[r] end end
     return c.name .. (c.guest and " [guest]" or "") .. (sayRole and " as " .. Plan.ROLE_NAMES[c.role] or "")
         .. " (" .. (Org.STATE_NAMES[c.state] or c.state) .. ")" .. (#more > 0 and ", also " .. table.concat(more, ", ") or "")
+        .. (c.prio and c.prio > 1 and AmazingHub.OrgAlts and ", " .. AmazingHub.OrgAlts.NAMES[c.prio]:lower() or "")
         .. (c.also and ", already in " .. c.also or "")
 end
 

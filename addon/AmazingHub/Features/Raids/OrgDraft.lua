@@ -34,9 +34,11 @@ local function poolFor(week)
     local keys = Org.WeekKeys(week)
     local o = Org.DB() or { signups = {} }
     local built = Pool.Build(o.signups, Org.Roster(), AmazingHub.db and AmazingHub.db.members, Org.Leads(), cfg, keys, now(),
-        Org.Guests())
-    local sat = Plan.SatOut(week)
-    for _, p in ipairs(built.pool) do p.satout = sat[p.id] or false end
+        Org.Guests(), AmazingHub.OrgAlts and AmazingHub.OrgAlts.Links())
+    -- who sat out is a player, whichever character the plan named
+    local sat, player = Plan.SatOut(week), {}
+    for _, p in ipairs(built.pool) do if sat[p.id] then player[p.player] = true end end
+    for _, p in ipairs(built.pool) do p.satout = player[p.player] or false end
     return built, cfg
 end
 Plan.PoolFor = poolFor
