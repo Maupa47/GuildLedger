@@ -36,7 +36,15 @@ local function poolFor(week)
     local built = Pool.Build(o.signups, Org.Roster(), AmazingHub.db and AmazingHub.db.members, Org.Leads(), cfg, keys, now(),
         Org.Guests())
     local sat = Plan.SatOut(week)
-    for _, p in ipairs(built.pool) do p.satout = sat[p.id] or false end
+    local St = AmazingHub.OrgStrikes   -- declines and no-shows, by player (admin, 2026-12-26); 0 = the weight is off
+    local LP = AmazingHub.LootPack
+    local by = St and cfg.w_reliable > 0 and St.Now() or {}
+    for _, p in ipairs(built.pool) do
+        p.satout = sat[p.id] or false
+        local s = by[LP and LP.Owner and LP.Owner(p.id) or p.id]
+        p.strikes = s and s.strikes or 0
+        p.unreliable = s and s.strikes > 0 and St.Line(s) or nil
+    end
     return built, cfg
 end
 Plan.PoolFor = poolFor
@@ -502,7 +510,9 @@ function AmazingHub:CreateOrgDraft(frame)
                 aText(string.format("No raid at all this week: %d", #cover.none), LEFT, yy, 700, r, g, b, 12)
                 yy = yy + 20
                 for _, e in ipairs(cover.none) do
-                    block(aText(e.name .. (e.guest and " [guest]" or "") .. (e.why ~= "" and (": " .. e.why) or ""), LEFT + 10, yy, 690))
+                    local p = byId[e.key]   -- officers see here why somebody was placed late; never in the published plan
+                    block(aText(e.name .. (e.guest and " [guest]" or "") .. (e.why ~= "" and (": " .. e.why) or "")
+                        .. (p and p.unreliable and ("; placed later: " .. p.unreliable) or ""), LEFT + 10, yy, 690))
                 end
             end
             yy = yy + 8

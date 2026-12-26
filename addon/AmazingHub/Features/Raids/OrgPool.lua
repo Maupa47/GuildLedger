@@ -195,7 +195,7 @@ function Pool.SolverSettings(cfg)
         weights = { want = cfg.w_want, can = cfg.w_can, role = { cfg.w_role1, cfg.w_role2, cfg.w_role3 },
             satout = cfg.w_satout, buddy = cfg.w_buddy, class_missing = cfg.w_class_missing,
             class_extra = cfg.w_class_extra, scarce = cfg.w_scarce, seat_missing = cfg.w_seat_missing,
-            tank_missing = cfg.w_tank_missing, style = cfg.w_style },
+            tank_missing = cfg.w_tank_missing, style = cfg.w_style, reliable = cfg.w_reliable },
         classCut = cfg.classCut,
         tries = cfg.tries, seatLevel = cfg.seatLevel,
     }

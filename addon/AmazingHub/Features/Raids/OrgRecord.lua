@@ -29,7 +29,8 @@ local function high(a, b) if a and b then return math.max(a, b) end return a or 
 -- Pure
 ----------------------------------------------------------------------
 -- One row: p = first published with a seat, q / o = the newest plan that had / no longer had them, h = { [time] = "y"|"n" },
--- c = in the group, f / l = seen first / last, on = online when the raid began, x = { s, at, by } an officer's word.
+-- c = in the group, f / l = seen first / last, on = online when the raid began, x = { s, at, by } an officer's word,
+-- y = { s, at } the reason given for a "no" (Record.WHY).
 -- Of the record: at = the plan its night comes from, st / en = planned start and end, b / e = the group was seen from / to,
 -- gone = the plan that dropped the raid.
 local ROW_LOW, ROW_HIGH = { "p", "f" }, { "q", "o", "l" }
@@ -55,6 +56,8 @@ local function mergeRow(a, b)
     else
         out.x = x or y
     end
+    local v, w = a.y, b.y
+    if v and w then out.y = (w.at > v.at or (w.at == v.at and w.s > v.s)) and w or v else out.y = v or w end
     return out
 end
 
@@ -70,7 +73,9 @@ function Record.Merge(a, b)
     return out
 end
 
-Record.WORDS = { excused = true, came = true, noshow = true, declined = true }
+Record.WORDS = { excused = true, came = true, noshow = true, declined = true, auto = true }   -- auto: as recorded, again
+-- Why somebody cannot make it, their own choice after "Can't make it" (optional).
+Record.WHY = { u = "something came up", s = "the sign-up was wrong", o = "another reason" }
 
 -- A record as it may travel, or nil.
 function Record.Validate(v)
@@ -97,6 +102,8 @@ function Record.Validate(v)
         if type(x) == "table" and Record.WORDS[x.s] and num(x.at) and type(x.by) == "string" then
             r.x = { s = x.s, at = x.at, by = x.by:sub(1, 48) }
         end
+        local y = row.y
+        if type(y) == "table" and Record.WHY[y.s] and num(y.at) then r.y = { s = y.s, at = y.at } end
         out.r[AmazingHub:LocalMemberKey(k)] = r
     end
     return out
@@ -106,7 +113,7 @@ end
 -- published), "noshow", "excused", "moved" (an officer took the seat), "extra" (came without a seat), "pending" (not over yet),
 -- "unknown" (nobody recorded the raid). nil: nothing to say.
 function Record.Result(rec, row, now)
-    if row.x then return row.x.s, { by = row.x.by } end
+    if row.x and row.x.s ~= "auto" then return row.x.s, { by = row.x.by } end
     if row.c then
         if not row.p then return "extra", {} end
         local b, e = math.max(rec.st, rec.b or 0), rec.e
@@ -147,7 +154,7 @@ function Record.Sum(nights, week)
             sum = (sum + hash(5381, id .. rec.at .. ":" .. tostring(rec.gone) .. (rec.b and "b" or ""))) % 2147483647
             for k, r in pairs(rec.r) do
                 local s = table.concat({ id, k, tostring(r.p), tostring(r.q), tostring(r.o), r.c and "c" or "", r.on and "o" or "",
-                    r.x and (r.x.s .. r.x.at) or "" }, "|")
+                    r.x and (r.x.s .. r.x.at) or "", r.y and (r.y.s .. r.y.at) or "" }, "|")
                 sum = (sum + hash(5381, s)) % 2147483647
                 for t, a in pairs(r.h or {}) do sum = (sum + hash(5381, id .. k .. t .. a)) % 2147483647 end
             end
@@ -213,12 +220,13 @@ function Record.Plan(week, doc)
 end
 
 -- One answer to a seat. Kept only for somebody who has or had one: the others hold no seat to give back.
-function Record.Answer(raidId, key, a, t)
+function Record.Answer(raidId, key, a, t, why)
     if not isOfficer() or not num(t) or (a ~= "yes" and a ~= "no") then return end
     local rec = Record.Nights()[raidId]
     local row = rec and rec.r[key]
     if not (row and row.p) then return end
-    rec.r[key] = mergeRow(row, { h = { [t] = a == "yes" and "y" or "n" } })
+    rec.r[key] = mergeRow(row, { h = { [t] = a == "yes" and "y" or "n" },
+        y = a == "no" and Record.WHY[why] and { s = why, at = t } or nil })
 end
 
 -- The calendar keeps its own answers: one that no answer to the seat stands for is taken too.
@@ -286,6 +294,37 @@ function Record.Seen(session, members, now)
     return rec
 end
 
+-- The points as a second witness: a boss paid everybody in the raid at that moment, so who was paid was there, also when no
+-- officer's tracker ran. One award = the entries of one officer within a few seconds. What the raid's end pays is left
+-- out: it goes to everybody the raid saw, also to who had left.
+local END_PAY = { "On time", "Late", "Stayed until the end", "Left early", "Raid attended" }
+function Record.FromPoints()
+    local P, L = AmazingHub.Points, AmazingHub.L or {}
+    if not isOfficer() or not (P and P.GetLog) then return 0 end
+    local ok, log = pcall(P.GetLog, P)
+    local awards, list = {}, {}
+    for _, e in ipairs(ok and type(log) == "table" and log or {}) do
+        local pay = e.kind == "raid" and num(e.ts) and (tonumber(e.delta) or 0) > 0 and type(e.key) == "string"
+        for _, label in ipairs(END_PAY) do
+            local t = L[label] or label
+            if pay and type(e.reason) == "string" and e.reason:sub(1, #t) == t then pay = false end
+        end
+        if pay then
+            local by, a = tostring(e.author), nil
+            for _, x in ipairs(awards[by] or {}) do if math.abs(x.ts - e.ts) <= 5 then a = x end end
+            if not a then
+                a = { ts = e.ts, who = {} }
+                awards[by] = awards[by] or {}
+                table.insert(awards[by], a)
+                list[#list + 1] = a
+            end
+            a.who[e.key] = true
+        end
+    end
+    for _, a in ipairs(list) do Record.Seen({}, a.who, a.ts) end
+    return #list
+end
+
 -- The first time: the raids before this record existed, from what is still here (the last revision of each week, the last
 -- answer of each raider, the tracker's sessions). `old`: when they first had the seat is not known.
 function seed(o)
@@ -314,9 +353,10 @@ function seed(o)
             if rec and num(s.endTime) then Record.Seen(s, s.players, s.endTime) end
         end
     end
+    Record.FromPoints()
 end
 
--- An officer's word on one raider: "excused", "came", "noshow", "declined"; nil is not possible (a word is replaced by another).
+-- An officer's word on one raider: "excused", "came", "noshow", "declined"; "auto" takes the word back.
 function Record.Say(raidId, key, word)
     if not isOfficer() then return nil, "Only officers can change a raid's record." end
     local rec = Record.Nights()[raidId]
@@ -355,6 +395,7 @@ function Record.Ended(session)
     local rec = Record.Find(session.size, session.endTime or serverNow(), session.players or {})
     if not rec then return end
     Record.FromCalendar(rec)
+    Record.FromPoints()
     local P = AmazingHub.Points
     if not (P and P.RaidEndPayer) or P:RaidEndPayer(session, keys) == Org.MyKey() then return Record.Send(rec.w, rec.id) end
 end
