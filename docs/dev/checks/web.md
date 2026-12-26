@@ -92,3 +92,14 @@ that is not on our server; without one, skip them and say so.
 Seen at the deploy (Claude, in the admin's browser, 2026-12-25 05:50, bot and website deployed together): W86, W87 and W88 as expected (signed out: only the welcome text and the sign-in, and roster, chat and the application form lead to the sign-in; signed in as the admin: Home as before). The admin's own answer is still wanted for these three.
 
 Result: (pending; W89 to W95 not run yet)
+
+## Round W9: the points entries name the character (2026-12-26) — run after `git pull` and `.\tools\deploy-web.ps1`
+
+Only the website changed. The admin's words: "your last entries" under the points tab show the boss names, not the member names.
+
+| # | Do | Expect |
+|---|---|---|
+| W96 | the website > **Loot** (the Points page), right side: **Your last entries** | every line starts with your character's name in its class colour, then the boss or the item; a line with +0 is grey, not red |
+| W97 | as an officer, the same page below it: **Last entries of the guild** | the last 30 entries of all members, each with the member's name; a member who is no officer does not have this box |
+
+Result: (pending)

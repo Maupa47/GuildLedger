@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html as html_lib
 import re
 
 import pytest
@@ -140,3 +141,17 @@ def test_the_admin_can_look_as_a_lower_level_and_come_back(site):
     assert c.get("/admin").status_code == 200
     m = site.client("officer")
     assert site.post(m, "/auth/view-as", {"level": 6}).status_code == 404
+
+
+def test_points_entries_name_the_character(site):
+    """Admin, 2026-12-26: "your last entries" showed the boss names, not the member names."""
+    def card(html: str, mark: str) -> str:
+        return html_lib.unescape(text_of(html.split(f'id="{mark}"')[1].split("</section>")[0]))
+
+    page = site.client("member").get("/loot").text
+    own = site.guild.points_log(site.member_of("member"), 15)
+    assert own and all(p["name"] in card(page, "mine") and p["reason"] in card(page, "mine") for p in own)
+    assert 'id="everybody"' not in page                                # the guild's list is the officers'
+    everybody = card(site.client("officer").get("/loot").text, "everybody")
+    names = {p["name"] for p in site.guild.points_log(None, 30)}
+    assert len(names) > 1 and all(n in everybody for n in names)
