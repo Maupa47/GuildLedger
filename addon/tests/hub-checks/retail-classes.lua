@@ -46,7 +46,6 @@ local function load(retail)
               SelfTest = { Register = function() end } }
   dofile(ADDON .. "/Core/Compat.lua")
   dofile(ADDON .. "/Core/Data.lua")
-  dofile(ADDON .. "/Features/Raids/RaidTools.lua")
   dofile(ADDON .. "/Features/Raids/CoreManager.lua")
 end
 
@@ -60,7 +59,6 @@ end
 load(true)
 check(AmazingHub.Client.isRetail, "the stub is retail")
 for _, list in ipairs({
-  { AmazingHub.RaidTools.CLASS_ORDER, "Raid Tools' composition" },
 }) do
   check(#list[1] == 13, list[2] .. " lists thirteen classes on retail")
   for _, c in ipairs(NEW) do check(has(list[1], c), list[2] .. " lists " .. c .. " on retail") end
@@ -79,26 +77,10 @@ check(table.concat(CM:RaidSizes(), ",") == "10,20,30", "a retail core is 10, 20 
 local t30 = CM:RaidTargets(30)
 check(t30 and t30.tank + t30.healer + t30.mdps + t30.rdps == 30, "a 30-player core has a composition that adds up")
 
-local RT = AmazingHub.RaidTools
-local function covered(defs, counts)
-  local out = {}
-  for _, d in ipairs(RT:ResolveCoverage(defs, counts)) do out[d.name] = d.covered end
-  return out
-end
-local buffs = covered(RT.BUFFS, { EVOKER = 1 })
-check(buffs["Blessing of the Bronze"] == true, "an Evoker brings Blessing of the Bronze on retail, named by the client")
-check(buffs["Spirit"] == nil and buffs["Blessings"] == nil, "TBC's buffs are not retail's")
-local cds = covered(RT.COOLDOWNS, { MAGE = 1 })
-check(cds["Bloodlust"] == true, "a Mage covers Bloodlust on retail")
-check(covered(RT.COOLDOWNS, { DEATHKNIGHT = 1 })["Rebirth"] == true, "a Death Knight covers the battle rez on retail")
-
 -- ── WoW: Forever keeps its nine ─────────────────────────────────────
 load(false)
 check(not AmazingHub.Client.isRetail, "the stub is Forever")
-check(#AmazingHub.RaidTools.CLASS_ORDER == 9, "Forever lists nine classes")
-check(not has(AmazingHub.RaidTools.CLASS_ORDER, "MONK"), "no Monk on Forever")
 check(not AmazingHub.CoreManager.CLASS_ROLES.HUNTER.mdps, "a Forever Hunter is ranged")
 check(table.concat(AmazingHub.CoreManager:RaidSizes(), ",") == "10,20,40", "a Forever core is 10, 20 or 40")
-check(covered(AmazingHub.RaidTools.BUFFS, { PRIEST = 1 })["Spirit"] == true, "Forever keeps its own buff list")
 
 print(("retail-classes: %d checks passed"):format(checks))

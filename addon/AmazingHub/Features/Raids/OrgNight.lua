@@ -6,7 +6,7 @@
 --   per click, only for the group's leader or an assistant (ORG_AUDIT item 7).
 --   Who is missing; Close the night (who was in the lead's group counts as came); the counts per raider
 --   (officers' document "stats"); Add a second night behind its switch per raid size (decision 20).
--- The view "Raid night" in Raids > Organisation, for officers (raid leads have an officer rank).
+-- The view "Raid night" in Raids, for officers (raid leads have an officer rank).
 ----------------------------------------------------------------------
 local Org, Plan = AmazingHub.Org, AmazingHub.OrgPlan
 local Night = {}
@@ -215,7 +215,7 @@ function Night.CanInvite(roster)
 end
 
 ----------------------------------------------------------------------
--- The view: Raids > Organisation > Raid night (officers)
+-- The view: Raids > Raid night (officers)
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local Cc = AmazingHub.Colors or {}

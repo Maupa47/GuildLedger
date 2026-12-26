@@ -1,8 +1,8 @@
 # Guild
 
 The Guild tab: the guild chat feed, the bulletin board, polls, birthdays, milestones and anniversaries, call to arms,
-and alerts when your name or a watch-word is said. The calendar and the journal open here as sub-tabs (their files are
-in Raids and Journal).
+and alerts when your name or a watch-word is said. The journal opens here as a sub-tab (its files are in Journal); the
+calendar is a tab of its own since 2026-12-26 (Raids).
 
 **Files, in load order**: the original hub's `GuildChat.lua`, `Bulletin.lua`, `CallToArms.lua`, `Polls.lua`,
 `Birthdays.lua`, `Milestones.lua`, `Mentions.lua`, `CommunityPanel.lua`.

@@ -151,7 +151,7 @@ function AmazingHub:CreateDashboardPanel(panel)
         return card
     end
 
-    local cNext     = makeCard(L["NEXT EVENT"],      "guild",       "calendar")
+    local cNext     = makeCard(L["NEXT EVENT"],      "calendar")
     local cReady    = makeCard(L["YOUR READINESS"],  "raids")
     local cPulse    = makeCard(L["GUILD PULSE"],     "roster")
     local cRecruit  = makeCard(L["RECRUITMENT"])   -- no arrow: its tab went in cleanup C3 step 3d

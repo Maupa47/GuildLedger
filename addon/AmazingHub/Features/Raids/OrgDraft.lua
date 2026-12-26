@@ -1,5 +1,5 @@
 ----------------------------------------------------------------------
--- Amazing Hub - Raids > Organisation > Draft (Amazing Forever Guild Pack; our own file, not upstream)
+-- Amazing Hub - Raids > Draft (Amazing Forever Guild Pack; our own file, not upstream)
 -- docs/dev/archive/organisation-instructions.md section 9 "Planning", phase O4: Propose (fresh or keep groups), the
 -- draft as raid cards, every seat a menu (replace, role, pin, take out, move, swap), Add per role, Add a raid (a group
 -- or a second night by hand: OrgEdit.lua, admin 2026-12-16), a raid's night and its pin, what
