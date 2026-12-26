@@ -20,7 +20,7 @@ The exact global reads and writes come from the compiled code (`test_compat.py`)
 - Version: `0.15.0`
 - SavedVariables: `AmazingHubDB`
 - OptionalDeps: `GuildLedger, AmazingHubDev`
-- files loaded: 203 (0 XML)
+- files loaded: 204 (0 XML)
 
 ## 2. Globals written
 
@@ -415,8 +415,8 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Raids/RaidTracker.lua:351 (timer)
 - AmazingHub/Features/Raids/RaidTracker.lua:434 (timer)
 - AmazingHub/Features/Raids/RaidTracker.lua:490 (timer)
-- AmazingHub/Features/Raids/RaidTracker.lua:591 (timer)
-- AmazingHub/Features/Raids/RaidTracker.lua:1459 (timer)
+- AmazingHub/Features/Raids/RaidTracker.lua:592 (timer)
+- AmazingHub/Features/Raids/RaidTracker.lua:1462 (timer)
 - AmazingHub/Features/Loot/LootTracker.lua:29 (event script)
 - AmazingHub/Features/Loot/LootMaster.lua:329 (event script)
 - AmazingHub/Features/Loot/LootMaster.lua:372 (hook body)

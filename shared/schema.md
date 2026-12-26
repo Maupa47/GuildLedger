@@ -167,6 +167,7 @@ own sign-up from it (`x`, section 8). Every row is sent since O5. `cfg` and
 | `pts` in the `digest` (no new kind; 0.13.0, admin 2026-12-16): `{ r = revision of the loot settings, n = rows, s = everything earned and spent, h = checksum }` | officers | in every digest | BULK | ≈ 25 B. Who has less asks (`want` `pts`, as any want), an officer who has more answers unasked; the same difference at most 4 times a session per client, 5 min apart |
 | points `rows` (domain `points`; 0.13.0, admin 2026-12-16): `{ r = revision, s = { [key] = { current, earned, spent, class } }, t = the sum when these are all rows }` | officers | the answer to a `want pts`, after the `snapshot` at its stored revision: 1–5 s later, by one officer (the others stand down when they hear as much), ≤ 1 per minute; one row when an alt is separated | BULK | 60 rows per message, ≈ 2 KB ≈ 9 chunks; 110 raiders 2 messages. Nothing when all have the same. Merged per player: the row with the higher `earned + spent` wins, nothing is ever replaced by less. Clients up to 0.11.0 ignore it |
 | `relay` and `plan` from the website (no new kind; 0.14.0, admin 2026-12-25; section 10): what an officer's `Inbox.lua` held and was new to them | officers with a connected companion | once, 45 to 90 s after login or `/reload`, and only what no other officer passed on by then; a full drop box: ≤ 60 sign-ups per message, 30 s apart; one `plan` per changed week, with its answers | relay: BULK; plan: NORMAL | as `relay` with `all` and `plan`: 110 sign-ups 2 messages of ≈ 9 chunks, a week 7–11 chunks; usually nothing |
+| `night` (admin 2026-12-26; not released yet): `{ v = one raid's record }`, section 8 "Raid nights" | officers | after a raid, by the one officer whose client pays the raid's end; when an officer corrects a raider; as the answer to a `want n<week>` (1–5 s later, by one officer, ≤ 1 per minute per week) | NORMAL; as an answer: BULK | one raid: 40 rows ≈ 4 KB before compression, ≤ 10 chunks; a week ≈ 7 raids. In the `digest` one checksum per week (`n`, 9 weeks, ≈ 100 B); a week is asked for ≤ 4 times per session and client. Clients that do not know it ignore it |
 | `stats` (O5) | officers and raid leads | on Close the night (≤ one per raid night), and as the answer to a `want stats` (one officer, ≤ 1 per minute) | NORMAL | ~4 chunks for 110 raiders |
 
 **Domain `drop`** (0.9.4, Features/Crafts/DropShare.lua; admin 2026-12-08): which boss drops what, GUILD only, BULK. Data
@@ -375,6 +376,14 @@ an officer on an older pack loses them (its calendar events go back to the guild
 Since 0.13.0 (admin, 2026-12-16) a raid may carry `hand` (true: a group an officer added by hand, whose players may hold a
 seat in that size already); without it an older client shows the raid as any other. A second night made in the draft is the same
 `second`/`of` raid as before (`id` = first night's id + "-2").
+**Raid nights** (`org.nights[<raid id>]`, `night` message, `raidnight` row; admin, 2026-12-26; `Features/Raids/OrgRecord.lua`), officers'
+clients only, 12 weeks: `{ id, w (week), size, at (the plan this night comes from), st, en (planned start and end, UTC), b, e (the group was
+seen from / to; missing: nobody recorded the raid), gone (the plan that dropped the raid), old (true: rebuilt from before the record existed), r = { [member key] =
+{ p (first published with a seat), q, o (newest plan with / without the seat), h = { [time] = "y"/"n" } (every answer, ≤ 12), c (came), f, l
+(seen first / last), on (online when the raid began), x = { s = "excused"/"came"/"noshow"/"declined", at, by } (an officer's word) } } }`. Facts only;
+what they mean is worked out when read (`Record.Result`). Two records of a raid are joined field by field: earliest `p f b`, latest `q o l e gone`,
+answers together, the later `x`. Row `raidnight`: `id, week, rec`, the same merge in `hubdata.merge_night`; table
+`raid_nights(guild, id, week, start, rec JSON, uploaded)`. A bot that does not know the row counts and ignores it.
 **Officers' settings** (`cfg`): `w_style` (0.13.0; -50 to 50, 6 by default; 0 = off): how strongly Propose puts players of the
 same style together. An older client drops it; without it the default counts.
 `remindDays` (after 0.15.0, admin 2026-12-26; 0 to 30, 2 by default; 0 = off): days after a sign-up was last confirmed until the player's hub

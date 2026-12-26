@@ -128,3 +128,36 @@ def test_raid_signups_weeks_and_counts_are_kept_whole_and_merge_newest(tmp_path)
     newer = hubdata.import_hub(s.db, parse(org_lua(at=T0 + 99, rev=2)), s.guild_names(), "Testa Collector")
     assert newer.signups == 1 and newer.plans == 1
     assert s.db.execute("SELECT rev FROM raid_plans WHERE week=1094").fetchone()[0] == 2
+
+
+def test_raid_nights_of_two_collectors_become_one(tmp_path):
+    key, seat = "Alia Testwood-Forever", {"p": T0, "q": T0}
+    base = {"id": "1094-10-0", "w": 1094, "size": 10, "st": T0 + 90000, "en": T0 + 100800, "at": T0}
+    one = {**base, "r": {key: {**seat, "h": {str(T0 + 60): "n"}}}}
+    two = {**base, "b": T0 + 90000, "e": T0 + 99000, "r": {key: {**seat, "h": {str(T0 + 90): "y"}, "c": True, "f": T0 + 90000},
+                                                          "Bram Exampleson-Forever": {"c": True, "f": T0 + 90100}}}
+    dbs = []
+    for i, order in enumerate(((one, two), (two, one), (one, two, one))):
+        (tmp_path / str(i)).mkdir()
+        s = spool(tmp_path / str(i))
+        g = next(iter(s.guild_names()))
+        for rec in order:
+            hubdata.merge(s.db, g, "raidnight", [{"id": rec["id"], "week": 1094, "rec": rec}], "Testa Collector")
+        dbs.append(s.db.execute("SELECT rec FROM raid_nights").fetchone()[0])
+    assert dbs[0] == dbs[1] == dbs[2]
+    row = __import__("json").loads(dbs[0])["r"][key]
+    assert row["c"] and row["h"] == {str(T0 + 60): "n", str(T0 + 90): "y"}
+    assert hubdata.merge(s.db, g, "raidnight", [{"id": one["id"], "week": 1094, "rec": one}], None).nights == 0
+    rows = [r for r in hubdata.pending(s.db, g) if r[0] == "raidnight"]
+    assert len(rows) == 1
+    hubdata.mark_uploaded(s.db, g, rows)
+    assert not [r for r in hubdata.pending(s.db, g) if r[0] == "raidnight"]
+
+
+def test_raid_nights_are_read_from_the_saved_file():
+    lua = """AmazingHubDB = { ["Synthetic Guild-Forever"] = { ["org"] = { ["nights"] = { ["1094-10-0"] = { ["id"] = "1094-10-0",
+      ["w"] = 1094, ["size"] = 10, ["st"] = 100, ["en"] = 200, ["at"] = 50, ["r"] = { ["Alia Testwood-Forever"] = {
+      ["p"] = 50, ["q"] = 50, ["h"] = { [1796900060] = "n" } } } } } } } }"""
+    rows = hubdata.rows_from_hub(next(iter(parse(lua)["AmazingHubDB"].values())) if "AmazingHubDB" in parse(lua) else next(iter(parse(lua).values())))
+    rec = rows["raidnight"][0]["rec"]
+    assert {str(t): a for t, a in rec["r"]["Alia Testwood-Forever"]["h"].items()} == {"1796900060": "n"}

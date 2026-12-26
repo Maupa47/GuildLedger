@@ -749,14 +749,14 @@ Org.LEADS_MAX = 200
 Org.WANT_GAP = 300        -- a client asks for the same thing at most every 5 minutes
 Org.ANSWER_GAP = 60       -- an officer answers the same thing at most once a minute
 Org.WANT_MAX = 6          -- things asked for in one message
-Org.KINDS = { cfg = true, leads = true, guests = true, stats = true, su = true }   -- and "p<week>", a published plan (OrgPlan.lua)
+Org.KINDS = { cfg = true, leads = true, guests = true, stats = true, su = true }   -- and "p<week>", a published plan (OrgPlan.lua), "n<week>", its raids' records (OrgRecord.lua)
 Org.DAYS = { "Wed", "Thu", "Fri", "Sat", "Sun", "Mon", "Tue" }   -- the raid week from the reset day
 -- Filled by OrgPlan.lua: digest parts and checks, answerers for "p<week>", handlers for more actions, and what
 -- an officer does after answering a request for data.
 Org.DigestParts, Org.DigestChecks, Org.Answerers, Org.Handlers, Org.AfterAnswer = {}, {}, {}, {}, {}
 
 function Org.ValidKind(kind)
-    return type(kind) == "string" and (Org.KINDS[kind] or kind:match("^p%d+$") ~= nil) or false
+    return type(kind) == "string" and (Org.KINDS[kind] or kind:match("^[pn]%d+$") ~= nil) or false
 end
 
 function Org.DocNewer(held, doc)
@@ -1017,6 +1017,8 @@ function Org.FireAnswer(kind)
     if not db then return false end
     if kind:match("^p%d+$") then
         if not (Org.Answerers.p and Org.Answerers.p(kind)) then return false end
+    elseif kind:match("^n%d+$") then
+        if not (Org.Answerers.n and Org.Answerers.n(kind)) then return false end
     elseif kind == "su" then
         Org.SendAllSignups()
     elseif Org.Answerers[kind] then
@@ -1055,6 +1057,7 @@ local function onWant(env, sender)
                 local have
                 if kind == "su" then have = next(db.signups) ~= nil
                 elseif Org.Answerers[kind] then have = true   -- "pts": Features/Loot/PointsSync.lua
+                elseif kind:match("^n") then have = Org.Answerers.n ~= nil
                 elseif Org.KINDS[kind] then have = type(db[kind .. "Doc"]) == "table"
                 else
                     local w = tonumber(kind:match("^p(%d+)$"))
