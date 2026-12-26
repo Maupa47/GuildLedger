@@ -41,7 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
     c.draw = () => buttons.forEach(([code, b]) => {
       const at = c.prio ? c.roles.indexOf(code) : -1;
       b.textContent = at >= 0 && c.roles.length > 1 ? `${at + 1} · ${b.dataset.label}` : b.dataset.label;
-      b.classList.toggle("primary", at >= 0); b.setAttribute("aria-pressed", at >= 0);
+      b.classList.toggle("on", at >= 0); b.setAttribute("aria-pressed", at >= 0);
     });
     return c;
   });
@@ -114,7 +114,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const w = week();
     for (const label of $$(".dategrid label[data-day]", form)) {
       const s = $("select", label), usual = w[+label.dataset.day];
-      s.options[0].textContent = usual ? `${STATE[usual]} (usual)` : "as usual";
+      s.options[0].textContent = usual ? STATE[usual] : "as usual";     // the usual answer; the others differ from it
+      for (const o of s.options) o.hidden = !!usual && o.value === usual && !o.selected;
       label.className = (s.value ? "set st-" + s.value : usual ? "st-" + usual : "");
     }
     if (mode === "all") return;
@@ -122,8 +123,10 @@ document.addEventListener("DOMContentLoaded", () => {
     pages.forEach((p, i) => { p.hidden = view ? p.dataset.step !== "dates" : i !== step; });
     el("dates-title").textContent = view ? "My next weeks: set a date that differs" : "Is anything different in the next weeks?";
     el("same").hidden = mode !== "steps";
+    if (view) pages[names.indexOf("dates")].before(el("summary")); else pages[LAST - 1].after(el("summary"));
     el("summary").hidden = !(view || check);
     el("summary-title").textContent = view ? "Your raid sign-up" : "Is this right?";
+    el("summary-sub").hidden = view;
     if (view || check) summary();
     el("know").hidden = !check;
     const steps = el("chips"), reach = firstOpen(LAST) < 0 ? LAST : firstOpen(LAST);

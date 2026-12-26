@@ -177,3 +177,16 @@ def test_publishing_here_keeps_what_only_the_hub_writes():
     raid = {"id": "5-20-0-2", "size": 20, "gid": 0, "night": 3, "seats": [{"k": "Ann-R", "r": "T"}], "second": True, "of": "5-20-0", "xt": 2}
     got = raids_of(planner.clean_plan({"raids": [raid]}, 5))[0]
     assert (got["second"], got["of"], got["xt"]) == (True, "5-20-0", 2) and seats_of(got)
+
+
+def test_wishlists_wait_until_the_game_has_them(on):
+    key, me = _key(on), on.member_of("member")
+    item = sorted(next(iter(on.guild.open_raids.values()))["items"])[0]
+    on.post(on.client("member"), "/loot/wishlist", {"item": item})
+    assert _ask(on, key).json()["wishes"] == [], "the switch is off"
+    on.db.set("sw_wishes_to_game", "1")
+    got = _ask(on, key).json()["wishes"]
+    assert len(got) == 1 and mkey(got[0]["k"]) == me and got[0]["w"][-1] == item and set(got[0]) == {"k", "at", "w"}
+    _archive(on, "INSERT OR REPLACE INTO hub_docs(guild, kind, id, at, rec) VALUES(?,'wish',?,?,?)",
+             (on.guild.key, me, got[0]["at"], json.dumps({"w": got[0]["w"]})))
+    assert _ask(on, key).json()["wishes"] == [], "the game has it"

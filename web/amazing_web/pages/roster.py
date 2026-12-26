@@ -122,6 +122,6 @@ def character(c: Ctx):
         loot=g.loot(member=m["member"], limit=12), attended=g.attendance.get(own, 0),
         raids=[r for r in g.raids(limit=60) if any(mkey(p) in ([own] + g.chars_of.get(own, [])) for p in r["players"])][:6],
         badges=badges.of(g, c.db, m["member"]),
-        wishes=g.wishlist(m["member"]) if (mine or c.level >= OFFICER) else None,
+        wishes=g.wishlist(m["member"]) if (mine or c.level >= OFFICER or (c.level >= VERIFIED and c.on("wishlist_all"))) else None,
         notes=c.db.w("SELECT * FROM notes WHERE member=? ORDER BY at DESC", (own,)) if c.level >= OFFICER else [],
         signup=g.signup_of(own) if (mine or c.level >= OFFICER) else None)

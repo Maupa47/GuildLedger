@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import io
+import json
 import sqlite3
+import time
 from pathlib import Path
 
 import pytest
@@ -25,20 +27,79 @@ def _png(size=(900, 600), note: str | None = None) -> bytes:
 
 # ---------------------------------------------------------------- wishes, orders, bank
 
-def test_wishlist_on_the_website(site):
+def _wish(site, c, item, act="", who="", **more):
+    return site.post(c, "/loot/wishlist", {"item": item, **({"act": act} if act else {}), **({"for": who} if who else {}), **more})
+
+
+def _ids(site, who):
+    return site.guild.wishlists.get(who, {"w": []})["w"]
+
+
+def _game_list(site, member, at, w):
+    con = sqlite3.connect(site.cfg.archive_db)
+    con.execute("INSERT OR REPLACE INTO hub_docs(guild, kind, id, at, rec) VALUES(?,'wish',?,?,?)", (site.guild.key, member, at, json.dumps({"w": w})))
+    con.commit()
+    con.close()
+
+
+def test_wishlist_of_a_character(site):
     c, me = site.client("member"), site.member_of("member")
-    item = next(i for i, it in catalog.items().items() if it.get("slot") and it.get("name"))
-    have = len(site.guild.wishlist(me))
-    assert site.post(c, "/loot/wishlist", {"item": item, "offspec": "1"}).status_code == 303
-    mine = site.guild.wishlist(me)
-    assert len(mine) == have + 1 and next(w for w in mine if w["item_id"] == item)["offspec"]
-    assert site.post(c, "/loot/wishlist", {"item": 999999999}).status_code == 303
-    assert len(site.guild.wishlist(me)) == have + 1                       # an item nobody knows is no wish
-    site.post(c, "/loot/wishlist", {"item": item, "remove": "1"})
-    assert len(site.guild.wishlist(me)) == have
+    a, b = sorted(next(iter(site.guild.open_raids.values()))["items"])[:2]
+    _game_list(site, me, int(time.time()) - 50, [])
+    assert _wish(site, c, a).status_code == 303 and _wish(site, c, b).status_code == 303
+    assert _ids(site, me) == [a, b]
+    _wish(site, c, b, "spec"), _wish(site, c, b, "up")
+    assert _ids(site, me) == [-b, a], "off spec is negative, one place up"
+    town = next(i for i in catalog.items() if not site.guild.raid_item(i))
+    _wish(site, c, town), _wish(site, c, 999999999)
+    assert _ids(site, me) == [-b, a], "only items of the raids that are open"
+    page = text_of(c.get("/loot/wishlist").text)
+    assert catalog.name_of(a) in page and "Hyjal Summit" in page
+    _wish(site, c, a, "remove")
+    assert _ids(site, me) == [-b]
+    _game_list(site, me, int(time.time()) + 100, [a])
+    assert _ids(site, me) == [a], "changed later in the game: that one counts"
+    _wish(site, c, a, "remove")
+    assert _ids(site, me) == [], "and a later change here counts again"
     site.db.set("sw_wishlist_web", "0")
-    site.post(c, "/loot/wishlist", {"item": item})
-    assert len(site.guild.wishlist(me)) == have
+    _wish(site, c, b)
+    assert _ids(site, me) == []
+
+
+def test_a_wishlist_ends_at_30_and_is_changed_by_its_player_only(site):
+    c, me, other = site.client("member"), site.member_of("member"), site.member_of("lead")
+    items = sorted(next(r for r in site.guild.open_raids.values() if len(r["items"]) > 40)["items"])
+    _game_list(site, me, int(time.time()) - 50, items[:30])
+    _wish(site, c, items[35])
+    assert len(_ids(site, me)) == 30
+    before = _ids(site, other)
+    assert _wish(site, c, items[0], who=other).status_code == 403 and _wish(site, site.client("officer"), items[0], who=me).status_code == 403
+    assert _ids(site, other) == before
+
+
+def test_everybody_sees_who_wishes_until_the_switch_is_off(site):
+    who = site.member_of("lead")
+    item = sorted(next(iter(site.guild.open_raids.values()))["items"])[0]
+    _game_list(site, who, int(time.time()), [item])
+    name = site.guild.name(who)
+    for page in (f"/item/{item}", "/loot/wishlist", f"/loot/wishlist?for={who}"):
+        assert name in text_of(site.client("member").get(page).text), page
+    site.db.set("sw_wishlist_all", "0")
+    member, officer = site.client("member"), site.client("officer")
+    assert "Wished by" not in text_of(member.get(f"/item/{item}").text) and "Wished by" in text_of(officer.get(f"/item/{item}").text)
+    assert member.get(f"/loot/wishlist?for={who}").status_code == 403 and officer.get(f"/loot/wishlist?for={who}").status_code == 200
+    assert "Raiders with a wishlist" not in member.get("/loot/wishlist").text
+
+
+def test_wishes_of_an_older_website_become_the_main_characters_list(tmp_path):
+    from amazing_web.db import DB
+    path = str(tmp_path / "web.db")
+    db = DB(str(tmp_path / "none.db"), path)
+    db.x("UPDATE settings SET value='4' WHERE key='schema'")
+    for item, off, at, gone in ((11, 1, 5, 0), (12, 0, 9, 0), (13, 0, 7, 1)):
+        db.x("INSERT INTO wishes(member, item_id, offspec, at, removed) VALUES('ann',?,?,?,?)", (item, off, at, gone))
+    r = DB(str(tmp_path / "none.db"), path).w1("SELECT at, w FROM wishlists WHERE member='ann'")
+    assert (r["at"], json.loads(r["w"])) == (9, [12, -11])
 
 
 def test_public_loot_lists_fill_the_items_page(site):
@@ -50,14 +111,6 @@ def test_public_loot_lists_fill_the_items_page(site):
     assert page.index("Bandalar, Summit Guardian") < page.index("The Wild King") < page.index("Howling Peak Helm")  # raid order, trash last
     assert "listed, not seen by us yet" in c.get("/item/278206").text
     assert any(i["id"] == 278206 for i in c.get("/api/items?q=dreamcaller").json())
-
-
-def test_who_wishes_for_an_item_is_for_officers(site):
-    wish = site.db.a1("SELECT item_id, name FROM wishes WHERE guild=?", (site.guild.key,))
-    assert wish
-    member = text_of(site.client("member").get(f"/item/{wish['item_id']}").text)
-    officer = text_of(site.client("officer").get(f"/item/{wish['item_id']}").text)
-    assert "Wished by" in officer and "Wished by" not in member and wish["name"] in officer
 
 
 def test_a_craft_order_goes_from_asked_to_done(site):

@@ -177,6 +177,20 @@ corpse and none once the drop is known. `list`: about once an hour for the whole
 heard), up to 40 items not in the pack. At most 20 messages an hour per client; never in a lockdown or a boss fight;
 guests neither send nor keep. Receivers check every field and take at most 200 items an hour from one sender.
 
+**Domain `wish`** (admin 2026-12-26; not released yet; Features/Wishes/Wishes.lua): the raiders' wishlists, GUILD only, BULK. A
+wishlist is `{ k = "Name-Realm", at = time of the last change, w = { item IDs, in the order of the wish, negative = off spec } }`,
+at most 30 wishes; an empty one stays, so that an older one does not come back. Newest `at` wins (not more than 600 s ahead).
+
+| `act` | Who | When | Size |
+|---|---|---|---|
+| `mine` `{ at, w }` | every member, the own character only (the sender is the character) | 5 s after the last click; once 60-240 s after login, not again within 30 min | ≤ 30 numbers ≈ 200 B, 1 chunk |
+| `ask` `{ n, h }` (how many lists I hold, their checksum) | every member | once, 20-60 s after login | ≈ 20 B |
+| `lists` `{ l = { { k, at, w, s } } }` | officers only | 2-10 s after an `ask` whose checksum differs, not when another officer answered with the same book, at most one answer per 300 s and officer; after lists from the website | ≤ 40 lists a message (≈ 4 KB before compression), 30 s apart |
+
+Nothing in a lockdown or a boss fight; guests neither send nor keep. A client that does not know the domain ignores it. Saved:
+`wishBook = { lists = { [key] = { at, w } }, sent = { [own key] = time } }`; the old hub's `wishlists` and `guildWishlists`
+stay untouched and unread.
+
 Points `snapshot` since 0.13.0 (admin, 2026-12-16): a changed loot setting sends it **without** `standings` (a client up
 to 0.11.0 then keeps its own; with them it replaces its whole list). With them only from the Points page's Sync button and
 in EPGP mode; a client since 0.13.0 merges them player by player. `core = ""` counts its revision under `points`.
@@ -333,6 +347,8 @@ data does not change. `rev` is the hub's own revision (`sync.rev[<domain>][<key>
 | `poll` | `polls.list[id]` | `question, options, author, ts, closed, votes {key: option from 1}` | higher `rev` (domain `poll`) replaces the question; votes of all collectors together, the last row counts; `closed` is final |
 | `bulletin` | `bulletin.messages`, whole, id `board` | `messages [id, text, author, ts, exp]` | higher `rev` (`bulletin`, `board`) |
 
+| `wish` (2026-12-26) | `wishBook.lists[key]`, id = member | `w [item IDs, negative = off spec]` | newer `at` replaces |
+
 What the website shows of them: `docs/dev/WEB_SPEC.md`. Who voted for what is never shown.
 
 **`packSeen`** (0.9.4, docs/dev/archive/database-instructions.md), in the hub's guild data: `trainer[<recipe spell>] = skill`,
@@ -410,6 +426,7 @@ sign-up of an older client has none). The characters the alt links join are one 
 the shared fields (`at ok s n w d h b b2 b3 m l e x web`), the earliest `f` counts, and for each character the newest word on it gives `r` and `p`, its
 own record before a sibling's at the same moment. A name that is no linked character of the sender is ignored. Odd values are dropped, the
 sign-up stays. Older clients keep all six and pass them on as future fields, and plan each character by its own record.
+The website reads and writes them the same way (`web/amazing_web/alts.py`); a save there writes one record per character.
 `w_prio1`, `w_prio2`, `w_prio3` in `cfg` (6, 3, 0): what a seat for such a character adds; only the difference to `w_prio1` counts.
 Compatibility rules (Org.lua): a reader takes any `v` ≥ 1 by these fields; plain fields it does not know (up to 8,
 numbers, booleans, text ≤ 60) are kept and passed on, so an older client never drops what a newer one added. A new
@@ -461,6 +478,7 @@ same rules, new with every package. Of a person's two keys the later `created` w
 | `signups` | list of `{ k = "Name-Realm", r = the sign-up record of section 8, with web = true }` |
 | `plans` | list of `{ rev, at, by, v = the plan of section 8 }`; the sizes in `reasons` are text ("20"), the hub makes them numbers; `v.ev` only when the game made calendar events for these raids before |
 | `answers` | list of `{ w = week, id = raid, k = "Name-Realm", a = "yes"/"no", t }` |
+| `wishes` (2026-12-26; an older website has none, an older companion or hub ignores it) | list of `{ k = "Name-Realm", at, w }`, the wishlist of section 5b |
 
 **What waits.** Worked out at each call, nothing is queued: website sign-ups newer (`at`) than the archive's (`raid_signups`)
 and at most 30 days old; published weeks (this one and the next eight) newer (`at`) than the archive's (`raid_plans`); seat answers
@@ -473,4 +491,7 @@ does not. A week whose revision the game already passed gets the next higher one
 was published later). Calendar events it makes are named `p<raid id>.<rev>`, so two officers who did not hear each other make
 the same event. A member's client takes only this account's own sign-ups and passes nothing on but its member data.
 
-Not sent: website wishes (the hub shows no wishlists), and craft orders, polls and events (admin, 2026-12-25).
+Wishlists (2026-12-26): a list changed on the website is newer (`at`) than the archive's (`hub_docs`, kind `wish`) and waits until
+the game has it; switch `wishes_to_game`, off at first. In the hub: `Wishes.FromWebsite`, then `lists` to the guild.
+
+Not sent: craft orders, polls and events (admin, 2026-12-25).

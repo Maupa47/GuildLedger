@@ -294,7 +294,7 @@ def check(plan: dict, cands: list[dict], usual: int = USUAL[0]) -> dict:
                                  "need": {"T": t["tmin"], "H": t["heal"]}}
     for k, ns in nights.items():
         c = by.get(k) or next((c for c in cands if c["player"] == k), None)
-        who = " and ".join(seated_as[k])
+        who = seated_as[k][0] + (f" (also as {', '.join(seated_as[k][1:])})" if len(seated_as[k]) > 1 else "")
         for n in {n for n in ns if ns.count(n) > 1}:
             issues.append({"raid": "", "who": who, "level": "bad", "text": f"sits in two raids on {DAYS[n - 1]}"})
         if c and len(set(ns)) > c["n"]:

@@ -204,10 +204,11 @@ def build(archive_path: str, db: DB, cfg: Config, seed_no: int = 7, now: int | N
         ex("INSERT INTO standings(guild,pool,member,name,class,current,earned,spent,mode,seen_at,alts) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
            (GUILD, "", p["member"], p["name"], p["cls"], max(-30, s["cur"]), s["earned"], s["spent"], "dkp", now - 3600,
             json.dumps([people[50]["name"]] if p["i"] == 14 else [])))
+    drops = sorted({r["item"] for r in catalog.listed()}) or epics
     for p in rng.sample(raiders, 24):
-        for item in rng.sample(epics, 3):
-            ex("INSERT OR IGNORE INTO wishes VALUES(?,?,?,?,?,?,?,?)",
-               (GUILD, p["member"], p["name"], item, catalog.name_of(item), int(rng.random() < 0.3), p["name"], now - rng.randint(1, 20) * 86400))
+        wish = [-i if rng.random() < 0.3 else i for i in rng.sample(drops, 3)]
+        ex("INSERT INTO hub_docs(guild,kind,id,at,rec) VALUES(?,?,?,?,?)",
+           (GUILD, "wish", p["member"], now - rng.randint(1, 20) * 86400, json.dumps({"w": wish})))
 
     # ---- sign-ups, and published plans for this week and the next
     hrng = random.Random(5)

@@ -30,7 +30,10 @@ If you leave the guild, leave our Discord server or unlink, the site closes at y
   full width. More widgets wait there: guild chat, the next event, your raids, craft orders, your loot, the guild's
   pulse, the bank. "Back to the usual arrangement" undoes it. Your phone shows the same Home.
 - **Raids**: the published week. You see the line-up of the raids you sit in. **My sign-up** asks the same as in
-  the addon: roles, which raids, how many nights, your week, single dates, who you like to raid with.
+  the addon, one question at a time: your characters with their roles and how much you want to raid on each, which raids and how many
+  nights, your usual week, dates that differ, your group, a last look. Once you are signed up it shows everything on one page: set a date in the
+  calendar or press **Change** beside a line, then **Save and confirm**. One sign-up counts for all your linked characters of level 58 or more; you get
+  one seat a night.
 - **Roster**: every character with class, level, rank, professions, raids and when it was last seen. Click a column's
   title to sort by it, click again to turn the order. **Columns** (top right) chooses which columns you see and in
   which order: also points, main and alts, and the day a character joined. On a phone, swipe the table sideways
@@ -68,7 +71,9 @@ If you leave the guild, leave our Discord server or unlink, the site closes at y
 - The website shows what officers' PCs uploaded. Each page that depends on the game says how old its data is.
 - A sign-up you save on the website counts on the website (and in the roster builder) at once. It reaches the game a
   little later, when an officer's PC passes it on; you need the newest addon pack to see it in your own guild window. The newest
-  sign-up always counts, wherever you saved it. Wishes stay on the website.
+  sign-up always counts, wherever you saved it. The same goes for your wishlist, once the officers have switched it on.
+- Your **wishlist** holds items of the raids that are open, one list per character, 30 wishes at most. The whole guild can
+  see it. It shows interest and reserves nothing.
 - Pictures you upload are saved again by the site without the data a camera or screenshot tool adds. Only verified
   members can open them.
 - What the site knows about you: the **Privacy** link at the foot of every page.

@@ -573,7 +573,7 @@ end
 function Guest.ToggleRoster() if UI.ToggleMain then UI:ToggleMain() end end
 function Guest.OpenGuildFinder() if UI.OpenWindow then UI:OpenWindow("raids", "organisation") end end
 function Guest.RaidSubs()
-    return { cores = true, raiders = true, signup = true, sessions = true }
+    return { cores = true, raiders = true, signup = true, sessions = true, wishes = true }
 end
 -- Rules stay: the Loot tab falls back to them.
 function Guest.LootSubHidden(key)

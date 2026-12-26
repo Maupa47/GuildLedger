@@ -1365,6 +1365,7 @@ function AmazingHub:DropDeparted()
     if self.Founding then self.Founding:Departed(present) end
     -- A birthday is personal data: it goes with its member (issue #428).
     if self.Birthdays then self.Birthdays:Departed(present) end
+    if self.Wishes and self.Wishes.Departed then self.Wishes.Departed(present) end   -- Amazing Hub
     for _, store in ipairs({ "firstSeen", "recipes" }) do
         for key in pairs(self.db[store] or {}) do
             if not present[key] then self.db[store][key] = nil end

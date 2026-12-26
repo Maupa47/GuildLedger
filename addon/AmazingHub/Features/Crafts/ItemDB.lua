@@ -40,7 +40,7 @@ local function ownDrops()
             local found
             for _, s in ipairs(list) do if s.inst == d.i and s.enc == d.e then found = s end end
             if not found then
-                found = { inst = d.i, enc = d.e or 0, count = 0, last = 0, exact = false, instName = d.n, bossName = d.b }
+                found = { inst = d.i, enc = d.e or 0, count = 0, last = 0, exact = false, instName = d.n, bossName = d.b, kind = d.k }
                 list[#list + 1] = found
             end
             found.count = found.count + 1
@@ -55,7 +55,7 @@ local function ownDrops()
         local known
         for _, s in ipairs(list) do if s.inst == h.i and s.enc == h.e then known = true end end
         if not known then
-            list[#list + 1] = { inst = h.i, enc = h.e, count = 1, last = h.t, exact = h.x == 1,
+            list[#list + 1] = { inst = h.i, enc = h.e, count = 1, last = h.t, exact = h.x == 1, kind = h.k,
                 instName = I.instances[h.i] and I.instances[h.i][1] or h.n, bossName = I.bosses[h.e] and I.bosses[h.e][1] or h.b }
         end
     end
@@ -88,6 +88,16 @@ function I.Sources(id)
     end)
     return out
 end
+
+-- Every item with a source, and something that differs when a drop was added (the wishlists, Features/Wishes/Wishes.lua).
+function I.Known()
+    local out, all = {}, {}
+    for id in pairs(I.items) do all[id] = true end
+    for id in pairs(ownDrops()) do all[id] = true end
+    for id in pairs(all) do out[#out + 1] = id end
+    return out
+end
+function I.Version() return ownDrops() end
 
 -- "Hyjal Summit · Boss"
 function I.Place(s)
@@ -238,10 +248,8 @@ end
 
 function I.Rows(query, slot)
     query, slot = query or "", slot or ""
-    local tree, seen, all = {}, {}, {}
-    for id in pairs(I.items) do all[id] = true end
-    for id in pairs(ownDrops()) do all[id] = true end
-    for id in pairs(all) do
+    local tree, seen = {}, {}
+    for _, id in ipairs(I.Known()) do
         local f = I.Facts(id)
         for _, s in ipairs(I.Sources(id)) do
             seen[id] = true

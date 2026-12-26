@@ -34,7 +34,10 @@ bot then holds chat 60 s before posting.
    real week runs from 2026-12-25 06:29 to 2027-01-02 20:00; after that the admin decides on `/setup week end`.
 
    **Item database** (2026-12-26): game build 1.60.1.71619, raid items and boss drops of the open raids; goes out with the
-   next pack, bot and website deploy. Then round DB (`docs/dev/checks/crafts.md`) and the wishlist under Raids (plan sent).
+   next pack, bot and website deploy. Our raids' own drops are in
+   (export of 2026-12-26). Then round DB (`docs/dev/checks/crafts.md`).
+   **Wishlists** (2026-12-26, built, not released): Raids > Wishlists, the website's Loot > Wishlist, and the way between them
+   (new companion). Then round WL (`docs/dev/checks/wishes.md`). A new game build is looked for daily (workflow `catalog-check`).
 
 0b. **The new tutorial** (admin, 2026-12-26), part 1 built, not released: the Start here list, the practice roll, the "?" on
    every page instead of the tour. Left: round ST (`docs/dev/checks/tour.md`), part 2 after the wishlist
@@ -80,7 +83,8 @@ bot then holds chat 60 s before posting.
    (`docs/dev/checks/raids.md`).
 9. **The raid sign-up in steps** (admin, 2026-12-26): built, not released: six steps, overview with the calendar,
    reminder every two days (round SU); one sign-up for all characters of a player with a priority each (round AL, `docs/dev/checks/raids.md`).
-   Left: the same steps and planner rules on the website; release the pack and deploy the website together, else they propose different weeks.
+   The website has the same steps and planner rules (round SW, `docs/dev/checks/web.md`). Left: release the pack and deploy the website together,
+   else they propose different weeks; then the rounds.
 
 ## Known limits
 

@@ -103,3 +103,21 @@ Only the website changed. The admin's words: "your last entries" under the point
 | W97 | as an officer, the same page below it: **Last entries of the guild** | the last 30 entries of all members, each with the member's name; a member who is no officer does not have this box |
 
 Result: (pending)
+
+## Round SW: the sign-up in steps, one for all characters (2026-12-26) — run after `git pull` and `.\tools\deploy-web.ps1`
+
+Deploy it together with the pack that has rounds SU and AL (`raids.md`): otherwise website and game propose different weeks.
+
+| # | Do | Expect |
+|---|---|---|
+| SW-1 | Raids > **My sign-up** (you are signed up) | "Your raid sign-up" in words, below it the calendar of six weeks with your answers in colour |
+| SW-2 | Set one date to **No**, **Save and confirm** | "Not saved yet." while you change it; after saving the date is outlined |
+| SW-3 | **Change** beside "Raids", pick another number of nights, **Save and confirm** | only that page opens; then the overview with the new number |
+| SW-4 | **Go through all steps** | six steps on top; "Dates" wants a date or "Nothing is different"; the last page shows everything in words |
+| SW-5 | With a linked second character of level 58 or more: first page | both characters, each with roles and First choice, Also good, Only if needed, Not raiding |
+| SW-6 | Set it to **Also good** with a role, save; Raids > **Roster builder** | the second character is in the list with "2nd" beside the name |
+| SW-7 | **Propose a week** | the two never sit on the same night |
+| SW-8 | The same on a phone | nothing cut off; the buttons stay at the bottom |
+| SW-9 | With "Send website sign-ups into the game" on: an officer with a companion types `/reload` twice, wait two minutes; look at **My sign-up** in the game on both characters | the same days on both, each with its own role and priority |
+
+Result: (pending)

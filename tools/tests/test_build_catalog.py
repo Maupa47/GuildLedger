@@ -156,3 +156,11 @@ def test_the_committed_public_list_fits_the_game_files():
     # every boss of the three open raids has a list
     for raid in (249, 2981, 3052):
         assert bosses[raid] <= {d["encounter"] for d in listed["drops"] if d["instance"] == raid}
+
+
+def test_a_random_ending_is_not_part_of_an_items_name():
+    items = bc.add_hidden_items([], {}, seen(items=[{"id": 1, "name": "Silk Crown of the Owl", "quality": 2},
+                                                    {"id": 2, "name": "Mail Belt of Intellect", "quality": 3},
+                                                    {"id": 3, "name": "Hands of the Exalted Herald", "quality": 3},
+                                                    {"id": 4, "name": "Cloak of the Wolf", "quality": 4}]), {"drops": []}, {"Item": []})
+    assert [i["name"] for i in items] == ["Silk Crown", "Mail Belt", "Hands of the Exalted Herald", "Cloak of the Wolf"]

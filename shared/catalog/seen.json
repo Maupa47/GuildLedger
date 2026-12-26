@@ -1,8 +1,1093 @@
 {
  "version": 1,
- "trainer": {},
- "instances": {},
- "encounters": {},
- "sources": [],
- "items": []
+ "trainer": {
+  "2153": 15,
+  "2159": 50,
+  "2160": 35,
+  "2161": 50,
+  "2162": 40,
+  "2165": 75,
+  "2166": 95,
+  "2167": 75,
+  "2168": 85,
+  "2539": 10,
+  "2541": 50,
+  "2544": 75,
+  "2546": 80,
+  "3276": 40,
+  "3277": 80,
+  "3278": 115,
+  "3753": 25,
+  "3756": 40,
+  "3759": 50,
+  "3760": 125,
+  "3761": 60,
+  "3763": 55,
+  "3764": 120,
+  "3766": 100,
+  "3768": 105,
+  "3770": 110,
+  "3780": 125,
+  "3816": 30,
+  "3817": 75,
+  "3818": 125,
+  "6499": 50,
+  "6500": 125,
+  "7135": 90,
+  "7928": 150,
+  "7934": 80,
+  "9060": 25,
+  "9062": 25,
+  "9065": 45,
+  "9068": 70,
+  "9074": 95,
+  "9145": 100,
+  "9193": 125,
+  "9194": 125,
+  "20648": 75,
+  "20649": 125,
+  "21175": 200,
+  "1229432": 20,
+  "1229737": 20,
+  "1229745": 20,
+  "1230117": 20,
+  "1244431": 1,
+  "1244432": 55,
+  "1244433": 110,
+  "1255075": 150,
+  "1255076": 150,
+  "1255077": 150,
+  "1255078": 150,
+  "1255079": 150,
+  "1255080": 150,
+  "1255081": 150,
+  "1255143": 35,
+  "1255144": 35,
+  "1255145": 35,
+  "1255146": 35,
+  "1259342": 90,
+  "1259347": 120
+ },
+ "instances": {
+  "70": {
+   "name": "Uldaman",
+   "kind": "dungeon"
+  },
+  "3052": {
+   "name": "The Barrow Deeps",
+   "kind": "raid"
+  },
+  "249": {
+   "name": "Onyxia's Lair",
+   "kind": "raid"
+  },
+  "230": {
+   "name": "Blackrock Depths",
+   "kind": "dungeon"
+  },
+  "2981": {
+   "name": "Hyjal Summit",
+   "kind": "raid"
+  }
+ },
+ "encounters": {
+  "1887": {
+   "name": "Obsidian Sentinel",
+   "instance": 70
+  },
+  "3486": {
+   "name": "Elder Tangleclaw",
+   "instance": 3052
+  },
+  "1084": {
+   "name": "Onyxia",
+   "instance": 249
+  },
+  "244": {
+   "name": "Magmus",
+   "instance": 230
+  },
+  "232": {
+   "name": "Lord Incendius",
+   "instance": 230
+  },
+  "2790": {
+   "name": "Emperor Dagran Thaurissan",
+   "instance": 230
+  },
+  "3491": {
+   "name": "Chillhowl",
+   "instance": 3052
+  },
+  "3337": {
+   "name": "Bandalar, Summit Guardian",
+   "instance": 2981
+  },
+  "3345": {
+   "name": "Gharalis the Abyssal",
+   "instance": 2981
+  },
+  "3346": {
+   "name": "Kathris the Haunted",
+   "instance": 2981
+  },
+  "3344": {
+   "name": "Ancient of Decay",
+   "instance": 2981
+  },
+  "3339": {
+   "name": "Time-Lost Battalion",
+   "instance": 2981
+  },
+  "3340": {
+   "name": "Sylvestris and Stormwraith",
+   "instance": 2981
+  },
+  "3341": {
+   "name": "Priestess of the Eclipse",
+   "instance": 2981
+  },
+  "3338": {
+   "name": "Old Gloomlurker",
+   "instance": 2981
+  }
+ },
+ "sources": [
+  {
+   "item": 4634,
+   "instance": 70,
+   "encounter": 1887,
+   "count": 1,
+   "first": 1798304312,
+   "last": 1798304312,
+   "exact": 0
+  },
+  {
+   "item": 5009,
+   "instance": 70,
+   "encounter": 1887,
+   "count": 1,
+   "first": 1798304405,
+   "last": 1798304405,
+   "exact": 0
+  },
+  {
+   "item": 5760,
+   "instance": 3052,
+   "encounter": 3486,
+   "count": 1,
+   "first": 1797888002,
+   "last": 1797888002,
+   "exact": 0
+  },
+  {
+   "item": 6622,
+   "instance": 249,
+   "encounter": 1084,
+   "count": 1,
+   "first": 1798066877,
+   "last": 1798066877,
+   "exact": 0
+  },
+  {
+   "item": 7078,
+   "instance": 230,
+   "encounter": 0,
+   "count": 1,
+   "first": 1797369224,
+   "last": 1797369224,
+   "exact": 0
+  },
+  {
+   "item": 7080,
+   "instance": 3052,
+   "encounter": 0,
+   "count": 2,
+   "first": 1797881966,
+   "last": 1797881976,
+   "exact": 0
+  },
+  {
+   "item": 7080,
+   "instance": 3052,
+   "encounter": 3486,
+   "count": 1,
+   "first": 1797887864,
+   "last": 1797887864,
+   "exact": 0
+  },
+  {
+   "item": 8295,
+   "instance": 230,
+   "encounter": 0,
+   "count": 1,
+   "first": 1797370194,
+   "last": 1797370194,
+   "exact": 0
+  },
+  {
+   "item": 9961,
+   "instance": 230,
+   "encounter": 0,
+   "count": 1,
+   "first": 1797367556,
+   "last": 1797367556,
+   "exact": 0
+  },
+  {
+   "item": 10068,
+   "instance": 230,
+   "encounter": 0,
+   "count": 1,
+   "first": 1797369146,
+   "last": 1797369146,
+   "exact": 0
+  },
+  {
+   "item": 10263,
+   "instance": 249,
+   "encounter": 1084,
+   "count": 1,
+   "first": 1798066877,
+   "last": 1798066877,
+   "exact": 0
+  },
+  {
+   "item": 11754,
+   "instance": 230,
+   "encounter": 0,
+   "count": 1,
+   "first": 1797367553,
+   "last": 1797367553,
+   "exact": 0
+  },
+  {
+   "item": 11754,
+   "instance": 230,
+   "encounter": 244,
+   "count": 1,
+   "first": 1797370582,
+   "last": 1797370582,
+   "exact": 0
+  },
+  {
+   "item": 11765,
+   "instance": 230,
+   "encounter": 232,
+   "count": 1,
+   "first": 1797369245,
+   "last": 1797369245,
+   "exact": 0
+  },
+  {
+   "item": 12554,
+   "instance": 230,
+   "encounter": 0,
+   "count": 1,
+   "first": 1797371103,
+   "last": 1797371103,
+   "exact": 0
+  },
+  {
+   "item": 13135,
+   "instance": 249,
+   "encounter": 1084,
+   "count": 1,
+   "first": 1798066877,
+   "last": 1798066877,
+   "exact": 0
+  },
+  {
+   "item": 14312,
+   "instance": 2981,
+   "encounter": 0,
+   "count": 1,
+   "first": 1797714343,
+   "last": 1797714343,
+   "exact": 0
+  },
+  {
+   "item": 14334,
+   "instance": 3052,
+   "encounter": 0,
+   "count": 1,
+   "first": 1797885538,
+   "last": 1797885538,
+   "exact": 0
+  },
+  {
+   "item": 14463,
+   "instance": 2981,
+   "encounter": 0,
+   "count": 1,
+   "first": 1797027469,
+   "last": 1797027469,
+   "exact": 0
+  },
+  {
+   "item": 14811,
+   "instance": 3052,
+   "encounter": 3486,
+   "count": 1,
+   "first": 1797887761,
+   "last": 1797887761,
+   "exact": 0
+  },
+  {
+   "item": 15296,
+   "instance": 3052,
+   "encounter": 0,
+   "count": 1,
+   "first": 1797883939,
+   "last": 1797883939,
+   "exact": 0
+  },
+  {
+   "item": 17966,
+   "instance": 249,
+   "encounter": 1084,
+   "count": 1,
+   "first": 1798066877,
+   "last": 1798066877,
+   "exact": 0
+  },
+  {
+   "item": 18423,
+   "instance": 249,
+   "encounter": 1084,
+   "count": 1,
+   "first": 1798066877,
+   "last": 1798066877,
+   "exact": 0
+  },
+  {
+   "item": 21524,
+   "instance": 230,
+   "encounter": 2790,
+   "count": 1,
+   "first": 1797371146,
+   "last": 1797371146,
+   "exact": 0
+  },
+  {
+   "item": 22207,
+   "instance": 230,
+   "encounter": 2790,
+   "count": 1,
+   "first": 1797371146,
+   "last": 1797371146,
+   "exact": 0
+  },
+  {
+   "item": 22208,
+   "instance": 230,
+   "encounter": 244,
+   "count": 1,
+   "first": 1797370366,
+   "last": 1797370366,
+   "exact": 0
+  },
+  {
+   "item": 22393,
+   "instance": 249,
+   "encounter": 1084,
+   "count": 1,
+   "first": 1798066877,
+   "last": 1798066877,
+   "exact": 0
+  },
+  {
+   "item": 248713,
+   "instance": 230,
+   "encounter": 244,
+   "count": 1,
+   "first": 1797370871,
+   "last": 1797370871,
+   "exact": 0
+  },
+  {
+   "item": 272019,
+   "instance": 230,
+   "encounter": 2790,
+   "count": 1,
+   "first": 1797371146,
+   "last": 1797371146,
+   "exact": 0
+  },
+  {
+   "item": 274428,
+   "instance": 70,
+   "encounter": 1887,
+   "count": 1,
+   "first": 1798304014,
+   "last": 1798304014,
+   "exact": 0
+  },
+  {
+   "item": 275985,
+   "instance": 3052,
+   "encounter": 0,
+   "count": 1,
+   "first": 1797881913,
+   "last": 1797881913,
+   "exact": 0
+  },
+  {
+   "item": 277172,
+   "instance": 3052,
+   "encounter": 3491,
+   "count": 1,
+   "first": 1797883265,
+   "last": 1797883265,
+   "exact": 0
+  },
+  {
+   "item": 277175,
+   "instance": 3052,
+   "encounter": 3486,
+   "count": 1,
+   "first": 1797887565,
+   "last": 1797887565,
+   "exact": 0
+  },
+  {
+   "item": 278202,
+   "instance": 2981,
+   "encounter": 3337,
+   "count": 1,
+   "first": 1797017759,
+   "last": 1797017759,
+   "exact": 0
+  },
+  {
+   "item": 278204,
+   "instance": 2981,
+   "encounter": 3337,
+   "count": 1,
+   "first": 1798054052,
+   "last": 1798054052,
+   "exact": 0
+  },
+  {
+   "item": 278205,
+   "instance": 2981,
+   "encounter": 3337,
+   "count": 1,
+   "first": 1797450901,
+   "last": 1797450901,
+   "exact": 0
+  },
+  {
+   "item": 278211,
+   "instance": 2981,
+   "encounter": 3337,
+   "count": 1,
+   "first": 1798054052,
+   "last": 1798054052,
+   "exact": 0
+  },
+  {
+   "item": 278213,
+   "instance": 2981,
+   "encounter": 3337,
+   "count": 1,
+   "first": 1797017678,
+   "last": 1797017678,
+   "exact": 0
+  },
+  {
+   "item": 278228,
+   "instance": 2981,
+   "encounter": 3345,
+   "count": 1,
+   "first": 1797710563,
+   "last": 1797710563,
+   "exact": 0
+  },
+  {
+   "item": 278229,
+   "instance": 2981,
+   "encounter": 3346,
+   "count": 1,
+   "first": 1797713691,
+   "last": 1797713691,
+   "exact": 0
+  },
+  {
+   "item": 278236,
+   "instance": 2981,
+   "encounter": 3344,
+   "count": 1,
+   "first": 1797029117,
+   "last": 1797029117,
+   "exact": 0
+  },
+  {
+   "item": 278239,
+   "instance": 2981,
+   "encounter": 3344,
+   "count": 1,
+   "first": 1798055012,
+   "last": 1798055012,
+   "exact": 0
+  },
+  {
+   "item": 278250,
+   "instance": 2981,
+   "encounter": 3344,
+   "count": 1,
+   "first": 1797029192,
+   "last": 1797029192,
+   "exact": 0
+  },
+  {
+   "item": 278259,
+   "instance": 2981,
+   "encounter": 3339,
+   "count": 1,
+   "first": 1798055883,
+   "last": 1798055883,
+   "exact": 0
+  },
+  {
+   "item": 278264,
+   "instance": 2981,
+   "encounter": 3339,
+   "count": 1,
+   "first": 1798055883,
+   "last": 1798055883,
+   "exact": 0
+  },
+  {
+   "item": 278271,
+   "instance": 2981,
+   "encounter": 3344,
+   "count": 1,
+   "first": 1798055012,
+   "last": 1798055012,
+   "exact": 0
+  },
+  {
+   "item": 278277,
+   "instance": 2981,
+   "encounter": 3340,
+   "count": 1,
+   "first": 1798056926,
+   "last": 1798056926,
+   "exact": 0
+  },
+  {
+   "item": 278298,
+   "instance": 2981,
+   "encounter": 3340,
+   "count": 1,
+   "first": 1798056926,
+   "last": 1798056926,
+   "exact": 0
+  },
+  {
+   "item": 278302,
+   "instance": 2981,
+   "encounter": 3341,
+   "count": 1,
+   "first": 1797715864,
+   "last": 1797715864,
+   "exact": 0
+  },
+  {
+   "item": 278413,
+   "instance": 2981,
+   "encounter": 3338,
+   "count": 1,
+   "first": 1798057938,
+   "last": 1798057938,
+   "exact": 0
+  },
+  {
+   "item": 278421,
+   "instance": 2981,
+   "encounter": 3338,
+   "count": 1,
+   "first": 1798057938,
+   "last": 1798057938,
+   "exact": 0
+  },
+  {
+   "item": 278428,
+   "instance": 2981,
+   "encounter": 3345,
+   "count": 1,
+   "first": 1797710563,
+   "last": 1797710563,
+   "exact": 0
+  },
+  {
+   "item": 278438,
+   "instance": 2981,
+   "encounter": 3345,
+   "count": 1,
+   "first": 1798059203,
+   "last": 1798059203,
+   "exact": 0
+  },
+  {
+   "item": 278474,
+   "instance": 2981,
+   "encounter": 3346,
+   "count": 1,
+   "first": 1798060203,
+   "last": 1798060203,
+   "exact": 0
+  },
+  {
+   "item": 278519,
+   "instance": 2981,
+   "encounter": 3337,
+   "count": 1,
+   "first": 1797450901,
+   "last": 1797450901,
+   "exact": 0
+  },
+  {
+   "item": 278549,
+   "instance": 249,
+   "encounter": 1084,
+   "count": 1,
+   "first": 1798066877,
+   "last": 1798066877,
+   "exact": 0
+  },
+  {
+   "item": 278552,
+   "instance": 249,
+   "encounter": 1084,
+   "count": 1,
+   "first": 1798066877,
+   "last": 1798066877,
+   "exact": 0
+  },
+  {
+   "item": 278615,
+   "instance": 3052,
+   "encounter": 3491,
+   "count": 1,
+   "first": 1797883265,
+   "last": 1797883265,
+   "exact": 0
+  },
+  {
+   "item": 278668,
+   "instance": 3052,
+   "encounter": 3486,
+   "count": 1,
+   "first": 1797887565,
+   "last": 1797887565,
+   "exact": 0
+  },
+  {
+   "item": 279028,
+   "instance": 2981,
+   "encounter": 3346,
+   "count": 1,
+   "first": 1798060203,
+   "last": 1798060203,
+   "exact": 0
+  },
+  {
+   "item": 279029,
+   "instance": 2981,
+   "encounter": 3346,
+   "count": 2,
+   "first": 1797713691,
+   "last": 1798060203,
+   "exact": 0
+  },
+  {
+   "item": 279031,
+   "instance": 249,
+   "encounter": 1084,
+   "count": 1,
+   "first": 1798066877,
+   "last": 1798066877,
+   "exact": 0
+  },
+  {
+   "item": 279032,
+   "instance": 249,
+   "encounter": 1084,
+   "count": 1,
+   "first": 1798066877,
+   "last": 1798066877,
+   "exact": 0
+  },
+  {
+   "item": 279033,
+   "instance": 249,
+   "encounter": 1084,
+   "count": 1,
+   "first": 1798066877,
+   "last": 1798066877,
+   "exact": 0
+  },
+  {
+   "item": 279485,
+   "instance": 2981,
+   "encounter": 3344,
+   "count": 1,
+   "first": 1797452601,
+   "last": 1797452601,
+   "exact": 0
+  },
+  {
+   "item": 279486,
+   "instance": 2981,
+   "encounter": 3344,
+   "count": 1,
+   "first": 1797452601,
+   "last": 1797452601,
+   "exact": 0
+  },
+  {
+   "item": 279487,
+   "instance": 2981,
+   "encounter": 3341,
+   "count": 1,
+   "first": 1797715864,
+   "last": 1797715864,
+   "exact": 0
+  },
+  {
+   "item": 279492,
+   "instance": 2981,
+   "encounter": 3345,
+   "count": 1,
+   "first": 1798059203,
+   "last": 1798059203,
+   "exact": 0
+  },
+  {
+   "item": 279512,
+   "instance": 3052,
+   "encounter": 0,
+   "count": 1,
+   "first": 1797888160,
+   "last": 1797888160,
+   "exact": 0
+  },
+  {
+   "item": 279513,
+   "instance": 2981,
+   "encounter": 0,
+   "count": 1,
+   "first": 1797028267,
+   "last": 1797028267,
+   "exact": 0
+  },
+  {
+   "item": 279516,
+   "instance": 2981,
+   "encounter": 3339,
+   "count": 1,
+   "first": 1798056415,
+   "last": 1798056415,
+   "exact": 0
+  }
+ ],
+ "items": [
+  {
+   "id": 5009,
+   "name": "Mindbender Loop",
+   "quality": 2
+  },
+  {
+   "id": 6622,
+   "name": "Sword of Zeal",
+   "quality": 3
+  },
+  {
+   "id": 8295,
+   "name": "Traveler's Bracers",
+   "quality": 2
+  },
+  {
+   "id": 9961,
+   "name": "Warmonger's Belt of the Bandit",
+   "quality": 2
+  },
+  {
+   "id": 10068,
+   "name": "Righteous Boots of the Wolf",
+   "quality": 2
+  },
+  {
+   "id": 10263,
+   "name": "Adventurer's Shoulders of Agility",
+   "quality": 2
+  },
+  {
+   "id": 11765,
+   "name": "Pyremail Wristguards of Intellect",
+   "quality": 3
+  },
+  {
+   "id": 12554,
+   "name": "Hands of the Exalted Herald",
+   "quality": 3
+  },
+  {
+   "id": 12965,
+   "name": "Spiritshroud Leggings",
+   "quality": 3
+  },
+  {
+   "id": 13135,
+   "name": "Lordly Armguards",
+   "quality": 3
+  },
+  {
+   "id": 14312,
+   "name": "Celestial Crown of the Owl",
+   "quality": 2
+  },
+  {
+   "id": 14334,
+   "name": "Eternal Sarong of the Sorcerer",
+   "quality": 2
+  },
+  {
+   "id": 14463,
+   "name": "Elunarian Spaulders",
+   "quality": 2
+  },
+  {
+   "id": 14811,
+   "name": "Warstrike Chestguard",
+   "quality": 2
+  },
+  {
+   "id": 15288,
+   "name": "Blasthorn Bow of the Whale",
+   "quality": 2
+  },
+  {
+   "id": 15296,
+   "name": "Hawkeye Bow of the Champion",
+   "quality": 2
+  },
+  {
+   "id": 21524,
+   "name": "Red Winter Hat",
+   "quality": 2
+  },
+  {
+   "id": 22207,
+   "name": "Sash of the Grand Hunt",
+   "quality": 3
+  },
+  {
+   "id": 22208,
+   "name": "Lavastone Hammer",
+   "quality": 3
+  },
+  {
+   "id": 274428,
+   "name": "Dark Golem Breastplate",
+   "quality": 3
+  },
+  {
+   "id": 278202,
+   "name": "Dreampiercer",
+   "quality": 4
+  },
+  {
+   "id": 278204,
+   "name": "Wildkeeper's Cord",
+   "quality": 4
+  },
+  {
+   "id": 278205,
+   "name": "Longwatch Handguards",
+   "quality": 4
+  },
+  {
+   "id": 278211,
+   "name": "Grovewalker Treads",
+   "quality": 4
+  },
+  {
+   "id": 278213,
+   "name": "Stormroot Bindings",
+   "quality": 4
+  },
+  {
+   "id": 278228,
+   "name": "Halberd of Regret",
+   "quality": 4
+  },
+  {
+   "id": 278229,
+   "name": "Soulrip Staff",
+   "quality": 4
+  },
+  {
+   "id": 278236,
+   "name": "Robe of Withered Boughs",
+   "quality": 4
+  },
+  {
+   "id": 278239,
+   "name": "Grips of Fading Life",
+   "quality": 4
+  },
+  {
+   "id": 278250,
+   "name": "Sporebloom Bracers",
+   "quality": 4
+  },
+  {
+   "id": 278259,
+   "name": "Phantom Commander Cloak",
+   "quality": 4
+  },
+  {
+   "id": 278264,
+   "name": "Vaelorian's Clutches",
+   "quality": 4
+  },
+  {
+   "id": 278271,
+   "name": "Seed of Unreason",
+   "quality": 4
+  },
+  {
+   "id": 278277,
+   "name": "Huntmaster's Gauntlets",
+   "quality": 4
+  },
+  {
+   "id": 278298,
+   "name": "Skywarden Pendant",
+   "quality": 4
+  },
+  {
+   "id": 278302,
+   "name": "Crown of the Crescent Hunt",
+   "quality": 4
+  },
+  {
+   "id": 278413,
+   "name": "Mirewoven Mitts",
+   "quality": 4
+  },
+  {
+   "id": 278421,
+   "name": "Spaulders of Lost Paths",
+   "quality": 4
+  },
+  {
+   "id": 278428,
+   "name": "Cincture of Possession",
+   "quality": 4
+  },
+  {
+   "id": 278438,
+   "name": "Soulwake Gauntlets",
+   "quality": 4
+  },
+  {
+   "id": 278474,
+   "name": "Legplates of Mourning",
+   "quality": 4
+  },
+  {
+   "id": 278519,
+   "name": "Votive Ring",
+   "quality": 4
+  },
+  {
+   "id": 278549,
+   "name": "Bracers of Royal Authority",
+   "quality": 4
+  },
+  {
+   "id": 278552,
+   "name": "Grips of Influence",
+   "quality": 4
+  },
+  {
+   "id": 278615,
+   "name": "Crown of the Hollow Queen",
+   "quality": 4
+  },
+  {
+   "id": 278668,
+   "name": "The Tangleclaw",
+   "quality": 4
+  },
+  {
+   "id": 279028,
+   "name": "Corrupted Pauldrons of the Warden",
+   "quality": 4
+  },
+  {
+   "id": 279029,
+   "name": "Corrupted Pauldrons of the Sentinel",
+   "quality": 4
+  },
+  {
+   "id": 279031,
+   "name": "Corrupted Helm of the Warden",
+   "quality": 4
+  },
+  {
+   "id": 279032,
+   "name": "Corrupted Helm of the Sentinel",
+   "quality": 4
+  },
+  {
+   "id": 279033,
+   "name": "Corrupted Helm of the Harbinger",
+   "quality": 4
+  },
+  {
+   "id": 279485,
+   "name": "Gloves of Unbound Thought",
+   "quality": 4
+  },
+  {
+   "id": 279486,
+   "name": "Dynastic Breastplate",
+   "quality": 4
+  },
+  {
+   "id": 279487,
+   "name": "Shoulders of the First Priestess",
+   "quality": 4
+  },
+  {
+   "id": 279492,
+   "name": "Boots of Gentle Rain",
+   "quality": 4
+  },
+  {
+   "id": 279512,
+   "name": "Ring of Feral Hunger",
+   "quality": 4
+  },
+  {
+   "id": 279513,
+   "name": "Dream's Divide",
+   "quality": 4
+  },
+  {
+   "id": 279516,
+   "name": "Overgrowth Leggings",
+   "quality": 4
+  },
+  {
+   "id": 280057,
+   "name": "Robes of Dark Summons",
+   "quality": 3
+  }
+ ]
 }

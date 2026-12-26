@@ -13,7 +13,7 @@
 <section class="card" data-step="role" data-title="{{ 'Characters' if several else 'Role' }}"><h2>{{ 'Who do you raid with?' if several else 'What do you play?' }}</h2>
   <p class="soft">The roles in the order you like them. A tank or healer with a second role gets a seat more often.</p>
   <div class="su-chars">{% for x in su_chars %}{% set tail = '' if loop.first else '_' ~ x.member %}<div class="su-char">
-    <div><b class="cc c-{{ x.cls }}">{{ x.name }}</b><br><small class="soft">{{ x.cls_name }}{% if x.level %}, level {{ x.level }}{% endif %}</small></div>{{ roles(x, tail) }}
+    <div><b class="cc c-{{ x.cls }}">{{ x.name }}</b><br><small class="soft">{{ x.cls_name|title }}{% if x.level %}, level {{ x.level }}{% endif %}</small></div>{{ roles(x, tail) }}
     {% if several %}<div class="seg" role="group" aria-label="How much do you want to raid on {{ x.name }}?">{% for p, label in prios %}<label><input type="radio" name="p{{ tail }}" value="{{ p }}"{% if x.p == p %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div>{% endif %}</div>{% endfor %}</div>
   {% if several %}<p class="help">You get one seat a night, whichever character it is. Your days and dates count for all of them.</p>{% endif %}
   <h3>Would you lead a raid?</h3><div class="seg">{% for code, label in [('yes', 'Yes, gladly'), ('res', 'Only in an emergency'), ('no', 'No')] %}<label><input type="radio" name="lead" value="{{ code }}"{% if live and code == ('yes' if R.l else 'res' if R.e else 'no') %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div>
@@ -34,10 +34,10 @@
   <p class="help">Raids usually start at {{ '%02d:%02d'|format(start[0], start[1]) }} server time and last 3 hours.</p>
 </section>
 <section class="card" data-step="dates" data-title="Dates"><h2 data-su="dates-title">Is anything different in the next weeks?</h2><p class="soft">A holiday, a birthday, a free evening: set that date apart from your usual week. Past dates fall away by themselves.</p>
+  <label class="check" data-su="same" hidden style="margin-bottom:12px"><input type="checkbox" name="same" value="1"><span>Nothing is different</span></label>
   <div class="dategrid cal7">{% for d in dates %}{% set key = d.strftime('%Y%m%d') %}{% set cur = (R.d or {}).get(key, '') %}{% if d < today %}<div class="past"><span>{{ d.strftime('%a') }}<b>{{ d.strftime('%d.%m.') }}</b></span></div>{% else %}
     <label data-day="{{ loop.index0 % 7 }}"><span>{{ d.strftime('%a') }}<b>{{ d.strftime('%d.%m.') }}</b></span>
       <select name="d_{{ key }}" aria-label="{{ d.strftime('%A %d %B') }}"><option value="">as usual</option>{% for code, name in [('W', 'Want'), ('C', 'Can'), ('B', 'Backup'), ('N', 'No')] %}<option value="{{ code }}"{% if cur == code %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>{% endif %}{% endfor %}</div>
-  <label class="check" data-su="same" hidden style="margin-top:12px"><input type="checkbox" name="same" value="1"><span>Nothing is different</span></label>
 </section>
 <section class="card" data-step="group" data-title="Group"><h2>Your group</h2><p class="soft">Both are wishes: they help the planner, they promise nothing. You can skip this page.</p>
   <h3>How do you like to raid?</h3><div class="row"><label class="check" style="margin:0"><input type="checkbox" name="mC" value="C"{% if 'C' in (R.m or '') %} checked{% endif %}><span>Competitive</span></label>
@@ -49,8 +49,7 @@
 <section class="card" data-su="summary" hidden><h2 data-su="summary-title">Is this right?</h2><p class="soft" data-su="summary-sub">This is how the planner reads your sign-up.</p><dl class="su-sum" data-su="sum"></dl></section>
 <section class="card" data-su="know" hidden><h2>Good to know</h2><p>Seats are given on Friday for the week from Wednesday. On a day with Want or Can you can get a seat, and the raid counts on you.</p>
   <p>If a day changes, change it here before Friday: that is always fine. Cancelling after the raids are set leaves a hole in the group.</p></section>
-<p class="su-hint" data-su="hint" role="status" hidden></p>
-<div class="row savebar"><button class="btn" type="button" data-su="back" hidden>Back</button>
+<div class="row savebar"><p class="su-hint" data-su="hint" role="status" hidden></p><button class="btn" type="button" data-su="back" hidden>Back</button>
   <button class="btn primary" type="button" data-su="next" hidden>Next</button>
   <button class="btn primary" type="submit" data-su="save">{{ icon('check') }}{{ 'Save and confirm' if live else 'Sign up' }}</button>
   <button class="btn" type="button" data-su="all" hidden>Go through all steps</button>
