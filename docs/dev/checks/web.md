@@ -114,3 +114,13 @@ Raiders and raid nights stay empty until an officer with the next pack version w
 | W99 | press **Points** and **Raids** under "Download as a spreadsheet", open both in Excel | columns split, dates readable, names with their special letters right |
 
 Result: (pending)
+
+## Round W11: strikes in the roster builder (2026-12-26)
+
+| ID | Do | Expect |
+|---|---|---|
+| W100 | Roster builder, open the weights | a slider "Reliable" at 8 |
+| W101 | tap a raider who has strikes on Officers > Data | the bar below names them ("4 strikes") |
+| W102 | **Propose**, then again with "Reliable" at 0 | with 8 raiders with strikes get the last seats, with 0 the earlier sign-up does |
+
+Result: (pending)

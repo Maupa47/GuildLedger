@@ -92,3 +92,17 @@ Needs the next pack version. DT-2 to DT-7 need at least one published raid that 
 | DT-9 | A member who is no officer; BugSack | no Leadership tab; no new Lua error |
 
 Result: (pending)
+
+## Round RW: declines and no-shows in the roster (2026-12-26)
+
+Needs a raid night recorded with at least one decline or no-show (Leadership > Data > Raiders shows strikes).
+
+| ID | Do | Expect |
+|---|---|---|
+| RW-1 | Raids > Planning, scroll to "The solver's weights" | a line "Taken off for: declines and no-shows (0 = off)" with 8 |
+| RW-2 | Raids > Draft, **Propose** for a week with more sign-ups than seats | raiders with strikes lose the last seats to raiders without; a raid that is not full still seats them |
+| RW-3 | the list "No raid at all this week" under the draft | behind a raider with strikes: "placed later: 1 no-show in 8 weeks" (their own numbers) |
+| RW-4 | set the weight to 0, Save, **Propose** again | strikes change nothing, "placed later" is gone; set it back to 8 |
+| RW-5 | publish, then look at the week as a member | no word about strikes anywhere |
+
+Result: (pending)

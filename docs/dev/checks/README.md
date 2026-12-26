@@ -12,9 +12,9 @@ the round with the id. The 15-minute round after every change is [../SMOKE_TEST.
 | [wishes.md](wishes.md) | WL wishlists in the game and on the website (WL-1 to WL-12) |
 | [collection.md](collection.md) | loot outside the game (D0 to D8), easy collector setup (E1 to E8) |
 | [discord.md](discord.md) | community round 0.7.0 (C0 to C18), sign-up 2 F0, sign-up round 2 (S0 to S20), DR the bot's raid posts |
-| [raids.md](raids.md) | TB fewer tabs, "Call /roll", Shift + click on loot (TB-1 to TB-11); SU the sign-up in steps (SU-1 to SU-14); DN a seat given back is not "sat out" (DN-1); NR the record of a raid night (NR-1 to NR-3); DT Leadership > Data (DT-1 to DT-9) |
+| [raids.md](raids.md) | TB fewer tabs, "Call /roll", Shift + click on loot (TB-1 to TB-11); SU the sign-up in steps (SU-1 to SU-14); DN a seat given back is not "sat out" (DN-1); NR the record of a raid night (NR-1 to NR-3); DT Leadership > Data (DT-1 to DT-9); RW strikes in the roster (RW-1 to RW-5) |
 | [tour.md](tour.md) | ST the Start here list, the practice roll, the "?" on every page (ST-1 to ST-19) |
-| [web.md](web.md) | the guild website: W1 first deploy (W11, W17, W19 left), W7 the roster builder with hours and style (W80 to W85), W8 the website behind the Discord sign-in (W86 to W95), W9 the points entries with names (W96, W97), W10 the officers' Data page (W98, W99) |
+| [web.md](web.md) | the guild website: W1 first deploy (W11, W17, W19 left), W7 the roster builder with hours and style (W80 to W85), W8 the website behind the Discord sign-in (W86 to W95), W9 the points entries with names (W96, W97), W10 the officers' Data page (W98, W99), W11 strikes in the roster builder (W100 to W102) |
 
 The hub's other files (hub, now, compat, loot, roster) have no open round: all their earlier rounds passed on
 2026-12-24 (admin: tested the addon over several days, everything worked) and are in the archive. The few rows of

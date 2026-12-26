@@ -43,7 +43,9 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
   `RaidTracker.lua` of who is there (`Seen`) and of a raid's end (`Ended`). Close the night stays as it was.
   Who was paid for a boss was there too (`Record.FromPoints`).
 - What declines and no-shows cost (`OrgStrikes.lua`; admin, 2026-12-26: "Both ends"): worked out when read, stored nowhere, shown
-  in Leadership > Data; no weight in the roster yet. The website does the same in `web/amazing_web/reliability.py`: change both,
+  in Leadership > Data. In the roster (`w_reliable`, 0 to 50, 8 by default, 0 = off): ten strikes take the whole weight off a seat's
+  worth, and on the finished week strikes come before the sign-up's time (`before` in `OrgSolver.lua`): sat out and none, then
+  the fewer, then sat out, then the earlier. A seat is never left empty for it. Only the officer's draft names the reason. The website does the same in `web/amazing_web/reliability.py`: change both,
   and `addon/tests/strikes_cases.json`.
 - A member's sign-up travels with their member data and is stored under the sender's key (`Org.Storing`; the key is
   built from the sender's name), so nothing in it can name another character. Officers pass copies among themselves

@@ -41,6 +41,7 @@ local SETTINGS = {
         { "w_scarce", "Taken off for: a tank or healer used as damage while short" },
         { "w_seat_missing", "Taken off for: an empty healer seat" },
         { "w_tank_missing", "Taken off for: an empty tank seat" },
+        { "w_reliable", "Taken off for: declines and no-shows (0 = off)" },
         { "w_style", "Competitive or relaxed players together" }, { "tries", "Tries per proposal" } } },
 }
 local SWITCHES = {

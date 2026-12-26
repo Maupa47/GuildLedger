@@ -97,7 +97,7 @@ order sent to one crafter shows only to the two.
   choose the officer channel and every other stream the collectors recorded; a member never sees those lines.
 
 **Roster builder** (Raids > Roster builder; raid leads and officers): "Propose a week" seats the sign-ups, drag or
-tap to move players, the sliders change what the planner prefers, **Publish** shows the week on the website and tells
+tap to move players, the sliders change what the planner prefers ("Reliable" = how much declines and no-shows count), **Publish** shows the week on the website and tells
 everybody whose seat changed. The planner works as the Propose button in the game: from the same sign-ups it makes the same
 week, with the start at which most of the seated can come. It does not know what only the game holds: your own planner
 settings there, pins and closed nights, and which lead offers you approved (here everybody who offered counts). Players of
