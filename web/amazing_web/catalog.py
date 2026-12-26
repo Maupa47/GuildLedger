@@ -13,7 +13,7 @@ QUALITY = {0: "poor", 1: "common", 2: "uncommon", 3: "rare", 4: "epic", 5: "lege
 def configure(dirs: list[Path]) -> None:
     global _dirs
     _dirs = list(dirs)
-    for f in (_load, items, recipes, names, instances, recipes_by_item, _item_words, uses):
+    for f in (_load, items, recipes, names, instances, recipes_by_item, _item_words, uses, listed):
         f.cache_clear()
 
 
@@ -66,6 +66,19 @@ def uses() -> dict[int, list[dict]]:
         for m in r.get("materials") or []:
             out.setdefault(int(m[0]), []).append(r)
     return out
+
+
+@lru_cache(maxsize=None)
+def listed() -> list[dict]:
+    """What the public loot lists say (listed.json): {instance, instance_name, encounter, encounter_name, item}, in boss order."""
+    out = []
+    for d in _load("listed.json").get("drops", []):
+        inst = instances().get(int(d["instance"])) or {}
+        bosses = {int(b["id"]): (n, b["name"]) for n, b in enumerate(inst.get("bosses") or [])}
+        order, boss = bosses.get(int(d["encounter"]), (999, ""))
+        out += [{"instance": int(d["instance"]), "instance_name": inst.get("name") or "?", "encounter": int(d["encounter"]),
+                 "encounter_name": boss, "order": order, "item": int(i["id"])} for i in d["items"]]
+    return sorted(out, key=lambda r: (r["instance_name"], r["order"]))
 
 
 def name_of(item_id: int | None, fallback: str | None = None) -> str:

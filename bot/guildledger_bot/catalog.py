@@ -51,6 +51,19 @@ def names() -> dict[int, str]:
     return {int(k): v for k, v in raw.items()} if isinstance(raw, dict) else {}
 
 
+@lru_cache(maxsize=1)
+def listed() -> dict[int, list[dict]]:
+    """item -> where the public loot lists say it drops (listed.json): {instance_id, instance_name, encounter_id, encounter_name}."""
+    out: dict[int, list[dict]] = {}
+    for d in _load("listed.json", "drops"):
+        inst = instances().get(d["instance"]) or {}
+        boss = next((b["name"] for b in inst.get("bosses") or [] if b["id"] == d["encounter"]), "")
+        for i in d["items"]:
+            out.setdefault(i["id"], []).append({"instance_id": d["instance"], "instance_name": inst.get("name") or "",
+                                                "encounter_id": d["encounter"], "encounter_name": boss})
+    return out
+
+
 def name_of(item_id: int) -> str | None:
     i = items().get(int(item_id))
     return i["name"] if i else names().get(int(item_id))
