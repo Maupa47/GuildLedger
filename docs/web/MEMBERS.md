@@ -29,7 +29,7 @@ If you leave the guild, leave our Discord server or unlink, the site closes at y
   widgets. **Arrange** (top right) is yours alone: tick the widgets you want, move them with the arrows, choose half or
   full width. More widgets wait there: guild chat, the next event, your raids, craft orders, your loot, the guild's
   pulse, the bank. "Back to the usual arrangement" undoes it. Your phone shows the same Home.
-- **Raids**: the published week. You see the line-up of the raids you sit in. **My sign-up** is the same form as in
+- **Raids**: the published week. You see the line-up of the raids you sit in. **My sign-up** asks the same as in
   the addon: roles, which raids, how many nights, your week, single dates, who you like to raid with.
 - **Roster**: every character with class, level, rank, professions, raids and when it was last seen. Click a column's
   title to sort by it, click again to turn the order. **Columns** (top right) chooses which columns you see and in

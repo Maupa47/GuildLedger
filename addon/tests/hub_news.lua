@@ -47,13 +47,14 @@ AmazingHub.Guest.Is = function() return isGuest end
 check(#diff() == 0, "under 60: no question")
 level = 60
 l, s, v = diff()
-check(#l == 1 and l[1]:find("not signed up") and v == "mine" and s.still == false, "60 and not signed up: " .. tostring(l[1]))
+check(#l == 1 and l[1]:find("not signed up") and v == "mine" and s.weekly == 1, "60 and not signed up: " .. tostring(l[1]))
 mine = { r = "D" }
-l, s = diff()
-check(#l == 1 and l[1]:find("still right") and s.still == true and s.weekly == 1, "signed up: Still right")
+check(#diff() == 0, "signed up: the reminder asks (OrgRemind.lua), not this card")
+mine = nil
 N.Commit(s); check(#diff() == 0, "once a week")
 AmazingHub.OrgPlan.WeeksNow = function() return { 2 } end
 check(#diff() == 1, "again the next week")
+N.Memory().noraid = true; check(#diff() == 0, "not who said they do not raid"); N.Memory().noraid = nil
 AmazingHub.Org.Today = function() return 99 end
 check(#diff() == 0, "not on Wednesday")
 AmazingHub.Org.Today = function() return 100 end

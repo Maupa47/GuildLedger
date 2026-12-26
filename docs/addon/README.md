@@ -70,10 +70,11 @@ A guild window with:
   members' dots: round or square, size, outline, a colour per class; *Chat → Guild chat* sets the tag others see
   in front of your guild chat lines ("My own tag": letters of your main's name, in their order); *Interface → UI scale* from 60 % to 140 %.
 - **Raids**; the whole evening step by step: `RAID_GUIDE.md`:
-  - *My sign-up*: your roles in order (a tank or healer with no second role is warned: fewer seats), the raids you want, how many nights a
-    week, your week (click a day: Want, Can, Backup only, No) and single dates for the next six weeks, and from which hour to which hour you can raid (one window for all
-    days, from 10:00 to 09:00; empty = the guild's time), and up to three members you would like to raid with (the more names,
-    the less each one counts), and whether you like your raids competitive or relaxed (both or neither: any group is fine). **Save**.
+  - *My sign-up*: six short steps. Your roles in order (a tank or healer with no second role is warned: fewer seats) and whether you
+    would lead a raid; the raids you want and how many nights a week; your usual week, one answer per day (Want, Can, Backup,
+    No) and, if they differ, your raid hours; dates in the next six weeks that differ; competitive or relaxed and up to three
+    members you would like to raid with (the more names, the less each one counts); a last look. Afterwards the page shows your
+    sign-up with the calendar: click a date, or **Change** beside a line. **Save**.
     The line under it says when an officer received it, or that an officer changed or removed it (save again if that is wrong), or that it was changed on the guild website (the newest counts). Each of your characters has its own sign-up; from level 58.
   - *This week*: your raids (night, start time (3 hours, from 20:00 unless the raid says otherwise), lead, your role). Click **I'll be there** or
     **Can't make it** (the raid lead then puts a backup in). Where you are a backup and why you got no raid.

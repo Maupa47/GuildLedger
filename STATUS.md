@@ -77,6 +77,8 @@ bot then holds chat 60 s before posting.
 8. **Fewer tabs and two loot helpers** (admin, 2026-12-26; built, not released): the raid screens right under Raids, Calendar
    at the top, Sync under Leadership, Audit and Raid Tools gone; "Call /roll", Shift + click on loot. Left: round TB
    (`docs/dev/checks/raids.md`).
+9. **The raid sign-up in steps** (admin, 2026-12-26): part 1 is built, not released (six steps, overview with the calendar,
+   reminder every two days). Left: round SU (`docs/dev/checks/raids.md`), then alts with a priority, then the website.
 
 ## Known limits
 

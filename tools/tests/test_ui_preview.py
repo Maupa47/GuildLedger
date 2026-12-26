@@ -236,7 +236,7 @@ def test_a_text_measured_right_after_it_got_an_addon_font_has_the_game_fonts_wid
 def test_of_two_anchors_that_ask_for_two_middles_the_first_counts():
     """The Classic look's section bars: LEFT on their title, RIGHT on the page; in game they lie behind the title."""
     scene = _open(tab="raids")
-    title = _label(scene, "Raids I want")
+    title = _label(scene, "Would you lead a raid?")
     bars = [e for e in scene.items if str(e.get("tex")).endswith("piece-bar.tga")]
     assert any(abs((b["y"] + b["h"] / 2) - (title["y"] + title["h"] / 2)) < 1 for b in bars)
 
