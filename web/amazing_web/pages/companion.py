@@ -28,9 +28,9 @@ def companion(c: Ctx):
     every = drop.keys(c.db)
     mine = next((k for k in every if k["user_id"] == c.user["id"]), None)
     keys = every if c.level >= ADMIN else []
-    wait = drop.waiting(c.guild, c.on("signup_to_game"), c.on("plan_to_game"))
+    wait = drop.waiting(c.guild, c.on("signup_to_game"), c.on("plan_to_game"), c.on("wishes_to_game"))
     return c.render("companion.html", title="Companion", mine=mine, keys=keys,
-                    wait={k: len(wait[k]) for k in ("signups", "plans", "answers")})
+                    wait={k: len(wait[k]) for k in ("signups", "plans", "answers", "wishes")})
 
 
 @page("/api/drop")
@@ -45,6 +45,6 @@ def api_drop(c: Ctx):
         return c.json({"error": "unknown key"}, 401)
     if access(c.guild, c.db, c.cfg, uid)[0] < OFFICER:
         return c.json({"error": "officers only"}, 403)
-    resp = c.json(drop.waiting(c.guild, c.on("signup_to_game"), c.on("plan_to_game")))
+    resp = c.json(drop.waiting(c.guild, c.on("signup_to_game"), c.on("plan_to_game"), c.on("wishes_to_game")))
     resp.headers["Cache-Control"] = "no-store"
     return resp

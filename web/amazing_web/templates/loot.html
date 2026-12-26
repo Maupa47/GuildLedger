@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="page-head"><h1>Points</h1><span class="grow"></span>{% if level >= VERIFIED %}<a class="btn" href="/loot/wishlist">{{ icon('star') }}My wishlist</a>{% endif %}<a class="btn ghost" href="/guides/loot-rules">{{ icon('book') }}The rules</a></div>
-<nav class="tabs"><a href="/loot" aria-current="page">Standings</a>{% if level >= VERIFIED %}<a href="/loot/history">Loot history</a><a href="/loot/wishlist">Wishlist</a>{% endif %}<a href="/items">Items</a></nav>
+<div class="page-head"><h1>Points</h1><span class="grow"></span>{% if level >= VERIFIED %}<a class="btn" href="/loot/wishlist">{{ icon('star') }}Wishlists</a>{% endif %}<a class="btn ghost" href="/guides/loot-rules">{{ icon('book') }}The rules</a></div>
+<nav class="tabs"><a href="/loot" aria-current="page">Standings</a>{% if level >= VERIFIED %}<a href="/loot/history">Loot history</a><a href="/loot/wishlist">Wishlists</a>{% endif %}<a href="/items">Items</a></nav>
 <div class="cols">
 <section class="card flush">{% if rows %}<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="n">#</th><th>Player</th><th>Points</th><th class="n hide-s">Earned</th><th class="n hide-s">Spent</th><th class="n hide-s">Raids</th></tr></thead><tbody>
   {% for r in rows %}<tr{% if mine and r.member == mine.member %} class="me"{% endif %}><td class="n dim">{{ loop.index }}</td><td>{{ m.who(r.name, r.cls) }}</td>

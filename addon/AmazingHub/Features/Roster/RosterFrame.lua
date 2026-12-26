@@ -461,6 +461,8 @@ function AmazingHub:CreateRaidHubPanel(container, mainFrame)
     local sessPanel    = MakeSubPanel()
     local raidersPanel = MakeSubPanel()
     local coresPanel   = MakeSubPanel()
+    local wishPanel    = AmazingHub.CreateWishPanel and MakeSubPanel()   -- Amazing Hub (Features/Wishes/WishPanel.lua)
+    if wishPanel then AmazingHub:SafeCall(AmazingHub.CreateWishPanel, AmazingHub, wishPanel) end
 
     -- Populate each sub-panel using the existing builders
     if AmazingHub.CreateOrgPanel then AmazingHub:SafeCall(AmazingHub.CreateOrgPanel, AmazingHub, orgPanel) end
@@ -473,6 +475,7 @@ function AmazingHub:CreateRaidHubPanel(container, mainFrame)
     for _, v in ipairs(orgPanel.viewList or {}) do
         SUBTABS[#SUBTABS + 1] = { key = v.key, label = v.label, panel = orgPanel, view = v, officerOnly = v.officers }
     end
+    if wishPanel then table.insert(SUBTABS, math.min(3, #SUBTABS + 1), { key = "wishes", label = "Wishlists", panel = wishPanel }) end
     -- Sub-tabs the pack hides (Features/Raids/Org.lua; their data stays)
     local hide = (AmazingHub.RaidSubsHidden and AmazingHub.RaidSubsHidden()) or {}
     for _, st in ipairs({
@@ -482,6 +485,7 @@ function AmazingHub:CreateRaidHubPanel(container, mainFrame)
     }) do
         if not hide[st.key] then SUBTABS[#SUBTABS + 1] = st end
     end
+    for i = #SUBTABS, 1, -1 do if hide[SUBTABS[i].key] then table.remove(SUBTABS, i) end end   -- a guest: no wishlists
 
     local activeSubTab = nil
 

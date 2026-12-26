@@ -21,9 +21,9 @@ from .svparse import as_dict, as_list
 log = logging.getLogger(__name__)
 
 ROW_TYPES = ("prof", "bank_tab", "bank_money", "bank_log", "altlink", "signup", "raidplan", "raidstats",
-             "trainer", "drop", "calevent", "craftorder", "bankreq", "bankneeds", "poll", "bulletin",
+             "trainer", "drop", "calevent", "craftorder", "bankreq", "bankneeds", "poll", "bulletin", "wish",
              "raidnight")
-DOC_TYPES = ROW_TYPES[10:16]      # the guild's lists (0.14.0): kept whole in one table, `hub_docs`
+DOC_TYPES = ROW_TYPES[10:17]      # the guild's lists (0.14.0; wish: 2026-12-26): kept whole in one table, `hub_docs`
 
 DDL = """
 CREATE TABLE IF NOT EXISTS hub_profs(
@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS drops(
   kind TEXT, encounter_id INTEGER NOT NULL DEFAULT 0, encounter TEXT, npc INTEGER NOT NULL DEFAULT 0,
   item_id INTEGER NOT NULL, item_name TEXT, quality INTEGER, exact INTEGER NOT NULL DEFAULT 0, first_collector TEXT,
   uploaded INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (guild, id));
--- The guild's lists (0.14.0): calendar events, craft orders, bank requests and needs, polls, the bulletin.
+-- The guild's lists (0.14.0): calendar events, craft orders, bank requests and needs, polls, the bulletin; wishlists.
 CREATE TABLE IF NOT EXISTS hub_docs(
   guild TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL, rev INTEGER NOT NULL DEFAULT 0,
   at INTEGER NOT NULL DEFAULT 0, gone INTEGER NOT NULL DEFAULT 0, rec TEXT NOT NULL DEFAULT '{}',
@@ -288,6 +288,9 @@ def _lists_from_hub(gdb: dict[str, Any], out: dict[str, list[dict[str, Any]]]) -
         if isinstance(rid, str) and isinstance(q, dict) and _int(q.get("item")) and _str(q.get("who")):
             out["bankreq"].append({"id": rid, "at": _int(q.get("at")) or 0,
                                    "rec": _pick(q, "who", "item", "n", "note", "st", "by", "ts", "at")})
+    for key, r in as_dict(as_dict(gdb.get("wishBook")).get("lists")).items():
+        if isinstance(key, str) and _int(as_dict(r).get("at")):
+            out["wish"].append({"id": member_of(key), "at": _int(r["at"]), "rec": {"w": [i for i in map(_int, as_list(r.get("w"))) if i]}})
     raw = bank.get("needs")
     needs = {str(_int(i)): _pick(v, "n", "note", "by", "ts")
              for i, v in (enumerate(raw, 1) if isinstance(raw, list) else as_dict(raw).items())
@@ -529,6 +532,9 @@ def _merge_doc(db, guild, kind, r, res):
             return                                  # deleted in the game: a client that missed it does not bring it back
         if kind in ("craftorder", "bankreq"):
             if (at, _STATE.get(rec.get("st"), 0)) <= (old["at"], _STATE.get(was.get("st"), 0)):
+                return
+        elif kind == "wish":                        # one list per character: the newer one
+            if at <= old["at"]:
                 return
         elif kind in ("bulletin", "bankneeds"):     # the whole board: the higher revision
             if rev <= old["rev"]:

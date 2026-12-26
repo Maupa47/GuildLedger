@@ -79,7 +79,7 @@ do
   local cal, guild = UI:GetFeature("calendar"), UI:GetFeature("guild")
   check(cal and cal.tab and cal.order > UI:GetFeature("raids").order and cal.order < UI:GetFeature("loot").order, "Calendar is a tab, after Raids")
   check(guild.subs[1] == "activity", "Guild opens on Activity")
-  check(table.concat(UI:GetFeature("raids").subs, ",") == "mine,week,planning,draft,night", "the Raids sub-tabs: "
+  check(table.concat(UI:GetFeature("raids").subs, ",") == "mine,week,wishes,planning,draft,night", "the Raids sub-tabs: "
     .. table.concat(UI:GetFeature("raids").subs, ","))
   check(A.CreateAuditPanel == nil and A.CreateRaidToolsPanel == nil and A.RaidTools == nil and A.BuildSyncSub, "Audit and Raid Tools are gone, Sync is left")
   check(A.GearAudit and A.Readiness and A.SpecChecker, "what other screens read is kept")

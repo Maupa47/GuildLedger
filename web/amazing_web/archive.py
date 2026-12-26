@@ -46,6 +46,15 @@ def prof_name(pid: Any) -> str:
         return "Profession"
 
 
+def wish_ids(v) -> list[int]:
+    """The IDs of a wishlist as they may be used: whole, not 0, each item once."""
+    out: dict[int, int] = {}
+    for i in as_list(v)[:30]:
+        if isinstance(i, int) and not isinstance(i, bool) and 0 < abs(i) < 10_000_000:
+            out.setdefault(abs(i), i)
+    return list(out.values())
+
+
 class Guild:
     def __init__(self, db: DB, cfg):
         self.db, self.cfg = db, cfg
@@ -221,37 +230,57 @@ class Guild:
             r["cls"] = (self.index.get(r["member"]) or {}).get("cls", "")
         return out
 
+    @cached_property
+    def wishlists(self) -> dict[str, dict]:
+        """member -> {at, w, src}: one list per character, the newer of the game's and the website's (shared/schema.md 8, 10).
+        `w`: item IDs in the order of the wish, a negative one is for the off spec."""
+        out: dict[str, dict] = {}
+        for r in self.db.a("SELECT id, at, rec FROM hub_docs WHERE guild=? AND kind='wish' AND gone=0", (self.key,)):
+            out[r["id"]] = {"at": r["at"] or 0, "w": wish_ids((loads(r["rec"], {}) or {}).get("w")), "src": "game"}
+        for r in self.db.w("SELECT member, at, w FROM wishlists"):
+            if r["at"] > out.get(r["member"], {"at": 0})["at"]:
+                out[r["member"]] = {"at": r["at"], "w": wish_ids(loads(r["w"], [])), "src": "web"}
+        return out
+
     def wishlist(self, member: str) -> list[dict]:
-        own = self.owner(member)
-        items: dict[int, dict] = {}
-        for r in self.db.a("SELECT item_id, item_name, offspec, added_at FROM wishes WHERE guild=? AND member=?", (self.key, own)):
-            items[r["item_id"]] = {"item_id": r["item_id"], "item_name": r["item_name"], "offspec": r["offspec"],
-                                   "at": r["added_at"] or 0, "src": "game"}
-        for r in self.db.w("SELECT * FROM wishes WHERE member=?", (own,)):
-            had = items.get(r["item_id"])
-            if had and had["at"] > r["at"]:
+        rows = self.wishlists.get(member, {"w": []})["w"]
+        return [{"item_id": abs(i), "item_name": catalog.name_of(abs(i)), "quality": catalog.quality_of(abs(i), 4),
+                 "offspec": i < 0, "place": n} for n, i in enumerate(rows, 1)]
+
+    @cached_property
+    def wished(self) -> dict[int, list[dict]]:
+        """item -> who in the guild wishes for it: main spec first, then by the place on the list."""
+        out: dict[int, list[dict]] = {}
+        for member, rec in self.wishlists.items():
+            m = self.index.get(member)
+            if not m or not m["in_guild"]:
                 continue
-            if r["removed"]:
-                items.pop(r["item_id"], None)
-            else:
-                items[r["item_id"]] = {"item_id": r["item_id"], "item_name": r["item_name"], "offspec": r["offspec"],
-                                       "at": r["at"], "src": "web"}
-        out = list(items.values())
-        for w in out:
-            w["item_name"] = w["item_name"] or catalog.name_of(w["item_id"])
-            w["quality"] = catalog.quality_of(w["item_id"], 4)
-        return sorted(out, key=lambda w: (w["offspec"], w["item_name"]))
+            for n, i in enumerate(rec["w"], 1):
+                out.setdefault(abs(i), []).append({"member": member, "name": m["name"], "cls": m.get("cls", ""), "offspec": i < 0, "place": n})
+        for rows in out.values():
+            rows.sort(key=lambda w: (w["offspec"], w["place"], w["name"]))
+        return out
 
     def wishers(self, item_id: int) -> list[dict]:
-        seen: dict[str, dict] = {}
-        for r in self.db.a("SELECT member, name, offspec FROM wishes WHERE guild=? AND item_id=?", (self.key, item_id)):
-            seen[r["member"]] = {"member": r["member"], "name": r["name"], "offspec": r["offspec"]}
-        for r in self.db.w("SELECT member, offspec, removed FROM wishes WHERE item_id=?", (item_id,)):
-            if r["removed"]:
-                seen.pop(r["member"], None)
-            else:
-                seen[r["member"]] = {"member": r["member"], "name": self.name(r["member"]), "offspec": r["offspec"]}
-        return sorted(seen.values(), key=lambda w: (w["offspec"], w["name"]))
+        return self.wished.get(item_id, [])
+
+    @cached_property
+    def open_raids(self) -> dict[int, dict]:
+        """The raids that are in the game: those we know drops of. instance -> {name, bosses: {boss: [item, ...]}, items}."""
+        ids = {r["instance"] for r in catalog.listed()} | {r["instance_id"] for r in self.db.a(
+            "SELECT DISTINCT instance_id FROM item_sources WHERE guild=? AND kind='raid'", (self.key,))}
+        out = {}
+        for i in ids:
+            info = catalog.instances().get(i) or {}
+            # green items and materials fall everywhere: nobody wishes for them (as in the hub, Wishes.lua)
+            bosses = {b: rows for b, rows in ((b, [r for r in rows if r["quality"] != 2]) for b, rows in self.drops_of(i).items()) if rows}
+            if info.get("kind") == "raid" and bosses:
+                out[i] = {"name": info["name"], "bosses": {b: sorted(rows, key=lambda r: r["name"]) for b, rows in bosses.items()},
+                          "items": {r["item_id"] for rows in bosses.values() for r in rows}}
+        return dict(sorted(out.items(), key=lambda kv: kv[1]["name"]))
+
+    def raid_item(self, item_id: int) -> bool:
+        return any(item_id in r["items"] for r in self.open_raids.values())
 
     # ------------------------------------------------------------------ raids that happened
 

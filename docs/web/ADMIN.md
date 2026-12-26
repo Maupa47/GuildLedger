@@ -145,3 +145,9 @@ words; other sites are linked, not copied. Videos: paste YouTube addresses.
   Developer Portal (Server Members Intent, Presence Intent).
 - **Addon round** ([../dev/WEB_ROUND_ADDON.md](../dev/WEB_ROUND_ADDON.md)): built: the way into the game (section 4),
   the game's calendar, orders, bank requests, polls and bulletin on the website, and the hub's planner in the builder.
+
+## Wishlists
+
+Three switches in `/admin`: **the wishlist** itself; **everybody sees all wishlists** (on; off = only officers see the lists of
+others); **send website wishlists into the game** (off at first). Switch the last one on when the officer who runs the companion
+has the companion and the addon pack with wishlists (`docs/dev/checks/wishes.md`).

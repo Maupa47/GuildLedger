@@ -45,4 +45,5 @@ A new raid: add its bosses and items to `listed.json` (instance and encounter ID
 which lists name it), then run the generator; a test checks every ID. The addon, the website and `/item` say "listed" until
 the guild has seen the drop.
 
-`python tools/build-catalog.py --build latest --check` only says whether something would change.
+`python tools/build-catalog.py --check` only says whether there is a newer build. The workflow
+`.github/workflows/catalog-check.yml` asks that once a day and opens an issue on GitHub for a new one.
