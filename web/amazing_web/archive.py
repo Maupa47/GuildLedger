@@ -10,7 +10,7 @@ import time
 from functools import cached_property
 from typing import Any
 
-from . import catalog
+from . import catalog, reliability
 from .db import DB, loads
 from .raidweek import as_list, mkey, raids_of, seats_of, short
 
@@ -286,6 +286,20 @@ class Guild:
             for who in {self.owner(mkey(p)) for p in as_list(loads(r["players"], []))}:
                 out[who] = out.get(who, 0) + 1
         return out
+
+    @cached_property
+    def nights(self) -> list[dict]:
+        """Every recorded raid night (OrgRecord.lua), members as member keys; none with a bot older than the record."""
+        out = []
+        for r in self.db.a("SELECT rec FROM raid_nights WHERE guild=? ORDER BY start DESC", (self.key,)):
+            rec = loads(r["rec"], None)
+            if reliability.valid(rec):
+                rec["r"] = {mkey(k): v for k, v in rec["r"].items() if isinstance(v, dict)}
+                out.append(rec)
+        return out
+
+    def strikes(self, now: int) -> dict[str, dict]:
+        return reliability.strikes(self.nights, now, self.owner)
 
     @cached_property
     def progress(self) -> list[dict]:

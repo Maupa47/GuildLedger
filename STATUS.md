@@ -45,8 +45,8 @@ bot then holds chat 60 s before posting.
 4. Raid bugs come first: fixed on `main`, released from there.
    Waits for the next pack and website deploy: whoever gave a seat back no longer counts as "sat out last week"
    (round DN, `docs/dev/checks/raids.md`).
-   **Declines and no-shows** (admin, 2026-12-26): step 1 built, every raid night is recorded by itself (round NR); next: the
-   Data tab in Leadership, then the weight in the roster. Deploy the bot before the pack.
+   **Declines and no-shows** (admin, 2026-12-26): step 1 built, every raid night is recorded by itself (round NR); step 2 built,
+   Leadership > Data and Officers > Data on the website (rounds DT, W10); next: the weight in the roster. Deploy the bot before the pack.
 5. The UI preview was compared with the game in both looks (2026-12-15). The hub display faults found on
    the way and by the admin are fixed, the sign-up's answers have colours; round V1 passed in game 2026-12-24;
    they go out with 0.13.0.

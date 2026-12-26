@@ -444,6 +444,9 @@ def _night_row(a: dict, b: dict) -> dict:
     said = [x for x in (a.get("x"), b.get("x")) if isinstance(x, dict)]
     if said:
         out["x"] = max(said, key=lambda x: (_int(x.get("at")) or 0, _str(x.get("by")) + _str(x.get("s"))))
+    why = [y for y in (a.get("y"), b.get("y")) if isinstance(y, dict)]
+    if why:
+        out["y"] = max(why, key=lambda y: (_int(y.get("at")) or 0, _str(y.get("s"))))
     return {k: v for k, v in out.items() if v is not None}
 
 

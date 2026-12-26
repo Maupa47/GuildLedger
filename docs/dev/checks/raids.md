@@ -50,3 +50,21 @@ archive. No click is needed during the raid.
 | NR-3 | Tell Claude who declined, who came late, who was missing | the record says the same |
 
 Result: (pending)
+
+## Round DT: Leadership > Data (2026-12-26)
+
+Needs the next pack version. DT-2 to DT-7 need at least one published raid that is over.
+
+| # | Do | Expected |
+|---|---|---|
+| DT-1 | As officer: Leadership > **Data** | four buttons: Raiders, Raid nights, Loot and points, Sign-ups; Export on the right |
+| DT-2 | **Raid nights** | your last raids with their date, who came, declined, did not show up, bosses down and length. A raid no officer's addon saw says "not recorded" |
+| DT-3 | Compare one raid you remember; click it | each raider with the result, who was missing on top. It is what happened |
+| DT-4 | **Raiders**, click somebody with a decline or a no-show | their raids, newest first, with what each added or took away |
+| DT-5 | There: **Excuse** on one line, then **Undo** | "Excused by you" and fewer strikes in the line on top; Undo brings the old result back |
+| DT-6 | A second officer opens the same raider after your Excuse | sees "Excused by ..." |
+| DT-7 | **Export**, copy the text into an empty spreadsheet | one line per raider, columns split |
+| DT-8 | In a published raid you have a seat in: Raids > This week > **Can't make it**, then one of the three reasons, then **I'll be there** | the reasons appear only after "Can't make it"; the chosen one is marked; the last click takes you back in |
+| DT-9 | A member who is no officer; BugSack | no Leadership tab; no new Lua error |
+
+Result: (pending)

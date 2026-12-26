@@ -230,6 +230,10 @@ class Ctx:
             self.flash(flash, kind)
         return self._finish(RedirectResponse(url, status_code=303))
 
+    def download(self, text: str, name: str, kind: str = "text/csv; charset=utf-8") -> Response:
+        return self._finish(Response(text, media_type=kind, headers={
+            "Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"}))
+
     def json(self, data: Any, status: int = 200) -> Response:
         return self._finish(JSONResponse(data, status_code=status))
 

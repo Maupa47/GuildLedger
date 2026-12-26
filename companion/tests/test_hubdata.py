@@ -134,7 +134,7 @@ def test_raid_nights_of_two_collectors_become_one(tmp_path):
     key, seat = "Alia Testwood-Forever", {"p": T0, "q": T0}
     base = {"id": "1094-10-0", "w": 1094, "size": 10, "st": T0 + 90000, "en": T0 + 100800, "at": T0}
     one = {**base, "r": {key: {**seat, "h": {str(T0 + 60): "n"}}}}
-    two = {**base, "b": T0 + 90000, "e": T0 + 99000, "r": {key: {**seat, "h": {str(T0 + 90): "y"}, "c": True, "f": T0 + 90000},
+    two = {**base, "b": T0 + 90000, "e": T0 + 99000, "r": {key: {**seat, "h": {str(T0 + 90): "y"}, "y": {"s": "s", "at": T0 + 60}, "c": True, "f": T0 + 90000},
                                                           "Bram Exampleson-Forever": {"c": True, "f": T0 + 90100}}}
     dbs = []
     for i, order in enumerate(((one, two), (two, one), (one, two, one))):
@@ -146,7 +146,7 @@ def test_raid_nights_of_two_collectors_become_one(tmp_path):
         dbs.append(s.db.execute("SELECT rec FROM raid_nights").fetchone()[0])
     assert dbs[0] == dbs[1] == dbs[2]
     row = __import__("json").loads(dbs[0])["r"][key]
-    assert row["c"] and row["h"] == {str(T0 + 60): "n", str(T0 + 90): "y"}
+    assert row["y"]["s"] == "s" and row["c"] and row["h"] == {str(T0 + 60): "n", str(T0 + 90): "y"}
     assert hubdata.merge(s.db, g, "raidnight", [{"id": one["id"], "week": 1094, "rec": one}], None).nights == 0
     rows = [r for r in hubdata.pending(s.db, g) if r[0] == "raidnight"]
     assert len(rows) == 1

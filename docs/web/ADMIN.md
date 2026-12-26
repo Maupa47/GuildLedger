@@ -90,6 +90,9 @@ order sent to one crafter shows only to the two.
 - **Raid leads**: name a linked member as raid lead; they may use the roster builder and write guides.
 - **Notices** for the home page, **not linked to Discord**, **not seen for two weeks**, **how fresh the data is**
   (which collector uploaded when), **addon errors**, and the log of what officers did here.
+- **Data** (button on top; 2026-12-26): who declined, came late or did not show up, raid by raid, and **downloads** for
+  Excel: raiders, every raider on every raid, raids, points, loot, sign-ups. Excusing somebody happens in game
+  (Leadership > Data) and reaches the website with the next upload.
 - **Chat** (in the main menu since 2026-12-25): members with a linked character read the guild channel. Officers also
   choose the officer channel and every other stream the collectors recorded; a member never sees those lines.
 

@@ -13,6 +13,7 @@ local WHITE = "Interface\\Buttons\\WHITE8x8"
 -- Sub-tabs shown across the top of the panel.
 local SUBTABS = {
     { key = "ranks",    label = L["Ranks"] },
+    { key = "data",     label = "Data" },   -- declines, no-shows, raid nights, loot, sign-ups (admin, 2026-12-26): DataPanel.lua
     { key = "inactive", label = L["Inactivity"] },
     { key = "suggest",  label = L["Suggestions"] },
     { key = "motd",     label = L["MOTD / Info"] },
@@ -1211,6 +1212,7 @@ function AmazingHub:CreateManagementPanel(parent, _mainFrame)
 
     local builders = {
         ranks    = BuildRanksSub,
+        data     = function(p) return AmazingHub.BuildDataSub and AmazingHub:BuildDataSub(p) end,
         inactive = BuildInactiveSub,
         suggest  = BuildSuggestSub,
         motd     = BuildMotdSub,

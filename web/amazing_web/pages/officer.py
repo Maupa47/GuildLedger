@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import datetime as dt
+
+from .. import reliability
 from ..core import OFFICER, Ctx, now, page
-from ..raidweek import week_of
+from ..raidweek import RAIDS, week_of
 from .common import week_view
 
 
@@ -81,3 +84,83 @@ def old_chat(c: Ctx):
     """The chat archive's address until 2026-12-25, when it opened to every member."""
     q = c.request.url.query
     return c.redirect("/chat" + ("?" + q if q else ""))
+
+
+# ---------------------------------------------------------------------- the data officers may look through
+
+SHEETS = {"raiders": "Raiders: seats, declines, no-shows, strikes", "results": "Every raider on every planned raid",
+          "raids": "Raids: bosses and who was there", "points": "Points: every entry", "loot": "Loot: every item handed out",
+          "signups": "Raid sign-ups"}
+
+
+def _night(rec: dict, at: int) -> dict:
+    out = {"id": rec["id"], "name": RAIDS.get(rec["size"], str(rec["size"])), "size": rec["size"], "st": rec["st"],
+           "came": 0, "extra": 0, "late": 0, "declined": 0, "noshow": 0}
+    for row in rec["r"].values():
+        what, d = reliability.result(rec, row, at)
+        if what in out:
+            out[what] += 1
+        out["late"] += bool(d.get("late"))
+    if not rec.get("b"):
+        out["note"] = "called off" if rec["at"] < (rec.get("gone") or 0) else "to come" if at <= rec["en"] else "not recorded"
+    return out
+
+
+@page("/officer/data", level=OFFICER)
+def data(c: Ctx):
+    """The hub's Leadership > Data on the website: raiders, one raider's raids, raid nights, one raid's raiders, downloads."""
+    g, at = c.guild, now()
+    players = g.strikes(at)
+    who, night = c.q("who"), c.q("night")
+    detail, title = [], ""
+    if who and who in players:
+        title = g.name(who)
+        detail = [{**e, "words": reliability.words(e), "name": RAIDS.get(e["rec"]["size"], "Raid")} for e in reversed(players[who]["list"])]
+    elif night:
+        for p in players.values():
+            detail += [{**e, "words": reliability.words(e), "name": g.name(e["key"])} for e in p["list"] if e["rec"]["id"] == night]
+        order = ["noshow", "declined", "excused", "moved", "unknown", "pending", "came", "extra"]
+        detail.sort(key=lambda e: (order.index(e["what"]) if e["what"] in order else 9, e["name"]))
+        title = RAIDS.get(detail[0]["rec"]["size"], "Raid") if detail else ""
+    if (who or night) and not detail:
+        return c.not_found("raider" if who else "raid")
+    raiders = sorted((p for p in players.values() if p["seats"]), key=lambda p: (-p["strikes"], g.name(p["key"])))
+    return c.render("officer_data.html", title="Data", detail=detail, heading=title, one=players.get(who), night=night, sheets=SHEETS,
+                    raiders=[{**p, "name": g.name(p["key"]), "cls": (g.index.get(p["key"]) or {}).get("cls", "")} for p in raiders],
+                    nights=[_night(rec, at) for rec in g.nights])
+
+
+@page("/officer/data/{what}.csv", level=OFFICER)
+def data_sheet(c: Ctx):
+    g, at, what = c.guild, now(), c.request.path_params["what"]
+
+    def when(ts):
+        return dt.datetime.fromtimestamp(ts, c.cfg.tz).strftime("%Y-%m-%d %H:%M") if ts else ""
+
+    if what == "raiders":
+        head = ["Raider", "Strikes", "Seats", "Came", "Late", "Left early", "Declined", "No-show", "Excused", "Last raid"]
+        rows = [[g.name(p["key"]), p["strikes"], p["seats"], p["came"], p["late"], p["left"], p["declined"], p["noshow"],
+                 p["excused"], when(p["last"])] for p in sorted(g.strikes(at).values(), key=lambda p: -p["strikes"]) if p["seats"]]
+    elif what == "results":
+        head = ["Raid start", "Raid", "Player", "Character", "Result", "In words", "Strikes"]
+        rows = sorted(([when(e["rec"]["st"]), RAIDS.get(e["rec"]["size"], ""), g.name(p["key"]), g.name(e["key"]), e["what"],
+                        reliability.words(e), round(e["cost"], 1) if e["cost"] else 0]
+                       for p in g.strikes(at).values() for e in p["list"]), key=lambda r: (r[0], r[2]), reverse=True)
+    elif what == "raids":
+        head = ["Start", "End", "Raid", "Size", "Guild raid", "Bosses down", "Players", "Names"]
+        rows = [[when(r["start_ts"]), when(r["end_ts"]), r["name"], r["size"], "yes" if r["guild_raid"] else "no", r["kills"],
+                 len(r["players"]), ", ".join(sorted(p.split("-")[0] for p in r["players"]))] for r in g.raids(limit=100000)]
+    elif what == "points":
+        head = ["When", "Player", "Points", "Reason", "Kind", "By"]
+        rows = [[when(r.get("ts_utc")), g.name(r["member"]), r.get("delta"), r.get("reason"), r.get("kind"), r.get("author")]
+                for r in g.points_log(limit=1000000)]
+    elif what == "loot":
+        head = ["When", "Player", "Item", "Item number", "Raid"]
+        rows = [[when(r["ts_utc"]), g.name(r["member"]), r["item_name"], r["item_id"], r.get("raid")] for r in g.loot(limit=1000000)]
+    elif what == "signups":
+        head = ["Character", "Player", "State", "Roles", "Raids a week", "Last changed", "Last confirmed"]
+        rows = [[s["name"], g.name(g.owner(m)), "withdrawn" if s["off"] else "signed up", s["rec"].get("r"), s["rec"].get("n"),
+                 when(s["at"]), when(s["rec"].get("ok"))] for m, s in sorted(g.signups.items())]
+    else:
+        return c.not_found("sheet")
+    return c.download(reliability.sheet(head, rows), f"amazing-{what}-{dt.datetime.fromtimestamp(at, c.cfg.tz):%Y-%m-%d}.csv")

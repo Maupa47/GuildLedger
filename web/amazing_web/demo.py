@@ -278,6 +278,7 @@ def build(archive_path: str, db: DB, cfg: Config, seed_no: int = 7, now: int | N
            (GUILD, f"e{i}", now - i * 30000, f"{rng.randrange(16 ** 8):08x}", rng.choice(["Raids", "Loot", "Roster"]), "0.13.0", "", "", rng.choice(raiders)["name"]))
     con.commit()
     _game_lists(con, people, now)
+    _raid_nights(con, raiders, now)
     con.close()
 
     # ---- the website's own things
@@ -303,6 +304,30 @@ def build(archive_path: str, db: DB, cfg: Config, seed_no: int = 7, now: int | N
              (now - 9000, "Harrow", "Priest", "Healer", "Looking for a relaxed raid guild, two nights a week.", "harrow#0", "Raided the forty before."))
         db.notify(USERS["member"][0], "roster", "The raid week is published", "You have a seat. Tell us if you can come.", "/raids")
         _pictures(db, cfg, people, now)
+
+
+def _raid_nights(con, raiders, now) -> None:
+    """Six weeks of recorded raids: most came, somebody always declines at once, somebody does not show up."""
+    rng = random.Random(9)
+    for ago in range(1, 7):
+        for size, back in ((20, 2), (10, 3)):
+            st = now - ago * WEEK + back * 86400
+            wk, pub = week_of(st), st - 4 * 86400
+            rows = {}
+            for i, p in enumerate(raiders[:size]):
+                row = {"p": pub, "q": pub, "h": {str(pub + 3600): "y"}, "c": True, "f": st, "l": st + 3 * 3600}
+                if i == 3:
+                    row = {"p": pub, "o": pub + 7200, "h": {str(pub + 1800): "n"}, "y": {"s": "s", "at": pub + 1800}}
+                elif rng.random() < 0.08:
+                    row = {"p": pub, "q": pub, "on": True}
+                elif rng.random() < 0.08:
+                    row = {"p": pub, "q": pub, "h": {str(st - 7200): "n"}}
+                rows[f"{p['name']}-{REALM}"] = row
+            rec = {"id": f"{wk}-{size}-0", "w": wk, "size": size, "st": st, "en": st + 3 * 3600, "at": pub,
+                   "b": st, "e": st + 3 * 3600, "r": rows}
+            con.execute("INSERT OR REPLACE INTO raid_nights(guild,id,week,start,rec) VALUES(?,?,?,?,?)",
+                        (GUILD, rec["id"], wk, st, json.dumps(rec)))
+    con.commit()
 
 
 def _game_lists(con, people: list[dict], now: int) -> None:
