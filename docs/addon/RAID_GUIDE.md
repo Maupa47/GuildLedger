@@ -20,7 +20,7 @@ Post this in Discord:
 > **3. Be online** before the start, and not in another group. You get an invite.
 >
 > **Loot**
-> • A window pops up for each item: **MS** (main spec, 30 points), **OS** (off spec, 20) or **Pass**.
+> • A window pops up for each item: **Main spec** (30 points), **Off spec** (20) or **Pass**.
 > • Main spec goes first, then the higher roll (on the same roll, more points wins). Only the winner pays.
 > • The window lists everybody's answers and rolls as they come in, and stays open after you answer.
 > • You start with 30 points. Each boss gives 10, each raid night 20. You can hold 90.

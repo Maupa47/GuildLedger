@@ -145,8 +145,8 @@ Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
 
 ```
 START HERE
-- The long tour is gone. The Now page shows a short list instead: get into a raid, practise a loot roll, connect
-  your Discord. A line is ticked when you really did it, and the list disappears when nothing is left.
+- The long tour is gone. The Now page shows a short list instead: get into a raid, practise a loot roll, wish for
+  an item, connect your Discord. Officers: plan a raid week, run a loot night. A line is ticked when you really did it, and the list disappears when nothing is left.
 - Practise a loot roll with a pretend item: the real window, made-up players, no points.
 - The ? beside the tabs explains the page you are on.
 - The loot popup's buttons say Main spec and Off spec instead of MS and OS.

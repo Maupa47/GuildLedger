@@ -26,7 +26,11 @@ group.
 | ST-12 | **Settings > Profile > Getting started > Open the Start here list** | The Now page with the list |
 | ST-13 | Close the hub, type `/run AmazingHub:SetSetting("onboarded", false)`, then `/reload` | The welcome has two pages; its last button **Open my list** opens Now |
 | ST-14 | `/amazing`, make the window as narrow as it goes | The list keeps title and button; the **?** is still there and no tab lies under it |
-| ST-15 | BugSack | No new Lua error |
+| ST-15 | On a character from level 58 with an empty wishlist: **Wish for an item > Show me** | Gold frame on Raids, then on **Wishlists**, then on the items. One click on **Wish** ends the lesson; the line on Now is ticked or gone |
+| ST-16 | As an officer: **Plan a raid week > Show me** | Three boxes: Planning, Draft, This week. Nothing is planned or published by it; after **Done** the line is ticked or gone |
+| ST-17 | As an officer: **Run a loot night > Show me** | Three boxes: Raid night, Loot > Points, Raid night. Nobody is invited, no points change |
+| ST-18 | A member who is no officer looks at Now | No "Plan a raid week" and no "Run a loot night" |
+| ST-19 | BugSack | No new Lua error |
 
 Result: (pending)
 

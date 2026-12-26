@@ -96,7 +96,7 @@ A guild window with:
   as they come in. *History → All drops*: every green or better item your PC saw
   drop in a raid, per night, with who got it.
 - **Start here**: the first card on the Now page, a short list of what you can do: get into a raid, practise a loot roll,
-  connect your Discord. Each line has a lesson of a few clicks and is ticked when you really did it; the x takes a line
+  wish for an item, connect your Discord; officers also plan a raid week and run a loot night. Each line has a lesson of a few clicks and is ticked when you really did it; the x takes a line
   off. A yellow ! marks the tabs it leads to. The **?** at the right end of the tabs explains the open page.
   `/amazing tour` brings the list back, `/amazing tour skip` puts it away.
 

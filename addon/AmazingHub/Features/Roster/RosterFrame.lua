@@ -517,6 +517,9 @@ function AmazingHub:CreateRaidHubPanel(container, mainFrame)
         st.button = btn
         if st.view then st.view.button = btn end   -- for the tour
     end
+    function container.SubTab(key)   -- a sub-tab's { button, panel }, for the tour's lessons
+        for _, st in ipairs(SUBTABS) do if st.key == key then return st end end
+    end
     -- A screen opened from inside another one (Planning's Edit, the tour, the raid card).
     orgPanel.OnView = mark
 
