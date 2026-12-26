@@ -47,7 +47,7 @@ end
 class Guild:
     """Clients with the real sync code, joined by a made-up channel; test_hub_org_fix.py uses it too."""
 
-    FILES = ("Core/SyncService.lua", "Features/Loot/Points.lua", "Features/Raids/OrgSolver.lua",
+    FILES = ("Core/SyncService.lua", "Features/Loot/Points.lua", "Features/Raids/OrgSolver.lua", "Features/Raids/OrgSeats.lua",
              "Features/Raids/Org.lua", "Features/Raids/OrgFix.lua", "Features/Loot/PointsSync.lua")
 
     def __init__(self, **officers: bool):

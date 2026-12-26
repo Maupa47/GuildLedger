@@ -8,7 +8,7 @@ cores, raiders, attendance and readiness, and a card on the screen when somethin
 **Files, in load order**: the original hub's `CoreManager.lua`, `RaidTracker.lua`, `RaiderRoster.lua`, `GearAudit.lua`,
 `Readiness.lua`, `Resistances.lua`, `RaidPlan.lua`, `Calendar.lua`, `GameCalendar.lua`,
 `ConsumableChecker.lua`, `SpecChecker.lua`, `RaidPlanPanel.lua`, `RaiderPanel.lua`, `CalendarPanel.lua`,
-`CorePanel.lua`, `RaidHUD.lua`; ours `OrgSolver.lua`, `Org.lua`, `OrgFix.lua`, `OrgPool.lua`,
+`CorePanel.lua`, `RaidHUD.lua`; ours `OrgSolver.lua`, `OrgSeats.lua` (its last steps: who signed up first, second seats), `Org.lua`, `OrgAlts.lua` (one sign-up for all characters of a player), `OrgFix.lua`, `OrgPool.lua`,
 `OrgPlan.lua`, `OrgRecord.lua`, `OrgStrikes.lua`, `OrgEdit.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgInbox.lua`, `OrgWeek.lua`, `NightLoot.lua`, `OrgNight.lua`, `OrgForm.lua`,
 `OrgSteps.lua`, `OrgPanel.lua`, `RaidFixes.lua`, `RaidNews.lua`, `OrgRemind.lua`.
 

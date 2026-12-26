@@ -33,14 +33,16 @@ local function poolFor(week)
     local cfg = Org.Cfg()
     local keys = Org.WeekKeys(week)
     local o = Org.DB() or { signups = {} }
-    local built = Pool.Build(o.signups, Org.Roster(), AmazingHub.db and AmazingHub.db.members, Org.Leads(), cfg, keys, now(),
-        Org.Guests())
-    local sat = Plan.SatOut(week)
+    local links = AmazingHub.OrgAlts and AmazingHub.OrgAlts.Links() or {}
+    local built = Pool.Build(o.signups, Org.Roster(), AmazingHub.db and AmazingHub.db.members, Org.Leads(), cfg, keys, now(), Org.Guests(), links)
+    -- who sat out is a player, whichever character the plan named
+    local sat, player = Plan.SatOut(week), {}
+    for key in pairs(sat) do player[links[key] or key] = true end
     local St = AmazingHub.OrgStrikes   -- declines and no-shows, by player (admin, 2026-12-26); 0 = the weight is off
     local LP = AmazingHub.LootPack
     local by = St and cfg.w_reliable > 0 and St.Now() or {}
     for _, p in ipairs(built.pool) do
-        p.satout = sat[p.id] or false
+        p.satout = player[p.player] or false
         local s = by[LP and LP.Owner and LP.Owner(p.id) or p.id]
         p.strikes = s and s.strikes or 0
         p.unreliable = s and s.strikes > 0 and St.Line(s) or nil

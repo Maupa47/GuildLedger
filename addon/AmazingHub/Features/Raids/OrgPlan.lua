@@ -91,9 +91,16 @@ local function hasRole(roles, r)
     return false
 end
 
+-- The player behind each character of `pool`; a character without an entry stands for itself.
+local function whoOf(pool)
+    local who = {}
+    for _, p in ipairs(pool or {}) do who[p.id] = p.player end
+    return function(key) return who[key] or key end
+end
+
 -- Every broken hard rule (section 7) of a plan, by raid id, in plain words; `pool` = OrgPool's entries.
 function Plan.Check(plan, pool, cfg, leads)
-    local byId = {}
+    local byId, who = {}, whoOf(pool)
     for _, p in ipairs(pool or {}) do byId[p.id] = p end
     local problems, total = {}, 0
     local function add(id, text)
@@ -124,16 +131,17 @@ function Plan.Check(plan, pool, cfg, leads)
                 end
                 if (p.lead and (leads == nil or leads[s.k])) or p.reserve then lead = true end
             end
-            nightsOf[s.k] = nightsOf[s.k] or {}
+            local me = who(s.k)   -- one seat a night for the player, whichever character
+            nightsOf[me] = nightsOf[me] or {}
             sizesOf[s.k] = sizesOf[s.k] or {}
-            if nightsOf[s.k][raid.night] then add(raid.id, name .. " is in two raids on " .. day) end
+            if nightsOf[me][raid.night] then add(raid.id, name .. " is in two raids on " .. day) end
             -- a second night (decision 20) is the same raid again: not a second raid of that size or a night more; a
             -- group an officer added by hand may hold players of another one (admin, 2026-12-16)
             if not raid.second and not raid.hand then
                 if sizesOf[s.k][raid.size] then add(raid.id, name .. " is in two " .. raid.size .. "s") end
                 sizesOf[s.k][raid.size] = true
             end
-            nightsOf[s.k][raid.night] = raid.second and "second" or true
+            nightsOf[me][raid.night] = raid.second and "second" or true
         end
         if #raid.seats > raid.size then add(raid.id, "more seats than a " .. raid.size .. " has") end
         if n.T > t.tmax then add(raid.id, "more than " .. t.tmax .. " tanks") end
@@ -144,14 +152,15 @@ function Plan.Check(plan, pool, cfg, leads)
         local need = math.ceil(t.fill * raid.size - 1e-9)
         if guild < need then add(raid.id, string.format("only %d of the %d guild seats it needs", guild, need)) end
     end
-    for key, nights in pairs(nightsOf) do
-        local p = byId[key]
+    local most = {}
+    for _, p in ipairs(pool or {}) do most[who(p.id)] = math.max(most[who(p.id)] or 0, p.max_nights) end
+    for me, nights in pairs(nightsOf) do
         local c = 0
         for _, kind in pairs(nights) do if kind == true then c = c + 1 end end
-        if p and c > p.max_nights then
+        if most[me] and c > most[me] then
             for _, raid in ipairs(plan.raids) do
                 for _, s in ipairs(raid.seats) do
-                    if s.k == key then add(raid.id, short(key) .. " is over their " .. p.max_nights .. " nights a week") end
+                    if who(s.k) == me then add(raid.id, short(s.k) .. " is over their " .. most[me] .. " nights a week") end
                 end
             end
         end
@@ -296,6 +305,8 @@ end
 function Plan.IsReserve(key)
     local o = Plan.DB and Plan.DB()
     local e = o and type(o.signups) == "table" and o.signups[key]
+    local A = AmazingHub.OrgAlts
+    if A and o and type(o.signups) == "table" then e = { rec = A.RecOf(o.signups, key) } end
     return type(e) == "table" and type(e.rec) == "table" and e.rec.e == true and not e.rec.off and not e.rec.gc
 end
 
@@ -420,35 +431,42 @@ end
 -- the rest around them (it never sees the kept raids; Propose puts them back). In keep groups, last week's group
 -- with a kept raid's number is not formed again. Changes `input` (players copied, never the pool's own entries);
 -- returns the kept numbers { [size] = { [gid] = true } } for Plan.Renumber.
--- A second night takes only that night from its players: their first one counts for the rest.
+-- A second night takes only that night from its players: their first one counts for the rest. Another character of
+-- somebody in a kept raid may still get that raid size, for a seat that stays open (`held`, OrgSeats.lua).
 function Plan.ApplyLocks(input, draft)
-    local busy, gids = {}, {}
+    local busy, gids, who = {}, {}, whoOf(input.players)
+    local function of(key)
+        local me = who(key)
+        busy[me] = busy[me] or { nights = {}, sizes = {}, own = {}, n = 0 }
+        return busy[me]
+    end
     for _, raid in ipairs(type(draft) == "table" and draft.raids or {}) do
         if raid.lock and raid.second then
             for _, s in ipairs(raid.seats) do
-                busy[s.k] = busy[s.k] or { nights = {}, sizes = {}, n = 0 }
-                busy[s.k].nights[raid.night] = busy[s.k].nights[raid.night] or "second"
+                local b = of(s.k)
+                b.nights[raid.night] = b.nights[raid.night] or "second"
             end
         elseif raid.lock then
             gids[raid.size] = gids[raid.size] or {}
             gids[raid.size][raid.gid] = true
             for _, s in ipairs(raid.seats) do
-                local b = busy[s.k] or { nights = {}, sizes = {}, n = 0 }
-                busy[s.k] = b
+                local b = of(s.k)
                 if b.nights[raid.night] ~= true then b.nights[raid.night], b.n = true, b.n + 1 end
-                b.sizes[raid.size] = true
+                b.sizes[raid.size], b.own[s.k .. raid.size] = true, true
             end
         end
     end
     if not next(gids) and not next(busy) then return gids end
     local players = {}
     for i, p in ipairs(input.players or {}) do
-        local b = busy[p.id]
+        local b = busy[who(p.id)]
         if b then
-            local c, a, sizes = {}, {}, {}
+            local c, a, sizes, held = {}, {}, {}, {}
             for k, v in pairs(p) do c[k] = v end
             for n = 1, 7 do a[n] = b.nights[n] and "N" or p.avail:sub(n, n) end
-            for _, size in ipairs(p.sizes or {}) do if not b.sizes[size] then sizes[#sizes + 1] = size end end
+            for _, size in ipairs(p.sizes or {}) do if not b.own[p.id .. size] then sizes[#sizes + 1] = size end end
+            for size in pairs(b.sizes) do held[#held + 1] = size end
+            c.held = held
             c.avail, c.sizes, c.max_nights = table.concat(a), sizes, math.max(0, (p.max_nights or 0) - b.n)
             p = c
         end
@@ -482,14 +500,16 @@ end
 
 -- Who can still take a seat in `raid`: free that night (want, can, backup only), no seat that night or in that size,
 -- asked for that size. A second night and a group added by hand also take players who have a seat in that size:
--- `also` names it. Returns { { p = pool entry, state, also } }.
+-- `also` names it. So may another character of somebody who has that raid (`second`): one seat a night for the player.
+-- Returns { { p = pool entry, state, also, second } }.
 function Plan.FreeFor(plan, raid, pool, cfg, answers)
-    local seated, sizeSeated = {}, {}
+    local seated, sizeSeated, sizeWho, who = {}, {}, {}, whoOf(pool)
     for _, r in ipairs(plan.raids) do
         for _, s in ipairs(r.seats) do
             local a = answers and answers[r.id] and answers[r.id][s.k]
             if not (a and a.a == "no") then
-                if r.night == raid.night then seated[s.k] = true end
+                if r.night == raid.night then seated[who(s.k)] = true end
+                if r.size == raid.size then sizeWho[who(s.k)] = "group " .. ((r.gid or 0) + 1) .. " as " .. short(s.k) end
                 if r.size == raid.size and r.id ~= raid.id then sizeSeated[s.k] = "group " .. ((r.gid or 0) + 1)
                 elseif r.size == raid.size then sizeSeated[s.k] = true end
             end
@@ -499,9 +519,10 @@ function Plan.FreeFor(plan, raid, pool, cfg, answers)
     for _, p in ipairs(pool) do
         local state, held = p.avail:sub(raid.night, raid.night), sizeSeated[p.id]
         local tooLow = type(p.level) == "number" and p.level < cfg.seatLevel
-        if (state == "W" or state == "C" or state == "B") and not tooLow and not seated[p.id]
+        if (state == "W" or state == "C" or state == "B") and not tooLow and not seated[who(p.id)]
             and (not held or extra and held ~= true) and hasRole(p.sizes, raid.size) then
-            out[#out + 1] = { p = p, state = state, also = held or nil }
+            local other = not held and sizeWho[who(p.id)] or nil
+            out[#out + 1] = { p = p, state = state, also = held or other, second = other and true or nil }
         end
     end
     return out
@@ -519,7 +540,7 @@ function Plan.Candidates(plan, raid, pool, cfg, answers)
         for i, r in ipairs(p.roles) do
             if open[r] and open[r] > 0 then role = r; fit = (r ~= "D" and 2 or 1) * (4 - i); break end
         end
-        out[#out + 1] = { key = p.id, name = p.name, role = role, state = state, score = rank[state] * 10 + fit - (p.guest and 100 or 0),   -- guild members first
+        out[#out + 1] = { key = p.id, name = p.name, role = role, state = state, score = rank[state] * 10 + fit - (p.guest and 100 or 0) - (f.second and 50 or 0) - ((p.prio or 1) - 1) * 0.1,   -- guild members first
             roles = p.roles, guest = p.guest, signed = p.signed or math.huge }
     end
     table.sort(out, function(a, b)
@@ -533,22 +554,27 @@ end
 -- Who the plan leaves out (admin, 2026-12-09: everyone should raid at least once a week, and who gets no 10 or no
 -- 20 looks for a group). pool = Pool.Build's all; a seat answered "no" counts as no seat. Returns
 -- { none = { { key, name, guest, why } }, missing = { [size] = same } }: none = asked for raids and has no seat at
--- all; missing[size] = asked for that size and has no seat in one. why = the plan's reason(s), or "".
+-- all; missing[size] = asked for that size and has no seat in one. why = the plan's reason(s), or "". A player counts once,
+-- as the character they like best.
 function Plan.Coverage(plan, pool, answers)
-    local seats = {}
+    local seats, who, face = {}, whoOf(pool), {}
+    for _, p in ipairs(pool or {}) do
+        local f = face[who(p.id)]
+        if not f or (p.prio or 1) < (f.prio or 1) then face[who(p.id)] = p end
+    end
     for _, r in ipairs(plan.raids or {}) do
         for _, s in ipairs(r.seats) do
             local a = answers and answers[r.id] and answers[r.id][s.k]
             if not (a and a.a == "no") then
-                seats[s.k] = seats[s.k] or {}
-                seats[s.k][r.size] = true
+                seats[who(s.k)] = seats[who(s.k)] or {}
+                seats[who(s.k)][r.size] = true
             end
         end
     end
     local out = { none = {}, missing = {} }
     for _, p in ipairs(pool or {}) do
-        if #(p.sizes or {}) > 0 then
-            local mine, why = seats[p.id], (plan.reasons or {})[p.id] or {}
+        if #(p.sizes or {}) > 0 and face[who(p.id)] == p then
+            local mine, why = seats[who(p.id)], (plan.reasons or {})[p.id] or {}
             local sizes = {}
             for _, size in ipairs(p.sizes) do sizes[#sizes + 1] = size end
             table.sort(sizes, function(a, b) return a > b end)
@@ -1051,11 +1077,12 @@ function Plan.PutIn(week, raidId, outKey, inKey, role)
     return Plan.Publish(copy)
 end
 
--- The week's raids for this character: seats (with the answer), backup chances, and reasons.
+-- The week's raids for this character: seats (with the answer), backup chances, and reasons. others = the seats of the
+-- player's other characters.
 function Plan.Mine(week)
     local plan = Plan.Published(week)
     local key = Org.MyKey()
-    local out = { seats = {}, backup = {}, reasons = {} }
+    local out = { seats = {}, backup = {}, reasons = {}, others = {} }
     if not plan or not key then return out end
     local mine = Org.Mine()
     local seatedNights, seatedSizes = {}, {}
@@ -1066,7 +1093,17 @@ function Plan.Mine(week)
             seatedNights[raid.night], seatedSizes[raid.size] = true, true
         end
     end
-    if type(mine) == "table" and not mine.off then
+    local group = AmazingHub.OrgAlts and AmazingHub.OrgAlts.Group(key) or { key }
+    for g = 2, #group do
+        for _, raid in ipairs(plan.raids) do
+            local i = seatIndex(raid, group[g])
+            if i then
+                out.others[#out.others + 1] = { raid = raid, role = raid.seats[i].r, key = group[g], other = short(group[g]) }
+                seatedNights[raid.night], seatedSizes[raid.size] = true, true
+            end
+        end
+    end
+    if type(mine) == "table" and not mine.off and mine.p ~= 0 then
         local keys = Org.WeekKeys(week)
         local sizes = AmazingHub.OrgPool and AmazingHub.OrgPool.sizesOf(mine.s) or {}
         for _, raid in ipairs(plan.raids) do
@@ -1079,7 +1116,16 @@ function Plan.Mine(week)
             end
         end
     end
-    for size, why in pairs(plan.reasons[key] or {}) do out.reasons[#out.reasons + 1] = { size = size, why = why } end
+    local told = {}   -- the plan names a player's reasons once, for one of the characters
+    for _, k in ipairs(group) do
+        for size, why in pairs(plan.reasons[k] or {}) do
+            if not seatedSizes[size] and not told[size] then
+                told[size] = true
+                out.reasons[#out.reasons + 1] = { size = size, why = why }
+            end
+        end
+    end
+    table.sort(out.others, function(a, b) return a.raid.night < b.raid.night end)
     table.sort(out.seats, function(a, b) return a.raid.night < b.raid.night end)
     Plan.SortRaids(out.backup)
     table.sort(out.reasons, function(a, b) return a.size > b.size end)

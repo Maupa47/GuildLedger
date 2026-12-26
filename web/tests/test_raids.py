@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import json
+import sqlite3
 from pathlib import Path
 
 from site_helpers import REPO
 
-from amazing_web import jobs, planner, solver
+from amazing_web import alts, jobs, planner, solver
+from amazing_web.db import now
 from amazing_web.raidweek import WEEK_ORIGIN, first_day, mkey, parse_start, raids_of, seats_of, week_of, when
 
 FORM = {"r1": "H", "r2": "D", "r3": "", "l": "1", "s20": "1", "s40": "1", "n": "3", "w0": "W", "w1": "C", "w2": "N", "w3": "B",
@@ -39,6 +42,72 @@ def test_a_member_saves_changes_and_withdraws_the_sign_up(site):
     assert rec["r"] == "D" and rec["n"] == 7 and rec["w"][0] == "N" and "h" not in rec and "b" not in rec and "m" not in rec
     site.post(c, "/raids/signup", {"withdraw": "1"})
     assert site.guild.signups[me]["off"]
+
+
+def _twin(site, who: str) -> tuple[str, str]:
+    """The person's character and a second one of level 60, linked to it by an officer in the game."""
+    me = site.member_of(who)
+    other = next(m["member"] for m in site.guild.members if (m["level"] or 0) >= 60 and m["member"] != me
+                 and site.guild.owner(m["member"]) == m["member"] and m["member"] not in site.guild.uid_by_member
+                 and m["member"] not in site.guild.chars_of)
+    con = sqlite3.connect(site.cfg.archive_db)
+    con.execute("INSERT INTO alt_links(guild,alt,main,author,ts) VALUES(?,?,?,?,?)", (site.guild.key, f"{other}-Realm", f"{me}-Realm", "Officer", now()))
+    con.commit()
+    con.close()
+    assert site.guild.raid_chars(me) == [other]
+    return me, other
+
+
+def test_one_sign_up_for_all_characters_of_a_player(site):
+    me, other = _twin(site, "member")
+    c = site.client("member")
+    assert site.post(c, "/raids/signup", {**FORM, "p": "1", f"r1_{other}": "T", f"p_{other}": "2"}).status_code == 303
+    su = site.guild.signups
+    assert (su[me]["rec"]["r"], su[me]["rec"]["p"], su[other]["rec"]["r"], su[other]["rec"]["p"]) == ("HD", 1, "T", 2)
+    assert su[other]["rec"]["w"] == su[me]["rec"]["w"] == "WCNBWNN" and su[other]["rec"]["l"] is True
+    raw = {r["member"]: json.loads(r["rec"]) for r in site.db.w("SELECT member, rec FROM signups")}
+    assert raw[me]["a1"] == f"2T {site.guild.name(other)}" and raw[other]["a1"] == f"1HD {site.guild.name(me)}", "each record names the others"
+    tz = site.cfg.tz
+    both = [x for x in planner.candidates(site.guild, week_of() + 1, tz, now()) if x["player"] == me]
+    assert {x["alt"] for x in both} == {"first choice", f"also good, alt of {site.guild.name(me)}"}
+    # a form without the characters (an older page) leaves them as they are
+    site.post(c, "/raids/signup", {**FORM, "w0": "N"})
+    su = site.guild.signups
+    assert su[other]["rec"]["w"][0] == "N" and (su[other]["rec"]["r"], su[other]["rec"]["p"]) == ("T", 2)
+    # not raiding on one, not on any, and off
+    site.post(c, "/raids/signup", {**FORM, "p": "0", f"r1_{other}": "T", f"p_{other}": "1"})
+    assert [x["member"] for x in planner.candidates(site.guild, week_of() + 1, tz, now()) if x["player"] == me] == [other]
+    assert "Up to date" in c.get("/raids/signup").text
+    site.post(c, "/raids/signup", {**FORM, "p": "0", f"p_{other}": "0"})
+    assert site.guild.signups[other]["rec"]["p"] == 1, "nobody left to raid with: not saved"
+    site.post(c, "/raids/signup", {"withdraw": "1"})
+    assert site.guild.signups[me]["off"] and site.guild.signups[other]["off"]
+
+
+def test_two_characters_of_a_player_on_one_night_are_named(site):
+    me, other = _twin(site, "member")
+    site.post(site.client("member"), "/raids/signup", {**FORM, "s10": "1", "p": "1", f"r1_{other}": "H", f"p_{other}": "3"})
+    g = site.guild
+    raid = lambda i, size, night, k: {"id": i, "size": size, "gid": 0, "night": night, "seats": [{"k": k, "r": "H"}], "lead": None}  # noqa: E731
+    cands = planner.candidates(g, week_of() + 1, site.cfg.tz, now())
+    text = [f"{i['who']} {i['text']}" for i in planner.check({"raids": [raid("a", 10, 1, me), raid("b", 20, 1, other)]}, cands)["issues"]]
+    assert f"{g.name(me)} (also as {g.name(other)}) sits in two raids on Wednesday" in text
+    seen = planner.check({"raids": [raid("a", 10, 1, me), raid("b", 10, 5, other)]}, cands)
+    assert seen["seated"] == 1 and not [i for i in seen["issues"] if "two raids" in i["text"]], "a second seat on another night is fine"
+
+
+def test_a_records_words_on_other_characters_are_read_like_in_the_hub():
+    assert alts.read("2HD Ann Tester") == ("Ann Tester", "HD", 2) and alts.read("0 Ann Tester") == ("Ann Tester", "", 0)
+    for bad in ("2 Ann", "4T Ann", "2TT Ann", "2T ", "Ann", "2T A|nn", 5, None):        # as addon/tests/hub_org_alts.lua
+        assert alts.read(bad) is None, bad
+    rec = {"v": 1, "at": 100, "ok": 100, "r": "HD", "w": "WCNNNNN", "p": 1, "a1": "2T Alto", "a2": "1D Stranger"}
+    row = lambda k, r: {"member": k, "name": k.title(), "at": r["at"], "off": bool(r.get("off")), "rec": r, "src": "game"}  # noqa: E731
+    own = lambda k: {"alto": "kia"}.get(k, k)  # noqa: E731
+    out = alts.merge({"kia": row("kia", rec)}, own, str.title, {"kia", "alto", "stranger"}.__contains__)
+    assert set(out) == {"kia", "alto"} and out["alto"]["rec"]["p"] == 2 and out["alto"]["rec"]["w"] == "WCNNNNN", "nobody signs up a stranger's character"
+    old = {"v": 1, "at": 110, "ok": 110, "r": "TD", "w": "NNWNNNN"}
+    out = alts.merge({"kia": row("kia", rec), "alto": row("alto", old)}, own, str.title, {"kia", "alto"}.__contains__)
+    assert out["kia"]["rec"]["w"] == "NNWNNNN" and out["kia"]["rec"]["r"] == "HD" and out["alto"]["rec"]["p"] == 2
 
 
 def test_an_officer_may_enter_a_sign_up_for_somebody_a_member_may_not(site):

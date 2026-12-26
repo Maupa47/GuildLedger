@@ -37,6 +37,7 @@ runs the hub's Lua file).
 | `amazing_web/archive.py` | everything read from the bot's archive (read-only), merged with the website's own rows |
 | `amazing_web/db.py` | the website's tables (`web.db`) |
 | `amazing_web/pages/` | one file per area: public, home (the widgets), roster, raids, loot, guild (crafts, bank, calendar, feed, chat), community, me, officer, admin |
+| `amazing_web/alts.py` | one raid sign-up for all characters of a player (the hub's `OrgAlts.lua`) |
 | `amazing_web/planner.py`, `solver.py` | the roster builder's proposals; `solver.py` is a copy of `tools/roster-sim/solver.py` (a test holds them equal) |
 | `amazing_web/looks.py` | Classic and Modern; Modern's own colours as `UI/Style/ModernColours.lua` works them out |
 | `amazing_web/blizzard.py` | character picture and gear (off until checked on the server) |

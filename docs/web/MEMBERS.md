@@ -30,7 +30,10 @@ If you leave the guild, leave our Discord server or unlink, the site closes at y
   full width. More widgets wait there: guild chat, the next event, your raids, craft orders, your loot, the guild's
   pulse, the bank. "Back to the usual arrangement" undoes it. Your phone shows the same Home.
 - **Raids**: the published week. You see the line-up of the raids you sit in. **My sign-up** asks the same as in
-  the addon: roles, which raids, how many nights, your week, single dates, who you like to raid with.
+  the addon, one question at a time: your characters with their roles and how much you want to raid on each, which raids and how many
+  nights, your usual week, dates that differ, your group, a last look. Once you are signed up it shows everything on one page: set a date in the
+  calendar or press **Change** beside a line, then **Save and confirm**. One sign-up counts for all your linked characters of level 58 or more; you get
+  one seat a night.
 - **Roster**: every character with class, level, rank, professions, raids and when it was last seen. Click a column's
   title to sort by it, click again to turn the order. **Columns** (top right) chooses which columns you see and in
   which order: also points, main and alts, and the day a character joined. On a phone, swipe the table sideways

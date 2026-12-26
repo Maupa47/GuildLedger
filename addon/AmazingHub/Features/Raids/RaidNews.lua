@@ -65,6 +65,7 @@ function News.Weekly(m)
     if type(first) ~= "number" or Org.Today() < first + News.WEEKLY_FROM - 1 or m.weekly == week or m.noraid then return nil end
     local mine = Org.Mine and Org.Mine()
     if type(mine) == "table" and not mine.off then return nil end
+    if AmazingHub.OrgAlts and AmazingHub.OrgAlts.Signed() then return nil end   -- with another character
     return "You are not signed up for raids. Press Open to sign up.", week
 end
 
@@ -100,29 +101,33 @@ function News.Diff()
     for _, w in ipairs(Plan.WeeksNow()) do
         local first = select(2, Org.WeekKeys(w))
         local mineOf = Plan.Mine(w)
-        told[w] = m.told[w] or #mineOf.seats > 0 or nil
+        local others = mineOf.others or {}
+        told[w] = m.told[w] or #mineOf.seats + #others > 0 or nil
         if not told[w] then
             local line = News.NoSeat(w, first, mineOf)
             if line then lines[#lines + 1] = line; told[w] = true end
         end
-        for _, s in ipairs(mineOf.seats) do
+        local all = {}   -- this character's seats, then those of the player's others
+        for _, s in ipairs(mineOf.seats) do all[#all + 1] = s end
+        for _, s in ipairs(others) do all[#all + 1] = s end
+        for _, s in ipairs(all) do
             local days = first + s.raid.night - 1
             if days >= today then
                 local id = s.raid.id
                 local st = Plan.StartHour and Plan.StartHour(cfg, s.raid) or nil
                 local function clock(hour) return string.format("%02d:%02d", hour, cfg.slotMinute or 0) end
                 local text = string.format("%s, %s%s, as %s", title(s.raid), dayText(days), st and " at " .. clock(st) or "",
-                    Org.ROLE_NAMES[s.role] or s.role)
+                    Org.ROLE_NAMES[s.role] or s.role) .. (s.other and " with " .. s.other or "")
+                local ask = s.other and " Log in with " .. s.other .. " to answer." or s.answer and "" or " Please answer."
                 seats[id] = { x = s.raid.night .. s.role, d = days, t = text, st = st }
                 local old = m.seats[id]
                 if not old then
-                    lines[#lines + 1] = "You have a seat: " .. text .. "." .. (s.answer and "" or " Please answer.")
+                    lines[#lines + 1] = "You have a seat: " .. text .. "." .. ask
                 elseif old.x ~= seats[id].x then
-                    lines[#lines + 1] = "Your seat changed: " .. text .. "." .. (s.answer and "" or " Please answer.")
+                    lines[#lines + 1] = "Your seat changed: " .. text .. "." .. ask
                 elseif st and old.st and old.st ~= st then
-                    lines[#lines + 1] = "New start time: " .. text .. " (it was " .. clock(old.st) .. " server time)."
-                        .. (s.answer and "" or " Please answer.")
-                elseif not s.answer and not reminded[id] then
+                    lines[#lines + 1] = "New start time: " .. text .. " (it was " .. clock(old.st) .. " server time)." .. ask
+                elseif not s.answer and not s.other and not reminded[id] then
                     lines[#lines + 1] = "Please answer: " .. text .. "."
                 end
                 asked[id] = true

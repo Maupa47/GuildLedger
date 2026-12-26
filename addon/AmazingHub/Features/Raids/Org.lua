@@ -1,9 +1,9 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - raid organisation, data and sync (Amazing Forever Guild Pack; our own file, not upstream)
 -- docs/dev/archive/organisation-instructions.md section 8, phase O2; the hub's side in docs/dev/archive/ORG_AUDIT.md.
---   A sign-up is the character's own: it rides in that character's member data as the field `org`
---   (DataCollector:GetBroadcastData). Per character (admin, 2026-12-01): every character of the account may have its
---   own. Only the member and, since 0.13.0 (admin, 2026-12-16), an officer may change it (OrgFix.lua).
+--   A sign-up rides in the member data of its character as the field `org` (DataCollector:GetBroadcastData), one record
+--   per character; since 2026-12-26 (admin) the characters of a player share one sign-up, read together in
+--   OrgAlts.lua. Only the member and, since 0.13.0 (admin, 2026-12-16), an officer may change it (OrgFix.lua).
 --   Officers pass sign-ups on (domain "org", action "relay") and confirm what they stored ("seen"),
 --   which the member's screen shows as "Received by <officer>".
 --   Its screens (OrgPanel.lua) are the Raids tab's first sub-tabs; Cores, Raiders and the Core Sign-up button are hidden
@@ -28,6 +28,7 @@ Org.DEFAULTS = {
     w_want = 10, w_can = 3, w_role1 = 4, w_role2 = 2, w_role3 = 0, w_satout = 8, w_buddy = 5,
     w_class_missing = 20, w_class_extra = 3, w_scarce = 6, w_seat_missing = 15,
     w_tank_missing = 40,    -- an empty tank seat (admin, 2026-12-09: tanks first)
+    w_prio1 = 6, w_prio2 = 3, w_prio3 = 0,   -- first choice, also good, only if needed (admin, 2026-12-26)
     w_style = 6,            -- competitive or relaxed players together (admin, 2026-12-16)
     w_reliable = 8,         -- taken off for ten strikes: declines and no-shows (admin, 2026-12-26); 0 = off
     classCut = 5,           -- a 10 wants this many classes
@@ -43,7 +44,8 @@ Org.CFG_RANGE = {
     t40min = { 1, 40 }, t40max = { 1, 40 }, h40 = { 1, 40 }, fill10 = { 10, 100 }, fill20 = { 10, 100 }, fill40 = { 10, 100 },
     w_want = { -50, 50 }, w_can = { -50, 50 }, w_role1 = { -50, 50 }, w_role2 = { -50, 50 }, w_role3 = { -50, 50 },
     w_satout = { -50, 50 }, w_buddy = { -50, 50 }, w_class_missing = { -50, 50 }, w_class_extra = { -50, 50 },
-    w_scarce = { -50, 50 }, w_seat_missing = { -50, 50 }, w_tank_missing = { -100, 100 }, w_style = { -50, 50 }, w_reliable = { 0, 50 }, classCut = { 1, 9 },
+    w_scarce = { -50, 50 }, w_seat_missing = { -50, 50 }, w_tank_missing = { -100, 100 }, w_style = { -50, 50 }, w_reliable = { 0, 50 },
+    w_prio1 = { -50, 50 }, w_prio2 = { -50, 50 }, w_prio3 = { -50, 50 }, classCut = { 1, 9 },
     tries = { 0, 100 },
 }
 Org.MIN_HOURS = 3   -- the guild raids 3 hours at least (admin, 2026-12-15); a stored 1 or 2 is read as 3 (Org.Cfg)
@@ -120,12 +122,20 @@ function Org.WeekdayName(days) return WEEKDAYS[(days + 4) % 7 + 1] end   -- 1970
 
 -- Fields this version reads; any other plain field a later version adds is kept as it came (FUTURE_*), so a
 -- sign-up passed on by an older client loses nothing (admin, 2026-12-04: the data must outlive changes).
+local function alts(rec, out)   -- p and a1 to a5; an odd one is dropped
+    local A = AmazingHub.OrgAlts
+    if not A then return out end
+    out.p = A.Priority(rec.p)
+    for _, f in ipairs(A.FIELDS) do out[f] = A.Read(rec[f]) and rec[f] or nil end
+    return out
+end
 local KNOWN = { v = true, at = true, ok = true, r = true, l = true, s = true, n = true, w = true, d = true, b = true, off = true,
     b2 = true, b3 = true,   -- b2, b3: the second and third member to raid with (admin, 2026-12-15)
     e = true,    -- e: reserve lead, for emergencies (admin 2026-12-09)
     f = true,    -- f: first signed up (first come, first served; admin 2026-12-08)
     h = true,    -- h: the hours I can raid, "FFTT" server time, one window for all days (admin, 2026-12-15)
     m = true,    -- m: "C" competitive, "R" relaxed, "CR" either (admin, 2026-12-16); missing: did not say
+    p = true, a1 = true, a2 = true, a3 = true, a4 = true, a5 = true,   -- the player's characters (admin, 2026-12-26; OrgAlts.lua)
     x = true,    -- x: the officer who changed or removed this sign-up (admin, 2026-12-16; OrgFix.lua)
     web = true } -- web: saved on the guild website (admin, 2026-12-25; OrgInbox.lua)
 Org.FUTURE_MAX, Org.FUTURE_TEXT = 8, 60
@@ -169,8 +179,8 @@ function Org.Validate(rec)
     local function name(x)   -- an odd further name is dropped, the sign-up stays
         return type(x) == "string" and #x >= 2 and #x <= Org.NAME_MAX and not x:find("[%c|]") and x or nil
     end
-    if rec.off == true then return keepFuture(rec, { v = rec.v, at = rec.at, off = true, x = name(rec.x),
-        web = rec.web == true or nil }) end
+    if rec.off == true then return keepFuture(rec, alts(rec, { v = rec.v, at = rec.at, off = true, x = name(rec.x),
+        web = rec.web == true or nil })) end
     if rec.off ~= nil then return nil, "withdrawn" end
     local ok = rec.ok
     if ok == nil then ok = rec.at end
@@ -209,9 +219,9 @@ function Org.Validate(rec)
     local f = whole(rec.f, 1500000000, rec.at) and rec.f or nil   -- an odd one is dropped: `at` counts instead
     local e = rec.e == true and not rec.l or nil
     local h = Org.HoursOf(rec.h) and rec.h or nil   -- odd hours are dropped: the guild's time counts instead
-    return keepFuture(rec, { v = rec.v, at = rec.at, ok = ok, r = r, l = rec.l, e = e, s = rec.s, n = rec.n, w = rec.w, d = d, b = b,
+    return keepFuture(rec, alts(rec, { v = rec.v, at = rec.at, ok = ok, r = r, l = rec.l, e = e, s = rec.s, n = rec.n, w = rec.w, d = d, b = b,
         b2 = name(rec.b2), b3 = name(rec.b3), f = f, h = h, x = name(rec.x), web = rec.web == true or nil,
-        m = Org.STYLES[rec.m] and rec.m or nil })
+        m = Org.STYLES[rec.m] and rec.m or nil }))
 end
 
 -- How a player likes to raid: the one style they named ("C" or "R"), or nil for either, both or nothing said.
@@ -564,7 +574,7 @@ function Org.Build(fields, key, old, now)
         v = Org.VERSION, at = now, ok = now, r = fields.r, l = fields.l and true or nil,
         e = fields.e and not fields.l or nil, s = fields.s, n = fields.n,
         w = fields.w, d = Org.DropPast(fields.d, Org.Today()),
-        h = Org.HoursOf(fields.h) and fields.h or nil, m = fields.m,
+        h = Org.HoursOf(fields.h) and fields.h or nil, m = fields.m, p = fields.p,
         f = math.min(Org.SignedAt(old) or now, now),
     }
     if type(rec.r) ~= "string" or rec.r == "" then return nil, "Pick at least one role." end
@@ -597,6 +607,7 @@ function Org.Save(fields)
     local old = db.mine[key]
     local clean, why = Org.Build(fields, key, old, Org.FromElsewhere(old) and Org.After(old) or serverNow())
     if not clean then return nil, why end
+    if AmazingHub.OrgAlts and not guest() then clean = AmazingHub.OrgAlts.Put(clean, key, fields.others) end
     db.mine[key] = clean
     pcall(Org.Mirror, key, clean)
     Org.Store(key, clean, "own", shortName(key))
@@ -633,6 +644,7 @@ function Org.Withdraw()
     if not db or not key or not db.mine[key] then return nil end
     -- A field left out never clears a receiver's copy, so a withdrawal is a record of its own (ORG_AUDIT item 2).
     local rec = { v = Org.VERSION, at = Org.FromElsewhere(db.mine[key]) and Org.After(db.mine[key]) or serverNow(), off = true }
+    if AmazingHub.OrgAlts then AmazingHub.OrgAlts.Off(rec) end   -- all characters of the player
     db.mine[key] = rec
     pcall(Org.Mirror, key, rec)
     Org.Store(key, rec, "own", shortName(key))
@@ -672,6 +684,11 @@ function Org.StatusLine()
     end
     if mine.off then return "Withdrawn. Officers will not plan you until you sign up again." end
     local r = Org.DB().receipts[key]
+    -- the player's other characters were saved in the same moment and name this one
+    for _, other in ipairs(AmazingHub.OrgAlts and AmazingHub.OrgAlts.Group(key) or {}) do
+        local o = Org.DB().receipts[other]
+        if not (r and r.at == mine.at) and o and o.at == mine.at then r = o end
+    end
     if r and r.at == mine.at then
         if r.by == "you" then return "Saved. You are an officer: your sign-up is in your own list." end
         return string.format("Saved. Received by %s, %s server time.", r.by, Org.ServerClock(r.t))
@@ -817,10 +834,15 @@ local lastWant = {}       -- [kind] = when this client last asked
 local pendingWant, wantQueued = {}, false
 local pendingAnswer, answeredAt = {}, {}
 
-function Org.Leads()
+local function leadsDoc()
     local db = Org.DB()
     local doc = db and db.leadsDoc
     return (type(doc) == "table" and type(doc.v) == "table") and doc.v or {}
+end
+-- { [key] = true }: every character of an approved player (OrgAlts.lua).
+function Org.Leads()
+    local A = AmazingHub.OrgAlts
+    return A and A.Spread(leadsDoc(), A.Links()) or leadsDoc()
 end
 
 -- The guests the officers accepted (players outside the guild, Guest.lua): { [key] = true }, checked as leads are.
@@ -861,8 +883,9 @@ function Org.SetLead(key, on)
     if not isOfficer() then return nil, "Only officers can approve leads." end
     if type(key) ~= "string" then return nil end
     local list = {}
-    for k in pairs(Org.Leads()) do list[k] = true end
+    for k in pairs(leadsDoc()) do list[k] = true end
     list[key] = on and true or nil
+    if not on and AmazingHub.OrgAlts then for _, k in ipairs(AmazingHub.OrgAlts.Group(key)) do list[k] = nil end end
     return writeDoc("leads", list)
 end
 

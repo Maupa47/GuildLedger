@@ -34,9 +34,10 @@ Pool.sizesOf = sizesOf
 
 -- signups = db.org.signups ({ [key] = { rec, src, by, got } }); roster = Org.Roster() ({ [key] = { name, level,
 -- class, seen } }); members = db.members (gear: avgIlvl); leads = { [key] = true }; keys = the week's 7 dates.
--- accepted = Org.Guests(). Returns { pool = entries for the solver (guild members), guests = accepted guests' entries,
+-- accepted = Org.Guests(). links = { [alt] = main }: a player's characters share one sign-up (OrgAlts.lua); each entry
+-- names its `player`, its `prio` (1-3) and, with several of theirs raiding, `several`. Returns { pool = entries for the solver (guild members), guests = accepted guests' entries,
 -- all = both, waiting, stale, low, gone, withdrawn } (the last lists of { key, name, why }).
-function Pool.Build(signups, roster, members, leads, cfg, keys, now, accepted)
+function Pool.Build(signups, roster, members, leads, cfg, keys, now, accepted, links)
     local O = org()
     local out = { pool = {}, guests = {}, all = {}, waiting = {}, stale = {}, low = {}, gone = {}, withdrawn = 0 }
     leads, members = leads or {}, members or {}
@@ -44,6 +45,23 @@ function Pool.Build(signups, roster, members, leads, cfg, keys, now, accepted)
     for key, m in pairs(roster or {}) do
         local short = m.name and (m.name:match("^([^-]+)") or m.name)
         if short then nameToKey[short:lower()] = key end
+    end
+    local who, lastSeen, live = {}, {}, {}
+    local Alts = type(AmazingHub) == "table" and AmazingHub.OrgAlts
+    if Alts and links then
+        local recs = {}
+        for key, e in pairs(signups or {}) do if type(e) == "table" and type(e.rec) == "table" then recs[key] = e.rec end end
+        recs, who = Alts.Merge(recs, links, function(name) return nameToKey[name:lower()] end)
+        signups = {}
+        for key, rec in pairs(recs) do
+            signups[key] = { rec = rec }
+            if not rec.off and rec.p ~= 0 then live[who[key]] = (live[who[key]] or 0) + 1 end
+        end
+        -- who plays any of their characters is around
+        for key, m in pairs(roster or {}) do
+            local id = links[key] or key
+            if m.seen then lastSeen[id] = math.max(lastSeen[id] or 0, m.seen) end
+        end
     end
     -- the members somebody would like to raid with, by key (admin, 2026-12-15: up to three)
     local function buddiesOf(rec)
@@ -58,10 +76,10 @@ function Pool.Build(signups, roster, members, leads, cfg, keys, now, accepted)
         local rec = type(e) == "table" and e.rec
         local m = roster and roster[key]
         local name = m and m.name and (m.name:match("^([^-]+)") or m.name) or (key:match("^([^-]+)") or key)
-        if type(rec) ~= "table" then
-            -- nothing
+        if type(rec) ~= "table" or rec.p == 0 and not rec.off then
+            -- nothing, or not raiding on this one
         elseif rec.off then
-            out.withdrawn = out.withdrawn + 1
+            if not live[who[key]] then out.withdrawn = out.withdrawn + 1 end
         elseif not m and rec.gc and next(roster or {}) then   -- a guest: class and level are in the sign-up
             local entry = { id = key, name = name, cls = rec.gc, roles = rolesOf(rec.r), lead = false, offered = false,
                 sizes = sizesOf(rec.s), max_nights = rec.n, ilvl = 0, level = rec.gl, satout = false, rec = rec,
@@ -83,8 +101,9 @@ function Pool.Build(signups, roster, members, leads, cfg, keys, now, accepted)
             out.gone[#out.gone + 1] = { key = key, name = name, why = "not in the guild" }
         elseif type(m.level) == "number" and m.level < cfg.minLevel then
             out.low[#out.low + 1] = { key = key, name = name, why = "level " .. m.level }
-        elseif O.IsStale(rec, now, m.seen, cfg) then
-            local unseen = m.seen and now - m.seen > cfg.seenDays * 86400
+        elseif O.IsStale(rec, now, m.seen and lastSeen[who[key]] or m.seen, cfg) then
+            local seen = m.seen and lastSeen[who[key]] or m.seen
+            local unseen = seen and now - seen > cfg.seenDays * 86400
             out.stale[#out.stale + 1] = { key = key, name = name, rec = rec,
                 why = unseen and ("not seen for " .. cfg.seenDays .. " days") or ("not confirmed for " .. cfg.staleDays .. " days") }
         else
@@ -96,7 +115,7 @@ function Pool.Build(signups, roster, members, leads, cfg, keys, now, accepted)
                 offered = rec.l and true or false, reserve = rec.e == true and not rec.l, sizes = sizesOf(rec.s), max_nights = rec.n, avail = w,
                 ilvl = (type(mem) == "table" and tonumber(mem.avgIlvl)) or 0, level = m.level, satout = false,
                 buddies = buddiesOf(rec), rec = rec, style = O.StyleOf(rec),
-                signed = O.SignedAt(rec),
+                signed = O.SignedAt(rec), player = who[key] or key, prio = rec.p or 1, several = (live[who[key]] or 1) > 1,
             }
         end
     end
@@ -113,13 +132,37 @@ local function has(list, v)
     return false
 end
 
+-- One entry per player: their best liked character at the seat level, with what any of theirs can do. `low`: none is there yet.
+function Pool.Players(pool, cfg)
+    local out, by = {}, {}
+    for _, p in ipairs(pool) do
+        local low = type(p.level) == "number" and p.level < cfg.seatLevel
+        local id = p.player or p.id or p
+        local e = by[id]
+        if not e then
+            e = { low = low, prio = p.prio or 1 }
+            for k, v in pairs(p) do e[k] = v end
+            by[id], out[#out + 1] = e, e
+        elseif e.low and not low or e.low == low then
+            local first = e.low and not low or (p.prio or 1) < e.prio
+            local a, b = first and p or e, first and e or p
+            local roles = {}
+            for _, r in ipairs(a.roles) do roles[#roles + 1] = r end
+            if e.low == low then for _, r in ipairs(b.roles) do if not has(roles, r) then roles[#roles + 1] = r end end end
+            e.roles, e.prio, e.low = roles, a.prio or 1, low
+            e.lead, e.offered, e.reserve = e.lead or p.lead, e.offered or p.offered, e.reserve or p.reserve
+        end
+    end
+    return out
+end
+
 -- The pool in numbers, and the one line that names what limits the raids most (section 9: "8 can tank: enough
 -- for four 10s"). Counts only raiders at the seat level; those below are counted apart.
 function Pool.Numbers(built, cfg)
     local n = { signed = 0, stale = #built.stale, low = #built.low, below = 0, first = { T = 0, H = 0, D = 0 },
         tank = 0, heal = 0, leads = 0, offered = 0, reserve = 0, competitive = 0, relaxed = 0, wants = { [10] = 0, [20] = 0, [40] = 0 } }
-    for _, p in ipairs(built.pool) do
-        if type(p.level) == "number" and p.level < cfg.seatLevel then
+    for _, p in ipairs(Pool.Players(built.pool, cfg)) do
+        if p.low then
             n.below = n.below + 1
         else
             n.signed = n.signed + 1
@@ -159,8 +202,8 @@ end
 function Pool.Nights(pool, cfg)
     local rows = {}
     for i = 1, 7 do rows[i] = { W = 0, C = 0, B = 0, T = 0, H = 0, D = 0 } end
-    for _, p in ipairs(pool) do
-        if not (type(p.level) == "number" and cfg and p.level < cfg.seatLevel) then
+    for _, p in ipairs(cfg and Pool.Players(pool, cfg) or pool) do
+        if not p.low then
             for i = 1, 7 do
                 local s = p.avail:sub(i, i)
                 local r = rows[i]
@@ -195,7 +238,7 @@ function Pool.SolverSettings(cfg)
         weights = { want = cfg.w_want, can = cfg.w_can, role = { cfg.w_role1, cfg.w_role2, cfg.w_role3 },
             satout = cfg.w_satout, buddy = cfg.w_buddy, class_missing = cfg.w_class_missing,
             class_extra = cfg.w_class_extra, scarce = cfg.w_scarce, seat_missing = cfg.w_seat_missing,
-            tank_missing = cfg.w_tank_missing, style = cfg.w_style, reliable = cfg.w_reliable },
+            tank_missing = cfg.w_tank_missing, style = cfg.w_style, reliable = cfg.w_reliable, prio = { cfg.w_prio1, cfg.w_prio2, cfg.w_prio3 } },
         classCut = cfg.classCut,
         tries = cfg.tries, seatLevel = cfg.seatLevel,
     }

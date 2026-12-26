@@ -5,10 +5,12 @@ from __future__ import annotations
 import datetime as dt
 import json
 
-from .. import catalog, planner
+from .. import alts, catalog, planner
 from ..core import GUEST, LEAD, OFFICER, VERIFIED, Ctx, loads, local, now, page
-from ..raidweek import DAYS, RAIDS, clean_rec, first_day, mkey, raids_of, seats_of, short, title, week_of
+from ..raidweek import DAYS, MAX_DATES, RAIDS, clean_rec, first_day, mkey, raids_of, seats_of, short, title, week_of
 from .common import my_keys, signup_state, usual, week_view
+
+SIGNUP_WEEKS = 6      # the calendar of the sign-up, as in the hub
 
 
 def _week(c: Ctx) -> int:
@@ -62,32 +64,63 @@ def signup(c: Ctx):
     if not target:
         return c.render("error.html", 403, title="No character yet",
                         text="The website does not know your character yet, so it cannot keep a sign-up for you. Ask an officer.")
-    su = g.signups.get(target)
+    su = g.signup_of(target)
     rec = dict((su or {}).get("rec") or {})
+    live = bool(su and not su["off"])
+    chars = _chars(g, target, su)
+    back = "/raids/signup" + (f"?for={target}" if other else "")
     if c.request.method == "POST":
         if c.f("withdraw"):
             rec.update(at=now(), off=True)
             rec.pop("x", None)             # an earlier officer's change is not who withdraws now
             if other:
                 rec["x"] = c.name
-            _save_signup(c, target, other or c.name, rec, off=True)
-            return c.redirect("/raids/signup" + (f"?for={target}" if other else ""), "The sign-up is withdrawn.")
-        roles = "".join(c.f(k) for k in ("r1", "r2", "r3"))
-        form = {"r": roles, "l": c.f("l"), "e": c.f("e"), "s10": c.f("s10"), "s20": c.f("s20"), "s40": c.f("s40"),
+            for member, one in alts.take_off(rec, target, [x["member"] for x in chars[1:]], g.name).items():
+                _save_signup(c, member, g.name(member) if member != target else other or c.name, one, off=True)
+            return c.redirect(back, "The sign-up is withdrawn.")
+        for i, x in enumerate(chars):
+            tail = f"_{x['member']}" if i else ""
+            picked = "".join(r for r in dict.fromkeys(c.f(k + tail) for k in ("r1", "r2", "r3")) if r in ("T", "H", "D"))
+            if c.f("p" + tail) in ("0", "1", "2", "3"):          # without an answer the character stays as it was
+                x["p"], x["r"] = int(c.f("p" + tail)), picked
+            elif not i:
+                x["r"] = picked
+            if x["p"] and not x["r"]:
+                x["r"] = "D"
+        if not any(x["p"] for x in chars):
+            return c.redirect(back, "Pick at least one character to raid with, or withdraw the sign-up.", "warn")
+        form = {"r": chars[0]["r"], "l": c.f("lead") == "yes" or c.f("l"), "e": c.f("lead") == "res" or c.f("e"), "s10": c.f("s10"), "s20": c.f("s20"), "s40": c.f("s40"),
                 "n": c.f("n"), "w": "".join(c.f(f"w{i}") or "N" for i in range(7)), "b": c.f("b"), "b2": c.f("b2"),
                 "b3": c.f("b3"), "m": c.f("mC") + c.f("mR"),
                 "h": (c.f("h1").zfill(2) + c.f("h2").zfill(2)) if c.f("h1") and c.f("h2") else "",
                 "d": {k[2:]: v for k, v in c.form.items() if k.startswith("d_") and isinstance(v, str) and v}}
-        new = clean_rec(form, None if (su or {}).get("off") else rec, now())
+        new = clean_rec(form, rec if live else None, now())
+        new["p"] = chars[0]["p"]
         if other:
             new["x"] = c.name
-        _save_signup(c, target, other or (su or {}).get("name") or c.name, new, off=False)
-        return c.redirect("/raids/signup" + (f"?for={target}" if other else ""), "Your sign-up is saved." if not other else f"{other}'s sign-up is saved.")
+        for member, one in alts.spread(new, target, chars[1:], g.name).items():
+            _save_signup(c, member, g.name(member) if member != target else other or (su or {}).get("name") or c.name, one, off=False)
+        return c.redirect(back, "Your sign-up is saved." if not other else f"{other}'s sign-up is saved.")
     today = dt.datetime.now(c.cfg.tz).date()
-    dates = [(today + dt.timedelta(days=i)) for i in range(0, 21)]
-    return c.render("signup.html", title="Raid sign-up", su=su, rec=rec if su and not su["off"] else {}, other=other, target=target,
+    first = first_day(week_of(), c.cfg.tz)
+    dates = [(first + dt.timedelta(days=i)) for i in range(SIGNUP_WEEKS * 7)]
+    return c.render("signup.html", title="Raid sign-up", su=su, rec=rec if live else {}, live=live, other=other, target=target, su_chars=chars,
+                    prios=[(p, alts.NAMES[p]) for p in (1, 2, 3, 0)], today=today, max_dates=MAX_DATES,
                     state=signup_state(c) if not other else None, days=DAYS, dates=dates, raid_names=RAIDS,
                     names=sorted(m["name"] for m in g.members if (m["level"] or 0) >= 58), start=usual(c))
+
+
+def _chars(g, target: str, su: dict | None) -> list[dict]:
+    """The player's characters in the form, this one first: {member, name, cls, level, r, p}. One nobody named is not raiding."""
+    live = bool(su and not su["off"])
+    out = []
+    for member in [target, *g.raid_chars(target)]:
+        s, m = su if member == target else g.signups.get(member), g.index.get(member) or {}
+        on = bool(s and not s["off"])
+        rec = s["rec"] if on else {}
+        out.append({"member": member, "name": g.name(member), "cls": m.get("cls", ""), "cls_name": m.get("class") or "", "level": m.get("level"),
+                    "r": rec.get("r") or "", "p": rec.get("p", 1) if on else (1 if member == target and not live else 0)})
+    return out
 
 
 def _save_signup(c: Ctx, member: str, name: str, rec: dict, off: bool) -> None:

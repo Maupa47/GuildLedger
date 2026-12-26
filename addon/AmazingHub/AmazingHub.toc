@@ -196,7 +196,9 @@ Features\Compat\CompatLadder.lua
 Features\Compat\CompatLauncher.lua
 Features\Now\ServerClock.lua
 Features\Raids\OrgSolver.lua
+Features\Raids\OrgSeats.lua
 Features\Raids\Org.lua
+Features\Raids\OrgAlts.lua
 Features\Raids\OrgFix.lua
 Features\Raids\OrgPool.lua
 Features\Raids\OrgPlan.lua

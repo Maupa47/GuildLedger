@@ -6,7 +6,9 @@ local function check(cond, what)
   if not cond then error("FAIL: " .. what, 0) end
 end
 
+AmazingHub = {}
 local S = dofile(ADDON .. "/Features/Raids/OrgSolver.lua")
+dofile(ADDON .. "/Features/Raids/OrgSeats.lua")
 check(type(S) == "table" and S.Solve, "solver loaded")
 
 -- A player: id, class, roles, avail; one raid size (10) and one night a week unless said otherwise.

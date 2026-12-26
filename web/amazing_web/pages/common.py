@@ -59,7 +59,7 @@ def my_raids(c: Ctx, ahead: int = 2) -> list[dict]:
 
 
 def signup_state(c: Ctx) -> dict:
-    su = c.guild.signups.get(c.member) if c.member else None
+    su = c.guild.signup_of(c.member) if c.member else None
     if not su or su["off"]:
         return {"state": "none", "su": su}
     ok = su["rec"].get("ok") or su["at"]

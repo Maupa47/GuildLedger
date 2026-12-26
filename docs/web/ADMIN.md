@@ -99,7 +99,8 @@ order sent to one crafter shows only to the two.
 **Roster builder** (Raids > Roster builder; raid leads and officers): "Propose a week" seats the sign-ups, drag or
 tap to move players, the sliders change what the planner prefers ("Reliable" = how much declines and no-shows count), **Publish** shows the week on the website and tells
 everybody whose seat changed. The planner works as the Propose button in the game: from the same sign-ups it makes the same
-week, with the start at which most of the seated can come. It does not know what only the game holds: your own planner
+week, with the start at which most of the seated can come. A player's characters share one sign-up: never two of them on one night, first choices first
+("1st", "2nd" and "if needed" on a name say which), a second seat in the same raid only when it would stay empty. It does not know what only the game holds: your own planner
 settings there, pins and closed nights, and which lead offers you approved (here everybody who offered counts). Players of
 other guilds stay on the bench until you seat them. Each raid shows how many can come at its hours, with a button when
 another start suits more of them, and how many like it competitive or relaxed. With "Send website

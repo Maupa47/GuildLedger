@@ -66,7 +66,9 @@ function AmazingHub:SafeCall(fn, ...) return pcall(fn, ...) end
 function AmazingHub:ShowDialog() end
 
 dofile(ADDON .. "/Features/Raids/OrgSolver.lua")
+dofile(ADDON .. "/Features/Raids/OrgSeats.lua")
 dofile(ADDON .. "/Features/Raids/Org.lua")
+dofile(ADDON .. "/Features/Raids/OrgAlts.lua")
 dofile(ADDON .. "/Features/Raids/OrgPool.lua")
 dofile(ADDON .. "/Features/Raids/OrgPlan.lua")
 dofile(ADDON .. "/Features/Raids/OrgRecord.lua")

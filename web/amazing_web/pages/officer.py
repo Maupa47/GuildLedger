@@ -51,7 +51,7 @@ def cockpit(c: Ctx):
     sixty = [m for m in g.members if (m["level"] or 0) >= 60 and g.owner(m["member"]) == m["member"]]
     cover = {"fresh": [], "stale": [], "none": []}
     for m in sixty:
-        su = g.signups.get(m["member"])
+        su = g.signup_of(m["member"])
         if not su or su["off"]:
             cover["none"].append(m)
         elif now() - (su["rec"].get("ok") or su["at"]) > 21 * 86400:
