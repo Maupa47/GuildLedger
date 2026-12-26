@@ -109,6 +109,16 @@ def test_export_status_and_item(tmp_path):
     assert "Crafted: Linen Cloak (Tailoring" in items.answer(a.db, 2570)
 
 
+def test_item_says_what_only_a_public_list_knows(tmp_path):
+    a = archive(tmp_path)
+    text = items.answer(a.db, items.resolve(a.db, "Dreamcaller's Visage"))
+    assert "On public loot lists" in text and "- Hyjal Summit, Bandalar, Summit Guardian" in text
+    raid(a, "r1", 2981, "Hyjal Summit", T, T + 7200, (3337, "Bandalar, Summit Guardian", True, T + 1000))
+    award(a, "a", T + 1100, 278206)
+    text = items.answer(a.db, 278206)
+    assert "Where the guild saw it drop:" in text and "public loot lists" not in text
+
+
 def test_loot_posts_name_the_boss(tmp_path):
     a = archive(tmp_path)
     raid(a, "r1", 900, "Cave", T, T + 7200, (1, "First", True, T + 1000))

@@ -86,10 +86,12 @@ def items(c: Ctx):
         for r in g.db.a("SELECT item_id, COUNT(*) n FROM wishes WHERE guild=? GROUP BY item_id", (g.key,)):
             count[r["item_id"]] = r["n"]
         wished = sorted(count.items(), key=lambda kv: -kv[1])[:12]
-    by_inst: dict[str, int] = {}
-    for r in g.db.a("SELECT instance_id, instance_name, COUNT(DISTINCT item_id) n FROM item_sources WHERE guild=? GROUP BY instance_id"
-                    " ORDER BY n DESC", (g.key,)):
-        by_inst[r["instance_name"] or "?"] = (r["instance_id"], r["n"])
+    drop_ids: dict[int, tuple[str, set[int]]] = {}
+    for r in g.db.a("SELECT instance_id, instance_name, item_id FROM item_sources WHERE guild=?", (g.key,)):
+        drop_ids.setdefault(r["instance_id"], (r["instance_name"] or "?", set()))[1].add(r["item_id"])
+    for r in catalog.listed():
+        drop_ids.setdefault(r["instance"], (r["instance_name"], set()))[1].add(r["item"])
+    by_inst = {name: (i, len(ids)) for i, (name, ids) in sorted(drop_ids.items(), key=lambda kv: (-len(kv[1][1]), kv[1][0]))}
     inst = c.qi("instance")
     drops = g.drops_of(inst) if inst else {}
     return c.render("items.html", title="Items", q=q, found=found, wished=wished, by_inst=by_inst, inst=inst, drops=drops,

@@ -352,6 +352,10 @@ item), l (the item's name as seen), w (who got it; missing: nobody seen yet), c 
 {spell: skill}`, `instances {id: {name, kind}}`, `encounters {id: {name, instance}}`, `sources [{item, instance,
 encounter (0 = none), count, first, last, exact}]`, `items [{id, name, quality}]` (seen, but not in the game files).
 
+**`shared/catalog/listed.json`** (by hand; admin, 2026-12-26): which boss drops what by public loot lists: `version` 1, `lists
+{name: address}`, `drops [{instance, encounter (0 = trash), items [{id, name, by [list names]}]}]`. In
+`Data/ItemSources.lua` such a source has 0 times seen; `items.json` marks an item known only from it `listed`.
+
 **Tables** (spool and archive, `guildledger.hubdata.ensure`): `hub_profs(guild, member, prof, name, skill, max, spec,
 recipes JSON, extra JSON, src, seen_at, uploaded)`, `bank_tabs(guild, tab, name, read_at, read_by, slots JSON,
 uploaded)`, `bank_money(guild, read_at, copper, read_by, uploaded)`, `bank_log(guild, id, ts_utc, stream, kind, who,

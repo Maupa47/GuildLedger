@@ -6,8 +6,11 @@ Forever ships no Encounter Journal tables (JournalInstance/JournalEncounter/Jour
 every Forever build, checked 2026-11-24), so there is no "which boss drops what" here: the hub learns that from
 loot players see. Raids that are not open yet are encrypted in the exports; run this again after they open.
 
-Two kinds of fact (docs/dev/archive/database-instructions.md 4): `files`, replaced whole at every run, and `seen`, what the
-guild saw itself (shared/catalog/seen.json: drops, trainer levels, items the files hide), which no run ever removes.
+Three kinds of fact (docs/dev/archive/database-instructions.md 4): `files`, replaced whole at every run; `seen`, what the
+guild saw itself (shared/catalog/seen.json: drops, trainer levels, items the files hide), which no run ever removes; and
+`listed`, which boss drops what by public loot lists (shared/catalog/listed.json, edited by hand; admin, 2026-12-26).
+The files keep raid items without a name even after the raid opened (`Item` has slot and kind, `ItemSparse` no row): their
+names come from `seen`, else from `listed`.
 
 Writes:
     addon/AmazingHub/Data/ItemCatalog.lua  equippable items, uncommon or better, Forever only
@@ -158,13 +161,28 @@ def build_items(t: dict) -> list[dict]:
     return out
 
 
-def add_seen_items(items: list[dict], names: dict[int, str], seen: dict) -> list[dict]:
-    """Items the guild saw that the files hide; where the files know one, the files win."""
-    have = {i["id"] for i in items}
+def load_listed(path: Path) -> dict:
+    return json.loads(path.read_text("utf-8")) if path.is_file() else {"version": 1, "drops": []}
+
+
+def add_hidden_items(items: list[dict], names: dict[int, str], seen: dict, listed: dict, t: dict) -> list[dict]:
+    """Items the files hide, by what the guild saw, else by the public lists (only what can be worn; their quality is
+    not known: 1, plain white). Where the files know an item, the files win; slot and kind are always the files'."""
+    have, rows = {i["id"] for i in items}, {num(r["ID"]): r for r in t["Item"]}
+
+    def add(iid: int, name: str, quality: int, how: str) -> None:
+        r = rows.get(iid, {})
+        slot = SLOTS.get(num(r.get("InventoryType")), "")
+        if iid in names or iid in have or not name or (how == "listed" and slot in ("", "bag", "tabard", "ammo")):
+            return
+        have.add(iid)
+        items.append({"id": iid, "name": name, "quality": quality, "slot": slot, "ilvl": 0, "req": 0, "bind": 0,
+                      "kind": KINDS.get((num(r.get("ClassID")), num(r.get("SubclassID"))), ""), how: True})
     for s in seen["items"]:
-        if s["id"] not in names and s["id"] not in have and s.get("name"):
-            items.append({"id": s["id"], "name": s["name"], "quality": s.get("quality") or 0, "slot": "", "ilvl": 0,
-                          "req": 0, "bind": 0, "kind": "", "seen": True})
+        add(s["id"], s.get("name") or "", s.get("quality") or 0, "seen")
+    for d in listed["drops"]:
+        for i in d["items"]:
+            add(i["id"], i["name"], 1, "listed")
     return sorted(items, key=lambda x: x["id"])
 
 
@@ -255,7 +273,7 @@ def render_learn(recipes: list[dict], unknown: set[int], build: str, date: str) 
             + f"AmazingHubRecipeLearn = {{\ncap = {SKILL_CAP},\nlearn = {{\n" + "\n".join(rows) + "\n}}\n")
 
 
-def render_sources(instances: list[dict], seen: dict, build: str, date: str) -> str:
+def render_sources(instances: list[dict], seen: dict, build: str, date: str, listed: dict | None = None) -> str:
     files_i = {i["id"]: i for i in instances}
     order = {b["id"]: n for i in instances for n, b in enumerate(i["bosses"], 1)}
     files_b = {b["id"]: b["name"] for i in instances for b in i["bosses"]}
@@ -265,8 +283,18 @@ def render_sources(instances: list[dict], seen: dict, build: str, date: str) -> 
         if s.get("encounter"):
             used_b[s["encounter"]] = s.get("instance", 0)
         items.setdefault(s["item"], []).append(s)
-    out = [head("where the guild saw items drop (shared/catalog/seen.json).", build, date)
-           + "-- items: id = { { instance, boss (0 = other), times seen, last seen (unix), exact (1) or estimated (0) }, ... }",
+    for d in (listed or {}).get("drops", []):   # what the public lists say and the guild has not seen: 0 times
+        inst, enc = d["instance"], d["encounter"]
+        used_i.add(inst)
+        if enc:
+            used_b[enc] = inst
+        for i in d["items"]:
+            have = items.setdefault(i["id"], [])
+            if not any(s.get("instance", 0) == inst and s.get("encounter", 0) == enc for s in have):
+                have.append({"instance": inst, "encounter": enc, "count": 0, "last": 0, "exact": 0})
+    out = [head("where items drop (shared/catalog/seen.json, listed.json).", build, date)
+           + "-- items: id = { { instance, boss (0 = other), times seen (0 = only on a public loot list), last seen (unix),\n"
+           + "-- exact (1) or estimated (0) }, ... }",
            "AmazingHubItemSources = {", "instances = {"]
     for i in sorted(used_i - {0}):
         s = seen["instances"].get(str(i), {})
@@ -305,12 +333,13 @@ def changes(old: dict, new: dict, what: str, key: str, watch: tuple[str, ...]) -
     return out
 
 
-def run(root: Path, build: str, date: str, t: dict, seen: dict) -> dict:
+def run(root: Path, build: str, date: str, t: dict, seen: dict, listed: dict | None = None) -> dict:
     """Every output from the tables `t` and `seen`. Nothing is written when a file would be over its limit."""
     names = {num(r["ID"]): (r.get("Display_lang") or "").strip() for r in t["ItemSparse"]
              if (r.get("Display_lang") or "").strip()}
-    items = add_seen_items(build_items(t), names, seen)
-    for s in seen["items"]:
+    listed = listed or {"version": 1, "drops": []}
+    items = add_hidden_items(build_items(t), names, seen, listed, t)
+    for s in [*seen["items"], *(i for d in listed["drops"] for i in d["items"])]:
         names.setdefault(s["id"], s.get("name") or str(s["id"]))
     recipes, instances = build_recipes(t, seen), build_instances(t)
     up = root / "addon" / "AmazingHub" / "Data" / "ProfCatalogForever.lua"
@@ -320,7 +349,7 @@ def run(root: Path, build: str, date: str, t: dict, seen: dict) -> dict:
     js = lambda d: json.dumps({**meta, **d}, ensure_ascii=False, separators=(",", ":"))  # noqa: E731
     out = {data / "ItemCatalog.lua": (render_lua(items, build, date), MAX_LUA_BYTES),
            data / "RecipeLearn.lua": (render_learn(recipes, unknown, build, date), MAX_DATA_BYTES),
-           data / "ItemSources.lua": (render_sources(instances, seen, build, date), MAX_DATA_BYTES),
+           data / "ItemSources.lua": (render_sources(instances, seen, build, date, listed), MAX_DATA_BYTES),
            cat / "items.json": (js({"items": items}), 0), cat / "recipes.json": (js({"recipes": recipes}), 0),
            cat / "names.json": (js({"names": {str(k): v for k, v in sorted(names.items())}}), 0),
            cat / "instances.json": (js({"instances": instances}), 0),
@@ -361,7 +390,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.seen:
         seen = merge_seen(seen, json.loads(args.seen.read_text("utf-8")))
     t = {name: fetch(name, build, args.cache) for name in TABLES}
-    made = run(ROOT, build, dt.date.today().isoformat(), t, seen)
+    listed = load_listed(ROOT / "shared" / "catalog" / "listed.json")
+    made = run(ROOT, build, dt.date.today().isoformat(), t, seen, listed)
     learn = sum(1 for r in made["recipes"] if r["learn"])
     print(f"build {build}: {len(made['items'])} items, {len(made['recipes'])} recipes ({learn} with the skill to learn),"
           f" {len(made['instances'])} dungeons and raids, {len(seen['sources'])} sources seen")

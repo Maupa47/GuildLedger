@@ -120,3 +120,38 @@ def test_the_hub_recipes_without_a_level_are_found():
     text = "recipes = {\n        [2149] = {165,40,70,2302,1,0,0,0,0,3,0,2560,{2318,2}},\n" \
            "        [2158] = {165,95,125,2307,1,0,65,0,0,2,2406,2560,{2318,7}},\n"
     assert bc.upstream_unknown(text) == {2149}
+
+
+def test_public_lists_fill_what_the_files_hide_and_give_way_to_what_was_seen(tmp_path):
+    t = tables()
+    t["Item"] += [{"ID": "80", "ClassID": "4", "SubclassID": "3", "InventoryType": "1"},
+                  {"ID": "81", "ClassID": "2", "SubclassID": "7", "InventoryType": "13"},
+                  {"ID": "82", "ClassID": "15", "SubclassID": "0", "InventoryType": "0"}]
+    listed = {"version": 1, "drops": [{"instance": 900, "encounter": 3, "items": [
+        {"id": 80, "name": "Listed Helm", "by": ["a"]}, {"id": 81, "name": "Listed Blade", "by": ["a"]},
+        {"id": 82, "name": "Listed Token", "by": ["a"]}, {"id": 1, "name": "Other Name", "by": ["a"]}]}]}
+    s = seen(items=[{"id": 81, "name": "Seen Blade", "quality": 4}], instances={"900": {"name": "Cave", "kind": "raid"}},
+             sources=[{"item": 81, "instance": 900, "encounter": 3, "count": 2, "first": 5, "last": 9, "exact": 1}])
+    made = {i["id"]: i for i in bc.run(tmp_path, "1.0", "2026-12-26", t, s, listed)["items"]}
+    assert (made[80]["name"], made[80]["slot"], made[80]["kind"], made[80]["listed"]) == ("Listed Helm", "head", "mail", True)
+    assert (made[81]["name"], made[81]["quality"], made[81]["slot"]) == ("Seen Blade", 4, "one-hand")
+    assert made[1]["name"] == "Test Sword" and 82 not in made       # the files win; a token cannot be worn
+    names = json.loads((tmp_path / "shared/catalog/names.json").read_text("utf-8"))["names"]
+    assert names["82"] == "Listed Token" and names["81"] == "Seen Blade"
+    src = (tmp_path / "addon/AmazingHub/Data/ItemSources.lua").read_text("utf-8")
+    assert "[80]={{900,3,0,0,0}}," in src and "[81]={{900,3,2,9,1}}," in src and '[3]={"Third",900,2},' in src
+
+
+def test_the_committed_public_list_fits_the_game_files():
+    cat = ROOT / "shared" / "catalog"
+    listed = json.loads((cat / "listed.json").read_text("utf-8"))
+    bosses = {i["id"]: {b["id"] for b in i["bosses"]} for i in json.loads((cat / "instances.json").read_text("utf-8"))["instances"]}
+    names = json.loads((cat / "names.json").read_text("utf-8"))["names"]
+    for d in listed["drops"]:
+        assert d["encounter"] == 0 or d["encounter"] in bosses[d["instance"]]
+        assert len({i["id"] for i in d["items"]}) == len(d["items"])
+        for i in d["items"]:
+            assert str(i["id"]) in names and i["by"] and set(i["by"]) <= set(listed["lists"])
+    # every boss of the three open raids has a list
+    for raid in (249, 2981, 3052):
+        assert bosses[raid] <= {d["encounter"] for d in listed["drops"] if d["instance"] == raid}

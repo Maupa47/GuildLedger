@@ -62,6 +62,7 @@ local function ownDrops()
 end
 
 -- The sources of an item, the one seen most often first: { inst, enc, count, last, exact, instName, bossName }.
+-- count 0: only a public loot list says so (shared/catalog/listed.json), nobody in the guild has seen it.
 function I.Sources(id)
     local out = {}
     for _, s in ipairs(I.items[id] or {}) do
@@ -71,7 +72,12 @@ function I.Sources(id)
     end
     for _, s in ipairs(ownDrops()[id] or {}) do
         local known
-        for _, o in ipairs(out) do if o.inst == s.inst and o.enc == s.enc then known = true end end
+        for n, o in ipairs(out) do
+            if o.inst == s.inst and o.enc == s.enc then
+                known = true
+                if o.count == 0 then out[n] = s end   -- the pack had it from a public list only
+            end
+        end
         if not known then out[#out + 1] = s end
     end
     table.sort(out, function(a, b)
@@ -168,8 +174,9 @@ function I.Card(id)
     local drops = { "WHERE IT DROPS" }
     for i, s in ipairs(I.Sources(id)) do
         if i > 4 then break end
-        drops[#drops + 1] = string.format("%s: seen %s, last %s%s", I.Place(s), s.count == 1 and "once" or s.count .. " times",
-            day(s.last), s.exact and "" or " (estimated)")
+        drops[#drops + 1] = s.count == 0 and I.Place(s) .. ": listed, not seen by us yet"
+            or string.format("%s: seen %s, last %s%s", I.Place(s), s.count == 1 and "once" or s.count .. " times",
+                day(s.last), s.exact and "" or " (estimated)")
     end
     local ids, n = I.Crafted(id)
     if #drops == 1 and not ids then drops[2] = "Nobody in the guild has seen it drop yet." end

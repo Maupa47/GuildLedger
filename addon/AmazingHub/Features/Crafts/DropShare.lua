@@ -39,8 +39,8 @@ function S.Heard(make)
     return type(db.packSeen) == "table" and type(db.packSeen.heard) == "table" and db.packSeen.heard or {}
 end
 
-local function inPack(inst, enc, item)
-    for _, s in ipairs(I.items[item] or {}) do if s[1] == inst and s[2] == enc then return true end end
+local function inPack(inst, enc, item)   -- seen by the guild; a public list alone (0 times) does not count
+    for _, s in ipairs(I.items[item] or {}) do if s[1] == inst and s[2] == enc and s[3] > 0 then return true end end
     return false
 end
 local function keyOf(g, item) return g.i .. ":" .. g.e .. ":" .. item end

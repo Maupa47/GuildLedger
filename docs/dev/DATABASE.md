@@ -32,4 +32,17 @@ was seen.
 5. **Release** the pack (docs/addon/CURSEFORGE.md) and deploy the bot (docs/collection/ADMIN.md). Members get new drop
    sources with the pack; Discord with the deploy.
 
+## Raid items: what the game files hide (measured 2026-12-26, build 1.60.1.71619)
+
+After the raids opened, the files name Hyjal Summit and The Barrow Deeps with their bosses, but not the items: `Item` has
+a row for each (slot, kind), `ItemSparse` (name, quality, item level) has none. Their names come from
+
+1. `seen.json`: what our raids saw (`/catalog export`), with the quality;
+2. else `shared/catalog/listed.json`: public loot lists, entered by hand (admin, 2026-12-26). Such an item has no quality
+   and no item level in the database (drawn white); the game itself shows them once the client knows the item.
+
+A new raid: add its bosses and items to `listed.json` (instance and encounter IDs from `instances.json`, 0 = trash, `by` =
+which lists name it), then run the generator; a test checks every ID. The addon, the website and `/item` say "listed" until
+the guild has seen the drop.
+
 `python tools/build-catalog.py --build latest --check` only says whether something would change.
