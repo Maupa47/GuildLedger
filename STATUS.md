@@ -37,8 +37,8 @@ bot then holds chat 60 s before posting.
    next pack, bot and website deploy. Then round DB (`docs/dev/checks/crafts.md`) and the wishlist under Raids (plan sent).
 
 0b. **The new tutorial** (admin, 2026-12-26), part 1 built, not released: the Start here list, the practice roll, the "?" on
-   every page instead of the tour. Left: round ST (`docs/dev/checks/tour.md`), part 2 after the new sign-up and the
-   wishlist (OPEN.md, row Tutorial), three members try it before the release.
+   every page instead of the tour. Left: round ST (`docs/dev/checks/tour.md`), part 2 after the wishlist
+   (OPEN.md, row Tutorial), three members try it before the release.
 
 1. **Officers:** update the pack to 0.15.0 (why: OPEN.md sections 11 to 13); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
 2. **The addon's in-game checks all passed** (admin, 2026-12-24: tested over several days, everything worked); the
@@ -47,6 +47,10 @@ bot then holds chat 60 s before posting.
 3. **Discord checks**, now that the bot is deployed: OPEN.md section 3 (with the few Discord rows of the addon's
    rounds). Monitoring webhook for `#gl-ops`.
 4. Raid bugs come first: fixed on `main`, released from there.
+   Waits for the next pack and website deploy: whoever gave a seat back no longer counts as "sat out last week"
+   (round DN, `docs/dev/checks/raids.md`).
+   **Declines and no-shows** (admin, 2026-12-26): step 1 built, every raid night is recorded by itself (round NR); next: the
+   Data tab in Leadership, then the weight in the roster. Deploy the bot before the pack.
 5. The UI preview was compared with the game in both looks (2026-12-15). The hub display faults found on
    the way and by the admin are fixed, the sign-up's answers have colours; round V1 passed in game 2026-12-24;
    they go out with 0.13.0.
@@ -74,6 +78,8 @@ bot then holds chat 60 s before posting.
 8. **Fewer tabs and two loot helpers** (admin, 2026-12-26; built, not released): the raid screens right under Raids, Calendar
    at the top, Sync under Leadership, Audit and Raid Tools gone; "Call /roll", Shift + click on loot. Left: round TB
    (`docs/dev/checks/raids.md`).
+9. **The raid sign-up in steps** (admin, 2026-12-26): part 1 is built, not released (six steps, overview with the calendar,
+   reminder every two days). Left: round SU (`docs/dev/checks/raids.md`), then alts with a priority, then the website.
 
 ## Known limits
 

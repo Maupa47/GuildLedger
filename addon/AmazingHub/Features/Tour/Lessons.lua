@@ -77,8 +77,8 @@ local RAID = { id = "raid", steps = {
         done = function() return activeView() == "mine" end,
         act = function() selectView("mine") end,
         at = { "below", "right", "above" } },
-    { id = "signup", title = "Sign up", text = "Take your time: your roles, the raids you want, your nights.",
-        hint = "Then press Save at the bottom.", later = true,
+    { id = "signup", title = "Sign up", text = "Six short questions, one at a time. Take your time.",
+        hint = "Answer, then Next. The last page signs you up.", later = true,
         needs = "raids", tab = "raids", sub = "mine",
         enter = function()
             local mine = signUp()

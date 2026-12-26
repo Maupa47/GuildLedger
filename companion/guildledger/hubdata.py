@@ -21,8 +21,9 @@ from .svparse import as_dict, as_list
 log = logging.getLogger(__name__)
 
 ROW_TYPES = ("prof", "bank_tab", "bank_money", "bank_log", "altlink", "signup", "raidplan", "raidstats",
-             "trainer", "drop", "calevent", "craftorder", "bankreq", "bankneeds", "poll", "bulletin")
-DOC_TYPES = ROW_TYPES[10:]      # the guild's lists (0.14.0): kept whole in one table, `hub_docs`
+             "trainer", "drop", "calevent", "craftorder", "bankreq", "bankneeds", "poll", "bulletin",
+             "raidnight")
+DOC_TYPES = ROW_TYPES[10:16]      # the guild's lists (0.14.0): kept whole in one table, `hub_docs`
 
 DDL = """
 CREATE TABLE IF NOT EXISTS hub_profs(
@@ -60,6 +61,10 @@ CREATE TABLE IF NOT EXISTS raid_plans(
 CREATE TABLE IF NOT EXISTS raid_stats(
   guild TEXT NOT NULL PRIMARY KEY, rev INTEGER NOT NULL, at INTEGER NOT NULL, by TEXT, stats TEXT NOT NULL,
   uploaded INTEGER NOT NULL DEFAULT 0);
+-- One planned raid: who had a seat, every answer, who came (admin, 2026-12-26; shared/schema.md 8 "Raid nights").
+CREATE TABLE IF NOT EXISTS raid_nights(
+  guild TEXT NOT NULL, id TEXT NOT NULL, week INTEGER NOT NULL, start INTEGER NOT NULL, rec TEXT NOT NULL,
+  uploaded INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (guild, id));
 -- What collectors' clients saw (0.9.4, docs/dev/archive/database-instructions.md B3, B4).
 CREATE TABLE IF NOT EXISTS trainer_seen(
   guild TEXT NOT NULL, spell INTEGER NOT NULL, skill INTEGER NOT NULL, seen_at INTEGER NOT NULL,
@@ -95,12 +100,13 @@ class HubResult:
     trainer: int = 0
     drops: int = 0
     docs: int = 0
+    nights: int = 0
     skipped: int = 0
 
     @property
     def changed(self) -> int:
         return (self.profs + self.tabs + self.money + self.log_new + self.alts + self.signups + self.plans + self.stats
-                + self.trainer + self.drops + self.docs)
+                + self.trainer + self.drops + self.docs + self.nights)
 
     def add(self, other: "HubResult") -> None:
         for k in self.__dataclass_fields__:
@@ -110,7 +116,7 @@ class HubResult:
         return (f"hub: professions {self.profs}, bank tabs {self.tabs}, money {self.money},"
                 f" ledger +{self.log_new}, alt links {self.alts}, raid sign-ups {self.signups}, raid weeks {self.plans},"
                 f" raid counts {self.stats}, trainer levels {self.trainer}, drops +{self.drops},"
-                f" guild lists {self.docs}")
+                f" guild lists {self.docs}, raid nights {self.nights}")
 
 
 def _int(v: Any) -> int | None:
@@ -223,6 +229,10 @@ def rows_from_hub(gdb: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     if _int(stats.get("rev")) and isinstance(stats.get("v"), dict):
         out["raidstats"].append({"rev": _int(stats.get("rev")), "at": _int(stats.get("at")) or 0,
                                  "by": _str(stats.get("by")), "stats": stats["v"]})
+    for rid, rec in as_dict(org.get("nights")).items():
+        rec = as_dict(rec)
+        if isinstance(rid, str) and rec.get("id") == rid and _int(rec.get("w")) and _int(rec.get("st")):
+            out["raidnight"].append({"id": rid, "week": _int(rec.get("w")), "rec": rec})
     seen = as_dict(gdb.get("packSeen"))
     for spell, skill in as_dict(seen.get("trainer")).items():
         if _int(spell) and _int(skill):
@@ -304,7 +314,8 @@ def merge(db: sqlite3.Connection, guild: str, kind: str, rows: Iterable[dict[str
     res = HubResult()
     fn = {"prof": _merge_prof, "bank_tab": _merge_tab, "bank_money": _merge_money, "bank_log": _merge_log,
           "altlink": _merge_alt, "signup": _merge_signup, "raidplan": _merge_plan, "raidstats": _merge_stats,
-          "trainer": _merge_trainer, "drop": _merge_drop}.get(kind)
+          "trainer": _merge_trainer, "drop": _merge_drop,
+          "raidnight": _merge_night}.get(kind)
     if fn is None and kind in DOC_TYPES:
         def fn(db, guild, r, collector, res):
             _merge_doc(db, guild, kind, r, res)
@@ -410,6 +421,55 @@ def _merge_plan(db, guild, r, collector, res):
                " plan=excluded.plan, answers=excluded.answers, uploaded=0",
                (guild, week, rev, at, r.get("by"), json.dumps(r["plan"], sort_keys=True), answers))
     res.plans += 1
+
+
+def _least(a, b):
+    return min(x for x in (a, b) if x is not None) if (a, b) != (None, None) else None
+
+
+def _most(a, b):
+    return max(x for x in (a, b) if x is not None) if (a, b) != (None, None) else None
+
+
+def _night_row(a: dict, b: dict) -> dict:
+    out: dict[str, Any] = {k: _least(a.get(k), b.get(k)) for k in ("p", "f")}
+    out |= {k: _most(a.get(k), b.get(k)) for k in ("q", "o", "l")}
+    out |= {k: True for k in ("c", "on") if a.get(k) or b.get(k)}
+    h: dict[str, str] = {}
+    for t, v in [*as_dict(a.get("h")).items(), *as_dict(b.get("h")).items()]:
+        if h.get(str(t)) != "n":
+            h[str(t)] = str(v)
+    if h:
+        out["h"] = h
+    said = [x for x in (a.get("x"), b.get("x")) if isinstance(x, dict)]
+    if said:
+        out["x"] = max(said, key=lambda x: (_int(x.get("at")) or 0, _str(x.get("by")) + _str(x.get("s"))))
+    return {k: v for k, v in out.items() if v is not None}
+
+
+def merge_night(a: dict, b: dict) -> dict:
+    """Two collectors' records of one raid as one, field by field, as the hub does (OrgRecord.lua, Record.Merge); the
+    archive keeps every answer."""
+    new = max(a, b, key=lambda r: (_int(r.get("at")) or 0, _int(r.get("st")) or 0))
+    out = {"id": a.get("id"), "w": a.get("w"), **{k: new.get(k) for k in ("size", "st", "en", "at")},
+           "old": bool(a.get("old") and b.get("old")) or None, "gone": _most(a.get("gone"), b.get("gone")),
+           "b": _least(a.get("b"), b.get("b")), "e": _most(a.get("e"), b.get("e"))}
+    ra, rb = as_dict(a.get("r")), as_dict(b.get("r"))
+    out["r"] = {k: _night_row(as_dict(ra.get(k)), as_dict(rb.get(k))) for k in {*ra, *rb}}
+    return {k: v for k, v in out.items() if v is not None}
+
+
+def _merge_night(db, guild, r, collector, res):
+    rid, rec = str(r["id"]), as_dict(r["rec"])
+    old = db.execute("SELECT rec FROM raid_nights WHERE guild=? AND id=?", (guild, rid)).fetchone()
+    both = merge_night(json.loads(old[0]) if old else rec, rec)
+    text = json.dumps(both, sort_keys=True)
+    if old and old[0] == text:
+        return
+    db.execute("INSERT INTO raid_nights(guild, id, week, start, rec, uploaded) VALUES(?,?,?,?,?,0) ON CONFLICT(guild, id)"
+               " DO UPDATE SET start=excluded.start, rec=excluded.rec, uploaded=0",
+               (guild, rid, int(r["week"]), int(both["st"]), text))
+    res.nights += 1
 
 
 def _merge_stats(db, guild, r, collector, res):
@@ -529,6 +589,8 @@ def pending(db: sqlite3.Connection, guild: str) -> list[tuple[str, dict[str, Any
                                  "plan": json.loads(r["plan"]), "answers": json.loads(r["answers"])}))
     for r in db.execute("SELECT * FROM raid_stats WHERE guild=? AND uploaded=0", (guild,)):
         out.append(("raidstats", {"rev": r["rev"], "at": r["at"], "by": r["by"], "stats": json.loads(r["stats"])}))
+    for r in db.execute("SELECT * FROM raid_nights WHERE guild=? AND uploaded=0", (guild,)):
+        out.append(("raidnight", {"id": r["id"], "week": r["week"], "rec": json.loads(r["rec"])}))
     for r in db.execute("SELECT * FROM trainer_seen WHERE guild=? AND uploaded=0", (guild,)):
         out.append(("trainer", {"spell": r["spell"], "skill": r["skill"], "seen": r["seen_at"]}))
     for r in db.execute("SELECT * FROM drops WHERE guild=? AND uploaded=0 ORDER BY ts_utc", (guild,)):
@@ -564,6 +626,9 @@ def mark_uploaded(db: sqlite3.Connection, guild: str, rows: list[tuple[str, dict
                            (guild, r["week"], r["rev"], r["at"]))
             elif kind == "raidstats":
                 db.execute("UPDATE raid_stats SET uploaded=1 WHERE guild=? AND rev=? AND at=?", (guild, r["rev"], r["at"]))
+            elif kind == "raidnight":
+                db.execute("UPDATE raid_nights SET uploaded=1 WHERE guild=? AND id=? AND rec=?",
+                           (guild, r["id"], json.dumps(r["rec"], sort_keys=True)))
             elif kind == "trainer":
                 db.execute("UPDATE trainer_seen SET uploaded=1 WHERE guild=? AND spell=? AND skill=?",
                            (guild, r["spell"], r["skill"]))

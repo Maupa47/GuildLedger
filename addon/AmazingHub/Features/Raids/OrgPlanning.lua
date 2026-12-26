@@ -24,7 +24,7 @@ local SETTINGS = {
     { "Sign-up and times", {
         { "minLevel", "Sign-up from level" }, { "seatLevel", "Seated from level" },
         { "staleDays", "A sign-up counts for (days since confirmed)" }, { "seenDays", "… and since last seen (days)" },
-        { "stillRightDays", "\"Still right\" shows after (days)" }, { "slotHour", "Raids start at (hour, server time)" },
+        { "remindDays", "Ask \"still right?\" every (days, 0 = never)" }, { "slotHour", "Raids start at (hour, server time)" },
         { "slotMinute", "… and minute" }, { "hours", "Raids last (hours)" } } },
     { "Seats per raid", {
         { "t10min", "10: tanks at least" }, { "t10max", "10: tanks at most" }, { "h10", "10: healers" },

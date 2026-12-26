@@ -151,6 +151,15 @@ START HERE
 - The ? beside the tabs explains the page you are on.
 - The loot popup's buttons say Main spec and Off spec instead of MS and OS.
 
+RAID SIGN-UP, STEP BY STEP
+- My sign-up asks one thing at a time: roles, raids, your week, dates that differ, your group, a last look.
+- Want, Can, Backup and No stand side by side, each with what it means. No day is filled in for you.
+- Once you are signed up you see everything on one page: click a date in the calendar to change it, or Change
+  beside a line. Your sign-up stays valid; please go through the steps once.
+- Every two days a small window asks whether your next raid days are still right. Change a day right there.
+  Never in a fight or an instance. Settings > Chat switches it off. It replaces the question on Thursdays.
+- Not signed up and not interested? "I don't raid" on the weekly card stops it.
+
 FEWER TABS
 - Raids: My sign-up and This week (officers: also Planning, Draft, Raid night) are right under Raids now.
 - Calendar has its own tab at the top.

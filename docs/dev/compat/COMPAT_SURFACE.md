@@ -20,7 +20,7 @@ The exact global reads and writes come from the compiled code (`test_compat.py`)
 - Version: `0.15.0`
 - SavedVariables: `AmazingHubDB`
 - OptionalDeps: `GuildLedger, AmazingHubDev`
-- files loaded: 204 (0 XML)
+- files loaded: 208 (0 XML)
 
 ## 2. Globals written
 
@@ -128,8 +128,10 @@ Named frames (`…` = a name built at run time from this start):
 - `AmazingHubOnboarding`
 - `AmazingHubOrderQueueScroll`
 - `AmazingHubOrgDraftScroll`
+- `AmazingHubOrgEditScroll`
 - `AmazingHubOrgNightScroll`
 - `AmazingHubOrgPlanScroll`
+- `AmazingHubOrgScroll`
 - `AmazingHubOrgWeekScroll`
 - `AmazingHubPageHelp`
 - `AmazingHubPollsFrame`
@@ -294,10 +296,10 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 |---|---|---|
 | chat filter | 0 | 3 |
 | event script | 25 | 43 |
-| frame script | 20 | 1004 |
+| frame script | 22 | 1023 |
 | hook body | 0 | 19 |
 | slash | 0 | 1 |
-| timer | 36 | 165 |
+| timer | 36 | 166 |
 
 Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 
@@ -414,8 +416,8 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Raids/RaidTracker.lua:351 (timer)
 - AmazingHub/Features/Raids/RaidTracker.lua:434 (timer)
 - AmazingHub/Features/Raids/RaidTracker.lua:490 (timer)
-- AmazingHub/Features/Raids/RaidTracker.lua:591 (timer)
-- AmazingHub/Features/Raids/RaidTracker.lua:1459 (timer)
+- AmazingHub/Features/Raids/RaidTracker.lua:592 (timer)
+- AmazingHub/Features/Raids/RaidTracker.lua:1462 (timer)
 - AmazingHub/Features/Loot/LootTracker.lua:29 (event script)
 - AmazingHub/Features/Loot/LootMaster.lua:329 (event script)
 - AmazingHub/Features/Loot/LootMaster.lua:372 (hook body)
@@ -1463,18 +1465,34 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Raids/OrgNight.lua:244 (frame script)
 - AmazingHub/Features/Raids/OrgNight.lua:277 (frame script)
 - AmazingHub/Features/Raids/OrgNight.lua:438 (frame script)
+- AmazingHub/Features/Raids/OrgForm.lua:172 (frame script)
+- AmazingHub/Features/Raids/OrgForm.lua:177 (frame script)
+- AmazingHub/Features/Raids/OrgForm.lua:243 (frame script)
+- AmazingHub/Features/Raids/OrgSteps.lua:61 (frame script)
+- AmazingHub/Features/Raids/OrgSteps.lua:115 (frame script)
+- AmazingHub/Features/Raids/OrgSteps.lua:250 (frame script)
+- AmazingHub/Features/Raids/OrgSteps.lua:349 (frame script)
+- AmazingHub/Features/Raids/OrgSteps.lua:388 (frame script)
+- AmazingHub/Features/Raids/OrgSteps.lua:394 (frame script)
+- AmazingHub/Features/Raids/OrgSteps.lua:396 (timer)
+- AmazingHub/Features/Raids/OrgSteps.lua:398 (frame script)
+- AmazingHub/Features/Raids/OrgSteps.lua:434 (frame script)
+- AmazingHub/Features/Raids/OrgSteps.lua:473 (frame script)
+- AmazingHub/Features/Raids/OrgSteps.lua:475 (frame script)
+- AmazingHub/Features/Raids/OrgSteps.lua:520 (frame script)
+- AmazingHub/Features/Raids/OrgSteps.lua:532 (frame script)
+- AmazingHub/Features/Raids/OrgSteps.lua:539 (frame script)
 - AmazingHub/Features/Raids/OrgPanel.lua:102 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:193 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:276 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:336 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:370 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:375 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:377 (timer)
-- AmazingHub/Features/Raids/OrgPanel.lua:379 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:434 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:443 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:448 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:627 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:177 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:260 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:320 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:354 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:359 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:361 (timer)
+- AmazingHub/Features/Raids/OrgPanel.lua:363 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:413 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:420 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:565 (frame script)
 - AmazingHub/Features/Loot/LootScreens.lua:215 (hook body)
 - AmazingHub/Features/Loot/LootScreens.lua:217 (hook body)
 - AmazingHub/Features/Loot/LootScreens.lua:265 (frame script)
@@ -1527,19 +1545,23 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Roster/Names.lua:269 (frame script)
 - AmazingHub/Features/Roster/Names.lua:270 (timer)
 - AmazingHub/Features/Roster/Names.lua:272 (frame script)
+- AmazingHub/Features/Raids/RaidNews.lua:207 (frame script)
 - AmazingHub/Features/Raids/RaidNews.lua:208 (frame script)
-- AmazingHub/Features/Raids/RaidNews.lua:209 (frame script)
-- AmazingHub/Features/Raids/RaidNews.lua:227 (frame script)
-- AmazingHub/Features/Raids/RaidNews.lua:238 (frame script)
-- AmazingHub/Features/Raids/RaidNews.lua:245 (frame script)
-- AmazingHub/Features/Raids/RaidNews.lua:285 (frame script)
-- AmazingHub/Features/Raids/RaidNews.lua:291 (frame script)
-- AmazingHub/Features/Raids/RaidNews.lua:292 (frame script)
-- AmazingHub/Features/Raids/RaidNews.lua:311 (event script)
+- AmazingHub/Features/Raids/RaidNews.lua:235 (frame script)
+- AmazingHub/Features/Raids/RaidNews.lua:243 (frame script)
+- AmazingHub/Features/Raids/RaidNews.lua:251 (frame script)
+- AmazingHub/Features/Raids/RaidNews.lua:296 (frame script)
+- AmazingHub/Features/Raids/RaidNews.lua:302 (frame script)
+- AmazingHub/Features/Raids/RaidNews.lua:303 (frame script)
+- AmazingHub/Features/Raids/RaidNews.lua:322 (event script)
+- AmazingHub/Features/Raids/OrgRemind.lua:59 (frame script)
+- AmazingHub/Features/Raids/OrgRemind.lua:75 (frame script)
+- AmazingHub/Features/Raids/OrgRemind.lua:87 (frame script)
+- AmazingHub/Features/Raids/OrgRemind.lua:90 (frame script)
 
 Unsure:
 
 - AmazingHub/Features/Raids/RaidPlanPanel.lua:17: a frame named by `name`
 - AmazingHub/Features/Leadership/ManagementPanel.lua:88: a frame named by `name`
 - AmazingHub/Features/Leadership/ManagementPanel.lua:155: a frame named by `name`
-- AmazingHub/Features/Raids/RaidNews.lua:198: a frame named by `name`
+- AmazingHub/Features/Raids/RaidNews.lua:197: a frame named by `name`

@@ -18,7 +18,7 @@ group.
 | ST-4 | Click **Main spec** | Bramble 61, Oakley 97 and you with 84 are listed; the box says you win, because main spec goes first |
 | ST-5 | **Next**, then **Done** | "What it costs" names the guild's prices; then both windows are gone. On **Now** the line is ticked, or the whole card is gone if it was the last one. Your points in **Loot > Points** are unchanged |
 | ST-6 | On **Raids** click the **?** at the right end of the tabs | A card says what the page is for, with a button **Show me**. A click on another tab closes it |
-| ST-7 | Click **?** on Raids again, then **Show me** | A gold frame on the Raids tab, then on your sign-up; the box has a **Later** button and an **X**. The X ends it and nothing changed |
+| ST-7 | Click **?** on Raids again, then **Show me** | A gold frame on the Raids tab, then on your sign-up (its steps, or the overview once you are signed up); the box has a **Later** button and an **X**. The X ends it and nothing changed |
 | ST-8 | The **?** on every other tab, once | Each has its own text, nothing is cut off or lies over another text |
 | ST-9 | On a character below level 58: `/amazing` | "Find a crafter" instead of "Get into a raid"; its **Show me** leads to Crafts and ends when you open a recipe |
 | ST-10 | Start any lesson, then get into combat; after combat look again | The box is hidden in combat and back afterwards, no error |

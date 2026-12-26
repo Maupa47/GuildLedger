@@ -27,3 +27,50 @@ group; two people are enough (make the group a raid).
 | TB-11 | BugSack | No new Lua error |
 
 Result: (pending)
+
+## Raids SU: the sign-up in steps and the reminder (2026-12-26)
+
+Before: `.\tools\install.ps1 -Copy`, restart the game, `/console scriptErrors 1` or BugSack. SU-1 to SU-6 need a character of
+level 58 or more that is **not** signed up (or press **Withdraw** first; that gives up its place in the order of sign-ups, so use an alt).
+
+| # | Do | Expect |
+|---|---|---|
+| SU-1 | `/amazing` > **Raids** > **My sign-up** | "What do you play?" with three roles; six steps on top; **Next** is grey and a yellow line says what is missing |
+| SU-2 | Click a role, then an answer under "Would you lead a raid?", then **Next** | Step 2, "Which raids, and how often?"; step 1 on top is green |
+| SU-3 | Pick a raid and a number of nights, **Next** | "Your usual week": no day has an answer; the four columns say what they mean |
+| SU-4 | Answer all seven days, one click each | The line counts down ("3 days still need an answer."), then **Next** is red and works |
+| SU-5 | On "Is anything different ...": click a date, pick **No** | A small menu opens at the date; afterwards the date is marked. **Next** works |
+| SU-6 | **Next** past the group page, read "Is this right?", **Sign up** | The page shows your answers in words; then the overview "Your raid sign-up" with the calendar |
+| SU-7 | In the overview click a date, pick another answer, then **Undo**; again, then **Save** | "Not saved yet." beside the buttons; Undo takes it back; Save keeps it |
+| SU-8 | Press **Change** beside "Raids", change the nights, **Save** | Only that page opens; you are back at the overview with the new number |
+| SU-9 | On a character that was signed up before the update: open **My sign-up** | The overview with your old answers and a yellow line asking you to go through the steps once; **Go through all steps** has them filled in |
+| SU-10 | Pull the window as narrow as it goes and look at steps 3 and 4 and the overview; the same in the other look (Settings > Interface) | Nothing is cut off or on top of each other |
+| SU-11 | On a level 60 character whose sign-up was confirmed more than two days ago: log in and wait up to a minute | "Can you still raid on these days?" with seven days. No line in chat |
+| SU-12 | Click a day in it, pick an answer, **Save**; `/reload` and wait a minute | The window closes; My sign-up shows the change; the window does not come back |
+| SU-13 | As an officer: **Raids > Planning**, **Edit** beside a member, **Cancel** | The one-page form as before; back at the list, nothing changed |
+| SU-14 | BugSack | No new Lua error |
+
+Result: (pending)
+
+## Round DN: a seat given back is not "sat out" (2026-12-26)
+
+Needs a published raid week in which somebody said "Can't make it" and an officer used **Put in ...**.
+
+| # | Do | Expected |
+|---|---|---|
+| DN-1 | The week after, as officer: Raids > Draft, that next week, **Propose** | whoever gave the seat back is not placed ahead of earlier sign-ups; whoever asked for a raid and got none still is |
+
+Result: (pending)
+
+## Round NR: the record of a raid night (2026-12-26)
+
+Needs the next pack version on the officers' PCs. Nothing new is visible yet: the record is read by Claude from the saved file or the
+archive. No click is needed during the raid.
+
+| # | Do | Expected |
+|---|---|---|
+| NR-1 | Publish a raid week; one raider presses "Can't make it", an officer uses **Put in ...**; raid as usual, at least one officer in the group with the pack | no Lua error, no new chat line |
+| NR-2 | After the raid leave the instance, wait 25 minutes or log out, then `/reload` with the companion running | the companion's log names "raid nights" with a number above 0 |
+| NR-3 | Tell Claude who declined, who came late, who was missing | the record says the same |
+
+Result: (pending)

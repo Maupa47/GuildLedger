@@ -21,6 +21,7 @@ MIN_LEVEL = 58       # below it a sign-up does not count (the hub's minLevel)
 RAID_HOURS = 3       # how long a raid lasts
 EXTRA_MAX = 3        # and how much longer it may run, at most
 USUAL = (20, 0)
+CANNOT = "said they cannot make it"   # the reason of a seat given back (the hub's OrgPlan.lua, Plan.CANNOT)
 SLIDERS = [  # key, label, min, max, what it does
     ("want", "Wants the night", 0, 20, "How much a seat on a night marked Want counts."),
     ("can", "Can come", 0, 20, "How much a seat on a night marked Can counts."),
@@ -86,14 +87,26 @@ def candidates(guild: Guild, week: int, tz: dt.tzinfo, now: int) -> list[dict]:
     return sorted(out, key=lambda c: c["name"].lower())
 
 
+def who_sat_out(last: dict | None) -> set[str]:
+    """Who asked for a raid last week and got none (the plan's reasons), as in the hub (OrgPlan.lua, Plan.SatOut):
+    whoever had a seat of that size and gave it back did not sit out."""
+    gave_back = set()
+    for rid, by_key in as_dict((last or {}).get("answers")).items():
+        part = str(rid).split("-")
+        for k, a in as_dict(by_key).items():
+            if len(part) > 2 and as_dict(a).get("a") == "no":
+                gave_back.add((mkey(k), part[1]))
+    return {mkey(k) for k, by_size in as_dict(as_dict((last or {}).get("plan")).get("reasons")).items()
+            for size, why in as_dict(by_size).items() if why != CANNOT and (mkey(k), str(size)) not in gave_back}
+
+
 def propose(guild: Guild, week: int, tz: dt.tzinfo, now: int, custom: dict | None = None, tries: int = 30,
             by: str = "", usual: tuple[int, int] = USUAL) -> dict:
     # players of other guilds are seated by hand: members come first, and the archive does not say who is accepted
     everybody = candidates(guild, week, tz, now)
     cands = sorted((c for c in everybody if not c["stale"] and c["member_of"] and (c["level"] or 60) >= MIN_LEVEL),
                    key=lambda c: c["name"])
-    # who asked for a raid last week and got none (the plan's reasons), as in the hub
-    sat_out = {mkey(k) for k in as_dict(((guild.plan(week - 1) or {}).get("plan") or {}).get("reasons"))}
+    sat_out = who_sat_out(guild.plan(week - 1))
     known = {c["member"] for c in cands}
     players = []
     for c in cands:
