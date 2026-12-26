@@ -69,6 +69,7 @@ dofile(ADDON .. "/Features/Raids/OrgSolver.lua")
 dofile(ADDON .. "/Features/Raids/Org.lua")
 dofile(ADDON .. "/Features/Raids/OrgPool.lua")
 dofile(ADDON .. "/Features/Raids/OrgPlan.lua")
+dofile(ADDON .. "/Features/Raids/OrgRecord.lua")
 dofile(ADDON .. "/Features/Raids/OrgEdit.lua")
 dofile(ADDON .. "/Features/Raids/OrgDraft.lua")
 local leaderOrAssist = false
@@ -652,5 +653,109 @@ do
   o.plans[W2 - 1] = { rev = 1, at = 1, by = "x", v = v }
   check(#Plan.LastForSolver(W2)[10] == 2, "last week's groups without the second night")
   o.plans[W2], o.plans[W2 - 1], o.drafts[W2] = nil, nil, nil
+end
+
+-- 12. The record of a raid night (OrgRecord.lua; admin, 2026-12-26).
+do
+  local R, o = AmazingHub.OrgRecord, Org.DB()
+  check(o.nights[rid] and o.nights[rid].r[K("Dps One")].p and o.nights[rid].r[K("Late Comer")].p, "publishing and Put in were recorded")
+  me = "Cid Officer"; clock = NOW; R._Reset(); Org._ResetSync()
+  local W3 = WEEK + 8
+  clock = NOW + 8 * 604800
+  local function seats(...) local l = {}; for i, n in ipairs({ ... }) do l[i] = { k = K(n), r = i == 1 and "T" or "D" } end; return l end
+  local id = W3 .. "-10-0"
+  local function plan(...) return { week = W3, mode = "fresh", reasons = {}, raids = { { id = id, size = 10, gid = 0, night = 3, seats = seats(...) } } } end
+  local st = Plan.When(W3, 3, Org.Cfg(), plan("Lead One").raids[1])
+  -- the stub's clock knows no dates: put the start two days on
+  local when = Plan.When
+  Plan.When = function() return clock + 2 * 86400 end
+  Plan.Publish(plan("Lead One", "Tank Two", "Heal One", "Dps One", "Dps Two", "Dps Three", "Dps Four"))
+  local at, rec = clock, o.nights[id]
+  local function res(name, now) return R.Result(rec, rec.r[K(name)], now or rec.en + 1) end
+  Plan.When = function(w, ...) return w == W3 and rec.st or when(w, ...) end
+  check(rec.st == at + 2 * 86400 and rec.r[K("Dps One")].p == at and res("Dps One", at) == "pending", "seats at publishing")
+  -- declines: at once; yes then no, replaced; no then yes; and a no after the start
+  local function says(name, a, t) handlers.org({ act = "answer", data = { w = W3, id = id, a = a, t = t } }, name .. "-Realm") end
+  says("Dps One", "no", at + 300); says("Dps One", "no", at + 9000)
+  says("Dps Two", "yes", at + 100); says("Dps Two", "no", at + 86400)
+  says("Dps Three", "no", at + 100); says("Dps Three", "yes", at + 200)
+  says("Dps Four", "no", rec.st + 60)
+  clock = at + 90000
+  Plan.PutIn(W3, id, K("Dps Two"), K("Dps Six"), "D")
+  local s, d = res("Dps One")
+  check(s == "declined" and d.at == at + 300 and d.after == 300, "declined at once; saying it twice does not make it later")
+  s, d = res("Dps Two")
+  check(s == "declined" and d.after == 86400, "a replaced raider's decline is kept")
+  check(res("Dps Three") == "unknown", "nobody recorded the raid: unknown, no no-show")
+  -- the raid: another size or a group of others is not it; an alt counts for its owner
+  AmazingHub.LootPack = { Owner = function(k) return k == K("Lead Alt") and K("Lead One") or k end }
+  local function group(...) local g = {}; for _, n in ipairs({ ... }) do g[K(n)] = {} end; return g end
+  clock = rec.st
+  check(R.Seen({ size = 20 }, group("Lead One", "Tank Two", "Heal One", "Dps Six")) == nil, "another size")
+  check(R.Seen({ size = 10 }, group("Cid Officer", "Young One")) == nil, "another group")
+  local base = Org.Roster
+  Org.Roster = function() local r = base(); for k, m in pairs(r) do m.online = k == K("Dps Three") end; return r end
+  check(R.Seen({ size = 10 }, group("Lead Alt", "Tank Two", "Cid Officer")) == rec, "our group")
+  Org.Roster = base
+  clock = rec.st + 3600; R.Seen({ size = 10 }, group("Lead Alt", "Tank Two", "Heal One"))
+  clock = rec.st + 7200; R.Seen({ size = 10 }, group("Lead Alt", "Heal One", "Dps Six"))
+  s, d = res("Lead One"); check(s == "came" and not d.late and not d.left, "on an alt: came")
+  s, d = res("Heal One"); check(s == "came" and d.late and not d.left, "late")
+  s, d = res("Tank Two"); check(s == "came" and d.left and not d.late, "left early")
+  check(res("Cid Officer") == "extra", "came without a seat")
+  s, d = res("Dps Three"); check(s == "noshow" and d.online, "took the no back, was online, did not come")
+  check(res("Dps Four") == "noshow", "a no after the start is a no-show")
+  -- an officer's word; members can do nothing
+  published = {}
+  check(R.Say(id, K("Dps Four"), "excused") and res("Dps Four") == "excused" and published[1].act == "night", "excused and sent")
+  rec = o.nights[id]
+  me = "Heal One"
+  check(R.Say(id, K("Dps Four"), "noshow") == nil, "a member cannot")
+  me = "Cid Officer"
+  -- the raid's end: the officer who pays the raid sends the record
+  published = {}
+  AmazingHub.Points = { RaidEndPayer = function() return K("Dee Officer") end }
+  local sess = { size = 10, startTime = rec.st, endTime = rec.st + 7200, players = group("Lead Alt", "Tank Two", "Heal One") }
+  R.Ended(sess); check(#published == 0, "another officer sends it")
+  AmazingHub.Points.RaidEndPayer = function() return K("Cid Officer") end
+  R.Ended(sess); check(#published == 1 and published[1].data.v.id == id, "sent once")
+  AmazingHub.Points = nil
+  -- merging: any order, one outcome; checked on the way in
+  local x, y = R.Validate(Plan.Copy(rec)), R.Validate(Plan.Copy(rec))
+  x.r[K("Tank Two")].c = nil; x.r[K("Dps Two")].h = nil; y.r[K("Heal One")] = nil; y.r[K("Dps Four")].x = nil
+  local function sum(v) return R.Sum({ [id] = v }, W3) end
+  check(sum(R.Merge(x, y)) == sum(rec) and sum(R.Merge(y, x)) == sum(rec) and sum(x) ~= sum(rec), "two halves make the whole")
+  local bad = Plan.Copy(rec); bad.r[K("Heal One")].p = "x"; bad.r[K("Heal One")].h = { a = "n" }
+  check(R.Validate(bad).r[K("Heal One")].p == nil and R.Validate({ id = "x" }) == nil, "odd values are dropped")
+  handlers.org({ act = "night", data = { v = bad } }, "Heal One-Realm")
+  check(o.nights[id] == rec, "a member's record is ignored")
+  -- the digest: a week that differs is asked for, answered with its raids
+  local dg = Org.Digest()
+  check(dg.n[tostring(W3)] == sum(rec), "the digest names the week")
+  o.nights[id] = x; Org._ResetSync(); R._Reset()
+  local timers = {}
+  AmazingHub.Compat.After = function(_, fn) timers[#timers + 1] = fn end
+  handlers.org({ act = "digest", data = { n = dg.n } }, "Dee Officer-Realm")
+  published = {}; timers[1]()
+  check(published[1].act == "want" and published[1].data.l[1] == "n" .. W3, "asked for")
+  o.nights[id] = rec; Org._ResetSync(); timers, published = {}, {}
+  handlers.org({ act = "want", data = { l = { "n" .. W3 } } }, "Dee Officer-Realm")
+  timers[1]()
+  check(#published == 1 and published[1].act == "night", "answered")
+  local sent = Plan.Copy(published[1].data)
+  o.nights[id] = x
+  handlers.org({ act = "night", data = sent }, "Dee Officer-Realm")
+  check(sum(o.nights[id]) == sum(rec), "joined")
+  -- before the record existed: rebuilt from the last plan, the answers and the tracker's sessions
+  o.nights = nil
+  AmazingHub.db.raidTracker = { sessions = { [rec.st] = sess } }
+  local again = R.Nights()[id]
+  local function res2(name) return R.Result(again, again.r[K(name)], rec.en + 1) end
+  check(res2("Lead One") == "came" and res2("Dps Six") == "noshow", "rebuilt: came, no-show")
+  s, d = res2("Dps Two")
+  check(s == "declined" and d.after == nil and again.old, "rebuilt: declined, how soon is not known")
+  me = "Heal One"; o.nights = nil
+  check(next(R.Nights()) == nil and o.nights == nil, "a member's client keeps nothing")
+  me = "Cid Officer"; Plan.When, clock, AmazingHub.LootPack, AmazingHub.db.raidTracker = when, NOW, nil, nil
 end
 print("ok")

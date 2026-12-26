@@ -21,6 +21,11 @@ Plan.ROLE_NAMES = { T = "tank", H = "healer", D = "damage" }
 Plan.ROLE_PLURAL = { T = "Tanks", H = "Healers", D = "Damage" }
 
 local function serverNow() return type(GetServerTime) == "function" and GetServerTime() or time() end
+-- The record of every raid night (OrgRecord.lua) hears of each published week and each answer.
+local function record(what, ...)
+    local R = AmazingHub.OrgRecord
+    if R then AmazingHub:SafeCall(R[what], ...) end
+end
 local function short(key) return type(key) == "string" and (key:match("^([^-]+)") or key) or "?" end
 Plan.short = short
 local function isOfficer() return AmazingHub.IsOfficer and AmazingHub:IsOfficer() or false end
@@ -777,6 +782,7 @@ function Plan.Publish(plan)
     local doc = { rev = ((type(held) == "table" and held.rev) or 0) + 1, at = serverNow(),
         by = short(Org.MyKey()), v = clean }
     o.plans[week] = doc
+    record("Plan", week, doc)
     withEvents(o, doc, held)
     sendPlan(week, doc)
     o.drafts[week] = nil
@@ -922,6 +928,7 @@ local function takeAnswer(week, raidId, key, a, t)
     local held = ans[raidId][key]
     if held and held.t >= t then return false end
     ans[raidId][key] = { a = a, t = t }
+    record("Answer", raidId, key, a, t)
     return true
 end
 Plan.TakeAnswer = takeAnswer
@@ -938,6 +945,7 @@ function Plan.FromWebsite(week, doc, answers)
         for id, ev in pairs(v.ev) do o.events[id] = o.events[id] or ev end
         local mine = { rev = doc.rev, at = doc.at, by = type(doc.by) == "string" and doc.by:sub(1, 48) or "website", v = v }
         o.plans[week] = mine
+        record("Plan", week, mine)
         -- two officers who get the same week before they hear each other make the same events
         withEvents(o, mine, held, function(raid) return ("p%s.%d"):format(raid.id, mine.rev) end)
         new = true
@@ -972,11 +980,14 @@ local function onPlan(env, sender)
     if Org.DocNewer(held, d) or sameButTimed then
         o.plans[v.week] = { rev = d.rev, at = d.at, by = type(d.by) == "string" and d.by:sub(1, 48) or short(sender), v = v }
         for id, ev in pairs(v.ev or {}) do o.events[id] = ev end
+        record("Plan", v.week, o.plans[v.week])
     end
     if type(d.ans) == "table" then
         for raidId, byKey in pairs(d.ans) do
             if type(byKey) == "table" then
                 for key, a in pairs(byKey) do
+                    -- the record also takes the answer of somebody whose seat went to a backup
+                    if type(a) == "table" then record("Answer", raidId, AmazingHub:LocalMemberKey(key), a.a, a.t) end
                     if type(a) == "table" then takeAnswer(v.week, raidId, AmazingHub:LocalMemberKey(key), a.a, a.t) end
                 end
             end

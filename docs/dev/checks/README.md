@@ -10,7 +10,7 @@ the round with the id. The 15-minute round after every change is [../SMOKE_TEST.
 |---|---|
 | [collection.md](collection.md) | loot outside the game (D0 to D8), easy collector setup (E1 to E8) |
 | [discord.md](discord.md) | community round 0.7.0 (C0 to C18), sign-up 2 F0, sign-up round 2 (S0 to S20), DR the bot's raid posts |
-| [raids.md](raids.md) | DN a seat given back is not "sat out" (DN-1) |
+| [raids.md](raids.md) | DN a seat given back is not "sat out" (DN-1), NR the record of a raid night (NR-1 to NR-3) |
 | [web.md](web.md) | the guild website: W1 first deploy (W11, W17, W19 left), W7 the roster builder with hours and style (W80 to W85), W8 the website behind the Discord sign-in (W86 to W95), W9 the points entries with names (W96, W97) |
 
 The hub's files (hub, now, compat, loot, roster, crafts) have no open round: all their rounds, and those of raids before DN, passed on

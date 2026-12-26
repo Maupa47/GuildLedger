@@ -9,7 +9,7 @@ cores, raiders, attendance, readiness and raid tools, and a card on the screen w
 `Readiness.lua`, `Resistances.lua`, `RaidPlan.lua`, `Calendar.lua`, `GameCalendar.lua`, `RaidTools.lua`,
 `ConsumableChecker.lua`, `SpecChecker.lua`, `RaidPlanPanel.lua`, `RaiderPanel.lua`, `CalendarPanel.lua`,
 `CorePanel.lua`, `AuditPanel.lua`, `RaidToolsPanel.lua`, `RaidHUD.lua`; ours `OrgSolver.lua`, `Org.lua`, `OrgFix.lua`, `OrgPool.lua`,
-`OrgPlan.lua`, `OrgEdit.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgInbox.lua`, `OrgWeek.lua`, `NightLoot.lua`, `OrgNight.lua`, `OrgPanel.lua`, `RaidFixes.lua`,
+`OrgPlan.lua`, `OrgRecord.lua`, `OrgEdit.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgInbox.lua`, `OrgWeek.lua`, `NightLoot.lua`, `OrgNight.lua`, `OrgPanel.lua`, `RaidFixes.lua`,
 `RaidNews.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): `DataCollector:GetBroadcastData` ends with `Org.Broadcasting`,
@@ -33,6 +33,9 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
 
 **Rules in force** (moved from `docs/dev/archive/ORG_AUDIT.md` in cleanup C5):
 
+- Every raid night is recorded without a click (`OrgRecord.lua`; admin, 2026-12-26): seats, answers and who was in the group, on
+  officers' clients only; facts are stored, `Record.Result` says what they mean. `OrgPlan.lua` tells it of plans and answers,
+  `RaidTracker.lua` of who is there (`Seen`) and of a raid's end (`Ended`). Close the night stays as it was.
 - A member's sign-up travels with their member data and is stored under the sender's key (`Org.Storing`; the key is
   built from the sender's name), so nothing in it can name another character. Officers pass copies among themselves
   (`relay`, sent only by officers); a copy replaces a held sign-up only when it is newer (`Org.Store`, `Org.Newer`).
