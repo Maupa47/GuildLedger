@@ -243,6 +243,7 @@ Features\Wishes\Wishes.lua
 Features\Wishes\WishPanel.lua
 Features\Raids\RaidFixes.lua
 Features\Roster\Names.lua
+Features\Raids\OrgUnusual.lua
 Features\Raids\RaidNews.lua
 Features\Raids\OrgRemind.lua
 Features\Leadership\PlayerSetup.lua

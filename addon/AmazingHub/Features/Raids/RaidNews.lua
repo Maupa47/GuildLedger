@@ -98,6 +98,9 @@ function News.Diff()
     local today, lines, view = Org.Today(), {}, "week"
     local seats, seen, asked, told = {}, {}, {}, {}
     local cfg = Org.Cfg and Org.Cfg() or {}
+    -- a friendly word when a sign-up looks unusual (admin, 2026-12-28; OrgUnusual.lua)
+    local notes, soon = AmazingHub.OrgUnusual and AmazingHub.OrgUnusual.Mine(m) or {}, {}
+    for _, n in ipairs(notes) do soon[n.id] = true end
     for _, w in ipairs(Plan.WeeksNow()) do
         local first = select(2, Org.WeekKeys(w))
         local mineOf = Plan.Mine(w)
@@ -127,7 +130,7 @@ function News.Diff()
                     lines[#lines + 1] = "Your seat changed: " .. text .. "." .. ask
                 elseif st and old.st and old.st ~= st then
                     lines[#lines + 1] = "New start time: " .. text .. " (it was " .. clock(old.st) .. " server time)." .. ask
-                elseif not s.answer and not s.other and not reminded[id] then
+                elseif not s.answer and not s.other and not reminded[id] and not soon["soon|" .. id] then
                     lines[#lines + 1] = "Please answer: " .. text .. "."
                 end
                 asked[id] = true
@@ -142,7 +145,14 @@ function News.Diff()
     end
     table.sort(lost)
     for _, t in ipairs(lost) do lines[#lines + 1] = t end
+    local gone = false
+    for _, n in ipairs(notes) do
+        if #lines == 0 then view = n.view end
+        lines[#lines + 1] = n.text
+        gone = gone or n.id == "gone"
+    end
     local weekly, week = News.Weekly(m)
+    if weekly and gone then weekly = nil end   -- said more kindly above
     if weekly then
         if #lines == 0 then view = "mine" end
         lines[#lines + 1] = weekly
@@ -179,7 +189,7 @@ function News.Diff()
         if mine == 0 and #more > 0 then view = "planning" end
     end
     if not officer() then seen = m.seen end   -- the rank may not be known yet
-    return lines, { seats = seats, seen = seen, asked = asked, told = told, weekly = week }, view
+    return lines, { seats = seats, seen = seen, asked = asked, told = told, weekly = week, notes = notes }, view
 end
 
 -- The player has seen it.
@@ -188,6 +198,7 @@ function News.Commit(state)
     if not (m and state) then return end
     m.seats, m.seen, m.told = state.seats, state.seen, state.told
     if state.weekly then m.weekly = state.weekly end
+    if state.notes and #state.notes > 0 then AmazingHub.OrgUnusual.Seen(m, state.notes) end
     for id in pairs(state.asked) do reminded[id] = true end
 end
 function News._Reset() reminded = {} end
@@ -228,8 +239,8 @@ local function build()
     local f = popup("AmazingHubRaidNews", W, 120)
     f:SetPoint("TOP", 0, -140)
     local gold = C.gold or { r = 1, g = 0.82, b = 0 }
-    local t = UI:CreateText(f, "Raids: this needs your attention", 14, gold.r, gold.g, gold.b)
-    t:SetPoint("TOPLEFT", PAD, -PAD)
+    f.head = UI:CreateText(f, "Raids: this needs your attention", 14, gold.r, gold.g, gold.b)
+    f.head:SetPoint("TOPLEFT", PAD, -PAD)
     f.body = UI:CreateText(f, "", 12, 1, 1, 1)
     f.body:SetPoint("TOPLEFT", PAD, -(PAD + 24))
     f.body:SetWidth(W - 2 * PAD)
@@ -280,6 +291,7 @@ function News.Check()
     for i = 1, math.min(#lines, News.LINES) do shown[i] = lines[i] end
     if #lines > News.LINES then shown[#shown + 1] = string.format("and %d more.", #lines - News.LINES) end
     card.state, card.view = state, view
+    card.head:SetText(state.notes and #state.notes == #lines and "A word about your raids" or "Raids: this needs your attention")
     card.never:SetShown(state and state.weekly and true or false)
     card.body:SetText(table.concat(shown, "\n"))
     card:SetHeight(PAD * 2 + 24 + math.ceil(card.body:GetStringHeight() or 14) + 12 + 24)

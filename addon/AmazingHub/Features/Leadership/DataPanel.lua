@@ -1,7 +1,7 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - Leadership > Data (Amazing Forever Guild Pack; our own file)
 -- Admin, 2026-12-26: "add a data tab in the leadership tab where officers can see all data like those, maybe we also have
--- other data that isnt showing up anywhere". Four tables, each with a copyable export: Raiders (declines, no-shows and
+-- other data that isnt showing up anywhere". Five tables (the fifth, Unusual: OrgUnusual.lua, 2026-12-28), each with a copyable export: Raiders (declines, no-shows and
 -- strikes: Features/Raids/OrgStrikes.lua), Raid nights, Loot and points, Sign-ups. A click on a raider or a night opens
 -- it raid by raid or raider by raider; there an officer excuses somebody or corrects what was recorded.
 -- Reads only, except those corrections (OrgRecord.lua, Record.Say).
@@ -51,6 +51,11 @@ Data.PAGES = {
         empty = "The guild's list is not here yet. Open the Roster once.",
         cols = { { "name", "Player", 150 }, { "state", "Sign-up", 130 }, { "since", "Since", 70 }, { "ok", "Confirmed", 80 },
             { "nights", "Nights", 54 }, { "seen", "Last online", 90 } } },
+    { key = "unusual", text = "Unusual", sort = "name", up = true,
+        note = "Who may need a friendly word: often no to raids that were set, regulars who are not signed up any more, no answer a day "
+            .. "before the raid, no on every day. The players see a friendly line about it themselves.",
+        empty = "Nothing unusual.",
+        cols = { { "name", "Player", 120 }, { "what", "What", 380 }, { "last", "Date", 60 }, { "seen", "Last online", 80 } } },
 }
 
 function Data.Raiders()
@@ -178,7 +183,8 @@ function Data.Signups()
     return out
 end
 
-local READ = { raiders = Data.Raiders, nights = Data.Nights, loot = Data.Loot, signups = Data.Signups }
+local READ = { raiders = Data.Raiders, nights = Data.Nights, loot = Data.Loot, signups = Data.Signups,
+    unusual = function() return AmazingHub.OrgUnusual.Rows(Data.Signups()) end }
 
 -- The rows of a page in order: by `key`, the largest first unless `up`; the same value by name.
 function Data.Rows(page, key, up)
@@ -295,7 +301,7 @@ function AmazingHub.BuildDataSub(_, panel)
         return fs
     end
 
-    -- the four tables: one header and one list, filled by the page's columns
+    -- the tables: one header and one list, filled by the page's columns
     local function fits(right)   -- a narrow window shows the first columns only; the export has them all
         local w = panel:GetWidth() or 0
         return w <= 0 or right <= w
