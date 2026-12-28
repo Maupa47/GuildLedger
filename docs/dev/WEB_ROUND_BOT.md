@@ -41,6 +41,8 @@ Tables the bot touches (all exist, all empty):
 - Needs the Server Members Intent (Developer Portal > Bot), already optional in `client.py`.
 
 **B2. Notifications as Discord messages** (decision 17)
+- **The raid part is built (2026-12-28)** outside the `notifications` table: `community/raidmessages.py` (one message per
+  week and person, a reminder a day before, the buttons, `answers`). Leave the kind `answer` out here, or people hear twice.
 - A loop every minute: unsent `notifications`, respect `users.notify`, send as a private message with a button to
   `<base_url><url>`, mark `dm`. Never more than one message per member per ten minutes: gather.
 - The reminder one hour before a raid for seats without an answer is new here (the website only does the one a day
@@ -56,6 +58,9 @@ Tables the bot touches (all exist, all empty):
   with "(from the website)". Mentions off (`NO_MENTIONS`), the guild's usual length limit, and a rate limit per member.
 
 **B4. A channel, a voice room, a role and an event per raid** (decision 9)
+- **Built 2026-12-28**, `community/raidweeks.py`, `raidrooms.py`, `raidrooms_ui.py`; differs from the plan below (admin, 2026-12-28):
+  no Discord event, seats only (no backups), `/setup raidrooms` instead of the website's switch `raid_channels`. The website does
+  not show the messages (phase B3), so they are gone with the channel.
 - Source: the published week, the newer of the archive's `raid_plans` and `web.db` `plans` (`state = 'published'`),
   exactly as `web/amazing_web/archive.py` `Guild.plan` chooses.
 - At publishing: text channel under a "Raids" category, a temporary role for seats and backups, the line-up post

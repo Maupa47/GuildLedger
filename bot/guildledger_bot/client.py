@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import Any, Callable
 
 import time
@@ -24,7 +25,7 @@ from .collection import collectors, ingest
 from .collection.ops import Ops
 from .collection.post import make_loot_poster, make_poster, post_loot_once, post_once
 from .community import (bank_ui, items, commands, common, counters, crafts_ui, directory_ui, onboarding_ui, openweek_ui,
-                        raidpost_ui, roles, rolemenus_ui, setup, signup_ui, titles)
+                        raidmessages, raidpost_ui, raidrooms_ui, roles, rolemenus_ui, setup, signup_ui, titles)
 from .community.bank import Board
 from .community.crafts import CraftForum
 from .community.directory import Directory
@@ -32,7 +33,10 @@ from .community.link import Links
 from .community.onboarding import Gate
 from .community.onserver import OnServer, on_server_round
 from .community.openweek import OpenWeek
+from .community.raidmessages import Book as RaidBook
 from .community.raidpost import Board as RaidBoard
+from .community.raidrooms import Rooms as RaidRooms
+from .community.raidweeks import Weeks as RaidWeeks
 from .community.rolemenus import RoleMenus
 from .community.settings import Settings
 from .community.signup import Signup
@@ -53,6 +57,7 @@ class LedgerBot(dpy.Client):
         intents.guild_messages = True
         intents.message_content = True  # privileged: needed to read the upload messages
         intents.members = members       # privileged, optional (__main__): who leaves, which roles are unused (sign-up)
+        intents.voice_states = True     # is anybody still in a raid's voice room before it goes
         super().__init__(intents=intents, allowed_mentions=NO_MENTIONS)
         self.cfg = cfg
         self.once = once  # "backfill" command: catch up, post, exit
@@ -75,6 +80,10 @@ class LedgerBot(dpy.Client):
         self._crafts: CraftForum | None = None
         self._bank: Board | None = None
         self._raids: RaidBoard | None = None
+        self._weeks: RaidWeeks | None = None
+        self._rooms: RaidRooms | None = None
+        self._raid_book: RaidBook | None = None
+        self._rooms_absent: dict[int, float] = {}   # raiders who are not on the server, when looked for last
         self._week: OpenWeek | None = None
         self._on_server: OnServer | None = None
         self._owner_nick_logged: set[int] = set()
@@ -121,6 +130,9 @@ class LedgerBot(dpy.Client):
             self._crafts = CraftForum(self._archive)
             self._bank = Board(self._archive)
             self._raids = RaidBoard(self._archive, resolve_tz(self.cfg.timezone))
+            # the website keeps its data beside the archive (web/deploy/web.example.toml `web_db`)
+            self._weeks = RaidWeeks(self._archive, resolve_tz(self.cfg.timezone), Path(self.cfg.db_path).with_name("web.db"))
+            self._rooms, self._raid_book = RaidRooms(self._archive), RaidBook(self._archive)
             self._week = OpenWeek(self._archive)
             self._on_server = OnServer(self._archive)
 
@@ -146,7 +158,7 @@ class LedgerBot(dpy.Client):
         common.defer_all(self.tree)   # every command says "thinking" before its first database call
         self.add_dynamic_items(commands.LinkButton, collectors.PackageButton, collectors.PanelButton, onboarding_ui.VerifyButton,
                                onboarding_ui.PickButton, onboarding_ui.CodeButton, rolemenus_ui.RoleSelect,
-                               signup_ui.SignupButton, signup_ui.Menu, signup_ui.PendingButton)
+                               raidmessages.RaidButton, signup_ui.SignupButton, signup_ui.Menu, signup_ui.PendingButton)
         if not self.once:
             try:
                 if self.cfg.server_id:
@@ -206,6 +218,7 @@ class LedgerBot(dpy.Client):
                 await self._bank_round()
                 await self._raids_round()
                 await counters.counters_round(self)
+                await raidrooms_ui.rooms_round(self)
             except Exception:  # noqa: BLE001 - keep the loop alive; the next round retries
                 log.exception("posting round failed")
             await asyncio.sleep(self.cfg.post_every)
