@@ -307,7 +307,9 @@ function SyncService:Validate(env, sender, channel)
         local member = self.MEMBER_ACTIONS[env.dom]
         local ranked = self.RANKED_ACTIONS[env.dom]
         if not (member and member[env.act]) and not AmazingHub:IsOfficerByName(sender)
-            and not (ranked and ranked[env.act] and AmazingHub:MayCreateEventsByName(sender)) then
+            and not (ranked and ranked[env.act] and AmazingHub:MayCreateEventsByName(sender))
+            -- Amazing Hub: the loot and the bosses of a raid loot leader (Features/Loot/LootLead.lua)
+            and not (env.dom == "points" and AmazingHub.LootLead and AmazingHub.LootLead.Admit(env, sender)) then
             return false
         end
     end

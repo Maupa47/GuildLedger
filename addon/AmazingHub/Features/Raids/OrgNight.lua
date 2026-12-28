@@ -325,6 +325,25 @@ function AmazingHub:CreateOrgNight(frame)
         y = y + line("Invite asks every seated raider who is online and not in your group; a click does one step "
             .. "(invite, make a raid, invite the rest, arrange the groups). Only the group's leader or an assistant can invite.",
             LEFT, y, 740, GREY, 11) + 10
+        local LL = AmazingHub.LootLead   -- raid loot leaders (admin, 2026-12-28; Features/Loot/LootLead.lua)
+        local function name(key, at)
+            local doc, why = LL.Set(key, at)
+            note = doc and (at and short(key) .. " is raid loot leader until " .. LL.UntilText(at) .. "."
+                or short(key) .. " is no raid loot leader any more.") or (why or "")
+            refresh()
+        end
+        if LL then
+            y = y + line("Raid loot leader", LEFT, y, 740, GOLD, 13) + 2
+            y = y + line("For a raid without an officer: opens the loot table for one member, charges the points and pays the bosses. "
+                .. "Name them while both of you are online.", LEFT, y, 740, GREY, 11) + 4
+            for _, l in ipairs(LL.Now()) do
+                line(l.name .. ", until " .. LL.UntilText(l.t), LEFT + 12, y + 4, 300)
+                button("Take back", LEFT + 320, y, 100, function() name(l.key) end)
+                y = y + 26
+            end
+            dropdown("Until tomorrow, somebody online ...", LEFT, y, 300, LL.Choices(), function(v) name(v, GetServerTime() + 86400) end)
+            y = y + 32
+        end
         for _, week in ipairs(Plan.WeeksNow()) do
             local plan = Plan.Published(week)
             local first = Org.WeekFirstDay(week)
@@ -385,6 +404,11 @@ function AmazingHub:CreateOrgNight(frame)
                             note = doc and ("Closed " .. Plan.RaidTitle(r) .. ": who was in your group counts as came.") or (why or "")
                             refresh()
                         end)
+                        y = y + 28
+                    end
+                    local who = LL and LL.Choices(raid) or {}
+                    if #who > 0 then
+                        dropdown("Raid loot leader for this raid ...", LEFT, y, 300, who, function(v) name(v, LL.RaidUntil(week, r)) end)
                         y = y + 28
                     end
                     if cfg["second" .. raid.size] and not raid.second and not Plan.RaidOf(plan, raid.id .. "-2") then

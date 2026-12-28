@@ -96,3 +96,11 @@ def test_the_highest_bid_wins_and_the_raids_chat_hears_it_at_once():
     from test_hub_tour import _whole_hub_with
 
     assert _whole_hub_with("hub_loot_bids.lua") == "ok"
+
+
+def test_a_raid_loot_leader_for_a_raid_without_an_officer():
+    """Admin, 2026-12-28 (hub_loot_lead.lua): an officer names a member; their hub charges and pays, the others take it
+    within limits, and an officer who comes online later gets what nobody confirmed, once."""
+    from test_hub_tour import _whole_hub_with
+
+    assert _whole_hub_with("hub_loot_lead.lua") == "ok"

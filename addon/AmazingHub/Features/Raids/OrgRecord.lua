@@ -10,7 +10,7 @@ local Org, Plan = AmazingHub.Org, AmazingHub.OrgPlan
 local Record = {}
 AmazingHub.OrgRecord = Record
 
-Record.KEEP_WEEKS = 12         -- older nights leave this PC (the archive keeps them)
+Record.KEEP_WEEKS = 12         -- older nights leave this PC (the archive keeps them); who came and who did not stays (OrgOld.lua)
 Record.SYNC_WEEKS = 8          -- weeks officers compare with each other
 Record.ROWS_MAX, Record.ANSWERS_MAX = 120, 12
 Record.EARLY = 3600            -- a group counts from an hour before the start ...
@@ -192,7 +192,12 @@ end
 function Record.Plan(week, doc)
     if not isOfficer() or type(doc) ~= "table" or type(doc.v) ~= "table" then return end
     local nights, cfg, now = Record.Nights(), Org.Cfg(), Org.WeekNum(serverNow())
-    for id, rec in pairs(nights) do if rec.w < now - Record.KEEP_WEEKS then nights[id] = nil end end
+    for id, rec in pairs(nights) do
+        if rec.w < now - Record.KEEP_WEEKS then
+            if AmazingHub.OrgOld then AmazingHub.OrgOld.Keep(rec, serverNow()) end
+            nights[id] = nil
+        end
+    end
     local live = {}
     for _, raid in ipairs(doc.v.raids) do
         live[raid.id] = true

@@ -9,7 +9,7 @@ cores, raiders, attendance and readiness, and a card on the screen when somethin
 `Readiness.lua`, `Resistances.lua`, `RaidPlan.lua`, `Calendar.lua`, `GameCalendar.lua`,
 `ConsumableChecker.lua`, `SpecChecker.lua`, `RaidPlanPanel.lua`, `RaiderPanel.lua`, `CalendarPanel.lua`,
 `CorePanel.lua`, `RaidHUD.lua`; ours `OrgSolver.lua`, `OrgSeats.lua` (its last steps: who signed up first, second seats), `Org.lua`, `OrgAlts.lua` (one sign-up for all characters of a player), `OrgFix.lua`, `OrgPool.lua`,
-`OrgPlan.lua`, `OrgRecord.lua`, `OrgStrikes.lua`, `OrgEdit.lua`, `OrgSecond.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgInbox.lua`, `OrgWeek.lua`, `NightLoot.lua`, `OrgNight.lua`, `OrgForm.lua`,
+`OrgPlan.lua`, `OrgRecord.lua`, `OrgOld.lua`, `OrgStrikes.lua`, `OrgEdit.lua`, `OrgSecond.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgInbox.lua`, `OrgWeek.lua`, `NightLoot.lua`, `OrgNight.lua`, `OrgForm.lua`,
 `OrgSteps.lua`, `OrgPanel.lua`, `RaidFixes.lua`, `RaidNews.lua`, `OrgRemind.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): `DataCollector:GetBroadcastData` ends with `Org.Broadcasting`,
@@ -63,6 +63,7 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
   Propose again, a second night's first one too.
 - The number shown (`Plan.Numbers`, `Plan.Label`, `Plan.Title`; admin, 2026-12-28): one count a week by start; never stored, and
   never `gid` + 1. The same rule: `numbers` in the bot's `raidpost.py` and the website's `raidweek.py`, `builder.js`.
+- After 12 weeks a night's record becomes two lists, who came and who did not (`OrgOld.lua`; admin, 2026-12-28), for good.
 - "Extend" (`OrgSecond.lua`; admin, 2026-12-28): the same group on another day, best day first, on every raid of the draft and of
   the published plan; a raid that is not published yet may move to a better pair of days.
 - My sign-up (`OrgSteps.lua`; admin, 2026-12-26): one question a page, `OrgForm.Missing` says what a page still needs, and nothing

@@ -399,8 +399,17 @@ function Points:MarkApplied(op, pool)
     end
 end
 
+-- Amazing Hub: an officer, or a raid loot leader an officer named (admin, 2026-12-28; Features/Loot/LootLead.lua): their
+-- client charges the loot and pays the bosses and the raid's end. `name`: that player's.
+local function keeper(name)
+    local LL = AmazingHub.LootLead
+    if name then return LL and LL.KeeperByName(name) or AmazingHub:IsOfficerByName(name) end
+    return LL and LL.Keeper() or AmazingHub:IsOfficer()
+end
+
 local function publishDelta(entries)
     if canTell() then
+        if AmazingHub.LootLead and AmazingHub.LootLead.Tell(entries) then return end
         AmazingHub.SyncService:Publish("points", "delta", { entries = entries })
     end
 end
@@ -527,7 +536,7 @@ end
 -- Award (positive) or charge (negative) a single player. reason is free text. An award is held to the
 -- caps; a refund or an undo (any other kind) is not.
 function Points:Adjust(key, amount, reason, kind, rk)
-    if not AmazingHub:IsOfficer() then
+    if not keeper() then
         AmazingHub:Print(L["|cffFF4444Points are officer-managed.|r"])
         return nil
     end
@@ -617,7 +626,7 @@ end
 
 -- Award the same amount to every player currently in the raid.
 local function awardRaidGroup(self, amount, reason)
-    if not AmazingHub:IsOfficer() then return 0 end
+    if not keeper() then return 0 end
     if not IsInRaid() then
         AmazingHub:Print(L["You are not in a raid."])
         return 0
@@ -704,8 +713,9 @@ function Points:OnBossKill(encounterName)
     -- A pool not set up yet (the module switched off in Settings, so never initialized) awards nothing.
     local pool = self:Pool()
     if not (pool and pool.config and pool.config.autoAward) then return end
-    if not AmazingHub:IsOfficer() then return end
-    if not (UnitIsGroupLeader and UnitIsGroupLeader("player")) then return end
+    if not keeper() then return end
+    if not (UnitIsGroupLeader and UnitIsGroupLeader("player"))
+        and not (AmazingHub.LootLead and AmazingHub.LootLead.PaysBosses()) then return end
     local amount = cfg().bossAward or 0
     if amount <= 0 then return end
     self:AwardRaidGroup(amount, encounterName or L["Boss kill"])
@@ -734,12 +744,13 @@ end
 -- by hand; paying from two clients is the worse mistake.
 function Points:RaidEndPayer(session, everyone)
     local leader = session.leader
-    if type(leader) == "string" and AmazingHub:IsOfficerByName(leader) then return leader end
-    local first
+    if type(leader) == "string" and keeper(leader) then return leader end
+    local first, lead
     for _, key in ipairs(everyone) do
         if (not first or key < first) and AmazingHub:IsOfficerByName(key) then first = key end
+        if (not lead or key < lead) and keeper(key) then lead = key end   -- Amazing Hub: a raid without an officer
     end
-    return first
+    return first or lead
 end
 
 -- Called by RaidTracker when a guild raid's session is saved (issue #309): on time or late, stayed or
@@ -761,7 +772,7 @@ local function onRaidEnd(self, session)
     -- Amazing Hub: the raid-night points are paid unless an officer switched them off (Features/Loot/LootScreens.lua)
     if AmazingHub.LootScreens and AmazingHub.LootScreens.RaidEndOn then AmazingHub.LootScreens.RaidEndOn() end
     local pool = self:Pool()
-    if not AmazingHub:IsOfficer() or type(session) ~= "table" then return 0 end
+    if not keeper() or type(session) ~= "table" then return 0 end
     local snaps = session.snapshots or {}
     local first, last = snaps[1], snaps[#snaps]
     if not (first and first.members) then return 0 end

@@ -75,7 +75,7 @@ def strikes(recs: Iterable[dict], now: int, owner: Callable[[str], str] = lambda
                 continue
             who = owner(key)
             p = out.setdefault(who, {"key": who, "seats": 0, "came": 0, "late": 0, "left": 0, "declined": 0, "noshow": 0,
-                                     "excused": 0, "strikes": 0.0, "bad": 0, "last": None, "list": []})
+                                     "excused": 0, "strikes": 0.0, "hits": [], "last": None, "list": []})
             e = {"rec": rec, "row": row, "key": key, "what": what, "d": d, "cost": None}
             p["list"].append(e)
             if what in ("came", "declined", "noshow", "excused"):
@@ -84,12 +84,14 @@ def strikes(recs: Iterable[dict], now: int, owner: Callable[[str], str] = lambda
                 p["last"] = rec["st"]
             p["late"] += bool(d.get("late"))
             p["left"] += bool(d.get("left"))
-            if rec["st"] <= now - WEEKS * 7 * DAY:
+            # a no-show counts for ever, until raids attended since have taken it away (admin, 2026-12-28); a decline WEEKS
+            if what == "declined" and rec["st"] <= now - WEEKS * 7 * DAY:
                 continue
             cost = NOSHOW if what == "noshow" else decline_cost(rec, d) if what == "declined" else None
             if cost:
-                e["cost"] = cost * min(MOST, 1 + STEP * p["bad"])
-                p["bad"] += 1
+                before = sum(at > rec["st"] - WEEKS * 7 * DAY for at in p["hits"])
+                e["cost"] = cost * min(MOST, 1 + STEP * before)
+                p["hits"].append(rec["st"])
                 p["strikes"] += e["cost"]
             elif what in ("came", "extra"):
                 off = min(p["strikes"], CAME)
