@@ -30,6 +30,7 @@ A.db.points = A.db.points or { config = { startingPoints = 30, cap = 90, itemCos
 A.db.lootMaster = A.db.lootMaster or { awardHistory = {} }
 A.db.raidTracker = A.db.raidTracker or { sessions = {}, attendance = {}, deletedSessions = {}, currentGroupTag = "" }
 A.db.cores = A.db.cores or {}
+A.db.points.config.packBids, A.db.points.config.packV, A.db.points.config.itemCost = 0, 2, 30   -- the highest roll wins; bids: hub_loot_bids.lua
 local LM, LS, K = A.LootMaster, A.LootScreens, A.ItemCard
 check(LM and LS and LS.LiveLines and K, "the loot modules are loaded")
 local function spy(tbl, name, fn)

@@ -14,22 +14,26 @@ AmazingHub.LootPack = LP
 -- The pack's numbers (decisions of 2026-12-01, DECISIONS.md "Loot"). Nowhere else.
 LP.DEFAULTS = {
     system = "dkp",
-    osPercent = 67,          -- off spec pays 20 of 30 (answer A): floor(30 * 0.67 + 0.5) = 20
+    osPercent = 67,          -- off spec pays 40 of 60: floor(60 * 0.67 + 0.5) = 40
     floor = -30,             -- a guild member may go down to -30, never below (question 1, 2026-12-08)
     floorOutside = 0,        -- a player outside the guild down to 0 (answer B)
-    itemCost = 30,
+    itemCost = 60,           -- main spec; off spec 40 of it (admin, 2026-12-28; 30 and 20 before)
+    bids = 1,                -- 1: the highest bid wins and pays it, the prices are the least bids; 0: the highest roll (same)
     cap = 90,
     bossAward = 10,
     autoAward = true,
     raidAward = 20,          -- per raid night (answer C)
     standby = 10,            -- the ready-made reason "Standby" (answer D)
-    startingPoints = 30,     -- everybody starts at 30 (answer B)
+    startingPoints = 30,     -- every member starts at 30 (answer B)
+    startOutside = 60,       -- a player outside the guild at 60: one main spec item (admin, 2026-12-28)
     decayPct = 0,
     minAttendancePct = 0,
 }
 -- Pack keys in the guild pool's config: they travel with the points snapshot (LOOT_AUDIT section 8).
-LP.KEYS = { osPercent = "packOsPct", floor = "packFloor", floorOutside = "packFloorOut", minAttendancePct = "packAtt" }
-LP.RANGE = { osPercent = { 0, 200 }, floor = { -1000, 0 }, floorOutside = { -1000, 1000 }, minAttendancePct = { 0, 100 } }
+LP.KEYS = { osPercent = "packOsPct", floor = "packFloor", floorOutside = "packFloorOut", minAttendancePct = "packAtt",
+    bids = "packBids", startOutside = "packStartOut" }
+LP.RANGE = { osPercent = { 0, 200 }, floor = { -1000, 0 }, floorOutside = { -1000, 1000 }, minAttendancePct = { 0, 100 },
+    bids = { 0, 1 }, startOutside = { 0, 1000 } }
 LP.LABEL_MAX = 24        -- a response's label on the wire (LootRule:Encode)
 
 local function points() return AmazingHub.Points end
@@ -183,6 +187,15 @@ function LP.OsPrice()
     return math.floor(LP.Price() * LP.Get("osPercent") / 100 + 0.5)
 end
 
+-- Do bids decide (admin, 2026-12-28)? And the least one may bid with an answer: its price.
+function LP.Bids() return LP.Get("bids") == 1 end
+function LP.MinBid(answer) return answer == "OS" and LP.OsPrice() or LP.Price() end
+
+-- What a player with no entry yet holds: members and players outside the guild start apart.
+function LP.StartOf(key)
+    return LP.Get(LP.InGuild(key) and "startingPoints" or "startOutside") or 0
+end
+
 ----------------------------------------------------------------------
 -- The rule in force (pure but for the numbers above): FromLegacy("dkp") with the off-spec price, the labels
 -- with the prices, and the floor. `rule.pack = true` marks it.
@@ -218,16 +231,31 @@ function LP.Rule()
     -- roll; the points only break a tie on the same roll. They still decide who may ask (LP.Floor).
     rule.order = { { k = "response" }, { k = "roll" }, { k = "points" } }
     rule.pack = true
+    -- By bids (admin, 2026-12-28): open ones, the higher bid of the same answer wins and is what the winner pays.
+    if LP.Bids() then
+        for _, r in ipairs(rule.responses or {}) do r.ask, r.cost, r.min = "bid", 1, LP.MinBid(r.key) end
+        rule.bid = { sealed = false, min = math.min(LP.MinBid("MS"), LP.MinBid("OS")), step = 1 }
+        rule.order = { { k = "response" }, { k = "bid" }, { k = "points" } }
+        rule.effects = { { k = "charge", acct = "dkp", price = "bid" } }
+    end
     return rule
 end
 
 -- The least points `name` needs for `answer`, so that paying does not take them below the floor (a hard limit: admin,
 -- question 1, 2026-12-08), or nil without a limit. Outsiders have their own floor (answer B).
+-- `bid`: what they bid, where bids decide (nil: the least one).
 LP.NO_FLOOR = -1000
-function LP.Least(name, answer, rule)
+function LP.Least(name, answer, rule, bid)
     local floor = LP.Get(LP.InGuild(name) and "floor" or "floorOutside")
     if type(floor) ~= "number" or floor <= LP.NO_FLOOR then return nil end
-    return floor + AmazingHub.LootRule:PriceFor({ rollType = answer }, {}, LP.Price(), rule)
+    return floor + AmazingHub.LootRule:PriceFor({ rollType = answer, bid = bid }, {}, LP.Price(), rule)
+end
+
+-- The most `name` may bid with `balance` points: down to their floor. nil without a limit.
+function LP.MaxBid(name, balance)
+    local floor = LP.Get(LP.InGuild(name) and "floor" or "floorOutside")
+    if type(floor) ~= "number" or floor <= LP.NO_FLOOR then return nil end
+    return (tonumber(balance) or 0) - floor
 end
 
 -- Is `name` (as a candidate is named) on the guild roster? Unknown while the roster loads: then treated as a
@@ -307,7 +335,7 @@ function LP.Refusal(name)
     if not (rule and rule.pack and P and AmazingHub.IsOfficer and AmazingHub:IsOfficer()) then return nil end
     local key = AmazingHub:GetPlayerKey(name)
     local row, has = LM.rolls and LM.rolls[key], P:Get(key) or 0
-    local min = LP.Least(name, row and row.rollType, rule)
+    local min = LP.Least(name, row and row.rollType, rule, row and row.bid)
     if not min or has >= min then return nil end
     return string.format("%s has %d points and needs %d for this item: pick somebody else.", name, has, min)
 end
@@ -370,9 +398,22 @@ function LP.Officer() return AmazingHub.IsOfficer and AmazingHub:IsOfficer() or 
 ----------------------------------------------------------------------
 LP.MARKER = 1
 
+-- The prices of 2026-12-28 in a guild config from before (`packV` below 2): the old 30 becomes 60, a number an officer
+-- chose stays. Run at login and on every snapshot, which may come from an officer on an older pack.
+LP.PRICES = 2
+function LP.Upgrade(c)
+    if type(c) ~= "table" or (tonumber(c.packV) or 1) >= LP.PRICES then return false end
+    if c.itemCost == 30 then c.itemCost = LP.DEFAULTS.itemCost end
+    c.packV = LP.PRICES
+    return true
+end
+
 function LP.ApplyDefaults(db)
     if type(db) ~= "table" or type(db.settings) ~= "table" then return false end
-    if db.settings.packLoot == LP.MARKER then return false end
+    if db.settings.packLoot == LP.MARKER then
+        LP.Upgrade(type(db.points) == "table" and db.points.config)
+        return false
+    end
     db.settings.modules = db.settings.modules or {}
     db.settings.modules.lootMaster = true
     db.points = db.points or {}
@@ -391,6 +432,7 @@ function LP.ApplyDefaults(db)
     if upstream("raidAward", 0) then c.raidAward = LP.DEFAULTS.raidAward end
     if upstream("startingPoints", 0) then c.startingPoints = LP.DEFAULTS.startingPoints end
     if upstream("decayPct", 0) then c.decayPct = LP.DEFAULTS.decayPct end
+    LP.Upgrade(c)
     c.entryCost, c.gpRefIlvl = 0, 0
     c.reasons = type(c.reasons) == "table" and c.reasons or {}
     local has = false

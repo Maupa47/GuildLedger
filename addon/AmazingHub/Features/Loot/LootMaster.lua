@@ -658,6 +658,7 @@ function LootMaster:ProcessSystemRoll(message)
     -- answer, never the number.
     local kept = self:KeepRoll(cleanName, roll, false)
     local row = self:RegisterRoll(cleanName, response.key, kept.roll, { drawn = kept.drawn or nil })
+    if not row and AmazingHub.LootBids then AmazingHub.LootBids.RefusedRoll(self, cleanName, response.key) end   -- Amazing Hub
     -- The raiders' roll windows list it like a button's roll (admin, 2026-12-28), once an answer: the same /roll
     -- typed again tells the raid nothing new.
     if row and row.roll and self.activeLoot.sid and not (held and held.rollType == row.rollType) then
@@ -1200,6 +1201,7 @@ function LootMaster:AnnounceLine(itemLink, duration)
     if rolls(second) then parts[#parts + 1] = "/roll 1-99 = " .. LR:ResponseLabel(second) end
     if LR:HasBids(rule) then
         local _, min = LR:BidRules(rule)
+        if rule.pack and AmazingHub.LootBids then return AmazingHub.LootBids.Announce(itemLink, duration) end   -- Amazing Hub
         parts[#parts + 1] = format(L["bids from %d in the AmazingHub window, or tell the loot master"], min)
     elseif #parts < #list then
         parts[#parts + 1] = L["other answers in the AmazingHub window, or tell the loot master"]
@@ -1866,9 +1868,11 @@ function LootMaster:WhyNot(why, n)
     if why == "unknown" then return L["That answer is not one of this roll's."] end
     if why == "note" then return L["That answer needs a note."] end
     if why == "bid" then return string.format(L["A bid must be a whole number of at least %d."], n or 0) end
+    if why == "balance" and (n or 0) > 0 then return string.format("You can bid at most %d.", n) end   -- Amazing Hub: down to the floor
     if why == "balance" then return L["That bid is more than the points you hold."] end
     if why == "low" then return string.format(L["That bid is too low: at least %d now."], n or 0) end
     if why == "held" then return L["Your bid stands: an open bid can be raised, never withdrawn or changed."] end
+    if why == "points" then return (n or 0) > 0 and string.format("You need %d points for that.", n) or "You have too few points for that." end
     if why == "raid" then return L["Only a raid member can answer."] end
     if why == "ml" then return L["You are not the Master Looter."] end
     return L["Not in this roll."]
@@ -1900,7 +1904,8 @@ function LootMaster:TakeAnswerNow(name, key, bid, note)
     -- a price nobody was bidding against any more. Sealed bids, which nobody sees, change freely.
     local held = self.rolls[rkey]
     if held and held.bid and held.rollType ~= "PASS" and key ~= held.rollType
-        and AmazingHub.LootRule:HasBids(self:Rule()) and not AmazingHub.LootRule:BidRules(self:Rule()) then
+        and AmazingHub.LootRule:HasBids(self:Rule()) and not AmazingHub.LootRule:BidRules(self:Rule())
+        and not (rule.pack and held.rollType == "OS" and key == "MS") then   -- Amazing Hub: from off spec up to main spec
         return nil, "held"
     end
 
@@ -1922,11 +1927,17 @@ function LootMaster:TakeAnswerNow(name, key, bid, note)
 
     if ask == "bid" then
         local sealed, min, step = LR:BidRules(rule)
+        min = response.min or min   -- Amazing Hub: each answer has its own (Features/Loot/LootPack.lua)
         bid = tonumber(bid)
         if not bid or bid ~= math.floor(bid) or bid < min or bid > LR.MAX_BID then return nil, "bid", min end
         local P = AmazingHub.Points
         local balance = (P and P.GetDB and P:GetDB() and P:Get(AmazingHub:GetPlayerKey(name, GetRealmName()))) or 0
-        if bid > balance then return nil, "balance" end
+        local most = balance
+        if rule.pack then most = AmazingHub.LootPack.MaxBid(name, balance) or LR.MAX_BID end
+        if bid > most then
+            if rule.pack and most < min then return nil, "points", math.max(0, min + balance - most) end
+            return nil, "balance", rule.pack and most or nil
+        end
         if not sealed then
             -- Open: over the best bid of the same answer by a step, and never back down from one's own.
             local least = min
@@ -1938,6 +1949,7 @@ function LootMaster:TakeAnswerNow(name, key, bid, note)
             if bid < least then return nil, "low", least end
         end
         row = self:RegisterRoll(name, key, nil, { bid = bid, note = note })
+        if row and AmazingHub.LootBids then AmazingHub.LootBids.Extend(self) end   -- Amazing Hub: time to answer it
     elseif ask == "roll" then
         -- One roll a player and an item: answering again keeps the number, whatever was answered
         -- in between and whoever entered it.
@@ -1947,7 +1959,10 @@ function LootMaster:TakeAnswerNow(name, key, bid, note)
     else
         row = self:RegisterRoll(name, key, nil, { note = note })
     end
-    if not row then return nil, "out" end
+    if not row then
+        if rule.pack and AmazingHub.LootBids then return nil, AmazingHub.LootBids.WhyOut(name, key, rule) end   -- Amazing Hub
+        return nil, "out"
+    end
     return row
 end
 
@@ -2007,11 +2022,15 @@ function LootMaster:EchoAnswer(name, row, why, n, byClick)
         else
             payload = string.format("BID|%s|%s|%s|%d", loot.sid, name, row.rollType, row.bid)
             local say = byClick and self.SafeSendChat or self.SafeSendChatAuto
-            say(self, string.format(L["[Loot] %s: %s, bid %d"], name,
-                self:AnswerLabel(row.rollType), row.bid), "RAID")
+            if AmazingHub.LootBids then AmazingHub.LootBids.SayEntered(self, name, row, byClick) else   -- Amazing Hub
+                say(self, string.format(L["[Loot] %s: %s, bid %d"], name,
+                    self:AnswerLabel(row.rollType), row.bid), "RAID")
+            end
         end
     elseif row.drawn then
-        -- The raid's chat hears the rolls drawn here in one line, when the roll ends (EndRolling).
+        -- The raid's chat hears the rolls drawn here in one line, when the roll ends (EndRolling); one the master
+        -- looter's click entered at once (Amazing Hub; admin, 2026-12-28).
+        if AmazingHub.LootBids then AmazingHub.LootBids.SayEntered(self, name, row, byClick) end
         payload = string.format("ROLL|%s|%s|%s|%d", loot.sid, name, row.rollType, row.roll)
     else
         payload = string.format("ACK|%s|%s|%s", loot.sid, name, row.rollType)
@@ -2050,6 +2069,7 @@ function LootMaster:EnterAnswer(typed, key, bid, note)
     -- What the raider's own client sent last is no longer what stands: the same answer from it counts again.
     local heardFrom = self.activeLoot and self.activeLoot.heardFrom and self.activeLoot.heardFrom[name]
     if heardFrom then heardFrom.last = nil end
+    if not bid and AmazingHub.LootBids then bid = AmazingHub.LootBids.LeastHere(self, name, key) end   -- Amazing Hub: an empty box
     local row, why, n = self:TakeAnswer(name, key, bid, note)
     self:EchoAnswer(name, row, why, n, true)
     if row and self.rollFrame and self.rollFrame:IsShown() then self:RefreshRollFrame() end
@@ -2108,10 +2128,11 @@ function LootMaster:HeardRollsList()
     local hr = self.heardRolls
     if not hr then return {} end
     local list = {}
-    for name, row in pairs(hr.rows) do list[#list + 1] = { n = name, k = row.k, r = row.r } end
+    for name, row in pairs(hr.rows) do list[#list + 1] = { n = name, k = row.k, r = row.r, b = row.b } end
     table.sort(list, function(a, b)
         local oa, ob = hr.order[a.k] or 99, hr.order[b.k] or 99
         if oa ~= ob then return oa < ob end
+        if (a.b or -1) ~= (b.b or -1) then return (a.b or -1) > (b.b or -1) end
         if (a.r or -1) ~= (b.r or -1) then return (a.r or -1) > (b.r or -1) end
         return a.n < b.n
     end)
@@ -2133,11 +2154,11 @@ function LootMaster:OwnRollsFor(link)
     if not rows then
         rows = {}
         for _, r in pairs(self.rolls or {}) do if r.rollType ~= "PASS" then rows[#rows + 1] = r end end
-        table.sort(rows, function(a, b) return (a.roll or -1) > (b.roll or -1) end)
+        table.sort(rows, function(a, b) return (a.bid or a.roll or -1) > (b.bid or b.roll or -1) end)
     end
     local list = {}
     for _, r in ipairs(rows) do
-        if r.name then list[#list + 1] = { n = r.name, k = r.rollType, r = tonumber(r.roll) } end
+        if r.name then list[#list + 1] = { n = r.name, k = r.rollType, r = tonumber(r.roll), b = tonumber(r.bid) } end
     end
     return LootMaster.KeepRolls(list)
 end
@@ -2170,9 +2191,12 @@ function LootMaster:OnAnswerEcho(cmd, rest, sender)
     for _, r in ipairs(heard.spec.responses) do
         if r.key == key then label = r.label end
     end
+    if isSelf(name) then heard.echoed = true end   -- Amazing Hub: this client's answer arrived (LootBids.RollClick)
     local hr = self.heardRolls
     if hr and hr.sid == sid then
-        if cmd == "ROLL" or (cmd == "ACK" and key ~= "PASS") then
+        if cmd == "BID" then
+            hr.rows[name] = { k = key, b = number }
+        elseif cmd == "ROLL" or (cmd == "ACK" and key ~= "PASS") then
             hr.rows[name] = { k = key, r = cmd == "ROLL" and number or nil }
         elseif cmd == "ACK" then
             hr.rows[name] = nil   -- passed after answering
@@ -2181,6 +2205,9 @@ function LootMaster:OnAnswerEcho(cmd, rest, sender)
     end
     if cmd == "ROLL" then
         reply(string.format(L["You rolled |cff00ff00%d|r (%s) for %s"], number, label, heard.link or L["item"]))
+    elseif cmd == "BID" and AmazingHub.LootBids then
+        AmazingHub.LootBids.Heard(heard, popup, name, key, number, isSelf(name))
+        reply(string.format("Your bid of %d for %s is in.", number, AmazingHub.LootBids.Word(key)))
     elseif cmd == "BID" then
         if not heard.high or number > heard.high then
             heard.high = number
@@ -2224,7 +2251,7 @@ end
 function LootMaster.RollLines(sorted)
     local lines, line = {}, nil
     for _, r in ipairs(sorted) do
-        if r.drawn and r.roll then
+        if r.drawn and r.roll and not r.said then
             local one = string.format("%s %s %d", r.name, r.rollType, r.roll)
             if line and #line + 2 + #one > ROLLS_LINE_MAX then
                 lines[#lines + 1] = line
@@ -2316,6 +2343,7 @@ function LootMaster:EndRolling(byClick)
         end
         -- The answer by its button's name, and what it asked for: the roll, the bid, or neither (#334).
         local label = self:AnswerLabel(winner.rollType)
+        if winner.bid and rule.pack and AmazingHub.LootBids then label = AmazingHub.LootBids.Word(winner.rollType) end   -- Amazing Hub
         if winner.bid then
             say(self, string.format(L["[WINNER] %s - %s (bid %d)%s - %s"],
                 winner.name, label, winner.bid, wishStr, self.activeLoot.link), "RAID_WARNING")
@@ -2977,7 +3005,10 @@ function LootMaster:BuildAnswerControls(f, ask, itemLink, width, foot)
         return t
     end
 
-    local function answer(r)
+    local LB = AmazingHub.LootBids
+    local function answer(r, place)
+        -- Amazing Hub: the roll and the bid are the player's own click, so the raid's chat has them at once (LootBids.lua)
+        if LB and LB.Click(LootMaster, f, ask, r, place, bidBox, replyText, itemLink) then return end
         local bid = 0
         if r.ask == "bid" then
             bid = bidBox and tonumber(bidBox:GetText())
@@ -3008,14 +3039,14 @@ function LootMaster:BuildAnswerControls(f, ask, itemLink, width, foot)
         local LS = AmazingHub.LootScreens
         local b = UI:CreateButton(f, LS and LS.ButtonText and LS.ButtonText(r.key, r.label) or r.label, #ask.responses == 2 and 112 or 90, 26)
         if i == 1 then UI:SetButtonVariant(b, "primary") end   -- the rule's first answer, as the design leads with it
-        b:SetScript("OnClick", function() answer(r) end)
+        b:SetScript("OnClick", function() answer(r, i) end)
         buttons[#buttons + 1] = b
     end
     local passBtn = UI:CreateButton(f, L["Pass"], 90, 26)
     UI:SetButtonVariant(passBtn, "ghost")
     passBtn:SetScript("OnClick", function()
         if ask.practice then ask.practice("PASS"); LootMaster:Answered(f); return end
-        LootMaster:SendAnswer("PASS", 0, "")
+        if not (LB and LB.Holds(LootMaster)) then LootMaster:SendAnswer("PASS", 0, "") end
         f:Hide()   -- whoever passed is done with the item (admin, 2026-12-28); Loot > History keeps the rolls
     end)
     buttons[#buttons + 1] = passBtn
@@ -3042,12 +3073,13 @@ function LootMaster:BuildAnswerControls(f, ask, itemLink, width, foot)
 
     local y = FOOT + rows * ROW
     if ask.bids then
-        label(string.format(L["Your bid (from %d):"], ask.min), MARGIN, y)
+        label(LB and "Your bid:" or string.format(L["Your bid (from %d):"], ask.min), MARGIN, y)
         bidBox = lootEditBox(f, 70, true, 7)
-        bidBox:SetPoint("BOTTOMLEFT", 150, y)
+        bidBox:SetPoint("BOTTOMLEFT", LB and 75 or 150, y)
         -- Open bids show the best one so far; sealed ones are nobody's to see.
         if not ask.sealed then
-            f.highText = label(L["Highest bid: none yet"], 230, y)
+            f.highText = label(L["Highest bid: none yet"], LB and 157 or 230, y)
+            if LB then f.highText:SetWidth(width - 157 - MARGIN); f.highText:SetJustifyH("LEFT"); f.highText:SetWordWrap(false) end
         else
             label(L["Sealed: only the loot master's addon reads it."], 230, y)
         end
@@ -3063,7 +3095,7 @@ function LootMaster:BuildAnswerControls(f, ask, itemLink, width, foot)
     end
     if ask.bids then
         replyText = label("", MARGIN, y - 5)
-        f.replyText = replyText
+        f.replyText, f.bidBox = replyText, bidBox
         y = y + 16
     end
     return math.max(0, y - (FOOT + ROW))
@@ -3247,6 +3279,7 @@ function LootMaster:ShowRollPopup(itemLink, duration, itemId, ask)
     local note = ask and string.format(L["Rule of %s: %s. The roll is drawn by the master looter's addon and shows here."],
         core ~= "" and core or L["the guild"], AmazingHub.LootRule:ModelName(rule))
         or L["Rolls by /roll: 1-100 for the first answer, 1-99 for the second."]
+    if ask and AmazingHub.LootBids then note = AmazingHub.LootBids.Note(ask) end   -- Amazing Hub
     if f.practice then note = "Practice: nothing is sent and no points change." end
     local noteText = UI:CreateText(f, note, 9, C.labelDim.r, C.labelDim.g, C.labelDim.b)
     noteText:SetPoint("BOTTOMLEFT", POPUP_PAD, 10)
@@ -3274,6 +3307,14 @@ function LootMaster:ShowRollPopup(itemLink, duration, itemId, ask)
         clock:SetText(string.format("%d:%02d", math.floor(remaining / 60), math.floor(remaining % 60)))
     end
     tick()
+    -- Amazing Hub: a bid in the last seconds gives everybody time to answer it (LootBids.Heard)
+    f.extend = function(seconds)
+        if duration - elapsed >= seconds or duration - elapsed <= 0 then return end
+        elapsed = math.max(0, duration - seconds)
+        warned = false
+        clock:SetTextColor(C.text.r, C.text.g, C.text.b)
+        timerBar:SetStatusBarColor(C.textSoft.r, C.textSoft.g, C.textSoft.b, 0.9)
+    end
     local ticker
     ticker = C_Timer.NewTicker(0.1, function()
         elapsed = elapsed + 0.1
@@ -3869,6 +3910,7 @@ function LootMaster:RefreshRollFrame()
     for _, o in ipairs(opts) do keep = keep or o.value == f.forAnswer:GetValue() end
     if not keep then f.forAnswer:SetValue(opts[1] and opts[1].value) end
     if LR:HasBids(rule) then f.forBid:Show() else f.forBid:Hide() end
+    if rule.pack then f.mineLabel:SetText(LR:HasBids(rule) and "Your bid:" or L["Your roll:"]) end   -- Amazing Hub
     for i, b in ipairs(f.mine) do
         local r = answers[i]
         if r then b.label:SetText(r.key); b:Show() else b:Hide() end

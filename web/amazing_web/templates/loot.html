@@ -10,8 +10,8 @@
   </tbody></table></div>{% else %}{{ m.empty('gem', 'No points yet', 'They start with the first raid.') }}{% endif %}</section>
 <div class="stack">
   <section class="card"><h2>How it works</h2><ul class="prose" style="padding-left:1.2em;margin:0">
-    <li><b>10</b> points per boss, <b>20</b> per raid night.</li><li>Start <b>30</b>, at most <b>90</b>, lowest <b>-30</b> (guests 0).</li>
-    <li>Every item costs <b>30</b> (off spec <b>20</b>).</li><li>Main spec before off spec, then the <b>higher roll</b>; points decide only between equal rolls.</li>
+    <li><b>10</b> points per boss, <b>20</b> per raid night.</li><li>Start <b>30</b> (guests <b>60</b>), at most <b>90</b>, lowest <b>-30</b> (guests 0).</li>
+    <li>Bids start at <b>60</b> (off spec <b>40</b>); only the winner pays, exactly the bid.</li><li>Main spec before off spec, then the <b>highest bid</b>.</li>
     <li>All your characters share one balance.</li></ul></section>
   {% macro entries(rows) %}<ul class="list">{% for p in rows %}<li><span class="grow">{{ m.who(p.who, p.cls) }} <span class="soft">{{ p.reason or p.kind }}</span><br><small class="dim">{{ p.ts_utc|when('s') }}</small></span><b class="{{ 'st-W' if p.delta > 0 else 'st-N' if p.delta < 0 else 'dim' }}">{{ '%+g'|format(p.delta) }}</b></li>{% endfor %}</ul>{% endmacro %}
   {% if log %}<section class="card" id="mine"><h2>Your last entries</h2>{{ entries(log) }}</section>{% endif %}

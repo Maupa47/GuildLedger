@@ -10,18 +10,40 @@ Earlier rounds all passed on 2026-12-24; they are in the archive.
 ## Loot RO: the rolls reach everybody (2026-12-28)
 
 Before: `.\tools\install.ps1 -Copy` on both PCs, restart the game, `/console scriptErrors 1` or BugSack. Two people in a raid group, master
-loot on: A is the master looter, B the raider. A third person without the addon in the raid is good for RO-2 but not needed.
+loot on: A is the master looter, B the raider. A first sets **Loot > Rules > An item goes to** to **The highest roll**, and back to **The highest bid** after
+the round. A third person without the addon (C) is good for RO-1 but not needed.
 
 | # | Do | Expect |
 |---|---|---|
-| RO-1 | A: Alt + click an item in the bags and start the roll. B: click **Main spec** | B's window stays open with B's roll in the list |
-| RO-2 | A: wait until the time has run out, then click **Award** | Raid chat shows "[Rolls] B MS ..." and after it who gets the item. Before the click only A sees it: the game allows no chat without a click |
-| RO-3 | A: the next roll. B: click **Main spec**. A: click **End now** | Raid chat shows "[Rolls] ..." and the winner at once; not a second time at Award |
+| RO-1 | A: Alt + click an item in the bags and start the roll. B: click **Main spec** | At once everybody's chat shows the game's own line "B rolls 57 (1-100)", also for C; B's window stays open with the same number in the list |
+| RO-2 | A: wait until the time has run out, then click **Award** | Raid chat says who gets the item |
+| RO-3 | A: the next roll. B: click **Main spec**. A: click **End now** | "B rolls ..." at B's click, the winner at **End now**. No "[Rolls]" line: it only comes for raiders on an older pack |
 | RO-4 | A: the next roll. B: click **Pass** | B's window closes at once and stays closed |
 | RO-5 | A: the next roll. A answers too, then B clicks **Pass** | B's window closes although there is a roll in the list |
 | RO-6 | A: the next roll. A types `/roll` in chat | A's roll appears in B's window |
 | RO-7 | A: the next roll. B: click **Off spec**. A: click **Cancel** | B's window closes |
 | RO-8 | B: after an award open **Loot > History** and click the item | Everybody's rolls, also for an item B passed on |
 | RO-9 | BugSack on both | No new Lua error |
+
+Result: (pending)
+
+## Loot BI: bidding, 60 and 40 (2026-12-28)
+
+Before: as RO, with **An item goes to: The highest bid**. A is the master looter, B and C raiders (C can be left out). BI-9 needs a player
+of another guild.
+
+| # | Do | Expect |
+|---|---|---|
+| BI-1 | A: **Loot > Rules** | "Lowest bid for main spec: 60 points, for off spec: 40", "Members start with 30 points, guests with 60"; for officers a choice **An item goes to** |
+| BI-2 | A: Alt + click an item in the bags, start it. B looks at the window | Buttons **Main spec · 60**, **Off spec · 40**, **Pass**, a box **Your bid** |
+| BI-3 | B: click **Main spec** without a number | Raid chat, from B: "[Bid] 60, main spec: [item]"; the window lists "1. B, main spec, bid 60" |
+| BI-4 | C: type 50, click **Main spec** | "At least 61 for main spec now." Nothing in raid chat |
+| BI-5 | C: empty the box, click **Main spec** in the last 5 seconds | C bids 61; the clock jumps back to 10 seconds for everybody |
+| BI-6 | B: type a number above your points plus 30, click **Main spec** | "You can bid at most ..." in B's window; the list does not change; nothing in raid chat |
+| BI-7 | A: let the time run out, click **Award** | The highest main spec bid gets it and pays exactly that bid (Loot > Points) |
+| BI-8 | A: next item, a bid in the box right of **Answer for someone**, then without a number | Both go into raid chat as "[Loot] name: main spec, bid ..." |
+| BI-9 | A guest who never raided with us: look at the points in the window, bid 60 | 60 points, the bid counts; 61 does not |
+| BI-10 | **Now > Start here > Practise a loot roll** | Two bids are there; one click on **Main spec** wins |
+| BI-11 | BugSack on all | No new Lua error |
 
 Result: (pending)

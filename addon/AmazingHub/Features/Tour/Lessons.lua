@@ -167,19 +167,27 @@ local function popup() return practice() and practice().Popup() end
 local function gone() return popup() == nil end
 
 function Lessons.WhoWins(answer)
+    if practice() and practice().Bidding and practice().Bidding() and answer ~= "PASS" then
+        if answer == "MS" then return "You win: main spec goes first, then the highest bid. You can raise a bid, not take it back." end
+        return "Bramble wins with a lower bid: main spec goes before off spec."
+    end
     if answer == "MS" then return "You win: main spec goes first, then the higher roll." end
     if answer == "OS" then return "Bramble wins with a lower roll: main spec goes before off spec." end
     return "You passed. You keep your points, and Bramble wins."
 end
 function Lessons.WhatItCosts()
     local P = practice()
+    if P and P.Bidding and P.Bidding() then
+        return string.format(T("The winner pays the bid. Bids start at %d for main spec, %d for off spec. This was practice: you paid nothing."),
+            P.Price("MS") or 0, P.Price("OS") or 0)
+    end
     return string.format(T("Only the winner pays: %d points for main spec, %d for off spec. This was practice: you paid nothing."),
         P and P.Price("MS") or 0, P and P.Price("OS") or 0)
 end
 
 local ROLL = { id = "roll", steps = {
     { id = "drop", title = "A boss dropped a sword", text = "You can use it. Only you see this window.",
-        hint = "Main spec, off spec or pass: click one.", free = true, later = true,
+        hint = "Main spec, off spec or pass: click one. No number needed.", free = true, later = true,
         enter = function() practice().Close(); practice().Open() end,   -- Back starts it over
         target = popup, lost = gone,
         done = function() return practice().answer ~= nil end,
@@ -285,7 +293,7 @@ Lessons.PAGES = {
     calendar = { "The guild's events, month by month.", "Click a day to see its events and say if you come.",
         "Going or Absent on a raid also answers for your seat in it." },
     loot = { "Your loot points and how items are given out.", "You earn points by raiding.", "Only the winner of an item pays points.",
-        "Main spec goes first, then the higher roll.", entry = "roll" },
+        "Main spec goes first, then the highest bid.", entry = "roll" },
     recipes = { "Who in the guild can make what.", "Search an item, then click it to see its crafters.",
         "Order sends the crafter your request.", "The list on the right shows all open orders.", entry = "crafter" },
     bank = { "What the guild bank holds.", "It is as new as the last member who opened the bank.", "Needs: what the guild is collecting.",

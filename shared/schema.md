@@ -206,8 +206,17 @@ roll windows for it close. RAID, one message of about 13 bytes per click on Canc
 who announced that roll; older clients ignore it. Since then a typed `/roll` that counts is also echoed as the existing `ROLL`
 (one per player and answer, about 40 bytes, NORMAL, as for a button's roll).
 
+**Prefix `AmazingHubLM`, bids and rolls by click** (admin, 2026-12-28; not released yet): no new message. Bids use the old hub's `ANS`
+(with the bid), `BID`, `ACK` and `NO`; at most `ANSWER_BUDGET` answers per raider and item are read. In a bid rule the number that ends
+an answer's label in `ASK` ("MS · 60") is that answer's least bid; the header's number is the lowest of them (all an older client
+shows). `NO` may say `points` (how many it takes) and, with `balance`, the most one may bid; older clients say "Not in this roll."
+A bid that counts leaves at least 10 seconds: the master looter's timer and every raider's clock do that by themselves on `BID`. A
+roll button makes the game's `/roll`; `ANS` follows only when no `ROLL` came back within 2 seconds.
+Guild pool config, sent with the existing points snapshot: `packBids` (1 the highest bid, 0 the highest roll; missing = 1), `packStartOut`
+(what players outside the guild start with; missing = 60), `packV` (2: the prices of 2026-12-28 are in; below, a saved `itemCost` of 30 becomes 60).
+
 Loot history entries (`lootHistory`, this client's own) may carry `rolls` since 0.11.0: `{ { n = name, k = answer key, r =
-roll } }`, at most 40, on the newest 200 entries (like `why`). Built from the `ROLL` echoes every raider's hub already
+roll, b = bid (since 2026-12-28; one of the two) } }`, at most 40, on the newest 200 entries (like `why`). Built from the `ROLL` echoes every raider's hub already
 hears (prefix `AmazingHubLM`, no new message); the companion's `loot` rows do not read it.
 
 `guest` (a member's hub passes a guest's sign-up and answers on; the only guest kind members may send): 2-6 s after
