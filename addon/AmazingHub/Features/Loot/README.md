@@ -6,7 +6,7 @@ and the loot council vote run in a raid.
 
 **Files, in load order**: the original hub's `WishlistSystem.lua`, `SoftResSystem.lua`, `LootTracker.lua`,
 `LootRule.lua`, `LootMaster.lua`, `LootCouncil.lua`, `Points.lua`, `LootEquity.lua`, `LootWindow.lua`,
-`PointsPanel.lua`, `UI/LootCouncil.lua`; ours `WishImport.lua`, `LootPack.lua`, `LootScreens.lua`, `LootBids.lua`, `LootAlts.lua`, `PointsSync.lua`, `PracticeRoll.lua` (the tutorial's pretend roll:
+`PointsPanel.lua`, `UI/LootCouncil.lua`; ours `WishImport.lua`, `LootPack.lua`, `LootScreens.lua`, `LootBids.lua`, `LootLead.lua`, `LootAlts.lua`, `PointsSync.lua`, `PracticeRoll.lua` (the tutorial's pretend roll:
 `LootMaster` calls `ask.practice` instead of sending an answer, `Features/Tour/`), `RaidDrops.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): the hub's loot functions (`Core.lua`, `LootRule.lua`,
@@ -56,6 +56,9 @@ stay in the code (decision 5 of 2026-12-01).
 - Bids (admin, 2026-12-28; `LootBids.lua`, `LP.Bids`): `LP.Rule` makes both answers bids with their own least one (`min`, 60 and 40), order
   answer, bid, points, and the winner pays the bid. Open, one step up, a bid stands; `LP.MaxBid` = balance minus the floor. An officers'
   setting (`packBids`) goes back to the highest roll. `LP.Upgrade` moves a saved price of 30 to 60 once (`packV`).
+- A raid loot leader (admin, 2026-12-28; `LootLead.lua`): `LootLead.Keeper()` = an officer or a member an officer named for a time. It opens
+  the loot table, the charge, the undo, the bosses and the raid's end; every other gate stays `IsOfficer`. `LootLead.Admit` checks what
+  others send; `Tell`/`TellAgain` keep the entries until an officer's hub has them.
 - Rolls and bids are in chat at once, by the player's click: `LootBids.RollClick` makes the game's `/roll`, `bidClick` says the bid.
   The popup's `ANS` is only sent for a roll the master looter did not read.
 - With "the highest roll", the winner (admin, 2026-12-20, replaces Loot 2): the answer (main spec first), then the roll, then the points

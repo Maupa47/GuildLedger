@@ -355,6 +355,14 @@ end
 -- Alt+Click on any bag item starts a AmazingHub roll for that item (ML only).
 -- Uses the trade-delivery path since there is no ML loot window for bag items.
 ----------------------------------------------------------------------
+-- Amazing Hub: whether this player (`name`: that one) hands out loot for the guild and writes its points: an officer, or a
+-- raid loot leader an officer named (admin, 2026-12-28; Features/Loot/LootLead.lua).
+function LootMaster.Keeps(_, name)
+    local LL = AmazingHub.LootLead
+    if name then return LL and LL.KeeperByName(name) or AmazingHub:IsOfficerByName(name) end
+    return LL and LL.Keeper() or AmazingHub:IsOfficer()
+end
+
 function LootMaster:RollFromBagClick(bagId, slotId)
     if AmazingHub.LootPack and not AmazingHub.LootPack.Officer() then return end   -- Amazing Hub: officers only (Features/Loot/LootPack.lua)
     if not LootMaster:IsModuleEnabled() then return end
@@ -1571,7 +1579,7 @@ function LootMaster:OnAddonMessage(prefix, msg, channel, sender)
         -- An officer took an award back (issue #294): forget it here too.
         local who, id, at = rest:match("^([^|]+)|(%d+)|(%d+)$")
         local senderName = sender and sender:match("^([^-]+)") or ""
-        if who and senderName ~= AmazingHub.Compat.PlayerName() and AmazingHub:IsOfficerByName(senderName) then
+        if who and senderName ~= AmazingHub.Compat.PlayerName() and self:Keeps(senderName) then
             LootMaster.ForgetAward(who, tonumber(id), tonumber(at))
         end
 
@@ -1595,7 +1603,7 @@ function LootMaster:OnAddonMessage(prefix, msg, channel, sender)
             -- (the awarder already recorded locally in AwardLoot).
             local senderName = sender and sender:match("^([^-]+)") or ""
             if senderName ~= AmazingHub.Compat.PlayerName()
-                and AmazingHub:IsOfficerByName(senderName)
+                and self:Keeps(senderName)
                 and AmazingHub.LootTracker
             then
                 local itemName = AmazingHub.Compat.GetItemInfo(link)
@@ -2510,7 +2518,7 @@ function LootMaster:AwardLootNow(playerName, silent, free)
     local pointsReady = AmazingHub.Points and AmazingHub.Points.GetDB and AmazingHub.Points:GetDB()
     local entryEffect = LR:EntryEffect(rule)
     if pointsReady and not free and (AmazingHub:LootSystemUsesPoints(self:System()) or LR:ChargeEffect(rule) or entryEffect)
-        and AmazingHub:IsOfficer() then
+        and self:Keeps() then
         local pKey = AmazingHub:GetPlayerKey(playerName)
         -- The price to enter the roll (issue #309): everyone who asked pays it, and whoever lost gets
         -- part of it back. Only for the item that was rolled, and what each paid is kept for an undo.
@@ -2751,7 +2759,7 @@ end
 
 -- Returns the award taken back, or nil and why.
 function LootMaster:UndoLastAward()
-    if not AmazingHub:IsOfficer() then return nil, L["Only an officer can undo an award."] end
+    if not self:Keeps() then return nil, L["Only an officer can undo an award."] end
     local award = self:LastAward()
     if not award then return nil, L["No award to undo."] end
     -- Its core is gone from this client (closed): what the award took has nowhere to go back to, and

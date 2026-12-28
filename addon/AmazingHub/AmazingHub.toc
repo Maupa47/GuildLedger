@@ -203,6 +203,7 @@ Features\Raids\OrgFix.lua
 Features\Raids\OrgPool.lua
 Features\Raids\OrgPlan.lua
 Features\Raids\OrgRecord.lua
+Features\Raids\OrgOld.lua
 Features\Raids\OrgStrikes.lua
 Features\Raids\OrgEdit.lua
 Features\Raids\OrgSecond.lua
@@ -218,6 +219,7 @@ Features\Raids\OrgPanel.lua
 Features\Loot\LootPack.lua
 Features\Loot\LootScreens.lua
 Features\Loot\LootBids.lua
+Features\Loot\LootLead.lua
 Features\Loot\LootAlts.lua
 Features\Loot\PointsSync.lua
 Features\Loot\PracticeRoll.lua

@@ -80,6 +80,7 @@ A raid week starts on Wednesday. Normally the next week is published on Friday e
    is** on a raid you like, then **Propose again**: that raid keeps its night and its members, the rest is planned anew.
 3. **Publish**. When you change a published week, the dialog first lists who is moved, no longer seated or newly
    seated; they see it on their Raid News card. Each raid appears in the calendar and in *This week* of the players seated in it; nobody else sees it. Officers see the whole plan in *This week*.
+   A raid without an officer: under **Raid night** name a **Raid loot leader**; the loot table then opens for that member.
 4. During the week: **This week** shows who can't make it. **Put in ...** lists the raiders who are free.
 
 Change a published week: **Draft > Change the published plan**, then **Publish** again.

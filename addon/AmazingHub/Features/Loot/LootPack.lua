@@ -332,7 +332,7 @@ local LM = AmazingHub.LootMaster
 function LP.Refusal(name)
     local loot, P = LM.activeLoot, AmazingHub.Points
     local rule = loot and LM:Rule()
-    if not (rule and rule.pack and P and AmazingHub.IsOfficer and AmazingHub:IsOfficer()) then return nil end
+    if not (rule and rule.pack and P and LP.Officer()) then return nil end
     local key = AmazingHub:GetPlayerKey(name)
     local row, has = LM.rolls and LM.rolls[key], P:Get(key) or 0
     local min = LP.Least(name, row and row.rollType, rule, row and row.bid)
@@ -389,7 +389,10 @@ end
 
 -- 8. The loot table opens by itself, and Alt + click starts a roll, only for an officer (L1 item 7):
 --    LootMaster:OnLootOpened and RollFromBagClick stop unless LP.Officer().
-function LP.Officer() return AmazingHub.IsOfficer and AmazingHub:IsOfficer() or false end
+function LP.Officer()
+    if AmazingHub.LootLead then return AmazingHub.LootLead.Keeper() end   -- or a raid loot leader (admin, 2026-12-28)
+    return AmazingHub.IsOfficer and AmazingHub:IsOfficer() or false
+end
 
 ----------------------------------------------------------------------
 -- Once per account (marker settings.packLoot = 1): Loot Master on (its old default was off and is saved in

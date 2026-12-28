@@ -375,6 +375,7 @@ addon/AmazingHub/Features/Loot/LootAlts.lua W212 1
 addon/AmazingHub/Features/Loot/LootCouncil.lua W113 strlower 6
 addon/AmazingHub/Features/Loot/LootCouncil.lua W212 9
 addon/AmazingHub/Features/Loot/LootEquity.lua W212 1
+addon/AmazingHub/Features/Loot/LootLead.lua W113 UnitExists 1
 addon/AmazingHub/Features/Loot/LootMaster.lua W113 C_PartyInfo 6
 addon/AmazingHub/Features/Loot/LootMaster.lua W113 ContainerFrameItemButton_OnModifiedClick 1
 addon/AmazingHub/Features/Loot/LootMaster.lua W113 GetInventoryItemLink 2
@@ -445,7 +446,6 @@ addon/AmazingHub/Features/Raids/OrgPanel.lua W431 1
 addon/AmazingHub/Features/Raids/OrgPlanning.lua W212 1
 addon/AmazingHub/Features/Raids/OrgPlanning.lua W432 2
 addon/AmazingHub/Features/Raids/OrgPool.lua W542 1
-addon/AmazingHub/Features/Raids/OrgWeek.lua W211 1
 addon/AmazingHub/Features/Raids/OrgWeek.lua W212 1
 addon/AmazingHub/Features/Raids/RaidHUD.lua W113 CombatLogGetCurrentEventInfo 1
 addon/AmazingHub/Features/Raids/RaidHUD.lua W113 GetRaidRosterInfo 2

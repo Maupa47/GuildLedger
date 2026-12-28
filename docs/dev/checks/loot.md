@@ -47,3 +47,21 @@ of another guild.
 | BI-11 | BugSack on all | No new Lua error |
 
 Result: (pending)
+
+## Loot LL: a raid loot leader (2026-12-28)
+
+Before: `.\tools\install.ps1 -Copy` on two PCs, restart the game, BugSack on. You (officer) and a member with the new version, both online.
+
+| # | Do | Expect |
+|---|---|---|
+| LL-1 | You: **Raids > Raid night**, "Until tomorrow, somebody online ...", pick the member | "... is raid loot leader until ..." with **Take back** beside it |
+| LL-2 | The member: **Raids > This week** | "You are raid loot leader until ..." on top |
+| LL-3 | The member leads a group with master loot and opens a corpse with an item (or Alt + click on an item in the bags) | The loot table opens, as for an officer |
+| LL-4 | They roll an item out and **Award** it | The points are charged; your **Loot > Accounts** shows the same within a few seconds |
+| LL-5 | Log out. The member gives another item. Log in again, wait 3 minutes | Your points show that charge too, once |
+| LL-6 | A boss dies in a raid led by the member | Everybody gets the boss points once |
+| LL-7 | The member looks for **Raid night**, **Draft** and the loot settings | They are not there |
+| LL-8 | You: **Take back**. The member opens a corpse | After about 5 minutes at most the loot table stays closed |
+| LL-9 | BugSack on both | No new Lua error |
+
+Result: (pending)

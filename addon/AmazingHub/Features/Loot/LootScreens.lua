@@ -412,8 +412,8 @@ function LS.RollFrame(lm)
     end
     loot = self.activeLoot
     if f.chosen and loot and f.selected and f.selected.link == loot.link and P then
-        local line = "You are not an officer: no points are charged."
-        if officer() then
+        local line = "You are no officer and no raid loot leader: no points are charged."
+        if LP.Officer() then
             local key = AmazingHub:GetPlayerKey(f.chosen)
             local row, others = self.rolls[key], {}
             for _, r in pairs(self.rolls) do others[#others + 1] = r end

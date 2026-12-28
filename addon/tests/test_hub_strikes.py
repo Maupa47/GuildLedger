@@ -23,10 +23,10 @@ def _lua(v) -> str:
 def test_the_shared_cases():
     lua = _luajit().LuaRuntime()
     lua.execute("""
-        AmazingHub = { Org = { Handlers = {}, DigestParts = {}, DigestChecks = {}, Answerers = {} }, OrgPlan = {} }
+        AmazingHub = { Org = { Handlers = {}, DigestParts = {}, DigestChecks = {}, Answerers = {}, KINDS = {} }, OrgPlan = {} }
         AmazingHub.LootPack = { Owner = function(k) return OWNER[k] or k end }
     """)
-    for f in ("OrgRecord.lua", "OrgStrikes.lua"):
+    for f in ("OrgRecord.lua", "OrgOld.lua", "OrgStrikes.lua"):
         lua.execute((HUB / "Features/Raids" / f).read_text("utf-8"))
     for c in CASES:
         lua.execute(f"OWNER = {_lua(c['owner'])}; OUT = AmazingHub.OrgStrikes.Of({_lua(c['nights'])}, {c['now']})")
@@ -37,6 +37,46 @@ def test_the_shared_cases():
             got = lua.eval(f"(function() local t = {{}} for i, e in ipairs(OUT[{json.dumps(who)}].list) do"
                            " t[i] = AmazingHub.OrgStrikes.Words(e) end return table.concat(t, '|') end)()")
             assert got.split("|") == said, (c["name"], who)
+
+
+def test_raids_older_than_the_record_keep_their_no_shows():
+    """Admin, 2026-12-28 (OrgOld.lua): the hub folds a raid after 12 weeks; the strikes stay what the website says, and an
+    officer who lacks the old raids gets them from another."""
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        OFFICER, SENT, HEARD = true, {}, {}
+        AmazingHub = { Org = { Handlers = {}, DigestParts = {}, DigestChecks = {}, Answerers = {}, KINDS = {}, NoteHeard = function() end },
+          OrgPlan = {}, IsOfficer = function() return OFFICER end, IsOfficerByName = function(_, n) return n == "Cid" end,
+          SyncService = { Publish = function(_, _, act, data) SENT[#SENT + 1] = { act = act, data = data } end } }
+        A = { nights = {} }; B = { nights = {}, oldNights = {} }; DB = A
+        AmazingHub.Org.DB = function() return DB end
+    """)
+    for f in ("OrgRecord.lua", "OrgOld.lua", "OrgStrikes.lua"):
+        lua.execute((HUB / "Features/Raids" / f).read_text("utf-8"))
+    c = CASES[-1]
+    lua.execute(f"NOW = {c['now']}; ALL = {_lua(c['nights'])}")
+    lua.execute("""
+        local Old, S = AmazingHub.OrgOld, AmazingHub.OrgStrikes
+        for i, rec in ipairs(ALL) do if NOW - rec.st > 12 * 604800 then Old.Keep(rec, NOW) else A.nights[rec.id] = rec end end
+        OUT = S.Of(A.nights, NOW, A.oldNights)
+        LINE = S.Line(OUT.twice)
+        -- another officer lacks them
+        local d = {}; AmazingHub.Org.DigestParts[#AmazingHub.Org.DigestParts](d)
+        DB = B
+        LACK = {}; AmazingHub.Org.DigestChecks[#AmazingHub.Org.DigestChecks](d, LACK)
+        DB = A; AmazingHub.Org.Answerers.old()
+        DB = B
+        AmazingHub.Org.Handlers.old({ data = SENT[1].data }, "Mallory")
+        NONE = next(B.oldNights) == nil
+        AmazingHub.Org.Handlers.old({ data = { l = { { id = "x", st = 1, n = "", c = "" } } } }, "Cid")
+        AmazingHub.Org.Handlers.old({ data = SENT[1].data }, "Cid")
+        SAME = select(2, Old.Sum())
+        DB = A; SAME = SAME == select(2, Old.Sum())
+    """)
+    for who, want in c["want"].items():
+        assert lua.eval(f"OUT[{json.dumps(who)}] and OUT[{json.dumps(who)}].strikes or 0") == want["strikes"], who
+    assert lua.eval("LINE") == "2 no-shows"
+    assert lua.eval("LACK.old") is True and lua.eval("NONE") is True and lua.eval("SAME") is True
 
 
 def test_the_data_tab():

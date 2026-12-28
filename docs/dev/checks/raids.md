@@ -123,7 +123,7 @@ Needs a raid night recorded with at least one decline or no-show (Leadership > D
 |---|---|---|
 | RW-1 | Raids > Planning, scroll to "The solver's weights" | a line "Taken off for: declines and no-shows (0 = off)" with 8 |
 | RW-2 | Raids > Draft, **Propose** for a week with more sign-ups than seats | raiders with strikes lose the last seats to raiders without; a raid that is not full still seats them |
-| RW-3 | the list "No raid at all this week" under the draft | behind a raider with strikes: "placed later: 1 no-show in 8 weeks" (their own numbers) |
+| RW-3 | the list "No raid at all this week" under the draft | behind a raider with strikes: "placed later: 1 no-show" (their own numbers) |
 | RW-4 | set the weight to 0, Save, **Propose** again | strikes change nothing, "placed later" is gone; set it back to 8 |
 | RW-5 | publish, then look at the week as a member | no word about strikes anywhere |
 
@@ -165,5 +165,17 @@ and the website's deploy.
 | EX-7 | The bot's week post in Discord | The same numbers |
 | EX-8 | The website: the raid page and the roster builder | The same numbers |
 | EX-9 | BugSack | No new Lua error |
+
+Result: (pending)
+
+## Raids NS: no-shows count until worked off (2026-12-28)
+
+The game cannot show 12 weeks at once; the rule is tested with made-up raids. After the pack and the website's deploy:
+
+| # | Do | Expect |
+|---|---|---|
+| NS-1 | **Leadership > Data > Raiders** | The text says a no-show stays until raids attended have taken it away |
+| NS-2 | The website, **Data** (officers) | The same text, and the same strikes as in the game |
+| NS-3 | In spring: a raider with one no-show older than 12 weeks who never came since | Still 4 strikes in both |
 
 Result: (pending)

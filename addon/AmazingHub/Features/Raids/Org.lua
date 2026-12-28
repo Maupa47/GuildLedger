@@ -771,6 +771,7 @@ Org.KINDS = { cfg = true, leads = true, guests = true, stats = true, su = true }
 Org.DAYS = { "Wed", "Thu", "Fri", "Sat", "Sun", "Mon", "Tue" }   -- the raid week from the reset day
 -- Filled by OrgPlan.lua: digest parts and checks, answerers for "p<week>", handlers for more actions, and what
 -- an officer does after answering a request for data.
+Org.DocKinds = {}         -- [kind] = validate(v): one more officers' document, kept as `<kind>Doc` (LootLead.lua)
 Org.DigestParts, Org.DigestChecks, Org.Answerers, Org.Handlers, Org.AfterAnswer = {}, {}, {}, {}, {}
 
 function Org.ValidKind(kind)
@@ -912,6 +913,8 @@ local function onDoc(kind, env, sender)
         v = Org.ValidateCfg(doc.v)
     elseif kind == "stats" then
         v = Org.ValidateStats and Org.ValidateStats(doc.v)   -- OrgNight.lua
+    elseif Org.DocKinds[kind] then
+        v = Org.DocKinds[kind](doc.v)
     else
         local raw = Org.ValidateLeads(doc.v)
         if raw then
@@ -1100,7 +1103,7 @@ function Org.OnSync(env, sender)
         if type(env.data) == "table" and env.data.all then heard.su = serverNow() end
         onRelay(env, sender)
     elseif act == "seen" then onSeen(env, sender)
-    elseif act == "cfg" or act == "leads" or act == "guests" or act == "stats" then onDoc(act, env, sender)
+    elseif act == "cfg" or act == "leads" or act == "guests" or act == "stats" or Org.DocKinds[act] then onDoc(act, env, sender)
     elseif act == "digest" then onDigest(env, sender)
     elseif act == "want" then onWant(env, sender)
     elseif Org.Handlers[act] then Org.Handlers[act](env, sender) end
