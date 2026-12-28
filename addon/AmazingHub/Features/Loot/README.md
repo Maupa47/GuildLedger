@@ -62,8 +62,13 @@ stay in the code (decision 5 of 2026-12-01).
 - The raider's roll popup lists everybody's answers live (`LootMaster:HeardRollsList`, `RefreshLiveRolls`; drawn by
   `LootScreens.AddLiveRolls`, `FillLiveRolls`, `LiveLines`; admin, 2026-12-20). It stays open after the player's own
   answer (`LootMaster:Answered` turns the buttons off) and when the time runs out with answers listed, until the award
-  of its item (the `AWARD` message), the next item or the X. Only a popup with
-  the rule's buttons has the list: a loot master from before, by `/roll`, sends no echoes.
+  of its item (the `AWARD` message), the master looter's Cancel (`OVER`), the next item or the X. **Pass closes it**; the
+  rolls heard afterwards still go into the history (admin, 2026-12-28). Every answer is listed, above 20 in two columns.
+  Only a popup with the rule's buttons has the list: a loot master from before, by `/roll`, sends no echoes.
+- A typed `/roll` that counts is echoed like a button's roll (`ProcessSystemRoll`; `ROLL`), so raiders on 0.15.0 see it too.
+- The rolls drawn by the addon go into raid chat as "[Rolls] ..." (`RollLines`, as many lines as needed): at once after End now;
+  after the timer they wait for the Award click (`SayRolls`, `activeLoot.unsaidRolls`), since Forever lets no line into
+  the raid's chat without one (admin, 2026-12-28).
 - Everything green or better that drops in a raid is kept on this PC only (`RaidDrops.lua`, `db.raidDrops`, a ring of 1,500;
   admin, 2026-12-15): from the loot window (`DropSeen.lua` calls `RaidDrops.FromWindow`) and the game's loot lines
   (`CHAT_MSG_LOOT`), one row per item. Shown in Loot > History > All drops and on Raid night's Loot page.

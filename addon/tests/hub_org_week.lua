@@ -323,6 +323,17 @@ local mine = Plan.Mine(WEEK)
 check(#mine.seats == 1 and mine.seats[1].role == "H" and mine.seats[1].answer == nil, "my seat")
 published = {}
 check(Plan.Answer(WEEK, rid, true) == "yes" and published[1].act == "answer" and cal.rsvp[1] == "E1:yes:HEALER", "I'll be there")
+-- the calendar's own answer is the seat's too (admin, 2026-12-28), and goes back to the calendar no second time
+do
+  local before, sent = #cal.rsvp, #published
+  check(Plan.FromCalendar("E1", "tentative") == nil and Plan.MyAnswer(WEEK, rid).a == "yes", "tentative says neither")
+  check(Plan.FromCalendar("E1", "yes") == nil and #published == sent, "the same answer: nothing to send")
+  check(Plan.FromCalendar("E1", "no") == "no" and Plan.MyAnswer(WEEK, rid).a == "no" and #published == sent + 1
+    and published[#published].act == "answer" and published[#published].data.a == "no", "Absent opens the seat")
+  check(#cal.rsvp == before, "without another calendar answer")
+  check(Plan.FromCalendar("E1", "yes") == "yes" and Plan.MyAnswer(WEEK, rid).a == "yes", "Going, a second later or not, takes it back")
+  check(Plan.FromCalendar("E999", "no") == nil, "an event of no raid")
+end
 me = "Spare Heal"
 Org.DB().mine[K("Spare Heal")] = Org.DB().signups[K("Spare Heal")].rec   -- its own sign-up, on its PC
 check(#Plan.Mine(WEEK).seats == 0 and #Plan.Mine(WEEK).backup == 1, "the spare is a backup")

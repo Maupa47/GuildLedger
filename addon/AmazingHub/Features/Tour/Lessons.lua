@@ -283,7 +283,7 @@ Lessons.PAGES = {
     raids = { "How you get into raids.", "My sign-up: your roles and your nights.",
         "This week: your raid. Say if you come.", "Wishlists: the items you hope for.", entry = "raid" },
     calendar = { "The guild's events, month by month.", "Click a day to see its events and say if you come.",
-        "Your raid seats are in Raids, under This week." },
+        "Going or Absent on a raid also answers for your seat in it." },
     loot = { "Your loot points and how items are given out.", "You earn points by raiding.", "Only the winner of an item pays points.",
         "Main spec goes first, then the higher roll.", entry = "roll" },
     recipes = { "Who in the guild can make what.", "Search an item, then click it to see its crafters.",

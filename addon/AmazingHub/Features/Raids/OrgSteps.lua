@@ -95,6 +95,9 @@ function Steps.Build(panel)
     local pages, refresh = {}, nil
     local mine = Org.Mine()
     S.mode = mine and not mine.off and "view" or "steps"
+    if S.mode == "steps" and F.TakeDraft(S.form) then
+        S.dirty, S.step, S.note = true, F.FirstOpen(S.form) or #F.STEPS, "Your answers from last time are filled in."
+    end
 
     local scroll, content = UI:CreateScrollFrame(panel, "AmazingHubOrgScroll")
     if UI.BindScrollChildWidth then UI:BindScrollChildWidth(scroll, content) end
@@ -127,18 +130,37 @@ function Steps.Build(panel)
             if not F.FirstOpen(S.form, i) then go("steps", i) end
         end)
     end
+    -- Right under the last answer, from the left as the answers are (admin, 2026-12-28: "the save button should move to
+    -- where the eyes are"); at the window's foot when the page is longer. Next/Save first: it never changes its place
+    -- for Back.
     local foot = CreateFrame("Frame", nil, panel)
-    foot:SetPoint("BOTTOMLEFT", LEFT, 4)
-    foot:SetPoint("BOTTOMRIGHT", -8, 4)
     foot:SetHeight(FOOT_H - 8)
     local left = UI:CreateButton(foot, "Back", 110, 26)
-    left:SetPoint("LEFT", 0, 0)
     local right = UI:CreateButton(foot, "Next", 130, 26)
-    right:SetPoint("RIGHT", 0, 0)
     local undo = UI:CreateButton(foot, "Undo", 80, 26)
-    undo:SetPoint("RIGHT", right, "LEFT", -8, 0)
     local hint = UI:CreateText(foot, "", 12, gold())
-    hint:SetJustifyH("RIGHT")
+    hint:SetJustifyH("LEFT")
+    local function placeFoot(start, height)
+        foot:ClearAllPoints()
+        local room = panel:GetHeight() or 0
+        if room > 0 then
+            local y = math.max(start, math.min(start + height, room - FOOT_H + 4))
+            foot:SetPoint("TOPLEFT", LEFT, -y)
+            foot:SetPoint("TOPRIGHT", -8, -y)
+        else   -- not laid out yet
+            foot:SetPoint("BOTTOMLEFT", LEFT, 4)
+            foot:SetPoint("BOTTOMRIGHT", -8, 4)
+        end
+        local x = 0
+        for _, b in ipairs({ right, undo, left }) do
+            b:ClearAllPoints()
+            b:SetPoint("LEFT", x, 0)
+            if b:IsShown() then x = x + (b == right and 130 or b == undo and 80 or 110) + 8 end
+        end
+        hint:ClearAllPoints()
+        hint:SetPoint("LEFT", x + (x > 0 and 6 or 0), 0)
+        hint:SetPoint("RIGHT", 0, 0)
+    end
 
     ------------------------------------------------------------------
     -- The pages: { frame, Layout(width) -> height, Refresh() }
@@ -513,7 +535,8 @@ function Steps.Build(panel)
                 n.box:SetPoint("TOPLEFT", LEFT + 2, -y)
                 y = y + 30
             end
-            return y + withHint.At(LEFT, y, w) + 60   -- room for the list of names
+            p.spare = 60   -- room for the list of names; the buttons may stand in it
+            return y + withHint.At(LEFT, y, w) + p.spare
         end
     end
 
@@ -574,7 +597,7 @@ function Steps.Build(panel)
         withdraw:SetScript("OnClick", function()
             AmazingHub:ShowDialog("AMAZINGHUB_ORG_WITHDRAW", "Withdraw your raid sign-up" .. (F.Several(S.form) and ", with all your characters" or "") .. "?\nYou are not planned any more, and you lose your place in the order of sign-ups.",
                 nil, { go = function()
-                    if Org.Withdraw() then S.form, S.dirty = formOf(nil), nil; go("steps", 1) end
+                    if Org.Withdraw() then F.KeepDraft(nil); S.form, S.dirty = formOf(nil), nil; go("steps", 1) end
                 end })
         end)
         local new = words(f, "New: the sign-up goes step by step now. Please go through it once; your answers are filled in.", 12, gold())
@@ -612,8 +635,32 @@ function Steps.Build(panel)
         local rec, why = Org.Save(S.form)
         if not rec then S.note = why; refresh(); return end
         if full then walked(true) end
+        F.KeepDraft(nil)
         S.form, S.dirty = formOf(rec), nil
         go("view")
+    end
+    -- The page is left, the window closed or the game ended with changes not saved (admin, 2026-12-28: "if people close
+    -- the ui to early that it saves the settings either way"). Who is signed up: they are saved. A first sign-up: saved
+    -- when the last page was open with everything answered, else kept as a draft for next time.
+    local function leave()
+        local rec = Org.Mine()
+        local signed = rec and not rec.off
+        if not S.dirty or rec and S.form.at ~= rec.at and Org.FromElsewhere(rec) then return end
+        local last = S.mode == "steps" and S.step == #F.STEPS
+        local ready = signed or last
+        for _, s in ipairs(F.STEPS) do
+            -- "Go through all steps" asks for the dates again; the ones saved stand
+            if F.Missing(S.form, s[1]) and not (signed and s[1] == "dates") then ready = false end
+        end
+        local new = ready and Org.Save(S.form)
+        if new then
+            if last then walked(true) end
+            F.KeepDraft(nil)
+            S.form, S.dirty, S.mode = formOf(new), nil, "view"
+            S.note = signed and "Your changes were saved when you left the page." or "Your sign-up was saved when you left the page."
+        elseif not signed then
+            F.KeepDraft(S.form)
+        end
     end
     local function current() return S.mode == "view" and "view" or F.STEPS[S.step][1] end
     left:SetScript("OnClick", function()
@@ -653,7 +700,10 @@ function Steps.Build(panel)
         end
         local w = (content:GetWidth() or 0) - LEFT - 6
         if w < 200 then w = 860 end   -- not laid out yet
-        content:SetHeight(pages[current()].Layout(w) + 8)
+        local p = pages[current()]
+        local height = p.Layout(w) + 8
+        content:SetHeight(height)
+        placeFoot(S.mode == "steps" and BAR_H + 8 or 6, height - (p.spare or 0) + 6)
     end
 
     function refresh()
@@ -702,22 +752,22 @@ function Steps.Build(panel)
         left.label:SetText(S.mode == "view" and "Still right" or (S.mode == "one" or S.step == 1) and "Cancel" or "Back")
         left:SetShown(S.mode == "view" and due and not S.dirty or S.mode == "one" or S.mode == "steps" and (S.step > 1 or signed) or false)
         undo:SetShown(S.mode == "view" and S.dirty or false)
-        hint:ClearAllPoints()
-        if right:IsShown() then
-            hint:SetPoint("RIGHT", undo:IsShown() and undo or right, "LEFT", -12, 0)
-        else
-            hint:SetPoint("RIGHT", 0, 0)
-        end
         hint:SetText(S.note or missing or S.mode == "view" and S.dirty and "Not saved yet." or "")
         layout()
     end
 
     -- On the panel, not on the scroll frame: MakeResponsive would take over the handler that keeps its child's width.
     if UI.MakeResponsive then UI:MakeResponsive(panel, refresh) end
-    panel:HookScript("OnShow", function() AmazingHub:SafeCall(refresh) end)   -- unsaved answers stay
-    panel:HookScript("OnHide", closeMenus)
+    panel:HookScript("OnShow", function() AmazingHub:SafeCall(refresh) end)
+    panel:HookScript("OnHide", function() closeMenus(); AmazingHub:SafeCall(leave) end)
+    local Compat = AmazingHub.Compat
+    if Compat and Compat.RegisterEvent then   -- /reload and logging out hide nothing
+        local out = CreateFrame("Frame")
+        Compat.RegisterEvent(out, "PLAYER_LOGOUT")
+        out:SetScript("OnEvent", function() AmazingHub:SafeCall(leave) end)
+    end
     AmazingHub:SafeCall(refresh)
-    S.go, S.pages, S.panel = go, pages, panel
+    S.go, S.pages, S.panel, S.leave = go, pages, panel, leave
     Steps.S = S
     return refresh
 end

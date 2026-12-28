@@ -78,6 +78,7 @@ local function build()
         if Org.OnChanged then AmazingHub:SafeCall(Org.OnChanged) end
     end)
     local function later()
+        Remind.Keep()
         local m = News.Memory()
         if m then m.later = GetServerTime() end
         f:Hide()
@@ -89,6 +90,14 @@ local function build()
     f.later:SetPoint("BOTTOMRIGHT", -PAD, PAD)
     f.later:SetScript("OnClick", later)
     return f
+end
+
+-- A day changed and not saved yet counts, however the window closes (admin, 2026-12-28); not over a sign-up that was
+-- saved elsewhere meanwhile.
+function Remind.Keep()
+    local rec = Org.Mine()
+    if card and card.dirty and rec and not rec.off and card.form.at == rec.at then Org.Save(card.form) end
+    if card then card.dirty = nil end
 end
 
 function Remind.Refresh()
@@ -109,6 +118,7 @@ function Remind.Check()
     if card and card:IsShown() then
         -- answered elsewhere meanwhile, or a fight began
         if rec and card.form.at == rec.at and not away() then return true end
+        Remind.Keep()
         card:Hide()
     end
     if not rec or away() then return false end

@@ -62,7 +62,13 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
   `second` may hold players with a seat in that size already, but never two raids on one night; such raids are kept whole on
   Propose again, a second night's first one too.
 - My sign-up (`OrgSteps.lua`; admin, 2026-12-26): one question a page, `OrgForm.Missing` says what a page still needs, and nothing
-  is filled in for a first sign-up. Signed up: the overview; its calendar's changes wait for Save. The officers' Edit is
+  is filled in for a first sign-up. Signed up: the overview; its calendar's changes wait for Save, or for
+  the page or the window to close: `leave` saves them then, also at `/reload` and logout (admin, 2026-12-28). An unfinished first
+  sign-up is kept as a draft on this PC (`org.news[key].draft`, `OrgForm.KeepDraft`, never sent); one left on the last page with
+  everything answered is saved. Next/Save stand under the last answer, on the left (`placeFoot`).
+- An answer in the calendar is the seat's answer in This week and the other way round (`Calendar:Rsvp`, `Plan.FromCalendar`,
+  `Plan.Answer`; admin, 2026-12-28); "Tentative" leaves the seat's answer alone.
+- The officers' Edit is
   `OrgPanel.lua`'s one-page form. `news[key].steps`: this character went through the steps once.
 - The reminder (`OrgRemind.lua`; same day): `remindDays` after `ok`, shown by RaidNews's timer when its card is not up; it shows the
   next week that is not published. `news[key].later` = "Later" was pressed; `news[key].noraid` = "I don't raid" on the weekly card.

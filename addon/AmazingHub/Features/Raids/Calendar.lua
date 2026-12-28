@@ -1069,8 +1069,9 @@ function Calendar:Delete(id)
     self:Refresh()
 end
 
--- Set the local player's RSVP. status = "yes"/"tentative"/"no"; role optional.
-function Calendar:Rsvp(id, status, role)
+-- Set the local player's RSVP. status = "yes"/"tentative"/"no"; role optional. `fromPlan`: the answer comes from
+-- Raids > This week (Plan.Answer), which has it already.
+function Calendar:Rsvp(id, status, role, fromPlan)
     local e = self:GetEvents()[id]
     if not e or e.canceled then return end
     e.rsvps = e.rsvps or {}
@@ -1082,6 +1083,9 @@ function Calendar:Rsvp(id, status, role)
     if AmazingHub.SyncService then
         AmazingHub.SyncService:Publish("event", "rsvp", { id = id, status = status, role = role, class = class })
     end
+    -- Amazing Hub: the seat in This week gets the same answer (Features/Raids/OrgPlan.lua; admin, 2026-12-28)
+    local Plan = AmazingHub.OrgPlan
+    if not fromPlan and Plan and Plan.FromCalendar then AmazingHub:SafeCall(Plan.FromCalendar, id, status) end
     self:Refresh()
 end
 
