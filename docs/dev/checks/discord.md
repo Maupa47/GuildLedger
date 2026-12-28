@@ -137,3 +137,25 @@ at 05:46.
 
 **The real week** was started 2026-12-25 06:29 (`/setup week start`, 157 members without a link, end 2027-01-02 20:00).
 Only the admin decides on `/setup week end`.
+
+## RC: raid channels and raid messages (2026-12-28), after deploying the bot
+
+Needs: the linking week over, the bot's rights in the RAIDS group (docs/discord/SERVER.md, "Raid channels"), a published week
+with a raid ahead in which **you** have a seat, and **M**, a linked member with a seat in the same raid.
+
+| # | Do | Expect |
+|---|---|---|
+| RC-1 | `/setup raidrooms category:RAIDS officers:@Amazing Officer state:preview` | "Raid channels: preview"; within a minute the officers' channel lists each raid's channel, how many raiders can be let in and who is not linked. No channel is made |
+| RC-2 | `/setup raidrooms state:one raid raid:1` | within a minute `raid-1-…` stands in RAIDS with a pinned post: date, lead, line-up, two buttons |
+| RC-3 | M looks at RAIDS; then a member **without** a seat looks | M sees the channel and can write; the other one does not see it |
+| RC-4 | M presses **Can't make it** in the channel | only M sees "you can't make it" with a button to undo; within a minute the channel is gone for M, and says "Can't make it: M" and the open seats |
+| RC-5 | M presses **I'll be there** in the answer | M has the channel back within a minute |
+| RC-6 | `/setup raidrooms messages:me` | you get one private message with your raids, the link to the channel and the buttons; nobody else gets one |
+| RC-7 | press **I'll be there** in it | "you'll be there", and the message above shows ✅ |
+| RC-8 | website > Admin: *Send website raid plans into the game* is on. An officer with a connected companion logs in, waits two minutes; look at Raids > This week | your answer from RC-7 is there |
+| RC-9 | change the published week (another time for raid 1), then `/reload` as a collector | the channel says "New time", you get "Your raids changed" |
+| RC-10 | one hour before the raid | the voice room opens, the raid's role is pinged once |
+| RC-11 | two hours after the raid; two days after | the voice room is gone (once it is empty); the channel and the role are gone, every other channel is there |
+| RC-12 | `/setup raidrooms state:on messages:on` | channels for all published raids; the private messages go out slowly, about four a minute |
+
+Result: (pending)

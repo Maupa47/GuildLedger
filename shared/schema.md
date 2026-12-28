@@ -499,4 +499,10 @@ the same event. A member's client takes only this account's own sign-ups and pas
 Wishlists (2026-12-26): a list changed on the website is newer (`at`) than the archive's (`hub_docs`, kind `wish`) and waits until
 the game has it; switch `wishes_to_game`, off at first. In the hub: `Wishes.FromWebsite`, then `lists` to the guild.
 
+**The bot writes answers too** (admin, 2026-12-28; `bot/guildledger_bot/community/raidweeks.py`). The buttons "I'll be there" /
+"Can't make it" in Discord put a row into the website's `web.db` `answers(week, raid, member, a, at)`, exactly as the website does:
+`member` = the name before the hyphen in lower case, `a` = `yes`/`no`, `at` in unix seconds, one second later than the game's answer
+when that lies up to 5 minutes ahead; key `(week, raid, member)`. The bot also reads `plans`, `answers`, `users.notify` (`"dm": false`) and
+`settings` (`sw_plan_to_game`), and expects `web.db` beside its own database. It writes nothing else there.
+
 Not sent: craft orders, polls and events (admin, 2026-12-25).

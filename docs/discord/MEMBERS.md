@@ -61,6 +61,13 @@ choice removes that menu's roles.
 Only you see the answer. It is as current as the last upload from the game (each answer of `/dkp` says from when).
 The loot rules themselves are in the game: `/amazing`, tab **Loot**, **Rules**.
 
+## 6. Your raids (once the officers have switched it on)
+
+When the raid week is published, the bot sends you one private message with your raids. Press **I'll be there** or **Can't
+make it**; you can change it until the raid starts. Each raid has its own channel under RAIDS that only its raiders and the
+officers see, and a voice room that opens an hour before. Two days after the raid the channel is deleted with everything in
+it. **Stop these messages** turns the private messages off for you. You need a linked character (section 2).
+
 ## Pinned post
 
 > **Welcome!** Press **Verify** in #welcome and tell the bot which character you play (or that you are a guest). Voice

@@ -20,6 +20,7 @@ lists them all. `bot\config.toml` keeps only the token, the IDs the bot needs to
    - Manage Roles (guest, member, rank, class and menu roles), Manage Nicknames (nickname = main character)
    - View Channels, Send Messages, Embed Links, Read Message History, Add Reactions
    - Create Posts, Send Messages in Threads, Manage Threads (character forum)
+   - Manage Channels, Connect, Speak, Pin Messages: give them **only in the channel group of the raids**, for `/setup raidrooms`
    - Manage Webhooks: give it **only in `#gl-ingest`** (channel settings → Permissions), for `/collector invite`
 3. **Server Settings → Roles**: drag the bot's role **above** every role it hands out: guest, member, verified,
    the rank roles and every class, interest and language role. Discord refuses
@@ -200,6 +201,22 @@ only the roles of that menu, never any other role. Roles with moderator permissi
   lists who sits in which raid; without it there are no names, because in game a roster shows only to those seated in
   it. `usual_start:19:30` if raids do not start at 20:00 server time. The bot hears of a published week once a
   collector's game has saved it (log out or `/reload`). It needs View Channel, Send Messages and Read Message History.
+- **Raid channels and raid messages:** `/setup raidrooms`. Every published raid gets a text channel, a voice room (from one
+  hour before the raid until two hours after it, later while somebody is still in it) and a role; only the raiders seated in it, the officers' role
+  and the bot see them. Two days after the raid the bot deletes the text channel with everything in it, and the role. It
+  deletes only what it made itself.
+  1. In the channel group for the raids (Edit Category → Permissions → the bot's role) allow: View Channel, Send Messages,
+     Read Message History, Connect, Speak, **Manage Channels**, and Pin Messages. Manage Roles it has on the server already.
+  2. `/setup raidrooms category:RAIDS officers:@<officers' role> state:preview`: the officers' channel gets a list of what
+     the bot would make, and who has no linked Discord account. Nothing is made.
+  3. `state:one raid raid:1`: a test with that raid only. Then `state:on`.
+  4. `messages:me`: the private messages with **I'll be there** and **Can't make it** go only to you. Then `messages:on`.
+
+  `state:off` stops new channels and changes; what exists is still removed after its raid. The answers are kept in the
+  website's data and need its switch *Send website raid plans into the game* (website > Admin) to reach the game, at an
+  officer's next login with a connected companion. A week published in game reaches the bot after a collector's log out
+  or `/reload`, one published on the website within a minute. For a raid guest, give the raid's role by hand: the bot
+  leaves it alone. To get rid of a raid channel early, delete it by hand; it is not made again.
 
 ## 6. Checklist
 
@@ -214,6 +231,7 @@ only the roles of that menu, never any other role. Roles with moderator permissi
 - [ ] Profession forum (members cannot post), `/setup professions`
 - [ ] Bank channel (read only for members) and an officers-only ledger channel, `/setup bank`
 - [ ] Raid channel (read only for members), `/setup raids`
+- [ ] Raid channels and messages: the bot's rights in the group, `/setup raidrooms`
 - [ ] Remove *Change Nickname* from the member roles if nicknames should stay equal to the main
 - [ ] Pin the text from [MEMBERS.md](MEMBERS.md) section "Pinned post"
 

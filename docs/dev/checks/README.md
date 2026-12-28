@@ -11,7 +11,7 @@ the round with the id. The 15-minute round after every change is [../SMOKE_TEST.
 | [crafts.md](crafts.md) | DB raid items and where they drop (DB-1 to DB-6) |
 | [wishes.md](wishes.md) | WL wishlists in the game and on the website (WL-1 to WL-12) |
 | [collection.md](collection.md) | loot outside the game (D0 to D8), easy collector setup (E1 to E8) |
-| [discord.md](discord.md) | community round 0.7.0 (C0 to C18), sign-up 2 F0, sign-up round 2 (S0 to S20), DR the bot's raid posts |
+| [discord.md](discord.md) | community round 0.7.0 (C0 to C18), sign-up 2 F0, sign-up round 2 (S0 to S20), DR the bot's raid posts, RC raid channels and raid messages (RC-1 to RC-12) |
 | [loot.md](loot.md) | RO the rolls reach everybody (RO-1 to RO-9) |
 | [raids.md](raids.md) | SV Save where you look, calendar and This week (SV-1 to SV-10); TB fewer tabs, "Call /roll", Shift + click on loot (TB-1 to TB-11); SU the sign-up in steps (SU-1 to SU-14); AL one sign-up for all characters (AL-1 to AL-12); DN a seat given back is not "sat out" (DN-1); NR the record of a raid night (NR-1 to NR-3); DT Leadership > Data (DT-1 to DT-9); RW strikes in the roster (RW-1 to RW-5) |
 | [tour.md](tour.md) | ST the Start here list, the practice roll, the "?" on every page (ST-1 to ST-19) |
