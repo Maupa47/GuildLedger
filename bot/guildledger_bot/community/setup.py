@@ -14,6 +14,7 @@ from discord import app_commands
 from .common import NO_MENTIONS, esc, reply
 from .openweek_ui import register_week
 from .raidpost import DEFAULT_START, parse_start
+from .raidrooms_ui import register_raidrooms
 from .onboarding_ui import GATE_TEXT, GATE_TEXT_OLD, gate_view
 from .rolemenus import GROUPS
 from .rolemenus_ui import PANEL_TEXT, panel_view
@@ -326,6 +327,8 @@ def register_setup(bot: "LedgerBot") -> None:
             f"**Profession forum:** {ch('professions.forum')}",
             f"**Published raids:** {ch('raids.channel')}; usual start {s.get('raids.start') or DEFAULT_START},"
             f" rosters {'shown' if s.get('raids.names') else 'not shown'}",
+            f"**Raid channels:** {s.get('raidrooms.mode') or 'off'}; raid messages: {s.get('raidrooms.messages') or 'off'}"
+            " (`/setup raidrooms`)",
             f"**Guild bank:** {ch('bank.channel')}; ledger (officers): {ch('bank.ledger')}",
             "**Counter channels:** " + (", ".join(f"<#{i}>" for i in s["counters.channels"].values())
                                         if isinstance(s.get("counters.channels"), dict) and s["counters.channels"]
@@ -340,5 +343,6 @@ def register_setup(bot: "LedgerBot") -> None:
                 for e in entries) if entries else "empty"))
         await reply(inter, "\n".join(lines))
 
+    register_raidrooms(bot, setup)
     register_week(bot, setup)
     bot.tree.add_command(setup)
