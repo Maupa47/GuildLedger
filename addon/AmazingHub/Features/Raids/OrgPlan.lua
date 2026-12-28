@@ -1031,25 +1031,41 @@ local function onAnswer(env, sender)
 end
 
 -- A seated member: "I'll be there" / "Can't make it". Also the calendar's own answer for the raid's event.
--- `why`: the reason for a "no" said before, one letter; the calendar has the "no" already.
-function Plan.Answer(week, raidId, yes, why)
+-- `why`: the reason for a "no" said before, one letter; the calendar has the "no" already. `fromCal`: the answer was
+-- given in the calendar (Plan.FromCalendar).
+function Plan.Answer(week, raidId, yes, why, fromCal)
     local key = Org.MyKey()
     local plan = Plan.Published(week)
     local seat = holder(plan, raidId, key)
     if not seat then return nil, "You hold no seat in that raid." end
     local a, t = yes and "yes" or "no", serverNow()
     local held = (Plan.Answers(week)[raidId] or {})[key]
-    if why and held then t = math.max(t, held.t + 1) end   -- a click in the same second is still the newer answer
+    if (why or fromCal) and held then t = math.max(t, held.t + 1) end   -- a click in the same second is still the newer answer
     takeAnswer(week, raidId, key, a, t, why)
     publish("answer", { w = week, id = raidId, a = a, t = t, y = why }, "NORMAL")
     local o, Cal = db(), AmazingHub.Calendar
     local ev = o and o.events[raidId]
-    if Cal and Cal.Rsvp and ev and not why then pcall(Cal.Rsvp, Cal, ev, a, Org.ROLE_KEYS[seat.r]) end
+    if Cal and Cal.Rsvp and ev and not why and not fromCal then pcall(Cal.Rsvp, Cal, ev, a, Org.ROLE_KEYS[seat.r], true) end
     if Org.OnChanged then pcall(Org.OnChanged) end
     -- a guest's answer goes out soon (Features/Roster/Guest.lua; cleanup C4b, it wrapped this before)
     local G = AmazingHub.Guest
     if G and G.Is and G.Is() then G.Soon() end
     return a
+end
+
+-- "Going" or "Absent" on a raid's calendar event is the answer for its seat too (admin, 2026-12-28; Calendar:Rsvp).
+-- "Tentative" says neither: the seat keeps the answer it has. Nothing for an event of no raid, or without a seat.
+function Plan.FromCalendar(eventId, status)
+    local o = db()
+    if (status ~= "yes" and status ~= "no") or not o or type(o.events) ~= "table" then return nil end
+    for raidId, ev in pairs(o.events) do
+        local week = ev == eventId and tonumber(tostring(raidId):match("^(%d+)%-"))
+        if week then
+            local held = Plan.MyAnswer(week, raidId)
+            if held and held.a == status then return nil end
+            return (Plan.Answer(week, raidId, status == "yes", nil, true))
+        end
+    end
 end
 
 function Plan.MyAnswer(week, raidId)

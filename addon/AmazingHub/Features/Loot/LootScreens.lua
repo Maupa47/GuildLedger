@@ -498,47 +498,62 @@ end
 -- addon echoed to the raid (LootMaster:OnAnswerEcho keeps every row), in the order the winner is picked by: the
 -- answer, then the roll. The popup stays open after the player's own answer. No new message: the echoes were there.
 ----------------------------------------------------------------------
-LS.LIVE_LINES, LS.LIVE_LINE_H = 10, 13
+LS.LIVE_LINES, LS.LIVE_LINE_H = 20, 13   -- lines a column; more answers take a second one (a raid has 40)
 
 -- The list's lines (pure): `list` = { { n = name, k = answer key, r = roll or nil } } in order, `labels` = the
--- answers' button names by key, `isMe(name)` = the player's own row, shown in green. "1. Ann, main spec, 87".
+-- answers' button names by key, `isMe(name)` = the player's own row, shown in green. "1. Ann, main spec, 87". Every
+-- answer is listed (admin, 2026-12-28): above LIVE_LINES in two columns, short, the name last ("1. MS 87, Ann").
+-- Returns the first column's lines and the second's (nil with one column).
 function LS.LiveLines(list, labels, isMe)
     if type(list) ~= "table" or #list == 0 then return { "No answers yet." } end
-    local lines = {}
+    local two = #list > LS.LIVE_LINES
+    local half = two and math.ceil(#list / 2) or #list
+    local left, right = {}, two and {} or nil
     for i, r in ipairs(list) do
-        if i > LS.LIVE_LINES then
-            lines[#lines + 1] = string.format("and %d more", #list - LS.LIVE_LINES)
-            break
+        local answer = (type(labels) == "table" and labels[r.k]) or tostring(r.k or "?")
+        local roll = type(r.r) == "number" and r.r or nil
+        local line
+        if two then
+            line = string.format("%d. %s%s, %s", i, LS.ANSWER_NAMES[r.k] and r.k or answer, roll and (" " .. roll) or "", tostring(r.n))
+        else
+            line = string.format("%d. %s, %s%s", i, tostring(r.n), LS.ANSWER_NAMES[r.k] or answer, roll and (", " .. roll) or "")
         end
-        local answer = LS.ANSWER_NAMES[r.k] or (type(labels) == "table" and labels[r.k]) or tostring(r.k or "?")
-        local line = string.format("%d. %s, %s%s", i, tostring(r.n), answer, type(r.r) == "number" and (", " .. r.r) or "")
         if isMe and isMe(r.n) then line = string.format("|cff%02x%02x%02x%s|r", C.ok.r * 255, C.ok.g * 255, C.ok.b * 255, line) end
-        lines[#lines + 1] = line
+        local column = i <= half and left or right
+        column[#column + 1] = line
     end
-    return lines
+    return left, right
 end
 
--- The list's place in the popup `f`, at `y` from its top: a heading and one text. Returns the height of the heading.
+-- The list's place in the popup `f`, at `y` from its top: a heading and one text a column. Returns the heading's height.
 function LS.AddLiveRolls(f, y, width, pad)
     local head = UI:CreateHeaderText(f, "EVERYBODY'S ANSWERS", 9)
     head:SetPoint("TOPLEFT", pad, -y)
-    local body = UI:CreateText(f, "", 11, C.text.r, C.text.g, C.text.b)
-    body:SetPoint("TOPLEFT", pad, -(y + 16))
-    body:SetWidth(width - 2 * pad)
-    body:SetJustifyH("LEFT")
-    body:SetJustifyV("TOP")
-    body:SetWordWrap(false)
-    f.liveHead, f.liveRolls = head, body
+    local function column(x)
+        local t = UI:CreateText(f, "", 11, C.text.r, C.text.g, C.text.b)
+        t:SetPoint("TOPLEFT", x, -(y + 16))
+        t:SetJustifyH("LEFT")
+        t:SetJustifyV("TOP")
+        t:SetWordWrap(false)
+        return t
+    end
+    f.liveHead, f.liveRolls, f.liveRolls2 = head, column(pad), column(width / 2 + 4)
+    f.liveWidth = width - 2 * pad
+    f.liveRolls:SetWidth(f.liveWidth)
+    f.liveRolls2:SetWidth(f.liveWidth / 2 - 4)
     return 16
 end
 
 -- Fill the list and size the popup: `f.liveBase` is its height without the lines.
 function LS.FillLiveRolls(f, list, labels, isMe)
     if not (f and f.liveRolls) then return end
-    local lines = LS.LiveLines(list, labels, isMe)
+    local lines, more = LS.LiveLines(list, labels, isMe)
+    f.liveRolls:SetWidth(more and f.liveWidth / 2 - 4 or f.liveWidth)
     f.liveRolls:SetText(table.concat(lines, "\n"))
+    f.liveRolls2:SetText(more and table.concat(more, "\n") or "")
     f.liveCount = type(list) == "table" and #list or 0
     f.liveRolls:SetHeight(#lines * LS.LIVE_LINE_H)
+    f.liveRolls2:SetHeight(#lines * LS.LIVE_LINE_H)
     if f.liveBase then f:SetHeight(f.liveBase + #lines * LS.LIVE_LINE_H) end
 end
 

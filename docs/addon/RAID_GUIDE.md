@@ -22,7 +22,7 @@ Post this in Discord:
 > **Loot**
 > • A window pops up for each item: **Main spec** (30 points), **Off spec** (20) or **Pass**.
 > • Main spec goes first, then the higher roll (on the same roll, more points wins). Only the winner pays.
-> • The window lists everybody's answers and rolls as they come in, and stays open after you answer.
+> • The window lists everybody's answers and rolls as they come in, and stays open after you answer. Pass closes it.
 > • You start with 30 points. Each boss gives 10, each raid night 20. You can hold 90.
 > • Nobody goes below -30: you need at least 0 points to ask for MS, and -10 for OS.
 > • All your characters share your points. Raiding on an alt? Log in once on each character, type `/amazing myalts`, press **Link**, and tell an officer.

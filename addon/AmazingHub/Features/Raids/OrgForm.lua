@@ -41,6 +41,48 @@ function F.Of(mine)
     return { r = "", s = 0, w = F.OPEN, at = type(mine) == "table" and mine.at or nil }
 end
 
+-- An unfinished first sign-up (admin, 2026-12-28): kept on this PC beside the character's news (org.news[key].draft)
+-- when the page is left or the game ends, and filled in again. It is no sign-up: nobody else gets it.
+local DRAFT = { "r", "s", "n", "w", "h", "m", "p", "lead", "l", "e", "same" }
+local function memory(make)
+    local o, key = Org.DB(), Org.MyKey()
+    if not (o and key) then return nil end
+    if make and type(o.news) ~= "table" then o.news = {} end
+    if make and type(o.news[key]) ~= "table" then o.news[key] = {} end
+    local m = type(o.news) == "table" and o.news[key]
+    return type(m) == "table" and m or nil
+end
+
+-- Keeps the form `f`; nil forgets the one kept.
+function F.KeepDraft(f)
+    local m = memory(f ~= nil)
+    if not m then return end
+    if not f then m.draft = nil; return end
+    local d = { d = {}, others = {} }
+    for _, k in ipairs(DRAFT) do d[k] = f[k] end
+    for _, k in ipairs(Org.BUDDY_FIELDS) do d[k] = f[k] end
+    for k, v in pairs(f.d or {}) do d.d[k] = v end
+    for _, c in ipairs(f.others or {}) do d.others[c.key] = { r = c.r, p = c.p } end
+    m.draft = d
+end
+
+-- Fills the kept answers into the empty form `f`. Whether there were any.
+function F.TakeDraft(f)
+    local m = memory()
+    local d = m and m.draft
+    if type(d) ~= "table" or type(d.r) ~= "string" or type(d.s) ~= "number"
+        or type(d.w) ~= "string" or not d.w:match("^[WCBN?]+$") or #d.w ~= 7 then return false end
+    for _, k in ipairs(DRAFT) do f[k] = d[k] end
+    for _, k in ipairs(Org.BUDDY_FIELDS) do f[k] = d[k] end
+    f.d = type(d.d) == "table" and Org.DropPast(d.d, Org.Today()) or nil
+    if f.d and not next(f.d) then f.d = nil end
+    for _, c in ipairs(f.others or {}) do
+        local was = type(d.others) == "table" and d.others[c.key]
+        if type(was) == "table" then c.r, c.p = was.r, was.p end
+    end
+    return true
+end
+
 -- The player's characters in the form, this one first: { name, class, level, r, p, mine }. `f.others` = the others
 -- (OrgAlts.lua); without them there is this one, always raiding.
 function F.Several(f) return f.others and #f.others > 0 or false end

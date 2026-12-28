@@ -201,6 +201,11 @@ guild's disenchanters and bank characters, lists of names (at most 10 each, 2-48
 goes to the first on the list who is in the raid group, else the first. The old per-PC `lootMaster.disenchanter` and
 `bank` stay and count only while the list is empty.
 
+**Prefix `AmazingHubLM`, `OVER|<roll id>`** (admin, 2026-12-28; not released yet): the master looter cancelled a roll, the raiders'
+roll windows for it close. RAID, one message of about 13 bytes per click on Cancel; taken only from the master looter
+who announced that roll; older clients ignore it. Since then a typed `/roll` that counts is also echoed as the existing `ROLL`
+(one per player and answer, about 40 bytes, NORMAL, as for a button's roll).
+
 Loot history entries (`lootHistory`, this client's own) may carry `rolls` since 0.11.0: `{ { n = name, k = answer key, r =
 roll } }`, at most 40, on the newest 200 entries (like `why`). Built from the `ROLL` echoes every raider's hub already
 hears (prefix `AmazingHubLM`, no new message); the companion's `loot` rows do not read it.

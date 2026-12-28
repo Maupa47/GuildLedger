@@ -232,6 +232,21 @@ S.form.b = "Nobody Known"
 click(nextB)
 check(S.step == 5 and not nextB.enabled and findText("^\"Nobody Known\" is not on the guild's member list%.$"), "a name nobody has")
 S.form.b = "Ann Tester"
+-- Left half way (admin, 2026-12-28): no sign-up, but the answers are there after a /reload
+S.panel.hooks.OnHide(S.panel)
+check(Org.Mine() == nil and AmazingHub.db.org.news["Me Myself-Realm"].draft, "an unfinished sign-up is kept, not sent")
+do
+  local form = F.Of(nil)
+  check(F.TakeDraft(form) and form.w == "WCNNNNN" and form.r == "HD" and form.lead == "res" and form.b == "Ann Tester"
+    and form.d["20261224"] == "W" and form.n == 3, "all its answers")
+  local seen, keep, now, frame = all, AmazingHub.OrgSteps.S, #all, obj(nil, "Panel")
+  AmazingHub.OrgSteps.Build(frame)
+  local again = AmazingHub.OrgSteps.S
+  check(again.mode == "steps" and again.step == 6 and again.dirty and again.form.w == "WCNNNNN"
+    and findText("^Your answers from last time are filled in%.$"), "filled in again after a /reload: step " .. again.step)
+  AmazingHub.OrgSteps.S = keep
+  for i = #all, now + 1, -1 do all[i] = nil end
+end
 S.go("steps", 5)
 click(nextB)
 check(S.step == 6 and nextB.label.text == "Sign up" and Org.Mine() == nil, "Check, nothing saved yet")
@@ -247,6 +262,7 @@ local mine = Org.Mine()
 check(mine and mine.h == "1823" and mine.r == "HD" and mine.s == 2 and mine.n == 3 and mine.w == "WCNNNNN" and mine.d["20261224"] == "W"
   and mine.e == true and mine.l == nil and mine.m == "C" and mine.b == "Ann Tester", "saved: " .. tostring(mine and mine.w))
 check(mine.lead == nil and mine.same == nil, "the form's own fields are not saved")
+check(AmazingHub.db.org.news["Me Myself-Realm"].draft == nil, "signed up: no draft left")
 
 -- Signed up: the overview.
 check(S.mode == "view" and S.pages.view.frame.shown and findText("Not received by an officer yet"), "the overview and the status line")
@@ -263,6 +279,28 @@ click(v); click(vcal.menu.buttons.W)
 clock = clock + 5
 click(nextB)
 check(Org.Mine().d["20261225"] == "W" and Org.Mine().f == mine.f and not S.dirty, "saved, the place in the order kept")
+-- Left without Save (admin, 2026-12-28): the changes are saved, and the page says so
+click(v); click(vcal.menu.buttons.B)
+clock = clock + 5
+S.panel.hooks.OnHide(S.panel)
+check(Org.Mine().d["20261225"] == "B" and Org.Mine().f == mine.f and not S.dirty, "leaving the page saves")
+S.panel.hooks.OnShow(S.panel)
+check(findText("^Your changes were saved when you left the page%.$") and S.mode == "view", "and says so")
+click(v); click(vcal.menu.buttons.W); click(find("Undo"))
+local at = Org.Mine().at
+clock = clock + 5
+S.panel.hooks.OnHide(S.panel)
+check(Org.Mine().at == at, "after Undo there is nothing to save")
+S.go("one", 5); S.form.b = "Nobody Known"; S.dirty = true
+S.leave()
+check(Org.Mine().at == at and S.dirty, "an answer that cannot be saved is not saved")
+click(find("Cancel"))
+S.go("one", 2); click(on("2"))
+Org.Mine().at, Org.Mine().x = at + 1, "Officer"
+S.leave()
+check(Org.Mine().n == 3, "an officer's newer change is not overwritten")
+Org.Mine().x = nil
+S.go("view"); click(find("Undo"))
 S.go("one", 2)
 check(nextB.label.text == "Save" and find("Cancel").shown and on("2"), "Change opens one page")
 click(on("2")); click(find("Cancel"))
@@ -286,6 +324,15 @@ click(find("Withdraw"))
 check(asked.which == "AMAZINGHUB_ORG_WITHDRAW" and not Org.Mine().off, "Withdraw asks first")
 asked.data.go()
 check(Org.Mine().off and S.mode == "steps" and S.step == 1 and S.form.w == F.OPEN and findText("Withdrawn%. Officers will not plan you"), "withdrawn: the steps again")
+clock = clock + 5
+-- the last page open with everything answered, and the window closed: that is a sign-up
+S.form.r, S.form.s, S.form.n, S.form.w, S.form.same, S.dirty = "HD", 2, 3, "WCNNNNN", true, true
+F.SetLead(S.form, "no")
+S.go("steps", 5); S.leave()
+check(Org.Mine().off and AmazingHub.db.org.news["Me Myself-Realm"].draft, "before the last page: a draft")
+S.go("steps", 6); S.leave()
+check(not Org.Mine().off and Org.Mine().w == "WCNNNNN" and S.mode == "view" and not AmazingHub.db.org.news["Me Myself-Realm"].draft,
+  "on the last page: signed up")
 clock = clock + 5
 check(Org.Save({ r = "HD", s = 2, n = 3, w = "WCNNNNN" }) and not Org.Mine().off, "and signed up again")
 -- Several characters: a row each with roles and priority; linking the ones seen on the account

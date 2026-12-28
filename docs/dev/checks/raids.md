@@ -128,3 +128,23 @@ Needs a raid night recorded with at least one decline or no-show (Leadership > D
 | RW-5 | publish, then look at the week as a member | no word about strikes anywhere |
 
 Result: (pending)
+
+## Raids SV: Save where you look, and nothing lost (2026-12-28)
+
+Before: `.\tools\install.ps1 -Copy`, restart the game, `/console scriptErrors 1` or BugSack. SV-1 to SV-4 with a character that is signed up,
+SV-5 and SV-6 with an alt that is not (level 58 or more), SV-7 to SV-9 with a character that has a seat in a published raid.
+
+| # | Do | Expect |
+|---|---|---|
+| SV-1 | **Raids > My sign-up**, click **Change** beside "Raids" | **Save** and **Cancel** stand on the left, right under the last answer |
+| SV-2 | **Cancel**. In the calendar click a date, pick another answer, close the window with the X, open it again | The date has the new answer, and "Your changes were saved when you left the page." |
+| SV-3 | Change another date, then type `/reload`; open My sign-up | The change is there |
+| SV-4 | Change a date, click **Undo**, close the window, open it again | The date has its old answer |
+| SV-5 | The alt: answer steps 1 to 3, type `/reload`, open My sign-up | "Your answers from last time are filled in."; the page is step 4. The officers' list (Planning) does not have the alt |
+| SV-6 | Go on to step 6 "Is this right?" and close the window without **Sign up**; open it again | The overview: the alt is signed up. **Withdraw** if it should not be |
+| SV-7 | **Calendar**, click the raid's day, click **Absent**; then **Raids > This week** | "Can't make it" is marked, the seat is open for the officers |
+| SV-8 | In This week click **I'll be there**; then the calendar | **Going** is marked |
+| SV-9 | In the calendar click **Tentative**; then This week | Still "I'll be there" |
+| SV-10 | BugSack | No new Lua error |
+
+Result: (pending)

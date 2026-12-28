@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-26. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
+Last updated: 2026-12-28. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
 Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OPEN.md). Finished work:
 [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md).
 
@@ -32,6 +32,9 @@ bot then holds chat 60 s before posting.
    (`docs/dev/checks/discord.md`). Then **the Discord rework** (admin's go 2026-12-25): the linking week is built (`/setup week`, look-only website) and
    deployed (admin, said 2026-12-25). Round LW (`docs/dev/checks/discord.md`): LW-3 and LW-4 are open. The
    real week runs from 2026-12-25 06:29 to 2027-01-02 20:00; after that the admin decides on `/setup week end`.
+
+   **Fixes of the admin's list** (2026-12-28, built, not released): rolls in raid chat and in every roll window, Pass and Cancel
+   close it, calendar and This week together, Save under the answers and on closing. Rounds RO (`docs/dev/checks/loot.md`) and SV (`raids.md`).
 
    **Item database** (2026-12-26): game build 1.60.1.71619, raid items and boss drops of the open raids; goes out with the
    next pack, bot and website deploy. Our raids' own drops are in

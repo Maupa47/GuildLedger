@@ -99,4 +99,20 @@ check(not R.Check(), "0 switches it off for the guild")
 AmazingHub.db.org.cfgDoc.v.remindDays = 7
 check(not R.Check(), "or another number of days")
 check(Org.ValidateCfg({ remindDays = 7 }).remindDays == 7 and not Org.ValidateCfg({ remindDays = 99 }), "in its range")
+do   -- a changed day counts, however the window closes (admin, 2026-12-28)
+  AmazingHub.db.org.cfgDoc.v.remindDays = 2
+  clock = clock + 2 * DAY
+  check(R.Check(), "asks")
+  local key = Org.WeekKeys(c.week)[2]
+  c.days[2].scripts.OnClick(c.days[2]); c.menu.buttons.B.scripts.OnClick()
+  c.later.scripts.OnClick()
+  check(not c.shown and Org.Mine().d[key] == "B", "Later keeps a changed day")
+  clock = clock + 2 * DAY
+  check(R.Check(), "asks again")
+  c.days[2].scripts.OnClick(c.days[2]); c.menu.buttons.W.scripts.OnClick()
+  local newest = Org.Mine()
+  newest.at = newest.at + 1
+  fight = true; R.Check(); fight = false
+  check(not c.shown and Org.Mine() == newest, "not over a sign-up saved elsewhere")
+end
 return "ok"

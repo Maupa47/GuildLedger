@@ -18,6 +18,7 @@ UnitIsPlayer = UnitIsPlayer or function() return true end
 UnitFullName = UnitFullName or function() return "Lead", "Realm" end
 GetNumGuildMembers = GetNumGuildMembers or function() return 0 end
 GetGuildRosterInfo = GetGuildRosterInfo or function() return nil end
+GetInstanceInfo = GetInstanceInfo or function() return "Barrow Deeps", "raid", 0, "", 0, 0, false, 0 end
 local ticks = {}
 C_Timer = C_Timer or {}
 C_Timer.After = C_Timer.After or function() end
@@ -48,7 +49,12 @@ do
   l = LS.LiveLines(list, { BIS = "Best in slot" }, function(n) return n == "P2" end)
   check(l[1] == "1. P1, main spec, 99" and l[3] == "3. P3, Best in slot", "numbered, answer in words, roll: " .. l[1] .. " / " .. l[3])
   check(l[2]:find("^|cff") and l[2]:find("2. P2, main spec, 98", 1, true), "the player's own row in green")
-  check(#l == LS.LIVE_LINES + 1 and l[#l] == "and 2 more", "at most ten, then how many more: " .. l[#l])
+  check(#l == 12 and select(2, LS.LiveLines(list)) == nil, "every answer, in one column")
+  for i = 13, 40 do list[i] = { n = "P" .. i, k = "OS", r = 100 - i } end
+  local more
+  l, more = LS.LiveLines(list, { BIS = "Best in slot" }, function(n) return n == "P40" end)
+  check(#l == 20 and #more == 20 and l[1] == "1. MS 99, P1" and l[3] == "3. Best in slot, P3" and more[1] == "21. OS 79, P21"
+    and more[20]:find("40. OS 60, P40", 1, true), "a whole raid in two columns, none left out: " .. l[3] .. " / " .. more[1])
 end
 
 -- ── 2. The raider's popup: the answers as the loot master's addon echoes them ──
@@ -98,12 +104,89 @@ do
   local t2 = ticks[#ticks]
   for _ = 1, 400 do if not g:IsShown() then break end t2.fn() end
   check(not g:IsShown(), "with no answers it closes at the end of its time")
+  -- Pass closes the window, whoever answered; the answers heard after it still go into the history (admin, 2026-12-28)
+  hear("ASK|C3|30,-,0,1;MS=r;OS=r")
+  hear("ANNOUNCE|" .. LINK .. "|30|28770|0")
+  local p = LM.rollPopup
+  hear("ROLL|C3|Bo|MS|87")
+  p.answerButtons[3]:GetScript("OnClick")(p.answerButtons[3])
+  check(sentA[#sentA][2] == "PASS" and not p:IsShown(), "Pass closes the window, also with answers listed")
+  hear("ACK|C3|Lead|PASS"); hear("ROLL|C3|Ann|MS|12")
+  check(not p:IsShown() and #LM:HeardRollsList() == 2, "it stays closed, the rolls are still heard")
+  -- more answers than a column has
+  hear("ASK|C4|30,-,0,1;MS=r;OS=r")
+  hear("ANNOUNCE|" .. LINK .. "|30|28770|0")
+  p = LM.rollPopup
+  p.SetHeight = function(_, h) height = h end
+  for i = 1, 25 do hear("ROLL|C4|P" .. i .. "|MS|" .. i) end
+  check(p.liveRolls:GetText():find("^1%. MS 25, P25\n") and p.liveRolls2:GetText():find("25%. MS 1, P1$") and height == p.liveBase + 13 * LS.LIVE_LINE_H,
+    "25 rolls in two columns: " .. tostring(p.liveRolls2:GetText()))
+  -- the master looter cancels: the window closes, for this roll only
+  hear("OVER|C3")
+  check(p:IsShown(), "another roll's cancel leaves it")
+  hear("OVER|C4")
+  check(not p:IsShown() and LM.heard == nil and #LM:HeardRollsList() == 0, "cancelled: the window closes")
   -- a loot master from before (no buttons, /roll): no list
   hear("ANNOUNCE|" .. LINK .. "|30|28770|0")
-  check(LM.rollPopup.liveRolls == nil, "the /roll popup has no list (a /roll has no echo)")
+  check(LM.rollPopup.liveRolls == nil, "the /roll popup has no list (that loot master sends no echo)")
   LM.rollPopup:Hide()
   LM.heardRolls, LM.heard = nil, nil
   undoA(); undoB(); undoS()
+end
+
+-- ── 2b. The loot master's side (admin, 2026-12-28): a typed /roll reaches the raiders' windows; the rolls reach the raid ──
+do
+  local rolls = {}
+  for i = 1, 40 do rolls[i] = { name = "Somebody " .. i, rollType = "MS", roll = i, drawn = i ~= 2 or nil } end
+  local lines = LM.RollLines(rolls)
+  local all = table.concat(lines, ", ")
+  check(#lines > 1 and all:find("Somebody 1 MS 1, Somebody 3 MS 3", 1, true) and all:find("Somebody 40 MS 40", 1, true),
+    "every drawn roll, a typed one not again")
+  for _, l in ipairs(lines) do check(#l <= 200, "a line fits: " .. #l) end
+  check(#LM.RollLines({}) == 0, "no rolls, no line")
+
+  local undo = {}
+  local function on(tbl, name, fn) local calls, back = spy(tbl, name, fn); undo[#undo + 1] = back; return calls end
+  on(LM, "IsMasterLooter", function() return true end)
+  on(LM, "RaidRollerName", function(_, n) return n end)
+  local click = on(A.Compat, "NeedsClick", function() return true end)
+  local echo, chat, addon = on(LM, "SendEcho"), on(LM, "SafeSendChat"), on(LM, "SafeSendAddon")
+  on(LM, "SafeSendChatAuto")
+  LM.activeLoot = { sid = "D1", link = LINK, itemId = 28770, core = "", pool = "", startTime = 0 }
+  LM.rolls = {}
+  LM.rollFormat = LM.rollFormat or "%s rolls %d (%d-%d)"
+  on(A, "MatchFormat", function(_, msg) return { msg:match("^(%S+) rolls (%d+) %((%d+)%-(%d+)%)$") } end)
+  LM:ProcessSystemRoll("Bo rolls 57 (1-100)")
+  check(#echo == 1 and echo[1][2] == "ROLL|D1|Bo|MS|57", "a typed /roll goes to the raiders' windows: " .. tostring(echo[1] and echo[1][2]))
+  LM:ProcessSystemRoll("Bo rolls 99 (1-100)")
+  check(#echo == 1, "typed again: nothing new")
+  LM:ProcessSystemRoll("Bo rolls 12 (1-99)")
+  check(#echo == 2 and echo[2][2] == "ROLL|D1|Bo|OS|57", "another answer, the same number")
+
+  -- the time runs out: no click, so the line waits for the award's
+  LM:TakeAnswer("Ann", "MS", 0, "")
+  local n = LM.rolls[A:GetPlayerKey("Ann")].roll
+  LM:EndRolling()
+  check(LM.activeLoot.unsaidRolls and #chat == 0, "after the timer the rolls wait")
+  LM:AwardLoot("Ann")
+  check(chat[1] and chat[1][2] == string.format(A.L["[Rolls] %s"], "Ann MS " .. n) and chat[1][3] == "RAID"
+    and chat[2][2]:find("Ann", 1, true), "the award's click says them, then who gets it: " .. tostring(chat[1] and chat[1][2]))
+  check(LM.activeLoot == nil, "awarded")
+  -- ended by a click: said at once, not again with the award
+  LM.activeLoot = { sid = "D2", link = LINK, itemId = 28770, core = "", pool = "", startTime = 0 }
+  LM.rolls = {}
+  LM:TakeAnswer("Ann", "MS", 0, "")
+  local before = #chat
+  LM:EndRolling(true)
+  check(#chat == before + 2 and LM.activeLoot.unsaidRolls == nil, "End now says the rolls and the winner")
+  -- Cancel tells the raiders' windows
+  local a = #addon
+  LM:CancelRolling()
+  check(#addon == a + 1 and addon[#addon][3] == "OVER|D2" and LM.activeLoot == nil, "Cancel closes the raiders' windows")
+  check(#click > 0, "the client asks for a click")
+  LM.activeLoot, LM.rolls, LM.pendingTrades = nil, {}, {}
+  for i = #undo, 1, -1 do undo[i]() end
+  A.db.lootHistory, A.db.lootMaster.awardHistory = {}, {}
 end
 
 -- ── 3. The item card: the times the item was given out, each opening its rolls ──

@@ -657,7 +657,12 @@ function LootMaster:ProcessSystemRoll(message)
     -- One roll a player and an item: the first one read or drawn stands. A /roll after it changes the
     -- answer, never the number.
     local kept = self:KeepRoll(cleanName, roll, false)
-    self:RegisterRoll(cleanName, response.key, kept.roll, { drawn = kept.drawn or nil })
+    local row = self:RegisterRoll(cleanName, response.key, kept.roll, { drawn = kept.drawn or nil })
+    -- The raiders' roll windows list it like a button's roll (admin, 2026-12-28), once an answer: the same /roll
+    -- typed again tells the raid nothing new.
+    if row and row.roll and self.activeLoot.sid and not (held and held.rollType == row.rollType) then
+        self:SendEcho(string.format("ROLL|%s|%s|%s|%d", self.activeLoot.sid, cleanName, row.rollType, row.roll))
+    end
 end
 
 ----------------------------------------------------------------------
@@ -1505,6 +1510,15 @@ function LootMaster:OnAddonMessage(prefix, msg, channel, sender)
     elseif cmd == "ROLL" or cmd == "BID" or cmd == "ACK" or cmd == "NO" then
         self:OnAnswerEcho(cmd, rest, sender)
 
+    elseif cmd == "OVER" then
+        -- The master looter cancelled the roll this client is answering (admin, 2026-12-28): its window closes.
+        local heard = self.heard
+        if heard and heard.sid == rest and sender == heard.sender and self:IsFromMasterLooter(sender) then
+            local popup = self.rollPopup
+            if popup and not popup.practice and popup:IsShown() then popup:Hide() end
+            self.heard, self.heardRolls = nil, nil
+        end
+
     elseif cmd == "CVOTE" then
         -- A council member's vote (issue #336), to the master looter.
         if AmazingHub.LootCouncil then AmazingHub.LootCouncil:OnVoteMessage(rest, sender) end
@@ -2205,6 +2219,34 @@ end
 ----------------------------------------------------------------------
 -- End rolling and display results
 ----------------------------------------------------------------------
+-- The rolls this client drew for the raiders' buttons (issue #334), as lines for the raid's chat, each at most
+-- ROLLS_LINE_MAX bytes: whoever has no AmazingHub sees every number the winner was picked from, as with /roll.
+function LootMaster.RollLines(sorted)
+    local lines, line = {}, nil
+    for _, r in ipairs(sorted) do
+        if r.drawn and r.roll then
+            local one = string.format("%s %s %d", r.name, r.rollType, r.roll)
+            if line and #line + 2 + #one > ROLLS_LINE_MAX then
+                lines[#lines + 1] = line
+                line = nil
+            end
+            line = line and (line .. ", " .. one) or one
+        end
+    end
+    lines[#lines + 1] = line
+    return lines
+end
+
+-- Says them. Without a click WoW: Forever lets no line into the raid's chat: they wait on the open item for the
+-- award's click (admin, 2026-12-28).
+function LootMaster:SayRolls(lines, byClick)
+    local say = byClick and self.SafeSendChat or self.SafeSendChatAuto
+    for _, line in ipairs(lines) do say(self, string.format(L["[Rolls] %s"], line), "RAID") end
+    if self.activeLoot then
+        self.activeLoot.unsaidRolls = not byClick and #lines > 0 and AmazingHub.Compat.NeedsClick() and lines or nil
+    end
+end
+
 -- `byClick`: the End Rolling button. The roll timer ends it without one, and on WoW: Forever
 -- its winner line then only reaches the loot master (issue #63); the Award click announces.
 function LootMaster:EndRolling(byClick)
@@ -2234,19 +2276,7 @@ function LootMaster:EndRolling(byClick)
     self.activeLoot.sortedResults = sorted
     self.activeLoot.ended = true
 
-    -- The rolls this client drew for the raiders' buttons (issue #334), in one line for the raid's
-    -- chat: whoever has no AmazingHub sees every number the winner was picked from, as with /roll.
-    local drawn = {}
-    for _, r in ipairs(sorted) do
-        if r.drawn and r.roll then
-            drawn[#drawn + 1] = string.format("%s %s %d", r.name, r.rollType, r.roll)
-        end
-    end
-    if #drawn > 0 then
-        local line = table.concat(drawn, ", ")
-        if #line > ROLLS_LINE_MAX then line = line:sub(1, ROLLS_LINE_MAX):gsub(",[^,]*$", "") .. ", ..." end
-        say(self, string.format(L["[Rolls] %s"], line), "RAID")
-    end
+    self:SayRolls(LootMaster.RollLines(sorted), byClick)
 
     -- A rule whose items a council decides (issue #336): with more than one candidate the council
     -- votes, and the raid is told so in place of a winner. One candidate needs no vote.
@@ -2397,6 +2427,9 @@ function LootMaster:AwardLootNow(playerName, silent, free)
     -- the sender is an officer.
     local payload = string.format("AWARD|%s|%d|%d|%s|%s", playerName, itemId, itemQuality, raidName, itemLink)
     self:SafeSendAddon(LootMaster.PREFIX, payload, "RAID")
+
+    -- The rolls the raid could not be told when the time ran out (SayRolls), before who gets the item.
+    if self.activeLoot.unsaidRolls then self:SayRolls(self.activeLoot.unsaidRolls, true) end
 
     -- Announce (skipped when silent=true, e.g. SendToDisenchanter already announced)
     if not silent then
@@ -2883,6 +2916,8 @@ function LootMaster:CancelRolling()
     if self.activeLoot then
         -- A council's vote on it (issue #336) is over too.
         if self.activeLoot.council and AmazingHub.LootCouncil then AmazingHub.LootCouncil:Close("cancel") end
+        -- The raiders' roll windows for it close (admin, 2026-12-28).
+        if self.activeLoot.sid then self:SafeSendAddon(LootMaster.PREFIX, "OVER|" .. self.activeLoot.sid, "RAID") end
         self:SafeSendChat(L["[Loot] Roll cancelled: "] .. self.activeLoot.link, "RAID")
         self.activeLoot.delivered = true
     end
@@ -2981,7 +3016,7 @@ function LootMaster:BuildAnswerControls(f, ask, itemLink, width, foot)
     passBtn:SetScript("OnClick", function()
         if ask.practice then ask.practice("PASS"); LootMaster:Answered(f); return end
         LootMaster:SendAnswer("PASS", 0, "")
-        LootMaster:Answered(f)
+        f:Hide()   -- whoever passed is done with the item (admin, 2026-12-28); Loot > History keeps the rolls
     end)
     buttons[#buttons + 1] = passBtn
     f.answerButtons = buttons
