@@ -1052,6 +1052,8 @@ function LootRule:PriceFor(winner, others, tablePrice, rule, balance)
         price = effect.value or 0
     elseif how == "bid" then
         price = (winner and winner.bid) or 0
+        -- Amazing Hub: given with no bid, the least bid is the price (Features/Loot/LootPack.lua)
+        if rule.pack and not (winner and winner.bid) then price = AmazingHub.LootPack.MinBid(winner and winner.rollType) end
     elseif how == "second" then
         local _, min, step = self:BidRules(rule)
         local own, best = (winner and winner.bid) or 0, nil

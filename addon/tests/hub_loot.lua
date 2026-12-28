@@ -77,9 +77,11 @@ local db = AmazingHub.db
 check(db.settings.modules.lootMaster == true and db.settings.packLoot == 1, "Loot Master switched on once")
 P:Initialize()
 local cfg = db.points.config
-check(cfg.itemCost == 30 and cfg.cap == 90 and cfg.autoAward == true and cfg.bossAward == 10 and cfg.raidAward == 20
+check(cfg.itemCost == 60 and cfg.packV == 2 and cfg.cap == 90 and cfg.autoAward == true and cfg.bossAward == 10 and cfg.raidAward == 20
   and cfg.startingPoints == 30 and cfg.entryCost == 0 and cfg.gpRefIlvl == 0, "the pack's numbers")
 check(cfg.reasons[1].key == "standby" and cfg.reasons[1].value == 10, "the ready-made reason Standby")
+check(LP.Rule().bid and LP.Price() == 60 and LP.OsPrice() == 40, "bids from 60 and 40 (hub_loot_bids.lua)")
+cfg.packBids = 0                       -- the rest of this file: the highest roll wins, at the prices from before 2026-12-28
 cfg.itemCost = 25                      -- an officer changed the price
 db.settings.modules.lootMaster = false -- a player switched Loot Master off
 check(LP.ApplyDefaults(db) == false and cfg.itemCost == 25 and db.settings.modules.lootMaster == false,
@@ -211,8 +213,9 @@ do
   local function K(n) return AmazingHub:GetPlayerKey(n) end
   local main, alt, third, solo = K("Anna Main"), K("Anna Alt"), K("Anna Third"), K("Solo Man")
   local pool = AmazingHub.db.points
+  AmazingHub.Org = { Roster = function() return {} end }   -- no roster: everybody counts as a member
   local function reset(links)
-    pool.config = { startingPoints = 30, cap = 90, itemCost = 30, bossAward = 10, raidAward = 20, raidEndAwards = true }
+    pool.config = { startingPoints = 30, cap = 90, itemCost = 30, packBids = 0, packV = 2, bossAward = 10, raidAward = 20, raidEndAwards = true }
     pool.standings, pool.log, pool.appliedOps, pool.appliedCount, pool.weekly = {}, {}, {}, 0, nil
     AmazingHub.db.altLinks = links or {}
     AmazingHub.db.members = { [main] = { class = "MAGE" }, [alt] = { class = "ROGUE" } }

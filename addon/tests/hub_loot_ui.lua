@@ -11,6 +11,9 @@ local printed = {}
 AmazingHub.Print = function(_, msg) printed[#printed + 1] = msg end
 local LP = dofile(ADDON .. "/Features/Loot/LootPack.lua")
 check(LP and AmazingHub.LootHidden, "LootPack loaded")
+do   -- the highest roll wins, at 30 points: what this file was written for; bids are in hub_loot_bids.lua
+  LP.DEFAULTS.bids, LP.DEFAULTS.itemCost, LP.DEFAULTS.startOutside = 0, 30, 30
+end
 local LS = dofile(ADDON .. "/Features/Loot/LootScreens.lua")
 local LA = dofile(ADDON .. "/Features/Loot/LootAlts.lua")
 

@@ -47,20 +47,20 @@ Officers normally publish the week on **Friday**. You then see your seat, the da
 
 The planner fills the forty first, then the twenties, then the tens. A night marked Want counts more than Can; players who sat out last week are placed first; tanks and healers are kept for the seats only they can fill.
 """),
-    ("loot-rules", "Loot and points", "One system for the whole guild: points with fixed prices.", """
+    ("loot-rules", "Loot and points", "One system for the whole guild: you bid with points.", """
 ## Earning
 
 - **10 points** for every boss kill.
 - **20 points** for a raid night.
-- You start with **30**, the most you can hold is **90**, the lowest is **-30** (guests: 0).
+- You start with **30** (guests with **60**), the most you can hold is **90**, the lowest is **-30** (guests: 0).
 
 Points belong to the player: all your characters share one balance.
 
 ## Spending
 
-Every item has one fixed price: **30 points** for main spec, **20** for off spec.
+You bid for an item: from **60 points** for main spec, from **40** for off spec. Only the winner pays, exactly the bid.
 
-When an item drops you answer main spec, off spec or pass. Main spec goes before off spec; among the same answers the **higher roll** wins. Points decide only between equal rolls.
+When an item drops you bid for main spec or off spec, or pass. Main spec goes before off spec; then the **highest bid** wins. You can raise a bid until the time is up, not take it back.
 
 ## Wishes
 

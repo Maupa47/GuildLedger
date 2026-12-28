@@ -6,7 +6,7 @@ and the loot council vote run in a raid.
 
 **Files, in load order**: the original hub's `WishlistSystem.lua`, `SoftResSystem.lua`, `LootTracker.lua`,
 `LootRule.lua`, `LootMaster.lua`, `LootCouncil.lua`, `Points.lua`, `LootEquity.lua`, `LootWindow.lua`,
-`PointsPanel.lua`, `UI/LootCouncil.lua`; ours `WishImport.lua`, `LootPack.lua`, `LootScreens.lua`, `LootAlts.lua`, `PointsSync.lua`, `PracticeRoll.lua` (the tutorial's pretend roll:
+`PointsPanel.lua`, `UI/LootCouncil.lua`; ours `WishImport.lua`, `LootPack.lua`, `LootScreens.lua`, `LootBids.lua`, `LootAlts.lua`, `PointsSync.lua`, `PracticeRoll.lua` (the tutorial's pretend roll:
 `LootMaster` calls `ask.practice` instead of sending an answer, `Features/Tour/`), `RaidDrops.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): the hub's loot functions (`Core.lua`, `LootRule.lua`,
@@ -33,7 +33,7 @@ stay in the code (decision 5 of 2026-12-01).
 - One rule for everyone: every client's system is "dkp" (a fixed price per item); `LootRule:For` answers the pack's rule
   for the guild and for every raid team, `LootRule:Night` answers nil; wishlists and priority lists never narrow a roll
   (`wishlistOnlyMode` false). Every charge and award goes to the guild's points pool.
-- Prices travel only inside the answers' labels ("MS · 30"): at most 24 bytes (`LP.LABEL_MAX`), no `|` or `;`.
+- Prices travel only inside the answers' labels ("MS · 60", the least bid where bids decide): at most 24 bytes (`LP.LABEL_MAX`), no `|` or `;`.
 - No cost to enter a roll: `entryCost` and `gpRefIlvl` are held at 0, `Points:ChargeEntry` answers `{}`,
   `Points:PriceOf` the fixed price.
 - The numbers officers change (`packOsPct`, `packFloor`, `packFloorOut`, `packAtt`, `packItems`, and since 2026-12-15
@@ -53,7 +53,12 @@ stay in the code (decision 5 of 2026-12-01).
   master looter's own sorted rows, every raider's hub what it heard in the `ROLL` echoes; no new message. Loot >
   History shows them on a click (`LootScreens.ShowRolls`); so does a name under "Won by" on an item's card
   (`ItemCard.ShowDrops` asks `LootScreens.DropsOf`, `DropLine`; 2026-12-20).
-- The winner (admin, 2026-12-20, replaces Loot 2): the answer (main spec first), then the roll, then the points
+- Bids (admin, 2026-12-28; `LootBids.lua`, `LP.Bids`): `LP.Rule` makes both answers bids with their own least one (`min`, 60 and 40), order
+  answer, bid, points, and the winner pays the bid. Open, one step up, a bid stands; `LP.MaxBid` = balance minus the floor. An officers'
+  setting (`packBids`) goes back to the highest roll. `LP.Upgrade` moves a saved price of 30 to 60 once (`packV`).
+- Rolls and bids are in chat at once, by the player's click: `LootBids.RollClick` makes the game's `/roll`, `bidClick` says the bid.
+  The popup's `ANS` is only sent for a roll the master looter did not read.
+- With "the highest roll", the winner (admin, 2026-12-20, replaces Loot 2): the answer (main spec first), then the roll, then the points
   (`LP.Rule` sets `rule.order`). The points also decide who may ask at all (`LP.Floor`, `LP.Refusal`). The loot master's
   client decides: one on 0.11.0 still orders by points.
 - Who is in the guild for the floor (`LP.InGuild`): the roster key first; on Forever, with the surname on one side only,
@@ -66,7 +71,7 @@ stay in the code (decision 5 of 2026-12-01).
   rolls heard afterwards still go into the history (admin, 2026-12-28). Every answer is listed, above 20 in two columns.
   Only a popup with the rule's buttons has the list: a loot master from before, by `/roll`, sends no echoes.
 - A typed `/roll` that counts is echoed like a button's roll (`ProcessSystemRoll`; `ROLL`), so raiders on 0.15.0 see it too.
-- The rolls drawn by the addon go into raid chat as "[Rolls] ..." (`RollLines`, as many lines as needed): at once after End now;
+- The rolls the master looter's addon drew itself (raiders on an older pack) go into raid chat as "[Rolls] ..." (`RollLines`, as many lines as needed): at once after End now;
   after the timer they wait for the Award click (`SayRolls`, `activeLoot.unsaidRolls`), since Forever lets no line into
   the raid's chat without one (admin, 2026-12-28).
 - Everything green or better that drops in a raid is kept on this PC only (`RaidDrops.lua`, `db.raidDrops`, a ring of 1,500;

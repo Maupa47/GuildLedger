@@ -216,6 +216,7 @@ Features\Raids\OrgSteps.lua
 Features\Raids\OrgPanel.lua
 Features\Loot\LootPack.lua
 Features\Loot\LootScreens.lua
+Features\Loot\LootBids.lua
 Features\Loot\LootAlts.lua
 Features\Loot\PointsSync.lua
 Features\Loot\PracticeRoll.lua

@@ -205,6 +205,11 @@ end
 -- Internal helpers — always use the active pool via GetDB()
 local function cfg()       return Points:Pool().config    end
 local function standings()  return Points:Pool().standings end
+-- Amazing Hub: players outside the guild start with their own number (Features/Loot/LootPack.lua)
+local function startOf(config, key)
+    if AmazingHub.LootPack and AmazingHub.LootPack.StartOf then return AmazingHub.LootPack.StartOf(key) end
+    return config and config.startingPoints
+end
 
 -- An entry's own name: the second, sixteen random bits, then who made it (a short hash of the
 -- author's name) and a count that only grows while this client runs. The first two alone, as every
@@ -264,7 +269,7 @@ function Points:Get(key)
     if AmazingHub.Names and AmazingHub.Names.Tidy then AmazingHub.Names.Tidy() end
     if AmazingHub.LootAlts and AmazingHub.LootAlts.OwnerKey then key = AmazingHub.LootAlts.OwnerKey(key) end
     local s = standings()[key]
-    return s and s.current or cfg().startingPoints
+    return s and s.current or startOf(cfg(), key)
 end
 
 -- Sorted standings list: { { key, name, class, current, earned, spent }, ... }
@@ -328,7 +333,7 @@ local function applyEntry(self, e, pool)
     local s = stnd[e.key]
     if not s then
         s = {
-            current = (pool.config and pool.config.startingPoints or 0),
+            current = startOf(pool.config, e.key) or 0,
             earned = 0, spent = 0, name = e.name, class = e.class,
         }
         stnd[e.key] = s
@@ -495,7 +500,7 @@ function Points:Room(key, amount, rk, pool)
     local cap = tonumber(c.cap) or 0
     if cap > 0 and pool.mode ~= "epgp" then
         local s = pool.standings[key]
-        local left = math.max(0, cap - (s and s.current or c.startingPoints or 0))
+        local left = math.max(0, cap - (s and s.current or startOf(c, key) or 0))
         if left < amount then amount, why = left, "cap" end
     end
     return amount, why
@@ -1568,6 +1573,8 @@ local function onSync(self, env)
         if AmazingHub.SyncService:ShouldApply(domain, "standings", env.rev) then
             if d.mode     then pool.mode     = d.mode     end
             if d.config   then pool.config   = d.config   end
+            -- Amazing Hub: a config from an officer on an older pack (Features/Loot/LootPack.lua)
+            if d.config and AmazingHub.LootPack and AmazingHub.LootPack.Upgrade then AmazingHub.LootPack.Upgrade(pool.config) end
             if d.standings then
                 -- Keyed this client's way; one member under two of the sender's keys adds up (#97).
                 local rows = AmazingHub:LocalizeMemberTable(d.standings, function(a, b)

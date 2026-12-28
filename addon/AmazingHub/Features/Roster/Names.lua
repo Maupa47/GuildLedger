@@ -206,7 +206,7 @@ function Names.Typed(typed) return Names.InGroup(typed) or typed end
 function Names.GuestStanding(out)
     if type(out) == "table" and isGuest() then
         local info = AmazingHub.Guest.DB().info[Org.MyKey()]
-        out.points = info and info.pts or (LP and LP.DEFAULTS.startingPoints) or 0
+        out.points = info and info.pts or (LP and LP.Get("startOutside")) or 0
         out.entry = nil
     end
     return out
@@ -217,7 +217,7 @@ function Names.MyPoints()
     local key = Org.MyKey()
     if isGuest() then
         local info = AmazingHub.Guest.DB().info[key]
-        return info and info.pts or (LP and LP.DEFAULTS.startingPoints) or 0
+        return info and info.pts or (LP and LP.Get("startOutside")) or 0
     end
     return P and tonumber(P:Get(key)) or 0
 end

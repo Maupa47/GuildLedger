@@ -29,7 +29,7 @@ function LS.Numbers()
         raid = num(LP.Get("raidAward")), onTime = num(c.onTimeAward), late = num(c.lateAward),
         stayed = num(c.stayedAward), leftEarly = num(c.leftEarlyAward), raidEnd = c.raidEndAwards ~= false,
         start = num(LP.Get("startingPoints")), cap = num(LP.Get("cap")),
-        ms = LP.Price(), os = LP.OsPrice(),
+        ms = LP.Price(), os = LP.OsPrice(), bids = LP.Bids(), startOutside = num(LP.Get("startOutside")),
         floor = LP.Get("floor"), floorOutside = LP.Get("floorOutside"), attendance = num(LP.Get("minAttendancePct")),
         reasons = type(c.reasons) == "table" and c.reasons or {}, special = #LP.Items(),
     }
@@ -53,12 +53,15 @@ function LS.Card(n)
             earn[#earn + 1] = string.format("%s: %d points, given by an officer.", r.name, r.value)
         end
     end
-    earn[#earn + 1] = string.format("Everybody starts with %d points. %s", n.start,
+    earn[#earn + 1] = string.format("%s %s", n.startOutside and n.startOutside ~= n.start
+        and string.format("Members start with %d points, guests with %d.", n.start, n.startOutside)
+        or string.format("Everybody starts with %d points.", n.start),
         n.cap > 0 and string.format("You can hold up to %d.", n.cap) or "There is no limit to how many you can hold.")
     earn[#earn + 1] = "Points belong to the player: all your characters share them (link yours with /amazing myalts; an officer confirms)."
 
     local cost = { "What an item costs",
-        string.format("Main spec: %d points. Off spec: %d points. Only the winner pays.", n.ms, n.os),
+        string.format(n.bids and "Lowest bid for main spec: %d points, for off spec: %d. Only the winner pays, exactly what they bid."
+            or "Main spec: %d points. Off spec: %d points. Only the winner pays.", n.ms, n.os),
         "Main spec means the role you fill in that raid." }
     if type(n.floor) ~= "number" or n.floor <= LS.NO_FLOOR then
         cost[#cost + 1] = "Your points may go below zero."
@@ -80,8 +83,14 @@ function LS.Card(n)
     end
     special[#special + 1] = "An item nobody asks for goes to the guild bank if it can be sold, else it is disenchanted."
 
-    return { { "Who gets an item", "1. Main spec goes before off spec.", "2. Then the higher roll.",
-        "3. On the same roll, whoever has more points." }, cost, earn, special }
+    local who = { "Who gets an item", "1. Main spec goes before off spec.", "2. Then the higher roll.",
+        "3. On the same roll, whoever has more points." }
+    if n.bids then
+        who = { "Who gets an item", "1. Main spec goes before off spec.", "2. Then the highest bid.",
+            "Everybody sees the bids. You can bid higher until the time is up. After a new bid at least 10 seconds are left.",
+            "A bid stands: you cannot take it back." }
+    end
+    return { who, cost, earn, special }
 end
 
 -- "You have 50 points (earned 60, spent 40). Place 3 of 25."
@@ -113,7 +122,7 @@ function LS.Mine()
     local key = Org and Org.MyKey and Org.MyKey() or AmazingHub:GetPlayerKey(AmazingHub.Compat.PlayerName())
     if isGuest() then   -- a guest's points are what an officer last told them
         local info = AmazingHub.Guest.DB().info[key]
-        return LS.MyLine(info and info.pts or LP.DEFAULTS.startingPoints)
+        return LS.MyLine(info and info.pts or LP.Get("startOutside"))
     end
     if not P then return "" end
     local owner = LP.Owner and LP.Owner(key) or key   -- points per player (LootAlts.lua)
@@ -197,6 +206,7 @@ end
 function AmazingHub.LootPackFields(content, y, x)
     y = packField(content, "Off spec pays (%):", "osPercent", y, x, 1, "Share of the cost per item")
     y = packField(content, "Members, below zero:", "floor", y, x, -1, "30 = nobody falls below -30; 1000 = no limit")
+    y = packField(content, "Guests start with:", "startOutside", y, x, 1, "Players outside the guild")
     y = packField(content, "Outsiders, below zero:", "floorOutside", y, x, -1, "The same for players outside the guild")
     return y
 end
@@ -227,6 +237,18 @@ local function drawSettings(content, y, redraw)
     local cfg = LM:LootSettings("")
     y = title(content, "SETTINGS FOR OFFICERS", y)
     y = packField(content, "Attendance for main spec (%):", "minAttendancePct", y, x, 1, "0 = off. Shared with all officers")
+    UI:CreateText(content, "An item goes to:", 12, C.text.r, C.text.g, C.text.b):SetPoint("TOPLEFT", 0, -(y + 4))
+    local how = UI:CreateDropdown(content, 160, 22)
+    how:SetPoint("TOPLEFT", x, -y)
+    how:SetOptions({ { value = 1, text = "The highest bid" }, { value = 0, text = "The highest roll" } })
+    how:SetValue(LP.Get("bids"))
+    how.packKey = "bids"
+    how.onSelect = function(_, v)
+        local ok, why = LP.Set("bids", v)
+        if ok then redraw() else AmazingHub:Print(why) end
+    end
+    hint(content, "Main spec first, either way. Shared with all officers", how)
+    y = y + FIELD
     y = text(content, "The next two are saved on this PC only: every raid lead sets the same.", y + 4, 0, 11, C.textSoft) + 2
 
     local function saved(key)
@@ -432,7 +454,7 @@ function LS.RollLines(entry)
             local answer = LS.ANSWER_NAMES[r.k] or tostring(r.k or "?")
             local won = entry.player and (r.n == entry.player or r.n:match("^[^-]+") == entry.player) and " (won)" or ""
             lines[#lines + 1] = string.format("%s, %s%s%s", r.n, answer,
-                type(r.r) == "number" and (", " .. r.r) or "", won)
+                type(r.b) == "number" and (", bid " .. r.b) or type(r.r) == "number" and (", " .. r.r) or "", won)
         end
     end
     return #lines > 0 and lines or nil
@@ -482,8 +504,10 @@ function LS.ShowRolls(entry)
     end
     local f = rollsFrame
     f.title:SetText(entry.itemName or entry.itemLink or "?")
-    f.sub:SetText(string.format("%d answered. Given to %s. The winner: main spec first, then the higher roll.",
-        #lines, tostring(entry.player or "?")))
+    local bids = false
+    for _, r in ipairs(entry.rolls) do bids = bids or type(r) == "table" and type(r.b) == "number" end
+    f.sub:SetText(string.format("%d answered. Given to %s. The winner: main spec first, then the higher %s.",
+        #lines, tostring(entry.player or "?"), bids and "bid" or "roll"))
     f.body:SetText(table.concat(lines, "\n"))
     local id = type(entry.itemLink) == "string" and tonumber(entry.itemLink:match("item:(%d+)"))
     f.card:SetShown(id ~= nil and AmazingHub.ItemCard ~= nil)
@@ -500,7 +524,7 @@ end
 ----------------------------------------------------------------------
 LS.LIVE_LINES, LS.LIVE_LINE_H = 20, 13   -- lines a column; more answers take a second one (a raid has 40)
 
--- The list's lines (pure): `list` = { { n = name, k = answer key, r = roll or nil } } in order, `labels` = the
+-- The list's lines (pure): `list` = { { n = name, k = answer key, r = roll or nil, b = bid or nil } } in order, `labels` = the
 -- answers' button names by key, `isMe(name)` = the player's own row, shown in green. "1. Ann, main spec, 87". Every
 -- answer is listed (admin, 2026-12-28): above LIVE_LINES in two columns, short, the name last ("1. MS 87, Ann").
 -- Returns the first column's lines and the second's (nil with one column).
@@ -511,7 +535,7 @@ function LS.LiveLines(list, labels, isMe)
     local left, right = {}, two and {} or nil
     for i, r in ipairs(list) do
         local answer = (type(labels) == "table" and labels[r.k]) or tostring(r.k or "?")
-        local roll = type(r.r) == "number" and r.r or nil
+        local roll = type(r.b) == "number" and ("bid " .. r.b) or type(r.r) == "number" and r.r or nil
         local line
         if two then
             line = string.format("%d. %s%s, %s", i, LS.ANSWER_NAMES[r.k] and r.k or answer, roll and (" " .. roll) or "", tostring(r.n))

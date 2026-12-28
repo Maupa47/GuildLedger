@@ -88,3 +88,11 @@ def test_everybody_sees_the_rolls_and_the_calendar_starts_on_monday():
     from test_hub_tour import _whole_hub_with
 
     assert _whole_hub_with("hub_loot_live.lua") == "ok"
+
+
+def test_the_highest_bid_wins_and_the_raids_chat_hears_it_at_once():
+    """Admin, 2026-12-28 (hub_loot_bids.lua): bids from 60 and 40, a click that rolls with the game's own /roll or says
+    the bid in raid chat, guests start with 60."""
+    from test_hub_tour import _whole_hub_with
+
+    assert _whole_hub_with("hub_loot_bids.lua") == "ok"

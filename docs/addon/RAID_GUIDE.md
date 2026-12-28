@@ -20,13 +20,13 @@ Post this in Discord:
 > **3. Be online** before the start, and not in another group. You get an invite.
 >
 > **Loot**
-> • A window pops up for each item: **Main spec** (30 points), **Off spec** (20) or **Pass**.
-> • Main spec goes first, then the higher roll (on the same roll, more points wins). Only the winner pays.
-> • The window lists everybody's answers and rolls as they come in, and stays open after you answer. Pass closes it.
-> • You start with 30 points. Each boss gives 10, each raid night 20. You can hold 90.
-> • Nobody goes below -30: you need at least 0 points to ask for MS, and -10 for OS.
+> • A window pops up for each item: bid for **Main spec** (from 60 points) or **Off spec** (from 40), or **Pass**. No number needed: the button alone bids the lowest that wins.
+> • Main spec goes first, then the highest bid. Only the winner pays, exactly the bid. You can raise a bid, not take it back.
+> • The window lists everybody's bids as they come in (they are in raid chat too), and stays open after yours. Pass closes it.
+> • You start with 30 points (guests: 60). Each boss gives 10, each raid night 20. You can hold 90.
+> • Nobody goes below -30: you need at least 30 points to bid for main spec, and 10 for off spec.
 > • All your characters share your points. Raiding on an alt? Log in once on each character, type `/amazing myalts`, press **Link**, and tell an officer.
-> • Your points and all rules: `/amazing`, **Loot > Rules**. Who asked for an item and what they rolled: **Loot > History**, click the item; or click it in **Loot > Items** and then a name under *Won by*.
+> • Your points and all rules: `/amazing`, **Loot > Rules**. Who asked for an item and what they bid: **Loot > History**, click the item; or click it in **Loot > Items** and then a name under *Won by*.
 
 ## Raid lead and loot master
 
@@ -89,7 +89,7 @@ Only one officer drafts a week: a draft is on that officer's PC until it is publ
 | What | Do |
 |---|---|
 | The loot table does not open | Is the loot method Master Looter, and you are it? Then type `/amazing lm` |
-| The loot table fails altogether | Let people type `/roll`, hand the item out by hand, then Loot > Points: name, reason **Other**, 30 (main) or 20 (off), **Charge** |
+| The loot table fails altogether | Let people type `/roll`, hand the item out by hand, then Loot > Points: name, reason **Other**, 60 (main) or 40 (off), **Charge** |
 | A boss gave no points | Loot > Points > **Award Raid**, once, by one officer |
 | The night gave no 20 points | Account settings: is "Pay the raid-end awards" ticked? Then *Who*, **Other**, 20, **Award** per raider |
 | A raider gets no loot window | Answer for them (After a boss, 3). Later: update the pack; Settings > Modules > Loot Master ticked |
