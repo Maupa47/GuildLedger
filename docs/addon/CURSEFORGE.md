@@ -141,38 +141,52 @@ Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
 ```
 
-## Changelog for the next version (collected until the release)
+## Changelog for 0.16.0
 
 ```
+LOOT: BIDDING (please update before the next raid)
+- You bid with your points now: from 60 for main spec, from 40 for off spec. The highest bid wins, main spec goes
+  before off spec, and only the winner pays, exactly the bid.
+- No number needed: the button alone bids the lowest that wins. A new bid in the last seconds gives everybody
+  at least 10 seconds to answer.
+- Members start with 30 points, players of other guilds with 60.
+- Every bid and roll made in the window shows in raid chat at once, also for players without the addon.
+- The roll window lists what everybody bid or rolled. Pass closes it, and it closes when the loot master cancels.
+- The buttons say Main spec and Off spec instead of MS and OS. Shift + left click on the item links it in chat.
+- Loot master: the new button "Call /roll" shows the item to the whole raid and asks for /roll.
+- Officers: name a raid loot leader for a raid without an officer (Raids > Raid night).
+
 START HERE
-- The long tour is gone. The Now page shows a short list instead: get into a raid, practise a loot roll, wish for
-  an item, connect your Discord. Officers: plan a raid week, run a loot night. A line is ticked when you really did it, and the list disappears when nothing is left.
-- Practise a loot roll with a pretend item: the real window, made-up players, no points.
-- The ? beside the tabs explains the page you are on.
-- The loot popup's buttons say Main spec and Off spec instead of MS and OS.
+- The long tour is gone. The Now page shows a short list instead: get into a raid, practise a bid, wish for
+  an item, connect your Discord. Officers get their own lessons. A line is ticked when it is done.
+- Practise a bid with a pretend item: the real window, made-up players, no points.
+- The button "Help" beside the tabs explains the page you are on. "All lessons" plays any lesson again.
 
 RAID SIGN-UP, STEP BY STEP
 - My sign-up asks one thing at a time: roles, raids, your week, dates that differ, your group, a last look.
 - Want, Can, Backup and No stand side by side, each with what it means. No day is filled in for you.
 - Once you are signed up you see everything on one page: click a date in the calendar to change it, or Change
   beside a line. Your sign-up stays valid; please go through the steps once.
+- Nothing gets lost: closing the window, /reload or logging out saves your changes.
 - Every two days a small window asks whether your next raid days are still right. Change a day right there.
   Never in a fight or an instance. Settings > Chat switches it off. It replaces the question on Thursdays.
 - One sign-up for all your characters: days, dates and raids count for each of them. Per character you choose the
   roles and how much you want to raid on it: First choice, Also good, Only if needed or Not raiding.
   You get one seat a night, whichever character it is. Your characters must be linked; the first page helps.
-- Officers: Propose knows who plays which characters and never plans two of them on one night. Three new numbers
-  in Planning say how much a character's priority counts. All officers who plan should update.
+- Going or Absent in the calendar also answers for your seat in This week, and the other way round.
 - Not signed up and not interested? "I don't raid" on the weekly card stops it.
 
-FEWER TABS
-- Raids: My sign-up and This week (officers: also Planning, Draft, Raid night) are right under Raids now.
-- Calendar has its own tab at the top.
-- Audit and Raid Tools are gone. Officers find Sync under Leadership.
+WISHLISTS AND ITEMS
+- Raids > Wishlists: wish for items of the open raids and see what the others wish for. It is information only.
+- Loot > Items lists the raid items of the open raids and which boss drops them.
 
-LOOT
-- Loot master: the new button "Call /roll" shows the item to the whole raid and asks for /roll.
-- Shift + left click on the item in the loot popup links it in chat. Pointing at it shows its tooltip.
+RAIDS AND TABS
+- Raids are numbered by date: the first raid of the week is raid 1.
+- My sign-up and This week (officers: also Planning, Draft, Raid night) are right under Raids now.
+- Calendar has its own tab at the top. Audit and Raid Tools are gone. Officers find Sync under Leadership.
+- Officers: "Extend" in the draft copies a raid's group to a second night and shows which day suits most.
+- Officers: Propose knows who plays which characters and never plans two of them on one night.
+  All officers who plan or hand out loot must update.
 ```
 
 ## Changelog for 0.15.0

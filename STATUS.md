@@ -27,7 +27,10 @@ bot then holds chat 60 s before posting.
 
 ## Next steps (in order)
 
-0. **0.15.0: link codes without an officer online** (admin, 2026-12-25): released 2026-12-25 (bot, companion,
+0. **0.16.0 is prepared, not released** (version and changelog, `docs/addon/CURSEFORGE.md`): everything "built, not released"
+   below. It waits for the admin's test and go. Order, in one sitting: bot, website (then its loot guide text), tag `v0.16.0`, CurseForge.
+
+0a. **0.15.0: link codes without an officer online** (admin, 2026-12-25): released 2026-12-25 (bot, companion,
    CurseForge); the linking week runs since that morning. Left: round LK
    (`docs/dev/checks/discord.md`). Then **the Discord rework** (admin's go 2026-12-25): the linking week is built (`/setup week`, look-only website) and
    deployed (admin, said 2026-12-25). Round LW (`docs/dev/checks/discord.md`): LW-3 and LW-4 are open. The
