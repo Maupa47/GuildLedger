@@ -85,7 +85,7 @@ def test_the_weeks_message(board):
     [(row, w, news)] = board.plan(5, USUAL, True)
     text = "\n".join(w.messages)
     assert w.action == "create" and news == []
-    assert text.index("Barrow Deeps (10), group 1") < text.index("Hyjal Summit (20), group 1")     # by date
+    assert text.index("Barrow Deeps (10), raid 1") < text.index("Hyjal Summit (20), raid 2")     # by date
     assert f"<t:{when(WEEK, 1, 0, USUAL, TZ)}:F>" in text and f"<t:{when(WEEK, 3, None, USUAL, TZ)}:F>" in text
     assert "Lead: Lea Der" in text and "Tanks (1): Ann Brook" in text and "17 seats open" in text
     assert "No Show" not in text and "-Forever" not in text and "Dot\\_Fay" in text
@@ -109,10 +109,10 @@ def test_published_again_says_what_changed(board):
                 raid(10, 6, [("Hal", "D")], gid=1)], rev=2)
     [(row, w, news)] = board.plan(5, USUAL, True)
     text = "\n".join(news)
-    assert "New raid: Barrow Deeps (10), group 2" in text and "Cancelled: Onyxia's Lair (40), group 1" in text
-    assert f"Hyjal Summit (20), group 1: now <t:{when(WEEK, 3, 22, USUAL, TZ)}:f>" in text
-    assert "Dot: Hyjal Summit (20), group 1" in text and "instead of Barrow Deeps (10), group 1" in text
-    assert "Bob: Barrow Deeps (10), group 1" in text and "Gil: added to" in text and "Cid: no longer in Hyjal" in text
+    assert "New raid: Barrow Deeps (10), raid 3" in text and "Cancelled: Onyxia's Lair (40), raid 3" in text
+    assert f"Hyjal Summit (20), raid 1: now <t:{when(WEEK, 3, 22, USUAL, TZ)}:f>" in text
+    assert "Dot: Hyjal Summit (20), raid 1" in text and "instead of Barrow Deeps (10), raid 2" in text
+    assert "Bob: Barrow Deeps (10), raid 2" in text and "Gil: added to" in text and "Cid: no longer in Hyjal" in text
     assert "Ann" not in text and "Eve" not in text and "Hal" not in text and "Fay" not in text
     board.done(5, row, w, [11])
     publish(a, [], rev=3)                                                    # the week is taken back
@@ -223,5 +223,15 @@ def test_a_plan_as_the_addon_saves_it_reaches_the_post(tmp_path):
     b = Board(a, TZ, now=lambda: raidpost.WEEK_ORIGIN + 1094 * 604800)
     [(row, w, _)] = b.plan(5, USUAL, True)
     text = "\n".join(w.messages)
-    assert "Barrow Deeps (10), group 1" in text and f"<t:{when(1094, 2, 1, USUAL, TZ)}:F>" in text
+    assert "Barrow Deeps (10), raid 1" in text and f"<t:{when(1094, 2, 1, USUAL, TZ)}:F>" in text
     assert "Lead: Offi Cer" in text and "Healers (1): Alia Testwood" in text and "1 seated, 9 seats open" in text
+
+
+def test_one_count_for_the_week_like_the_hub_and_the_website():
+    """Admin, 2026-12-28: the first raid of the week is raid 1, whatever its size; the same rule in all three places."""
+    from guildledger_bot.community.raidpost import numbers
+    raids = [{"id": "10-0", "size": 10, "gid": 0, "night": 5}, {"id": "10-1", "size": 10, "gid": 1, "night": 1, "st": 21},
+             {"id": "20-0", "size": 20, "gid": 0, "night": 1, "st": 21}, {"id": "10-2", "size": 10, "gid": 2, "night": 1, "st": 1},
+             {"id": "10-1-2", "size": 10, "gid": 1, "night": 3, "second": True, "of": "10-1"}]
+    assert numbers(raids, USUAL) == {"20-0": 1, "10-1": 2, "10-2": 3, "10-0": 4, "10-1-2": 2}
+    assert numbers(raids[-1:], USUAL) == {"10-1-2": 1}

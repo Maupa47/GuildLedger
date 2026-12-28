@@ -21,8 +21,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from . import raidpost
 from .common import esc
-from .raidpost import RAIDS, WEEK_ORIGIN, _list, raids_of, short, when
+from .raidpost import RAIDS, WEEK_ORIGIN, _list, raids_of, root_of, short, when
 
 WEEK = 604800
 AHEAD = 8                     # weeks the website's builder reaches
@@ -41,24 +42,6 @@ def loads(text: Any) -> dict:
     except (ValueError, TypeError):
         return {}
     return v if isinstance(v, dict) else {}
-
-
-def root_of(raid: dict) -> str:
-    """The raid a second night belongs to (its first night's id), else the raid's own id."""
-    return raid["of"] if raid.get("second") and isinstance(raid.get("of"), str) else raid["id"]
-
-
-def numbers(week: int, plan: dict, usual: tuple[int, int], tz: dt.tzinfo | None) -> dict[str, int]:
-    """raid id -> its number: one count for the whole week, by date (admin, 2026-12-28). A second night keeps its
-    first night's number."""
-    first: dict[str, tuple] = {}
-    raids = raids_of(plan)
-    for r in raids:
-        k = (when(week, r["night"], r.get("st"), usual, tz), -int(r.get("size") or 0), int(r.get("gid") or 0))
-        root = root_of(r)
-        first[root] = min(first.get(root, k), k)
-    order = {root: n for n, root in enumerate(sorted(first, key=first.__getitem__), 1)}
-    return {r["id"]: order[root_of(r)] for r in raids}
 
 
 @dataclass
@@ -172,7 +155,7 @@ class Weeks:
         """week -> its raid nights by date. A published week without raids has an empty list."""
         out: dict[int, list[Night]] = {}
         for week, plan, answers in self.plans():
-            number = numbers(week, plan, usual, self.tz)
+            number = raidpost.numbers(raids_of(plan), usual)
             rows = out[week] = []
             for r in raids_of(plan):
                 start = when(week, r["night"], r.get("st"), usual, self.tz)

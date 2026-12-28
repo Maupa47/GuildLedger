@@ -82,7 +82,7 @@ A guild window with:
   - *This week*: your raids (night, start time (3 hours, from 20:00 unless the raid says otherwise), lead, your role). Click **I'll be there** or
     **Can't make it** (the raid lead then puts a backup in). Where you are a backup and why you got no raid.
   - Officers: *Planning* (the sign-ups in numbers, **Edit** and **Remove** beside each one, nights against roles, settings (also how much First choice, Also good and Only if needed count), approve raid leads), *Draft*
-    (**Propose**, change seats by hand, **Add a raid ...** for another group or a second night, *keep this raid as it is* to keep a raid whole while the rest is proposed again,
+    (**Propose**, change seats by hand, **Add a raid ...** for another group, **Extend** for a second night with the same one, *keep this raid as it is* to keep a raid whole while the rest is proposed again,
     **Publish**: one calendar event per raid; the dialog names who a change moves), *Raid night* (**Start raid**
     invites the seated raiders step by step, who is missing, who runs no raid addon, **Close the night** counts who came;
     its *Loot* page has the loot table, your group's points and what dropped tonight).

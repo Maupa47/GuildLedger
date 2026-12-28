@@ -73,6 +73,7 @@ dofile(ADDON .. "/Features/Raids/OrgPool.lua")
 dofile(ADDON .. "/Features/Raids/OrgPlan.lua")
 dofile(ADDON .. "/Features/Raids/OrgRecord.lua")
 dofile(ADDON .. "/Features/Raids/OrgEdit.lua")
+dofile(ADDON .. "/Features/Raids/OrgSecond.lua")
 dofile(ADDON .. "/Features/Raids/OrgDraft.lua")
 local leaderOrAssist = false
 AmazingHub.Compat.IsLeaderOrAssist = function() return leaderOrAssist end
@@ -262,7 +263,7 @@ check(p1.data.v.raids[1].lock == nil, "a kept mark does not travel")
 check(p1.act == "plan" and p1.data.v.raids[1].seats[1].pin == nil and p1.data.v.ev[draft.raids[1].id] == "E1", "the plan travels with the event id, no pins")
 check(Plan.DB().drafts[WEEK] == nil, "the draft is gone after publishing")
 local ev = events.E1
-check(ev.title == "Barrow Deeps \194\183 group 1" and ev.size == 10 and ev.kind == "RAID", "event title and size")
+check(ev.title == "Barrow Deeps \194\183 raid 1" and ev.size == 10 and ev.kind == "RAID", "event title and size")
 -- the note: what a member on pack 0.8.0 reads
 check(#ev.note <= 500 and ev.note:find("^Lead: Lead One%. Tanks: Lead One, Tank Two%. Healers: Heal One, Heal Two%. Damage: ")
   and ev.note:find("Answers and changes: Raids > This week%.$"), "the note: " .. ev.note)
@@ -511,10 +512,49 @@ do
   check(#ch.moved == 2 and #ch.out == 1 and #ch.new == 1, "two moved, one out, one new: " .. #ch.moved .. "/" .. #ch.out .. "/" .. #ch.new)
   check(ch.out[1].key == K("B") and ch.new[1].key == K("E"), "out B, new E")
   local text = Plan.ChangesText(ch)
-  check(text:find("C: Wed 10 group 1 %(damage%) %-> Thu 10 group 2 %(damage%)") and text:find("D: Thu 10 group 2 %(healer%) %-> Thu 10 group 2 %(damage%)")
+  check(text:find("C: Wed 10 raid 1 %(damage%) %-> Thu 10 raid 2 %(damage%)") and text:find("D: Thu 10 raid 2 %(healer%) %-> Thu 10 raid 2 %(damage%)")
     and text:find("No longer seated %(1%): B") and text:find("Newly seated %(1%): E") and text:find("Raid News card"), "the dialog text: " .. text)
   check(Plan.ChangesText(Plan.Changes(old, Plan.Copy(old))) == "", "no change, no lines")
   check(next(Plan.Changes(nil, new).moved) == nil, "a first publish lists nobody")
+end
+-- The number shown (admin, 2026-12-28): one count for the whole week, by date and start; a second night keeps its first
+-- night's; ids and gids stay.
+do
+  local cfg = Org.Cfg()
+  local a = { id = "10-0", size = 10, gid = 0, night = 5, seats = {} }
+  local b = { id = "10-1", size = 10, gid = 1, night = 1, st = 21, seats = {} }
+  local c = { id = "20-0", size = 20, gid = 0, night = 1, st = 21, seats = {} }
+  local d = { id = "10-2", size = 10, gid = 2, night = 1, st = 1, seats = {} }     -- 01:00 is still that raid night
+  local e = { id = "10-1-2", size = 10, gid = 1, night = 3, second = true, of = "10-1", seats = {} }
+  local plan = { raids = { a, b, c, d, e } }
+  local n = Plan.Numbers(plan)
+  check(n["20-0"] == 1 and n["10-1"] == 2 and n["10-2"] == 3 and n["10-0"] == 4 and n["10-1-2"] == 2, "by date, start, size")
+  check(Plan.Title(b, plan) == "Barrow Deeps \194\183 raid 2" and Plan.Title(e, plan) == "Barrow Deeps \194\183 raid 2, second night", "the titles")
+  check(a.gid == 0 and a.id == "10-0", "gid and id as before")
+  Plan.SortRaids(plan.raids)
+  check(plan.raids[1] == c and plan.raids[2] == b and plan.raids[3] == d and plan.raids[5] == a, "listed in the same order")
+  check(Plan.Numbers({ raids = { e } })["10-1-2"] == 1, "a second night alone counts itself")
+end
+
+-- The same group on another day (admin, 2026-12-28, OrgSecond.lua): the days by how many can, and the pair of days that
+-- suits most when the first night may still move.
+do
+  local Second = AmazingHub.OrgSecond
+  local function p(id, avail, player) return { id = id, player = player or id, avail = avail } end
+  local pool = { p("A", "WNWWNNN"), p("B", "WNCWNNN"), p("C", "WWNWNNN"), p("D", "NNWWNNN"), p("Dalt", "WWWWNNN", "D") }
+  local raid = { id = "x", size = 10, gid = 0, night = 1, seats = { { k = "A", r = "T" }, { k = "B", r = "H" }, { k = "C", r = "D" }, { k = "D", r = "D" } } }
+  local plan = { raids = { raid, { id = "y", size = 10, gid = 1, night = 4, seats = { { k = "Dalt", r = "D" } } } } }
+  local list, pair = Second.Nights(plan, raid, pool, true)
+  check(list[1].night == 3 and list[1].free == 3 and list[2].night == 4 and list[2].free == 3 and #list == 6, "D is busy on Saturday with the alt")
+  check(pair == nil, "no better pair than now: 3 can on Wed and Sat")
+  raid.night = 2
+  list, pair = Second.Nights(plan, raid, pool, true)
+  check(pair and pair.first == 1 and pair.night == 4 and pair.free == 3 and pair.of == 4, "Thursday suits one: Wed and Sat suit three")
+  check(select(2, Second.Nights(plan, raid, pool, false)) == nil, "a published raid keeps its day")
+  local opts = Second.Options(plan, raid, pool, true, function(n) return "day" .. n end)
+  check(opts[1].value == "pair:1:4" and opts[1].text == "Move it to day1, second night day4: 3 of 4 can on both" and opts[2].text == "day3: 3 of 4 can come", "the list: " .. opts[1].text)
+  table.insert(plan.raids, { id = "x-2", second = true, of = "x", night = 3, seats = {} })
+  check(Second.Options(plan, raid, pool, true, tostring) == nil, "one second night only")
 end
 -- Raid hours (admin, 2026-12-15): the window goes where most members can come; without hours, the guild's time.
 do
@@ -623,8 +663,8 @@ do
   local r2, left = Plan.AddRaid(d, { size = 10, night = 2 }, pool, cfg, leads)
   check(r2 and r2.gid == 1 and r2.id == Plan.RaidId(WEEK, 10, 1) and r2.lock and r2.hand and #r2.seats == 0 and left == 0, "an empty group 2")
   local also
-  for _, e in ipairs(Plan.Choices(d, r2, pool, cfg, "T")) do if e.name == "Aa One" then also = e.also; check(Plan.ChoiceText(e):find("already in group 1$"), "said in the list") end end
-  check(also == "group 1", "a player of group 1 may be put in")
+  for _, e in ipairs(Plan.Choices(d, r2, pool, cfg, "T")) do if e.name == "Aa One" then also = e.also; check(Plan.ChoiceText(e):find("already in raid 1$"), "said in the list") end end
+  check(also == "raid 1", "a player of group 1 may be put in")
   check(Plan.Add(d, r2.id, K("Aa One"), "T", leads), "put in")
   local p = Plan.Check(d, pool, cfg, leads)
   check(not table.concat(p[r2.id], "|"):find("in two 10s") and not table.concat(p[id], "|"):find("in two 10s"), "no rule broken by that")

@@ -16,9 +16,9 @@ from discord import app_commands  # noqa: E402
 from guildledger_bot.community import raidmessages, raidrooms, raidrooms_ui  # noqa: E402
 from guildledger_bot.community.link import Links  # noqa: E402
 from guildledger_bot.community.raidmessages import Book, press  # noqa: E402
-from guildledger_bot.community.raidpost import when  # noqa: E402
+from guildledger_bot.community.raidpost import numbers, raids_of, when  # noqa: E402
 from guildledger_bot.community.raidrooms import Rooms  # noqa: E402
-from guildledger_bot.community.raidweeks import Weeks, numbers  # noqa: E402
+from guildledger_bot.community.raidweeks import Weeks  # noqa: E402
 from guildledger_bot.community.settings import Settings  # noqa: E402
 from guildledger_bot.store import Archive  # noqa: E402
 from test_raidpost import NOW, TZ, USUAL, WEEK, raid  # noqa: E402
@@ -256,7 +256,7 @@ END = START + 3 * 3600
 def test_one_count_for_the_week_by_date():
     second = raid(20, 5, [], id=f"{ROOT}-2", second=True, of=ROOT)
     plan = {"raids": [raid(10, 6, []), raid(20, 3, []), second, raid(10, 4, [], gid=1), raid(40, 3, [])]}
-    assert numbers(WEEK, plan, USUAL, TZ) == {f"{WEEK}-40-0": 1, ROOT: 2, f"{ROOT}-2": 2, f"{WEEK}-10-1": 3, f"{WEEK}-10-0": 4}
+    assert numbers(raids_of(plan), USUAL) == {f"{WEEK}-40-0": 1, ROOT: 2, f"{ROOT}-2": 2, f"{WEEK}-10-1": 3, f"{WEEK}-10-0": 4}
 
 
 def test_the_newer_plan_and_the_newer_answer_count(w):

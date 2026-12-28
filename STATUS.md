@@ -37,7 +37,8 @@ bot then holds chat 60 s before posting.
    close it, calendar and This week together, Save under the answers and on closing. Rounds RO (`docs/dev/checks/loot.md`) and SV (`raids.md`).
 
    **New features of the admin's list** (2026-12-28, not released): every roll and bid in raid chat at once, bidding from 60 and 40, guests
-   start with 60 (round BI, `docs/dev/checks/loot.md`). The website's loot guide in its database keeps the old text: edit it once after the deploy.
+   start with 60 (round BI, `docs/dev/checks/loot.md`). The website's loot guide in its database keeps the old text: edit it once after the deploy. Raids
+   numbered by date over the whole week (hub, bot, website: deploy and release together), "Extend" for a second night (round EX, `raids.md`).
 
    **Item database** (2026-12-26): game build 1.60.1.71619, raid items and boss drops of the open raids; goes out with the
    next pack, bot and website deploy. Our raids' own drops are in

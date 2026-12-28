@@ -100,6 +100,7 @@ dofile(ADDON .. "/Features/Raids/OrgFix.lua")
 dofile(ADDON .. "/Features/Raids/OrgPool.lua")
 dofile(ADDON .. "/Features/Raids/OrgPlan.lua")
 dofile(ADDON .. "/Features/Raids/OrgEdit.lua")
+dofile(ADDON .. "/Features/Raids/OrgSecond.lua")
 dofile(ADDON .. "/Features/Raids/OrgPlanning.lua")
 dofile(ADDON .. "/Features/Raids/OrgDraft.lua")
 dofile(ADDON .. "/Features/Raids/OrgWeek.lua")
@@ -451,7 +452,7 @@ find("Draft").scripts.OnClick()
 check(findText("^No draft for this week%. 10 raiders in the pool%. Propose makes one%.$"), "no draft yet")
 find("Propose").scripts.OnClick()
 check(findText("^Draft %(only you see it%): 1 raids, 10 seats, 0 rule problems%.$"), "a draft of one raid: " .. tostring((findText("^Draft") or {}).text))
-check(findText("^Barrow Deeps .- group 1$"), "the raid card")
+check(findText("^Barrow Deeps .- raid 1$"), "the raid card")
 local seat
 for _, o in ipairs(all) do if rawget(o, "placeholder") and tostring(o.placeholder):find("Dps N1") then seat = o end end
 check(seat and seat.options and #seat.options >= 2, "a seat is a menu")
@@ -472,6 +473,19 @@ do
   check(dd("+ damage").options[1].value == "Tank Two-Realm" and dd("+ tank").options[1].text == "Tank Two (Want), also damage", "taken out: in both lists")
   dd("Dps N1").onSelect(dd("Dps N1"), "by:TTank Two-Realm")
   check(dd("T  Tank Two") and not dd("Dps N1"), "replaced in one step")
+  -- the same group on another day, from the raid's own card (admin, 2026-12-28)
+  do
+    local ext = dd("Extend: add a second")
+    check(ext and ext.options[1].text:find("of 9 can come", 1, true), "the days with how many can: " .. tostring(ext and ext.options[1].text))
+    local later
+    for _, o in ipairs(ext.options) do if o.value:find("^second:") then later = later or o end end
+    ext.onSelect(ext, later.value)
+    local draft = Plan.DB().drafts[W]
+    check(#draft.raids == 2 and draft.raids[2].second and findText("raid 1, second night on "), "copied, and said so")
+    check(not dd("Extend: add a second"), "one second night per raid")
+    Plan.DropRaid(draft, draft.raids[2].id, {})
+    find("Draft").scripts.OnClick()
+  end
   -- a second night
   local what, night
   for _, o in ipairs(all) do

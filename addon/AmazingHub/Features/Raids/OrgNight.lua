@@ -334,8 +334,8 @@ function AmazingHub:CreateOrgNight(frame)
                 if day >= today - 1 then
                     any = true
                     local _, m, d = Org.CivilFromDays(day)
-                    local title = string.format("%s, %s %02d.%02d%s%s", Plan.RaidTitle(raid), Org.WeekdayName(day), d, m,
-                        raid.second and " (second night)" or "", day == today and " \194\183 tonight" or "")
+                    local title = string.format("%s, %s %02d.%02d%s", Plan.RaidTitle(raid), Org.WeekdayName(day), d, m,
+                        day == today and " \194\183 tonight" or "")
                     y = y + line(title, LEFT, y, 740, day == today and GOLD or WHITE, 13) + 2
                     y = y + line("Lead: " .. (raid.lead and short(raid.lead) or "none") .. ". "
                         .. Plan.TimeLabel(cfg, raid) .. "." .. (raid.xt and string.format(" Could run %d hour%s longer", raid.xt,

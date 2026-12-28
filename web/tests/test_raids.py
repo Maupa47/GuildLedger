@@ -254,3 +254,14 @@ def test_who_switched_a_kind_of_notice_off_gets_none(site):
     site.db.notify(site.uid("member"), "seat", "x")
     site.db.notify(site.uid("member"), "roster", "y")
     assert [n["kind"] for n in site.bell("member") if n["title"] in ("x", "y")] == ["roster"]
+
+
+def test_one_count_for_the_week_like_the_hub_and_the_bot():
+    """Admin, 2026-12-28: the first raid of the week is raid 1, whatever its size; the same rule in all three places."""
+    from amazing_web.raidweek import numbers, title
+    raids = [{"id": "10-0", "size": 10, "gid": 0, "night": 5}, {"id": "10-1", "size": 10, "gid": 1, "night": 1, "st": 21},
+             {"id": "20-0", "size": 20, "gid": 0, "night": 1, "st": 21}, {"id": "10-2", "size": 10, "gid": 2, "night": 1, "st": 1},
+             {"id": "10-1-2", "size": 10, "gid": 1, "night": 3, "second": True, "of": "10-1"}]
+    nos = numbers(raids, (20, 0))
+    assert nos == {"20-0": 1, "10-1": 2, "10-2": 3, "10-0": 4, "10-1-2": 2}
+    assert title(raids[4], nos).endswith("raid 2, second night")

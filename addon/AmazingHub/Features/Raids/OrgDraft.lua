@@ -297,7 +297,7 @@ function AmazingHub:CreateOrgDraft(frame)
             end
             if raid then
                 note = string.format("Added: %s on %s. Fill it with + tank, + healer and + damage.",
-                    Plan.Title(raid), dateLabel(Org.WeekFirstDay(week) + raid.night - 1))
+                    Plan.Title(raid, draft), dateLabel(Org.WeekFirstDay(week) + raid.night - 1))
                 if left > 0 then note = note .. string.format(" %d of the first night cannot come that day.", left) end
                 addWhat:SetValue(nil); addNight:SetValue(nil)
             else
@@ -361,10 +361,10 @@ function AmazingHub:CreateOrgDraft(frame)
             local col, rowTop, rowH = 0, yy, 0
             local byId = {}
             for _, p in ipairs(built.all) do byId[p.id] = p end
-            if draft then Plan.SetWindows(draft, byId, cfg) end   -- hand edits change who can come when
+            if draft then Plan.SetWindows(draft, byId, cfg); Plan.SortRaids(draft.raids) end   -- hand edits change who can come when
             for _, raid in ipairs(plan.raids) do
                 local x, cy = LEFT + col * (CARD_W + 8), rowTop
-                aText(Plan.Title(raid), x, cy, CARD_W, 1, 0.82, 0, 12)
+                aText(Plan.Title(raid, plan), x, cy, CARD_W, 1, 0.82, 0, 12)
                 cy = cy + 18
                 if draft then
                     local nightOpts = {}
@@ -399,6 +399,17 @@ function AmazingHub:CreateOrgDraft(frame)
                 if styles then
                     aText("Like to raid: " .. styles, x, cy, CARD_W, colour("label", 0.7, 0.7, 0.7))
                     cy = cy + 16
+                end
+                -- the same group once more on another day (admin, 2026-12-28; OrgSecond.lua)
+                local function dayText(d) return dateLabel(Org.WeekFirstDay(week) + d - 1) end
+                local later = AmazingHub.OrgSecond.Options(plan, raid, built.all, draft ~= nil and not Plan.RaidOf(pub or { raids = {} }, raid.id), dayText)
+                if later then
+                    local dd = aDropdown("Extend: add a second night ...", x, cy, CARD_W - 8, later, function(v)
+                        note = AmazingHub.OrgSecond.Pick(week, raid.id, v, built.all, cfg, leads, dayText)
+                        save()
+                    end)
+                    dd.listWidth = LIST_W
+                    cy = cy + 22
                 end
                 local free = draft and Plan.Choices(plan, raid, built.all, cfg) or {}
                 local order = { T = 1, H = 2, D = 3 }
@@ -435,16 +446,16 @@ function AmazingHub:CreateOrgDraft(frame)
                         for _, other in ipairs(plan.raids) do
                             if other.id ~= raid.id and other.size == raid.size then
                                 swaps[#swaps + 1] = { value = "move:" .. other.id,
-                                    text = string.format("   Move to group %d%s", other.gid + 1, other.second and ", second night" or "") }
+                                    text = "   Move to " .. Plan.Label(other, plan) }
                                 for _, o2 in ipairs(other.seats) do
                                     if o2.r == s.r then
                                         swaps[#swaps + 1] = { value = "swap:" .. other.id .. "|" .. o2.k,
-                                            text = string.format("   Swap with %s (group %d)", Plan.short(o2.k), other.gid + 1) }
+                                            text = string.format("   Swap with %s (%s)", Plan.short(o2.k), Plan.Label(other, plan)) }
                                     end
                                 end
                             end
                         end
-                        if #swaps > 0 then opts[#opts + 1] = { value = "-swap", disabled = true, text = "Other groups:" } end
+                        if #swaps > 0 then opts[#opts + 1] = { value = "-swap", disabled = true, text = "Other raids:" } end
                         for _, o in ipairs(swaps) do opts[#opts + 1] = o end
                         local dd = aDropdown(label, x, cy, CARD_W - 8, opts, function(v)
                             if v:find("^by:") then Plan.Replace(draft, raid.id, s.k, v:sub(5), v:sub(4, 4), leads)

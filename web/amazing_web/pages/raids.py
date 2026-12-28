@@ -7,7 +7,7 @@ import json
 
 from .. import alts, catalog, planner
 from ..core import GUEST, LEAD, OFFICER, VERIFIED, Ctx, loads, local, now, page
-from ..raidweek import DAYS, MAX_DATES, RAIDS, clean_rec, first_day, mkey, raids_of, seats_of, short, title, week_of
+from ..raidweek import DAYS, MAX_DATES, RAIDS, clean_rec, first_day, mkey, numbers, raids_of, seats_of, short, title, week_of
 from .common import my_keys, signup_state, usual, week_view
 
 SIGNUP_WEEKS = 6      # the calendar of the sign-up, as in the hub
@@ -43,7 +43,7 @@ def answer(c: Ctx):
         r = next(r for r in raids_of(p["plan"]) if r["id"] == raid)
         lead_uid = c.guild.uid_by_member.get(c.guild.owner(mkey(r.get("lead")))) if r.get("lead") else None
         if lead_uid:
-            c.db.notify(lead_uid, "seat", f"{c.name} can't make it", title(r), f"/raids?week={week}")
+            c.db.notify(lead_uid, "seat", f"{c.name} can't make it", title(r, numbers(raids_of(p["plan"]), usual(c))), f"/raids?week={week}")
     back = local(c.f("back"), "/raids")
     return c.redirect(back, "Thanks, the raid lead sees your answer." if a == "yes" else "Noted. Your raid lead is told.")
 

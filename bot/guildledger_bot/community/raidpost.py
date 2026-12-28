@@ -60,9 +60,28 @@ def short(key: Any) -> str:
     return str(key or "?").split("-", 1)[0]
 
 
-def title(raid: dict) -> str:
+def root_of(raid: dict) -> str:
+    """The raid a second night belongs to (its own id for any other raid)."""
+    return (raid.get("of") or str(raid["id"]).removesuffix("-2")) if raid.get("second") else raid["id"]
+
+
+def numbers(raids: list[dict], usual: tuple[int, int]) -> dict[str, int]:
+    """{raid id: the number shown} as the hub counts (OrgPlan.lua, Plan.Numbers; admin, 2026-12-28): one count for the
+    whole week by start, the bigger raid first at the same time; a second night shares its first night's number."""
+    def key(r):
+        st = r.get("st")
+        hour = st if isinstance(st, int) and not isinstance(st, bool) and 0 <= st <= 23 else usual[0]
+        return (r["night"] * 24 + hour + (24 if hour < DAY_START <= usual[0] else 0),
+                -int(r.get("size") or 0), int(r.get("gid") or 0), str(r["id"]))
+    first: dict[str, int] = {}
+    for r in sorted(raids, key=key):
+        first.setdefault(root_of(r), len(first) + 1)
+    return {r["id"]: first[root_of(r)] for r in raids}
+
+
+def title(raid: dict, nos: dict[str, int]) -> str:
     size = raid.get("size")
-    return (f"{RAIDS.get(size, size)} ({size}), group {int(raid.get('gid') or 0) + 1}"
+    return (f"{RAIDS.get(size, size)} ({size}), raid {nos.get(raid['id'], 1)}"
             + (", second night" if raid.get("second") else ""))
 
 
@@ -94,6 +113,7 @@ class Board:
         if row["at"]:
             head += f"\nPublished <t:{int(row['at'])}:R>" + (f" by {esc(short(row['by']))}" if row["by"] else "")
         lines: list[str] = []
+        nos = numbers(raids, usual)
         for r in raids:
             said = answers.get(r["id"]) if isinstance(answers, dict) else None
             said = said if isinstance(said, dict) else {}
@@ -101,7 +121,7 @@ class Board:
             seats = [s for s in _list(r.get("seats")) if isinstance(s, dict) and s.get("k")
                      and not (isinstance(said.get(s["k"]), dict) and said[s["k"]].get("a") == "no")]
             t = when(row["week"], r["night"], r.get("st"), usual, self.tz)
-            lines.append(f"\n**{esc(title(r))}**: <t:{t}:F>")
+            lines.append(f"\n**{esc(title(r, nos))}**: <t:{t}:F>")
             lines.append(f"Lead: {esc(short(r['lead'])) if r.get('lead') else 'none'}")
             for role, name in ROLES if names else ():
                 who = sorted(short(s["k"]) for s in seats if s.get("r") == role)
@@ -125,9 +145,10 @@ class Board:
         begun = {r["id"] for p in (old, new) for r in raids_of(p) if start(r) <= self.now()}
         a = {i: r for i, r in coming(old).items() if i not in begun}
         b = {i: r for i, r in coming(new).items() if i not in begun}
-        out = [f"New raid: {esc(title(b[i]))}, <t:{start(b[i])}:f>" for i in b if i not in a]
-        out += [f"Cancelled: {esc(title(a[i]))}, <t:{start(a[i])}:f>" for i in a if i not in b]
-        out += [f"{esc(title(b[i]))}: now <t:{start(b[i])}:f> (was <t:{start(a[i])}:f>)"
+        na, nb = numbers(raids_of(old), usual), numbers(raids_of(new), usual)
+        out = [f"New raid: {esc(title(b[i], nb))}, <t:{start(b[i])}:f>" for i in b if i not in a]
+        out += [f"Cancelled: {esc(title(a[i], na))}, <t:{start(a[i])}:f>" for i in a if i not in b]
+        out += [f"{esc(title(b[i], nb))}: now <t:{start(b[i])}:f> (was <t:{start(a[i])}:f>)"
                 for i in b if i in a and start(a[i]) != start(b[i])]
         if not names:
             return out
@@ -140,16 +161,16 @@ class Board:
             return by
         was, now = seats(a), seats(b)
 
-        def named(ids, raids):
-            return " and ".join(f"{esc(title(raids[i]))} (<t:{start(raids[i])}:D>)" for i in sorted(ids))
+        def named(ids, raids, nos):
+            return " and ".join(f"{esc(title(raids[i], nos))} (<t:{start(raids[i])}:D>)" for i in sorted(ids))
         for k in sorted(set(was) | set(now)):
             gone, come = was.get(k, set()) - now.get(k, set()), now.get(k, set()) - was.get(k, set())
             if gone and come:
-                out.append(f"{esc(short(k))}: {named(come, b)} instead of {named(gone, a)}")
+                out.append(f"{esc(short(k))}: {named(come, b, nb)} instead of {named(gone, a, na)}")
             elif come - (set(b) - set(a)):
-                out.append(f"{esc(short(k))}: added to {named(come, b)}")
+                out.append(f"{esc(short(k))}: added to {named(come, b, nb)}")
             elif gone - (set(a) - set(b)):
-                out.append(f"{esc(short(k))}: no longer in {named(gone, a)}")
+                out.append(f"{esc(short(k))}: no longer in {named(gone, a, na)}")
         return out
 
     # ------------------------------------------------------------------ what to write

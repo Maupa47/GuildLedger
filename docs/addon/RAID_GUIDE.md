@@ -75,7 +75,8 @@ A raid week starts on Wednesday. Normally the next week is published on Friday e
    seat before anybody gets a second one; a character marked "only if needed" is used when the seat would stay empty.
 2. **Draft**: the same week, **Propose**. Change what you like: click a seat to take somebody out, pin them, let them play
    their other role, or pick who takes the seat under **Replace with**; **+ tank**, **+ healer**, **+ damage** put somebody in; the menu for the night.
-   **Add a raid ...** makes another group or a second night: pick it and the night, **Add**, then fill it. Red lines name broken rules. Tick **keep this raid as it
+   **Extend: add a second night ...** on a raid copies its group to another day; the list shows how many of them can come on each day.
+   **Add a raid ...** makes another group: pick it and the night, **Add**, then fill it. Raids are numbered by date: the first of the week is raid 1. Red lines name broken rules. Tick **keep this raid as it
    is** on a raid you like, then **Propose again**: that raid keeps its night and its members, the rest is planned anew.
 3. **Publish**. When you change a published week, the dialog first lists who is moved, no longer seated or newly
    seated; they see it on their Raid News card. Each raid appears in the calendar and in *This week* of the players seated in it; nobody else sees it. Officers see the whole plan in *This week*.

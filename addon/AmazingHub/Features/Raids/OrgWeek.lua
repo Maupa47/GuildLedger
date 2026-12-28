@@ -37,10 +37,7 @@ local function timeLabel(cfg, raid, bare)
 end
 Plan.TimeLabel = timeLabel
 
-local function raidTitle(raid)
-    return string.format("%s \194\183 group %d%s", Plan.raidName(raid.size), raid.gid + 1,
-        raid.second and ", second night" or "")
-end
+local raidTitle = Plan.Title
 Plan.RaidTitle = raidTitle
 
 function AmazingHub:CreateOrgWeek(frame)

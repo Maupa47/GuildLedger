@@ -38,14 +38,17 @@
         + (ck.best_fit > ck.fit ? `<button class="btn sm" type="button" data-b="best" data-id="${esc(r.id)}">Start ${hh(ck.best)} (${ck.best_fit} can)</button>` : "");
     }
     function draw() {
-      const order = [...plan.raids].sort((a, b) => (starts[a.id] || 0) - (starts[b.id] || 0) || b.size - a.size);
+      const order = [...plan.raids].sort((a, b) => (starts[a.id] || 0) - (starts[b.id] || 0) || b.size - a.size || a.gid - b.gid);
+      // one count for the whole week by date; a second night shares its first night's number (raidweek.py, numbers)
+      const no = {}, group = {}, root = r => r.second ? r.of || r.id.replace(/-2$/, "") : r.id;
+      order.forEach(r => { no[r.id] = group[root(r)] = group[root(r)] || Object.keys(group).length + 1; });
       el("board").innerHTML = order.map(r => {
         const ck = check.raids[r.id] || { count: { T: 0, H: 0, D: 0 }, total: 0, open: r.size, need: { T: 0, H: 0 } };
         const bad = check.issues.filter(i => i.raid === r.id);
         const zone = role => `<div class="b-role"><div class="lbl">${ROLES[role]} <b>${ck.count[role]}</b>${ck.need[role] ? "/" + ck.need[role] : ""}</div>
           <div class="b-zone" data-zone="${esc(r.id)}" data-role="${role}">${r.seats.filter(s => s.r === role).map(s => chip(cand[mkey(s.k)], s.k, r.id, r.night, r.lead && mkey(r.lead) === mkey(s.k))).join("")}</div></div>`;
         return `<section class="card b-raid${bad.some(i => i.level === "bad") ? " bad" : ""}" data-raid="${esc(r.id)}">
-          <div class="card-head"><h2>${esc(D.raidNames[r.size] || "Raid")} <small class="soft">${r.size} · group ${r.gid + 1}</small></h2>
+          <div class="card-head"><h2>${esc(D.raidNames[r.size] || "Raid")} <small class="soft">${r.size} · raid ${no[r.id]}${r.second ? ", second night" : ""}</small></h2>
             <button class="icon-btn" type="button" data-b="remove" data-id="${esc(r.id)}" title="Remove this raid"><svg class="i s"><use href="/static/img/icons.svg#trash"/></svg></button></div>
           <div class="row"><select data-b="night" data-id="${esc(r.id)}" aria-label="Night">${D.days.map(d => `<option value="${d.n}"${d.n === r.night ? " selected" : ""}>${d.name} ${d.date}</option>`).join("")}</select>
             <select data-b="hour" data-id="${esc(r.id)}" aria-label="Start" style="width:auto"><option value="">${String(D.usual).padStart(2, "0")}:00 (usual)</option>${[...Array(24).keys()].map(h => `<option value="${h}"${r.st === h ? " selected" : ""}>${String(h).padStart(2, "0")}:00</option>`).join("")}</select></div>
