@@ -234,6 +234,27 @@ def builder_discard(c: Ctx):
     return c.json({"ok": True})
 
 
+@page("/raids/picture", level=OFFICER)
+def picture(c: Ctx):
+    """The published week as one picture for Discord (admin, 2026-12-28); static/js/picture.js draws it. Who said no is not on it."""
+    wk, week = week_of(), _week(c)
+    first = first_day(week, c.cfg.tz)
+    last = first + dt.timedelta(days=6)
+    out = []
+    for r in (week_view(c, week) or {}).get("raids", []):
+        at = dt.datetime.fromtimestamp(r["start"], c.cfg.tz)
+        roles = [{"code": code, "label": label, "names": [{"name": s["name"], "cls": s["cls"]} for s in seats if s["a"] != "no"]}
+                 for code, label, seats in r["by_role"]]
+        out.append({"id": r["id"], "no": r["nr"], "second": r["second"], "name": RAIDS.get(r["size"], "Raid"), "size": r["size"],
+                    "seated": r["seated"], "open": r["open"], "day": f"{at:%A} {at.day} {at:%B}, {at:%H:%M}",
+                    "lead": r["lead"], "lead_cls": (c.guild.index.get(mkey(r["lead"])) or {}).get("cls", "") if r["lead"] else "",
+                    "roles": [x for x in roles if x["names"]]})
+    data = {"guild": c.cfg.guild_name, "raids": out, "file": f"raids-{first:%Y-%m-%d}.png",
+            "week": f"Raid week {first.day} {first:%B} to {last.day} {last:%B}"}
+    return c.render("raid_picture.html", title="Picture of the week", data=data, week=week, this_week=wk, first=first,
+                    weeks=[(w, first_day(w, c.cfg.tz)) for w in (wk - 1, wk, wk + 1, wk + 2)])
+
+
 @page("/raids/{rid:path}", level=VERIFIED)
 def raid(c: Ctx):
     r = c.guild.raid(c.request.path_params["rid"])

@@ -40,44 +40,52 @@ local function shows(want, what)
 end
 
 -- ── 1. The list: ticked by what was really done ──
-local ticked, all = shows("open+,raid,roll,discord", "a new member at 60")
+local ticked, all = shows("open+,raid,bid,discord", "a new member at 60")
 check(ticked == 1 and all == 4, "1 of 4 done")
 seats = { { raid = {} } }
-shows("raid,answer,roll,discord", "a seat in a raid adds an entry; four at most, no open one pushed out by a tick")
+shows("raid,answer,bid,discord", "a seat in a raid adds an entry; four at most, no open one pushed out by a tick")
 mine = { at = 5 }
 seats = { { raid = {}, answer = { a = "no" } } }
-ticked, all = shows("open+,raid+,roll,discord", "signed up and answered, also with a no")
+ticked, all = shows("open+,raid+,bid,discord", "signed up and answered, also with a no")
 check(ticked == 3 and all == 5, "3 of 5 done: " .. ticked .. " of " .. all)
 mine = { at = 6, off = true }
-shows("open+,raid,roll,discord", "a sign-up taken back is open again")
+shows("open+,raid,bid,discord", "a sign-up taken back is open again")
 mine = { at = 7 }
 seats = {}
 linked = { requested = 123 }
-shows("open+,raid+,roll,discord+", "a code sent ticks Discord")
+shows("open+,raid+,bid,discord+", "a code sent ticks Discord")
 linked = {}
-shows("open+,raid+,roll,discord+", "and it stays ticked for the account")
+shows("open+,raid+,bid,discord+", "and it stays ticked for the account")
 AmazingHubDB.startHere = nil
 linked = { code = "ABCDEFGH", expired = true }
-shows("open+,raid+,roll,discord", "a code that ran out does not count")
+shows("open+,raid+,bid,discord", "a code that ran out does not count")
 Start.TakeOff("discord")
-shows("open+,raid+,roll", "the x takes an entry off")
-Start.MarkDone("roll")
+shows("open+,raid+,bid", "the x takes an entry off")
+Start.MarkDone("bid")
 check(#Start.List() == 0 and #Start.Pending() == 0, "nothing open: no list at all, no ticks left standing")
 openRaids = { { id = 1, name = "Barrow Deeps", bosses = {} } }
-AmazingHubDB.startHere = { done = { roll = 1, discord = 1 } }
-shows("open+,raid+,roll+,wish", "nothing wished for yet")
+AmazingHubDB.startHere = { done = { bid = 1, discord = 1 } }
+shows("open+,raid+,bid+,wish", "nothing wished for yet")
 wishlist = { { item = 1 } }
 officer = true
-shows("open+,raid+,plan,night", "an officer has two more")
+shows("open+,plan,night,fresh", "an officer has three more")
 officer = false
 check(#Start.List() == 0, "a member does not")
-AmazingHubDB.startHere = { done = { roll = 1 }, off = { discord = true } }
+AmazingHubDB.startHere = { done = { bid = 1 }, off = { discord = true } }
 level, openRaids = 20, {}
-shows("open+,roll+,crafter", "below the sign-up level: crafts, no raid")
+shows("open+,bid+,crafter", "below the sign-up level: crafts, no raid")
 Start.PutAway()
 check(#Start.List() == 0, "/amazing tour skip puts the list away")
 Start.Open()
-shows("open+,roll+,discord,crafter", "/amazing tour brings back what is not done")
+shows("bid+,discord,crafter", "/amazing tour shows every lesson, the done ones too")
+check(Start.all, "until the window closes"); win:Fire("OnHide"); check(not Start.all, "closed: the short list again")
+shows("open+,bid+,discord,crafter", "and what was put away is back on it")
+do   -- a guild that gives items to the highest roll practises a roll
+  local bids = Practice.Bidding
+  Practice.Bidding = function() return false end
+  shows("open+,roll,discord,crafter", "the roll instead of the bid")
+  Practice.Bidding = bids
+end
 IsInGuild = function() return false end
 check(#Start.Pending() == 0, "no guild, no list")
 IsInGuild = function() return true end
@@ -104,7 +112,7 @@ end
 for key, page in pairs(Lessons.PAGES) do
   check(#page >= 2 and #page <= 4, key .. ": a sentence and up to three points")
   for _, line in ipairs(page) do check(#line <= 60, key .. ": a few words, not " .. #line .. ": " .. line) end
-  check(not page.entry or Start.Entry(page.entry), key .. ": its lesson exists")
+  check((not page.entry or Start.Entry(page.entry)) and (not page.other or Start.Entry(page.other)), key .. ": its lesson exists")
 end
 for _, e in ipairs(Lessons.ENTRIES) do
   check(#e.title <= 24 and #e.text <= 50, e.id .. ": short enough for its row")
@@ -112,7 +120,7 @@ for _, e in ipairs(Lessons.ENTRIES) do
   check(not e.lesson or #e.lesson.steps <= 3, e.id .. ": three steps at most")
   for _, s in ipairs(e.lesson and e.lesson.steps or {}) do
     if type(s.text) == "string" then check(#s.text + #(type(s.hint) == "string" and s.hint or "") <= 110, e.id .. "/" .. s.id .. ": a few words") end
-    if s.sub then check(s.sub == "organisation" or A.OrgPanelFrame.views[s.sub] or s.sub == "accounts" or win.tabPanels.raids.SubTab(s.sub), e.id .. "/" .. s.id .. ": the sub-tab exists") end
+    if s.sub then check(s.sub == "organisation" or A.OrgPanelFrame.views[s.sub] or s.sub == "accounts" or s.sub == "data" and s.tab == "management" or win.tabPanels.raids.SubTab(s.sub), e.id .. "/" .. s.id .. ": the sub-tab exists") end
   end
 end
 

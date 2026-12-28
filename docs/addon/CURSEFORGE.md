@@ -53,7 +53,7 @@ The pack contains two addons. Each works on its own; together they show each oth
   every setting and places like "raid sign-up". Words may come in any order.
 - **Calendar** — raids, events and birthdays by month. **Guild** — activity, bulletin and polls. **Bank** — the guild bank's contents. **Ledger** — the Discord link.
 - **Start here** — a short list on the first page shows you how to get into a raid, practise a loot roll and connect
-  your Discord, one thing at a time. The **?** beside the tabs explains the page you are on.
+  your Discord, one thing at a time. **Help** beside the tabs explains the page you are on.
 - **Classic or Modern look** — looks like the game's own windows by default; *Settings → Interface style*
   switches to a flat, dark Modern look in colours you choose.
 

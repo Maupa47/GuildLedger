@@ -97,7 +97,7 @@ A guild window with:
   drop in a raid, per night, with who got it.
 - **Start here**: the first card on the Now page, a short list of what you can do: get into a raid, practise a loot roll,
   wish for an item, connect your Discord; officers also plan a raid week and run a loot night. Each line has a lesson of a few clicks and is ticked when you really did it; the x takes a line
-  off. A yellow ! marks the tabs it leads to. The **?** at the right end of the tabs explains the open page.
+  off. A yellow ! marks the tabs it leads to. **Help** at the right end of the tabs explains the open page.
   `/amazing tour` brings the list back, `/amazing tour skip` puts it away.
 
 Shift + click links items from any hub list (materials, wishlists, loot, search results). Every search field has

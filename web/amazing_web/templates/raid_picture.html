@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block head %}<script src="/static/js/picture.js?v={{ static_v }}" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head"><div><a class="soft" href="/raids?week={{ week }}">{{ icon('left', 's') }} Raids</a><h1>Picture of the week</h1></div><span class="grow"></span>
+  {% if data.raids %}<button class="btn" type="button" data-pic="copy" hidden>{{ icon('image') }}Copy picture</button>
+  <button class="btn primary" type="button" data-pic="save">{{ icon('image') }}Save picture</button>{% endif %}
+  <p>The published raids as one picture for Discord. Whoever sees the picture sees all rosters, also who has no seat.</p></div>
+<nav class="tabs">{% for w, day in weeks %}<a href="/raids/picture?week={{ w }}"{% if w == week %} aria-current="page"{% endif %}>{{ 'This week' if w == this_week else 'Last week' if w == this_week - 1 else 'Next week' if w == this_week + 1 else 'Week of ' ~ day.strftime('%d.%m.') }}</a>{% endfor %}</nav>
+{% if not data.raids %}
+<section class="card orn">{{ m.empty('sword', 'Nothing published for the week of ' ~ first.strftime('%d.%m.%Y'), 'The picture shows a week once it is published.') }}</section>
+{% else %}
+<div class="row" style="margin-bottom:12px">{% for r in data.raids %}<label class="check" style="margin:0 12px 0 0"><input type="checkbox" data-pic-raid="{{ r.id }}" checked><span>Raid {{ r.no }}, {{ r.day }}{% if r.second %} (second night){% endif %}</span></label>{% endfor %}</div>
+<p class="soft" data-pic="status" role="status"></p>
+<canvas data-pic="canvas" role="img" style="display:block;width:100%;max-width:1200px;height:auto;border-radius:8px"></canvas>
+<script type="application/json" id="picture-data">{{ data|tojson }}</script>
+{% endif %}
+{% endblock %}

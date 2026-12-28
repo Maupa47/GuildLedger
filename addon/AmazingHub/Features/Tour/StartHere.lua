@@ -6,6 +6,7 @@
 --   * An entry is ticked by what the member really did (Lessons.lua reads it from the hub's data), never by
 --     clicking through. So a member who has used the hub for weeks sees only what is missing, or no list at all.
 --   * The x takes an entry off for good: not for me, or done already in a way the addon cannot see.
+--   * "All lessons" (here and under Help on every page) shows every entry, the done ones with "Again".
 --   * Nothing pops up and nothing is compulsory.
 -- Saved per account: AmazingHubDB.startHere = { done = { [entry] = time }, off = { [entry] = true } }.
 -- The Now page makes room for the card (Features/Now/NowWidgets.lua, `banner`).
@@ -16,6 +17,7 @@ local Start = {}
 AmazingHub.StartHere = Start
 
 Start.SHOW = 4          -- entries at a time
+Start.all = false       -- every lesson on the card, the done ones to play again; until the window closes (admin, 2026-12-28)
 local PAD, HEAD_H, ROW_H = 12, 34, 32
 local BUTTON_W, WIDE = 96, 640   -- under WIDE the row's second text goes
 
@@ -65,6 +67,17 @@ end
 -- list's order; ticked ones fill up to SHOW. Empty as soon as nothing is open. Also returns how many are ticked and
 -- how many there are.
 function Start.List()
+    if Start.all and not guest() and IsInGuild and IsInGuild() then
+        local list, ticked = {}, 0
+        for _, e in ipairs(AmazingHub.Lessons.ENTRIES) do
+            if e.lesson and ask(e.for_) then
+                local done = Start.IsDone(e)
+                ticked = ticked + (done and 1 or 0)
+                list[#list + 1] = { entry = e, done = done }
+            end
+        end
+        return list, ticked, #list
+    end
     local open = Start.Pending()
     if #open == 0 then return {}, 0, 0 end
     local isOpen, off = {}, store().off
@@ -113,18 +126,23 @@ function Start.Play(id)
     return AmazingHub.PackTour.Start(e.lesson)
 end
 
--- /amazing tour, the Settings button, the search: the Now page with the list, every entry back on it that is not done.
+-- /amazing tour, Help > All lessons, the Settings button, the search: the Now page with every lesson.
 function Start.Open()
     if guest() then return end
     store().off = {}
     UI:OpenWindow("home")
+    Start.ShowAll(true)
+end
+
+function Start.ShowAll(on)
+    Start.all = on and true or false
     Start.Refresh()
-    if #Start.Pending() == 0 then AmazingHub:Print(T("You have done everything on the list. The ? on each page explains it.")) end
 end
 
 -- /amazing tour skip: the whole list away.
 function Start.PutAway()
     for _, e in ipairs(AmazingHub.Lessons.ENTRIES) do store().off[e.id] = true end
+    Start.all = false
     Start.Refresh()
 end
 
@@ -174,7 +192,10 @@ function Start.Banner(parent)
     local head = UI:CreateHeaderText(card, T("START HERE"))
     head:SetPoint("TOPLEFT", PAD, -PAD)
     card.count = UI:CreateText(card, "", 11, C.label.r, C.label.g, C.label.b)
-    card.count:SetPoint("TOPRIGHT", -PAD, -PAD)
+    card.more = UI:CreateButton(card, "", 100, 22)
+    card.more:SetPoint("TOPRIGHT", -PAD, -7)
+    card.more:SetScript("OnClick", function() Start.ShowAll(not Start.all) end)
+    card.count:SetPoint("RIGHT", card.more, "LEFT", -10, 0)
     card.rows, card.list = {}, {}
 
     function card.Height(width)
@@ -185,6 +206,7 @@ function Start.Banner(parent)
     end
 
     function card.Fill()
+        card.more.label:SetText(T(Start.all and "Show less" or "All lessons"))
         card.count:SetText(string.format(T("%d of %d done"), card.ticked or 0, card.all or 0))
         for i, item in ipairs(card.list) do
             local r, e = card.rows[i], item.entry
@@ -192,13 +214,15 @@ function Start.Banner(parent)
             r.id = e.id
             r.mark:SetShown(not item.done)
             r.tick:SetShown(item.done and true or false)
-            r.go:SetShown(not item.done)
-            r.off:SetShown(not item.done)
-            r.go.label:SetText(T(e.button or "Show me"))
+            local again = item.done and Start.all
+            r.go:SetShown(not item.done or again)
+            r.off:SetShown(not item.done and not Start.all)
+            r.go.label:SetText(T(again and "Again" or e.button or "Show me"))
+            if UI.SetButtonVariant then UI:SetButtonVariant(r.go, not again and "primary" or nil) end
             r.title:SetText(T(e.title))
             r.text:SetText(T(e.text))
             r.text:SetShown(card.wide)
-            r:SetAlpha(item.done and 0.55 or 1)
+            r:SetAlpha(item.done and not again and 0.55 or 1)
             r:Show()
         end
         for i = #card.list + 1, #card.rows do card.rows[i]:Hide() end
@@ -212,6 +236,8 @@ end
 function Start.PaintTabs()
     local w = AmazingHub.RosterFrame
     if not (w and w.tabs) then return end
+    -- Help stands out as long as something is open
+    if w.helpButton and UI.SetButtonVariant then UI:SetButtonVariant(w.helpButton, #Start.Pending() > 0 and "primary" or nil) end
     local marked = {}
     for i, e in ipairs(Start.Pending()) do if i <= Start.SHOW then marked[e.tab] = true end end
     for _, tab in ipairs(w.tabs) do
@@ -227,6 +253,7 @@ end
 if UI.OnMainWindow then
     UI:OnMainWindow(function(win)
         win:HookScript("OnShow", function() AmazingHub:SafeCall(Start.PaintTabs) end)
+        win:HookScript("OnHide", function() Start.all = false end)
     end)
 end
 

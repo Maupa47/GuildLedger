@@ -38,7 +38,7 @@ def week_view(c: Ctx, week: int) -> dict | None:
         held = [s for s in seats if s["a"] != "no"]
         me = next((s for s in seats if s["mine"]), None)
         raids.append({
-            "id": r["id"], "title": title(r, nos), "size": r.get("size") or 0, "night": r["night"],
+            "id": r["id"], "title": title(r, nos), "nr": nos[r["id"]], "second": bool(r.get("second")), "size": r.get("size") or 0, "night": r["night"],
             "start": when(week, r["night"], r.get("st"), usual(c), c.cfg.tz), "lead": short(r["lead"]) if r.get("lead") else None,
             "seats": seats, "by_role": [(code, label, [s for s in seats if s["r"] == code]) for code, label in ROLES],
             "seated": len(held), "open": max(0, (r.get("size") or 0) - len(held)), "me": me,

@@ -142,3 +142,16 @@ Deploy it together with the pack that has rounds SU and AL (`raids.md`): otherwi
 | SW-9 | With "Send website sign-ups into the game" on: an officer with a companion types `/reload` twice, wait two minutes; look at **My sign-up** in the game on both characters | the same days on both, each with its own role and priority |
 
 Result: (pending)
+
+## Round WP: the week as a picture for Discord (2026-12-28) — run after `git pull` and `.\tools\deploy-web.ps1`
+
+| # | Do | Expect |
+|---|---|---|
+| WP-1 | As an officer: **Raids > Picture for Discord** | The published week as one picture: each raid with its number, day, time, lead and the names in class colours; who said no is not on it |
+| WP-2 | Take the tick off one raid | It is gone from the picture at once |
+| WP-3 | **Save picture**, open the file | The same picture, sharp |
+| WP-4 | **Copy picture**, then Ctrl + V in a Discord channel only you see | The picture is in the message box |
+| WP-5 | A week that is not published | "Nothing published", no picture |
+| WP-6 | View the site as a member | No button "Picture for Discord"; `/raids/picture` says it is for officers |
+
+Result: (pending)
