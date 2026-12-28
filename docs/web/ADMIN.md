@@ -96,6 +96,9 @@ order sent to one crafter shows only to the two.
 - **Chat** (in the main menu since 2026-12-25): members with a linked character read the guild channel. Officers also
   choose the officer channel and every other stream the collectors recorded; a member never sees those lines.
 
+**Picture for Discord** (Raids > Picture for Discord; officers): the published week as one picture with day, lead and names in class
+colours. **Save picture** or **Copy picture**, then post it. On the website a roster shows only to those seated; the picture shows it to everybody who can read the channel.
+
 **Roster builder** (Raids > Roster builder; raid leads and officers): "Propose a week" seats the sign-ups, drag or
 tap to move players, the sliders change what the planner prefers ("Reliable" = how much declines and no-shows count), **Publish** shows the week on the website and tells
 everybody whose seat changed. The planner works as the Propose button in the game: from the same sign-ups it makes the same

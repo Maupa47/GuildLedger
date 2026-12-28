@@ -81,3 +81,10 @@ def test_raids_older_than_the_record_keep_their_no_shows():
 
 def test_the_data_tab():
     assert _run_lua(_luajit(), Path(__file__).with_name("hub_data.lua"), HUB) == "ok"
+
+
+def test_unusual_sign_ups_a_kind_word_and_the_officers_list():
+    """Admin, 2026-12-28 (OrgUnusual.lua): often no to set raids, regulars gone, no answer a day before, no on every day."""
+    from test_hub_tour import _whole_hub_with
+
+    assert _whole_hub_with("hub_unusual.lua") == "ok"

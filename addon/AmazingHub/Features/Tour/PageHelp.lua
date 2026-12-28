@@ -1,7 +1,7 @@
 ----------------------------------------------------------------------
--- Amazing Hub - the "?" on every page (Amazing Forever Guild Pack; our own file, not upstream)
+-- Amazing Hub - "Help" on every page, until 2026-12-28 a small "?" (Amazing Forever Guild Pack; our own file, not upstream)
 -- At the right end of the row of tabs: what the open page is for, in one sentence and up to three short points, and a
--- button that plays the page's lesson (texts: Lessons.PAGES; admin, 2026-12-26). For the member who comes back after
+-- button that plays the page's lesson (texts: Lessons.PAGES; admin, 2026-12-26), and one to all lessons. For the member who comes back after
 -- two weeks. Opens on a click only; goes with another click, with another tab and with the window.
 -- Not for a guest (their pages have their own words, Features/Roster/Guest.lua).
 ----------------------------------------------------------------------
@@ -47,6 +47,12 @@ local function build(win)
         f:Hide()
         if f.entry then AmazingHub.StartHere.Play(f.entry) end
     end)
+    f.all = UI:CreateButton(f, "All lessons", 120, 24)
+    f.all:SetPoint("BOTTOMRIGHT", -PAD, PAD)
+    f.all:SetScript("OnClick", function()
+        f:Hide()
+        AmazingHub.StartHere.Open()
+    end)
     f:Hide()
     return f
 end
@@ -63,12 +69,16 @@ function Help.Fill(f, key)
         t:SetText(page[i] and T(page[i]) or "")
         if page[i] then h = h + math.max(14, t:GetStringHeight() or 0) + (i == 2 and 12 or i > 2 and 7 or 0) end
     end
-    local e = page.entry and AmazingHub.StartHere.Entry(page.entry)
-    local ok, yes = pcall(function() return e and e.for_() end)
-    f.entry = ok and yes and e.id or nil
+    local e
+    f.entry = nil
+    for _, id in ipairs({ page.entry or "", page.other or "" }) do
+        local one = not f.entry and AmazingHub.StartHere.Entry(id)
+        local ok, yes = pcall(function() return one and one.for_() end)
+        if ok and yes then e, f.entry = one, one.id end
+    end
     f.go:SetShown(f.entry ~= nil)
     if f.entry then f.go.label:SetText(T(e.button or "Show me")) end
-    f:SetHeight(h + PAD + (f.entry and 24 + 12 or 0))
+    f:SetHeight(h + PAD + 24 + 12)
     return true
 end
 

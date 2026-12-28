@@ -159,6 +159,16 @@ local NIGHT = { id = "night", steps = {
     officerStep("close", "night", "3. After the raid", "Close the night while everybody is still in the group. It counts who came."),
 }, onEnd = markWhenFinished("night") }
 
+-- What came on 2026-12-28, for officers who read the two walks above before.
+local FRESH = { id = "fresh", steps = {
+    officerStep("extend", "draft", "1. A second night", "Extend, on a raid: the same group on one more day. The day that suits most stands first."),
+    officerStep("leader", "night", "2. No officer there?", "Name a raid loot leader. They can open the loot table for that raid, nothing else."),
+    { id = "unusual", title = "3. Unusual sign-ups", text = "Who often says no, stopped signing up or does not answer. Each got a friendly line already.",
+        needs = "management", tab = "management", sub = "data", skip = function() return not officer() end,
+        target = function(w) return w.tabPanels and w.tabPanels.management end,
+        at = { "left", "right", "inside" }, corner = "BOTTOMRIGHT" },
+}, onEnd = markWhenFinished("fresh") }
+
 ----------------------------------------------------------------------
 -- Loot: the practice roll (Features/Loot/PracticeRoll.lua)
 ----------------------------------------------------------------------
@@ -198,7 +208,7 @@ local ROLL = { id = "roll", steps = {
         free = true, target = popup, lost = gone, at = { "right", "left", "below" } },
 }, onEnd = function(finished)
     practice().Close()
-    if finished then AmazingHub.StartHere.MarkDone("roll") end
+    if finished then AmazingHub.StartHere.MarkDone(practice().Bidding() and "bid" or "roll") end
 end }
 
 ----------------------------------------------------------------------
@@ -239,6 +249,12 @@ local CRAFTER = { id = "crafter", steps = {
 ----------------------------------------------------------------------
 -- The entries, in the order they stand in the list
 ----------------------------------------------------------------------
+local function realRoll()   -- a real roll is on screen: that one first
+    local p = AmazingHub.LootMaster.rollPopup
+    return p and p:IsShown() and not p.practice and "A real loot roll is open. Practise when it is over." or nil
+end
+local function canPractise() return Lessons.HasTab("loot") and practice() ~= nil and AmazingHub.LootMaster ~= nil end
+
 Lessons.ENTRIES = {
     -- Done by whoever reads it: the list starts with a tick, and says how to come back.
     { id = "open", title = "Open the hub", text = "Press J, or click the minimap button.",
@@ -249,13 +265,14 @@ Lessons.ENTRIES = {
     { id = "answer", tab = "raids", title = "Say if you come", text = "You have a seat in a raid.", keep = true,
         for_ = function() return Lessons.HasTab("raids") and (Lessons.MyRaids()) > 0 end,
         done = function() return select(2, Lessons.MyRaids()) > 0 end, lesson = ANSWER },
+    -- One of the two, as the guild gives its items out. Two ids: who practised the roll before has not bid yet.
+    { id = "bid", tab = "loot", title = "Bid for your first item", text = "Practise a bid with a pretend item.",
+        button = "Practise", keep = true, busy = realRoll,
+        for_ = function() return canPractise() and practice().Bidding() end,
+        done = function() return false end, lesson = ROLL },
     { id = "roll", tab = "loot", title = "Win your first item", text = "Practise a loot roll with a pretend item.",
-        button = "Practise", keep = true,
-        busy = function()   -- a real roll is on screen: that one first
-            local p = AmazingHub.LootMaster.rollPopup
-            return p and p:IsShown() and not p.practice and "A real loot roll is open. Practise when it is over." or nil
-        end,
-        for_ = function() return Lessons.HasTab("loot") and practice() ~= nil and AmazingHub.LootMaster ~= nil end,
+        button = "Practise", keep = true, busy = realRoll,
+        for_ = function() return canPractise() and not practice().Bidding() end,
         done = function() return false end, lesson = ROLL },
     { id = "discord", tab = "ledger", title = "Connect your Discord", text = "Opens the guild's channels and the website.",
         keep = true,
@@ -274,6 +291,9 @@ Lessons.ENTRIES = {
     { id = "night", tab = "raids", title = "Run a loot night", text = "For officers: invite, loot, close the night.", keep = true,
         for_ = function() return officer() and Lessons.HasTab("raids") and AmazingHub.CreateOrgPanel ~= nil end,
         done = function() return false end, lesson = NIGHT },
+    { id = "fresh", tab = "raids", title = "New for officers", text = "Second night, loot leader, unusual sign-ups.", keep = true,
+        for_ = function() return officer() and Lessons.HasTab("raids") and AmazingHub.CreateOrgPanel ~= nil end,
+        done = function() return false end, lesson = FRESH },
     { id = "crafter", tab = "recipes", title = "Find a crafter", text = "Who in the guild can make what.", keep = true,
         for_ = function() return Lessons.HasTab("recipes") and not oldEnough() end,
         done = function() return false end, lesson = CRAFTER },
@@ -293,7 +313,7 @@ Lessons.PAGES = {
     calendar = { "The guild's events, month by month.", "Click a day to see its events and say if you come.",
         "Going or Absent on a raid also answers for your seat in it." },
     loot = { "Your loot points and how items are given out.", "You earn points by raiding.", "Only the winner of an item pays points.",
-        "Main spec goes first, then the highest bid.", entry = "roll" },
+        "Main spec goes first, then the highest bid.", entry = "bid", other = "roll" },
     recipes = { "Who in the guild can make what.", "Search an item, then click it to see its crafters.",
         "Order sends the crafter your request.", "The list on the right shows all open orders.", entry = "crafter" },
     bank = { "What the guild bank holds.", "It is as new as the last member who opened the bank.", "Needs: what the guild is collecting.",
@@ -301,8 +321,8 @@ Lessons.PAGES = {
     guild = { "What is going on in the guild.", "Bulletin: news from the officers.", "Rules: how we play together.",
         "Polls: have your say." },
     groups = { "Find people to play with.", "See who is looking for a dungeon or a quest.", "Offer a group of your own." },
-    management = { "Tools for officers.", "Inactivity: who has not been online for a while.", "Notes and marks: what officers know about a member.",
-        "Members do not see this page." },
+    management = { "Tools for officers.", "Data, Unusual: who may need a friendly word.", "Notes and marks: what officers know about a member.",
+        "Members do not see this page.", entry = "fresh" },
     web = { "The link to a guild website.", "Our own website needs nothing from this page." },
     ledger = { "Connects the game with our Discord.", "Type your code from Discord here, once.",
         "Everything else runs by itself.", entry = "discord" },

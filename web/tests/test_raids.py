@@ -265,3 +265,21 @@ def test_one_count_for_the_week_like_the_hub_and_the_bot():
     nos = numbers(raids, (20, 0))
     assert nos == {"20-0": 1, "10-1": 2, "10-2": 3, "10-0": 4, "10-1-2": 2}
     assert title(raids[4], nos).endswith("raid 2, second night")
+
+
+def test_officers_get_the_week_as_a_picture_for_discord(site):
+    """Admin, 2026-12-28: "another page for officers that is nice to look at to take a picutre from and post in on discord"."""
+    for who in ("member", "lead"):
+        assert site.client(who).get("/raids/picture").status_code == 403
+        assert "/raids/picture" not in site.client(who).get("/raids").text
+    c = site.client("officer")
+    week = week_of()
+    assert f"/raids/picture?week={week}" in c.get("/raids").text
+    text = c.get("/raids/picture").text
+    data = json.loads(text.split('id="picture-data">')[1].split("</script>")[0])
+    plan = site.guild.plan(week)["plan"]
+    assert len(data["raids"]) == len(raids_of(plan)) and [r["no"] for r in data["raids"] if not r["second"]][0] == 1
+    names = {s["name"].lower() for r in data["raids"] for x in r["roles"] for s in x["names"]}
+    assert names == {mkey(s["k"]) for r in raids_of(plan) for s in seats_of(r)}
+    assert data["file"].endswith(".png") and "Save picture" in text
+    assert "Nothing published" in c.get(f"/raids/picture?week={week + 2}").text

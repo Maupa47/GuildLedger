@@ -47,6 +47,9 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
   worth, and on the finished week strikes come before the sign-up's time (`before` in `OrgSolver.lua`): sat out and none, then
   the fewer, then sat out, then the earlier. A seat is never left empty for it. Only the officer's draft names the reason. The website does the same in `web/amazing_web/reliability.py`: change both,
   and `addon/tests/strikes_cases.json`.
+- Unusual sign-ups (`OrgUnusual.lua`; admin, 2026-12-28): three "no" to set raids in 4 weeks; three raids in 8 weeks and not signed up
+  now; a seat without an answer a day before; "no" on every day of the next open week. The player's own hub works it out and adds a
+  friendly line to the raid news card (each raid or week once, the others every 14 days at most); nothing is sent. Officers: Leadership > Data > Unusual.
 - A member's sign-up travels with their member data and is stored under the sender's key (`Org.Storing`; the key is
   built from the sender's name), so nothing in it can name another character. Officers pass copies among themselves
   (`relay`, sent only by officers); a copy replaces a held sign-up only when it is newer (`Org.Store`, `Org.Newer`).

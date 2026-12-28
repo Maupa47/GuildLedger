@@ -168,6 +168,24 @@ and the website's deploy.
 
 Result: (pending)
 
+## Raids UN: unusual sign-ups (2026-12-28)
+
+A friendly line on the raid card, and a list for the officers. The game can hardly show all four kinds in one evening; the rules are tested
+with made-up raids. An officer with a second character or a helper:
+
+| # | Do | Expect |
+|---|---|---|
+| UN-1 | **Raids > My sign-up**: every day on No, **Save**, close the window, wait half a minute outside a fight | A card "A word about your raids": your sign-up says no on every day of the next raid week |
+| UN-2 | **Open** on the card | My sign-up opens |
+| UN-3 | `/reload`, wait a minute | The card does not come again for that week |
+| UN-4 | Less than a day before a raid, with a seat and no answer: log in | The card says the raid starts in less than a day, once |
+| UN-5 | As an officer: **Leadership > Data > Unusual** | The players of UN-1 and UN-4 are in the list, each with what is unusual; most of the guild is not |
+| UN-6 | **Export** on that page | The same rows as text to copy |
+| UN-7 | A member who is not an officer | Sees no such list, and is told nothing about others |
+| UN-8 | BugSack | No new Lua error |
+
+Result: (pending)
+
 ## Raids NS: no-shows count until worked off (2026-12-28)
 
 The game cannot show 12 weeks at once; the rule is tested with made-up raids. After the pack and the website's deploy:

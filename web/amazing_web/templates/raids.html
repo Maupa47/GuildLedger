@@ -2,6 +2,7 @@
 {% block content %}
 <div class="page-head"><h1>Raids</h1><span class="grow"></span>
   {% if level >= LEAD and on('builder') %}<a class="btn" href="/raids/builder?week={{ week }}">{{ icon('edit') }}Roster builder</a>{% endif %}
+  {% if level >= OFFICER and view and view.raids %}<a class="btn" href="/raids/picture?week={{ week }}">{{ icon('image') }}Picture for Discord</a>{% endif %}
   {% if on('signup_web') %}<a class="btn {{ 'primary' if signup.state in ('none', 'stale') else '' }}" href="/raids/signup">{{ 'Sign up' if signup.state == 'none' else 'My sign-up' }}</a>{% endif %}
   <p>The raid week runs Wednesday to Tuesday and is normally published on Friday. A raid's roster shows to those seated in it.</p></div>
 <nav class="tabs">{% for w, day, has in weeks %}<a href="/raids?week={{ w }}"{% if w == week %} aria-current="page"{% endif %}>{{ 'This week' if w == this_week else 'Last week' if w == this_week - 1 else 'Next week' if w == this_week + 1 else 'Week of ' ~ day.strftime('%d.%m.') }}{% if not has %} <small class="dim">·</small>{% endif %}</a>{% endfor %}

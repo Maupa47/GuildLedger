@@ -31,7 +31,7 @@ local TAB_GAP      = 2
 local TAB_MIN_W    = 48
 local TAB_TEXT_PAD = 18      -- 20 until the Groups tab (#341): an officer's sixteen tabs still fit at 1000px
 local MORE_W       = 36
-local HELP_W       = 26      -- Amazing Hub: the "?" at the right end of the tabs (Features/Tour/PageHelp.lua)
+local HELP_W       = 62      -- Amazing Hub: "Help" (until 2026-12-28 a small "?") at the right end of the tabs (Features/Tour/PageHelp.lua)
 local FOOT_H       = 22
 local FOOT_PAD     = 10
 local LINK_PAD     = 4       -- a footer link's button past its label, each side (#377)
@@ -312,7 +312,7 @@ local function createWindow()
     more:SetScript("OnClick", function(self) showTabMenu(f, self, f.overflow) end)
     more:Hide()
     f.more = more
-    local help = UI:CreateButton(rule, "?", HELP_W - 4, 20)
+    local help = UI:CreateButton(rule, "Help", HELP_W - 6, 22)
     help:SetPoint("RIGHT", rule, "RIGHT", -RULE_PAD, 0)
     help:Hide()
     f.helpButton = help
