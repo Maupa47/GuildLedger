@@ -202,9 +202,43 @@ function Plan.Note(raid, cfg)
     return note
 end
 
-function Plan.Title(raid)
-    local t = string.format("%s \194\183 group %d%s", raidName(raid.size), (raid.gid or 0) + 1,
-        raid.second and ", second night" or "")
+-- The number shown for a raid (admin, 2026-12-28): one count for the whole week, by start, so the first raid is raid 1;
+-- of two at the same time the bigger one first. A second night shares its first night's number. `gid` and the raid's id
+-- stay what they were: the calendar, the answers and "keep the groups" hang on them. Returns { [raid id] = number }.
+-- The bot (raidpost.py `numbers`) and the website (raidweek.py `numbers`) count the same way.
+function Plan.Numbers(plan)
+    local list, group, out, n = {}, {}, {}, 0
+    local function root(r) return r.second and (r.of or tostring(r.id):gsub("%-2$", "")) or r.id end
+    for i, r in ipairs(plan and plan.raids or {}) do list[i] = r end
+    for _, r in ipairs(Plan.SortRaids(list)) do
+        local id = root(r)
+        if not group[id] then n = n + 1; group[id] = n end
+        out[r.id] = group[id]
+    end
+    return out
+end
+
+-- The plan a raid of ours is in: a published week or a draft.
+local function planOf(raid)
+    local o = Org.DB and Org.DB()
+    for _, kind in ipairs({ "plans", "drafts" }) do
+        for _, doc in pairs(o and type(o[kind]) == "table" and o[kind] or {}) do
+            local plan = type(doc) == "table" and (doc.v or doc)
+            for _, r in ipairs(type(plan) == "table" and type(plan.raids) == "table" and plan.raids or {}) do
+                if r == raid then return plan end
+            end
+        end
+    end
+end
+
+-- "raid 2", or "raid 2, second night". `plan` = the week it is in; without it the plan is looked up.
+function Plan.Label(raid, plan)
+    local n = Plan.Numbers(plan or planOf(raid) or { raids = { raid } })[raid.id] or 1
+    return "raid " .. n .. (raid.second and ", second night" or "")
+end
+
+function Plan.Title(raid, plan)
+    local t = string.format("%s \194\183 %s", raidName(raid.size), Plan.Label(raid, plan))
     return #t > Plan.TITLE_MAX and t:sub(1, Plan.TITLE_MAX) or t
 end
 
@@ -283,8 +317,15 @@ end
 -- Raids in date order (admin, 2026-12-10): night, then the bigger raid, then the group. In place; returns the list.
 function Plan.SortRaids(list)
     if type(list) ~= "table" then return list end
+    local cfg = Org.Cfg()
+    local function start(r)   -- hours into the week; a raid's day runs past midnight
+        local hour = Plan.StartHour(cfg, r)
+        if hour < Org.DAY_START and cfg.slotHour >= Org.DAY_START then hour = hour + 24 end
+        return (r.night or 0) * 24 + hour
+    end
     table.sort(list, function(a, b)
-        if (a.night or 0) ~= (b.night or 0) then return (a.night or 0) < (b.night or 0) end
+        local sa, sb = start(a), start(b)
+        if sa ~= sb then return sa < sb end
         if (a.size or 0) ~= (b.size or 0) then return (a.size or 0) > (b.size or 0) end
         if (a.gid or 0) ~= (b.gid or 0) then return (a.gid or 0) < (b.gid or 0) end
         return tostring(a.id) < tostring(b.id)
@@ -504,13 +545,14 @@ end
 -- Returns { { p = pool entry, state, also, second } }.
 function Plan.FreeFor(plan, raid, pool, cfg, answers)
     local seated, sizeSeated, sizeWho, who = {}, {}, {}, whoOf(pool)
+    local nos = Plan.Numbers(plan)
     for _, r in ipairs(plan.raids) do
         for _, s in ipairs(r.seats) do
             local a = answers and answers[r.id] and answers[r.id][s.k]
             if not (a and a.a == "no") then
                 if r.night == raid.night then seated[who(s.k)] = true end
-                if r.size == raid.size then sizeWho[who(s.k)] = "group " .. ((r.gid or 0) + 1) .. " as " .. short(s.k) end
-                if r.size == raid.size and r.id ~= raid.id then sizeSeated[s.k] = "group " .. ((r.gid or 0) + 1)
+                if r.size == raid.size then sizeWho[who(s.k)] = "raid " .. (nos[r.id] or 1) .. " as " .. short(s.k) end
+                if r.size == raid.size and r.id ~= raid.id then sizeSeated[s.k] = "raid " .. (nos[r.id] or 1)
                 elseif r.size == raid.size then sizeSeated[s.k] = true end
             end
         end
@@ -759,7 +801,7 @@ function Plan.SyncEvents(plan, oldPlan, cfg, idOf)
     if not Cal or not o then return 0 end
     local events, done, keep = Cal.GetEvents and Cal:GetEvents() or {}, 0, {}
     for _, raid in ipairs(plan.raids) do
-        local title, when, note = Plan.Title(raid), Plan.When(plan.week, raid.night, cfg, raid), Plan.Note(raid, cfg)
+        local title, when, note = Plan.Title(raid, plan), Plan.When(plan.week, raid.night, cfg, raid), Plan.Note(raid, cfg)
         local id = o.events[raid.id]
         local e = id and events[id]
         if e and not e.canceled then
@@ -820,13 +862,14 @@ end
 
 -- Who a new publish changes for, against the plan published before (admin, 2026-12-15: the moved players learn it
 -- from their Raid News card; officers see the list before they confirm). Returns { moved = { { key, from, to } },
--- out = { key }, new = { key } }; from/to = "Wed 10 group 1 (tank)" style labels. Empty without an old plan.
+-- out = { key }, new = { key } }; from/to = "Wed 10 raid 1 (tank)" style labels. Empty without an old plan.
 function Plan.Changes(old, new)
     local out = { moved = {}, out = {}, new = {} }
     if type(old) ~= "table" or type(new) ~= "table" then return out end
-    local function label(r, role)
+    local nosOf = { [old] = Plan.Numbers(old), [new] = Plan.Numbers(new) }
+    local function label(plan, r, role)
         local day = Org.DAYS and Org.DAYS[r.night] or ("night " .. tostring(r.night))
-        return string.format("%s %d group %d%s (%s)", day, r.size, (r.gid or 0) + 1, r.second and ", second night" or "",
+        return string.format("%s %d raid %d%s (%s)", day, r.size, nosOf[plan][r.id] or 1, r.second and ", second night" or "",
             Plan.ROLE_NAMES[role] or "?")
     end
     local function seatsOf(plan)
@@ -835,7 +878,7 @@ function Plan.Changes(old, new)
             for _, s in ipairs(r.seats or {}) do
                 m[s.k] = m[s.k] or {}
                 m[s.k][r.size] = m[s.k][r.size] or {}   -- more than one with a second night or a group added by hand
-                table.insert(m[s.k][r.size], { id = r.id, night = r.night, role = s.r, text = label(r, s.r) })
+                table.insert(m[s.k][r.size], { id = r.id, night = r.night, role = s.r, text = label(plan, r, s.r) })
             end
         end
         for _, bySize in pairs(m) do

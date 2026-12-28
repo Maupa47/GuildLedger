@@ -5,7 +5,7 @@ from __future__ import annotations
 from .archive import Guild
 from .config import Config
 from .db import DB, now
-from .raidweek import mkey, parse_start, raids_of, seats_of, title, week_of, when
+from .raidweek import mkey, numbers, parse_start, raids_of, seats_of, title, week_of, when
 
 EVERY = 600                 # seconds between two rounds
 REMIND_AHEAD = 24 * 3600    # a seat without an answer is reminded once, a day before the raid
@@ -38,7 +38,9 @@ def remind(db: DB, cfg: Config, at: int | None = None) -> int:
     told = 0
     for week in (week_of(t), week_of(t) + 1):
         p = guild.plan(week)
-        for r in raids_of((p or {}).get("plan")):
+        raids = raids_of((p or {}).get("plan"))
+        nos = numbers(raids, usual)
+        for r in raids:
             start = when(week, r["night"], r.get("st"), usual, cfg.tz)
             if not t < start <= t + REMIND_AHEAD:
                 continue
@@ -51,7 +53,7 @@ def remind(db: DB, cfg: Config, at: int | None = None) -> int:
                     continue
                 if db.w1("SELECT 1 FROM notifications WHERE user_id=? AND kind='answer' AND url=?", (uid, url)):
                     continue
-                db.notify(uid, "answer", f"{title(r)}: can you come?", "The raid starts within a day and your raid lead has no answer from you.", url)
+                db.notify(uid, "answer", f"{title(r, nos)}: can you come?", "The raid starts within a day and your raid lead has no answer from you.", url)
                 told += 1
     return told
 

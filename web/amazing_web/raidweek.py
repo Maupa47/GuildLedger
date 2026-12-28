@@ -73,9 +73,28 @@ def seats_of(raid: dict) -> list[dict]:
     return [s for s in as_list(raid.get("seats")) if isinstance(s, dict) and s.get("k")]
 
 
-def title(raid: dict) -> str:
+def root_of(raid: dict) -> str:
+    """The raid a second night belongs to (its own id for any other raid)."""
+    return (raid.get("of") or str(raid["id"]).removesuffix("-2")) if raid.get("second") else raid["id"]
+
+
+def numbers(raids: list[dict], usual: tuple[int, int]) -> dict[str, int]:
+    """{raid id: the number shown} as the hub counts (OrgPlan.lua, Plan.Numbers; admin, 2026-12-28): one count for the
+    whole week by start, the bigger raid first at the same time; a second night shares its first night's number."""
+    def key(r):
+        st = r.get("st")
+        hour = st if isinstance(st, int) and not isinstance(st, bool) and 0 <= st <= 23 else usual[0]
+        return (r["night"] * 24 + hour + (24 if hour < DAY_START <= usual[0] else 0),
+                -int(r.get("size") or 0), int(r.get("gid") or 0), str(r["id"]))
+    first: dict[str, int] = {}
+    for r in sorted(raids, key=key):
+        first.setdefault(root_of(r), len(first) + 1)
+    return {r["id"]: first[root_of(r)] for r in raids}
+
+
+def title(raid: dict, nos: dict[str, int]) -> str:
     size = raid.get("size")
-    return (f"{RAIDS.get(size, 'Raid')} ({size}), group {int(raid.get('gid') or 0) + 1}"
+    return (f"{RAIDS.get(size, 'Raid')} ({size}), raid {nos.get(raid['id'], 1)}"
             + (", second night" if raid.get("second") else ""))
 
 

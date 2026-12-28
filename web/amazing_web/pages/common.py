@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from ..core import LEAD, Ctx, now
-from ..raidweek import ROLES, mkey, parse_start, raids_of, seats_of, short, title, week_of, when
+from ..raidweek import ROLES, mkey, numbers, parse_start, raids_of, seats_of, short, title, week_of, when
 
 
 def usual(c: Ctx) -> tuple[int, int]:
@@ -25,6 +25,7 @@ def week_view(c: Ctx, week: int) -> dict | None:
     if not p:
         return None
     mine, raids = my_keys(c), []
+    nos = numbers(raids_of(p["plan"]), usual(c))
     for r in raids_of(p["plan"]):
         said = p["answers"].get(r["id"], {})
         seats = []
@@ -37,7 +38,7 @@ def week_view(c: Ctx, week: int) -> dict | None:
         held = [s for s in seats if s["a"] != "no"]
         me = next((s for s in seats if s["mine"]), None)
         raids.append({
-            "id": r["id"], "title": title(r), "size": r.get("size") or 0, "night": r["night"],
+            "id": r["id"], "title": title(r, nos), "size": r.get("size") or 0, "night": r["night"],
             "start": when(week, r["night"], r.get("st"), usual(c), c.cfg.tz), "lead": short(r["lead"]) if r.get("lead") else None,
             "seats": seats, "by_role": [(code, label, [s for s in seats if s["r"] == code]) for code, label in ROLES],
             "seated": len(held), "open": max(0, (r.get("size") or 0) - len(held)), "me": me,

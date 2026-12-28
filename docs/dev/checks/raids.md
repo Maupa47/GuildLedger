@@ -148,3 +148,22 @@ SV-5 and SV-6 with an alt that is not (level 58 or more), SV-7 to SV-9 with a ch
 | SV-10 | BugSack | No new Lua error |
 
 Result: (pending)
+
+## Raids EX: numbers by date and the second night (2026-12-28)
+
+Before: `.\tools\install.ps1 -Copy`, restart the game, BugSack on. As an officer, with a week that has sign-ups. EX-7 and EX-8 after the bot's
+and the website's deploy.
+
+| # | Do | Expect |
+|---|---|---|
+| EX-1 | **Raids > Draft**, next week, **Propose** | The raids are numbered by date: the earliest is "raid 1", whatever its size |
+| EX-2 | Move raid 1 to the last day of the week with its day list | It has the last number now, the others moved up |
+| EX-3 | On a raid click **Extend: add a second night ...** | The days after it, best first, each with "7 of 10 can come"; on top maybe "Move it to ..., second night ..." |
+| EX-4 | Pick a day | A new raid "raid N, second night" with the players who can come; the note says how many cannot. The first one has no **Extend** any more |
+| EX-5 | **Discard draft**, then on a published raid of the week **Extend** and a day, then **Publish** | The published raid stays as it was, the second night appears in **This week** and in the calendar |
+| EX-6 | The calendar's raids of the week | The same numbers as in This week |
+| EX-7 | The bot's week post in Discord | The same numbers |
+| EX-8 | The website: the raid page and the roster builder | The same numbers |
+| EX-9 | BugSack | No new Lua error |
+
+Result: (pending)

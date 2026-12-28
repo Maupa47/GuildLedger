@@ -125,8 +125,8 @@ function Plan.AddRaidOptions(draft)
     end
     for _, r in ipairs(draft and draft.raids or {}) do
         if not r.second and not Plan.RaidOf(draft, r.id .. "-2") then
-            out[#out + 1] = { value = "second:" .. r.id, text = string.format("Second night of %s group %d (%s)",
-                Plan.raidName(r.size), r.gid + 1, Org.DAYS[r.night]) }
+            out[#out + 1] = { value = "second:" .. r.id, text = string.format("Second night of %s (%s)",
+                Plan.Title(r, draft), Org.DAYS[r.night]) }
         end
     end
     return out
@@ -154,7 +154,7 @@ function Plan.StartDraft(week)
 end
 
 -- A player an officer took off the sign-up (OrgFix.lua): out of this officer's drafts. Returns the published raids that
--- still hold them: { "Barrow Deeps group 1 (Thu)" }; those change with "Change the published plan".
+-- still hold them: { "Barrow Deeps · raid 1 (Thu)" }; those change with "Change the published plan".
 function Plan.TakeFromDrafts(key)
     local o, out = Plan.DB(), {}
     if not o then return out end
@@ -167,7 +167,7 @@ function Plan.TakeFromDrafts(key)
         local pub = Plan.Published(w)
         for _, raid in ipairs(pub and pub.raids or {}) do
             if select(2, seatOf(pub, raid.id, key)) then
-                out[#out + 1] = string.format("%s group %d (%s)", Plan.raidName(raid.size), raid.gid + 1, Org.DAYS[raid.night])
+                out[#out + 1] = string.format("%s (%s)", Plan.Title(raid, pub), Org.DAYS[raid.night])
             end
         end
     end

@@ -232,7 +232,7 @@ do
   check(not says("b", "in two raids") and says("b", "over their 1 nights"), "their nights together")
   plan.raids[2].seats = {}
   local free = Plan.FreeFor(plan, plan.raids[2], who, cfg)
-  check(#free == 1 and free[1].p.id == "Alt" and free[1].second and free[1].also == "group 1 as Main", "the alt can back up another night")
+  check(#free == 1 and free[1].p.id == "Alt" and free[1].second and free[1].also == "raid 1 as Main", "the alt can back up another night")
   plan.raids[2].night = 1
   check(#Plan.FreeFor(plan, plan.raids[2], who, cfg) == 0, "not the same night")
   check(#Plan.Coverage(plan, who).none == 0, "who raids with one character is not left out")
