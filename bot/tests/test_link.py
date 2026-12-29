@@ -64,7 +64,7 @@ def test_full_link_needs_the_users_confirmation(env):
     assert "already answered" in links.answer(c.id, USER, True)
     request(a, "link", "Ann One-Forever", code=code, rid="again")
     links.process()
-    assert links.to_notify() == [] and "code already used" in links.log[-1]
+    assert links.to_notify() == [] and "already linked with this code" in links.log[-1]
 
 
 @pytest.mark.parametrize("case,expect", [

@@ -19,7 +19,8 @@ GENERAL = [
 
 1. In Discord press **Get my link code** in the bot's message, or type `/link`.
 2. In game type `/gl link CODE` (with the addon pack), or write `!link CODE` in guild chat.
-3. The link reaches the website with the next upload of an officer's collector, usually within a few hours.
+3. The game answers with a matching key. Press **Enter matching key** under your code in Discord: you are linked at once.
+   No key? Then an officer's collector passes your code on, usually within a few hours, and the bot asks you to confirm.
 
 Without the link the website knows your Discord name only; with it you see the roster, your points and your raids.
 

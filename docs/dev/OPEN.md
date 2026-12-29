@@ -70,6 +70,10 @@ The full sheet, open and answered: [QUESTIONS.md](QUESTIONS.md).
 
 ## 7. Releasing
 
+**0.16.0** also carries the instant link with a matching key (2026-12-29): deploy the bot before the companion's tag, then
+round IK (`docs/dev/checks/discord.md`). Not measured in game yet: whether `UnitFullName` gives exactly the member list's
+name for every character (a wrong name only means the key does not match; the old way still links).
+
 **0.15.0** (link codes kept while no officer is online; the bot reads late `!link` lines) is on
 CurseForge, the bot is deployed, the GitHub release `v0.15.0` is out (2026-12-25). Left: round LK (`docs/dev/checks/discord.md`).
 

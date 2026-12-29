@@ -124,6 +124,7 @@ def welcome_text(custom: str | None, addon_url: str | None) -> str:
              "2. In WoW, type `/gl link CODE` on your character"
              + (f" (needs the guild's addon pack: {addon_url})." if addon_url else " (needs the guild's addon pack)."),
              "   No addon? Write `!link CODE` in guild chat instead (the code works 10 minutes).",
-             "3. I send you a message: press **Confirm**. Your other characters follow by themselves."]
+             "3. The game shows a matching key: press **Enter matching key** under your code. (No key? Then I send you a"
+             " message later: press **Confirm**.) Your other characters follow by themselves."]
     parts.append("\n".join(steps))
     return "\n\n".join(parts)[:1990]

@@ -15,6 +15,7 @@ import discord as dpy
 
 from . import signup_ui
 from .common import NO_MENTIONS, esc
+from .instant_ui import key_view
 from .onboarding import welcome_text
 
 if TYPE_CHECKING:
@@ -152,16 +153,17 @@ class CodeButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:link:code"):
         text = code_text(code)
         if notices:   # what happened to earlier codes, when no private message could carry it
             text = "\n".join(f"⚠️ {n}" for n in notices) + "\n\n" + text
-        await interaction.followup.send(text[:1990], ephemeral=interaction.guild is not None,
+        await interaction.followup.send(text[:1990], view=key_view(), ephemeral=interaction.guild is not None,
                                         allowed_mentions=NO_MENTIONS)
 
 
 def code_text(code: str) -> str:
     return (f"Your link code: **`{esc(code)}`**\n"
-            f"- With the addon pack: in WoW type **`/gl link {code}`** (valid 30 minutes).\n"
+            f"- With the addon pack: in WoW type **`/gl link {code}`** (valid 30 minutes). The game shows a **matching"
+            " key**: press **Enter matching key** below and you are linked at once.\n"
             f"- Without the addon: write **`!link {code}`** in guild chat (valid 10 minutes).\n"
-            "An officer's collector passes it on (after their next /reload or logout); then I ask you here to"
-            " confirm the character.")
+            "No matching key? Then an officer's collector passes your code on (after their next /reload or logout), and I"
+            " ask you here to confirm the character.")
 
 
 def gate_view(code: bool = False) -> dpy.ui.View:

@@ -117,6 +117,11 @@ function M.Submit(code)
     st.pending = { code = code, at = C.Now(), n = C.PlayerFullName() or C.PlayerName() }
     lastSent, ownPassedAt = -1e9, -1e9
     sendPending()
+    st.pending.key = ns.Key.For(code)
+    if st.pending.key then
+        return true, ns.Key.Text(st.pending.key) .. " (If that does not work: the code is also on its way to an"
+            .. " officer's collector, and Discord then asks you to confirm.)"
+    end
     if S.IsCollector() then
         return true, "link code sent. This PC is a collector: it goes to Discord with your next /reload or logout,"
             .. " then Discord asks you to confirm."
@@ -192,9 +197,11 @@ end
 -- Collector side
 ---------------------------------------------------------------------------------------------------
 
--- by: who passed it on, when that was not the member who typed the code.
+-- by: who passed it on, when that was not the member who typed the code. Such a row has its own id ("kept|"): the bot
+-- lets only the character's own game replace an instant link (Key.lua).
 local function record(cid, code, tag, t, name, guid, by)
-    if S.AddLink(cid, { id = "link|" .. code .. "|" .. name, t = t, k = "link", code = code, tag = tag,
+    local own = "link|" .. code .. "|" .. name
+    if not (by and S.HasLink(cid, own)) and S.AddLink(cid, { id = by and "kept|" .. code .. "|" .. name or own, t = t, k = "link", code = code, tag = tag,
         n = name, g = guid, by = by }) then
         stats.passedOn = stats.passedOn + 1
         queued(name, "link")
@@ -292,6 +299,7 @@ function M.Info()
     local p = st.pending
     local info = { requested = st.requested and true or false }
     if p then
+        info.key = p.key
         info.code, info.sentAt, info.acked = p.code, p.at, p.acked and true or false
         info.expired = (not p.acked) and C.Now() - p.at > KEEP_FOR
     end
@@ -317,6 +325,10 @@ function M.Status()
     else
         ns.Line("Not requested. In Discord use /link, then type /gl link CODE here.")
     end
+    if p and p.key and not p.acked and C.Now() - p.at <= CODE_TTL then
+        ns.Line("Your matching key: " .. p.key .. ". Enter it in Discord, under your code.")
+    end
+    ns.Line(ns.Key.StatusLine())
     if st.requested then
         ns.Line("Your other characters are offered to your Discord account automatically when you log in.")
     end

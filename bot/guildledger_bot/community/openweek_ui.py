@@ -28,7 +28,8 @@ def reminder_text(ends: int) -> str:
     return ("Hi! Your Discord account is not linked to a character in Amazing yet. Without a link, the member channels"
             f" and the website close for you on {ts(ends, 'F')}.\n\n"
             "Press the button for your code, then type `/gl link CODE` in WoW with our addon pack (or `!link CODE` in"
-            " guild chat without it). I write to you here again to confirm; that can take a few hours.")
+            " guild chat without it). The game shows a matching key: enter it under your code and you are linked at once."
+            " Without a key I write to you here again to confirm; that can take a few hours.")
 
 
 def reminder_view() -> dpy.ui.View:

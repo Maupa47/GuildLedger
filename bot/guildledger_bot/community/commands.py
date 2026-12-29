@@ -48,8 +48,18 @@ class LinkButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:link:(?P<act>y
             await interaction.edit_original_response(content=msg, view=None)
         except dpy.DiscordException:
             await interaction.followup.send(msg, ephemeral=True)
+        for old, name, new in await bot._db(replaced, bot):
+            await bot.sync_roles(old)
+            await bot.ops_line(f"⚠️ {esc(name)}: <@{new}> proved it from the game; the matching-key link of <@{old}> is"
+                               " gone.")
         if msg.startswith("Linked"):
             await after_link(bot, interaction.user.id, interaction)
+
+
+def replaced(bot: "LedgerBot") -> list[tuple[int, str, int]]:
+    """Instant links that gave way to the character's own player, once each."""
+    out, bot._links.replaced = bot._links.replaced, []
+    return out
 
 
 async def after_link(bot: "LedgerBot", user_id: int, interaction: dpy.Interaction | None = None) -> None:
@@ -145,6 +155,7 @@ def register(bot: "LedgerBot") -> None:
 
     @tree.command(name="link", description="Link your WoW characters to your Discord account")
     async def link(inter: dpy.Interaction):
+        from .instant_ui import key_view
         from .onboarding_ui import code_text
         code = await bot._db(bot._links.new_code, inter.user.id)
         pending = await bot._db(bot._links.open_for, inter.user.id)
@@ -158,9 +169,9 @@ def register(bot: "LedgerBot") -> None:
             text += ("\n\nLinked now: " + ", ".join(esc(r["name"]) for r in mine)
                      + (f"; main **{esc(main)}** (change it with /main)." if main else "."))
         if not pending:
-            await reply(inter, text)
+            await reply(inter, text, view=key_view())
             return
-        await reply(inter, text + f"\n\nYou also have {len(pending)} open confirmation(s), see below.")
+        await reply(inter, text + f"\n\nYou also have {len(pending)} open confirmation(s), see below.", view=key_view())
         for c in pending:
             await inter.followup.send(confirm_text(c.name, c.kind), view=confirm_view(c.id), ephemeral=True,
                                       allowed_mentions=NO_MENTIONS)
