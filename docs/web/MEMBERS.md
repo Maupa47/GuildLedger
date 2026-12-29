@@ -74,7 +74,7 @@ If you leave the guild, leave our Discord server or unlink, the site closes at y
   sign-up always counts, wherever you saved it. The same goes for your wishlist, once the officers have switched it on.
 - What you **reserved** in the game (two items a raid) is marked on your wishlist here; you reserve in the game only.
 - Your **wishlist** holds items of the raids that are open, one list per character, 30 wishes at most. The whole guild can
-  see it. It shows interest and reserves nothing.
+  see it. It shows interest; from 6 January 2027 two wishes a raid can be reserved in the game.
 - Pictures you upload are saved again by the site without the data a camera or screenshot tool adds. Only verified
   members can open them.
 - What the site knows about you: the **Privacy** link at the foot of every page.
