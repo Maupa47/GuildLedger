@@ -178,7 +178,7 @@ def test_no_update_when_it_is_not_newer_damaged_or_a_repository(web, folder):
     assert companion.is_newer("0.20.0", "0.9.9") and not companion.is_newer("0.9.9", "0.9.9")
 
 
-# ---------------------------------------------------------------------------------------------- coming from version 0.16
+# ---------------------------------------------------------------------------------------------- coming from version 0.15
 
 OLD_CONFIG = f"""# old
 collector = "Offi Cer"

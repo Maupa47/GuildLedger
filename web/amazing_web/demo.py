@@ -206,7 +206,7 @@ def build(archive_path: str, db: DB, cfg: Config, seed_no: int = 7, now: int | N
     for p in rng.sample(raiders, 24):
         wish = [-i if rng.random() < 0.3 else i for i in rng.sample(drops, 3)]
         ex("INSERT INTO hub_docs(guild,kind,id,at,rec) VALUES(?,?,?,?,?)",
-           (GUILD, "wish", p["member"], now - rng.randint(1, 20) * 86400, json.dumps({"w": wish})))
+           (GUILD, "wish", p["member"], now - rng.randint(1, 20) * 86400, json.dumps({"w": wish, "r": [abs(wish[0]), now - 86400]})))
 
     # ---- sign-ups, and published plans for this week and the next
     hrng = random.Random(5)

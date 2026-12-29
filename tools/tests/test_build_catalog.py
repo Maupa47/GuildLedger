@@ -164,3 +164,16 @@ def test_a_random_ending_is_not_part_of_an_items_name():
                                                     {"id": 3, "name": "Hands of the Exalted Herald", "quality": 3},
                                                     {"id": 4, "name": "Cloak of the Wolf", "quality": 4}]), {"drops": []}, {"Item": []})
     assert [i["name"] for i in items] == ["Silk Crown", "Mail Belt", "Hands of the Exalted Herald", "Cloak of the Wolf"]
+
+
+def test_every_listed_raid_item_has_its_quality():
+    """White names on the wishlist page (admin, 2026-12-29): an item only a public list names is epic, not plain."""
+    cat = ROOT / "shared" / "catalog"
+    items = {i["id"]: i["quality"] for i in json.loads((cat / "items.json").read_text("utf-8"))["items"]}
+    other = {int(k): v for k, v in json.loads((cat / "names.json").read_text("utf-8"))["quality"].items()}
+    ids = {i["id"] for d in json.loads((cat / "listed.json").read_text("utf-8"))["drops"] for i in d["items"]}
+    assert all({**other, **items}.get(i, 0) >= 2 for i in ids) and all(items[i] == 4 for i in ids & items.keys())
+    assert other[266436] == 5 and other[279040] == 4 and other[277172] == 3, "Undying Leaf, a tier token, a shard"
+    lua = (ROOT / "addon/AmazingHub/Data/ItemSources.lua").read_text("utf-8").split("quality = {")[1]
+    assert all(f"[{i}]={other[i]}," in lua for i in ids - items.keys())
+    assert "[16665]=1," in lua and "[7080]=1," not in lua, "a hunter's green book can be wished for, a material not"

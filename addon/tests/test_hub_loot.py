@@ -104,3 +104,11 @@ def test_a_raid_loot_leader_for_a_raid_without_an_officer():
     from test_hub_tour import _whole_hub_with
 
     assert _whole_hub_with("hub_loot_lead.lua") == "ok"
+
+
+def test_whoever_reserved_an_item_rolls_for_it_alone():
+    """Admin, 2026-12-29 (hub_loot_reserves.lua): two reserves a raid; the first of them who presses overrides the bids, the
+    time starts again, the highest roll among them pays the off-spec price. From 6 January 2027."""
+    from test_hub_tour import _whole_hub_with
+
+    assert _whole_hub_with("hub_loot_reserves.lua") == "ok"

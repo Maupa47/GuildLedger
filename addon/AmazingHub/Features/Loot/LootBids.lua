@@ -36,15 +36,19 @@ function LB.Least(heard, ask, key)
     return math.max(LB.MinOf(ask, key), top and top.n + (top.me and 1 or ask.step or 1) or 0)
 end
 
--- Does this player hold a bid in the open roll? It stands: a pass does not take it back.
-function LB.Holds(lm) return lm.heard and lm.heard.mine ~= nil or false end
+-- Does this player hold a bid in the open roll, or the roll of a reserve? It stands: a pass does not take it back. Nor
+-- is one sent by whoever can no longer get the item (LootReserves.lua).
+function LB.Holds(lm, ask)
+    local heard = lm.heard
+    return heard and (heard.mine ~= nil or heard.spec.mine and heard.rolled or ask and ask.joined and not ask.mine) and true or false
+end
 
 -- "[Bid] 70, main spec: [link]", from the bidder's own click.
 function LB.Line(bid, key, link) return string.format("[Bid] %d, %s: %s", bid, LB.Word(key), link or "?") end
 
 -- Can this player pay `bid`, as far as this client knows? The master looter's addon decides; this only keeps a bid
 -- it will refuse out of the raid's chat.
-local function canPay(bid)
+function LB.CanPay(bid)
     local names, me = AmazingHub.Names, AmazingHub.Compat.PlayerName()
     if not (names and names.MyPoints) then return true end
     local guest = AmazingHub.Guest and AmazingHub.Guest.Is()
@@ -71,7 +75,7 @@ local function bidClick(lm, ask, r, box, reply, link)
         return
     end
     lm:SendAnswer(r.key, bid, "")
-    if canPay(bid) then lm:SafeSendChat(LB.Line(bid, r.key, link), "RAID") end
+    if LB.CanPay(bid) then lm:SafeSendChat(LB.Line(bid, r.key, link), "RAID") end
     box:SetText("")
     reply:SetText(string.format("Bid of %d for %s sent.", bid, LB.Word(r.key)))
 end
@@ -107,6 +111,8 @@ function LB.Click(lm, f, ask, r, place, box, reply, link)
         lm:Answered(f)
         return true
     end
+    local LV = AmazingHub.LootReserves
+    if LV and LV.Click(lm, f, ask, r, link) then return true end
     if r.ask == "bid" and not r.note and not ask.sealed then
         bidClick(lm, ask, r, box, reply, link)
         return true
@@ -174,7 +180,8 @@ end
 
 -- Why the pack's floor kept an answer out: "points" and what is needed.
 function LB.WhyOut(name, key, rule)
-    return "points", math.max(0, LP.Least(name, key, rule) or 0)
+    local LV = AmazingHub.LootReserves
+    return "points", math.max(0, LP.Least(name, key, rule, nil, LV and LV.Row(AmazingHub.LootMaster, name)) or 0)
 end
 
 -- A /roll that does not count, told to the roller's window once an answer.
@@ -192,6 +199,11 @@ end
 -- window was said there, by the raider's click.
 function LB.SayEntered(lm, name, row, byClick)
     if not byClick then return end
+    local loot, LV = lm.activeLoot, AmazingHub.LootReserves
+    if row.softRes and LV and loot and not loot.saidReserved then
+        loot.saidReserved = true
+        LV.Say(lm, loot.reserved, loot.link)
+    end
     if row.bid then
         lm:SafeSendChat(string.format("[Loot] %s: %s, bid %d", name, LB.Word(row.rollType), row.bid), "RAID")
     elseif row.roll then

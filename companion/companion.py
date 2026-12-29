@@ -44,7 +44,7 @@ import zipfile
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 
-__version__ = "0.15.0"
+__version__ = "0.16.0"
 
 HERE = Path(__file__).resolve().parent
 CONFIG = HERE / "config.toml"
@@ -90,7 +90,7 @@ SENT_FROM_AMAZING_HUB = {
     "standing": "everybody's current loot points",
     "loot": "who got which item",
     "wishlist": "wishlists for raid loot",
-    "wish": "wishlists of the newer kind",
+    "wish": "wishlists of the newer kind, and which items are reserved",
     "raid": "past raids: bosses and who was there",
     "signup": "raid sign-ups, with roles, days and times",
     "raidplan": "published raid weeks: who has which seat, and who accepted or declined",
@@ -519,7 +519,7 @@ def rows_from_amazing_hub(saved, names, saved_at):
         if number is None and len(names) == 1:
             number = next(iter(names))
         if number is not None:
-            for part in (loot_rows(hub, saved_at), raid_rows(hub), guild_life_rows(hub), craft_and_bank_rows(hub),
+            for part in (loot_rows(hub, saved_at), raid_rows(hub), guild_life_rows(hub, saved_at), craft_and_bank_rows(hub),
                          drop_rows(hub)):
                 rows += [(number, kind, row) for kind, row in part]
     return rows
@@ -639,7 +639,7 @@ def raid_rows(hub):
             yield "raidnight", {"id": key, "week": whole(night["w"]), "rec": night}
 
 
-def guild_life_rows(hub):
+def guild_life_rows(hub, saved_at):
     """Calendar, polls, bulletin board, newer wishlists, which characters belong together."""
     revisions = table(table(hub.get("sync")).get("rev"))
 
@@ -665,7 +665,7 @@ def guild_life_rows(hub):
         options = [option for option in entries(poll.get("options")) if isinstance(option, str)]
         if isinstance(key, str) and text(poll.get("question")) and len(options) >= 2:
             votes = {who: whole(vote) for who, vote in table(poll.get("votes")).items() if isinstance(who, str) and whole(vote)}
-            yield "poll", {"id": key, "rev": revision("poll", key), "at": whole(poll.get("ts")) or 0,
+            yield "poll", {"id": key, "rev": revision("poll", key), "at": whole(poll.get("ts")) or 0, "seen": saved_at,
                            "rec": {**pick(poll, "question", "author", "ts", "closed"), "options": options, "votes": votes}}
 
     notes = [pick(note, "id", "text", "author", "ts", "exp")
@@ -676,8 +676,10 @@ def guild_life_rows(hub):
     for key, wishes in table(table(hub.get("wishBook")).get("lists")).items():
         wishes = table(wishes)
         if isinstance(key, str) and whole(wishes.get("at")):
-            items = [whole(item) for item in entries(wishes.get("w")) if whole(item)]
-            yield "wish", {"id": character(key).lower(), "at": whole(wishes["at"]), "rec": {"w": items}}
+            wished = {"w": [whole(item) for item in entries(wishes.get("w")) if whole(item)]}
+            reserved = [whole(number) for number in entries(wishes.get("r")) if whole(number)]     # item, since when, ...
+            yield "wish", {"id": character(key).lower(), "at": whole(wishes["at"]),
+                           "rec": {**wished, "r": reserved} if reserved else wished}
 
     for alt, link in table(table(hub.get("altSync")).get("links")).items():
         if isinstance(alt, str) and isinstance(link, dict):
@@ -1053,7 +1055,7 @@ def set_start_with_windows(wanted):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Coming from version 0.16 or older, which had many files. This can be deleted once every officer has the new version.
+# Coming from version 0.15 or older, which had many files. This can be deleted once every officer has the new version.
 # ----------------------------------------------------------------------------------------------------------------------
 
 OLD_FILES = ("autostart-on.cmd", "autostart-off.cmd", "COLLECTOR.md", "config.example.toml", ".autostart-asked", "state.json",

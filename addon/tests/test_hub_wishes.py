@@ -1,5 +1,5 @@
-"""Amazing Hub, Features/Wishes: wishlists as information (admin, 2026-12-26). Data and sync in hub_wishes.lua; that no
-rule of the loot reads them stays checked in hub_loot_hooks.lua."""
+"""Amazing Hub, Features/Wishes: wishlists (admin, 2026-12-26) and what of them is reserved (2026-12-29). Data and sync in
+hub_wishes.lua; what a reserve does in hub_loot_reserves.lua. A wish that is not reserved is information only."""
 
 from __future__ import annotations
 
@@ -29,3 +29,6 @@ def test_what_the_hub_saves_is_what_the_companion_reads():
     lists = {k: {"at": r.at, "w": list(r.w.values())} for k, r in lua.globals().AmazingHub.db.wishBook.lists.items()}
     rows = hub_rows({"wishBook": {"lists": lists}})["wish"]
     assert [(r["id"], r["rec"]) for r in rows] == [("ann brook", {"w": [-102, 101]})] and rows[0]["at"] > 1797000000 - 1
+    lists["Ann Brook-Realm"]["r"] = [101, 1799000000]
+    rows = hub_rows({"wishBook": {"lists": lists}})["wish"]
+    assert rows[0]["rec"] == {"w": [-102, 101], "r": [101, 1799000000]}, "what is reserved goes along"

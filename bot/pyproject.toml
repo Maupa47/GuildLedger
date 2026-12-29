@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "guildledger-bot"
-version = "0.15.0"
+version = "0.16.0"
 description = "GuildLedger bot: merges collector uploads from #gl-ingest into the archive and posts them"
 requires-python = ">=3.11"
 dependencies = ["discord.py>=2.4,<3"]

@@ -191,15 +191,19 @@ guests neither send nor keep. Receivers check every field and take at most 200 i
 **Domain `wish`** (admin 2026-12-26; not released yet; Features/Wishes/Wishes.lua): the raiders' wishlists, GUILD only, BULK. A
 wishlist is `{ k = "Name-Realm", at = time of the last change, w = { item IDs, in the order of the wish, negative = off spec } }`,
 at most 30 wishes; an empty one stays, so that an older one does not come back. Newest `at` wins (not more than 600 s ahead).
+Since the soft reserves (admin 2026-12-29; Features/Wishes/Reserves.lua) a list may carry `r = { item, time, item, time, ... }`: the
+items of `w` its player reserved and since when, at most two a raid instance count. A list without `r` (an older client, the
+website) says nothing about reserves: the receiver keeps the ones it holds for the items still in `w` and marks them `o = 1`
+(worked out, not said by the player), and takes an `r` said by the player at the same `at`.
 
 | `act` | Who | When | Size |
 |---|---|---|---|
-| `mine` `{ at, w }` | every member, the own character only (the sender is the character) | 5 s after the last click; once 60-240 s after login, not again within 30 min | ≤ 30 numbers ≈ 200 B, 1 chunk |
-| `ask` `{ n, h }` (how many lists I hold, their checksum) | every member | once, 20-60 s after login | ≈ 20 B |
-| `lists` `{ l = { { k, at, w, s } } }` | officers only | 2-10 s after an `ask` whose checksum differs, not when another officer answered with the same book, at most one answer per 300 s and officer; after lists from the website | ≤ 40 lists a message (≈ 4 KB before compression), 30 s apart |
+| `mine` `{ at, w, r }` | every member, the own character only (the sender is the character) | 5 s after the last click; once 60-240 s after login, not again within 30 min | ≤ 30 numbers + 2 per reserve ≈ 300 B, 1-2 chunks |
+| `ask` `{ n, h, hr }` (how many lists I hold, their checksum, the reserves' checksum; an officer compares `hr` only when it is there) | every member | once, 20-60 s after login | ≈ 20 B |
+| `lists` `{ l = { { k, at, w, r, o, s, sr } } }` (`s`, `sr` on the first row: the checksums of the whole book) | officers only | 2-10 s after an `ask` whose checksum differs, not when another officer answered with the same book, at most one answer per 300 s and officer; after lists from the website | ≤ 40 lists a message (≈ 4 KB before compression), 30 s apart |
 
 Nothing in a lockdown or a boss fight; guests neither send nor keep. A client that does not know the domain ignores it. Saved:
-`wishBook = { lists = { [key] = { at, w } }, sent = { [own key] = time } }`; the old hub's `wishlists` and `guildWishlists`
+`wishBook = { lists = { [key] = { at, w, r, o } }, sent = { [own key] = time } }`; the old hub's `wishlists` and `guildWishlists`
 stay untouched and unread.
 
 Points `snapshot` since 0.13.0 (admin, 2026-12-16): a changed loot setting sends it **without** `standings` (a client up
@@ -212,6 +216,13 @@ guild's disenchanters and bank characters, lists of names (at most 10 each, 2-48
 goes to the first on the list who is in the raid group, else the first. The old per-PC `lootMaster.disenchanter` and
 `bank` stay and count only while the list is empty.
 
+**Prefix `AmazingHubLM`, `RES|<roll id>|<name>,<name>...`** (admin, 2026-12-29; not released yet): who reserved the item about to be
+announced, RAID, from the master looter between `ASK` and `ANNOUNCE`, only for an item somebody in the raid reserved: one message (≤ 240 B,
+about 15 names), more names in another. Read only from the master looter whose `ASK` it follows; an older client ignores it, and no window
+shows it yet. A player named there answers by a roll (`/roll 1-100`, or `ANS` with any bid) also where bids decide; the master looter echoes `ROLL`.
+**`JOIN|<roll id>|<seconds>`**, RAID, about 20 B, once per item: the first of them rolled. The time starts again with so many seconds, only they
+can still get the item (anybody else's answer gets `NO` with `reserved`), and the windows say who reserved it. Older clients ignore it.
+
 **Prefix `AmazingHubLM`, `OVER|<roll id>`** (admin, 2026-12-28; not released yet): the master looter cancelled a roll, the raiders'
 roll windows for it close. RAID, one message of about 13 bytes per click on Cancel; taken only from the master looter
 who announced that roll; older clients ignore it. Since then a typed `/roll` that counts is also echoed as the existing `ROLL`
@@ -223,8 +234,10 @@ an answer's label in `ASK` ("MS · 60") is that answer's least bid; the header's
 shows). `NO` may say `points` (how many it takes) and, with `balance`, the most one may bid; older clients say "Not in this roll."
 A bid that counts leaves at least 10 seconds: the master looter's timer and every raider's clock do that by themselves on `BID`. A
 roll button makes the game's `/roll`; `ANS` follows only when no `ROLL` came back within 2 seconds.
-Guild pool config, sent with the existing points snapshot: `packBids` (1 the highest bid, 0 the highest roll; missing = 1), `packStartOut`
-(what players outside the guild start with; missing = 60), `packV` (2: the prices of 2026-12-28 are in; below, a saved `itemCost` of 30 becomes 60).
+Guild pool config, sent with the existing points snapshot: `packBids` (1 the highest bid from 2027-01-06 00:00 CET on, 0 the highest roll; missing =
+1), `packReserves` (1 soft reserves from the same day on, 0 none; missing = 1), `packBidMin` (the least main spec bid; missing = 60), `packStartOut` (what players outside the guild start with where bids decide;
+missing = 60). `itemCost` (30) stays the price where the highest roll wins, so a client on 0.15.0, which knows none of these, charges 30 and 20.
+`packV = 2` was written by a test version only (it had raised `itemCost` to 60): a reader puts 60 back to 30 and drops it.
 
 Loot history entries (`lootHistory`, this client's own) may carry `rolls` since 0.11.0: `{ { n = name, k = answer key, r =
 roll, b = bid (since 2026-12-28; one of the two) } }`, at most 40, on the newest 200 entries (like `why`). Built from the `ROLL` echoes every raider's hub already
@@ -381,10 +394,10 @@ data does not change. `rev` is the hub's own revision (`sync.rev[<domain>][<key>
 | `craftorder` | `craftOrders[id]` | `who, item, n, mode, tip, note, to, st, cr, ts, at` | newer `at`; same second: the later state |
 | `bankreq` | `guildBank.requests[id]` | `who, item, n, note, st, by, ts, at` | as `craftorder` |
 | `bankneeds` | `guildBank.needs`, whole, id `needs` | `needs {item: n, note, by, ts}` | higher `rev` (`gbankneed`, `needs`) |
-| `poll` | `polls.list[id]` | `question, options, author, ts, closed, votes {key: option from 1}` | higher `rev` (domain `poll`) replaces the question; votes of all collectors together, the last row counts; `closed` is final |
+| `poll` | `polls.list[id]` | `question, options, author, ts, closed, votes {key: option from 1}` | higher `rev` (domain `poll`) replaces the question; votes of all collectors together; of two different votes of one member the one from the file saved last counts (row key `seen`, from companion 0.16); `closed` is final |
 | `bulletin` | `bulletin.messages`, whole, id `board` | `messages [id, text, author, ts, exp]` | higher `rev` (`bulletin`, `board`) |
 
-| `wish` (2026-12-26) | `wishBook.lists[key]`, id = member | `w [item IDs, negative = off spec]` | newer `at` replaces |
+| `wish` (2026-12-26) | `wishBook.lists[key]`, id = member | `w [item IDs, negative = off spec]`, `r [item, time, ...]` (2026-12-29: soft reserves, only when the hub has any said) | newer `at` replaces |
 
 What the website shows of them: `docs/dev/WEB_SPEC.md`. Who voted for what is never shown.
 

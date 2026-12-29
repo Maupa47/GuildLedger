@@ -77,11 +77,11 @@ local db = AmazingHub.db
 check(db.settings.modules.lootMaster == true and db.settings.packLoot == 1, "Loot Master switched on once")
 P:Initialize()
 local cfg = db.points.config
-check(cfg.itemCost == 60 and cfg.packV == 2 and cfg.cap == 90 and cfg.autoAward == true and cfg.bossAward == 10 and cfg.raidAward == 20
+check(cfg.itemCost == 30 and cfg.packV == nil and cfg.cap == 90 and cfg.autoAward == true and cfg.bossAward == 10 and cfg.raidAward == 20
   and cfg.startingPoints == 30 and cfg.entryCost == 0 and cfg.gpRefIlvl == 0, "the pack's numbers")
 check(cfg.reasons[1].key == "standby" and cfg.reasons[1].value == 10, "the ready-made reason Standby")
-check(LP.Rule().bid and LP.Price() == 60 and LP.OsPrice() == 40, "bids from 60 and 40 (hub_loot_bids.lua)")
-cfg.packBids = 0                       -- the rest of this file: the highest roll wins, at the prices from before 2026-12-28
+check(not LP.Rule().bid and LP.Price() == 30 and LP.OsPrice() == 20, "before 6 January the highest roll wins, for 30 and 20 (bids: hub_loot_bids.lua)")
+cfg.packBids = 0
 cfg.itemCost = 25                      -- an officer changed the price
 db.settings.modules.lootMaster = false -- a player switched Loot Master off
 check(LP.ApplyDefaults(db) == false and cfg.itemCost == 25 and db.settings.modules.lootMaster == false,
@@ -107,7 +107,7 @@ check(LR:For("Team").pack, "a raid team's rule is the pack's too")
 
 -- 3. The rule: answer, then the roll, points only on the same roll (admin, 2026-12-20); prices on the labels; off
 -- spec 67 % of 30 = 20, 50 % = 15.
-check(rule.order[1].k == "response" and rule.order[2].k == "roll" and rule.order[3].k == "points" and #rule.order == 3, "order")
+check(rule.order[1].k == "softres" and rule.order[2].k == "response" and rule.order[3].k == "roll" and rule.order[4].k == "points" and #rule.order == 4, "order")
 do
   local rich, lucky = { name = "Rich", rollType = "MS", dkp = 90, roll = 40 }, { name = "Lucky", rollType = "MS", dkp = 0, roll = 95 }
   local offspec = { name = "Off", rollType = "OS", dkp = 90, roll = 100 }
@@ -215,7 +215,7 @@ do
   local pool = AmazingHub.db.points
   AmazingHub.Org = { Roster = function() return {} end }   -- no roster: everybody counts as a member
   local function reset(links)
-    pool.config = { startingPoints = 30, cap = 90, itemCost = 30, packBids = 0, packV = 2, bossAward = 10, raidAward = 20, raidEndAwards = true }
+    pool.config = { startingPoints = 30, cap = 90, itemCost = 30, packBids = 0, bossAward = 10, raidAward = 20, raidEndAwards = true }
     pool.standings, pool.log, pool.appliedOps, pool.appliedCount, pool.weekly = {}, {}, {}, 0, nil
     AmazingHub.db.altLinks = links or {}
     AmazingHub.db.members = { [main] = { class = "MAGE" }, [alt] = { class = "ROGUE" } }

@@ -214,7 +214,7 @@ finding the files, reading them, making rows, sending, the website's way into th
 - **No local archive.** `data/memory.json` keeps a fingerprint of every row Discord has confirmed; a row with a new
   fingerprint is uploaded, the bot merges. An empty memory only means that everything in the game's files goes out once more.
 - **Upload:** `shared/schema.md` 4. Honours 429 `retry_after`.
-- **Updates:** `tools/build-companion-release.py`; versions up to 0.16 get the new program through a small bridge in
+- **Updates:** `tools/build-companion-release.py`; versions up to 0.15 get the new program through a small bridge in
   `guildledger/`, because their updater accepts no other `.py`.
 - The merge rules live only in the bot (`bot/guildledger_bot/archive/`). The direct mode and the text logs on the PC are gone.
 - **Easy setup (0.6.0, decided by the admin 2026-11-19).** An officer never edits settings:

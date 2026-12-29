@@ -29,22 +29,26 @@ Result: (pending)
 
 ## Loot BI: bidding, 60 and 40 (2026-12-28)
 
-Before: as RO, with **An item goes to: The highest bid**. A is the master looter, B and C raiders (C can be left out). BI-9 needs a player
-of another guild.
+Bids start by themselves on Wednesday 6 January 2027, 00:00 (admin, 2026-12-29). BI-1 to BI-3 are for the days before. To try the rest before
+that day: A needs the developer addon and types `/run AmazingHub.LootPack.TEST = true` (off again with `/reload`; never in a real raid). A is the
+master looter, B and C raiders (C can be left out). BI-12 needs a player of another guild.
 
 | # | Do | Expect |
 |---|---|---|
-| BI-1 | A: **Loot > Rules** | "Lowest bid for main spec: 60 points, for off spec: 40", "Members start with 30 points, guests with 60"; for officers a choice **An item goes to** |
-| BI-2 | A: Alt + click an item in the bags, start it. B looks at the window | Buttons **Main spec · 60**, **Off spec · 40**, **Pass**, a box **Your bid** |
-| BI-3 | B: click **Main spec** without a number | Raid chat, from B: "[Bid] 60, main spec: [item]"; the window lists "1. B, main spec, bid 60" |
-| BI-4 | C: type 50, click **Main spec** | "At least 61 for main spec now." Nothing in raid chat |
-| BI-5 | C: empty the box, click **Main spec** in the last 5 seconds | C bids 61; the clock jumps back to 10 seconds for everybody |
-| BI-6 | B: type a number above your points plus 30, click **Main spec** | "You can bid at most ..." in B's window; the list does not change; nothing in raid chat |
-| BI-7 | A: let the time run out, click **Award** | The highest main spec bid gets it and pays exactly that bid (Loot > Points) |
-| BI-8 | A: next item, a bid in the box right of **Answer for someone**, then without a number | Both go into raid chat as "[Loot] name: main spec, bid ..." |
-| BI-9 | A guest who never raided with us: look at the points in the window, bid 60 | 60 points, the bid counts; 61 does not |
-| BI-10 | **Now > Start here > Practise a loot roll** | Two bids are there; one click on **Main spec** wins |
-| BI-11 | BugSack on all | No new Lua error |
+| BI-1 | A, before 6 January: **Loot > Rules** | "Main spec: 30 points. Off spec: 20 points", "From 6 January bids decide: main spec from 60 points, off spec from 40 ..."; for officers a choice **Bidding: On from 6 January / Off** |
+| BI-2 | A, before 6 January: **Loot > Points**, the settings | "Cost per item" is 30 (also on a PC that ran the test version), "Lowest main spec bid" 60 |
+| BI-3 | A, before 6 January: Alt + click an item in the bags, start it | Buttons **Main spec · 30**, **Off spec · 20**; rolls, no box for a bid; the winner pays 30 or 20 |
+| BI-4 | A: `/run AmazingHub.LootPack.TEST = true`, then **Loot > Rules** (another tab and back) | "Lowest bid for main spec: 60 points, for off spec: 40", "Members start with 30 points, guests with 60" |
+| BI-5 | A: Alt + click an item in the bags, start it. B looks at the window | Buttons **Main spec · 60**, **Off spec · 40**, **Pass**, a box **Your bid** |
+| BI-6 | B: click **Main spec** without a number | Raid chat, from B: "[Bid] 60, main spec: [item]"; the window lists "1. B, main spec, bid 60" |
+| BI-7 | C: type 50, click **Main spec** | "At least 61 for main spec now." Nothing in raid chat |
+| BI-8 | C: empty the box, click **Main spec** in the last 5 seconds | C bids 61; the clock jumps back to 10 seconds for everybody |
+| BI-9 | B: type a number above your points plus 30, click **Main spec** | "You can bid at most ..." in B's window; the list does not change; nothing in raid chat |
+| BI-10 | A: let the time run out, click **Award** | The highest main spec bid gets it and pays exactly that bid (Loot > Points) |
+| BI-11 | A: next item, a bid in the box right of **Answer for someone**, then without a number | Both go into raid chat as "[Loot] name: main spec, bid ..." |
+| BI-12 | A guest who never raided with us: look at the points in the window, bid 60 | 60 points, the bid counts; 61 does not |
+| BI-13 | **Now > Start here > Practise a loot roll** | Two bids are there; one click on **Main spec** wins |
+| BI-14 | BugSack on all | No new Lua error |
 
 Result: (pending)
 

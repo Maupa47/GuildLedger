@@ -4,7 +4,7 @@
     python tools/build-companion-release.py dist
 
   companion.zip, companion-update.txt            what companion.py asks for: the program, and its version and checksum
-  GuildLedger-companion.zip, companion-version.txt   the same under the names that versions up to 0.16 ask for
+  GuildLedger-companion.zip, companion-version.txt   the same under the names that versions up to 0.15 ask for
 
 Those old versions accept no "companion.py": only files in a folder "guildledger". So they get it there, together with a
 small program that puts it in its place and starts it; companion.py then takes over the settings and removes the rest.

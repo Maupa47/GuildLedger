@@ -60,7 +60,7 @@ say "python venv"
 [[ -x "$APP/venv/bin/python" ]] || python3 -m venv "$APP/venv"
 "$APP/venv/bin/pip" install -q --upgrade pip
 "$APP/venv/bin/pip" install -q --upgrade "$APP/src/bot"
-"$APP/venv/bin/pip" uninstall -q -y guildledger 2>/dev/null || true   # until 0.16 the bot needed the companion as a package
+"$APP/venv/bin/pip" uninstall -q -y guildledger 2>/dev/null || true   # until 0.15 the bot needed the companion as a package
 rm -rf "$APP/src.old"
 
 say "config $ETC/config.toml"

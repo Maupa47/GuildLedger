@@ -99,7 +99,7 @@ the game's AddOns folder (changes apply on `/reload`). The companion: `companion
 `companion\start-companion.cmd`.
 
 **What stays on an officer's PC:** no chat. The companion remembers what it has sent as fingerprints (`data\memory.json`);
-the collected chat is only in the bot's archive. Versions up to 0.16 kept a copy in `spool.db` and `logs\`: the companion
+the collected chat is only in the bot's archive. Versions up to 0.15 kept a copy in `spool.db` and `logs\`: the companion
 leaves it alone, everybody can delete their own.
 
 ## 4. Server operations

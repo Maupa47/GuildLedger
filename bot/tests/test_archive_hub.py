@@ -137,6 +137,15 @@ def test_votes_of_two_collectors_are_put_together_and_closed_stays(archive):
     assert r["votes"] == {"a": 1, "b": 2} and r["closed"] is True
 
 
+def test_a_vote_from_an_older_file_does_not_replace_a_newer_one(archive):
+    poll = {"question": "Q", "votes": {"a": 2}}
+    put(archive, "poll", id="P", rev=1, seen=T0 + 100, rec=poll)
+    put(archive, "poll", id="P", rev=1, seen=T0, rec={"question": "Q", "votes": {"a": 1, "b": 1}})
+    assert rec(archive, "poll", "P")["rec"]["votes"] == {"a": 2, "b": 1}
+    put(archive, "poll", id="P", rev=1, seen=T0 + 200, rec={"question": "Q", "votes": {"a": 1}})
+    assert rec(archive, "poll", "P")["rec"]["votes"] == {"a": 1, "b": 1}
+
+
 def test_the_board_goes_by_its_revision_and_can_be_emptied(archive):
     put(archive, "bulletin", id="board", rev=2, rec={"messages": [{"text": "x"}]})
     assert put(archive, "bulletin", id="board", rev=1, rec={"messages": []}) == 0

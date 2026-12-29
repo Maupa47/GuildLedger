@@ -90,8 +90,8 @@ A guild window with:
     its *Loot* page has the loot table, your group's points and what dropped tonight).
   - Guests: players outside the guild who raid with you can install the pack; they see only the raids and the loot
     rules. An officer accepts them once in *Planning*.
-- **Loot**: the guild's loot rules (points: bids from 60 for main spec, 40 for off spec; main spec before off
-  spec, then the highest bid, which the winner pays). *Rules* explains them, *Points* shows the standings. All
+- **Loot**: the guild's loot rules (points: main spec before off spec; from 6 January 2027 the
+  highest bid wins and is what the winner pays, from 60 for main spec and 40 for off spec; until then the highest roll, for 30 and 20). *Rules* explains them, *Points* shows the standings. All
   characters of a player share one balance: link yours with `/amazing myalts`, an officer confirms. Officers award
   and charge points there. *Items*: raids, bosses and what the guild saw them drop. Click an item (also in the
   search, the bank or *History*) for its card: where it drops, who crafts it, the bank's stock, who won it (click a name: who rolled what). The roll window lists everybody's answers and rolls

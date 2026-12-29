@@ -16,8 +16,9 @@ local function client(name, visible)
   AmazingHubItemSources = {
     instances = { [1] = { "Open Raid", "raid" }, [2] = { "Cave", "dungeon" } },
     bosses = { [11] = { "First", 1, 1 }, [12] = { "Second", 1, 2 }, [21] = { "Rat", 2, 1 } },
-    items = { [101] = { { 1, 12, 0, 0, 0 } }, [102] = { { 1, 11, 3, 5, 1 } }, [103] = { { 1, 0, 0, 0, 0 } }, [201] = { { 2, 21, 1, 5, 1 } } },
-    names = { [101] = "Axe", [102] = "Bow", [103] = "Coin", [201] = "Tail" } }
+    items = { [101] = { { 1, 12, 0, 0, 0 } }, [102] = { { 1, 11, 3, 5, 1 } }, [103] = { { 1, 0, 0, 0, 0 } }, [104] = { { 1, 0, 2, 5, 1 } }, [105] = { { 1, 0, 0, 0, 0 } }, [201] = { { 2, 21, 1, 5, 1 } } },
+    names = { [101] = "Axe", [102] = "Bow", [103] = "Coin", [104] = "Water", [105] = "Book", [201] = "Tail" },
+    quality = { [101] = 4, [104] = 2, [105] = 2 }, greens = { [105] = 1 } }
   local roster = {}
   for _, n in ipairs(GUILD) do roster[n .. "-Realm"] = { class = "MAGE", level = 60 } end
   local A = { Client = { game = "FOREVER" }, db = { packSeen = { drops = {} } }, UI = {}, Colors = {}, name = name,
@@ -65,6 +66,8 @@ local raids = ann.W.Raids()
 eq(#raids, 1, "a dungeon is no raid")
 eq(names(raids[1].bosses), "First,Second,Trash and other drops", "bosses in the raid's order")
 eq(raids[1].bosses[2].items[1], 101, "the boss's item")
+check(ann.W.InRaids(105) and not ann.W.InRaids(104), "a green book the lists name, no green material")
+eq(ann.ItemDB.Facts(101).quality, 4, "an item outside the catalogue has its colour")
 
 -- 2. My list.
 check(ann.W.Add(101) and ann.W.Add(102, true), "two wishes")
@@ -153,4 +156,37 @@ eq(#ann.W.Mine(), 30, "the list is full")
 local shy = client("Bob Dale", "officers")
 shy.hear("Ann Brook", mine)
 eq(#shy.W.Raiders(), 0, "a member does not see the others' lists then")
+
+-- 9. What is reserved travels with the list (admin, 2026-12-29).
+do
+  local T = clock
+  local ed, flo, old = client("Bob Dale"), client("Offi Alt"), client("Offi Cer")
+  ed.use()
+  ed.W.Add(101); ed.W.Add(102)
+  check(ed.W.SaveReserves({ 101, T, 999, T }), "saved")
+  local msg = ed.run(10)
+  eq(table.concat(msg[1].data.r, ","), "101," .. T, "sent, without what is not on the list")
+  flo.use(); flo.hear("Bob Dale", msg)
+  eq(#flo.W.ReservesOf("Bob Dale-Realm"), 2, "heard")
+  -- a list that says nothing of reserves (an older client, the website) keeps them for what is still on it
+  flo.hear("Offi Cer", { { act = "lists", data = { l = { { k = "Bob Dale-Realm", at = clock + 5, w = { 101 } } } } } })
+  eq(table.concat(flo.W.ReservesOf("Bob Dale-Realm"), ","), "101," .. T, "kept")
+  local book = flo.W.Book().lists["Bob Dale-Realm"]
+  eq(book.o, 1, "and marked as worked out")
+  flo.hear("Offi Cer", { { act = "lists", data = { l = { { k = "Bob Dale-Realm", at = clock + 5, w = { 101 }, r = {} } } } } })
+  eq(#flo.W.ReservesOf("Bob Dale-Realm"), 0, "the player's own word at the same time counts more")
+  flo.hear("Offi Cer", { { act = "lists", data = { l = { { k = "Bob Dale-Realm", at = clock + 5, w = { 101 }, r = { 101, T }, o = 1 } } } } })
+  eq(#flo.W.ReservesOf("Bob Dale-Realm"), 0, "and is not worked over again")
+  -- books that differ in the reserves only: the officer answers; one who asks without that number is not answered for it
+  old.use(); old.hear("Bob Dale", { { act = "mine", data = { at = clock + 5, w = { 101 }, r = { 101, T } } } })
+  local n, h, hr = old.W.Sum()
+  check(hr ~= 0, "a number for the reserves")
+  old.hear("Offi Alt", { { act = "ask", data = { n = n, h = h } } })
+  eq(#old.run(20), 0, "an older client asks: the same book")
+  old.hear("Offi Alt", { { act = "ask", data = { n = n, h = h, hr = 0 } } })
+  local a = old.run(20)
+  eq(#a, 1, "a newer one: the reserves differ")
+  eq(a[1].data.l[1].sr, hr, "and says what they add up to")
+end
+shy.use()   -- test_hub_wishes.py reads its book
 return "ok"

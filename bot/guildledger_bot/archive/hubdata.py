@@ -368,8 +368,11 @@ def _merge_doc(db, guild, kind, r, res):
                 for k, v in as_dict(rec.get("rsvps")).items():
                     if (_int(as_dict(v).get("ts")) or 0) > (_int(as_dict(new["rsvps"].get(k)).get("ts")) or -1):
                         new["rsvps"][k] = v
-            else:                                   # a vote carries no time: the row that came last counts
-                new["votes"] = {**as_dict(was.get("votes")), **as_dict(rec.get("votes"))}
+            else:                                   # a vote carries no time: the file that was saved last counts
+                seen, seen_before = int(r.get("seen") or 0), int(was.get("seen") or 0)
+                older, newer = (was, rec) if seen >= seen_before else (rec, was)
+                new["votes"] = {**as_dict(older.get("votes")), **as_dict(newer.get("votes"))}
+                new["seen"] = max(seen, seen_before)
                 new["closed"] = bool(was.get("closed") or rec.get("closed"))
             rec, rev, at = new, max(rev, old["rev"]), max(at, old["at"])
     text = json.dumps(rec, sort_keys=True)

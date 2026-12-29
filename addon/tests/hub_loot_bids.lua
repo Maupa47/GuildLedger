@@ -1,9 +1,10 @@
 -- Admin, 2026-12-28 (Features/Loot/LootBids.lua): the highest bid wins from 60 and 40; every roll and bid made in the
 -- window is in the raid's chat at once, by the player's own click; guests start with 60. On the whole hub loaded in TOC
+-- Bids start on 6 January 2027 (admin, 2026-12-29); until then, and switched off, the highest roll wins for 30 and 20.
 -- order, joined after hub_frames.lua (check, CreateFrame, A, UI) by test_hub_loot.py. Synthetic names only.
 
 GetRealmName = GetRealmName or function() return "Realm" end
-local now = 1796900000
+local now = 1799190000 - 1   -- the last second before the bids
 GetServerTime = function() return now end
 GetTime = GetTime or function() return now end
 IsInGroup = function() return true end
@@ -44,36 +45,51 @@ end
 local cfg = A.db.points.config
 A.SyncService.Publish = function() end   -- nothing leaves here
 
--- ── 1. The numbers: the old price moves once, an officer's own stays ──
-LP.ApplyDefaults(A.db)
-check(LP.Price() == 60 and LP.OsPrice() == 40 and cfg.packV == 2, "the saved 30 becomes 60")
-cfg.itemCost = 30
-LP.ApplyDefaults(A.db)
-check(LP.Price() == 30, "an officer's 30 after that stays")
-cfg.itemCost = 60
-local own = { itemCost = 45 }
-LP.Upgrade(own)
-check(own.itemCost == 45, "a price of their own stays")
-do   -- a snapshot from an officer on an older pack
-  spy(A.SyncService, "ShouldApply", function() return true end)
-  P:OnSync({ act = "snapshot", rev = 5, data = { core = "", config = { startingPoints = 30, cap = 90, itemCost = 30 } } }, "Bo Jones-Realm")
-  cfg = A.db.points.config
-  check(LP.Price() == 60, "and is raised again: " .. LP.Price())
+-- ── 1. The day and the switch ──
+local function cardText()
+  local t = {}
+  for _, block in ipairs(LS.Card(LS.Numbers())) do for _, l in ipairs(block) do t[#t + 1] = l end end
+  return table.concat(t, "\n")
 end
+LP.ApplyDefaults(A.db)
+check(not LP.Bids() and LP.Price() == 30 and LP.OsPrice() == 20 and not LR:HasBids(LR:Active()), "before 6 January: the highest roll, 30 and 20")
+check(P:Get(A:GetPlayerKey("Stranger")) == 30, "and guests start as members")
+check(cardText():find("Main spec: 30 points. Off spec: 20", 1, true)
+  and cardText():find("From 6 January bids decide: main spec from 60 points, off spec from 40", 1, true), "the card says both: " .. cardText())
+AmazingHubDevFeatures, LP.TEST = true, true
+check(LP.Bids(), "the developer can try it before")
+AmazingHubDevFeatures = nil
+check(not LP.Bids(), "nobody else")
+LP.TEST = nil
+do   -- the test version had raised the saved price; one that officers on 0.15.0 read must be 30
+  cfg.itemCost, cfg.packV = 60, 2
+  LP.ApplyDefaults(A.db)
+  check(LP.Price() == 30 and cfg.itemCost == 30 and cfg.packV == nil, "a PC that ran the test version charges 30 again")
+  spy(A.SyncService, "ShouldApply", function() return true end)
+  P:OnSync({ act = "snapshot", rev = 5, data = { core = "", config = { startingPoints = 30, cap = 90, itemCost = 60, packV = 2 } } }, "Bo Jones-Realm")
+  cfg = A.db.points.config
+  check(cfg.itemCost == 30 and LP.Price() == 30, "also when it comes from one")
+  local own = { itemCost = 45, packV = 2 }
+  LP.Upgrade(own)
+  check(own.itemCost == 45, "a price of their own stays")
+end
+now = now + 1
+check(LP.Bids() and LP.Price() == 60 and LP.OsPrice() == 40 and cfg.itemCost == 30, "from midnight on: bids from 60 and 40, the saved price stays")
+cfg.packBids = 0
+check(not LP.Bids() and LP.Price() == 30 and not cardText():find("bids decide", 1, true), "switched off: the highest roll, 30 and 20")
+cfg.packBids = nil
 
 -- ── 2. Guests start with 60, members with 30 ──
 check(P:Get(A:GetPlayerKey("Ann Smith")) == 30 and P:Get(A:GetPlayerKey("Stranger")) == 60, "guests at 60")
 P:ApplyEntry({ op = "x1", key = A:GetPlayerKey("Stranger"), name = "Stranger", delta = 10, ts = now })
 check(P:Get(A:GetPlayerKey("Stranger")) == 70, "and earn from there")
-local text = {}
-for _, block in ipairs(LS.Card(LS.Numbers())) do for _, l in ipairs(block) do text[#text + 1] = l end end
-text = table.concat(text, "\n")
+local text = cardText()
 check(text:find("highest bid", 1, true) and text:find("Lowest bid for main spec: 60 points, for off spec: 40", 1, true)
   and text:find("guests with 60", 1, true) and not text:find("higher roll", 1, true), "the rules card: " .. text)
 
 -- ── 3. The rule ──
 local rule = LR:Active()
-check(rule.pack and rule.order[1].k == "response" and rule.order[2].k == "bid" and LR:HasBids(rule), "bids decide")
+check(rule.pack and rule.order[1].k == "softres" and rule.order[2].k == "response" and rule.order[3].k == "bid" and LR:HasBids(rule), "bids decide")
 do
   local list = { { name = "A", rollType = "OS", bid = 90 }, { name = "B", rollType = "MS", bid = 60 }, { name = "C", rollType = "MS", bid = 75 } }
   LR:Sort(list, rule)
