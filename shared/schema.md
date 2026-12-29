@@ -223,8 +223,10 @@ an answer's label in `ASK` ("MS · 60") is that answer's least bid; the header's
 shows). `NO` may say `points` (how many it takes) and, with `balance`, the most one may bid; older clients say "Not in this roll."
 A bid that counts leaves at least 10 seconds: the master looter's timer and every raider's clock do that by themselves on `BID`. A
 roll button makes the game's `/roll`; `ANS` follows only when no `ROLL` came back within 2 seconds.
-Guild pool config, sent with the existing points snapshot: `packBids` (1 the highest bid, 0 the highest roll; missing = 1), `packStartOut`
-(what players outside the guild start with; missing = 60), `packV` (2: the prices of 2026-12-28 are in; below, a saved `itemCost` of 30 becomes 60).
+Guild pool config, sent with the existing points snapshot: `packBids` (1 the highest bid from 2027-01-06 00:00 CET on, 0 the highest roll; missing =
+1), `packBidMin` (the least main spec bid; missing = 60), `packStartOut` (what players outside the guild start with where bids decide;
+missing = 60). `itemCost` (30) stays the price where the highest roll wins, so a client on 0.15.0, which knows none of these, charges 30 and 20.
+`packV = 2` was written by a test version only (it had raised `itemCost` to 60): a reader puts 60 back to 30 and drops it.
 
 Loot history entries (`lootHistory`, this client's own) may carry `rolls` since 0.11.0: `{ { n = name, k = answer key, r =
 roll, b = bid (since 2026-12-28; one of the two) } }`, at most 40, on the newest 200 entries (like `why`). Built from the `ROLL` echoes every raider's hub already
