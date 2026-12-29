@@ -24,6 +24,7 @@ CODE_TTL = 1800
 CHAT_CODE_TTL = 600  # "!link CODE" in guild chat: everyone there sees the line, so a shorter life
 CHAT_CODE = re.compile(r"^\s*!link\s+([A-Za-z0-9]{%d})\b" % CODE_LEN)
 CHAT_LOOK_BACK = 3 * 86400  # s: a line's text can come later than the line (members pass it on; they keep it 3 days)
+INSTANT = "instant"  # links.via_collector of a link made with a matching key (instant.py)
 MAX_OPEN = 3  # open confirmations per Discord user
 
 _DDL = """
@@ -107,6 +108,7 @@ class Links:
         self.a, self.now = archive, now
         self.db = archive.db
         self.db.executescript(_DDL)
+        self.replaced: list[tuple[int, str, int]] = []  # (old user, character, new user): instant links that gave way
         self.log: list[str] = []  # what process() decided, for the bot's log
 
     # ------------------------------------------------------------------ codes
@@ -165,6 +167,9 @@ class Links:
         opened += self._process_chat_codes()
         with self.db:
             for r in rows:
+                if r["kind"] == "key":   # the weekly guild key (instant.py reads it from link_rows); never logged
+                    self.db.execute("UPDATE link_rows SET processed=1 WHERE guild=? AND id=?", (r["guild"], r["id"]))
+                    continue
                 result = self._process_row(r)
                 if result == "confirmation opened":
                     opened += 1
@@ -199,7 +204,7 @@ class Links:
                 if not m:
                     continue
                 req = {"guild": c["guild"], "guid": c["guid"], "name": c["author"], "kind": "chat",
-                       "code": m.group(1).upper(), "ts_utc": c["ts_utc"], "tag": None,
+                       "id": c["id"], "code": m.group(1).upper(), "ts_utc": c["ts_utc"], "tag": None,
                        "first_collector": c["first_collector"]}
                 result = self._process_row(req)
                 if result == "confirmation opened":
@@ -236,7 +241,7 @@ class Links:
 
     def _process_code(self, r: Any, code: Any) -> str:
         if code["used_at"] is not None:
-            return "code already used"
+            return self._after_instant(r, code) or "code already used"
         ttl = CHAT_CODE_TTL if r["kind"] == "chat" else CODE_TTL
         if not (code["created_at"] - 60 <= r["ts_utc"] <= code["created_at"] + ttl):
             return "code expired"
@@ -248,9 +253,36 @@ class Links:
         linked = self.db.execute("SELECT discord_user_id FROM links WHERE guild=? AND guid=?",
                                  (guild, guid)).fetchone()
         user = code["discord_user_id"]
+        if linked and linked[0] != user and self._own_game(r) and self._instant_link(guild, guid):
+            linked = None   # a matching key does not prove whose character it is, the character's own game does
         if linked:
             return "already linked" if linked[0] == user else "character is linked to another Discord user"
         return self._open_confirm(user, guild, guid, name, r["tag"], r["code"], r["first_collector"])
+
+    @staticmethod
+    def _own_game(r: Any) -> bool:
+        """Did the game vouch for the sender? Not for a request somebody else kept and passed on (Link.lua `K`)."""
+        return r["kind"] == "chat" or (r["kind"] == "link" and not str(r["id"]).startswith("kept|"))
+
+    def _instant_link(self, guild: str, guid: str) -> bool:
+        return self.db.execute("SELECT 1 FROM links WHERE guild=? AND guid=? AND via_collector=?",
+                               (guild, guid, INSTANT)).fetchone() is not None
+
+    def _after_instant(self, r: Any, code: Any) -> str | None:
+        """The request of a code that a matching key has used meanwhile: nothing to tell the user. From the
+        character's own game it proves the link, which then counts like any other."""
+        member = self._member(r["guild"], r["guid"], r["name"])
+        link = member and self.db.execute(
+            "SELECT via_collector FROM links WHERE guild=? AND guid=? AND discord_user_id=?",
+            (r["guild"], member[0], code["discord_user_id"])).fetchone()
+        if not link:
+            return None
+        if link[0] == INSTANT:
+            self.db.execute("UPDATE links SET tag=COALESCE(?, tag), via_collector=? WHERE guild=? AND guid=?",
+                            (r["tag"], (r["first_collector"] or "?") if self._own_game(r) else INSTANT, r["guild"],
+                             member[0]))
+            return "instant link confirmed by the game" if self._own_game(r) else "already linked with a matching key"
+        return "already linked with this code"
 
     # ------------------------------------------------------------------ notices (why a code did nothing)
 
@@ -310,7 +342,11 @@ class Links:
                 return f"OK, {r['name']} will not be linked to you."
             taken = self.db.execute("SELECT discord_user_id FROM links WHERE guild=? AND guid=?",
                                     (r["guild"], r["guid"])).fetchone()
-            if taken and taken[0] != user_id:
+            if taken and taken[0] != user_id and self._instant_link(r["guild"], r["guid"]):
+                self.replaced.append((taken[0], r["name"], user_id))
+                self._notice(taken[0], f"**{r['name']}** was linked by its player from their own game, so it is no longer"
+                                       " linked to you. If that is wrong, ask an officer.")
+            elif taken and taken[0] != user_id:
                 self.db.execute("UPDATE link_confirms SET status='expired' WHERE id=?", (confirm_id,))
                 return f"{r['name']} was linked to another Discord account meanwhile."
             self.db.execute("INSERT OR REPLACE INTO links VALUES(?,?,?,?,?,?,?)",

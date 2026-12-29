@@ -143,7 +143,10 @@ function AmazingHub:CreateLedgerPanel(parent)
         line("Links your characters to your Discord account. In the guild Discord type /link, then enter the code"
             .. " here and confirm in Discord.", 11, C.textDim, 8, 6)
         local link = call(a.GetLink) or {}
-        if link.code and link.acked then
+        if link.code and link.key and not link.acked and not link.expired then
+            line("Your matching key: " .. tostring(link.key) .. ". Enter it in Discord, under your code; you are linked"
+                .. " at once.", 11, C.green, 8)
+        elseif link.code and link.acked then
             line("Your code " .. tostring(link.code) .. " reached a collector: confirm it in Discord.", 11, C.green, 8)
         elseif link.code and not link.expired then
             line("Your code " .. tostring(link.code) .. " is waiting for a collector to be online.", 11, C.text, 8)

@@ -224,7 +224,7 @@ local DISCORD = { id = "discord", steps = {
     { id = "code", title = "Get your code", text = "In our Discord, type /link. It shows a code of 8 characters.",
         target = function(w) return w.footItems and w.footItems.discord end, at = { "above", "right" } },
     Tour.TabStep("ledger", "The code goes in here."),
-    { id = "link", title = "Type the code", text = "Afterwards Discord asks you to confirm.",
+    { id = "link", title = "Type the code", text = "It answers with a key. Enter that key in Discord.",
         hint = "Type it here, then click Link.", later = true, needs = "ledger", tab = "ledger",
         enter = function() local l = link(); linkedBefore = l and l.sentAt or 0 end,
         target = function() local r = AmazingHub.Ledger and AmazingHub.Ledger.linkRow; return r and r.box end,

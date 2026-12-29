@@ -90,8 +90,7 @@ def test_alt_announces_itself_once_after_login_and_the_tag_stays():
     guild.run(120)
     assert sent(guild, MEM, "A") == [f"A\t{tag}"]
     assert mem.sv()["link"]["tag"] == tag
-    rows = guild.g(COLL).guild()["links"]
-    rows = rows if isinstance(rows, list) else list(rows.values())
+    rows = requests(guild)
     assert [r["k"] for r in rows] == ["link", "alt"]
 
 
@@ -144,6 +143,11 @@ def rows_of(table):
     return table if isinstance(table, list) else list((table or {}).values())
 
 
+def requests(guild, name=COLL):
+    """What the collector recorded, without the weekly guild key (test_addon_key.py)."""
+    return [r for r in rows_of(guild.g(name).guild().get("links")) if r["k"] != "key"]
+
+
 def set_rank(guild, name, rank):
     """`name` is in the collector's member list with this rank index."""
     guild.g(COLL).L.execute(f"W.addMember([[{name}]], 'Player-1111-{len(name):08d}', {{online = true}});"
@@ -174,7 +178,7 @@ def test_a_bystander_keeps_the_request_and_delivers_it_with_the_time_it_was_type
     guild.run(4000)  # longer than the code lives
     guild.login(COLL)
     guild.run(120)
-    (row,) = rows_of(guild.g(COLL).guild()["links"])
+    (row,) = requests(guild)
     assert row["code"] == CODE and row["n"] == f"{MEM}-Forever" and row["by"] == f"{MEM2}-Forever"
     assert abs(row["t"] - typed) <= 3 and row["g"]
     assert sent(guild, COLL, "Y") and not rows_of(guild.g(MEM2).guild().get("linkKeep"))
@@ -183,8 +187,8 @@ def test_a_bystander_keeps_the_request_and_delivers_it_with_the_time_it_was_type
     guild.login(MEM)  # not told yet that it arrived: asks once more, then rests
     guild.run(2000)
     assert guild.g(MEM).sv()["link"]["pending"]["acked"] is True
-    assert len(rows_of(guild.g(COLL).guild()["links"])) <= 2  # the request, and the alt offer after it
-    assert [r["k"] for r in rows_of(guild.g(COLL).guild()["links"])].count("link") == 1
+    # the request as the bystander kept it, then from the character's own game, and maybe the alt offer after it
+    assert [r["id"].split("|")[0] for r in requests(guild) if r["k"] == "link"] == ["kept", "link"]
     no_errors(guild)
 
 
@@ -198,7 +202,7 @@ def test_a_kept_request_survives_the_bystanders_logout():
     guild.login(COLL)
     guild.login(MEM2)
     guild.run(1000)
-    assert [r["code"] for r in rows_of(guild.g(COLL).guild()["links"])] == [CODE]
+    assert [r["code"] for r in requests(guild)] == [CODE]
     no_errors(guild)
 
 
@@ -211,7 +215,7 @@ def test_alone_online_the_member_delivers_the_request_itself_later():
     guild.login(MEM)
     guild.login(COLL)
     guild.run(120)
-    (row,) = [r for r in rows_of(guild.g(COLL).guild()["links"]) if r["k"] == "link"]
+    (row,) = [r for r in requests(guild) if r["k"] == "link"]
     assert row["n"] == f"{MEM}-Forever" and "by" not in row
     assert guild.g(MEM).sv()["link"]["pending"]["acked"] is True
     no_errors(guild)
@@ -241,10 +245,10 @@ def test_nobody_can_pass_on_a_request_in_an_officers_name():
     guild.run(100)
     guild.login(COLL)
     guild.run(1000)
-    assert sent(guild, MEM2, "K") and not rows_of(guild.g(COLL).guild().get("links"))
+    assert sent(guild, MEM2, "K") and not requests(guild)
     guild.login(MEM)  # the officer's own client can
     guild.run(1000)
-    assert [r["n"] for r in rows_of(guild.g(COLL).guild()["links"]) if r["k"] == "link"] == [f"{MEM}-Forever"]
+    assert [r["n"] for r in requests(guild) if r["k"] == "link"] == [f"{MEM}-Forever"]
 
 
 def test_a_kept_request_for_a_stranger_or_from_long_ago_is_refused():
@@ -256,7 +260,7 @@ def test_a_kept_request_for_a_stranger_or_from_long_ago_is_refused():
     for t, name in ((now, "No Body-Forever"), (now - 8 * 86400, f"{MEM}-Forever"), (now + 3600, f"{MEM}-Forever")):
         coll.W.fire("CHAT_MSG_ADDON", "GuildLedger", f"K\t{CODE}\tTAG\t{t}\t{name}", "GUILD", "Sec Ond-Forever",
                     "", 0, 0, "Sec Ond", 0)
-    assert not rows_of(coll.guild().get("links")) and coll.errors == 0
+    assert not requests(guild) and coll.errors == 0
 
 
 def test_an_older_collector_is_not_sent_kept_requests():
@@ -277,7 +281,7 @@ def test_a_collector_records_its_own_request():
     out = guild.g(COLL).slash(f"link {CODE}")
     assert "This PC is a collector" in out
     guild.run(10)
-    (row,) = rows_of(guild.g(COLL).guild()["links"])
+    (row,) = requests(guild)
     assert row["n"] == f"{COLL}-Forever" and guild.g(COLL).sv()["link"]["pending"]["acked"] is True
     guild.run(1000)
     assert len(sent(guild, COLL, "L")) == 1

@@ -12,6 +12,7 @@ Roster.lua
 Relay.lua
 Map.lua
 Link.lua
+Key.lua
 Kudos.lua
 Welcome.lua
 Beacon.lua

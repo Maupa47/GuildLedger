@@ -97,6 +97,23 @@ Message History.
 
 Result: (pending)
 
+## Instant link with a matching key (0.16.0)
+
+Needs: the 0.16.0 bot, companion and pack. First on **your** PC: log in, wait three minutes, `/reload`, wait three
+minutes (makes this week's guild key and hands it out). **M**: a member below officer rank, not linked, with 0.16.0.
+
+| # | Do | Expect |
+|---|---|---|
+| IK-1 | You: `/gl status`, under Discord link | "Weekly guild key: here, from …" |
+| IK-2 | M, online with you for two minutes: `/gl status` | the same line |
+| IK-3 | You log out. M: **Get my link code** in Discord, `/gl link CODE` in game | at once in chat: "your matching key is ABCD-EFGH …" |
+| IK-4 | M: **Enter matching key** under the code, type the key | "Linked: … is now your character." and the Linked Member role, without any `/reload` of yours |
+| IK-5 | You: a new code, `/gl link CODE`, enter the key | "The key is right, but an officer's character is not linked by a key …"; after your `/reload` the old message, if you are not linked yet |
+| IK-6 | M (or anybody): a new code, `/gl link CODE` on another character that is not linked, then send the key to the bot as a private message | the same answer in the private chat |
+| IK-7 | anybody: a new code, three wrong keys | "does not match", the third time "closed for matching keys" |
+
+Result: (pending)
+
 ## Link codes without an officer (0.15.0)
 
 Needs: 0.15.0 on **your** PC (collector) and on a member's (**M**, rank below officer, not linked) and a second

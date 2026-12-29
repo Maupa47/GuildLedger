@@ -439,7 +439,8 @@ class Spool:
     # ------------------------------------------------------------------ Discord link requests (schema 3)
 
     def import_links(self, guild: str, rows: list[Any], collector: str, res: ImportResult | None = None) -> None:
-        """Link requests a collector heard in game (addon `links`, keys id t k code tag n g). Insert if absent."""
+        """Link requests a collector heard in game (addon `links`, keys id t k code tag n g), and the weekly
+        guild key (k = "key", code = the key; shared/schema.md 6). Insert if absent."""
         res = res or ImportResult()
         for r in rows:
             if not isinstance(r, dict):
@@ -447,7 +448,7 @@ class Spool:
                 continue
             rid, t, kind = _str(r.get("id")), _int(r.get("t")), r.get("k")
             tag, name = _str(r.get("tag")), _str(r.get("n"))
-            if rid is None or t is None or kind not in ("link", "alt") or tag is None or name is None:
+            if rid is None or t is None or kind not in ("link", "alt", "key") or tag is None or name is None:
                 res.skipped += 1
                 continue
             cur = self.db.execute(
