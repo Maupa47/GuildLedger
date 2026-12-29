@@ -29,7 +29,9 @@ function LS.Numbers()
         raid = num(LP.Get("raidAward")), onTime = num(c.onTimeAward), late = num(c.lateAward),
         stayed = num(c.stayedAward), leftEarly = num(c.leftEarlyAward), raidEnd = c.raidEndAwards ~= false,
         start = num(LP.Get("startingPoints")), cap = num(LP.Get("cap")),
-        ms = LP.Price(), os = LP.OsPrice(), bids = LP.Bids(), startOutside = num(LP.Get("startOutside")),
+        ms = LP.Price(), os = LP.OsPrice(), bids = LP.Bids(), startOutside = num(LP.GuestStart()),
+        soon = LP.BidsOn() and not LP.Bids() and LP.Get("bidMin") or nil, soonOs = LP.OsOf(LP.Get(LP.BidsOn() and "bidMin" or "itemCost")),
+        reserves = LP.Get("reserves") == 1 and (LP.Started() and "now" or "soon") or nil,
         floor = LP.Get("floor"), floorOutside = LP.Get("floorOutside"), attendance = num(LP.Get("minAttendancePct")),
         reasons = type(c.reasons) == "table" and c.reasons or {}, special = #LP.Items(),
     }
@@ -90,6 +92,15 @@ function LS.Card(n)
             "Everybody sees the bids. You can bid higher until the time is up. After a new bid at least 10 seconds are left.",
             "A bid stands: you cannot take it back." }
     end
+    if n.soon then
+        who[#who + 1] = string.format("From %s bids decide: main spec from %d points, off spec from %d. The highest bid wins and is what the winner pays.",
+            LP.START_TEXT, n.soon, n.soonOs)
+    end
+    if n.reserves then
+        local soon = n.reserves == "soon"
+        who[#who + 1] = string.format("%s reserve two items a raid on your wishlist (Raids > Wishlists). As soon as somebody who reserved an item bids for it, only those who reserved it can get it: they roll, the highest roll wins and pays %d points.",
+            soon and "From " .. LP.START_TEXT .. " you can" or "You can", soon and n.soonOs or n.os)
+    end
     return { who, cost, earn, special }
 end
 
@@ -122,7 +133,7 @@ function LS.Mine()
     local key = Org and Org.MyKey and Org.MyKey() or AmazingHub:GetPlayerKey(AmazingHub.Compat.PlayerName())
     if isGuest() then   -- a guest's points are what an officer last told them
         local info = AmazingHub.Guest.DB().info[key]
-        return LS.MyLine(info and info.pts or LP.Get("startOutside"))
+        return LS.MyLine(info and info.pts or LP.GuestStart())
     end
     if not P then return "" end
     local owner = LP.Owner and LP.Owner(key) or key   -- points per player (LootAlts.lua)
@@ -204,9 +215,10 @@ end
 
 -- Loot > Points > settings (a patch calls it under the hub's own fields).
 function AmazingHub.LootPackFields(content, y, x)
-    y = packField(content, "Off spec pays (%):", "osPercent", y, x, 1, "Share of the cost per item")
+    y = packField(content, "Off spec pays (%):", "osPercent", y, x, 1, "Share of the main spec price or bid")
+    y = packField(content, "Lowest main spec bid:", "bidMin", y, x, 1, "While bidding is on. Off: the cost per item")
     y = packField(content, "Members, below zero:", "floor", y, x, -1, "30 = nobody falls below -30; 1000 = no limit")
-    y = packField(content, "Guests start with:", "startOutside", y, x, 1, "Players outside the guild")
+    y = packField(content, "Guests start with:", "startOutside", y, x, 1, "While bidding is on. Off: as members")
     y = packField(content, "Outsiders, below zero:", "floorOutside", y, x, -1, "The same for players outside the guild")
     return y
 end
@@ -232,23 +244,29 @@ function LS.ItemId(s)
     return tonumber(s:match("item:(%d+)") or s:match("^%s*(%d+)%s*$"))
 end
 
+-- A loot rule officers switch on and off for the whole guild; on, it works from LP.START.
+local function switch(content, label, name, y, x, redraw, note)
+    UI:CreateText(content, label, 12, C.text.r, C.text.g, C.text.b):SetPoint("TOPLEFT", 0, -(y + 4))
+    local dd = UI:CreateDropdown(content, 160, 22)
+    dd:SetPoint("TOPLEFT", x, -y)
+    dd:SetOptions({ { value = 1, text = LP.Started() and "On" or "On from " .. LP.START_TEXT }, { value = 0, text = "Off" } })
+    dd:SetValue(LP.Get(name))
+    dd.packKey = name
+    dd.onSelect = function(_, v)
+        local ok, why = LP.Set(name, v)
+        if ok then redraw() else AmazingHub:Print(why) end
+    end
+    hint(content, note, dd)
+    return y + FIELD
+end
+
 local function drawSettings(content, y, redraw)
     local x = 200
     local cfg = LM:LootSettings("")
     y = title(content, "SETTINGS FOR OFFICERS", y)
     y = packField(content, "Attendance for main spec (%):", "minAttendancePct", y, x, 1, "0 = off. Shared with all officers")
-    UI:CreateText(content, "An item goes to:", 12, C.text.r, C.text.g, C.text.b):SetPoint("TOPLEFT", 0, -(y + 4))
-    local how = UI:CreateDropdown(content, 160, 22)
-    how:SetPoint("TOPLEFT", x, -y)
-    how:SetOptions({ { value = 1, text = "The highest bid" }, { value = 0, text = "The highest roll" } })
-    how:SetValue(LP.Get("bids"))
-    how.packKey = "bids"
-    how.onSelect = function(_, v)
-        local ok, why = LP.Set("bids", v)
-        if ok then redraw() else AmazingHub:Print(why) end
-    end
-    hint(content, "Main spec first, either way. Shared with all officers", how)
-    y = y + FIELD
+    y = switch(content, "Bidding:", "bids", y, x, redraw, "Off: the highest roll. For all officers")
+    y = switch(content, "Soft reserves:", "reserves", y, x, redraw, "Two a raid, on the wishlist. For all officers")
     y = text(content, "The next two are saved on this PC only: every raid lead sets the same.", y + 4, 0, 11, C.textSoft) + 2
 
     local function saved(key)
@@ -524,7 +542,7 @@ end
 ----------------------------------------------------------------------
 LS.LIVE_LINES, LS.LIVE_LINE_H = 20, 13   -- lines a column; more answers take a second one (a raid has 40)
 
--- The list's lines (pure): `list` = { { n = name, k = answer key, r = roll or nil, b = bid or nil } } in order, `labels` = the
+-- The list's lines (pure): `list` = { { n = name, k = answer key, r = roll or nil, b = bid or nil, s = reserved or nil } } in order, `labels` = the
 -- answers' button names by key, `isMe(name)` = the player's own row, shown in green. "1. Ann, main spec, 87". Every
 -- answer is listed (admin, 2026-12-28): above LIVE_LINES in two columns, short, the name last ("1. MS 87, Ann").
 -- Returns the first column's lines and the second's (nil with one column).
@@ -538,9 +556,9 @@ function LS.LiveLines(list, labels, isMe)
         local roll = type(r.b) == "number" and ("bid " .. r.b) or type(r.r) == "number" and r.r or nil
         local line
         if two then
-            line = string.format("%d. %s%s, %s", i, LS.ANSWER_NAMES[r.k] and r.k or answer, roll and (" " .. roll) or "", tostring(r.n))
+            line = string.format("%d. %s%s, %s", i, r.s and "reserved" or LS.ANSWER_NAMES[r.k] and r.k or answer, roll and (" " .. roll) or "", tostring(r.n))
         else
-            line = string.format("%d. %s, %s%s", i, tostring(r.n), LS.ANSWER_NAMES[r.k] or answer, roll and (", " .. roll) or "")
+            line = string.format("%d. %s, %s%s", i, tostring(r.n), r.s and "reserved" or LS.ANSWER_NAMES[r.k] or answer, roll and (", " .. roll) or "")
         end
         if isMe and isMe(r.n) then line = string.format("|cff%02x%02x%02x%s|r", C.ok.r * 255, C.ok.g * 255, C.ok.b * 255, line) end
         local column = i <= half and left or right

@@ -102,7 +102,7 @@ for _, who in ipairs({ true, false }) do
       "Starting points:", "Points cap:", "Cost per item:" }) do
       check(shows(acc, label), "officer: kept in the points' settings: " .. label)
     end
-    for _, key in ipairs({ "osPercent", "floor", "floorOutside" }) do
+    for _, key in ipairs({ "osPercent", "bidMin", "floor", "floorOutside" }) do
       check(#tagged(acc, "packKey", key) == 1, "officer: the pack's number: " .. key)
     end
     check(tagged(acc, "packKey", "floor")[1]:GetText() == "30", "the floor reads as how far below zero")

@@ -645,10 +645,14 @@ function LootMaster:ProcessSystemRoll(message)
     elseif low == 1 and high == ROLL_TOP_SECOND then
         response = list[2]
     end
-    if not response or (response.ask or "roll") ~= "roll" then return end
+    if not response then return end
 
     local cleanName = self:RaidRollerName(roller)
     if not cleanName then return end
+    -- Amazing Hub: whoever reserved the item rolls also where the others bid (Features/Loot/LootReserves.lua)
+    local LV = AmazingHub.LootReserves
+    if (response.ask or "roll") ~= "roll" and not (LV and LV.Row(self, cleanName)) then return end
+    if LV and LV.Shut(self, cleanName) then return end
 
     -- Restricted-roll session: only allowed players may roll; ignore everyone else silently
     if self.restrictedRollers and not self.restrictedRollers[strlower(cleanName)] then
@@ -1123,6 +1127,8 @@ function LootMaster:DoNormalAnnounce(itemLink, _lootSlot, itemId, topEntry, prio
     local duration = self:RollTime()
     -- Main announce (DKP mode rolls register interest; the ML awards by standings)
     local announceLine = self:AnnounceLine(itemLink, duration)
+    local LV = AmazingHub.LootReserves   -- Amazing Hub: who reserved it goes first (Features/Loot/LootReserves.lua)
+    if LV then LV.Open(self) end
     -- An item that follows an exception says which one (issue #335).
     local exception = self.activeLoot and self.activeLoot.exception
     if exception then
@@ -1152,6 +1158,7 @@ function LootMaster:DoNormalAnnounce(itemLink, _lootSlot, itemId, topEntry, prio
     -- Send addon message so AmazingHub users get the roll popup: the rule's buttons first (issue #334),
     -- which a client from before ignores, then the announce every client reads.
     self:SendAsk(duration)
+    if LV then LV.Tell(self) end
     local payload = format("ANNOUNCE|%s|%d|%d|0", itemLink, duration, itemId or 0)
     self:SafeSendAddon(LootMaster.PREFIX, payload, "RAID")
 
@@ -1514,6 +1521,14 @@ function LootMaster:OnAddonMessage(prefix, msg, channel, sender)
             self.pendingAsk = spec and { sender = sender, sid = sid, spec = spec, at = GetTime() } or nil
         end
 
+    elseif cmd == "RES" then
+        -- Amazing Hub: who reserved the item about to be announced (Features/Loot/LootReserves.lua)
+        if AmazingHub.LootReserves and self:IsFromMasterLooter(sender) then AmazingHub.LootReserves.OnMessage(self, rest, sender) end
+
+    elseif cmd == "JOIN" then
+        -- Amazing Hub: one of them rolled, the time starts again (Features/Loot/LootReserves.lua)
+        if AmazingHub.LootReserves and self:IsFromMasterLooter(sender) then AmazingHub.LootReserves.OnJoin(self, rest, sender) end
+
     elseif cmd == "ANS" then
         self:OnAnswerMessage(rest, sender)
 
@@ -1565,9 +1580,10 @@ function LootMaster:OnAddonMessage(prefix, msg, channel, sender)
                 end
             end
 
-            if ask then self.heard = { sender = sender, sid = ask.sid, spec = ask.spec, link = link } end
+            if ask and AmazingHub.LootReserves then AmazingHub.LootReserves.Ask(ask.spec) end   -- Amazing Hub
+            if ask then self.heard = { sender = sender, sid = ask.sid, spec = ask.spec, link = link, item = itemId } end
             -- every answer of this roll, as the loot master echoes it: kept with the award (admin, 2026-12-15)
-            self.heardRolls = { link = link, sid = ask and ask.sid, order = {}, rows = {} }
+            self.heardRolls = { link = link, sid = ask and ask.sid, order = {}, rows = {}, reserved = ask and ask.spec.reserved }
             for i, r in ipairs(ask and ask.spec and ask.spec.responses or {}) do self.heardRolls.order[r.key] = i end
             self:ShowRollPopup(link, duration, itemId, ask and ask.spec)
         end
@@ -1581,6 +1597,7 @@ function LootMaster:OnAddonMessage(prefix, msg, channel, sender)
         local senderName = sender and sender:match("^([^-]+)") or ""
         if who and senderName ~= AmazingHub.Compat.PlayerName() and self:Keeps(senderName) then
             LootMaster.ForgetAward(who, tonumber(id), tonumber(at))
+            if AmazingHub.LootReserves then AmazingHub.LootReserves.TakenBack(who, tonumber(id)) end   -- Amazing Hub
         end
 
     elseif cmd == "AWARD" then
@@ -1595,6 +1612,9 @@ function LootMaster:OnAddonMessage(prefix, msg, channel, sender)
         end
         if awardedTo and link then
             AmazingHub:Print(string.format(L["|cffFFD700Loot:|r %s awarded to |cff00ff00%s|r"], link, awardedTo))
+            if AmazingHub.LootReserves and self:IsFromMasterLooter(sender) then   -- Amazing Hub: a reserve is used up
+                AmazingHub.LootReserves.Awarded(awardedTo, tonumber(link:match("item:(%d+)")))
+            end
             -- The roll window that listed this item's answers closes with the award (admin, 2026-12-20).
             local popup = self.rollPopup
             if popup and popup.liveRolls and popup.link == link and popup:IsShown() then popup:Hide() end
@@ -1684,6 +1704,7 @@ local function registerRollNow(self, name, rollType, roll, extra)
             end
         end
     end
+    if AmazingHub.LootReserves then srInfo = srInfo or AmazingHub.LootReserves.Row(self, name) end   -- Amazing Hub
 
     -- The points as they stand now: the balance, and the two sides of EPGP with the pool's base GP,
     -- which a rule orders and filters by under the accounts "dkp", "ep" and "gp".
@@ -1830,6 +1851,10 @@ local function registerRollNow(self, name, rollType, roll, extra)
     if self.rollFrame and self.rollFrame:IsShown() then
         self:RefreshRollFrame()
     end
+    -- Amazing Hub: the first who reserved the item is in: only they can get it now (Features/Loot/LootReserves.lua)
+    if AmazingHub.LootReserves and self.rolls[key].softRes and self.rolls[key].roll and rollType ~= "PASS" then
+        AmazingHub.LootReserves.Begin(self)
+    end
     return self.rolls[key]
 end
 function LootMaster:RegisterRollNow(name, ...)
@@ -1881,6 +1906,7 @@ function LootMaster:WhyNot(why, n)
     if why == "low" then return string.format(L["That bid is too low: at least %d now."], n or 0) end
     if why == "held" then return L["Your bid stands: an open bid can be raised, never withdrawn or changed."] end
     if why == "points" then return (n or 0) > 0 and string.format("You need %d points for that.", n) or "You have too few points for that." end
+    if why == "reserved" then return "Somebody who reserved the item wants it: it goes to one of them." end   -- Amazing Hub
     if why == "raid" then return L["Only a raid member can answer."] end
     if why == "ml" then return L["You are not the Master Looter."] end
     return L["Not in this roll."]
@@ -1911,6 +1937,9 @@ function LootMaster:TakeAnswerNow(name, key, bid, note)
     -- and nothing else. A bidder used to push the price up and then pass, leaving the next one to pay
     -- a price nobody was bidding against any more. Sealed bids, which nobody sees, change freely.
     local held = self.rolls[rkey]
+    local LV = AmazingHub.LootReserves   -- Amazing Hub: once one of those who reserved the item rolled, only they count
+    if LV and key ~= "PASS" and LV.Shut(self, name) then return nil, "reserved" end
+    if held and held.softRes and held.roll and held.rollType ~= "PASS" then return held end   -- their roll stands
     if held and held.bid and held.rollType ~= "PASS" and key ~= held.rollType
         and AmazingHub.LootRule:HasBids(self:Rule()) and not AmazingHub.LootRule:BidRules(self:Rule())
         and not (rule.pack and held.rollType == "OS" and key == "MS") then   -- Amazing Hub: from off spec up to main spec
@@ -1932,6 +1961,8 @@ function LootMaster:TakeAnswerNow(name, key, bid, note)
     if LR:NeedsNote(response, rule) and note == "" then return nil, "note" end
     local ask = response.ask or "roll"
     local row
+    -- Amazing Hub: whoever reserved the item rolls, also where the others bid; an older client's bid counts as that
+    if LV and LV.Row(self, name) then ask, place, note = "roll", 1, "" end
 
     if ask == "bid" then
         local sealed, min, step = LR:BidRules(rule)
@@ -2136,8 +2167,12 @@ function LootMaster:HeardRollsList()
     local hr = self.heardRolls
     if not hr then return {} end
     local list = {}
-    for name, row in pairs(hr.rows) do list[#list + 1] = { n = name, k = row.k, r = row.r, b = row.b } end
+    for name, row in pairs(hr.rows) do
+        list[#list + 1] = { n = name, k = row.k, r = row.r, b = row.b,
+            s = AmazingHub.LootReserves and AmazingHub.LootReserves.Among(hr, name) or nil }
+    end
     table.sort(list, function(a, b)
+        if a.s ~= b.s then return a.s == true end   -- Amazing Hub: who reserved it
         local oa, ob = hr.order[a.k] or 99, hr.order[b.k] or 99
         if oa ~= ob then return oa < ob end
         if (a.b or -1) ~= (b.b or -1) then return (a.b or -1) > (b.b or -1) end
@@ -2352,6 +2387,7 @@ function LootMaster:EndRolling(byClick)
         -- The answer by its button's name, and what it asked for: the roll, the bid, or neither (#334).
         local label = self:AnswerLabel(winner.rollType)
         if winner.bid and rule.pack and AmazingHub.LootBids then label = AmazingHub.LootBids.Word(winner.rollType) end   -- Amazing Hub
+        if winner.softRes and rule.pack then label, wishStr = "reserved", "" end   -- Amazing Hub
         if winner.bid then
             say(self, string.format(L["[WINNER] %s - %s (bid %d)%s - %s"],
                 winner.name, label, winner.bid, wishStr, self.activeLoot.link), "RAID_WARNING")
@@ -2541,7 +2577,9 @@ function LootMaster:AwardLootNow(playerName, silent, free)
         local cost = LR:PriceFor(row, others, AmazingHub.Points:PriceOf(itemLink, self:System()), rule, AmazingHub.Points:Get(pKey))
         if cost > 0 then
             local reason = AmazingHub.Compat.GetItemInfo(itemLink) or itemLink
-            if row and row.bid then
+            if row and row.softRes then
+                reason = string.format("%s (reserved)", reason)   -- Amazing Hub
+            elseif row and row.bid then
                 reason = string.format(L["%s (bid %d, paid %d)"], reason, row.bid, cost)
             end
             AmazingHub.Points:Charge(pKey, cost, reason)
@@ -2578,6 +2616,7 @@ function LootMaster:AwardLootNow(playerName, silent, free)
         end
     end
 
+    if AmazingHub.LootReserves and not free then AmazingHub.LootReserves.Awarded(playerName, itemId) end   -- Amazing Hub
     if awarded then
         AmazingHub:Print(itemLink .. L[" given to |cff00ff00"] .. playerName .. "|r")
     else
@@ -2770,6 +2809,7 @@ function LootMaster:UndoLastAward()
     end
     award.undone = true
     forgetAward(award.player, award.itemId, award.timestamp)
+    if AmazingHub.LootReserves then AmazingHub.LootReserves.TakenBack(award.player, award.itemId) end   -- Amazing Hub
     -- Into the accounts of the core the award was made in (issue #338), whatever core is the raid's now.
     local function giveBack()
         -- Given back as it was taken: never held to a cap, and off the GP in EPGP (issues #309, #319).
@@ -3050,11 +3090,11 @@ function LootMaster:BuildAnswerControls(f, ask, itemLink, width, foot)
         b:SetScript("OnClick", function() answer(r, i) end)
         buttons[#buttons + 1] = b
     end
-    local passBtn = UI:CreateButton(f, L["Pass"], 90, 26)
+    local passBtn = UI:CreateButton(f, ask.joined and #ask.responses == 0 and "Close" or L["Pass"], 90, 26)
     UI:SetButtonVariant(passBtn, "ghost")
     passBtn:SetScript("OnClick", function()
         if ask.practice then ask.practice("PASS"); LootMaster:Answered(f); return end
-        if not (LB and LB.Holds(LootMaster)) then LootMaster:SendAnswer("PASS", 0, "") end
+        if not (LB and LB.Holds(LootMaster, ask)) then LootMaster:SendAnswer("PASS", 0, "") end
         f:Hide()   -- whoever passed is done with the item (admin, 2026-12-28); Loot > History keeps the rolls
     end)
     buttons[#buttons + 1] = passBtn
@@ -3243,6 +3283,16 @@ function LootMaster:ShowRollPopup(itemLink, duration, itemId, ask)
         f.pointsText = pts
         y = y + 28
     end
+    local held = ask and AmazingHub.LootReserves and AmazingHub.LootReserves.PopupLine(ask)   -- Amazing Hub
+    if held then
+        local ink = ask.mine and C.ok or C.warn
+        local t = UI:CreateText(f, held, 11, ink.r, ink.g, ink.b)
+        t:SetPoint("TOPLEFT", POPUP_PAD, -y)
+        t:SetWidth(POPUP_W - POPUP_PAD * 2)
+        t:SetJustifyH("LEFT")
+        f.reservedText = t
+        y = y + 32
+    end
     y = y + 6
     local sep = UI:CreateSeparator(f)
     sep:SetPoint("TOPLEFT", POPUP_PAD, -y)
@@ -3287,7 +3337,8 @@ function LootMaster:ShowRollPopup(itemLink, duration, itemId, ask)
     local note = ask and string.format(L["Rule of %s: %s. The roll is drawn by the master looter's addon and shows here."],
         core ~= "" and core or L["the guild"], AmazingHub.LootRule:ModelName(rule))
         or L["Rolls by /roll: 1-100 for the first answer, 1-99 for the second."]
-    if ask and AmazingHub.LootBids then note = AmazingHub.LootBids.Note(ask) end   -- Amazing Hub
+    if ask and AmazingHub.LootBids then note = AmazingHub.LootBids.Note(ask) end
+    if ask and ask.joined and AmazingHub.LootReserves then note = AmazingHub.LootReserves.NOTE end   -- Amazing Hub
     if f.practice then note = "Practice: nothing is sent and no points change." end
     local noteText = UI:CreateText(f, note, 9, C.labelDim.r, C.labelDim.g, C.labelDim.b)
     noteText:SetPoint("BOTTOMLEFT", POPUP_PAD, 10)
@@ -3999,6 +4050,9 @@ function LootMaster:RefreshRollFrame()
         if mode == "rolls" then
             local resp, place = LR:Response(r.rollType, rule)
             values.answer = pass and L["Passed"] or (resp and LR:ResponseLabel(resp)) or tostring(r.rollType or "")
+            if r.softRes and rule.pack and not pass then   -- Amazing Hub: the price of a reserve
+                values.answer = string.format("Reserved \194\183 %d", AmazingHub.LootPack.OsPrice())
+            end
             values.why = pass and "" or self:WhyHere(r, rule)
             if r.rollType == "PASS" then
                 values.roll = "-"
@@ -4060,6 +4114,9 @@ function LootMaster:RefreshRollFrame()
     else
         decision = L["Nobody has it on a list: open a roll."]
     end
+    -- Amazing Hub: who reserved it, once one of them rolled (Features/Loot/LootReserves.lua)
+    local held = item and not ended and AmazingHub.LootReserves and AmazingHub.LootReserves.TableLine(self, item)
+    if held then decision = held .. " " .. decision end
     f.decision:SetText(item and decision or "")
     local isML = self:IsMasterLooter()
     local awardTo = f.chosen

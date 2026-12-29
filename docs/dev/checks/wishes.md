@@ -21,5 +21,32 @@ WL-12). A second person or a second account plays "the other player".
 | WL-10 | Website, **Admin**: switch on **Send website wishlists into the game**. The officer with the companion waits two minutes, then `/reload` | About a minute later the change from WL-9 is in Raids > Wishlists |
 | WL-11 | Website: open an item somebody wishes for | "Wished by" with the names |
 | WL-12 | Website, **Admin**: switch off **Everybody sees all wishlists**, look as a member who is no officer, switch it on again | While it is off the member sees only their own lists |
+| WL-13 | Raids > Wishlists: go through the three raids; then the same on the website | No white name. Purple for almost all, orange for Undying Leaf, blue for the Corrupted ... Shards and a few class books, green for Tome of Tranquilizing Shot and Onyxia Hide Backpack |
+
+Result: (pending)
+
+## SR: soft reserves (2026-12-29)
+
+Before 6 January 2027 a reserve gives nothing. To try it earlier: A needs the developer addon and types
+`/run AmazingHub.LootPack.TEST = true` (off again with `/reload`; never in a real raid). A is the master looter, B and C raiders of the
+guild, all on this version. Use an item from an open raid's list that A can link from the bags or that drops; if there is none, do SR-5 to SR-14 in the first raid.
+
+| # | Do | Expect |
+|---|---|---|
+| SR-1 | B: **Raids > Wishlists**, press **Wish** beside three items of one raid | Three rows on the right, each with **Reserve** |
+| SR-2 | B: press **Reserve** on two of them, then on the third | Two say **Reserved**; the third: "2 of 2 reserved in ..." |
+| SR-3 | C, half a minute later: **Raiders**, click B | The two items say "reserved" |
+| SR-4 | B: `/reload`, look again | Still reserved |
+| SR-5 | A, before 6 January and without TEST: Alt + click the reserved item, start it. B presses a button | A normal roll; nothing about reserves |
+| SR-6 | A: `/run AmazingHub.LootPack.TEST = true`. B and C reserve the same item (until 6 January any time counts; after it, before the raid started). A starts it | The usual window for everybody, with **Main spec · 60** and **Off spec · 40**; nothing says it is reserved |
+| SR-7 | A player who did not reserve it bids | The bid counts and shows, as always |
+| SR-8 | B: press **Off spec** | A normal `/roll` from B, 1 to 100; raid chat, from B: "[Reserved] B, C reserved [item]. Only they roll for it now ..." |
+| SR-9 | Look at all windows | The time starts again; "Reserved by B, C"; C has a button **Roll**; B "You rolled"; the others "your bid or roll no longer counts" and only **Close** |
+| SR-10 | C: press **Roll** | A `/roll`; the list shows both as "reserved" with their number, above the bids |
+| SR-11 | A: let the time run out, press **Award** | The higher roll of B and C wins and pays 40, whatever was bid; "[WINNER] name - reserved (number)" |
+| SR-12 | The winner: **Raids > Wishlists** | The item is still a wish, **Reserve** is free again. After A's **Undo** it says **Reserved** again |
+| SR-13 | A: start a reserved item again; nobody who reserved it presses | The highest bid wins, as always |
+| SR-14 | A: **Loot > Rules**, "Soft reserves: Off"; B looks at the wishlist | No **Reserve** button; a reserved item is bid for as any other. Switch it on again |
+| SR-15 | BugSack on all; after a collector's upload the website, **Loot > Wishlists** | No new Lua error; the reserved items are marked "reserved" |
 
 Result: (pending)

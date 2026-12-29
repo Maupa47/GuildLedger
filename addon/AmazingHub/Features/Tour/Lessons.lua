@@ -121,7 +121,7 @@ local WISH = { id = "wish", steps = {
         done = function() local t = wishTab(); return t and t.panel:IsVisible() end,
         act = function() local w = AmazingHub.RosterFrame; w.tabPanels.raids.SelectSub("wishes") end,
         at = { "below", "right", "above" } },
-    { id = "wish", title = "Wish for an item", text = "A wish is no roll and costs nothing.",
+    { id = "wish", title = "Wish for an item", text = "A wish costs nothing. Two a raid can be reserved.",
         hint = "Click Wish beside an item.", later = true,
         needs = "raids", tab = "raids", sub = "wishes",
         enter = function() wishedBefore = wished() end,

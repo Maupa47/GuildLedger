@@ -42,7 +42,7 @@ bot then holds chat 60 s before posting.
    close it, calendar and This week together, Save under the answers and on closing. Rounds RO (`docs/dev/checks/loot.md`) and SV (`raids.md`).
 
    **New features of the admin's list** (2026-12-28, not released): every roll and bid in raid chat at once, bidding from 60 and 40, guests
-   start with 60 (round BI, `docs/dev/checks/loot.md`). The website's loot guide in its database keeps the old text: edit it once after the deploy. Raids
+   start with 60: from 6 January 2027 by itself, with an officers' switch; until then 30, 20 and the highest roll (round BI, `docs/dev/checks/loot.md`). The website's loot guide in its database keeps the old text: edit it once after the deploy. Raids
    numbered by date over the whole week (hub, bot, website: deploy and release together), "Extend" for a second night (round EX, `raids.md`). A raid loot leader for a
    raid without an officer (round LL, `loot.md`); no-shows count until worked off (round NS, `raids.md`).
    Unusual sign-ups: a friendly line for the player, a list under Leadership > Data (round UN, `raids.md`). The week as a picture for Discord on the
@@ -52,7 +52,8 @@ bot then holds chat 60 s before posting.
    next pack, bot and website deploy. Our raids' own drops are in
    (export of 2026-12-26). Then round DB (`docs/dev/checks/crafts.md`).
    **Wishlists** (2026-12-26, built, not released): Raids > Wishlists, the website's Loot > Wishlist, and the way between them
-   (new companion). Then round WL (`docs/dev/checks/wishes.md`). A new game build is looked for daily (workflow `catalog-check`).
+   (new companion). Then round WL (`docs/dev/checks/wishes.md`). **Soft reserves** (2026-12-29, built, not released): two wishes a raid; the first of them who
+   presses starts a roll among those who reserved the item, for the off-spec price; from 6 January 2027, with an officers' switch (round SR, `wishes.md`). A new game build is looked for daily (workflow `catalog-check`).
 
 0c. **The new tutorial** (admin, 2026-12-26), built, not released: the Start here list, the practice roll, the "?" on
    every page instead of the tour. Left: round ST (`docs/dev/checks/tour.md`),

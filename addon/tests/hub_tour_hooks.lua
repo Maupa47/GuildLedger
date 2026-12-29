@@ -30,6 +30,8 @@ A.Wishes.Raids = function() return openRaids end
 A.IsOfficer = function() return officer end
 AmazingHubDB = AmazingHubDB or {}
 AmazingHubDB.startHere = nil
+check(not Practice.Bidding(), "no lesson for bids before they start")
+A.LootPack.START = 0   -- the lessons below: as from 6 January 2027 on
 local function shows(want, what)
   local list, ticked, all = Start.List()
   local out = {}

@@ -171,9 +171,15 @@ RANDOM_END = re.compile(r" of (the (Tiger|Bear|Gorilla|Boar|Monkey|Falcon|Wolf|E
                         r"|Healing|(Arcane|Fiery|Frozen|Nature's|Shadow) Wrath)$")
 
 
+def listed_quality(item: dict) -> int:
+    """The quality of an item only a public list names. The lists do not give it, but what bosses of a raid drop is epic
+    (every such item our raids saw, admin 2026-12-29). Another one: write "quality" into listed.json."""
+    return num(item.get("quality")) or 4
+
+
 def add_hidden_items(items: list[dict], names: dict[int, str], seen: dict, listed: dict, t: dict) -> list[dict]:
-    """Items the files hide, by what the guild saw, else by the public lists (only what can be worn; their quality is
-    not known: 1, plain white). Where the files know an item, the files win; slot and kind are always the files'."""
+    """Items the files hide, by what the guild saw, else by the public lists (only what can be worn; purple
+    unless the list says otherwise, listed_quality). Where the files know an item, the files win; slot and kind are always the files'."""
     have, rows = {i["id"] for i in items}, {num(r["ID"]): r for r in t["Item"]}
 
     def add(iid: int, name: str, quality: int, how: str) -> None:
@@ -189,7 +195,7 @@ def add_hidden_items(items: list[dict], names: dict[int, str], seen: dict, liste
         add(s["id"], RANDOM_END.sub("", name) if quality in (2, 3) else name, quality, "seen")
     for d in listed["drops"]:
         for i in d["items"]:
-            add(i["id"], i["name"], 1, "listed")
+            add(i["id"], i["name"], listed_quality(i), "listed")
     return sorted(items, key=lambda x: x["id"])
 
 
@@ -281,7 +287,7 @@ def render_learn(recipes: list[dict], unknown: set[int], build: str, date: str) 
 
 
 def render_sources(instances: list[dict], seen: dict, build: str, date: str, listed: dict | None = None,
-                   unnamed: dict[int, str] | None = None) -> str:
+                   unnamed: dict[int, str] | None = None, quality: dict[int, int] | None = None) -> str:
     files_i = {i["id"]: i for i in instances}
     order = {b["id"]: n for i in instances for n, b in enumerate(i["bosses"], 1)}
     files_b = {b["id"]: b["name"] for i in instances for b in i["bosses"]}
@@ -319,6 +325,11 @@ def render_sources(instances: list[dict], seen: dict, build: str, date: str, lis
             f"{{{s.get('instance', 0)},{s.get('encounter', 0)},{s['count']},{s['last']},{s['exact']}}}" for s in src) + "},")
     out += ["},", "names = {   -- items with a source that ItemCatalog.lua does not have (tokens, recipes, books)"]
     out += [f"[{i}]={lua_str((unnamed or {})[i])}," for i in sorted(items) if i in (unnamed or {})]
+    out += ["},", "quality = {   -- of the items under names"]
+    out += [f"[{i}]={quality[i]}," for i in sorted(items) if i in (unnamed or {}) and i in (quality or {})]
+    greens = {i["id"] for d in (listed or {}).get("drops", []) for i in d["items"] if (quality or {}).get(i["id"]) == 2}
+    out += ["},", "greens = {   -- green, and still a boss's own drop: the public lists name them (a class book, a bag)"]
+    out += [f"[{i}]=1," for i in sorted(greens)]
     return "\n".join(out) + "\n}}\n"
 
 
@@ -353,6 +364,12 @@ def run(root: Path, build: str, date: str, t: dict, seen: dict, listed: dict | N
         names.setdefault(s["id"], s.get("name") or str(s["id"]))
     in_catalog = {i["id"] for i in items}
     unnamed = {k: v for k, v in names.items() if k not in in_catalog}
+    # how good those are: the game files say it, else our raids saw it, else the public list
+    quality = {i["id"]: listed_quality(i) for d in listed["drops"] for i in d["items"]}
+    quality.update({s["id"]: num(s["quality"]) for s in seen["items"] if s.get("quality") is not None})
+    quality.update({num(r["ID"]): num(r["OverallQualityID"]) for r in t["ItemSparse"] if r.get("OverallQualityID") not in (None, "")})
+    dropped = {s["item"] for s in seen["sources"]} | {i["id"] for d in listed["drops"] for i in d["items"]}
+    quality = {k: quality[k] for k in sorted(dropped & quality.keys() & unnamed.keys())}
     recipes, instances = build_recipes(t, seen), build_instances(t)
     up = root / "addon" / "AmazingHub" / "Data" / "ProfCatalogForever.lua"
     unknown = upstream_unknown(up.read_text("utf-8")) if up.is_file() else set()
@@ -361,9 +378,10 @@ def run(root: Path, build: str, date: str, t: dict, seen: dict, listed: dict | N
     js = lambda d: json.dumps({**meta, **d}, ensure_ascii=False, separators=(",", ":"))  # noqa: E731
     out = {data / "ItemCatalog.lua": (render_lua(items, build, date), MAX_LUA_BYTES),
            data / "RecipeLearn.lua": (render_learn(recipes, unknown, build, date), MAX_DATA_BYTES),
-           data / "ItemSources.lua": (render_sources(instances, seen, build, date, listed, unnamed), MAX_DATA_BYTES),
+           data / "ItemSources.lua": (render_sources(instances, seen, build, date, listed, unnamed, quality), MAX_DATA_BYTES),
            cat / "items.json": (js({"items": items}), 0), cat / "recipes.json": (js({"recipes": recipes}), 0),
-           cat / "names.json": (js({"names": {str(k): v for k, v in sorted(names.items())}}), 0),
+           cat / "names.json": (js({"names": {str(k): v for k, v in sorted(names.items())},
+                                    "quality": {str(k): v for k, v in quality.items()}}), 0),
            cat / "instances.json": (js({"instances": instances}), 0),
            cat / "seen.json": (json.dumps(seen, ensure_ascii=False, indent=1) + "\n", 0)}
     for f, (text, limit) in out.items():

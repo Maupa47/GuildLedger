@@ -65,7 +65,7 @@ When an item drops you bid for main spec or off spec, or pass. Main spec goes be
 
 ## Wishes
 
-Put the items you hope for on your wishlist. Every raider sees who wishes for what; it does not reserve anything.
+Put the items you hope for on your wishlist. Every raider sees who wishes for what. In the game you can reserve two of them for each raid.
 """),
     ("guests", "Raiding with us as a guest", "For players of other guilds who join our raids.", """
 ## Without the addon
