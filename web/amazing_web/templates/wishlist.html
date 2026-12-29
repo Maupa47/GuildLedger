@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="page-head"><h1>Wishlists</h1><p>Items you hope for from the raids that are open. A wish shows interest, it reserves nothing. One list per character, the first item is the one you want most.</p></div>
+<div class="page-head"><h1>Wishlists</h1><p>Items you hope for from the raids that are open. One list per character, the first item is the one you want most. In the game you can reserve two of them a raid (Raids &gt; Wishlists): when one drops, those who reserved it go first.</p></div>
 <nav class="tabs"><a href="/loot">Standings</a><a href="/loot/history">Loot history</a><a href="/loot/wishlist" aria-current="page">Wishlists</a><a href="/items">Items</a></nav>
 {% if own_chars|length > 1 or not own %}<div class="row" style="margin-bottom:16px"><span class="lbl">My characters</span>{% for k, name in own_chars %}<a class="chip{% if k == who %} gold{% endif %}" href="?for={{ k|urlencode }}">{{ name }}</a>{% endfor %}</div>{% endif %}
 {% set edit = own and on('wishlist_web') %}
@@ -8,7 +8,7 @@
 <div class="cols">
 <div class="stack">
 <section class="card"><div class="card-head"><h2>{{ who_name or 'No character yet' }}</h2><span class="chip">{{ wishes|length }} of {{ max }}</span></div>
-  {% if wishes %}<ul class="list">{% for w in wishes %}<li><span class="dim num">{{ w.place }}</span><span class="grow">{{ m.item(w.item_id, w.item_name, w.quality) }}</span>
+  {% if wishes %}<ul class="list">{% for w in wishes %}<li><span class="dim num">{{ w.place }}</span><span class="grow">{{ m.item(w.item_id, w.item_name, w.quality) }}</span>{% if w.reserved %}<span class="chip gold">reserved</span>{% endif %}
     {% if edit %}<form method="post" class="row" style="flex-wrap:nowrap">{{ keep() }}<input type="hidden" name="item" value="{{ w.item_id }}">
       <button class="btn sm ghost" name="act" value="spec" title="Change between main and off spec">{{ 'Off spec' if w.offspec else 'Main spec' }}</button>{% if not loop.first %}<button class="btn sm ghost" name="act" value="up" title="One place up">Up</button>{% endif %}<button class="icon-btn" name="act" value="remove" title="Remove">{{ icon('x', 's') }}</button></form>
     {% elif w.offspec %}<span class="chip">off spec</span>{% endif %}</li>{% endfor %}</ul>

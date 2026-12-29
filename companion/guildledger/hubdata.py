@@ -290,7 +290,8 @@ def _lists_from_hub(gdb: dict[str, Any], out: dict[str, list[dict[str, Any]]]) -
                                    "rec": _pick(q, "who", "item", "n", "note", "st", "by", "ts", "at")})
     for key, r in as_dict(as_dict(gdb.get("wishBook")).get("lists")).items():
         if isinstance(key, str) and _int(as_dict(r).get("at")):
-            out["wish"].append({"id": member_of(key), "at": _int(r["at"]), "rec": {"w": [i for i in map(_int, as_list(r.get("w"))) if i]}})
+            rec = {k: [i for i in map(_int, as_list(r.get(k))) if i] for k in ("w", "r")}   # r: item, since when, ... (soft reserves)
+            out["wish"].append({"id": member_of(key), "at": _int(r["at"]), "rec": rec if rec["r"] else {"w": rec["w"]}})
     raw = bank.get("needs")
     needs = {str(_int(i)): _pick(v, "n", "note", "by", "ts")
              for i, v in (enumerate(raw, 1) if isinstance(raw, list) else as_dict(raw).items())

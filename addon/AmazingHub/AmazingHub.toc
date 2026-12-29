@@ -240,6 +240,8 @@ Features\Crafts\ItemDB.lua
 Features\Crafts\ItemCard.lua
 Features\Crafts\DropShare.lua
 Features\Wishes\Wishes.lua
+Features\Wishes\Reserves.lua
+Features\Loot\LootReserves.lua
 Features\Wishes\WishPanel.lua
 Features\Raids\RaidFixes.lua
 Features\Roster\Names.lua

@@ -232,33 +232,40 @@ class Guild:
 
     @cached_property
     def wishlists(self) -> dict[str, dict]:
-        """member -> {at, w, src}: one list per character, the newer of the game's and the website's (shared/schema.md 8, 10).
-        `w`: item IDs in the order of the wish, a negative one is for the off spec."""
+        """member -> {at, w, src, r}: one list per character, the newer of the game's and the website's (shared/schema.md 8, 10).
+        `w`: item IDs in the order of the wish, a negative one is for the off spec. `r`: the reserved ones, set in the game only; a list
+        changed here keeps those still on it, as the hub does."""
         out: dict[str, dict] = {}
         for r in self.db.a("SELECT id, at, rec FROM hub_docs WHERE guild=? AND kind='wish' AND gone=0", (self.key,)):
-            out[r["id"]] = {"at": r["at"] or 0, "w": wish_ids((loads(r["rec"], {}) or {}).get("w")), "src": "game"}
+            rec = loads(r["rec"], {}) or {}
+            w, held = wish_ids(rec.get("w")), rec.get("r")
+            out[r["id"]] = {"at": r["at"] or 0, "w": w, "src": "game",
+                            "r": {i for i in (held[::2] if isinstance(held, list) else []) if i in w or -i in w}}
         for r in self.db.w("SELECT member, at, w FROM wishlists"):
             if r["at"] > out.get(r["member"], {"at": 0})["at"]:
-                out[r["member"]] = {"at": r["at"], "w": wish_ids(loads(r["w"], [])), "src": "web"}
+                out[r["member"]] = {"at": r["at"], "w": (w := wish_ids(loads(r["w"], []))), "src": "web",
+                                    "r": {i for i in out.get(r["member"], {}).get("r", ()) if i in w or -i in w}}
         return out
 
     def wishlist(self, member: str) -> list[dict]:
-        rows = self.wishlists.get(member, {"w": []})["w"]
+        rec = self.wishlists.get(member, {"w": [], "r": set()})
+        rows = rec["w"]
         return [{"item_id": abs(i), "item_name": catalog.name_of(abs(i)), "quality": catalog.quality_of(abs(i), 4),
-                 "offspec": i < 0, "place": n} for n, i in enumerate(rows, 1)]
+                 "offspec": i < 0, "place": n, "reserved": abs(i) in rec["r"]} for n, i in enumerate(rows, 1)]
 
     @cached_property
     def wished(self) -> dict[int, list[dict]]:
-        """item -> who in the guild wishes for it: main spec first, then by the place on the list."""
+        """item -> who in the guild wishes for it: who reserved it, then main spec first, then by the place on the list."""
         out: dict[int, list[dict]] = {}
         for member, rec in self.wishlists.items():
             m = self.index.get(member)
             if not m or not m["in_guild"]:
                 continue
             for n, i in enumerate(rec["w"], 1):
-                out.setdefault(abs(i), []).append({"member": member, "name": m["name"], "cls": m.get("cls", ""), "offspec": i < 0, "place": n})
+                out.setdefault(abs(i), []).append({"member": member, "name": m["name"], "cls": m.get("cls", ""), "offspec": i < 0, "place": n,
+                                               "reserved": abs(i) in rec["r"]})
         for rows in out.values():
-            rows.sort(key=lambda w: (w["offspec"], w["place"], w["name"]))
+            rows.sort(key=lambda w: (not w["reserved"], w["offspec"], w["place"], w["name"]))
         return out
 
     def wishers(self, item_id: int) -> list[dict]:

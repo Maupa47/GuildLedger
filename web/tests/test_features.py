@@ -35,9 +35,9 @@ def _ids(site, who):
     return site.guild.wishlists.get(who, {"w": []})["w"]
 
 
-def _game_list(site, member, at, w):
+def _game_list(site, member, at, w, **more):
     con = sqlite3.connect(site.cfg.archive_db)
-    con.execute("INSERT OR REPLACE INTO hub_docs(guild, kind, id, at, rec) VALUES(?,'wish',?,?,?)", (site.guild.key, member, at, json.dumps({"w": w})))
+    con.execute("INSERT OR REPLACE INTO hub_docs(guild, kind, id, at, rec) VALUES(?,'wish',?,?,?)", (site.guild.key, member, at, json.dumps({"w": w, **more})))
     con.commit()
     con.close()
 
@@ -89,6 +89,16 @@ def test_everybody_sees_who_wishes_until_the_switch_is_off(site):
     assert "Wished by" not in text_of(member.get(f"/item/{item}").text) and "Wished by" in text_of(officer.get(f"/item/{item}").text)
     assert member.get(f"/loot/wishlist?for={who}").status_code == 403 and officer.get(f"/loot/wishlist?for={who}").status_code == 200
     assert "Raiders with a wishlist" not in member.get("/loot/wishlist").text
+
+
+def test_what_is_reserved_in_the_game_shows_and_stays_with_the_wish(site):
+    c, me = site.client("member"), site.member_of("member")
+    a, b = sorted(next(iter(site.guild.open_raids.values()))["items"])[:2]
+    _game_list(site, me, int(time.time()) - 60, [a, -b], r=[b, 1799000000, 5, 1799000000])
+    assert [w["reserved"] for w in site.guild.wishlist(me)] == [False, True]
+    _wish(site, c, a, "remove")
+    assert site.guild.wishlists[me]["src"] == "web" and [w["reserved"] for w in site.guild.wishlist(me)] == [True]
+    assert ">reserved<" in c.get("/loot/wishlist").text and "reserved" in text_of(c.get(f"/item/{b}").text)
 
 
 def test_wishes_of_an_older_website_become_the_main_characters_list(tmp_path):

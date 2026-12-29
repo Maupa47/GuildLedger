@@ -91,6 +91,7 @@ local DEFAULT_RESPONSES = defaultResponses()
 ----------------------------------------------------------------------
 local function responseRank(c, rule)
     if c.rollType == "PASS" then return PASS_RANK end
+    if c.softRes and rule.pack then return 1 end   -- Amazing Hub: reserved, the roll alone decides (LootReserves.lua)
     for i, r in ipairs(rule.responses or DEFAULT_RESPONSES) do
         if r.key == c.rollType then return i end
     end
@@ -1045,6 +1046,8 @@ end
 --   * every price is then multiplied by the answer's `cost` (off spec for half, a free answer for 0).
 function LootRule:PriceFor(winner, others, tablePrice, rule, balance)
     rule = rule or self:Active()
+    local reserved = AmazingHub.LootReserves and AmazingHub.LootReserves.Price(winner, rule)   -- Amazing Hub: one price
+    if reserved then return reserved, "fixed" end
     local effect = self:ChargeEffect(rule)
     local how = effect and effect.price or "table"
     local price = tablePrice or 0
