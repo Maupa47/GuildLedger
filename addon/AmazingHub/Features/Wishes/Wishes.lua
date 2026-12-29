@@ -159,8 +159,8 @@ function W.Raids()
     raids, inRaids, raidsFor = {}, {}, version
     local at = {}
     for _, id in ipairs(I.Known()) do
-        -- green items and materials fall everywhere: nobody wishes for them
-        for _, s in ipairs(I.Facts(id).quality ~= 2 and I.Sources(id) or {}) do
+        -- green gear and materials fall everywhere: nobody wishes for them. A boss's own green book or bag stays.
+        for _, s in ipairs((I.greens[id] or I.Facts(id).quality ~= 2) and I.Sources(id) or {}) do
             if (I.instances[s.inst] and I.instances[s.inst][2] or s.kind) == "raid" then
                 inRaids[id] = true
                 local raid = at[s.inst]

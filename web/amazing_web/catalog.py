@@ -45,6 +45,12 @@ def names() -> dict[int, str]:
 
 
 @lru_cache(maxsize=None)
+def qualities() -> dict[int, int]:
+    """Of raid drops that cannot be worn (tokens, recipes, quest items): they are in names.json only."""
+    return {int(k): v for k, v in _load("names.json").get("quality", {}).items()}
+
+
+@lru_cache(maxsize=None)
 def instances() -> dict[int, dict]:
     return {int(i["id"]): i for i in _load("instances.json").get("instances", [])}
 
@@ -90,7 +96,7 @@ def name_of(item_id: int | None, fallback: str | None = None) -> str:
 
 def quality_of(item_id: int | None, fallback: int | None = None) -> int:
     it = items().get(int(item_id or 0))
-    q = it.get("quality") if it else fallback
+    q = it.get("quality") if it else qualities().get(int(item_id or 0), fallback)
     return q if isinstance(q, int) else 1
 
 

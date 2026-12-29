@@ -16,8 +16,9 @@ local function client(name, visible)
   AmazingHubItemSources = {
     instances = { [1] = { "Open Raid", "raid" }, [2] = { "Cave", "dungeon" } },
     bosses = { [11] = { "First", 1, 1 }, [12] = { "Second", 1, 2 }, [21] = { "Rat", 2, 1 } },
-    items = { [101] = { { 1, 12, 0, 0, 0 } }, [102] = { { 1, 11, 3, 5, 1 } }, [103] = { { 1, 0, 0, 0, 0 } }, [201] = { { 2, 21, 1, 5, 1 } } },
-    names = { [101] = "Axe", [102] = "Bow", [103] = "Coin", [201] = "Tail" } }
+    items = { [101] = { { 1, 12, 0, 0, 0 } }, [102] = { { 1, 11, 3, 5, 1 } }, [103] = { { 1, 0, 0, 0, 0 } }, [104] = { { 1, 0, 2, 5, 1 } }, [105] = { { 1, 0, 0, 0, 0 } }, [201] = { { 2, 21, 1, 5, 1 } } },
+    names = { [101] = "Axe", [102] = "Bow", [103] = "Coin", [104] = "Water", [105] = "Book", [201] = "Tail" },
+    quality = { [101] = 4, [104] = 2, [105] = 2 }, greens = { [105] = 1 } }
   local roster = {}
   for _, n in ipairs(GUILD) do roster[n .. "-Realm"] = { class = "MAGE", level = 60 } end
   local A = { Client = { game = "FOREVER" }, db = { packSeen = { drops = {} } }, UI = {}, Colors = {}, name = name,
@@ -65,6 +66,8 @@ local raids = ann.W.Raids()
 eq(#raids, 1, "a dungeon is no raid")
 eq(names(raids[1].bosses), "First,Second,Trash and other drops", "bosses in the raid's order")
 eq(raids[1].bosses[2].items[1], 101, "the boss's item")
+check(ann.W.InRaids(105) and not ann.W.InRaids(104), "a green book the lists name, no green material")
+eq(ann.ItemDB.Facts(101).quality, 4, "an item outside the catalogue has its colour")
 
 -- 2. My list.
 check(ann.W.Add(101) and ann.W.Add(102, true), "two wishes")
