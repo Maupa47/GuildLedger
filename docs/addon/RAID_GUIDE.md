@@ -9,7 +9,7 @@ Needs pack 0.13.0 or newer (three names to raid with, the raid night's Loot page
 
 ## Raiders
 
-Post this in Discord:
+Post this in Discord (the **Loot** part is about bidding, which starts on 6 January 2027; until then the highest roll wins, for 30 and 20 points, and guests start with 30):
 
 > **How raiding works**
 > Install or update **Amazing Forever Guild Pack** (CurseForge), then type `/amazing` in game.

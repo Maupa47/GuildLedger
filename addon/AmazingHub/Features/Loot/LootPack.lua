@@ -14,27 +14,34 @@ AmazingHub.LootPack = LP
 -- The pack's numbers (decisions of 2026-12-01, DECISIONS.md "Loot"). Nowhere else.
 LP.DEFAULTS = {
     system = "dkp",
-    osPercent = 67,          -- off spec pays 40 of 60: floor(60 * 0.67 + 0.5) = 40
+    osPercent = 67,          -- off spec: 20 of 30, 40 of 60: floor(60 * 0.67 + 0.5) = 40
     floor = -30,             -- a guild member may go down to -30, never below (question 1, 2026-12-08)
     floorOutside = 0,        -- a player outside the guild down to 0 (answer B)
-    itemCost = 60,           -- main spec; off spec 40 of it (admin, 2026-12-28; 30 and 20 before)
-    bids = 1,                -- 1: the highest bid wins and pays it, the prices are the least bids; 0: the highest roll (same)
+    itemCost = 30,           -- main spec where the highest roll wins; off spec 20 of it
+    bids = 1,                -- 1: from LP.START on the highest bid wins and pays it; 0: the highest roll, at itemCost
+    bidMin = 60,             -- the least main spec bid; off spec 40 of it (admin, 2026-12-28)
     cap = 90,
     bossAward = 10,
     autoAward = true,
     raidAward = 20,          -- per raid night (answer C)
     standby = 10,            -- the ready-made reason "Standby" (answer D)
     startingPoints = 30,     -- every member starts at 30 (answer B)
-    startOutside = 60,       -- a player outside the guild at 60: one main spec item (admin, 2026-12-28)
+    startOutside = 60,       -- where bids decide, a player outside the guild at 60: one main spec item (admin, 2026-12-28)
     decayPct = 0,
     minAttendancePct = 0,
 }
 -- Pack keys in the guild pool's config: they travel with the points snapshot (LOOT_AUDIT section 8).
 LP.KEYS = { osPercent = "packOsPct", floor = "packFloor", floorOutside = "packFloorOut", minAttendancePct = "packAtt",
-    bids = "packBids", startOutside = "packStartOut" }
+    bids = "packBids", bidMin = "packBidMin", startOutside = "packStartOut" }
 LP.RANGE = { osPercent = { 0, 200 }, floor = { -1000, 0 }, floorOutside = { -1000, 1000 }, minAttendancePct = { 0, 100 },
-    bids = { 0, 1 }, startOutside = { 0, 1000 } }
+    bids = { 0, 1 }, bidMin = { 0, 1000 }, startOutside = { 0, 1000 } }
 LP.LABEL_MAX = 24        -- a response's label on the wire (LootRule:Encode)
+
+-- The new loot rules start on Wednesday 6 January 2027, 00:00 on the EU realms (CET), for everybody at once (admin,
+-- 2026-12-29); officers have a switch for each in Loot > Rules. LP.TEST: `/run AmazingHub.LootPack.TEST = true` on the
+-- developer's PC tries them before that day, until the next /reload.
+LP.START, LP.START_TEXT = 1799190000, "6 January"
+function LP.Started() return GetServerTime() >= LP.START or (AmazingHubDevFeatures and LP.TEST and true) or false end
 
 local function points() return AmazingHub.Points end
 
@@ -176,25 +183,27 @@ function LP.Missing(kind)
     return nil
 end
 
--- The price of an item in force: the guild's fixed price (no price by slot or by item).
+-- The price of an item in force: the guild's fixed price (no price by slot or by item); the least bid where bids decide.
 function LP.Price()
+    if LP.Bids() then return LP.Get("bidMin") end
     local c = guildConfig()
     local v = c and tonumber(c.itemCost)
     return v or LP.DEFAULTS.itemCost
 end
 
-function LP.OsPrice()
-    return math.floor(LP.Price() * LP.Get("osPercent") / 100 + 0.5)
-end
+function LP.OsOf(price) return math.floor(price * LP.Get("osPercent") / 100 + 0.5) end   -- off spec's share of it
+function LP.OsPrice() return LP.OsOf(LP.Price()) end
 
--- Do bids decide (admin, 2026-12-28)? And the least one may bid with an answer: its price.
-function LP.Bids() return LP.Get("bids") == 1 end
+-- Do bids decide now (admin, 2026-12-28 and 29)? Are they switched on? And the least one may bid with an answer: its price.
+function LP.BidsOn() return LP.Get("bids") == 1 end
+function LP.Bids() return LP.BidsOn() and LP.Started() end
 function LP.MinBid(answer) return answer == "OS" and LP.OsPrice() or LP.Price() end
 
 -- What a player with no entry yet holds: members and players outside the guild start apart.
 function LP.StartOf(key)
-    return LP.Get(LP.InGuild(key) and "startingPoints" or "startOutside") or 0
+    return LP.InGuild(key) and LP.Get("startingPoints") or LP.GuestStart()
 end
+function LP.GuestStart() return LP.Get(LP.Bids() and "startOutside" or "startingPoints") or 0 end
 
 ----------------------------------------------------------------------
 -- The rule in force (pure but for the numbers above): FromLegacy("dkp") with the off-spec price, the labels
@@ -401,13 +410,13 @@ end
 ----------------------------------------------------------------------
 LP.MARKER = 1
 
--- The prices of 2026-12-28 in a guild config from before (`packV` below 2): the old 30 becomes 60, a number an officer
--- chose stays. Run at login and on every snapshot, which may come from an officer on an older pack.
-LP.PRICES = 2
+-- The test version of 2026-12-28 (never released) raised the saved price to 60 and marked it `packV = 2`. Bids have their
+-- own number since (`packBidMin`), so that an officer on 0.15.0 goes on charging 30: the raised one goes back. Run at
+-- login and on every snapshot, which may come from a client that ran that version.
 function LP.Upgrade(c)
-    if type(c) ~= "table" or (tonumber(c.packV) or 1) >= LP.PRICES then return false end
-    if c.itemCost == 30 then c.itemCost = LP.DEFAULTS.itemCost end
-    c.packV = LP.PRICES
+    if type(c) ~= "table" or c.packV ~= 2 then return false end
+    if c.itemCost == 60 then c.itemCost = LP.DEFAULTS.itemCost end
+    c.packV = nil
     return true
 end
 
@@ -435,7 +444,7 @@ function LP.ApplyDefaults(db)
     if upstream("raidAward", 0) then c.raidAward = LP.DEFAULTS.raidAward end
     if upstream("startingPoints", 0) then c.startingPoints = LP.DEFAULTS.startingPoints end
     if upstream("decayPct", 0) then c.decayPct = LP.DEFAULTS.decayPct end
-    LP.Upgrade(c)
+    c.packV = nil
     c.entryCost, c.gpRefIlvl = 0, 0
     c.reasons = type(c.reasons) == "table" and c.reasons or {}
     local has = false

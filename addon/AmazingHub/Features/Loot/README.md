@@ -55,7 +55,9 @@ stay in the code (decision 5 of 2026-12-01).
   (`ItemCard.ShowDrops` asks `LootScreens.DropsOf`, `DropLine`; 2026-12-20).
 - Bids (admin, 2026-12-28; `LootBids.lua`, `LP.Bids`): `LP.Rule` makes both answers bids with their own least one (`min`, 60 and 40), order
   answer, bid, points, and the winner pays the bid. Open, one step up, a bid stands; `LP.MaxBid` = balance minus the floor. An officers'
-  setting (`packBids`) goes back to the highest roll. `LP.Upgrade` moves a saved price of 30 to 60 once (`packV`).
+  setting (`packBids`) switches them off for the highest roll at `itemCost`. They start by themselves at `LP.START` (6 January 2027; admin, 2026-12-29):
+  `LP.Bids()` = switched on and started. Before it `LP.Price()` is `itemCost` (30), after it `bidMin` (60); `itemCost` is never raised, because
+  0.15.0 charges it (`LP.Upgrade` puts it back on a PC that ran the test version). `LP.TEST` with the developer addon tries them early.
 - A raid loot leader (admin, 2026-12-28; `LootLead.lua`): `LootLead.Keeper()` = an officer or a member an officer named for a time. It opens
   the loot table, the charge, the undo, the bosses and the raid's end; every other gate stays `IsOfficer`. `LootLead.Admit` checks what
   others send; `Tell`/`TellAgain` keep the entries until an officer's hub has them.
