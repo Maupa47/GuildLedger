@@ -30,7 +30,8 @@ function LS.Numbers()
         stayed = num(c.stayedAward), leftEarly = num(c.leftEarlyAward), raidEnd = c.raidEndAwards ~= false,
         start = num(LP.Get("startingPoints")), cap = num(LP.Get("cap")),
         ms = LP.Price(), os = LP.OsPrice(), bids = LP.Bids(), startOutside = num(LP.GuestStart()),
-        soon = LP.BidsOn() and not LP.Bids() and LP.Get("bidMin") or nil, soonOs = LP.OsOf(LP.Get("bidMin")),
+        soon = LP.BidsOn() and not LP.Bids() and LP.Get("bidMin") or nil, soonOs = LP.OsOf(LP.Get(LP.BidsOn() and "bidMin" or "itemCost")),
+        reserves = LP.Get("reserves") == 1 and (LP.Started() and "now" or "soon") or nil,
         floor = LP.Get("floor"), floorOutside = LP.Get("floorOutside"), attendance = num(LP.Get("minAttendancePct")),
         reasons = type(c.reasons) == "table" and c.reasons or {}, special = #LP.Items(),
     }
@@ -94,6 +95,11 @@ function LS.Card(n)
     if n.soon then
         who[#who + 1] = string.format("From %s bids decide: main spec from %d points, off spec from %d. The highest bid wins and is what the winner pays.",
             LP.START_TEXT, n.soon, n.soonOs)
+    end
+    if n.reserves then
+        local soon = n.reserves == "soon"
+        who[#who + 1] = string.format("%s reserve two items a raid on your wishlist (Raids > Wishlists). As soon as somebody who reserved an item bids for it, only those who reserved it can get it: they roll, the highest roll wins and pays %d points.",
+            soon and "From " .. LP.START_TEXT .. " you can" or "You can", soon and n.soonOs or n.os)
     end
     return { who, cost, earn, special }
 end
@@ -260,6 +266,7 @@ local function drawSettings(content, y, redraw)
     y = title(content, "SETTINGS FOR OFFICERS", y)
     y = packField(content, "Attendance for main spec (%):", "minAttendancePct", y, x, 1, "0 = off. Shared with all officers")
     y = switch(content, "Bidding:", "bids", y, x, redraw, "Off: the highest roll. For all officers")
+    y = switch(content, "Soft reserves:", "reserves", y, x, redraw, "Two a raid, on the wishlist. For all officers")
     y = text(content, "The next two are saved on this PC only: every raid lead sets the same.", y + 4, 0, 11, C.textSoft) + 2
 
     local function saved(key)
@@ -535,7 +542,7 @@ end
 ----------------------------------------------------------------------
 LS.LIVE_LINES, LS.LIVE_LINE_H = 20, 13   -- lines a column; more answers take a second one (a raid has 40)
 
--- The list's lines (pure): `list` = { { n = name, k = answer key, r = roll or nil, b = bid or nil } } in order, `labels` = the
+-- The list's lines (pure): `list` = { { n = name, k = answer key, r = roll or nil, b = bid or nil, s = reserved or nil } } in order, `labels` = the
 -- answers' button names by key, `isMe(name)` = the player's own row, shown in green. "1. Ann, main spec, 87". Every
 -- answer is listed (admin, 2026-12-28): above LIVE_LINES in two columns, short, the name last ("1. MS 87, Ann").
 -- Returns the first column's lines and the second's (nil with one column).
@@ -549,9 +556,9 @@ function LS.LiveLines(list, labels, isMe)
         local roll = type(r.b) == "number" and ("bid " .. r.b) or type(r.r) == "number" and r.r or nil
         local line
         if two then
-            line = string.format("%d. %s%s, %s", i, LS.ANSWER_NAMES[r.k] and r.k or answer, roll and (" " .. roll) or "", tostring(r.n))
+            line = string.format("%d. %s%s, %s", i, r.s and "reserved" or LS.ANSWER_NAMES[r.k] and r.k or answer, roll and (" " .. roll) or "", tostring(r.n))
         else
-            line = string.format("%d. %s, %s%s", i, tostring(r.n), LS.ANSWER_NAMES[r.k] or answer, roll and (", " .. roll) or "")
+            line = string.format("%d. %s, %s%s", i, tostring(r.n), r.s and "reserved" or LS.ANSWER_NAMES[r.k] or answer, roll and (", " .. roll) or "")
         end
         if isMe and isMe(r.n) then line = string.format("|cff%02x%02x%02x%s|r", C.ok.r * 255, C.ok.g * 255, C.ok.b * 255, line) end
         local column = i <= half and left or right

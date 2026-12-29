@@ -89,7 +89,7 @@ check(text:find("highest bid", 1, true) and text:find("Lowest bid for main spec:
 
 -- ── 3. The rule ──
 local rule = LR:Active()
-check(rule.pack and rule.order[1].k == "response" and rule.order[2].k == "bid" and LR:HasBids(rule), "bids decide")
+check(rule.pack and rule.order[1].k == "softres" and rule.order[2].k == "response" and rule.order[3].k == "bid" and LR:HasBids(rule), "bids decide")
 do
   local list = { { name = "A", rollType = "OS", bid = 90 }, { name = "B", rollType = "MS", bid = 60 }, { name = "C", rollType = "MS", bid = 75 } }
   LR:Sort(list, rule)

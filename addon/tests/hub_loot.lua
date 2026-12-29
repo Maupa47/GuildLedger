@@ -107,7 +107,7 @@ check(LR:For("Team").pack, "a raid team's rule is the pack's too")
 
 -- 3. The rule: answer, then the roll, points only on the same roll (admin, 2026-12-20); prices on the labels; off
 -- spec 67 % of 30 = 20, 50 % = 15.
-check(rule.order[1].k == "response" and rule.order[2].k == "roll" and rule.order[3].k == "points" and #rule.order == 3, "order")
+check(rule.order[1].k == "softres" and rule.order[2].k == "response" and rule.order[3].k == "roll" and rule.order[4].k == "points" and #rule.order == 4, "order")
 do
   local rich, lucky = { name = "Rich", rollType = "MS", dkp = 90, roll = 40 }, { name = "Lucky", rollType = "MS", dkp = 0, roll = 95 }
   local offspec = { name = "Off", rollType = "OS", dkp = 90, roll = 100 }

@@ -1,8 +1,9 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - wishlists: the data and the sync (Amazing Forever Guild Pack; our own file)
 -- Admin, 2026-12-26: raiders wish for items of the raids that are in the game, and see each other's wishlists. One list
--- per character. A wish is information only: nothing of the loot rules, a roll or the points reads it (LootPack.lua
--- keeps the old hub's wishlists switched off; WishlistSystem.lua stays the item catalogue only).
+-- per character. A wish alone gives nothing; two items a raid may be reserved (admin, 2026-12-29), and those do count
+-- in the loot: Reserves.lua, Features/Loot/LootReserves.lua. Here they are only kept and sent with the list (`r`).
+-- LootPack.lua keeps the old hub's wishlists switched off; WishlistSystem.lua stays the item catalogue only.
 -- Budget and formats: shared/schema.md 5b, domain `wish`; the website's lists come through Inbox.lua (section 10).
 -- The newest list of a character counts, wherever it was changed. No frames here: WishPanel.lua.
 ----------------------------------------------------------------------
@@ -35,9 +36,10 @@ local function wait(span) return span[1] + math.random() * (span[2] - span[1]) e
 local function changed() if W.OnChanged then AmazingHub:SafeCall(W.OnChanged) end end
 
 ----------------------------------------------------------------------
--- The book: db.wishBook = { lists = { [member key] = { at, w } }, sent = { [my character] = time } }
+-- The book: db.wishBook = { lists = { [member key] = { at, w, r, o } }, sent = { [my character] = time } }
 -- w: item IDs in the order of the wish, a negative one is for the off spec. An empty list stays, so that an older one
--- does not come back.
+-- does not come back. r: { item, time, item, time, ... }, the reserved ones of w and since when; nil when nobody said
+-- (an older client, the website). o: r was worked out here from the list before, not said by the player.
 ----------------------------------------------------------------------
 function W.Book()
     local db = AmazingHub.db
@@ -54,6 +56,24 @@ function W.MyKey()
     return name and AmazingHub:GetPlayerKey(name) or nil
 end
 
+-- The pairs of `r` whose item is among `items` (a set), each item once.
+local function reservesIn(r, items)
+    local out, seen = {}, {}
+    for i = 1, math.min(#r, 2 * W.MAX) - 1, 2 do
+        local item, at = r[i], r[i + 1]
+        if items[item] and not seen[item] and whole(at, 1700000000, now() + W.AHEAD) then
+            seen[item] = true
+            out[#out + 1], out[#out + 2] = item, at
+        end
+    end
+    return out
+end
+local function itemsOf(w)
+    local set = {}
+    for _, v in ipairs(w) do set[math.abs(v)] = true end
+    return set
+end
+
 -- A list as it may be kept, or nil.
 function W.Clean(rec)
     if type(rec) ~= "table" or type(rec.w) ~= "table" or not whole(rec.at, 1700000000, now() + W.AHEAD) then return nil end
@@ -66,15 +86,27 @@ function W.Clean(rec)
             out[#out + 1] = v
         end
     end
-    return { at = rec.at, w = out }
+    local r = type(rec.r) == "table" and reservesIn(rec.r, seen) or nil
+    return { at = rec.at, w = out, r = r, o = r and rec.o and 1 or nil }
 end
 
--- Keeps a list when it is newer than the one held. True when it was.
+-- Of two lists of the same time: does `new` say more about the reserves? What the player said beats what was worked out;
+-- of two worked out ones every client keeps the same.
+local function saysMore(new, held)
+    if not new.r then return false end
+    if not held.r or (held.o and not new.o) then return true end
+    return held.o ~= nil and table.concat(new.r, ",") > table.concat(held.r, ",")
+end
+
+-- Keeps a list when it is newer than the one held, or as old and says more. True when it was.
 function W.Store(key, rec)
     local book, clean = W.Book(), W.Clean(rec)
     if not book or not clean or type(key) ~= "string" then return false end
     local held = book.lists[key]
-    if type(held) == "table" and (held.at or 0) >= clean.at then return false end
+    if type(held) ~= "table" then held = nil end
+    if held and ((held.at or 0) > clean.at or held.at == clean.at and not saysMore(clean, held)) then return false end
+    if not clean.r and held and type(held.r) == "table" then clean.r, clean.o = reservesIn(held.r, itemsOf(clean.w)), 1 end
+    if key == W.MyKey() then clean.o = nil end   -- my own client speaks for me
     book.lists[key] = clean
     changed()
     return true
@@ -97,16 +129,27 @@ function W.On(item)
     for _, e in ipairs(W.Mine()) do if e.item == item then return e.off and "off" or "main" end end
 end
 
-local function save(list)
+-- `reserves`: the new pairs, nil keeps those whose item is still on the list.
+local function save(list, reserves)
     local book, key = W.Book(), W.MyKey()
     if not book or not key then return false end
-    local rec = { at = math.max(now(), ((book.lists[key] or {}).at or 0) + 1), w = {} }
+    local held = book.lists[key] or {}
+    local rec = { at = math.max(now(), (held.at or 0) + 1), w = {} }
     for i, e in ipairs(list) do rec.w[i] = e.off and -e.item or e.item end
+    rec.r = reservesIn(reserves or type(held.r) == "table" and held.r or {}, itemsOf(rec.w))
     book.lists[key] = rec
     W.QueueSend(W.SAVE_WAIT)
     changed()
     return true
 end
+
+-- The reserves of a member key as they are kept, { item, time, ... }; and my own ones changed (Reserves.lua).
+function W.ReservesOf(key)
+    local book = W.Book()
+    local rec = book and key and book.lists[key]
+    return type(rec) == "table" and type(rec.r) == "table" and rec.r or {}
+end
+function W.SaveReserves(r) return save(W.Mine(), r) end
 
 -- Adds an item of an open raid, or changes main / off spec. False and the reason when it cannot.
 function W.Add(item, off)
@@ -162,7 +205,8 @@ function W.Raids()
         -- green gear and materials fall everywhere: nobody wishes for them. A boss's own green book or bag stays.
         for _, s in ipairs((I.greens[id] or I.Facts(id).quality ~= 2) and I.Sources(id) or {}) do
             if (I.instances[s.inst] and I.instances[s.inst][2] or s.kind) == "raid" then
-                inRaids[id] = true
+                inRaids[id] = inRaids[id] or {}
+                inRaids[id][s.inst] = s.instName
                 local raid = at[s.inst]
                 if not raid then
                     raid = { id = s.inst, name = s.instName, bosses = {}, at = {} }
@@ -198,7 +242,8 @@ function W.Raids()
     end
     return raids
 end
-function W.InRaids(item) W.Raids(); return inRaids[item] == true end
+function W.InRaids(item) W.Raids(); return inRaids[item] ~= nil end
+function W.RaidsOf(item) W.Raids(); return inRaids[item] or {} end   -- { [instance] = its name }
 
 ----------------------------------------------------------------------
 -- The others' lists
@@ -260,25 +305,33 @@ function W.SendMine()
     local rec = book and key and book.lists[key]
     if not rec then return false end
     if quiet() then W.QueueSend(30) return false end
-    if not send("mine", { at = rec.at, w = rec.w }) then return false end
+    if not send("mine", { at = rec.at, w = rec.w, r = rec.r or {} }) then return false end
     book.sent[key] = now()
     return true
 end
 
--- How many lists this client holds and a number that differs when one of them does.
-function W.Sum()
-    local book, keys, h = W.Book(), {}, 0
-    for key, rec in pairs(book and book.lists or {}) do keys[#keys + 1] = AmazingHub:LocalMemberKey(key):match("^([^-]+)") .. ":" .. rec.at end
+-- How many lists this client holds, a number that differs when one of them does, and one for the reserves (0: none).
+local function sumOf(keys)
+    local h = 0
     table.sort(keys)
     for _, s in ipairs(keys) do for i = 1, #s do h = (h * 31 + s:byte(i)) % 1000000007 end end
-    return #keys, h
+    return h
+end
+function W.Sum()
+    local book, keys, reserves = W.Book(), {}, {}
+    for key, rec in pairs(book and book.lists or {}) do
+        local name = AmazingHub:LocalMemberKey(key):match("^([^-]+)") .. ":"
+        keys[#keys + 1] = name .. rec.at
+        if type(rec.r) == "table" and #rec.r > 0 then reserves[#reserves + 1] = name .. table.concat(rec.r, ",") end
+    end
+    return #keys, sumOf(keys), sumOf(reserves)
 end
 
 function W.Ask()
     if not W.Book() then return false end
     if quiet() then later(30, W.Ask) return false end
-    local n, h = W.Sum()
-    return send("ask", { n = n, h = h })
+    local n, h, hr = W.Sum()
+    return send("ask", { n = n, h = h, hr = hr })
 end
 
 -- An officer passes lists on: { { k, at, w }, ... }, in parts.
@@ -291,17 +344,19 @@ function W.Relay(rows)
     if #rest > 0 then later(W.GAP, function() W.Relay(rest) end) end
 end
 
-local answered, answering, heardSum = -1e9, false, nil
+local answered, answering, heardSum, heardReserves = -1e9, false, nil, nil
 function W.Answer()
     answering = false
     if not officer() then return end
     local book, rows = W.Book(), {}
-    local n, h = W.Sum()
-    if not book or n == 0 or heardSum == n .. ":" .. h then return end   -- another officer just sent the same
+    local n, h, hr = W.Sum()
+    -- another officer just sent the same (one on an older version sends no reserves)
+    if not book or n == 0 or heardSum == n .. ":" .. h and (heardReserves or 0) == hr then return end
     answered = now()
-    for key, rec in pairs(book.lists) do rows[#rows + 1] = { k = key, at = rec.at, w = rec.w } end
+    for key, rec in pairs(book.lists) do rows[#rows + 1] = { k = key, at = rec.at, w = rec.w, r = rec.r, o = rec.o } end
     table.sort(rows, function(a, b) return a.k < b.k end)
     rows[1].s = n .. ":" .. h   -- what the whole answer adds up to, for the other officers
+    rows[1].sr = hr
     W.Relay(rows)
 end
 
@@ -318,8 +373,8 @@ function W.OnSync(env, sender)
     elseif env.act == "lists" and AmazingHub:IsOfficerByName(sender) and type(d.l) == "table" then
         local me, behind = W.MyKey(), false
         if d.l[1] and type(d.l[1].s) == "string" then
-            heardSum = d.l[1].s
-            later(60, function() heardSum = nil end)
+            heardSum, heardReserves = d.l[1].s, tonumber(d.l[1].sr)
+            later(60, function() heardSum, heardReserves = nil, nil end)
         end
         for i = 1, math.min(#d.l, W.PART) do
             local r = d.l[i]
@@ -331,8 +386,8 @@ function W.OnSync(env, sender)
         end
         if behind and now() - (W.Book().sent[me] or 0) >= W.ANSWER_GAP then W.QueueSend(wait(W.ANSWER)) end
     elseif env.act == "ask" and officer() and not answering then
-        local n, h = W.Sum()
-        if n == 0 or (d.n == n and d.h == h) then return end
+        local n, h, hr = W.Sum()
+        if n == 0 or (d.n == n and d.h == h and (d.hr == nil or d.hr == hr)) then return end
         answering = true
         later(math.max(0, answered + W.ANSWER_GAP - now()) + wait(W.ANSWER), W.Answer)
     end
@@ -348,7 +403,7 @@ function W.FromWebsite(list, isOfficer)
             local key = AmazingHub:LocalMemberKey(r.k)
             if (isOfficer or key == W.MyKey() or own[key]) and AmazingHub.Org.Roster()[key] and W.Store(key, r) and isOfficer then
                 local kept = W.Book().lists[key]
-                rows[#rows + 1] = { k = key, at = kept.at, w = kept.w }
+                rows[#rows + 1] = { k = key, at = kept.at, w = kept.w, r = kept.r, o = kept.o }
             end
         end
     end

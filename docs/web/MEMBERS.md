@@ -72,6 +72,7 @@ If you leave the guild, leave our Discord server or unlink, the site closes at y
 - A sign-up you save on the website counts on the website (and in the roster builder) at once. It reaches the game a
   little later, when an officer's PC passes it on; you need the newest addon pack to see it in your own guild window. The newest
   sign-up always counts, wherever you saved it. The same goes for your wishlist, once the officers have switched it on.
+- What you **reserved** in the game (two items a raid) is marked on your wishlist here; you reserve in the game only.
 - Your **wishlist** holds items of the raids that are open, one list per character, 30 wishes at most. The whole guild can
   see it. It shows interest and reserves nothing.
 - Pictures you upload are saved again by the site without the data a camera or screenshot tool adds. Only verified

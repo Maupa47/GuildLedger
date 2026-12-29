@@ -156,4 +156,37 @@ eq(#ann.W.Mine(), 30, "the list is full")
 local shy = client("Bob Dale", "officers")
 shy.hear("Ann Brook", mine)
 eq(#shy.W.Raiders(), 0, "a member does not see the others' lists then")
+
+-- 9. What is reserved travels with the list (admin, 2026-12-29).
+do
+  local T = clock
+  local ed, flo, old = client("Bob Dale"), client("Offi Alt"), client("Offi Cer")
+  ed.use()
+  ed.W.Add(101); ed.W.Add(102)
+  check(ed.W.SaveReserves({ 101, T, 999, T }), "saved")
+  local msg = ed.run(10)
+  eq(table.concat(msg[1].data.r, ","), "101," .. T, "sent, without what is not on the list")
+  flo.use(); flo.hear("Bob Dale", msg)
+  eq(#flo.W.ReservesOf("Bob Dale-Realm"), 2, "heard")
+  -- a list that says nothing of reserves (an older client, the website) keeps them for what is still on it
+  flo.hear("Offi Cer", { { act = "lists", data = { l = { { k = "Bob Dale-Realm", at = clock + 5, w = { 101 } } } } } })
+  eq(table.concat(flo.W.ReservesOf("Bob Dale-Realm"), ","), "101," .. T, "kept")
+  local book = flo.W.Book().lists["Bob Dale-Realm"]
+  eq(book.o, 1, "and marked as worked out")
+  flo.hear("Offi Cer", { { act = "lists", data = { l = { { k = "Bob Dale-Realm", at = clock + 5, w = { 101 }, r = {} } } } } })
+  eq(#flo.W.ReservesOf("Bob Dale-Realm"), 0, "the player's own word at the same time counts more")
+  flo.hear("Offi Cer", { { act = "lists", data = { l = { { k = "Bob Dale-Realm", at = clock + 5, w = { 101 }, r = { 101, T }, o = 1 } } } } })
+  eq(#flo.W.ReservesOf("Bob Dale-Realm"), 0, "and is not worked over again")
+  -- books that differ in the reserves only: the officer answers; one who asks without that number is not answered for it
+  old.use(); old.hear("Bob Dale", { { act = "mine", data = { at = clock + 5, w = { 101 }, r = { 101, T } } } })
+  local n, h, hr = old.W.Sum()
+  check(hr ~= 0, "a number for the reserves")
+  old.hear("Offi Alt", { { act = "ask", data = { n = n, h = h } } })
+  eq(#old.run(20), 0, "an older client asks: the same book")
+  old.hear("Offi Alt", { { act = "ask", data = { n = n, h = h, hr = 0 } } })
+  local a = old.run(20)
+  eq(#a, 1, "a newer one: the reserves differ")
+  eq(a[1].data.l[1].sr, hr, "and says what they add up to")
+end
+shy.use()   -- test_hub_wishes.py reads its book
 return "ok"

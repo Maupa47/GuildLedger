@@ -19,6 +19,7 @@ LP.DEFAULTS = {
     floorOutside = 0,        -- a player outside the guild down to 0 (answer B)
     itemCost = 30,           -- main spec where the highest roll wins; off spec 20 of it
     bids = 1,                -- 1: from LP.START on the highest bid wins and pays it; 0: the highest roll, at itemCost
+    reserves = 1,            -- 1: from LP.START on two wishes a raid can be reserved (LootReserves.lua); 0: they cannot
     bidMin = 60,             -- the least main spec bid; off spec 40 of it (admin, 2026-12-28)
     cap = 90,
     bossAward = 10,
@@ -32,9 +33,9 @@ LP.DEFAULTS = {
 }
 -- Pack keys in the guild pool's config: they travel with the points snapshot (LOOT_AUDIT section 8).
 LP.KEYS = { osPercent = "packOsPct", floor = "packFloor", floorOutside = "packFloorOut", minAttendancePct = "packAtt",
-    bids = "packBids", bidMin = "packBidMin", startOutside = "packStartOut" }
+    bids = "packBids", reserves = "packReserves", bidMin = "packBidMin", startOutside = "packStartOut" }
 LP.RANGE = { osPercent = { 0, 200 }, floor = { -1000, 0 }, floorOutside = { -1000, 1000 }, minAttendancePct = { 0, 100 },
-    bids = { 0, 1 }, bidMin = { 0, 1000 }, startOutside = { 0, 1000 } }
+    bids = { 0, 1 }, reserves = { 0, 1 }, bidMin = { 0, 1000 }, startOutside = { 0, 1000 } }
 LP.LABEL_MAX = 24        -- a response's label on the wire (LootRule:Encode)
 
 -- The new loot rules start on Wednesday 6 January 2027, 00:00 on the EU realms (CET), for everybody at once (admin,
@@ -238,13 +239,14 @@ function LP.Rule()
     end
     -- Who wins (admin, 2026-12-20, replaces Loot 2 of 2026-12-01): the answer (main spec first), then the higher
     -- roll; the points only break a tie on the same roll. They still decide who may ask (LP.Floor).
-    rule.order = { { k = "response" }, { k = "roll" }, { k = "points" } }
+    -- Before all of it: who reserved the item (admin, 2026-12-29; LootReserves.lua). Nobody did before 2027-01-06.
+    rule.order = { { k = "softres" }, { k = "response" }, { k = "roll" }, { k = "points" } }
     rule.pack = true
     -- By bids (admin, 2026-12-28): open ones, the higher bid of the same answer wins and is what the winner pays.
     if LP.Bids() then
         for _, r in ipairs(rule.responses or {}) do r.ask, r.cost, r.min = "bid", 1, LP.MinBid(r.key) end
         rule.bid = { sealed = false, min = math.min(LP.MinBid("MS"), LP.MinBid("OS")), step = 1 }
-        rule.order = { { k = "response" }, { k = "bid" }, { k = "points" } }
+        rule.order = { { k = "softres" }, { k = "response" }, { k = "bid" }, { k = "roll" }, { k = "points" } }   -- reserved: a roll, no bid
         rule.effects = { { k = "charge", acct = "dkp", price = "bid" } }
     end
     return rule
@@ -252,12 +254,12 @@ end
 
 -- The least points `name` needs for `answer`, so that paying does not take them below the floor (a hard limit: admin,
 -- question 1, 2026-12-08), or nil without a limit. Outsiders have their own floor (answer B).
--- `bid`: what they bid, where bids decide (nil: the least one).
+-- `bid`: what they bid, where bids decide (nil: the least one). `reserved`: their row's `softRes`.
 LP.NO_FLOOR = -1000
-function LP.Least(name, answer, rule, bid)
+function LP.Least(name, answer, rule, bid, reserved)
     local floor = LP.Get(LP.InGuild(name) and "floor" or "floorOutside")
     if type(floor) ~= "number" or floor <= LP.NO_FLOOR then return nil end
-    return floor + AmazingHub.LootRule:PriceFor({ rollType = answer, bid = bid }, {}, LP.Price(), rule)
+    return floor + AmazingHub.LootRule:PriceFor({ rollType = answer, bid = bid, softRes = reserved }, {}, LP.Price(), rule)
 end
 
 -- The most `name` may bid with `balance` points: down to their floor. nil without a limit.
@@ -328,7 +330,7 @@ function LP.Floor(lr, c, rule, answer, f)
     local r = rule or (lr.Active and lr:Active())
     local who = (type(c) == "table" and c.name) or current
     if answer and answer ~= "PASS" and type(r) == "table" and r.pack then
-        local min = LP.Least(who, answer, r)
+        local min = LP.Least(who, answer, r, nil, c.softRes)
         if min and (c.dkp or 0) < min then
             return nil, { k = "points", min = min, act = "block" }
         end
@@ -344,7 +346,7 @@ function LP.Refusal(name)
     if not (rule and rule.pack and P and LP.Officer()) then return nil end
     local key = AmazingHub:GetPlayerKey(name)
     local row, has = LM.rolls and LM.rolls[key], P:Get(key) or 0
-    local min = LP.Least(name, row and row.rollType, rule, row and row.bid)
+    local min = LP.Least(name, row and row.rollType, rule, row and row.bid, row and row.softRes)
     if not min or has >= min then return nil end
     return string.format("%s has %d points and needs %d for this item: pick somebody else.", name, has, min)
 end

@@ -9,7 +9,7 @@ the round with the id. The 15-minute round after every change is [../SMOKE_TEST.
 | File | Open rounds |
 |---|---|
 | [crafts.md](crafts.md) | DB raid items and where they drop (DB-1 to DB-6) |
-| [wishes.md](wishes.md) | WL wishlists in the game and on the website (WL-1 to WL-13) |
+| [wishes.md](wishes.md) | WL wishlists in the game and on the website (WL-1 to WL-13); SR soft reserves (SR-1 to SR-15) |
 | [collection.md](collection.md) | loot outside the game (D0 to D8), easy collector setup (E1 to E8) |
 | [discord.md](discord.md) | community round 0.7.0 (C0 to C18), sign-up 2 F0, sign-up round 2 (S0 to S20), DR the bot's raid posts, RC raid channels and raid messages (RC-1 to RC-12) |
 | [loot.md](loot.md) | RO the rolls reach everybody (RO-1 to RO-9); BI bidding, 60 and 40 (BI-1 to BI-14); LL a raid loot leader (LL-1 to LL-9) |
