@@ -21,5 +21,6 @@ WL-12). A second person or a second account plays "the other player".
 | WL-10 | Website, **Admin**: switch on **Send website wishlists into the game**. The officer with the companion waits two minutes, then `/reload` | About a minute later the change from WL-9 is in Raids > Wishlists |
 | WL-11 | Website: open an item somebody wishes for | "Wished by" with the names |
 | WL-12 | Website, **Admin**: switch off **Everybody sees all wishlists**, look as a member who is no officer, switch it on again | While it is off the member sees only their own lists |
+| WL-13 | Raids > Wishlists: go through the three raids; then the same on the website | No white name. Purple for almost all, orange for Undying Leaf, blue for the Corrupted ... Shards and a few class books, green for Tome of Tranquilizing Shot and Onyxia Hide Backpack |
 
 Result: (pending)

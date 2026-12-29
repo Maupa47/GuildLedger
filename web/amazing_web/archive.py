@@ -267,13 +267,14 @@ class Guild:
     @cached_property
     def open_raids(self) -> dict[int, dict]:
         """The raids that are in the game: those we know drops of. instance -> {name, bosses: {boss: [item, ...]}, items}."""
+        own = {r["item"] for r in catalog.listed()}
         ids = {r["instance"] for r in catalog.listed()} | {r["instance_id"] for r in self.db.a(
             "SELECT DISTINCT instance_id FROM item_sources WHERE guild=? AND kind='raid'", (self.key,))}
         out = {}
         for i in ids:
             info = catalog.instances().get(i) or {}
-            # green items and materials fall everywhere: nobody wishes for them (as in the hub, Wishes.lua)
-            bosses = {b: rows for b, rows in ((b, [r for r in rows if r["quality"] != 2]) for b, rows in self.drops_of(i).items()) if rows}
+            # green gear and materials fall everywhere. A boss's own green book or bag stays (as in the hub, Wishes.lua)
+            bosses = {b: rows for b, rows in ((b, [r for r in rows if r["quality"] != 2 or r["item_id"] in own]) for b, rows in self.drops_of(i).items()) if rows}
             if info.get("kind") == "raid" and bosses:
                 out[i] = {"name": info["name"], "bosses": {b: sorted(rows, key=lambda r: r["name"]) for b, rows in bosses.items()},
                           "items": {r["item_id"] for rows in bosses.values() for r in rows}}
