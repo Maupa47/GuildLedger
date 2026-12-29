@@ -13,7 +13,7 @@ section 4 "Releases", `CLAUDE.md` "Testing and releasing". Claude prepares; the 
 1. **Version**: one number everywhere (`test_one_version_for_the_whole_pack` checks the first four):
    `addon/GuildLedger/GuildLedger.toc` `## Version:`, `addon/GuildLedger/Store.lua` `S.VERSION`,
    `addon/AmazingHub/AmazingHub.toc` `## Version:`, `addon/AmazingHub/Core/Config.lua` `AmazingHub.VERSION`;
-   and `companion/guildledger/__init__.py` `__version__`, `companion/pyproject.toml`, `bot/pyproject.toml`
+   and `companion/companion.py` `__version__`, `bot/pyproject.toml`
    (the release workflow refuses a tag that differs from the companion's version).
 2. **Changelog**: a new `## Changelog for <version>` block in `docs/addon/CURSEFORGE.md` above the last one, in a
    fenced block, player's words, one line per change (what they see, not how it is built). Sources: `STATUS.md`,

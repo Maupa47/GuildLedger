@@ -47,20 +47,18 @@ CHAT = ["Anyone for a dungeon run tonight?", "Thanks for the enchant!", "Raid in
 
 
 def _checkout_paths() -> None:
-    """In a checkout the bot and the companion lie beside `web/`: the demo borrows their table definitions."""
+    """In a checkout the bot lies beside `web/`: the demo borrows its table definitions."""
     import sys
-    root = Path(__file__).resolve().parents[2]
-    for name in ("bot", "companion"):
-        folder = root / name
-        if folder.is_dir() and str(folder) not in sys.path:
-            sys.path.insert(0, str(folder))
+    folder = Path(__file__).resolve().parents[2] / "bot"
+    if folder.is_dir() and str(folder) not in sys.path:
+        sys.path.insert(0, str(folder))
 
 
 def _archive(path: str) -> sqlite3.Connection:
     _checkout_paths()
-    from guildledger import beacons, hubdata
-    from guildledger import loot as cloot
-    from guildledger import store as cstore
+    from guildledger_bot.archive import beacons, hubdata
+    from guildledger_bot.archive import loot as cloot
+    from guildledger_bot.archive import store as cstore
     from guildledger_bot.collection import collectors, sources
     from guildledger_bot.community import link as blink
     from guildledger_bot.community import signup as bsignup
@@ -333,7 +331,7 @@ def _raid_nights(con, raiders, now) -> None:
 
 def _game_lists(con, people: list[dict], now: int) -> None:
     """The hub's calendar, orders, bank requests and needs, polls and bulletin, in the rows a companion uploads."""
-    from guildledger import hubdata
+    from guildledger_bot.archive import hubdata
     con.row_factory = sqlite3.Row
     key = lambda p: f"{p['name']}-{REALM}"  # noqa: E731
     boss, officer, asker, other = people[0], people[1], people[20], people[21]

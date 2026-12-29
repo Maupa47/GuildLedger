@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 import discord as dpy
 from discord import app_commands
-from guildledger.config import resolve_tz
+from ..config import resolve_tz
 
 from . import openweek
 from .common import NO_MENTIONS, reply, ts

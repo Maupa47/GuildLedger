@@ -1,5 +1,5 @@
 """Loot outside the game, Discord side (shared/schema.md 7): posts to the loot channel and the queries behind
-/dkp, /loot, /wishlist and /wish. Tables and merge rules: guildledger.loot (shared with the companion).
+/dkp, /loot, /wishlist and /wish. Tables and merge rules: archive/loot.py.
 
 Posting (webhook [loot] webhook, off when empty):
 - loot awards and points changes as compact lines, held `hold` seconds so every collector's copy is merged first;
@@ -18,7 +18,7 @@ from collections import OrderedDict
 from datetime import datetime, tzinfo
 from typing import Any
 
-from guildledger import discord
+from ..archive import discord
 
 from . import sources
 

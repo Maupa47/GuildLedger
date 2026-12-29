@@ -1,24 +1,15 @@
-"""Hub data outside the game (shared/schema.md 8): every member's professions and recipes, the guild bank (tabs,
-money, ledger), the officers' alt links, and the raid organisation (sign-ups, published weeks, counts; 0.9.0), read from Amazing Hub's own SavedVariables file (AmazingHub.lua) and
-merged into the same SQLite file as the chat archive. Companion and bot use the same tables and merge rules, so
-several collectors uploading the same data produce each row once. Same pattern as loot.py (section 7).
-
-Nothing here is needed for chat or roster logging: a missing or unreadable AmazingHub.lua only skips this part.
+"""Hub data outside the game (shared/schema.md 8): professions and recipes, the guild bank, alt links, the raid
+organisation (sign-ups, published weeks, counts, raid nights), the guild's lists, trainers and drops. Merged into the same
+SQLite file as the chat archive; several officers uploading the same data produce each row once. The rows are made by
+companion/companion.py (part 6).
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
-import logging
 import sqlite3
 from dataclasses import dataclass
 from typing import Any, Iterable
-
-from .loot import hub_guilds, match_guild
-from .svparse import as_dict, as_list
-
-log = logging.getLogger(__name__)
 
 ROW_TYPES = ("prof", "bank_tab", "bank_money", "bank_log", "altlink", "signup", "raidplan", "raidstats",
              "trainer", "drop", "calevent", "craftorder", "bankreq", "bankneeds", "poll", "bulletin", "wish",
@@ -126,191 +117,22 @@ def _int(v: Any) -> int | None:
         return None
 
 
+def as_dict(v: Any) -> dict[Any, Any]:
+    """A table that should be a map: dict as is, list -> {1: ...}, anything else -> {}."""
+    if isinstance(v, dict):
+        return v
+    return dict(enumerate(v, 1)) if isinstance(v, list) else {}
+
+
 def _str(v: Any) -> str:
     return v if isinstance(v, str) else ""
-
-
-def name_of(key: str) -> str:
-    """The character name of a hub member key "<Name>-<Realm>": what comes before the first hyphen (Forever
-    names never hold one; the surname is separated by a space and kept)."""
-    return key.split("-", 1)[0].strip()
-
-
-def member_of(key: str) -> str:
-    return name_of(key).lower()
-
-
-def _ids(v: Any) -> list[int]:
-    out = {_int(x) for x in as_list(v)} | {_int(x) for x in as_dict(v).values() if not isinstance(x, (dict, list))}
-    return sorted(x for x in out if x and x > 0)
-
-
-def log_id(k: int, t: int, ty: str, n: str, item: int | None, c: int | None, g: int | None, t2: int | None) -> str:
-    raw = "|".join(str(x if x is not None else "") for x in (k, t, ty, n, item, c, g, t2))
-    return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:16]
 
 
 def drop_id(inst: int, source: int, item: int, t: int) -> str:
     return f"{inst}|{source}|{item}|{t // 300}"
 
 
-# ---------------------------------------------------------------------- AmazingHub.lua -> upload rows
-
-def rows_from_hub(gdb: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
-    """Upload rows (shared/schema.md 8) from one guild's Amazing Hub db."""
-    out: dict[str, list[dict[str, Any]]] = {k: [] for k in ROW_TYPES}
-    for key, rec in as_dict(gdb.get("professions")).items():
-        if not isinstance(key, str) or not isinstance(rec, dict):
-            continue
-        seen, src = _int(rec.get("ts")) or 0, _str(rec.get("src")) or "native"
-        for line, e in as_dict(rec.get("profs")).items():
-            prof = _int(line)
-            if not prof:
-                continue
-            e = e if isinstance(e, dict) else {}
-            out["prof"].append({"member": member_of(key), "name": name_of(key), "prof": prof,
-                                "skill": _int(e.get("rank")), "max": _int(e.get("max")), "spec": _int(e.get("spec")),
-                                "recipes": _ids(e.get("recipes")), "extra": _ids(e.get("extra")), "src": src,
-                                "seen": seen})
-    bank = as_dict(gdb.get("guildBank"))
-    tabs = bank.get("tabs")
-    tab_items = list(enumerate(tabs, 1)) if isinstance(tabs, list) else list(as_dict(tabs).items())
-    for idx, t in tab_items:
-        tab, t = _int(idx), t if isinstance(t, dict) else None
-        if not tab or not t or not _int(t.get("ts")):
-            continue
-        slot_items = list(enumerate(t["slots"], 1)) if isinstance(t.get("slots"), list) else list(as_dict(t.get("slots")).items())
-        slots = []
-        for s, v in slot_items:
-            if isinstance(v, dict) and _int(v.get("id")) and _int(s):
-                slots.append([_int(s), _int(v.get("id")), _int(v.get("c")) or 1])
-        slots.sort()
-        out["bank_tab"].append({"tab": tab, "name": _str(t.get("name")), "t": _int(t.get("ts")),
-                                "by": _str(t.get("by")), "slots": slots})
-    if _int(bank.get("moneyTs")) and _int(bank.get("moneyNow")) is not None:
-        out["bank_money"].append({"t": _int(bank.get("moneyTs")), "copper": _int(bank.get("moneyNow")),
-                                  "by": _str(bank.get("moneyBy"))})
-    seen_ids: dict[str, int] = {}
-    for e in as_list(bank.get("ledger")):
-        if not isinstance(e, dict) or _int(e.get("t")) is None or not _str(e.get("ty")):
-            continue
-        k, t, ty, n = _int(e.get("k")) or 0, _int(e.get("t")), _str(e.get("ty")), _str(e.get("n"))
-        item, c, g, t2 = _int(e.get("id")), _int(e.get("c")), _int(e.get("g")), _int(e.get("t2"))
-        # Two equal deposits in one hour are two lines in the hub's ledger: the second gets "#2", and so on
-        # (the hub syncs its ledger, so every client holds the same lines in the same order).
-        lid = log_id(k, t, ty, n, item, c, g, t2)
-        seen_ids[lid] = seen_ids.get(lid, 0) + 1
-        if seen_ids[lid] > 1:
-            lid = f"{lid}#{seen_ids[lid]}"
-        out["bank_log"].append({"id": lid, "k": k, "t": t, "ty": ty, "n": n,
-                                "item": item, "c": c, "g": g, "t2": t2})
-    for alt, e in as_dict(as_dict(gdb.get("altSync")).get("links")).items():
-        if not isinstance(alt, str) or not isinstance(e, dict):
-            continue
-        out["altlink"].append({"alt": alt, "main": _str(e.get("main")) or None, "author": _str(e.get("author")),
-                               "t": _int(e.get("ts")) or 0, "removed": bool(e.get("removed")),
-                               "legacy": bool(e.get("legacy"))})
-    org = as_dict(gdb.get("org"))
-    for key, e in as_dict(org.get("signups")).items():
-        rec = as_dict(as_dict(e).get("rec"))
-        if not isinstance(key, str) or not _int(rec.get("at")):
-            continue
-        out["signup"].append({"member": member_of(key), "name": name_of(key), "at": _int(rec.get("at")),
-                              "off": bool(rec.get("off")), "rec": rec})
-    for wk, doc in as_dict(org.get("plans")).items():
-        doc = as_dict(doc)
-        week, rev = _int(wk), _int(doc.get("rev"))
-        if not week or not rev or not isinstance(doc.get("v"), dict):
-            continue
-        answers = as_dict(as_dict(org.get("answers")).get(wk)) or as_dict(as_dict(org.get("answers")).get(week))
-        out["raidplan"].append({"week": week, "rev": rev, "at": _int(doc.get("at")) or 0, "by": _str(doc.get("by")),
-                                "plan": doc["v"], "answers": answers})
-    stats = as_dict(org.get("statsDoc"))
-    if _int(stats.get("rev")) and isinstance(stats.get("v"), dict):
-        out["raidstats"].append({"rev": _int(stats.get("rev")), "at": _int(stats.get("at")) or 0,
-                                 "by": _str(stats.get("by")), "stats": stats["v"]})
-    for rid, rec in as_dict(org.get("nights")).items():
-        rec = as_dict(rec)
-        if isinstance(rid, str) and rec.get("id") == rid and _int(rec.get("w")) and _int(rec.get("st")):
-            out["raidnight"].append({"id": rid, "week": _int(rec.get("w")), "rec": rec})
-    seen = as_dict(gdb.get("packSeen"))
-    for spell, skill in as_dict(seen.get("trainer")).items():
-        if _int(spell) and _int(skill):
-            out["trainer"].append({"spell": _int(spell), "skill": _int(skill), "seen": _int(seen.get("trainerAt")) or 0})
-    for d in as_list(seen.get("drops")):
-        d = as_dict(d)
-        t, inst, enc, npc = (_int(d.get(k)) or 0 for k in ("t", "i", "e", "c"))
-        if not t or not inst:
-            continue
-        for it in as_list(d.get("items")):
-            it = as_list(it)
-            item = _int(it[0]) if it else None
-            if item:
-                out["drop"].append({"id": drop_id(inst, enc or npc, item, t), "t": t, "inst": inst,
-                                    "iname": _str(d.get("n")), "kind": _str(d.get("k")), "enc": enc,
-                                    "ename": _str(d.get("b")), "npc": npc, "item": item,
-                                    "quality": _int(it[1]) if len(it) > 1 else None,
-                                    "name": _str(it[2]) if len(it) > 2 else "", "exact": int(_int(d.get("x")) == 1)})
-    _lists_from_hub(gdb, out)
-    return out
-
-
-def _pick(d: dict[str, Any], *keys: str) -> dict[str, Any]:
-    """The plain values of `keys` that are there (no tables)."""
-    return {k: d[k] for k in keys if isinstance(d.get(k), (str, int, float, bool))}
-
-
-def _lists_from_hub(gdb: dict[str, Any], out: dict[str, list[dict[str, Any]]]) -> None:
-    """The guild's lists (shared/schema.md 8, "Guild lists"). Only the named fields leave the PC."""
-    revs = as_dict(as_dict(gdb.get("sync")).get("rev"))
-
-    def rev(domain: str, key: str) -> int:
-        return _int(as_dict(revs.get(domain)).get(key)) or 0
-
-    cal = as_dict(gdb.get("calendar"))
-    gone = as_dict(cal.get("deleted"))
-    for eid, e in as_dict(cal.get("events")).items():
-        if not isinstance(eid, str) or eid in gone or not isinstance(e, dict) or not _int(e.get("when")):
-            continue
-        rec = _pick(e, "title", "when", "size", "note", "kind", "author", "createdAt", "canceled")
-        rec["rsvps"] = {k: _pick(v, "name", "status", "role", "ts") for k, v in as_dict(e.get("rsvps")).items()
-                        if isinstance(k, str) and isinstance(v, dict) and not v.get("ally")}
-        out["calevent"].append({"id": eid, "rev": rev("event", eid), "at": _int(e.get("createdAt")) or 0, "rec": rec})
-    for eid, ts in gone.items():
-        if isinstance(eid, str):
-            out["calevent"].append({"id": eid, "rev": rev("event", eid), "at": _int(ts) or 0, "gone": True, "rec": {}})
-    for oid, o in as_dict(gdb.get("craftOrders")).items():
-        if isinstance(oid, str) and isinstance(o, dict) and _int(o.get("item")) and _str(o.get("who")):
-            out["craftorder"].append({"id": oid, "at": _int(o.get("at")) or 0, "rec": _pick(
-                o, "who", "item", "n", "mode", "tip", "note", "to", "st", "cr", "ts", "at")})
-    bank = as_dict(gdb.get("guildBank"))
-    for rid, q in as_dict(bank.get("requests")).items():
-        if isinstance(rid, str) and isinstance(q, dict) and _int(q.get("item")) and _str(q.get("who")):
-            out["bankreq"].append({"id": rid, "at": _int(q.get("at")) or 0,
-                                   "rec": _pick(q, "who", "item", "n", "note", "st", "by", "ts", "at")})
-    for key, r in as_dict(as_dict(gdb.get("wishBook")).get("lists")).items():
-        if isinstance(key, str) and _int(as_dict(r).get("at")):
-            out["wish"].append({"id": member_of(key), "at": _int(r["at"]), "rec": {"w": [i for i in map(_int, as_list(r.get("w"))) if i]}})
-    raw = bank.get("needs")
-    needs = {str(_int(i)): _pick(v, "n", "note", "by", "ts")
-             for i, v in (enumerate(raw, 1) if isinstance(raw, list) else as_dict(raw).items())
-             if _int(i) and isinstance(v, dict) and _int(v.get("n"))}
-    if needs or rev("gbankneed", "needs"):
-        out["bankneeds"].append({"id": "needs", "rev": rev("gbankneed", "needs"), "rec": {"needs": needs}})
-    for pid, p in as_dict(as_dict(gdb.get("polls")).get("list")).items():
-        options = [x for x in as_list(as_dict(p).get("options")) if isinstance(x, str)]
-        if not isinstance(pid, str) or not _str(as_dict(p).get("question")) or len(options) < 2:
-            continue
-        rec = {**_pick(p, "question", "author", "ts", "closed"), "options": options}
-        rec["votes"] = {k: _int(v) for k, v in as_dict(p.get("votes")).items() if isinstance(k, str) and _int(v)}
-        out["poll"].append({"id": pid, "rev": rev("poll", pid), "at": _int(p.get("ts")) or 0, "rec": rec})
-    notes = [_pick(m, "id", "text", "author", "ts", "exp") for m in as_list(as_dict(gdb.get("bulletin")).get("messages"))
-             if isinstance(m, dict) and _str(m.get("text"))]
-    if notes or rev("bulletin", "board"):
-        out["bulletin"].append({"id": "board", "rev": rev("bulletin", "board"), "rec": {"messages": notes}})
-
-
-# ---------------------------------------------------------------------- merge (companion and bot)
+# ---------------------------------------------------------------------- merge
 
 def merge(db: sqlite3.Connection, guild: str, kind: str, rows: Iterable[dict[str, Any]],
           collector: str | None) -> HubResult:
@@ -559,90 +381,3 @@ def _merge_doc(db, guild, kind, r, res):
     res.docs += 1
 
 
-def import_hub(db: sqlite3.Connection, data: dict[str, Any], guild_names: dict[str, str], collector: str) -> HubResult:
-    """Companion: a parsed AmazingHub.lua into the spool."""
-    total = HubResult()
-    for key, gdb in hub_guilds(data).items():
-        guild = match_guild(key, guild_names)
-        if guild is None:
-            continue
-        for kind, rows in rows_from_hub(gdb).items():
-            total.add(merge(db, guild, kind, rows, collector))
-    return total
-
-
-# ---------------------------------------------------------------------- upload side (companion)
-
-def pending(db: sqlite3.Connection, guild: str) -> list[tuple[str, dict[str, Any]]]:
-    out: list[tuple[str, dict[str, Any]]] = []
-    for r in db.execute("SELECT * FROM hub_profs WHERE guild=? AND uploaded=0", (guild,)):
-        out.append(("prof", {"member": r["member"], "name": r["name"], "prof": r["prof"], "skill": r["skill"],
-                             "max": r["max"], "spec": r["spec"], "recipes": json.loads(r["recipes"]),
-                             "extra": json.loads(r["extra"]), "src": r["src"], "seen": r["seen_at"]}))
-    for r in db.execute("SELECT * FROM bank_tabs WHERE guild=? AND uploaded=0", (guild,)):
-        out.append(("bank_tab", {"tab": r["tab"], "name": r["name"], "t": r["read_at"], "by": r["read_by"],
-                                 "slots": json.loads(r["slots"])}))
-    for r in db.execute("SELECT * FROM bank_money WHERE guild=? AND uploaded=0", (guild,)):
-        out.append(("bank_money", {"t": r["read_at"], "copper": r["copper"], "by": r["read_by"]}))
-    for r in db.execute("SELECT * FROM bank_log WHERE guild=? AND uploaded=0 ORDER BY ts_utc", (guild,)):
-        out.append(("bank_log", {"id": r["id"], "k": r["stream"], "t": r["ts_utc"], "ty": r["kind"], "n": r["who"],
-                                 "item": r["item_id"], "c": r["count"], "g": r["copper"], "t2": r["tab2"]}))
-    for r in db.execute("SELECT * FROM alt_links WHERE guild=? AND uploaded=0", (guild,)):
-        out.append(("altlink", {"alt": r["alt"], "main": r["main"], "author": r["author"], "t": r["ts"],
-                                "removed": bool(r["removed"]), "legacy": bool(r["legacy"])}))
-    for r in db.execute("SELECT * FROM raid_signups WHERE guild=? AND uploaded=0", (guild,)):
-        out.append(("signup", {"member": r["member"], "name": r["name"], "at": r["at"], "off": bool(r["off"]),
-                               "rec": json.loads(r["rec"])}))
-    for r in db.execute("SELECT * FROM raid_plans WHERE guild=? AND uploaded=0", (guild,)):
-        out.append(("raidplan", {"week": r["week"], "rev": r["rev"], "at": r["at"], "by": r["by"],
-                                 "plan": json.loads(r["plan"]), "answers": json.loads(r["answers"])}))
-    for r in db.execute("SELECT * FROM raid_stats WHERE guild=? AND uploaded=0", (guild,)):
-        out.append(("raidstats", {"rev": r["rev"], "at": r["at"], "by": r["by"], "stats": json.loads(r["stats"])}))
-    for r in db.execute("SELECT * FROM raid_nights WHERE guild=? AND uploaded=0", (guild,)):
-        out.append(("raidnight", {"id": r["id"], "week": r["week"], "rec": json.loads(r["rec"])}))
-    for r in db.execute("SELECT * FROM trainer_seen WHERE guild=? AND uploaded=0", (guild,)):
-        out.append(("trainer", {"spell": r["spell"], "skill": r["skill"], "seen": r["seen_at"]}))
-    for r in db.execute("SELECT * FROM drops WHERE guild=? AND uploaded=0 ORDER BY ts_utc", (guild,)):
-        out.append(("drop", {"id": r["id"], "t": r["ts_utc"], "inst": r["instance_id"], "iname": r["instance"],
-                             "kind": r["kind"], "enc": r["encounter_id"], "ename": r["encounter"], "npc": r["npc"],
-                             "item": r["item_id"], "name": r["item_name"], "quality": r["quality"], "exact": r["exact"]}))
-    for r in db.execute("SELECT * FROM hub_docs WHERE guild=? AND uploaded=0", (guild,)):
-        out.append((r["kind"], {"id": r["id"], "rev": r["rev"], "at": r["at"], "gone": bool(r["gone"]),
-                                "rec": json.loads(r["rec"])}))
-    return out
-
-
-def mark_uploaded(db: sqlite3.Connection, guild: str, rows: list[tuple[str, dict[str, Any]]]) -> None:
-    with db:
-        for kind, r in rows:
-            if kind == "prof":
-                db.execute("UPDATE hub_profs SET uploaded=1 WHERE guild=? AND member=? AND prof=? AND seen_at=?",
-                           (guild, r["member"], r["prof"], r["seen"]))
-            elif kind == "bank_tab":
-                db.execute("UPDATE bank_tabs SET uploaded=1 WHERE guild=? AND tab=? AND read_at=?",
-                           (guild, r["tab"], r["t"]))
-            elif kind == "bank_money":
-                db.execute("UPDATE bank_money SET uploaded=1 WHERE guild=? AND read_at=?", (guild, r["t"]))
-            elif kind == "bank_log":
-                db.execute("UPDATE bank_log SET uploaded=1 WHERE guild=? AND id=?", (guild, r["id"]))
-            elif kind == "altlink":
-                db.execute("UPDATE alt_links SET uploaded=1 WHERE guild=? AND alt=? AND ts=?", (guild, r["alt"], r["t"]))
-            elif kind == "signup":
-                db.execute("UPDATE raid_signups SET uploaded=1 WHERE guild=? AND member=? AND at=?",
-                           (guild, r["member"], r["at"]))
-            elif kind == "raidplan":
-                db.execute("UPDATE raid_plans SET uploaded=1 WHERE guild=? AND week=? AND rev=? AND at=?",
-                           (guild, r["week"], r["rev"], r["at"]))
-            elif kind == "raidstats":
-                db.execute("UPDATE raid_stats SET uploaded=1 WHERE guild=? AND rev=? AND at=?", (guild, r["rev"], r["at"]))
-            elif kind == "raidnight":
-                db.execute("UPDATE raid_nights SET uploaded=1 WHERE guild=? AND id=? AND rec=?",
-                           (guild, r["id"], json.dumps(r["rec"], sort_keys=True)))
-            elif kind == "trainer":
-                db.execute("UPDATE trainer_seen SET uploaded=1 WHERE guild=? AND spell=? AND skill=?",
-                           (guild, r["spell"], r["skill"]))
-            elif kind == "drop":
-                db.execute("UPDATE drops SET uploaded=1 WHERE guild=? AND id=?", (guild, r["id"]))
-            elif kind in DOC_TYPES:
-                db.execute("UPDATE hub_docs SET uploaded=1 WHERE guild=? AND kind=? AND id=? AND rec=? AND gone=?",
-                           (guild, kind, r["id"], json.dumps(r["rec"], sort_keys=True), int(bool(r["gone"]))))

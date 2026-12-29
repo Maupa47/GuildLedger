@@ -126,7 +126,7 @@ of this download:
    addon then also reads the guild chat history, tracks joins, leaves and kicks, and asks members for lines it
    missed.
 2. The **GuildLedger companion** (a small program for your PC) and your personal upload link. Ask your guild's
-   GuildLedger admin for the collector package; it contains a step-by-step guide (`COLLECTOR.md`).
+   GuildLedger admin for the collector package; it contains a step-by-step guide (`README.md`).
 
 ## Licence and credits
 

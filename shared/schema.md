@@ -1,6 +1,6 @@
 # GuildLedger row formats and ID rules
 
-Shared contract between the addon (SavedVariables), the companion (spool.db, uploads) and the bot (archive).
+Shared contract between the addon (SavedVariables), the companion (`companion/companion.py`: uploads) and the bot (archive).
 Schema version **3** (since 2026-11-13; 2 → 3 adds `guilds[..].links` and the account key `link`;
 before that: 1 → 2 adds the chat key `rb`, the archive column `relayed_by` and
 `opts.collector`; schema-1 files and uploads stay readable). Any change needs a `schema` bump and a migration
@@ -59,11 +59,11 @@ trusted member list; both entries are dropped 90 days after the member left. Rea
 
 `n` name, `r` rank index, `rn` rank name, `l` level, `c` class file, `fs` first seen, `ls` last seen (unix s).
 
-## 2. SQLite (spool.db on collectors, archive on the bot)
+## 2. SQLite (the bot's archive)
 
 ```sql
 chat(guild, id, stream, ts_utc, author, guid, text, from_discord, edited, deleted, src,
-     first_collector, posted, uploaded, relayed_by,   -- uploaded: companion only; relayed_by: schema 2
+     first_collector, posted, uploaded, relayed_by,   -- uploaded: no longer used; relayed_by: schema 2
      PRIMARY KEY (guild, stream, id))
 events(guild, id, ts_utc, precise, kind, name, guid, actor, detail, src,
        first_collector, superseded_by, posted, uploaded,
@@ -94,14 +94,14 @@ guilds(guild PRIMARY KEY, name)
 4. `leave` and `kick` are one family ("gone"). A `diff`/`log` row is superseded by a `sys` row of the same
    family and name within ±12 h; a `diff` row also by such a `log` row. Superseded rows are never posted.
 
-## 4. Upload file (companion → bot, `mode = "upload"`)
+## 4. Upload file (companion → bot)
 
 gzip-compressed JSON Lines, ≤ 500 KB per file. First line per guild: `{"type": "guild", "guild": "<clubId>",
 "name": "<guild name>"}`; then one object per row:
 `{"type": "chat"|"event", "guild": "<clubId>", "collector": "<name>", ...row keys as in section 1}`
-(events also carry `w` when known). Upload-only key `pd: true`: this collector already posted the row
-itself in direct mode; the bot archives it as posted and never posts it again (switching a collector
-from direct to upload mode causes no duplicates). Message `content`: `gl1 <collector> <rowcount> <sha256 of the gz file>`;
+(events also carry `w` when known). Which keys leave the PC is the list `SENT_FROM_GUILDLEDGER` in `companion.py`: a new
+key must be added there too. Key `pd: true` (only companions before the one-file companion, in their direct mode): the
+collector already posted the row itself; the bot archives it as posted. Message `content`: `gl1 <collector> <rowcount> <sha256 of the gz file>`;
 `rowcount` counts chat and event rows (and a roster record as one row), not the guild line.
 Roster record (pack step R, 2026-11-13): `{"type": "roster", "guild": …, "at": <rosterAt>, "members": [{g, n, r, rn,
 l, c, fs, ls}, …]}` — the collector's whole trusted roster, sent once per new snapshot. The receiver updates every
@@ -109,8 +109,8 @@ listed member (first_seen only down, last_seen only up); only the newest snapsho
 late upload of an older list never marks anyone as gone. Members table gains `rank_name, rank_index, level, class`
 (additive migration in companion and bot). **Deploy the bot before collectors get a companion that sends roster
 records:** older bots reject the unknown record type. The bot takes the collector name from its own
-webhook-ID list, never from the file. A row the companion changes after uploading it (text filled, flags,
-actor) is uploaded again; the bot merges it by the rules above.
+webhook-ID list, never from the file. The companion remembers a fingerprint of every row it has sent;
+a row whose content changes is uploaded again; the bot merges it by the rules above.
 
 **Test upload (0.6.0):** at its first start with a new upload link the companion sends one empty file
 (gzip of nothing, `gl1 <collector> 0 <sha256>`). It carries no rows; a bot of any version accepts it. The bot
@@ -297,12 +297,11 @@ joins or leaves. For the website's sign-in. No table or no row at all = the bot 
 ## 7. Loot outside the game (Amazing Hub's data, 2026-11-18)
 
 Source: Amazing Hub's own SavedVariables file `AmazingHub.lua` (global `AmazingHubDB`, written by the game together
-with `GuildLedger.lua`). The companion reads it from the same folder as `sv_path` (override: `[loot] hub_sv_path`;
-off: `[loot] enabled = false`). GuildLedger's own rows and `schema` are unchanged; nothing in the addon changes.
+with `GuildLedger.lua`). The companion reads it from the same folder (off: `send_hub_data = false`). GuildLedger's own rows and `schema` are unchanged; nothing in the addon changes.
 
 **Where the hub keeps it** (`AmazingHubDB["<Guild>-<Realm>"]`; keys starting with `_` and `_noguild-…` are skipped;
 a realmless `"<Guild>-"` key (pack 0.6) is dropped when a `"<Guild>-<Realm>"` key of the same guild exists, because
-`PackMigrate.lua` copied it there and it is stale (`companion/guildledger/loot.py` `hub_guilds`); the guild is matched to GuildLedger's club by name, or the only guild in the spool):
+`PackMigrate.lua` copied it there and it is stale (`companion.py` `rows_from_amazing_hub`); the guild is matched to GuildLedger's club by name, or the only guild in that file):
 
 | Hub data | Fields read |
 |---|---|
@@ -326,7 +325,7 @@ wishlist only when its values changed, a raid when it grew. Since 0.5.4 the bot 
 (counted, not rejected); **older bots reject a loot file** (only that file: loot travels in files of its own), so
 deploy the bot first.
 
-**Tables** (spool and archive, created by `guildledger.loot.ensure`): `points(guild, id, ts_utc, pool, member, name,
+**Tables** (created by `bot/guildledger_bot/archive/loot.py` `ensure`): `points(guild, id, ts_utc, pool, member, name,
 delta, kind, reason, author, first_collector, uploaded, posted)`, `standings(guild, pool, member, name, class,
 current, earned, spent, mode, seen_at, uploaded, alts JSON)`, `loot(guild, id, ts_utc, member, name, item_id, item_name,
 item_link, quality, raid, first_collector, uploaded, posted)`, `wishlists(guild, member, name, class, items JSON,
@@ -340,9 +339,9 @@ bot registers `/wish` and `/wishlist` only with `[loot] wishlists = true`.
 
 ## 8. Hub data outside the game: professions, guild bank, alt links (PLAN_COMMUNITY phase X, 2026-11-26)
 
-Same source and switch as section 7 (`AmazingHub.lua`, `[loot] enabled`); the same guild keys and guild match.
-Code: `companion/guildledger/hubdata.py` (companion and bot). Upload rows travel in files of their own
-(`…-hub.jsonl.gz`, counted in `rowcount`); a bot before 0.8 counts and ignores them. Deploy the bot first anyway.
+Same source and switch as section 7 (`AmazingHub.lua`, `send_hub_data`); the same guild keys and guild match.
+Code: `companion.py` part 6 (reads), `bot/guildledger_bot/archive/hubdata.py` (merges). The rows are counted in `rowcount`; a
+bot ignores a kind it does not know. Deploy the bot first anyway.
 
 **Where the hub keeps it** (`AmazingHubDB["<Guild>-<Realm>"]`):
 
@@ -411,7 +410,7 @@ encounter (0 = none), count, first, last, exact}]`, `items [{id, name, quality}]
 {name: address}`, `drops [{instance, encounter (0 = trash), items [{id, name, by [list names]}]}]`. In
 `Data/ItemSources.lua` such a source has 0 times seen; `items.json` marks an item known only from it `listed`.
 
-**Tables** (spool and archive, `guildledger.hubdata.ensure`): `hub_profs(guild, member, prof, name, skill, max, spec,
+**Tables** (`archive/hubdata.py` `ensure`): `hub_profs(guild, member, prof, name, skill, max, spec,
 recipes JSON, extra JSON, src, seen_at, uploaded)`, `bank_tabs(guild, tab, name, read_at, read_by, slots JSON,
 uploaded)`, `bank_money(guild, read_at, copper, read_by, uploaded)`, `bank_log(guild, id, ts_utc, stream, kind, who,
 item_id, count, copper, tab2, first_collector, uploaded, posted)`, `alt_links(guild, alt, main, author, ts, removed,
@@ -487,23 +486,23 @@ Every client also keeps its own errors in `GuildLedgerDB.errs` (50 kinds: sig, w
 blanked, stack, n, first, last, ver, build, foreign) and Amazing Hub in `AmazingHubDB.compat.errors` (100 kinds, same
 idea) and `AmazingHubDB.compat.strikes` (self-repair, CompatLadder.lua). Neither is uploaded.
 
-Companion and bot: table `beacons(guild, id, ts_utc, sig, feature, version, addon_set, others, sender, first_collector,
-uploaded, PRIMARY KEY(guild, id))`, insert if absent (`companion/guildledger/beacons.py`). Upload row type `beacon`
+Bot: table `beacons(guild, id, ts_utc, sig, feature, version, addon_set, others, sender, first_collector,
+uploaded, PRIMARY KEY(guild, id))`, insert if absent (`bot/guildledger_bot/archive/beacons.py`). Upload row type `beacon`
 (keys t sig f v s x w) in the same files as hub rows. The bot's daily `#gl-ops` report lists the day's signatures by
 the number of members, with the other addons most of them had ("`0a1b2c3d` Minimap: **14** members, 13 of them with
 FarmHud").
 
 ## 10. The website's way into the game: `GET /api/drop` and `Inbox.lua` (0.14.0, admin 2026-12-25)
 
-Website (`web/amazing_web/drop.py`) -> companion of an officer (`companion/guildledger/drop.py`) -> the hub's `Inbox.lua` ->
+Website (`web/amazing_web/drop.py`) -> companion of an officer (`companion.py` part 8) -> the hub's `Inbox.lua` ->
 that officer's hub (`Features/Raids/OrgInbox.lua`) -> the guild (section 5b). One connected officer serves the whole guild.
 
 **The key.** `web.db` `companion_keys(user_id, name, hash, created, used)`: one per officer, made on the website (Officers >
-Companion), stored as a sha256 only. The file `website.toml` (`url`, `key`) lies beside the companion's `config.toml`; a secret,
+Companion), stored as a sha256 only. The website hands it out as the file `website.toml` (`url`, `key`); the companion moves it into its `config.toml`. A secret,
 never logged, never committed. `Authorization: Bearer <key>`; 401 = unknown key, 403 = no officer (any more), 429 = too many
 wrong keys. After 401 or 403 the companion empties `Inbox.lua`.
 
-The bot's officer package holds a `website.toml` too: the bot table `website_keys(user_id, name, hash, created)` in the archive,
+The `config.toml` in the bot's officer package has a key too: the bot table `website_keys(user_id, name, hash, created)` in the archive,
 same rules, new with every package. Of a person's two keys the later `created` works; taken back on the website = a row in
 `companion_keys` with the hash `taken back <user id>`, later than both. `/collector remove` deletes the bot's.
 

@@ -36,6 +36,7 @@ are still open. The check ids now point into `archive/checks-done-2026.md`.
 | Community round left over | C9, C13 to C18 |
 | Loot outside the game (bot + companion) | D0 to D5 |
 | Easy collector setup (packages, self-update, autostart) | E1 to E8 |
+| The companion as one file (your PC, then an officer's) | CF-1 to CF-11 |
 | The archive receives raid sign-ups, weeks and counts | P9-9 |
 | Left over from the addon rounds that passed on 2026-12-24 (they need the bot, a collector or Discord; the rows are in `archive/checks-done-2026.md`): `/dkp`, `/loot`, `/catalog status` and the loot channel after a raid; `/dkp` for an alt; the catalog's sources and the raid's awards; `/item` and `/craft`; a member's error report in the daily `#gl-ops` report (needs monitoring on) | RE-20, L5-8, B3-1, B3-2, B6-1, B6-2, K-6 |
 | Character and profession forum rounds run into Discord's edit limit (HTTP 429) | noted only; slows those rounds |

@@ -5,6 +5,27 @@ Lua errors are visible. When every check of a round has passed, the round moves 
 [archive/checks-done-2026.md](../archive/checks-done-2026.md); the list of all check files is
 [README.md](README.md). Check ids are not unique across files: name the round with the id.
 
+## CF: the companion as one file (2026-12-29) — on your PC, after `git pull` and the bot deploy
+
+Set-up: close the companion's window first. Then `git pull` on `main` and `.\tools\deploy.ps1`. This was tried with
+made-up data on Linux, not on Windows.
+
+| # | Do | Expect |
+|---|---|---|
+| CF-1 | Open the folder `companion` in the Explorer | `README.md`, `companion.py`, `start-companion.cmd`, your `config.toml` (and `tests`, which officers do not get). An old `guildledger` folder with only `__pycache__` in it, `spool.db` and `logs` may still lie there |
+| CF-2 | Double-click `start-companion.cmd` | "your settings were moved to the new config.toml", then the list "What this program sends to our guild's Discord", then `reading …\GuildLedger.lua` |
+| CF-3 | Wait a few seconds | "your upload link works" may show or not, then "sent to our Discord: … chat, …" once: everything in the game's files goes out one more time. In the Discord log channels **nothing appears twice** |
+| CF-4 | Open `config.toml` with Notepad | your name, the link and the website key are filled in, every line is explained. Do not post a picture of it |
+| CF-5 | Write a line in guild chat, `/reload` | within a few seconds "sent to our Discord: 1 chat …"; the line is in the chat log channel after about a minute, once |
+| CF-6 | Wait up to five minutes | "website: connected, nothing new" or how many sign-ups are in the game after the next `/reload` |
+| CF-7 | Close the window, start it again | the same start; nothing is sent again when nothing changed |
+| CF-8 | Start it a second time while it runs | the second window says "the companion is already running in another window" |
+| CF-9 | Restart the PC (only if you had it start with Windows) | the window opens by itself, minimised |
+| CF-10 | After the release: an officer starts their companion | it updates itself, "your settings were moved to the new config.toml"; their folder then holds the four files, `data`, and what the old version had collected (`spool.db`, `logs`) |
+| CF-11 | Discord, companion-setup: **Get my companion** | the zip holds four files: `README.md`, `companion.py`, `config.toml`, `start-companion.cmd` |
+
+Result: (pending)
+
 ## Loot outside the game (bot + companion, 2026-11-18) — run when ready
 
 Needs: the bot updated (`.\tools\deploy.ps1`, a normal update), `[loot] webhook` set for `#guild-loot`
@@ -13,7 +34,7 @@ Amazing Hub's loot tools (the Loot tab).
 
 | # | What | Expected |
 |---|---|---|
-| D1 | officer, in game: Loot > Points → give a player +5 (any reason), `/reload` | companion window: `imported AmazingHub.lua: loot: points +1, standings …`; then `uploaded …` |
+| D1 | officer, in game: Loot > Points → give a player +5 (any reason), `/reload` | companion window: `sent to our Discord: 1 points, 1 standing …` |
 | D2 | Discord: `/dkp` | the standings, as in game; `/dkp character:<that player>` shows their points |
 | D3 | `#guild-loot` after ~10 minutes | one line `💰 +5 <reason> by <officer>: <player>` |
 | D4 | a raid with master loot: award one item, finish the raid (leave the instance), `/reload` | `#guild-loot`: `🎁 <player> got [<item>] (<raid>)`, and ~10 min after the raid ended one embed "Raid: <name>" with bosses, attendance, loot, standings |
@@ -42,10 +63,10 @@ Discord and Windows are only covered by tests with stand-ins.
 | E1 | Discord, officer channel: `/collector invite user:@officer` | a message that mentions the officer, with a green button; `/collector list` shows them under "Invited, package not fetched yet" |
 | E2 | somebody else presses the button | "This button is for the invited officer only." |
 | E3 | the officer presses the button | a private message with three steps and `GuildLedger-collector-<name>.zip`; a new webhook "GL <name>" in `#gl-ingest` → Integrations |
-| E4 | officer PC (ideally one **without Python**): unzip, double-click `start-companion.cmd` | Python installs by itself (winget), the autostart question appears once, then `watching …\GuildLedger.lua` for every WoW account, `test upload OK`; in Discord the invitation channel gets "… is connected" |
-| E5 | officer, in game: `/amazing` → Settings → Collector (officers) → tick → *Reload now* | `/gl status` starts with `Role: Collector`; after the next `/reload` the companion shows `uploaded N row(s)` and `#gl-ingest` shows the upload with ✅ |
-| E6 | the officer logs in on an **alt** (same WoW account), writes in guild chat, `/reload` | uploaded as before; the archive names the same collector. If they have a second WoW account: tick the box there too, the companion window shows a second `watching …` line within a minute |
-| E7 | publish a higher version (tag), restart the officer's companion | `updated the companion 0.6.0 -> …; restarting`, then it runs as before; `config.toml` unchanged |
+| E4 | officer PC (ideally one **without Python**): unzip, double-click `start-companion.cmd` | Python installs by itself (winget), the autostart question appears once, then `reading …\GuildLedger.lua` for every WoW account, `your upload link works`; in Discord the invitation channel gets "… is connected" |
+| E5 | officer, in game: `/amazing` → Settings → Collector (officers) → tick → *Reload now* | `/gl status` starts with `Role: Collector`; after the next `/reload` the companion shows `sent to our Discord: …` and `#gl-ingest` shows the upload with ✅ |
+| E6 | the officer logs in on an **alt** (same WoW account), writes in guild chat, `/reload` | uploaded as before; the archive names the same collector. If they have a second WoW account: tick the box there too, the companion window shows a second `reading …` line within a minute |
+| E7 | publish a higher version (tag), restart the officer's companion | `updated to version …, starting it`, then it runs as before; `config.toml` unchanged |
 | E8 | `/collector remove user:@officer`, officer `/reload`s in game | the webhook is gone from `#gl-ingest`; the companion window shows an upload error (link no longer valid); nothing new in the archive |
 
 Result: (pending)

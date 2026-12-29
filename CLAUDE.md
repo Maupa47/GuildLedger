@@ -25,8 +25,8 @@ words; details after.
 | `addon/AmazingHub/` | the hub, our own code (based on GuildOS 1.40.0): edit it directly. One folder per feature (`Features/<Name>/`, each with a `README.md`), `Core/`, `UI/` (window shell; `UI/Style/`), `Data/` (generated); our own files are the TOC's last part; how it differs from GuildOS: `docs/dev/archive/HUB_PATCHES.md` |
 | `addon/AmazingHubDev/` | admin-only developer addon |
 | `addon/tests/` | pytest + lupa: the real Lua against a stub client (`wowstub.lua`, `game.py`); our hub tests `test_hub_<feature>.py` and `hub_*.lua`, the chat guard's `test_hub_guard.py`; GuildOS's check scripts in `hub-checks/` (run by `test_hub.py`) |
-| `companion/guildledger/` | the companion (Python, standard library only) |
-| `bot/guildledger_bot/` | the bot: `collection/` (uploads, archive, log posts) and `community/` (Discord features) |
+| `companion/` | the companion, for officers to read at first look: `companion.py` (one file, standard library only), `start-companion.cmd`, `README.md`; the `config.toml` is made from the template in `companion.py` |
+| `bot/guildledger_bot/` | the bot: `archive/` (tables and merge rules), `collection/` (uploads, log posts, officer packages) and `community/` (Discord features) |
 | `bot/deploy/` | server setup, systemd units, backups |
 | `web/` | the guild website (`amazing_web`: Starlette, Jinja; reads the archive read-only, own data in `web.db`, own settings `web.toml`); `web/deploy/` server files; `web/README.md`, spec `docs/dev/WEB_SPEC.md` |
 | `shared/schema.md` | row formats, IDs, addon message kinds and budgets |
@@ -76,7 +76,7 @@ More: `README.md` (overview, settings files). What runs now and what is next: `S
    Lua, companion and bot; update `shared/schema.md` first.
 7. No network, file or OS access from Lua. No screen or memory reading, input injection or clientless bots anywhere.
 8. Tests use synthetic data. Never commit real chat, `config.toml`, databases, logs or webhook URLs; never log a
-   webhook URL or token. Never read `bot/config.toml` or `companion/config.toml`, nor a filled-in `web.toml` or `website.toml`. On the admin's PC
+   webhook URL or token. Never read `bot/config.toml` or `companion/config.toml`, nor a filled-in `web.toml` or `website.toml`, nor anything in `companion/data/`. On the admin's PC
    `addon/AmazingHub/Inbox.lua` can hold real names: never commit or paste it.
 9. The TOC order is the load order. A file goes into the `.toc` after the files it uses.
 

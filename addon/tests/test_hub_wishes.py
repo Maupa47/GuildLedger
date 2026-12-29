@@ -8,8 +8,9 @@ from pathlib import Path
 
 from test_hub import HUB, ROOT, _luajit, _run_lua
 
-sys.path.insert(0, str(ROOT / "companion"))
-from guildledger import hubdata  # noqa: E402
+for _p in (ROOT / "companion", ROOT / "bot", ROOT / "bot" / "tests"):
+    sys.path.insert(0, str(_p))
+from officer_pc import hub_rows  # noqa: E402
 
 
 def test_wishlists_and_their_sync():
@@ -26,5 +27,5 @@ def test_what_the_hub_saves_is_what_the_companion_reads():
     lua.globals().ADDON = HUB.as_posix()
     lua.execute(Path(__file__).with_name("hub_wishes.lua").read_text(encoding="utf-8"))
     lists = {k: {"at": r.at, "w": list(r.w.values())} for k, r in lua.globals().AmazingHub.db.wishBook.lists.items()}
-    rows = hubdata.rows_from_hub({"wishBook": {"lists": lists}})["wish"]
+    rows = hub_rows({"wishBook": {"lists": lists}})["wish"]
     assert [(r["id"], r["rec"]) for r in rows] == [("ann brook", {"w": [-102, 101]})] and rows[0]["at"] > 1797000000 - 1

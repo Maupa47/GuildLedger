@@ -5,7 +5,7 @@ Run from the repo root:  python -m pytest addon/tests
 """
 
 import pytest
-from game import ALIA, BRAM, CORA, ADDON_DIR, FILES, STUB, Game, by_src, lupa, parse, Spool  # noqa: F401
+from game import ALIA, BRAM, CORA, ADDON_DIR, FILES, STUB, Game, by_src, lupa, parse, take, ChatArchive  # noqa: F401
 
 
 def test_login_syncs_history_as_meta_rows():
@@ -243,9 +243,9 @@ def test_saved_file_imports_into_companion(tmp_path):
     g.say(BRAM, "orphan", noClub=True)
     g.run(10)
     data = parse(g.sv_text())
-    with Spool(tmp_path / "spool.db") as spool:
-        first = spool.import_sv(data, "c1")
-        second = spool.import_sv(data, "c1")
+    with ChatArchive(tmp_path / "spool.db") as spool:
+        first = take(spool, data, "c1")
+        second = take(spool, data, "c1")
         assert first.skipped == 0
         assert first.chat_new == 32 and second.changed == 0
         text = spool.db.execute("SELECT text FROM chat WHERE author=? AND src='live'", (ALIA[0],)).fetchone()[0]

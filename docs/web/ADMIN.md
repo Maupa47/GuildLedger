@@ -66,7 +66,7 @@ Marked **waits** and off: they need the bot round (section 8). Switching one on 
 The companion on an officer's PC fetches what is new on the website every five minutes and puts it into the hub's
 folder; the hub reads it at that officer's next login or `/reload` and passes it on to the guild. One officer is
 enough. To connect a PC: website > **Officers** > **Companion** > **Get my key file**, put the file `website.toml` into the
-companion's folder (next to `config.toml`). The page also shows what is still waiting, and lets the admin take back anybody's
+companion's folder; it moves the key into `config.toml` and deletes the file. The page also shows what is still waiting, and lets the admin take back anybody's
 key. The file is like a password. Members on a pack before 0.14.0 keep seeing their older sign-up in their own hub; the
 officers see the new one.
 

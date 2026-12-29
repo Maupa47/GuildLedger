@@ -9,9 +9,9 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
-from guildledger.beacons import ROW_TYPES as BEACON_TYPES
-from guildledger.hubdata import ROW_TYPES as HUB_TYPES
-from guildledger.loot import ROW_TYPES as LOOT_TYPES
+from ..archive.beacons import ROW_TYPES as BEACON_TYPES
+from ..archive.hubdata import ROW_TYPES as HUB_TYPES
+from ..archive.loot import ROW_TYPES as LOOT_TYPES
 
 MAX_ATTACHMENT = 1024 * 1024  # companion files are <= 500 KB
 MAX_UNZIPPED = 32 * 1024 * 1024

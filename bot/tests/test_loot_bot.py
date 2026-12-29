@@ -2,41 +2,30 @@
 row once, posts loot / points / a raid summary once, and answers the /dkp /loot /wish queries.
 Synthetic data only; fake transports stand in for Discord."""
 
-import gzip
 import json
-import sys
-from pathlib import Path
 
-from guildledger import discord, loot as gl_loot
-from guildledger.store import Spool
-from guildledger.svparse import parse, parse_file
-from guildledger.upload import Uploader, describe
+from guildledger_bot.archive import discord
 from guildledger_bot.collection import loot
 from guildledger_bot.store import Archive
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "companion" / "tests"))
-from hub_fixture import FIX, T0, hub_lua  # noqa: E402
-
-from test_merge import FakeIngest, FakeLog  # noqa: E402
+import companion
+from hub_fixture import FIX, T0, hub_lua
+from officer_pc import parse, parse_file, uploads
+from test_merge import FakeLog
 
 G = "100200300"
 
 
-def collector_upload(tmp_path, name, shift):
-    s = Spool(tmp_path / f"{name}.db")
-    s.import_sv(parse_file(str(FIX / "basic.lua")), name)
-    gl_loot.import_hub(s.db, parse(hub_lua(shift=shift)), s.guild_names(), name, T0 + 5000 + shift)
-    ingest = FakeIngest()
-    Uploader(s, discord.Webhook("https://x/ingest", "ingest", ingest), name).run()
-    return s, ingest.messages
+def collector_upload(name, shift):
+    return uploads(parse_file(str(FIX / "basic.lua")), name, parse(hub_lua(shift=shift)), T0 + 5000 + shift)
 
 
 def archive_with_two_collectors(tmp_path):
     a = Archive(tmp_path / "bot.db")
     mid = 1
     for name, shift in (("Testa Collector", 0), ("Second Officer", 2)):
-        _, msgs = collector_upload(tmp_path, name.replace(" ", ""), shift)
-        for _, content, data in msgs:
+        msgs = collector_upload(name.replace(" ", ""), shift)
+        for content, data in msgs:
             out = a.process_upload(mid, name, content, data)
             assert out.status == "ok", out.reason
             mid += 1
@@ -59,12 +48,10 @@ def test_two_collectors_give_every_row_once(tmp_path):
 
 def test_an_unknown_row_type_is_ignored_not_rejected(tmp_path):
     a = Archive(tmp_path / "bot.db")
-    lines = [{"type": "guild", "guild": G, "name": "Synthetic Guild"},
-             {"type": "future-thing", "guild": G, "x": 1},
-             {"type": "points", "guild": G, "id": "p1", "pool": "", "t": T0, "member": "alia testwood",
-              "name": "Alia Testwood", "delta": 5, "kind": "adjust", "reason": "", "by": "Testa Officer"}]
-    data = gzip.compress(("\n".join(json.dumps(x) for x in lines) + "\n").encode(), mtime=0)
-    out = a.process_upload(7, "Testa Collector", describe("Testa Collector", 2, data), data)
+    message, data = companion.pack([(G, "future-thing", {"x": 1}), (G, "points", {
+        "id": "p1", "pool": "", "t": T0, "member": "alia testwood", "name": "Alia Testwood", "delta": 5, "kind": "adjust",
+        "reason": "", "by": "Testa Officer"})], "Synthetic Guild", "Testa Collector")
+    out = a.process_upload(7, "Testa Collector", message, data)
     assert out.status == "ok" and count(a, "points") == 1
 
 
@@ -147,7 +134,7 @@ def test_catalog_names_and_search():
 
 
 def test_points_per_player_one_row_and_an_alt_gets_the_mains(tmp_path):
-    from guildledger import loot as data
+    from guildledger_bot.archive import loot as data
     a = archive_with_two_collectors(tmp_path)
     row = {"pool": "", "member": "bram exampleson", "name": "Bram Exampleson", "cur": 70, "seen": 9999999999,
            "mode": "dkp", "alts": ["Alia Testwood"]}

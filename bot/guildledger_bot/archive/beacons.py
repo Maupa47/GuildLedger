@@ -2,7 +2,7 @@
 
 A collector's GuildLedger keeps the reports it heard in `GuildLedgerDB.guilds[clubId].beacons`: signature, feature,
 pack version, a hash of the reporting member's addon list, up to three other addons named in the error, and a hash
-of the sender (members are counted, never named). The companion copies them into its spool and uploads them like
+of the sender (members are counted, never named). The companion uploads them like
 hub rows (same file shape, row type "beacon"); the bot merges them into the same table and counts them in its daily
 #gl-ops report. Several collectors hearing the same report produce one row (the id is sig|sender|day).
 """
@@ -12,8 +12,6 @@ from __future__ import annotations
 import re
 import sqlite3
 from typing import Any, Iterable
-
-from .svparse import as_dict, as_list
 
 ROW_TYPES = ("beacon",)
 
@@ -52,7 +50,7 @@ def clean(r: Any) -> dict[str, Any] | None:
 
 
 def merge(db: sqlite3.Connection, guild: str, kind: str, rows: Iterable[Any], collector: str) -> int:
-    """Insert if absent (companion and bot). Returns the rows that were new."""
+    """Insert if absent. Returns the rows that were new."""
     new = 0
     with db:
         for raw in rows:
@@ -65,30 +63,6 @@ def merge(db: sqlite3.Connection, guild: str, kind: str, rows: Iterable[Any], co
                 (guild, r["id"], r["t"], r["sig"], r["f"], r["v"], r["s"], r["x"], r["w"], collector))
             new += cur.rowcount
     return new
-
-
-def import_sv(db: sqlite3.Connection, root: dict[str, Any], collector: str) -> int:
-    """Companion: the reports in a parsed GuildLedger.lua (the dict under GuildLedgerDB)."""
-    new = 0
-    for club_id, g in as_dict(root.get("guilds")).items():
-        if isinstance(g, dict):
-            new += merge(db, str(club_id), "beacon", as_list(g.get("beacons")), collector)
-    return new
-
-
-def pending(db: sqlite3.Connection, guild: str) -> list[tuple[str, dict[str, Any]]]:
-    out = []
-    for r in db.execute("SELECT * FROM beacons WHERE guild=? AND uploaded=0 ORDER BY ts_utc", (guild,)):
-        out.append(("beacon", {"t": r["ts_utc"], "sig": r["sig"], "f": r["feature"], "v": r["version"],
-                               "s": r["addon_set"], "x": r["others"], "w": r["sender"]}))
-    return out
-
-
-def mark_uploaded(db: sqlite3.Connection, guild: str, rows: list[tuple[str, dict[str, Any]]]) -> None:
-    with db:
-        for _, r in rows:
-            db.execute("UPDATE beacons SET uploaded=1 WHERE guild=? AND id=?",
-                       (guild, f"{r['sig']}|{r['w']}|{int(r['t']) // 86400}"))
 
 
 def report_lines(db: sqlite3.Connection, guild: str, start: int, end: int, limit: int = 8) -> list[str]:

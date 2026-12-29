@@ -1,8 +1,9 @@
 from datetime import timezone
 
-from guildledger.export import export, guild_dir_name
-from guildledger.svparse import parse_file
-from guildledger.wowtext import plain
+from guildledger_bot.archive.export import export, guild_dir_name
+
+from guildledger_bot.archive.wowtext import plain
+from officer_pc import parse_file, take
 
 
 def test_plain_text():
@@ -20,9 +21,9 @@ def test_guild_dir_name():
     assert guild_dir_name("..", "42") == "42"
 
 
-def test_export_files(spool, fixtures, tmp_path):
-    spool.import_sv(parse_file(str(fixtures / "basic.lua")), "c1")
-    files = export(spool, tmp_path, timezone.utc)
+def test_export_files(archive, fixtures, tmp_path):
+    take(archive, parse_file(str(fixtures / "basic.lua")), "c1")
+    files = export(archive, tmp_path, timezone.utc)
     names = sorted(p.name for p in files)
     assert names == ["chat-2026-11-11.log", "roster-2026.log"]
 
@@ -45,18 +46,18 @@ def test_export_files(spool, fixtures, tmp_path):
     ]
 
 
-def test_export_is_idempotent(spool, fixtures, tmp_path):
-    spool.import_sv(parse_file(str(fixtures / "basic.lua")), "c1")
-    export(spool, tmp_path, timezone.utc)
+def test_export_is_idempotent(archive, fixtures, tmp_path):
+    take(archive, parse_file(str(fixtures / "basic.lua")), "c1")
+    export(archive, tmp_path, timezone.utc)
     before = {p: p.read_bytes() for p in tmp_path.rglob("*.log")}
-    export(spool, tmp_path, timezone.utc)
+    export(archive, tmp_path, timezone.utc)
     assert before == {p: p.read_bytes() for p in tmp_path.rglob("*.log")}
 
 
-def test_export_uses_timezone(spool, fixtures, tmp_path):
+def test_export_uses_timezone(archive, fixtures, tmp_path):
     from datetime import timedelta
 
-    spool.import_sv(parse_file(str(fixtures / "basic.lua")), "c1")
-    export(spool, tmp_path, timezone(timedelta(hours=7)))
+    take(archive, parse_file(str(fixtures / "basic.lua")), "c1")
+    export(archive, tmp_path, timezone(timedelta(hours=7)))
     # 18:00 UTC + 7 h crosses midnight
     assert (tmp_path / "Synthetic Guild" / "chat-2026-11-12.log").exists()

@@ -30,7 +30,7 @@ say() { printf '\033[1;32m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m!!\033[0m %s\n' "$*"; }
 
 [[ $EUID -eq 0 ]] || { echo "run with sudo" >&2; exit 1; }
-[[ -d "$SRC/companion/guildledger" && -d "$SRC/bot/guildledger_bot" ]] || { echo "not a GuildLedger source tree: $SRC" >&2; exit 1; }
+[[ -f "$SRC/companion/companion.py" && -d "$SRC/bot/guildledger_bot" ]] || { echo "not a GuildLedger source tree: $SRC" >&2; exit 1; }
 
 say "packages"
 need=()
@@ -50,7 +50,7 @@ mkdir -p "$APP/src.new"
 cp -r "$SRC/companion" "$SRC/bot" "$APP/src.new/"
 [[ -d "$SRC/shared" ]] && cp -r "$SRC/shared" "$APP/src.new/"   # shared/catalog: item and recipe names
 find "$APP/src.new" -name '__pycache__' -prune -exec rm -rf {} + \
-  -o \( -name 'config.toml' -o -name '*.db' -o -name '*.db-wal' -o -name '*.db-shm' -o -name '*.log' \) -exec rm -f {} +
+  -o \( -name 'config*.toml' ! -name 'config.example.toml' -o -name 'website.toml' -o -name 'memory.json' -o -name '*.db' -o -name '*.db-wal' -o -name '*.db-shm' -o -name '*.log' \) -exec rm -f {} +
 rm -rf "$APP/src.old"
 [[ -d "$APP/src" ]] && mv "$APP/src" "$APP/src.old"
 mv "$APP/src.new" "$APP/src"
@@ -59,7 +59,8 @@ chown -R root:root "$APP/src"
 say "python venv"
 [[ -x "$APP/venv/bin/python" ]] || python3 -m venv "$APP/venv"
 "$APP/venv/bin/pip" install -q --upgrade pip
-"$APP/venv/bin/pip" install -q --upgrade "$APP/src/companion" "$APP/src/bot"
+"$APP/venv/bin/pip" install -q --upgrade "$APP/src/bot"
+"$APP/venv/bin/pip" uninstall -q -y guildledger 2>/dev/null || true   # until 0.16 the bot needed the companion as a package
 rm -rf "$APP/src.old"
 
 say "config $ETC/config.toml"
