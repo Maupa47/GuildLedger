@@ -201,7 +201,8 @@ end
 -- lets only the character's own game replace an instant link (Key.lua).
 local function record(cid, code, tag, t, name, guid, by)
     local own = "link|" .. code .. "|" .. name
-    if not (by and S.HasLink(cid, own)) and S.AddLink(cid, { id = by and "kept|" .. code .. "|" .. name or own, t = t, k = "link", code = code, tag = tag,
+    local id = by and "kept|" .. code .. "|" .. name or own
+    if not (by and S.HasLink(cid, own)) and S.AddLink(cid, { id = id, t = t, k = "link", code = code, tag = tag,
         n = name, g = guid, by = by }) then
         stats.passedOn = stats.passedOn + 1
         queued(name, "link")
