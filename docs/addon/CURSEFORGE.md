@@ -70,7 +70,7 @@ channel. Lines an officer has received are deleted from your copy right away.
 - **Guild members on the world map:** see where your guildmates are on the map of your zone, as class-coloured
   dots you can restyle. Never shown inside instances or during boss fights, never saved.
 - **Discord link (opt-in):** type `/link` in your guild's Discord, then `/gl link CODE` in game (or use the box
-  in the hub's Ledger tab) and confirm in Discord.
+  in the hub's Ledger tab) and enter the matching key it answers with in Discord.
 
 ## ⌨️ Most important commands
 

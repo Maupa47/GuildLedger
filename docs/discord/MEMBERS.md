@@ -26,11 +26,13 @@ really is yours.
 1. Press **Get my link code** in the bot's message (or **Verify**, then the same button), or type `/link`.
 2. In WoW, on your character:
    - **with the guild's addon pack** (Amazing Forever Guild Pack): type `/gl link CODE` (or paste it in the hub's
-     Ledger tab). The code works 30 minutes.
+     Ledger tab). The code works 30 minutes. The game answers with a **matching key**, like `ABCD-EFGH`.
    - **without the addon:** write `!link CODE` in **guild chat**. The code works 10 minutes. The Discord log shows it
      as `!link ••••`.
-3. An officer's collector passes it on (after their next `/reload` or logout). The bot then asks you in a private
-   message: press **Confirm**. If it names a character you do not play, press **Not me**.
+3. Press **Enter matching key** under your code in Discord (or send the key to the bot as a private message): you are
+   linked at once. This does not work for officers' characters, and not if the game showed no key (nobody online had
+   this week's guild key). Then just wait: an officer's collector passes your code on (after their next `/reload` or
+   logout), and the bot asks you in a private message: press **Confirm**. If it names a character you do not play, press **Not me**.
 4. Your other characters on the same WoW account are offered by themselves the next time you log in on them
    (with the addon pack).
 
@@ -72,8 +74,8 @@ it. **Stop these messages** turns the private messages off for you. You need a l
 
 > **Welcome!** Press **Verify** in #welcome and tell the bot which character you play (or that you are a guest). Voice
 > and the Discord guild chat open at once. For everything else, link your character in game: press **Get my link code**,
-> then in WoW type `/gl link CODE` (with the Amazing Forever Guild Pack) or write `!link CODE` in guild chat, and confirm
-> in the bot's message. Roles: #pick-roles. Find someone: `/whois`, or right-click →
+> then in WoW type `/gl link CODE` (with the Amazing Forever Guild Pack) or write `!link CODE` in guild chat, and enter the
+> matching key the game shows (or confirm in the bot's message). Roles: #pick-roles. Find someone: `/whois`, or right-click →
 > Apps → Characters. Who can craft something: `/craft`. What the guild bank holds: `/bank`.
 
 ## Post for members who are here already

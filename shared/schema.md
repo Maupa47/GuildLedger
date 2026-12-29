@@ -133,6 +133,8 @@ dropped), held during a boss-fight lock or a throttle. Every message ≤ 255 byt
 | `V` map watch | players with the world map open (pins on) | on opening/changing the map, then every 30 s while open | HIGH | 1 per 30 s per viewer; 200 viewers ≈ 7/s |
 | `L` link request | a member who typed `/gl link CODE` | at once, then every 3 min until a collector answers `Y`, at most 30 min | HIGH | ≤ 10 per linking member |
 | `K` kept link request (0.15.0, admin 2026-12-25): `K code tag t name`, `t` = when the code was typed | the member who typed it, and members who heard its `L` while no collector was online | after a collector's hello (`H`, role `c`, version 0.15.0 or newer): the member at once, ≤ 1 per minute; the others after a random 3–33 s, not when somebody sent the same code in the last 10 min or a `Y` came; at most 7 days | member HIGH, others NORMAL | ≈ 1 per waiting code per 10 min for the whole guild, each client ≤ 1/s; 160 waiting codes ≈ 160 messages once |
+| `I` who has a guild key (0.16.0, admin 2026-12-29): `I t`, `t` = when my newest was made, 0 = none | a member whose newest weekly guild key is older than 7 days | 30–90 s after login, not when somebody asked in the last 30 s; without any key again every 15 min; at once when they type `/gl link` without one, then ≤ 1 per 3 min for 30 min | NORMAL; for `/gl link` HIGH | usually ≤ 1 per 30 s in the whole guild; nobody has a key at all: 1 000 / 900 s ≈ 1.1 msg/s at most, less because one question counts for everybody asking within 30 s |
+| `J` guild key: `J id secret t` | whoever has a newer one | 1–9 s after an `I`, not when the same key was sent in the last 60 s; a new key once from the collector who made it, 100 s after the login or `/reload` that saved it | NORMAL | 1–2 per question; everybody online keeps it |
 | `Y` link received | collectors | answer to `L` or `K`, ≤ 1 per code per minute | HIGH | ≤ 1 per `L` or `K` |
 | `A` alt | characters of an account that requested a link | once per session, 45 s after login | HIGH | ≤ 1 per login of a linked account |
 | `E` error report (0.8.0) | any player whose GuildLedger or Amazing Hub caught an error (Beacon.lua) | a random 60–300 s after the error; at most 3 per session; never during a boss-fight lock; not at all once 5 other members reported the same signature that day (every client hears every report) | BULK | an error every member hits at once: ≤ 1 000 × 1 over 4 minutes (≈ 4/s), stopping as soon as each client has heard 5; typical: a few per evening |
@@ -245,7 +247,7 @@ every 5 min. The only kind a guest takes from the group; it keeps its own number
 
 ## 6. Discord link (schema 3, docs/dev/archive/PACK_PLAN.md section 10)
 
-SavedVariables: collectors keep `guilds["<clubId>"].links` (ring buffer, 500): `{ id, t, k = "link"|"alt", code?, tag,
+SavedVariables: collectors keep `guilds["<clubId>"].links` (ring buffer, 500): `{ id, t, k = "link"|"alt"|"key", code?, tag,
 n = sender as the game gives it, g = GUID from the collector's roster if known }`; every account keeps `link =
 { tag, pending = { code, at, acked, n }, requested }`. Upload type `link` (same keys). Companion and bot table
 `link_rows(guild, id, ts_utc, kind, code, tag, name, guid, first_collector, uploaded, processed)`.
@@ -262,6 +264,19 @@ later. The collector's row then carries `t` = the time the code was typed, which
 lifetime, and `by` = who passed it on (absent when it was the member; the companion ignores `by`). The game vouches
 for the sender of an `L`, not for the name inside a `K`: a `K` from somebody else counts only for a character in the
 collector's member list below officer rank (rank index above 3). A collector also records its own `L`.
+Since 0.16.0 the row of a passed-on request has the id `kept|…` instead of `link|…`.
+
+**The matching key (0.16.0, admin 2026-12-29).** `/gl link CODE` answers with a key; entered in Discord it links the
+character at once. A collector's addon makes a **weekly guild key** (`guilds["<clubId>"].linkKeys`: `{ id, s = secret,
+t = made at, fresh? }`, at most 4, 28 days; `fresh` = not on the disk yet, not handed out). It goes to members with `J`,
+never with the download, and to the bot as a `links` row `{ id = "key|<id>", t, k = "key", code = secret, tag = id, n }`
+(upload type `link`; every collector that holds it sends it). Matching key = the first 8 bytes of SHA-256(`gl1|secret|
+CODE|character name`, a hyphen in the name as a space), each byte modulo 32 as a letter of the code alphabet, shown as
+`ABCD-EFGH`. The bot tries its guild members (`community/instant.py`; `link_tries(code, tries)`: 3 wrong keys close a
+code for keys). Such a link has `links.via_collector = 'instant'`. It never replaces a link, never links ranks 0 to 3 or
+an unknown rank. The request itself travels as before: from the character's own game (`link|…` or guild chat) it turns
+the link into an ordinary one, or, with another user's code, that user's **Confirm** takes the character over. **Deploy
+the bot before the companion**: an older bot skips `key` rows and they are not sent again.
 `!link CODE` in guild chat goes the way of every chat line (section 5, `N`/`T`): the bot reads the last 3 days, each
 line once (`link_chat_seen(guild, id, ts_utc)`), so text that arrives after the line still counts.
 

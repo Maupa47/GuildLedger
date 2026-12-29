@@ -316,7 +316,7 @@ end
 -- Discord link requests heard by a collector (schema 3; docs/dev/archive/PACK_PLAN.md section 10)
 ---------------------------------------------------------------------------------------------------
 
--- row = { id, t, k = "link"|"alt", code?, tag, n = sender, g = GUID if known }. Returns true when new.
+-- row = { id, t, k = "link"|"alt"|"key", code?, tag, n = sender, g = GUID if known }. Returns true when new.
 function S.AddLink(clubId, row)
     local g = S.Guild(clubId)
     g.links = g.links or {}
@@ -367,6 +367,33 @@ function S.KeptLinks(clubId, cutoff)
         if list[i].t < cutoff then table.remove(list, i) end
     end
     return list
+end
+
+-- Weekly guild keys for the matching key (Key.lua, 0.16.0): { { id, s = secret, t = made at, fresh? }, ... }.
+function S.LinkKeys(clubId)
+    local g = S.Guild(clubId)
+    g.linkKeys = g.linkKeys or {}
+    return g.linkKeys
+end
+
+-- Returns true when new; the oldest go beyond `max`.
+function S.AddLinkKey(clubId, key, max)
+    local list = S.LinkKeys(clubId)
+    for _, k in ipairs(list) do
+        if k.id == key.id then return false end
+    end
+    list[#list + 1] = key
+    table.sort(list, function(a, b) return a.t > b.t end)
+    while #list > max do table.remove(list) end
+    S.unsaved = S.unsaved + 1
+    return true
+end
+
+function S.HasLink(clubId, id)
+    for _, r in ipairs(S.Guild(clubId).links or {}) do
+        if r.id == id then return true end
+    end
+    return false
 end
 
 -- Collector: an error report from a member (Beacon.lua). One row per signature, member and day (the id).

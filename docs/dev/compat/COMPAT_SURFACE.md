@@ -12,7 +12,7 @@ The exact global reads and writes come from the compiled code (`test_compat.py`)
 - Interface: `16001`
 - Version: `0.15.0`
 - SavedVariables: `GuildLedgerDB`
-- files loaded: 13 (0 XML)
+- files loaded: 14 (0 XML)
 
 ### AmazingHub
 

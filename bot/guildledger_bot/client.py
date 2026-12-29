@@ -24,11 +24,12 @@ from guildledger.config import resolve_tz
 from .collection import collectors, ingest
 from .collection.ops import Ops
 from .collection.post import make_loot_poster, make_poster, post_loot_once, post_once
-from .community import (bank_ui, items, commands, common, counters, crafts_ui, directory_ui, onboarding_ui, openweek_ui,
-                        raidmessages, raidpost_ui, raidrooms_ui, roles, rolemenus_ui, setup, signup_ui, titles)
+from .community import (bank_ui, items, commands, common, counters, crafts_ui, directory_ui, instant_ui, onboarding_ui,
+                        openweek_ui, raidmessages, raidpost_ui, raidrooms_ui, roles, rolemenus_ui, setup, signup_ui, titles)
 from .community.bank import Board
 from .community.crafts import CraftForum
 from .community.directory import Directory
+from .community.instant import Instant
 from .community.link import Links
 from .community.onboarding import Gate
 from .community.onserver import OnServer, on_server_round
@@ -55,6 +56,7 @@ class LedgerBot(dpy.Client):
         intents = dpy.Intents.none()
         intents.guilds = True
         intents.guild_messages = True
+        intents.dm_messages = True     # a matching key sent to the bot as a private message (instant_ui.py)
         intents.message_content = True  # privileged: needed to read the upload messages
         intents.members = members       # privileged, optional (__main__): who leaves, which roles are unused (sign-up)
         intents.voice_states = True     # is anybody still in a raid's voice room before it goes
@@ -70,6 +72,7 @@ class LedgerBot(dpy.Client):
         self._loot_poster = None
         self._ops: Ops | None = None
         self._links: Links | None = None
+        self._instant: Instant | None = None
         self._collectors: collectors.Registry | None = None
         self._settings: Settings | None = None
         self._gate: Gate | None = None
@@ -119,6 +122,7 @@ class LedgerBot(dpy.Client):
             self._archive = Archive(self.cfg.db_path)
             self._archive.db.execute("PRAGMA busy_timeout=15000")  # the other thread may be writing
             self._links = Links(self._archive)
+            self._instant = Instant(self._links)
             self._collectors = collectors.Registry(self._archive)
             self._settings = Settings(self._archive)
             self._settings.load_all()
@@ -157,7 +161,7 @@ class LedgerBot(dpy.Client):
         items.register_items(self)
         common.defer_all(self.tree)   # every command says "thinking" before its first database call
         self.add_dynamic_items(commands.LinkButton, collectors.PackageButton, collectors.PanelButton, onboarding_ui.VerifyButton,
-                               onboarding_ui.PickButton, onboarding_ui.CodeButton, rolemenus_ui.RoleSelect,
+                               onboarding_ui.PickButton, onboarding_ui.CodeButton, instant_ui.KeyButton, rolemenus_ui.RoleSelect,
                                raidmessages.RaidButton, signup_ui.SignupButton, signup_ui.Menu, signup_ui.PendingButton)
         if not self.once:
             try:
@@ -358,6 +362,8 @@ class LedgerBot(dpy.Client):
 
     async def on_message(self, msg: dpy.Message) -> None:
         if msg.channel.id != self.cfg.ingest_channel_id:
+            if isinstance(msg.channel, dpy.DMChannel):
+                await instant_ui.private_message(self, msg)
             return
         if self._backfilling.locked():
             # Processing it now could move "last processed" past older messages the backfill has
