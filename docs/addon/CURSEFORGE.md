@@ -144,22 +144,29 @@ Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
 ## Changelog for 0.16.0
 
 ```
-LOOT: BIDDING (please update before the next raid)
-- You bid with your points now: from 60 for main spec, from 40 for off spec. The highest bid wins, main spec goes
-  before off spec, and only the winner pays, exactly the bid.
-- No number needed: the button alone bids the lowest that wins. A new bid in the last seconds gives everybody
-  at least 10 seconds to answer.
-- Members start with 30 points, players of other guilds with 60.
-- Every bid and roll made in the window shows in raid chat at once, also for players without the addon.
-- The roll window lists what everybody bid or rolled. Pass closes it, and it closes when the loot master cancels.
+FROM 6 JANUARY: BIDDING AND SOFT RESERVES
+Both start by themselves on 6 January. Until then nothing changes: the highest roll wins, for 30 and 20 points.
+Everybody should have this version by then, and every loot master must have it.
+- Bidding: you bid with your points, from 60 for main spec, from 40 for off spec. The highest bid wins, main spec
+  goes before off spec, and only the winner pays, exactly the bid. No number needed: the button alone bids the
+  lowest that wins. A new bid in the last seconds gives everybody at least 10 seconds to answer. Members start with
+  30 points, players of other guilds with 60.
+- Soft reserves: reserve two items a raid on your wishlist (Raids > Wishlists, "Reserve"). As soon as somebody who
+  reserved an item goes for it, only those who reserved it can get it: they roll, and the highest roll wins for 40.
+  Reserve before the raid starts.
+- Officers can switch each of them on and off: Loot > Rules.
+
+LOOT, FROM TODAY
+- Every roll made in the window shows in raid chat at once, also for players without the addon.
+- The roll window lists what everybody rolled. Pass closes it, and it closes when the loot master cancels.
 - The buttons say Main spec and Off spec instead of MS and OS. Shift + left click on the item links it in chat.
 - Loot master: the new button "Call /roll" shows the item to the whole raid and asks for /roll.
 - Officers: name a raid loot leader for a raid without an officer (Raids > Raid night).
 
 START HERE
-- The long tour is gone. The Now page shows a short list instead: get into a raid, practise a bid, wish for
-  an item, connect your Discord. Officers get their own lessons. A line is ticked when it is done.
-- Practise a bid with a pretend item: the real window, made-up players, no points.
+- The long tour is gone. The Now page shows a short list instead: get into a raid, practise a loot roll,
+  wish for an item, connect your Discord. Officers get their own lessons. A line is ticked when it is done.
+- Practise a loot roll with a pretend item: the real window, made-up players, no points.
 - The button "Help" beside the tabs explains the page you are on. "All lessons" plays any lesson again.
 
 RAID SIGN-UP, STEP BY STEP
@@ -182,7 +189,8 @@ LINKING YOUR CHARACTER TO DISCORD
 - No key shown, or you are an officer? Then it works as before: your code is passed on and Discord asks you to confirm.
 
 WISHLISTS AND ITEMS
-- Raids > Wishlists: wish for items of the open raids and see what the others wish for. It is information only.
+- Raids > Wishlists: wish for items of the open raids and see what the others wish for.
+- Raid items show their quality colour.
 - Loot > Items lists the raid items of the open raids and which boss drops them.
 
 RAIDS AND TABS
@@ -191,7 +199,7 @@ RAIDS AND TABS
 - Calendar has its own tab at the top. Audit and Raid Tools are gone. Officers find Sync under Leadership.
 - Officers: "Extend" in the draft copies a raid's group to a second night and shows which day suits most.
 - Officers: Propose knows who plays which characters and never plans two of them on one night.
-  All officers who plan or hand out loot must update.
+  All officers who plan raids must update.
 ```
 
 ## Changelog for 0.15.0
