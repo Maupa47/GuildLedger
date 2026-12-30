@@ -80,7 +80,7 @@ def keys(db: DB) -> list[dict]:
 def key_file(base_url: str, key: str) -> str:
     """`website.toml`, which the officer puts into the companion's folder."""
     return ("# GuildLedger companion: your personal key for the guild website.\n"
-            "# Put this file into the companion's folder, next to config.toml. Never send it to anyone.\n"
+            "# Put this file into the companion's folder: it takes the key over and deletes the file. Never send it to anyone.\n"
             f"url = {json.dumps(base_url)}\nkey = {json.dumps(key)}\n")
 
 

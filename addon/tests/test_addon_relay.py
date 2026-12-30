@@ -1,7 +1,7 @@
 """Relay (CLAUDE.md 5.7): several clients in one simulated guild; addon messages are delivered to every
 online client, like the GUILD channel. Synthetic names only."""
 
-from game import ALIA, BRAM, Game, Spool, parse
+from game import ALIA, BRAM, Game, ChatArchive, parse, take
 
 COLL, MEM, MEM2 = "Coll Lector", "Mem Ber", "Sec Ond"
 
@@ -182,8 +182,8 @@ def test_relayed_text_reaches_the_companion(tmp_path):
     guild = gap_scenario(lines=2)
     guild.run(120)
     data = parse(guild.g(COLL).sv_text())
-    with Spool(tmp_path / "s.db") as spool:
-        spool.import_sv(data, "c1")
+    with ChatArchive(tmp_path / "s.db") as spool:
+        take(spool, data, "c1")
         rows = spool.db.execute("SELECT text, relayed_by FROM chat WHERE relayed_by IS NOT NULL").fetchall()
         assert sorted(r[0] for r in rows) == ["while you were away 0", "while you were away 1"]
         assert {r[1] for r in rows} == {f"{MEM}-Forever"}

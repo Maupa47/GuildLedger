@@ -1,6 +1,6 @@
 """Link.lua: /gl link CODE travels member -> guild addon channel -> collector (simulated guild)."""
 
-from game import Spool, parse
+from game import ChatArchive, parse, take
 from test_addon_relay import COLL, MEM, Guild
 
 CODE = "ABCD2345"
@@ -108,12 +108,12 @@ def test_link_request_reaches_companion_and_bot_archive(tmp_path):
     guild.g(MEM).slash(f"link {CODE}")
     guild.run(10)
     data = parse(guild.g(COLL).sv_text())
-    with Spool(tmp_path / "s.db") as spool:
-        res = spool.import_sv(data, "c1")
+    with ChatArchive(tmp_path / "s.db") as spool:
+        res = take(spool, data, "c1")
         assert res.links_new == 1
-        assert spool.import_sv(data, "c1").links_new == 0
-        (row,) = spool.pending_links("42")
-        assert row["code"] == CODE and row["k"] == "link"
+        assert take(spool, data, "c1").links_new == 0
+        row = spool.db.execute("SELECT code, kind FROM link_rows").fetchone()
+        assert row["code"] == CODE and row["kind"] == "link"
 
 
 def test_collector_sees_waiting_link_requests_until_the_file_is_saved():

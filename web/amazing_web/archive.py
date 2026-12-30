@@ -1,7 +1,7 @@
 """What the website reads from the bot's archive (read-only) and how it joins it with its own data.
 
 One `Guild` per request: it remembers what it already read. Table and column names: shared/schema.md and the
-DDL in companion/guildledger (store.py, loot.py, hubdata.py) and bot/guildledger_bot/community (link.py, signup.py).
+DDL in bot/guildledger_bot/archive (store.py, loot.py, hubdata.py) and community (link.py, signup.py).
 """
 
 from __future__ import annotations

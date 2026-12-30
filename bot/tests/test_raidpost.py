@@ -204,22 +204,14 @@ def test_setup_raids_saves_and_warns(tmp_path, monkeypatch):
 
 
 def test_a_plan_as_the_addon_saves_it_reaches_the_post(tmp_path):
-    """The whole way: the saved file, the collector's spool, the upload rows, the bot's archive, the message."""
-    import sys
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "companion" / "tests"))
-    from hub_fixture import FIX
-    from test_hubdata import org_lua
+    """The whole way: the saved files, the companion's rows, the bot's archive, the message."""
+    from hub_fixture import FIX, org_lua
+    from officer_pc import parse, parse_file, take, take_hub
 
-    from guildledger import hubdata
-    from guildledger.svparse import parse, parse_file
     lua = org_lua().replace('["night"] = 1,', '["night"] = 2, ["st"] = 1, ["lead"] = "Offi Cer-Forever",')
-    spool = Archive(tmp_path / "spool.db")
-    spool.import_sv(parse_file(str(FIX / "basic.lua")), "Testa Collector")
-    hubdata.import_hub(spool.db, parse(lua), spool.guild_names(), "Testa Collector")
-    g = next(iter(spool.guild_names()))
-    rows = [json.loads(json.dumps(r)) for k, r in hubdata.pending(spool.db, g) if k == "raidplan"]
     a = Archive(tmp_path / "bot.db")
-    hubdata.merge(a.db, g, "raidplan", rows, "Testa Collector")
+    take(a, parse_file(str(FIX / "basic.lua")), "Testa Collector")
+    take_hub(a.db, parse(lua), a.guild_names(), "Testa Collector")
     b = Board(a, TZ, now=lambda: raidpost.WEEK_ORIGIN + 1094 * 604800)
     [(row, w, _)] = b.plan(5, USUAL, True)
     text = "\n".join(w.messages)

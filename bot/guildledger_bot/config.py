@@ -3,9 +3,14 @@ secrets: they live only in that file (mode 600) and are never logged."""
 
 from __future__ import annotations
 
+import logging
 import tomllib
 from dataclasses import dataclass, field
+from datetime import timezone, tzinfo
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+log = logging.getLogger(__name__)
 
 
 class ConfigError(ValueError):
@@ -103,3 +108,22 @@ def load(path: str | Path) -> BotConfig:
     if not cfg.chat_webhook and not cfg.roster_webhook:
         raise ConfigError("[post] needs chat_webhook and/or roster_webhook")
     return cfg
+
+
+_warned: set[str] = set()
+
+
+def resolve_tz(name: str) -> tzinfo | None:
+    """IANA zone by name, or ``None`` meaning "this computer's local time" (``datetime.fromtimestamp(ts, tz)`` handles
+    DST for ``None`` too): for "local", and when there is no tz database (Windows without the ``tzdata`` package)."""
+    if name.upper() in ("UTC", "Z"):
+        return timezone.utc
+    if name.lower() == "local":
+        return None
+    try:
+        return ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError):
+        if name not in _warned:
+            _warned.add(name)
+            log.warning("time zone %r not available (pip install tzdata); using this computer's local time", name)
+        return None

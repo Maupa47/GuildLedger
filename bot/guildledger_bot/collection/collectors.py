@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING
 import discord as dpy
 from discord import app_commands
 
-from guildledger import package
+from . import package
 
 if TYPE_CHECKING:
     from ..client import LedgerBot
@@ -49,11 +49,11 @@ STEPS = (
     "**Your GuildLedger collector package** (only you can see this message).\n"
     "1. Download the zip and unzip it somewhere permanent, e.g. `Documents\\GuildLedger`.\n"
     "2. Double-click **`start-companion.cmd`** in it. It finds your WoW folder by itself and installs Python if"
-    " it is missing. Answer **Y** when it asks about starting with Windows.\n"
+    " it is missing. Answer **y** when it asks about starting with Windows.\n"
     "3. In game: `/amazing` → Settings → **Collector (officers)** → tick the box → *Reload now*"
     " (or type `/gl collector on`, then `/reload`).\n"
     "That is all; it works for every character on your WoW accounts. The zip contains your personal upload"
-    " link and your key for the guild website: **never share the zip**. Guide: `COLLECTOR.md` inside.\n"
+    " link and your key for the guild website: **never share the zip**. What the program sends, and what never: `README.md` inside.\n"
     "Already have a companion? Close it, unzip this over its folder, start it again. The website key works on"
     " the PC with your newest package only."
 )
@@ -285,11 +285,8 @@ async def hand_out(bot: "LedgerBot", user_id: int) -> tuple[str, dpy.File | None
         log.error("collector %s: could not get the webhook: %s", name, e)
         return "Discord refused that just now. Try the button again in a minute.", None
     try:
-        config = package.render_config(url, name, bot.cfg.timezone)
-        website = None
-        if bot.cfg.website_url:
-            website = package.render_website(bot.cfg.website_url, await bot._db(reg.new_website_key, user_id, name))
-        data = await bot._db(lambda: package.build_zip(config_text=config, website_text=website))
+        key = await bot._db(reg.new_website_key, user_id, name) if bot.cfg.website_url else ""
+        data = await bot._db(package.personal_zip, name, url, bot.cfg.website_url, key)
     except (package.PackageError, OSError) as e:
         log.error("collector package: %s", e)
         return "The package could not be built on the server (the admin finds the reason in the bot's log).", None
