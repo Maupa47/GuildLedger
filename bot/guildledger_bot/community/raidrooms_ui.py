@@ -179,6 +179,9 @@ async def _update(bot, server, category, officers, room: Room, row: dict, who: d
             await bot._db(lambda: rooms.put(root, name=room.text_name))
             await asyncio.wait_for(ch.edit(name=room.text_name, reason=REASON), 20)
             await role.edit(name=room.role_name, reason=REASON)
+            voice = await _find(server, row["voice_id"])
+            if voice is not None:
+                await asyncio.wait_for(voice.edit(name=room.voice_name, reason=REASON), 20)
     # what changed, then the post at the top
     old, new = json.loads(row["snap"]), room.snap()
     if old != new:
@@ -248,15 +251,21 @@ async def _people(bot, server, room: Room, role, who: dict[str, int], left: list
 
 
 async def _voice(bot, server, category, officers, role, room: Room, row: dict, ch, now: float) -> int:
+    """Opened and said once per night; a second night uses the room of the first one."""
     n = room.voice_night(now)
     if n is None or now >= n.end:
         return 0
     key = f"voice:{n.id}:{n.start}"
-    if row["voice_id"] or await bot._db(bot._rooms.told, key) is not None:
+    if await bot._db(bot._rooms.told, key) is not None:
         return 0
-    voice = await server.create_voice_channel(room.voice_name, category=category, reason=REASON,
-                                              overwrites=overwrites(server, category, role, officers, VOICE))
-    await bot._db(lambda: bot._rooms.put(room.root, voice_id=voice.id))
+    voice = await _find(server, row["voice_id"])
+    if voice is None:
+        voice = await server.create_voice_channel(room.voice_name, category=category, reason=REASON,
+                                                  overwrites=overwrites(server, category, role, officers, VOICE))
+        await bot._db(lambda: bot._rooms.put(room.root, voice_id=voice.id))
+    elif not n.second:                          # another time while the room is open: "New time" says it
+        await bot._db(bot._rooms.tell, key)
+        return 0
     await bot._db(bot._rooms.tell, key)
     starts = "starts" if n.start > now else "started"
     await ch.send(f"{role.mention} **{n.title}** {starts} <t:{n.start}:R>. The voice room is open: <#{voice.id}>",
@@ -293,7 +302,7 @@ async def _not_linked(bot, rooms: dict[str, Room], who: dict[str, int], now: flo
 
 
 async def _tidy(bot: "LedgerBot", server: dpy.Guild) -> int:
-    """Voice rooms two hours after the raid, everything two days after. Also while the switch is off."""
+    """Voice rooms two hours after the last night, everything two days after. Also while the switch is off."""
     now, done = bot._weeks.now(), 0
     for row in await bot._db(bot._rooms.rows):
         try:
@@ -302,9 +311,9 @@ async def _tidy(bot: "LedgerBot", server: dpy.Guild) -> int:
                 done += 1
             elif row["voice_id"]:
                 nights = json.loads(row["snap"]).values()
-                # a room with people in it is never taken away
-                if row["gone"] or not any(n["start"] - raidrooms.VOICE_BEFORE <= now < n["end"] + raidrooms.VOICE_AFTER
-                                          for n in nights):
+                # one room from the first night to the last; with people in it, it is never taken away
+                if row["gone"] or not nights or not (min(n["start"] for n in nights) - raidrooms.VOICE_BEFORE <= now
+                                                     < max(n["end"] for n in nights) + raidrooms.VOICE_AFTER):
                     voice = await _find(server, row["voice_id"])
                     if voice is None or not voice.members:
                         if voice is not None:

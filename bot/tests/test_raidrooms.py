@@ -70,7 +70,7 @@ class Msg:
 class Channel:
     def __init__(self, server, cid, name, category=None, overwrites=None):
         self.server, self.id, self.name, self.category, self.overwrites = server, cid, name, category, overwrites
-        self.box, self.members, self.mentions = {}, [], []
+        self.box, self.members, self.mentions, self.voice = {}, [], [], False
 
     async def send(self, text, view=None, allowed_mentions=None):
         assert len(text) <= 2000 and allowed_mentions is not None
@@ -285,7 +285,7 @@ def test_a_published_raid_gets_its_channel_and_only_its_people(w):
     w.publish([raid(20, 3, GROUP)])
     w.rounds()
     ch = w.text()
-    assert ch.name == "⚔️〡raid-1-hyjal-summit-" + f"{raidrooms.dt.datetime.fromtimestamp(START, TZ):%a}-{raidrooms.dt.datetime.fromtimestamp(START, TZ).day}".lower()
+    assert ch.name == f"⚔️〡raid1〡{raidrooms.dt.datetime.fromtimestamp(START, TZ):%a}〡hyjal".lower()
     assert ch.category.id == CATEGORY and w.inside() == {ANN, BOB, CID}
     rights = {getattr(k, "id", None): v for k, v in ch.overwrites.items()}
     assert rights[0].view_channel is False and rights[OFFICERS].view_channel and rights[w.room()["role_id"]].send_messages
@@ -307,7 +307,7 @@ def test_a_changed_week(w):
     news = w.text().texts()[-1]
     assert "New time" in news and "No longer in the raid: Cid" in news and "Ann" not in news
     assert w.inside() == {ANN, BOB, LEA}, "a role given by hand stays"
-    assert w.text().name.endswith(str(raidrooms.dt.datetime.fromtimestamp(START + 86400, TZ).day))
+    assert w.text().name == f"⚔️〡raid1〡{raidrooms.dt.datetime.fromtimestamp(START + 86400, TZ):%a}〡hyjal".lower()
 
 
 def test_cannot_make_it_and_back(w):
@@ -371,6 +371,31 @@ def test_a_second_night_shares_the_channel(w):
     w.rounds()
     assert ANN not in w.inside()
     assert w.room()["until"] == when(WEEK, 5, None, USUAL, TZ) + 3 * 3600 + 2 * 86400
+
+
+def test_both_nights_share_the_voice_room(w):
+    first, second = raid(20, 3, GROUP), raid(20, 5, GROUP[:2], id=f"{ROOT}-2", second=True, of=ROOT)
+    w.publish([first])
+    w.clock.t = START - 3500
+    w.rounds()
+    voice, one = w.server.channels[w.room()["voice_id"]], w.text().name
+    role = w.server.roles[w.room()["role_id"]]
+    w.publish([first, second], rev=2)                    # extended while the first night runs
+    w.clock.t = START + 60
+    w.rounds(2)
+    assert one.count("〡") == 3 and w.text().name.count("〡") == 4 and "-" not in w.text().name and " + " in voice.name and " + " in role.name
+    pings = lambda: sum(role.mention in t for t in w.text().texts())  # noqa: E731
+    later = when(WEEK, 5, None, USUAL, TZ)
+    w.clock.t = later - 86400
+    w.rounds()
+    assert voice.id in w.server.channels and pings() == 1, "it stays between the nights"
+    w.clock.t = later - 3500
+    w.rounds(2)
+    assert w.room()["voice_id"] == voice.id and pings() == 2
+    assert sum(c.voice for c in w.server.channels.values()) == 1
+    w.clock.t = later + 3 * 3600 + 2 * 3600 + 1
+    w.rounds()
+    assert voice.id not in w.server.channels and w.text()
 
 
 def test_cancelled_and_deleted_by_hand(w):
