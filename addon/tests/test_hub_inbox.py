@@ -11,7 +11,7 @@ from test_hub import HUB, ROOT
 from test_hub_points_sync import Guild
 
 sys.path.insert(0, str(ROOT / "companion"))
-from guildledger import drop  # noqa: E402
+import companion  # noqa: E402
 
 NOW = 1796900000
 WEEK = (NOW - 1135742400) // 604800
@@ -43,7 +43,7 @@ class Web(Guild):
             lua.execute(WORLD)
 
     def box(self, *who, **parts):
-        text = drop.render({"v": 1, "at": NOW, "guild": "Amazing", "signups": [], "plans": [], "answers": [], **parts})
+        text = companion.inbox_text({"v": 1, "at": NOW, "guild": "Amazing", "signups": [], "plans": [], "answers": [], **parts})
         for n in who:
             self.clients[n].execute(text)
 

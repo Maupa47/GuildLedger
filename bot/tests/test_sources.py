@@ -3,12 +3,13 @@ Synthetic data only."""
 
 import json
 
-from guildledger import hubdata
-from guildledger.svparse import parse
 from guildledger_bot import catalog
+from guildledger_bot.archive import hubdata
 from guildledger_bot.collection import loot, sources
 from guildledger_bot.community import crafts, items
 from guildledger_bot.store import Archive
+
+from officer_pc import parse, take_hub
 
 G, T = "100200300", 1794420000
 NEW = 99000001   # an item the game files do not have
@@ -69,25 +70,18 @@ def test_a_seen_drop_replaces_the_estimate(tmp_path):
     raid(a, "r1", 900, "Cave", T, T + 7200, (1, "First", True, T + 1000), (3, "Third", True, T + 990))
     award(a, "a", T + 1500, 11)
     assert got(a) == {(11, 900, 1): (1, 0)}
-    hubdata.import_hub(a.db, hub(drop(T + 1100)), {G: "Synthetic Guild"}, "Testa")
-    hubdata.import_hub(a.db, hub(drop(T + 1310)), {G: "Synthetic Guild"}, "Second")   # the same corpse, another client
+    take_hub(a.db, hub(drop(T + 1100)), {G: "Synthetic Guild"}, "Testa")
+    take_hub(a.db, hub(drop(T + 1310)), {G: "Synthetic Guild"}, "Second")   # the same corpse, another client
     assert got(a) == {(11, 900, 3): (1, 1)}
-    hubdata.import_hub(a.db, hub(drop(T + 90000)), {G: "Synthetic Guild"}, "Testa")   # the next night
+    take_hub(a.db, hub(drop(T + 90000)), {G: "Synthetic Guild"}, "Testa")   # the next night
     assert got(a) == {(11, 900, 3): (2, 1)}
 
 
 def test_upload_rows_and_bad_rows(tmp_path):
     a = archive(tmp_path)
-    res = hubdata.import_hub(a.db, hub(drop(T), "[2387] = 120, [2389] = 5000"), {G: "Synthetic Guild"}, "Testa")
+    res, _ = take_hub(a.db, hub(drop(T), "[2387] = 120, [2389] = 5000"), {G: "Synthetic Guild"}, "Testa")
     assert (res.trainer, res.drops, res.skipped) == (1, 1, 1)
-    pend = hubdata.pending(a.db, G)
-    assert {k for k, _ in pend} == {"trainer", "drop"}
-    b = archive(tmp_path / "b" if (tmp_path / "b").mkdir() is None else tmp_path)
-    for kind, r in pend:
-        hubdata.merge(b.db, G, kind, [r], "Testa")
-    assert b.db.execute("SELECT instance, encounter, exact FROM drops").fetchone()[:] == ("Cave", "Third", 1)
-    hubdata.mark_uploaded(a.db, G, pend)
-    assert hubdata.pending(a.db, G) == []
+    assert a.db.execute("SELECT instance, encounter, exact FROM drops").fetchone()[:] == ("Cave", "Third", 1)
 
 
 def test_export_status_and_item(tmp_path):

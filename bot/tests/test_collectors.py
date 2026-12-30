@@ -1,7 +1,6 @@
 """Collectors set up from Discord (/collector invite): registry, personal package, first-upload notice."""
 
 import asyncio
-import gzip
 import hashlib
 import io
 import tomllib
@@ -14,7 +13,7 @@ pytest.importorskip("discord")
 
 import discord as dpy  # noqa: E402
 
-from guildledger.upload import describe  # noqa: E402
+import companion  # noqa: E402
 from guildledger_bot.collection import collectors  # noqa: E402
 from guildledger_bot.client import OK  # noqa: E402
 
@@ -95,15 +94,14 @@ def test_invited_officer_gets_a_ready_package_and_is_registered(tmp_path, caplog
     assert file.filename == "GuildLedger-collector-Offi-Cer.zip" and "start-companion.cmd" in text
     files = unzip(file)
     cfg = tomllib.loads(files["config.toml"].decode("utf-8"))
-    assert cfg["upload"]["ingest_webhook"] == SECRET and cfg["collector"] == "Offi Cer"
-    assert cfg["general"]["mode"] == "upload" and "sv_path" not in cfg
-    assert "guildledger/__main__.py" in files and "start-companion.cmd" in files
+    assert cfg["upload_link"] == SECRET and cfg["your_name"] == "Offi Cer" and cfg["send_hub_data"] is True
+    assert set(files) == {"companion.py", "start-companion.cmd", "README.md", "config.toml"}
     assert len(ingest.created) == 1 and ingest.created[0].name == "GL Offi Cer"
-    once_more = unzip(again)
-    assert once_more["config.toml"] == files["config.toml"]
-    site, newer = (tomllib.loads(f["website.toml"].decode()) for f in (files, once_more))
-    assert site["url"] == "https://amazing-forever.com" and len(site["key"]) >= 40 and newer["key"] != site["key"]
-    assert site["key"] not in caplog.text and site["key"] not in text
+    newer = tomllib.loads(unzip(again)["config.toml"].decode("utf-8"))
+    key = cfg["website_key"]
+    assert cfg["website_address"] == "https://amazing-forever.com" and len(key) >= 40
+    assert newer["website_key"] != key and {**newer, "website_key": key} == cfg
+    assert key not in caplog.text and key not in text
     assert hooks[7001] == "Offi Cer" and hooks[11] == "Alpha", "registered beside the config file's collectors"
     assert "s3cr3t" not in caplog.text and "s3cr3t" not in text, "the upload link is never logged or shown"
 
@@ -126,8 +124,7 @@ def test_first_upload_is_announced_once_and_removal_stops_uploads(tmp_path):
         bot, invite_channel = await bot_with(tmp_path, ingest)
         await bot._db(bot._collectors.invite, OFFICER, "Offi Cer", ADMIN, INVITE_CHANNEL)
         await collectors.hand_out(bot, OFFICER)
-        empty = gzip.compress(b"", mtime=0)  # the companion's test upload at its first start
-        hello = Msg(1, describe("Offi Cer", 0, empty), empty, webhook_id=7001)
+        hello = Msg(1, *companion.pack([], None, "Offi Cer"), webhook_id=7001)  # the test upload at the first start
         await bot.on_message(hello)
         real = upload_msg(2, "hello", webhook_id=7001)
         await bot.on_message(real)
@@ -172,7 +169,7 @@ def test_registry_survives_a_restart_and_reinvite_renames(tmp_path):
     hooks, renamed, file, reg, open_ = asyncio.run(second())
     assert hooks[7001] == "Offi Cer" and renamed[7001] == "New Name"
     assert len(ingest.created) == 1, "the same webhook is reused"
-    assert tomllib.loads(unzip(file)["config.toml"].decode())["collector"] == "New Name"
+    assert tomllib.loads(unzip(file)["config.toml"].decode())["your_name"] == "New Name"
     assert [c.name for c in reg] == ["New Name"] and open_ == []
 
 
@@ -240,9 +237,10 @@ def test_the_panel_gives_every_officer_their_own_package(tmp_path):
         await shutdown(bot)
         return out, hooks, rows, left
     (one, again, other), hooks, rows, left = asyncio.run(go())
-    assert one["config.toml"] == again["config.toml"] != other["config.toml"]
+    configs = [tomllib.loads(z["config.toml"].decode()) for z in (one, again, other)]
+    assert configs[0]["upload_link"] == configs[1]["upload_link"] != configs[2]["upload_link"]
     assert len(ingest.created) == 2 and {"Offi Cer", "Other One"} <= set(hooks.values())
-    keys = [tomllib.loads(z["website.toml"].decode())["key"] for z in (again, other)]
+    keys = [config["website_key"] for config in configs[1:]]
     assert dict(rows) == {u: hashlib.sha256(k.encode()).hexdigest() for u, k in zip((OFFICER, 77), keys)}
     assert left == [77], "/collector remove takes the website key too"
 

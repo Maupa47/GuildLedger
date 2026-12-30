@@ -1,23 +1,19 @@
 """Professions in Discord (PLAN_COMMUNITY D4): the profession forum's posts and /craft, from synthetic hub data
 and the real recipe catalogue (shared/catalog). No Discord."""
 
-import sys
-from pathlib import Path
 
-from guildledger import hubdata
-from guildledger.svparse import parse, parse_file
+
 from guildledger_bot.community import crafts
 from guildledger_bot.store import Archive
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "companion" / "tests"))
-from hub_fixture import FIX  # noqa: E402
-from test_hubdata import hubdata_lua  # noqa: E402
+from hub_fixture import FIX, hubdata_lua  # noqa: E402
+from officer_pc import parse, parse_file, take, take_hub  # noqa: E402
 
 
 def archive(tmp_path):
     a = Archive(tmp_path / "bot.db")
-    a.import_sv(parse_file(str(FIX / "basic.lua")), "Testa Collector")   # the roster: who is in the guild
-    hubdata.import_hub(a.db, parse(hubdata_lua()), a.guild_names(), "Testa Collector")
+    take(a, parse_file(str(FIX / "basic.lua")), "Testa Collector")   # the roster: who is in the guild
+    take_hub(a.db, parse(hubdata_lua()), a.guild_names(), "Testa Collector")
     return a
 
 

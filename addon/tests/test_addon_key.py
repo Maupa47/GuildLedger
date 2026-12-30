@@ -3,7 +3,7 @@
 import hashlib
 import re
 
-from game import Game, Spool, parse
+from game import Game, ChatArchive, parse, take
 from test_addon_link import rows_of, sent
 from test_addon_relay import COLL, MEM, MEM2, Guild
 
@@ -120,7 +120,7 @@ def test_wrong_and_too_many_keys_are_not_taken():
 
 def test_the_companion_takes_the_key_from_the_saved_file(tmp_path):
     guild = handed_out(MEM)
-    with Spool(tmp_path / "s.db") as spool:
-        assert spool.import_sv(parse(guild.g(COLL).sv_text()), "c1").links_new == 1
-        (row,) = spool.pending_links("42")
-        assert row["k"] == "key" and row["code"] == keys_of(guild, COLL)[0]["s"]
+    with ChatArchive(tmp_path / "s.db") as spool:
+        assert take(spool, parse(guild.g(COLL).sv_text()), "c1").links_new == 1
+        row = spool.db.execute("SELECT code, kind FROM link_rows").fetchone()
+        assert row["kind"] == "key" and row["code"] == keys_of(guild, COLL)[0]["s"]

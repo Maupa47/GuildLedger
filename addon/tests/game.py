@@ -8,9 +8,11 @@ import pytest
 lupa = pytest.importorskip("lupa.lua51")
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "companion"))
-from guildledger.store import Spool  # noqa: E402
-from guildledger.svparse import parse  # noqa: E402
+for _p in (ROOT / "companion", ROOT / "bot", ROOT / "bot" / "tests"):
+    sys.path.insert(0, str(_p))
+from guildledger_bot.archive.store import ChatArchive  # noqa: E402,F401
+from officer_pc import parse, take  # noqa: E402,F401
+
 
 ADDON_DIR = (ROOT / "addon" / "GuildLedger").as_posix()
 STUB = (Path(__file__).parent / "wowstub.lua").as_posix()

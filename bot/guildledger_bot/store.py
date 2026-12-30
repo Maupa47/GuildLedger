@@ -1,5 +1,5 @@
-"""The archive (SQLite, WAL). Same tables and merge rules as the companion's spool (guildledger.store),
-plus `uploads`: every #gl-ingest message is processed once."""
+"""The archive (SQLite, WAL): the tables and merge rules of archive/, plus `uploads`: every #gl-ingest message is
+processed once."""
 
 from __future__ import annotations
 
@@ -8,9 +8,8 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from guildledger import beacons, hubdata, loot
-from guildledger.store import ImportResult, Spool
-
+from .archive import beacons, hubdata, loot
+from .archive.store import ChatArchive, ImportResult
 from .collection import ingest
 
 log = logging.getLogger(__name__)
@@ -30,7 +29,7 @@ class Outcome:
     loot_result: loot.LootResult | None = None
 
 
-class Archive(Spool):
+class Archive(ChatArchive):
     def __init__(self, path: str | Path):
         super().__init__(path)
         self.db.executescript(_DDL)
@@ -85,7 +84,7 @@ class Archive(Spool):
         return int(self.get_state("last_ingest_id", "0") or 0)
 
     def post_since(self, configured: int | None) -> int:
-        """Rows older than this are archived but never posted (direct mode posted them already)."""
+        """Rows older than this are archived but never posted (a companion had posted them itself already)."""
         if configured is not None:
             return configured
         v = self.get_state("post_since")

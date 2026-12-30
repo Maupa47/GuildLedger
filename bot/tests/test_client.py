@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip("discord")
 
-from guildledger.upload import build_file, describe  # noqa: E402
+import companion  # noqa: E402
 from guildledger_bot.client import BAD, OK, LedgerBot  # noqa: E402
 from guildledger_bot.config import BotConfig  # noqa: E402
 
@@ -43,8 +43,7 @@ class Msg:
 def upload_msg(mid, text, webhook_id=ALPHA_HOOK, corrupt=False):
     row = {"id": f"{1794355200 + mid}000000:{mid}", "t": 1794355200 + mid, "s": "g", "a": "Alia Testwood",
            "m": text, "src": "live"}
-    data = build_file(G, "Synthetic Guild", "Alpha", [row], [])
-    content = describe("Alpha", 1, data)
+    content, data = companion.pack([(G, "chat", row)], "Synthetic Guild", "Alpha")
     return Msg(mid, content, data[:-3] if corrupt else data, webhook_id)
 
 

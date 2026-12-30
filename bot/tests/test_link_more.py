@@ -1,6 +1,6 @@
 """D1 link additions (docs/dev/archive/PLAN_COMMUNITY.md): /main, /link approve, "!link CODE" in guild chat, masking."""
 
-from guildledger.discord import chat_line, mask_link_code
+from guildledger_bot.archive.discord import chat_line, mask_link_code
 from guildledger_bot.community.link import CHAT_CODE_TTL, Links
 
 from test_link import G, OTHER, T0, USER, env, request  # noqa: F401 (fixture)
