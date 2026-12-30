@@ -35,7 +35,7 @@ function Step($msg) { Write-Host "==> $msg" -ForegroundColor Green }
 try {
     Step "packing code (no config, databases, logs)"
     $skipDirs = @("__pycache__", "data", "logs", "test2", ".pytest_cache", "build")
-    $skipFiles = @("config.toml", "website.toml")
+    $skipFiles = @("config.toml", "website.toml", "state.json", "watch.lock", ".autostart-asked")
     $skipExt = @(".db", ".db-wal", ".db-shm", ".log", ".pyc", ".tmp", ".partial")
     foreach ($top in @("companion", "bot", "shared")) {
         $base = Join-Path $root $top
