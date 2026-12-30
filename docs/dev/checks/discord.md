@@ -174,5 +174,6 @@ with a raid ahead in which **you** have a seat, and **M**, a linked member with 
 | RC-10 | one hour before the raid | the voice room opens, the raid's role is pinged once |
 | RC-11 | two hours after the raid; two days after | the voice room is gone (once it is empty); the channel and the role are gone, every other channel is there |
 | RC-12 | `/setup raidrooms state:on messages:on` | channels for all published raids; the private messages go out slowly, about four a minute |
+| RC-13 | extend a published raid to a second night (Draft > Extend, publish), `/reload` as a collector | the same channel says "One more night" and its name has both days; the voice room stays from the first night to two hours after the second, the role is pinged an hour before each night |
 
 Result: (pending)
