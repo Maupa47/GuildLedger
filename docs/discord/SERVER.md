@@ -202,7 +202,8 @@ only the roles of that menu, never any other role. Roles with moderator permissi
   it. `usual_start:19:30` if raids do not start at 20:00 server time. The bot hears of a published week once a
   collector's game has saved it (log out or `/reload`). It needs View Channel, Send Messages and Read Message History.
 - **Raid channels and raid messages:** `/setup raidrooms`. Every published raid gets a text channel, a voice room (from one
-  hour before the raid until two hours after it, later while somebody is still in it) and a role; only the raiders seated in it, the officers' role
+  hour before the raid until two hours after it, later while somebody is still in it) and a role; an extended raid keeps the
+  same text channel and voice room for all its nights, and their names show the days; only the raiders seated in it, the officers' role
   and the bot see them. Two days after the raid the bot deletes the text channel with everything in it, and the role. It
   deletes only what it made itself.
   1. In the channel group for the raids (Edit Category → Permissions → the bot's role) allow: View Channel, Send Messages,

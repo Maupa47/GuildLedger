@@ -67,7 +67,8 @@ The loot rules themselves are in the game: `/amazing`, tab **Loot**, **Rules**.
 
 When the raid week is published, the bot sends you one private message with your raids. Press **I'll be there** or **Can't
 make it**; you can change it until the raid starts. Each raid has its own channel under RAIDS that only its raiders and the
-officers see, and a voice room that opens an hour before. Two days after the raid the channel is deleted with everything in
+officers see, and a voice room that opens an hour before. A raid with a second
+night keeps the same channel and room for both. Two days after the raid the channel is deleted with everything in
 it. **Stop these messages** turns the private messages off for you. You need a linked character (section 2).
 
 ## Pinned post
