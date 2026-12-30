@@ -163,7 +163,7 @@ with a raid ahead in which **you** have a seat, and **M**, a linked member with 
 | # | Do | Expect |
 |---|---|---|
 | RC-1 | `/setup raidrooms category:RAIDS officers:@Amazing Officer state:preview` | "Raid channels: preview"; within a minute the officers' channel lists each raid's channel, how many raiders can be let in and who is not linked. No channel is made |
-| RC-2 | `/setup raidrooms state:one raid raid:1` | within a minute `raid-1-…` stands in RAIDS with a pinned post: date, lead, line-up, two buttons |
+| RC-2 | `/setup raidrooms state:one raid raid:1` | within a minute `raid1〡day〡place` stands in RAIDS with a pinned post: date, lead, line-up, two buttons |
 | RC-3 | M looks at RAIDS; then a member **without** a seat looks | M sees the channel and can write; the other one does not see it |
 | RC-4 | M presses **Can't make it** in the channel | only M sees "you can't make it" with a button to undo; within a minute the channel is gone for M, and says "Can't make it: M" and the open seats |
 | RC-5 | M presses **I'll be there** in the answer | M has the channel back within a minute |

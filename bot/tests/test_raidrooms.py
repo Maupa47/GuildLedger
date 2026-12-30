@@ -285,7 +285,7 @@ def test_a_published_raid_gets_its_channel_and_only_its_people(w):
     w.publish([raid(20, 3, GROUP)])
     w.rounds()
     ch = w.text()
-    assert ch.name == "⚔️〡raid-1-hyjal-summit-" + f"{raidrooms.dt.datetime.fromtimestamp(START, TZ):%a}-{raidrooms.dt.datetime.fromtimestamp(START, TZ).day}".lower()
+    assert ch.name == f"⚔️〡raid1〡{raidrooms.dt.datetime.fromtimestamp(START, TZ):%a}〡hyjal".lower()
     assert ch.category.id == CATEGORY and w.inside() == {ANN, BOB, CID}
     rights = {getattr(k, "id", None): v for k, v in ch.overwrites.items()}
     assert rights[0].view_channel is False and rights[OFFICERS].view_channel and rights[w.room()["role_id"]].send_messages
@@ -307,7 +307,7 @@ def test_a_changed_week(w):
     news = w.text().texts()[-1]
     assert "New time" in news and "No longer in the raid: Cid" in news and "Ann" not in news
     assert w.inside() == {ANN, BOB, LEA}, "a role given by hand stays"
-    assert w.text().name.endswith(str(raidrooms.dt.datetime.fromtimestamp(START + 86400, TZ).day))
+    assert w.text().name == f"⚔️〡raid1〡{raidrooms.dt.datetime.fromtimestamp(START + 86400, TZ):%a}〡hyjal".lower()
 
 
 def test_cannot_make_it_and_back(w):
@@ -383,7 +383,7 @@ def test_both_nights_share_the_voice_room(w):
     w.publish([first, second], rev=2)                    # extended while the first night runs
     w.clock.t = START + 60
     w.rounds(2)
-    assert w.text().name != one and w.text().name.startswith(one) and " + " in voice.name and " + " in role.name
+    assert one.count("〡") == 3 and w.text().name.count("〡") == 4 and "-" not in w.text().name and " + " in voice.name and " + " in role.name
     pings = lambda: sum(role.mention in t for t in w.text().texts())  # noqa: E731
     later = when(WEEK, 5, None, USUAL, TZ)
     w.clock.t = later - 86400

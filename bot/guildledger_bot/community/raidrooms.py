@@ -61,9 +61,10 @@ class Room:
 
     @property
     def text_name(self) -> str:
-        """In the server's naming style; the day tells this week's raid 1 from next week's, two days a second night."""
-        slug = re.sub(r"[^a-z0-9]+", "-", self.label.replace("'", "").lower()).strip("-")
-        return f"⚔️〡{slug}-{'-'.join(self._days(lambda d: f'{d:%a}-{d.day}'))}".lower()
+        """`⚔️〡raid3〡sat〡hyjal`, with both days for a second night. Without "-" (admin, 2026-12-30): Discord makes one of
+        every space in a text channel's name and drops invisible characters (tried 2026-12-30), but keeps the 〡."""
+        place = re.sub(r"[^a-z]", "", self.first.name.replace("'", "").lower().split()[0])
+        return "〡".join(["⚔️", f"raid{self.first.number}", *self._days(lambda d: f"{d:%a}".lower()), place])
 
     @property
     def voice_name(self) -> str:
