@@ -2,16 +2,18 @@
 Synthetic data only; a fake transport stands in for Discord."""
 
 import gzip
+import hashlib
 import json
 from datetime import timezone
 
 import pytest
 
-from guildledger import discord
-from guildledger.direct import Poster
-from guildledger.store import Spool
-from guildledger.upload import MAX_FILE, Uploader, build_file, describe
+from guildledger_bot.archive import discord
+from guildledger_bot.archive.poster import Poster
 from guildledger_bot.store import Archive
+
+import companion
+from officer_pc import uploads
 
 G = "100200300"
 T0 = 1794355200  # 2026-11-11 00:00 UTC
@@ -21,30 +23,11 @@ BRAM = ("Bram Exampleson", "Player-1111-0000BBBB")
 CORA = ("Cora Sample", "Player-1111-0000CCCC")
 
 
-def multipart(body: bytes, content_type: str) -> tuple[str, bytes]:
-    boundary = content_type.split("boundary=")[1].encode()
-    parts = [p for p in body.split(b"--" + boundary) if p.strip(b"\r\n-")]
-    content, data = None, None
-    for p in parts:
-        head, _, payload = p.partition(b"\r\n\r\n")
-        payload = payload[:-2]  # trailing CRLF
-        if b'name="payload_json"' in head:
-            content = json.loads(payload)["content"]
-        elif b'name="files[0]"' in head:
-            data = payload
-    return content, data
-
-
 class FakeIngest:
     """Collects what the companion uploads, as messages in #gl-ingest."""
 
     def __init__(self):
         self.messages = []  # (message_id, content, data)
-
-    def __call__(self, url, data, content_type="application/json"):
-        content, file = multipart(data, content_type)
-        self.messages.append((1000 + len(self.messages), content, file))
-        return discord.Response(200, {}, b"{}")
 
 
 class FakeLog:
@@ -94,15 +77,9 @@ B_EV = [{"id": f"join|Dara Newcomer||{(T0 + 103) // 5}", "t": T0 + 103, "p": Tru
          "n": "Quiet Leaver", "g": "Player-1111-0000EEEE", "src": "diff"}]
 
 
-def collect(tmp_path, name, data):
-    spool = Spool(tmp_path / f"{name}.db")
-    spool.import_sv(data, name)
-    return spool
-
-
-def upload(spool, name, ingest):
-    hook = discord.Webhook("https://discord.invalid/api/webhooks/9/ingest", "ingest", ingest, sleep=lambda s: None)
-    return Uploader(spool, hook, name, now=lambda: NOW).run()
+def upload(saved, name, ingest, sent=()):
+    for content, data in uploads(saved, name, sent=sent):
+        ingest.messages.append((1000 + len(ingest.messages), content, data))
 
 
 def post_all(archive, log=None):
@@ -115,7 +92,7 @@ def post_all(archive, log=None):
 @pytest.fixture
 def setup(tmp_path):
     ingest = FakeIngest()
-    a, b = collect(tmp_path, "Alpha", sv(A_CHAT, A_EV)), collect(tmp_path, "Bravo", sv(B_CHAT, B_EV))
+    a, b = sv(A_CHAT, A_EV), sv(B_CHAT, B_EV)
     upload(a, "Alpha", ingest)
     upload(b, "Bravo", ingest)
     archive = Archive(tmp_path / "archive.db")
@@ -168,10 +145,6 @@ def test_reupload_of_the_same_rows_under_a_new_message_adds_nothing(setup):
     feed(archive, ingest)
     post_all(archive)
     # Discord accepted an upload but the companion did not see the answer: it sends the rows again.
-    for spool in (a, b):
-        spool.db.execute("UPDATE chat SET uploaded=0")
-        spool.db.execute("UPDATE events SET uploaded=0")
-        spool.db.commit()
     n = len(ingest.messages)
     upload(a, "Alpha", ingest)
     upload(b, "Bravo", ingest)
@@ -184,10 +157,11 @@ def test_reupload_of_the_same_rows_under_a_new_message_adds_nothing(setup):
 
 def test_changed_row_is_uploaded_again_and_fills_text(tmp_path):
     ingest = FakeIngest()
-    a = collect(tmp_path, "Alpha", sv([chat(3, T0 + 30, CORA)], []))
-    upload(a, "Alpha", ingest)
-    a.import_sv(sv([chat(3, T0 + 30, CORA, "text arrived later")], []), "Alpha")  # same collector, later
-    assert upload(a, "Alpha", ingest).rows == 1
+    first = sv([chat(3, T0 + 30, CORA)], [])
+    upload(first, "Alpha", ingest)
+    later = sv([chat(3, T0 + 30, CORA, "text arrived later")], [])  # same collector, later
+    upload(later, "Alpha", ingest, sent={companion.fingerprint(*r) for r in companion.rows_from_guildledger(first)})
+    assert len(ingest.messages) == 2
     archive = Archive(tmp_path / "archive.db")
     for mid, content, data in ingest.messages:
         archive.process_upload(mid, "Alpha", content, data)
@@ -201,8 +175,7 @@ def test_changed_row_is_uploaded_again_and_fills_text(tmp_path):
     (lambda c, d: (c, None), "no attachment"),
 ])
 def test_bad_uploads_are_rejected_with_a_reason(tmp_path, mangle, reason):
-    data = build_file(G, "Synthetic Guild", "Alpha", [chat(1, T0, ALIA, "x")], [])
-    content = describe("Alpha", 1, data)
+    content, data = companion.pack([(G, "chat", chat(1, T0, ALIA, "x"))], "Synthetic Guild", "Alpha")
     archive = Archive(tmp_path / "archive.db")
     c, d = mangle(content, data)
     out = archive.process_upload(77, "Alpha", c, d)
@@ -213,7 +186,7 @@ def test_bad_uploads_are_rejected_with_a_reason(tmp_path, mangle, reason):
 
 def test_not_gzip_rejected(tmp_path):
     data = b"plain text, not gzip"
-    out = Archive(tmp_path / "a.db").process_upload(1, "Alpha", describe("Alpha", 0, data), data)
+    out = Archive(tmp_path / "a.db").process_upload(1, "Alpha", f"gl1 Alpha 0 {hashlib.sha256(data).hexdigest()}", data)
     assert out.status == "rejected" and "gzip" in out.reason
 
 
@@ -230,7 +203,7 @@ def test_rows_before_post_since_are_archived_not_posted(setup):
 
 def test_chat_is_held_back_so_another_copy_can_add_text(tmp_path):
     ingest = FakeIngest()
-    a = collect(tmp_path, "Alpha", sv([chat(3, T0 + 30, CORA)], []))
+    a = sv([chat(3, T0 + 30, CORA)], [])
     upload(a, "Alpha", ingest)
     archive = Archive(tmp_path / "archive.db")
     archive.process_upload(*ingest.messages[0][:1], "Alpha", *ingest.messages[0][1:])
@@ -239,7 +212,7 @@ def test_chat_is_held_back_so_another_copy_can_add_text(tmp_path):
     p = Poster(archive, *hooks, timezone.utc, now=lambda: T0 + 60, hold_chat=600)
     p.run(since=T0)
     assert log.chat == []  # still within 10 minutes
-    b = collect(tmp_path, "Bravo", sv([chat(3, T0 + 30, CORA, "B saw it live")], []))
+    b = sv([chat(3, T0 + 30, CORA, "B saw it live")], [])
     upload(b, "Bravo", ingest)
     archive.process_upload(*ingest.messages[1][:1], "Bravo", *ingest.messages[1][1:])
     p.now = lambda: T0 + 700
@@ -247,42 +220,22 @@ def test_chat_is_held_back_so_another_copy_can_add_text(tmp_path):
     assert [line.split(": ", 1)[1] for line in log.chat] == ["B saw it live"]
 
 
-def test_large_spool_is_split_under_the_size_limit(tmp_path):
+def test_a_large_file_is_split_under_the_size_limit(tmp_path):
     import random
     rnd = random.Random(1)
     rows = [chat(i, T0 + i, ALIA, "".join(rnd.choice("abcdefghijklmnopqrstuvwxyz ") for _ in range(200)))
             for i in range(12000)]
     ingest = FakeIngest()
-    a = collect(tmp_path, "Alpha", sv(rows, []))
-    res = upload(a, "Alpha", ingest)
-    assert res.rows == 12000 and res.files > 1
-    assert all(len(d) <= MAX_FILE for _, _, d in ingest.messages)
+    a = sv(rows, [])
+    upload(a, "Alpha", ingest)
+    assert len(ingest.messages) > 1
+    assert all(len(d) <= companion.LARGEST_FILE for _, _, d in ingest.messages)
     archive = Archive(tmp_path / "archive.db")
     for mid, content, data in ingest.messages:
         assert archive.process_upload(mid, "Alpha", content, data).status == "ok"
     assert archive.db.execute("SELECT COUNT(*) FROM chat").fetchone()[0] == 12000
     first = gzip.decompress(ingest.messages[0][2]).decode().splitlines()[0]
     assert json.loads(first) == {"type": "guild", "guild": G, "name": "Synthetic Guild"}
-
-
-def test_rows_direct_mode_already_posted_are_not_posted_again(tmp_path):
-    """Switching a collector from direct to upload mode: what it already showed in Discord stays shown once."""
-    from guildledger.direct import Poster as DirectPoster
-    a = collect(tmp_path, "Alpha", sv([chat(1, T0 + 10, ALIA, "posted by direct mode")], [A_EV[0]]))
-    direct_log = FakeLog()
-    hooks = [discord.Webhook(f"https://discord.invalid/{r}", r, direct_log, sleep=lambda s: None)
-             for r in ("chat", "roster")]
-    DirectPoster(a, *hooks, timezone.utc, now=lambda: NOW).run(post_backlog=True)
-    assert len(direct_log.chat) == 1 and len(direct_log.embeds) == 1
-    a.import_sv(sv([chat(1, T0 + 10, ALIA, "posted by direct mode"), chat(2, T0 + 20, BRAM, "after the switch")],
-                   [A_EV[0]]), "Alpha")
-    ingest = FakeIngest()
-    upload(a, "Alpha", ingest)
-    archive = Archive(tmp_path / "archive.db")
-    archive.process_upload(1, "Alpha", ingest.messages[0][1], ingest.messages[0][2])
-    log = post_all(archive)  # since=T0: both rows are "new" to the bot by time
-    assert [line.split(": ", 1)[1] for line in log.chat] == ["after the switch"]
-    assert log.embeds == []
 
 
 def roster_sv(at, members, chat_rows=()):
@@ -296,9 +249,10 @@ def roster_sv(at, members, chat_rows=()):
 
 def test_member_list_reaches_the_bot_once_per_new_snapshot(tmp_path):
     ingest = FakeIngest()
-    a = collect(tmp_path, "Alpha", roster_sv(T0 + 100, [("P-1", "Ann One", 10), ("P-2", "Bob Two", 20)]))
+    a = roster_sv(T0 + 100, [("P-1", "Ann One", 10), ("P-2", "Bob Two", 20)])
     upload(a, "Alpha", ingest)
-    assert upload(a, "Alpha", ingest).files == 0  # nothing new: no second roster upload
+    upload(a, "Alpha", ingest, sent={companion.fingerprint(*r) for r in companion.rows_from_guildledger(a)})
+    assert len(ingest.messages) == 1  # nothing new: no second roster upload
     archive = Archive(tmp_path / "archive.db")
     for mid, content, data in ingest.messages:
         assert archive.process_upload(mid, "Alpha", content, data).status == "ok"
@@ -310,8 +264,8 @@ def test_member_list_reaches_the_bot_once_per_new_snapshot(tmp_path):
 
 def test_newest_snapshot_decides_who_is_in_the_guild(tmp_path):
     ingest = FakeIngest()
-    old = collect(tmp_path, "Alpha", roster_sv(T0 + 100, [("P-1", "Ann One", 10), ("P-3", "Cat Three", 5)]))
-    new = collect(tmp_path, "Bravo", roster_sv(T0 + 900, [("P-1", "Ann One", 11), ("P-2", "Bob Two", 20)]))
+    old = roster_sv(T0 + 100, [("P-1", "Ann One", 10), ("P-3", "Cat Three", 5)])
+    new = roster_sv(T0 + 900, [("P-1", "Ann One", 11), ("P-2", "Bob Two", 20)])
     upload(new, "Bravo", ingest)  # the newer snapshot arrives first
     upload(old, "Alpha", ingest)  # an older one from a collector who uploads late
     archive = Archive(tmp_path / "archive.db")

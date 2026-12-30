@@ -7,8 +7,9 @@ import sys
 
 from test_hub import HUB, ROOT, _luajit
 
-sys.path.insert(0, str(ROOT / "companion"))
-from guildledger import hubdata  # noqa: E402
+for _p in (ROOT / "companion", ROOT / "bot", ROOT / "bot" / "tests"):
+    sys.path.insert(0, str(_p))
+from officer_pc import hub_rows  # noqa: E402
 
 NOW = 1796900000
 WORLD = f"""
@@ -63,7 +64,7 @@ def test_what_the_hub_saves_is_what_the_companion_reads():
         d = {k: py(x) for k, x in v.items()}
         return [d[i] for i in range(1, len(d) + 1)] if d and set(d) == set(range(1, len(d) + 1)) else d
 
-    out = hubdata.rows_from_hub(py(lua.eval("AmazingHub.db")))
+    out = hub_rows(py(lua.eval("AmazingHub.db")))
     ev = [r for r in out["calevent"] if not r.get("gone")]
     assert len(ev) == 1 and len(out["calevent"]) == 2 and ev[0]["rev"] == 1
     assert (ev[0]["rec"]["title"], ev[0]["rec"]["when"], ev[0]["rec"]["kind"]) == ("Fishing", NOW + 9000, "SOCIAL")

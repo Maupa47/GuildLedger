@@ -52,14 +52,14 @@ Collector PCs (any officer)                         Always-on machine (one)
 │   -> SavedVariables file     │                   │    SQLite (the archive)     │
 │        (on /reload, logout)  │                   │  - posts each row once to   │
 │ Companion (Python)           │   Discord         │    #guild-chat-log and      │
-│   parses file, keeps local   │ ───────────────►  │    #guild-roster-log        │
-│   spool, uploads new rows    │  webhook upload   │  - v2: slash commands       │
+│   parses file, uploads new   │ ───────────────►  │    #guild-roster-log        │
+│   rows, keeps no copy        │  webhook upload   │  - v2: slash commands       │
 └──────────────────────────────┘  (file attachment)└─────────────────────────────┘
 ```
 
 - Discord is the transport between collectors and the bot. The bot only makes outbound connections, so it needs **no open port, domain or TLS setup**; it can run on a Raspberry Pi, NAS (Docker), home server or small VPS.
 - Why merging is easy: chat rows carry the server's own ID, identical on every collector. Roster events get an ID from kind + target + a 5-second time bucket, so two collectors who saw the same join produce the same ID.
-- **Single-collector mode** stays supported: the companion posts straight to two webhooks (`mode = "direct"`), no bot. Build this first; it is also the test path.
+- Until 2026-12-29 the companion could also post straight to two webhooks without a bot (`mode = "direct"`).
 - Latency is bound to the collector's next `/reload` or logout. `/gl flush` triggers a reload. More collectors = shorter gaps and exact join/leave times more often.
 
 ## 5. Addon specification
@@ -203,17 +203,23 @@ replaces existing text. Rows the collector does not have are ignored (members ex
 
 ## 6. Companion (Python ≥ 3.11, stdlib only; runs on each collector PC)
 
-- **Config** `config.toml`: `sv_path` (full path to `…\WTF\Account\<ACCOUNT>\SavedVariables\GuildLedger.lua`), `timezone = "Europe/Zurich"`, `mode = "direct" | "upload"`, `collector = "<name>"`; `[direct] chat_webhook, roster_webhook`; `[upload] ingest_webhook`. Webhook URLs are secrets: git-ignored, never logged.
-- **Watch loop:** poll mtime/size every 2 s; read when changed and stable for 1 s; on parse error retry once, then wait for the next change. Never write to the SavedVariables file.
-- **Parser** `svparse.py`: recursive descent for what WoW emits — top-level `Name = value`, tables with `["key"] =`, `[n] =`, positional entries, trailing `-- [n]` comments, strings with Lua escapes (`\"`, `\\`, `\n`, `\ddd`), numbers incl. exponent, `true/false/nil`. UTF-8 with `errors="replace"`. Test with quotes, backslashes, `|H` links, emoji, `]]`.
-- **Local SQLite** (`spool.db`): same tables as the bot (7.2) plus `uploaded INT`. Insert-if-absent by ID.
-- **mode = "direct":** post new rows to the two webhooks using the formatting rules in 7.4. First run marks existing rows as posted unless `--post-backlog`.
-- **mode = "upload":** write new rows as gzip-compressed JSON Lines (`{"type":"chat"|"event","guild":…,"collector":…, …row}`), max 500 KB per file, and POST each as a file attachment to `ingest_webhook` with `content` = `gl1 <collector> <rowcount> <sha256>`. Mark rows uploaded on HTTP 2xx. Honour 429 `retry_after`.
-- **Export:** `logs/<guild>/chat-YYYY-MM-DD.log` (`[YYYY-MM-DD HH:MM:SS] [G] Name: text`), `roster-YYYY.log`.
-- **CLI:** `python -m guildledger watch | import <file> | export [--since] | stats | update | package`.
+Since 2026-12-29 one file, `companion/companion.py`, written to be read by the officers who run it (`DECISIONS.md`
+2026-12-29). Its ten parts, in order: what is sent (the list is also the filter), the only door to the internet, settings,
+finding the files, reading them, making rows, sending, the website's way into the game, updates, the main loop.
+
+- **Config** `config.toml` (template: `EMPTY_CONFIG` in `companion.py`): `your_name`, `upload_link`, `website_address`,
+  `website_key`, `send_hub_data`, `start_with_windows`, `update_automatically`, `wow_folder`. Link and key are secrets:
+  git-ignored, never shown. The first start of the new version converts an old `config.toml` (copy: `data/config-before.toml`).
+- **Watch loop:** look every 2 s; read a file when it changed and is at least 1 s old. Never write to the SavedVariables files.
+- **No local archive.** `data/memory.json` keeps a fingerprint of every row Discord has confirmed; a row with a new
+  fingerprint is uploaded, the bot merges. An empty memory only means that everything in the game's files goes out once more.
+- **Upload:** `shared/schema.md` 4. Honours 429 `retry_after`.
+- **Updates:** `tools/build-companion-release.py`; versions up to 0.15 get the new program through a small bridge in
+  `guildledger/`, because their updater accepts no other `.py`.
+- The merge rules live only in the bot (`bot/guildledger_bot/archive/`). The direct mode and the text logs on the PC are gone.
 - **Easy setup (0.6.0, decided by the admin 2026-11-19).** An officer never edits settings:
-  - `sv_path` is optional. Without it `detect.py` finds every `GuildLedger.lua` of WoW: Forever on the PC
-    (registry, usual install folders, optional `wow_dir`; folders `_forever_` / `_classic_beta_` only) and the
+  - `wow_folder` is optional. Without it the companion finds every `GuildLedger.lua` of WoW: Forever on the PC
+    (registry, usual install folders, optional `wow_folder`; folders `_forever_` / `_classic_beta_` only) and the
     watch loop reads all of them, so alts on a second WoW account are covered; it looks again every minute.
   - `config.toml` comes ready-made in the personal package the bot builds (7.1). It holds the only secret
     (the upload link) and the name; `state.json` holds what the PC found out. Neither is in any update.
@@ -291,7 +297,7 @@ If code is reused from an MIT repo, keep its copyright notice in a `THIRD_PARTY.
 
 ## 11. Known limits / open decisions
 
-- **Where the bot runs: decided and set up** — a small VPS (section 7.5). `mode = "direct"` remains for testing and as a fallback while the bot is not yet deployed.
+- **Where the bot runs: decided and set up** — a small VPS (section 7.5). The companion's own posting (`mode = "direct"`) was removed 2026-12-29.
 - **Chat text exists only for lines written while at least one collector is online and not in a lockdown** (Phase 0: club history text is an unreadable kstring). Other lines are archived as "who wrote when" without text. More collectors online = fewer gaps.
 - Server-side history depth: ~27 h / ~5 000 messages (Phase 2); older requests are silently ignored. This bounds the `meta` coverage, not the text.
 - Messages bridged from Discord have no character name or GUID in the club; the author comes from `author.discordInfo` (`fd = true`).

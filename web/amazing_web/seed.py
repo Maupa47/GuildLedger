@@ -53,19 +53,21 @@ The planner fills the forty first, then the twenties, then the tens. A night mar
 
 - **10 points** for every boss kill.
 - **20 points** for a raid night.
-- You start with **30** (guests with **60**), the most you can hold is **90**, the lowest is **-30** (guests: 0).
+- You start with **30** (guests with **60** from 6 January 2027), the most you can hold is **90**, the lowest is **-30** (guests: 0).
 
 Points belong to the player: all your characters share one balance.
 
 ## Spending
 
-You bid for an item: from **60 points** for main spec, from **40** for off spec. Only the winner pays, exactly the bid.
+**Until 5 January 2027** an item costs **30 points** for main spec, **20** for off spec. Main spec goes before off spec; among the same answers the **highest roll** wins.
+
+**From 6 January 2027** you bid for an item: from **60 points** for main spec, from **40** for off spec. Only the winner pays, exactly the bid.
 
 When an item drops you bid for main spec or off spec, or pass. Main spec goes before off spec; then the **highest bid** wins. You can raise a bid until the time is up, not take it back.
 
 ## Wishes
 
-Put the items you hope for on your wishlist. Every raider sees who wishes for what. In the game you can reserve two of them for each raid.
+Put the items you hope for on your wishlist. Every raider sees who wishes for what. For raids from 6 January 2027 on you can reserve two of them in the game.
 """),
     ("guests", "Raiding with us as a guest", "For players of other guilds who join our raids.", """
 ## Without the addon

@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import html as html_lib
 import re
+from pathlib import Path
 
 import pytest
 from site_helpers import EVERYBODY, text_of
 
 from amazing_web import core
+from amazing_web.pages import loot as loot_page
 from amazing_web.raidweek import mkey, raids_of, seats_of, week_of
 
 LEVEL = {None: 0, "stranger": 0, "guest": 1, "unlinked": 2, "member": 3, "lead": 4, "officer": 5, "admin": 6}
@@ -141,6 +143,24 @@ def test_the_admin_can_look_as_a_lower_level_and_come_back(site):
     assert c.get("/admin").status_code == 200
     m = site.client("officer")
     assert site.post(m, "/auth/view-as", {"level": 6}).status_code == 404
+
+
+def test_the_points_page_shows_the_rules_of_the_day(site, monkeypatch):
+    """The fixed prices until 6 January 2027, then the bids, on the same second as in the hub."""
+    lua = (Path(__file__).parents[2] / "addon/AmazingHub/Features/Loot/LootPack.lua").read_text(encoding="utf-8")
+    assert int(re.search(r"^LP\.START, LP\.START_TEXT = (\d+)", lua, re.M).group(1)) == loot_page.BIDS_START
+
+    def rules(at: int) -> str:
+        monkeypatch.setattr(loot_page, "now", lambda: at)
+        return " ".join(text_of(site.client("member").get("/loot").text.split("How it works")[1].split("</section>")[0]).split())
+
+    before, after = rules(loot_page.BIDS_START - 1), rules(loot_page.BIDS_START)
+    assert "guests 30" in before and "highest roll" in before and "From 6 January" in before
+    wishes = lambda: site.client("member").get("/loot/wishlist").text  # noqa: E731
+    assert "For raids from 6 January on" not in wishes()
+    monkeypatch.setattr(loot_page, "now", lambda: loot_page.BIDS_START - 1)
+    assert "For raids from 6 January on" in wishes()
+    assert "guests 60" in after and "highest bid" in after and "highest roll" not in after and "6 January" not in after
 
 
 def test_points_entries_name_the_character(site):

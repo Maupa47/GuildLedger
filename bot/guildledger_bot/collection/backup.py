@@ -74,7 +74,7 @@ def verify(backup: Path) -> dict[str, int]:
 
 
 def send_to_discord(backup: Path, webhook_url: str) -> bool:
-    from guildledger import discord
+    from ..archive import discord
     size = backup.stat().st_size
     if size > DISCORD_LIMIT:
         log.warning("backup %s is %d bytes, over Discord's limit; kept locally only", backup.name, size)

@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-28. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
+Last updated: 2026-12-29. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
 Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OPEN.md). Finished work:
 [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md).
 
@@ -27,11 +27,13 @@ bot then holds chat 60 s before posting.
 
 ## Next steps (in order)
 
-0. **0.16.0 is prepared, not released** (version and changelog, `docs/addon/CURSEFORGE.md`): everything "built, not released"
-   below. It waits for the admin's test and go. Order, in one sitting: bot, website (then its loot guide text), tag `v0.16.0`, CurseForge.
+0. **0.16.0: the two addons are prepared, not released** (version and changelog, `docs/addon/CURSEFORGE.md`): the addon part of
+   everything "built, not released" below. Waits for the admin's test (a sheet with all open checks) and go. Bot, website and
+   companion 0.16.0 go live before it (2026-12-30). Then CurseForge, no new tag, and the website's loot guide around 6 January.
 
 0a. **Instant link with a matching key** (admin's go 2026-12-29): built for 0.16.0 (addon, companion, bot, one text on the
    website). Left: the release (bot before companion), then round IK (`docs/dev/checks/discord.md`).
+0b2. **The companion as one file** (admin's go 2026-12-29): merged 2026-12-30 (companion and bot 0.16.0). Left: round CF (`docs/dev/checks/collection.md`).
 0b. **0.15.0: link codes without an officer online** (admin, 2026-12-25): released 2026-12-25 (bot, companion,
    CurseForge); the linking week runs since that morning. Left: round LK
    (`docs/dev/checks/discord.md`). Then **the Discord rework** (admin's go 2026-12-25): the linking week is built (`/setup week`, look-only website) and
@@ -42,7 +44,7 @@ bot then holds chat 60 s before posting.
    close it, calendar and This week together, Save under the answers and on closing. Rounds RO (`docs/dev/checks/loot.md`) and SV (`raids.md`).
 
    **New features of the admin's list** (2026-12-28, not released): every roll and bid in raid chat at once, bidding from 60 and 40, guests
-   start with 60: from 6 January 2027 by itself, with an officers' switch; until then 30, 20 and the highest roll (round BI, `docs/dev/checks/loot.md`). The website's loot guide in its database keeps the old text: edit it once after the deploy. Raids
+   start with 60: from 6 January 2027 by itself, with an officers' switch; until then 30, 20 and the highest roll (round BI, `docs/dev/checks/loot.md`). The website's Points and Wishlists pages change their rules text by themselves on that day; the loot guide in its database keeps the old text: edit it once around 6 January. Raids
    numbered by date over the whole week (hub, bot, website: deploy and release together), "Extend" for a second night (round EX, `raids.md`). A raid loot leader for a
    raid without an officer (round LL, `loot.md`); no-shows count until worked off (round NS, `raids.md`).
    Unusual sign-ups: a friendly line for the player, a list under Leadership > Data (round UN, `raids.md`). The week as a picture for Discord on the

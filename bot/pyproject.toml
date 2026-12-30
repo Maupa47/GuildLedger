@@ -7,12 +7,11 @@ name = "guildledger-bot"
 version = "0.16.0"
 description = "GuildLedger bot: merges collector uploads from #gl-ingest into the archive and posts them"
 requires-python = ">=3.11"
-# Also needs the companion package (merge rules, formatting): pip install ../companion
 dependencies = ["discord.py>=2.4,<3"]
 
 [tool.setuptools.packages.find]
 include = ["guildledger_bot*"]
 
 [tool.pytest.ini_options]
-pythonpath = [".", "../companion"]
+pythonpath = [".", "tests", "../companion", "../companion/tests"]
 testpaths = ["tests"]

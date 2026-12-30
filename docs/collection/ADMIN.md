@@ -20,8 +20,7 @@ Run every PowerShell command below in the repository folder. If PowerShell refus
 |---|---|---|---|
 | `bot\config.toml` | your PC (master copy, git-ignored) | bot token, channel and server IDs, webhooks, collector list | copy of `bot\config.example.toml`, filled in by you |
 | `/etc/guildledger/config.toml` | server | the same | `.\tools\deploy.ps1 -UpdateConfig` |
-| `companion\config.toml` | each collector PC (git-ignored) | name, personal upload webhook (the game folder is found automatically) | inside the zip the bot gives the officer (`/collector invite`, section 3) |
-| `companion\website.toml` | an officer's PC (git-ignored) | the personal key for the way from the website into the game | downloaded on the website: Officers > Companion (`docs/web/ADMIN.md` section 4) |
+| `companion\config.toml` | each collector PC (git-ignored) | name, personal upload link, personal website key, what to send (the game folder is found automatically) | inside the zip the bot gives the officer (section 3); a new website key alone: the file `website.toml` from the website (`docs/web/ADMIN.md` section 4) |
 
 Every value has a comment in the example file saying where to find it. Secrets (token, webhook URLs) never go
 into git, chat or screenshots.
@@ -45,8 +44,8 @@ Slash commands: `/link`, `/unlink`, `/main`, `/chars`, `/whois`, `/seen`, `/join
 
 ### Loot: `/dkp`, `/loot` and the loot channel (optional)
 
-The collectors' companions also send Amazing Hub's loot data (from `AmazingHub.lua`, no setting needed on their
-side). Without a loot channel it is only archived and the commands above work. To get posts:
+The collectors' companions also send Amazing Hub's loot data (from `AmazingHub.lua`, unless they set
+`send_hub_data = false`). Without a loot channel it is only archived and the commands above work. To get posts:
 1. Create a channel `#guild-loot` (officers, or the whole guild if you want the standings public), then
    *Edit Channel → Integrations → Webhooks → New Webhook → Copy Webhook URL*.
 2. In `bot\config.toml` under `[loot]`: `webhook = "<that URL>"`. Then `.\tools\deploy.ps1 -UpdateConfig`.
@@ -68,7 +67,7 @@ companion**. Every officer who sees that channel gets their own package from it,
 channel @everyone can see. Whoever may see the channel may get an upload link, so keep it to officers; taking someone's
 officer role away does not switch their collector off: `/collector remove` does. Steps 2 and 3 are the same for both ways.
 
-The package also holds `website.toml`, the officer's key for the website (sign-ups and raid weeks into the game). It is new
+The package's `config.toml` also holds the officer's key for the website (sign-ups and raid weeks into the game). It is new
 with every package, and the one before stops working. The address comes from `[website] url` in `bot\config.toml` (default:
 our site; empty: no key).
 
@@ -79,7 +78,7 @@ For one person, by name:
 2. The officer presses **Get my collector package** under the bot's message. The bot creates their personal
    webhook in `#gl-ingest`, registers it (no config change, no restart) and shows them, privately, a zip with
    the companion and a finished `config.toml`. They follow the three steps in the message
-   ([COLLECTOR.md](../../companion/COLLECTOR.md) is in the zip).
+   ([README.md](../../companion/README.md) is in the zip).
 3. When their companion starts for the first time, the bot writes "… is connected" into the channel of the
    invitation.
 
@@ -97,8 +96,11 @@ under `[collectors]` in `bot\config.toml`, `.\tools\deploy.ps1 -UpdateConfig`, s
 
 **Your own PC as a collector:** `.\tools\install.ps1` links `addon\GuildLedger` and `addon\AmazingHub` into
 the game's AddOns folder (changes apply on `/reload`). The companion: `companion\config.toml`, started with
-`companion\start-companion.cmd`. Plain-text logs: `python -m guildledger --config config.toml export` in
-`companion\` → `companion\logs\`.
+`companion\start-companion.cmd`.
+
+**What stays on an officer's PC:** no chat. The companion remembers what it has sent as fingerprints (`data\memory.json`);
+the collected chat is only in the bot's archive. Versions up to 0.15 kept a copy in `spool.db` and `logs\`: the companion
+leaves it alone, everybody can delete their own.
 
 ## 4. Server operations
 
@@ -130,13 +132,12 @@ Officers' companions check the project's newest GitHub release when they start a
 (code only; `config.toml`, the upload link and their data are never in the package and never touched).
 To publish a version:
 
-1. Set the version in `companion\guildledger\__init__.py` (and the TOC / `pyproject.toml` files), commit, push.
+1. Set the version in `companion\companion.py` (`__version__`) (and the TOC / `pyproject.toml` files), commit, push.
 2. `.\tools\deploy.ps1` first, so the bot understands whatever the new companion sends.
 3. `git tag v0.6.0` and `git push origin v0.6.0` (the tag must match the version). GitHub then runs the tests,
-   builds `GuildLedger-companion.zip` and publishes the release (`.github/workflows/release.yml`).
+   builds the update package (`tools/build-companion-release.py`) and publishes the release (`.github/workflows/release.yml`).
 
-An officer can switch this off with `[update] auto = false` in their `config.toml`; `python -m guildledger
-update` installs the newest version by hand. Your own PC runs the companion from the repository and updates
+An officer can switch this off with `update_automatically = false` in their `config.toml`. Your own PC runs the companion from the repository and updates
 with `git pull`.
 
 ## 5. Monitoring (`#gl-ops`)

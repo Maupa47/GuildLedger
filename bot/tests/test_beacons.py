@@ -2,18 +2,11 @@
 #gl-ops report. Two collectors that heard the same report give one row; members are counted, never named.
 Synthetic data only; a fake transport stands in for Discord."""
 
-import sys
-from pathlib import Path
-
-from guildledger import beacons, discord
-from guildledger.store import Spool
-from guildledger.svparse import parse
-from guildledger.upload import Uploader
+from guildledger_bot.archive import beacons
 from guildledger_bot.collection.ops import build_report
 from guildledger_bot.store import Archive
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "companion" / "tests"))
-from test_merge import FakeIngest  # noqa: E402
+from officer_pc import parse, take, uploads
 
 T0 = 1794420000
 GUILD = "100200300"
@@ -34,22 +27,11 @@ ROWS_B = [("0a1b2c3d", "Minimap", "FarmHud", "22222222", T0 + 70), ("0a1b2c3d", 
           ("0a1b2c3d", "Bad Feature With Spaces", "", "44444444", T0 + 81)]   # the last one is not a report
 
 
-def upload(tmp_path, name, rows):
-    s = Spool(tmp_path / f"{name}.db")
-    res = s.import_sv(parse(lua(rows)), name)
-    ingest = FakeIngest()
-    Uploader(s, discord.Webhook("https://x/ingest", "ingest", ingest), name).run()
-    return res, ingest.messages, s
-
-
 def test_reports_travel_once_and_the_report_counts_members(tmp_path):
     a = Archive(tmp_path / "bot.db")
     mid = 1
     for name, rows in (("TestaCollector", ROWS_A), ("SecondOfficer", ROWS_B)):
-        res, msgs, spool = upload(tmp_path, name, rows)
-        assert res.beacons_new == len([r for r in rows if " " not in r[1]])
-        assert spool.db.execute("SELECT COUNT(*) FROM beacons WHERE uploaded=0").fetchone()[0] == 0
-        for _, content, data in msgs:
+        for content, data in uploads(parse(lua(rows)), name):
             out = a.process_upload(mid, name, content, data)
             assert out.status == "ok", out.reason
             mid += 1
@@ -61,5 +43,4 @@ def test_reports_travel_once_and_the_report_counts_members(tmp_path):
     report = build_report(a, T0 - 10, T0 + 86400, None)
     assert "Addon errors reported by members:" in report and "`deadbeef` GL.timer: **1** member" in report
     # importing the same file again adds nothing
-    s = Spool(tmp_path / "TestaCollector.db")
-    assert s.import_sv(parse(lua(ROWS_A)), "TestaCollector").beacons_new == 0
+    assert take(a, parse(lua(ROWS_A)), "TestaCollector").beacons_new == 0

@@ -22,5 +22,6 @@ tools/ui-preview/ingame/*
 !tools/ui-preview/ingame/README.md
 .demo-site/
 web.toml
-# the companion's personal website key (companion/guildledger/drop.py)
+# the companion: its memory, and the personal website key until it is in config.toml (companion/companion.py)
+companion/data/
 website.toml

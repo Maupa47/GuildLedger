@@ -18,6 +18,11 @@ SLOTS = {"INVTYPE_HEAD": "Head", "INVTYPE_NECK": "Neck", "INVTYPE_SHOULDER": "Sh
          "INVTYPE_THROWN": "Thrown", "INVTYPE_RELIC": "Relic", "INVTYPE_BAG": "Bag", "INVTYPE_TABARD": "Tabard", "INVTYPE_BODY": "Shirt"}
 
 
+# Bids, the 60/40 prices and soft reserves start on this day, as in the hub (Features/Loot/LootPack.lua, LP.START):
+# 6 January 2027, 00:00 in the guild's time zone. Before it the page shows the fixed prices.
+BIDS_START = 1799190000
+
+
 def slot_name(slot) -> str:
     return SLOTS.get(str(slot), str(slot or "").replace("INVTYPE_", "").replace("_", " ").replace("-", " ").capitalize())
 
@@ -41,7 +46,7 @@ def points(c: Ctx):
         rows = [mine] if mine else []
     for r in rows:
         r["raids"] = g.attendance.get(r["member"], 0)
-    return c.render("loot.html", title="Points", rows=rows, mine=mine,
+    return c.render("loot.html", title="Points", rows=rows, mine=mine, bids=now() >= BIDS_START,
                     log=_entries(g, g.points_log(c.member, 15)) if c.member else [],
                     guild_log=_entries(g, g.points_log(None, 30)) if c.level >= OFFICER else [],
                     top=max((r["current"] or 0 for r in rows), default=0))
@@ -81,7 +86,7 @@ def wishlist(c: Ctx):
     raid = c.qi("raid") if c.qi("raid") in raids else next(iter(raids), 0)
     others = [{"member": m, "name": g.name(m), "cls": g.index[m].get("cls", ""), "n": len(r["w"])} for m, r in g.wishlists.items()
               if r["w"] and (g.index.get(m) or {}).get("in_guild")] if see_all else []
-    return c.render("wishlist.html", title="Wishlists", who=who, who_name=g.name(who) if who else "", own=own,
+    return c.render("wishlist.html", title="Wishlists", bids=now() >= BIDS_START, who=who, who_name=g.name(who) if who else "", own=own,
                     own_chars=[(k, g.name(k)) for k in mine], wishes=g.wishlist(who) if who else [], raids=raids, raid=raid,
                     boss=c.q("boss"), others=sorted(others, key=lambda r: r["name"]), max=WISHES_MAX,
                     count={i: len(r) for i, r in g.wished.items()} if see_all else {})

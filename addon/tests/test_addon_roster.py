@@ -1,7 +1,7 @@
 """Roster capture (CLAUDE.md 5.4) against the stub client. Synthetic names only."""
 
 import pytest
-from game import ADDON_DIR, FILES, STUB, Game, Spool, lupa, parse
+from game import ADDON_DIR, FILES, STUB, Game, ChatArchive, lupa, parse, take
 
 NEW = ("Dara Newcomer", "Player-1111-0000DDDD")
 OFFICER = "Ola Officer"
@@ -199,17 +199,17 @@ def test_missing_roster_api_without_errors():
 
 
 def test_companion_import_supersedes_and_shows_window(tmp_path):
-    from guildledger.export import export
+    from guildledger_bot.archive.export import export
     g = ready_game()
     g.offline(3 * 3600, lambda: (g.W.join(NEW[0], NEW[1]), g.W.kick("Member006 Rostered", OFFICER)))
     g.run(30)
     g.W.leave("Member007 Rostered")  # live: sys
     g.run(30)
     data = parse(g.sv_text())
-    with Spool(tmp_path / "spool.db") as spool:
-        first = spool.import_sv(data, "c1")
+    with ChatArchive(tmp_path / "spool.db") as spool:
+        first = take(spool, data, "c1")
         assert first.skipped == 0 and first.events_new == len(g.events())
-        assert spool.import_sv(data, "c1").changed == 0
+        assert take(spool, data, "c1").changed == 0
         live = {(r["kind"], r["name"], r["src"]) for r in spool.event_rows("42")}
         # diff join loses to the log join; the diff leave of a kicked member loses to the log kick;
         # the log quit of Member007 loses to the live sys leave
@@ -256,9 +256,9 @@ def test_log_entry_first_without_actor_then_with_actor_is_one_event(tmp_path):
     first = parse(g.sv_text())
     row = [e for e in first["GuildLedgerDB"]["guilds"]["42"]["ev"] if e["k"] == "kick"][0]
     del row["by"]
-    with Spool(tmp_path / "s.db") as spool:
-        spool.import_sv(first, "c1")
-        res = spool.import_sv(parse(g.sv_text()), "c2")
+    with ChatArchive(tmp_path / "s.db") as spool:
+        take(spool, first, "c1")
+        res = take(spool, parse(g.sv_text()), "c2")
         assert res.events_updated == 1 and res.events_new == 0
         rows = spool.db.execute("SELECT actor FROM events WHERE kind='kick'").fetchall()
         assert [r[0] for r in rows] == [OFFICER]

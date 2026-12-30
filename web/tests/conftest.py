@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-for p in (ROOT / "web" / "tests", ROOT / "web", ROOT / "bot", ROOT / "companion"):      # also when run from the repository's root
+for p in (ROOT / "web" / "tests", ROOT / "web", ROOT / "bot"):      # also when run from the repository's root
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
