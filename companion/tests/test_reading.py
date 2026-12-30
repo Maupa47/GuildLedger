@@ -1,13 +1,15 @@
+"""Part 5 of companion.py: reading the Lua files that the game saves."""
+
 import math
+import time
 
 import pytest
-
-from guildledger.svparse import SVParseError, as_dict, as_list, parse, parse_file
+from companion import entries, read_lua, table
 
 
 @pytest.fixture
 def tricky(fixtures):
-    return parse_file(str(fixtures / "tricky_strings.lua"))
+    return read_lua((fixtures / "tricky_strings.lua").read_bytes())
 
 
 def test_top_level_names(tricky):
@@ -45,23 +47,18 @@ def test_tables(tricky):
     t = tricky["TrickyDB"]
     assert t["list"] == ["a", "b", "c"]
     assert t["sparse"] == {1: "x", 3: "z"}
-    assert as_list(t["sparse"]) == ["x", "z"]
+    assert entries(t["sparse"]) == ["x", "z"]
     assert t["mixed"] == {1: "pos1", "k": "v"}
-    assert t["empty"] == {} and as_list(t["empty"]) == [] and as_dict(t["empty"]) == {}
+    assert t["empty"] == {} and entries(t["empty"]) == [] and table(t["empty"]) == {}
     assert t["nested"]["deeper"]["deepest"] == [1, 2]
 
 
-def test_str_input_matches_bytes_input(fixtures):
-    raw = (fixtures / "tricky_strings.lua").read_bytes()
-    assert parse(raw) == parse(raw.decode("utf-8"))
-
-
 def test_bom_and_crlf():
-    assert parse(b'\xef\xbb\xbfX = {\r\n["a"] = "b",\r\n}\r\n') == {"X": {"a": "b"}}
+    assert read_lua(b'\xef\xbb\xbfX = {\r\n["a"] = "b",\r\n}\r\n') == {"X": {"a": "b"}}
 
 
 def test_invalid_utf8_is_replaced():
-    assert parse(b'X = "bad \xff byte"')["X"] == "bad \ufffd byte"
+    assert read_lua(b'X = "bad \xff byte"')["X"] == "bad \ufffd byte"
 
 
 @pytest.mark.parametrize("src", [
@@ -73,19 +70,17 @@ def test_invalid_utf8_is_replaced():
     'X = "\\300"',
 ])
 def test_errors(src):
-    with pytest.raises(SVParseError):
-        parse(src)
+    with pytest.raises(ValueError):
+        read_lua(src.encode())
 
 
 def test_large_input_is_fast():
-    import time
-
     rows = ",\n".join(
         '{\n["id"] = "1794420000%06d:1",\n["t"] = 1794420000,\n["a"] = "Some Name",\n["m"] = "text \\"q\\" %d",\n}' % (i, i)
         for i in range(20000)
     )
     src = "GuildLedgerDB = {\n[\"chat\"] = {\n" + rows + "\n},\n}\n"
     start = time.perf_counter()
-    out = parse(src)
+    out = read_lua(src.encode())
     assert len(out["GuildLedgerDB"]["chat"]) == 20000
     assert time.perf_counter() - start < 10

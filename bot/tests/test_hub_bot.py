@@ -2,29 +2,15 @@
 from Amazing Hub's data -> the bot archives each row once. Synthetic data only; a fake transport stands in for
 Discord."""
 
-import sys
-from pathlib import Path
 
-from guildledger import discord, hubdata
-from guildledger.store import Spool
-from guildledger.svparse import parse, parse_file
-from guildledger.upload import Uploader
 from guildledger_bot.store import Archive
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "companion" / "tests"))
-from hub_fixture import FIX, T0  # noqa: E402
-from test_hubdata import hubdata_lua  # noqa: E402
-
-from test_merge import FakeIngest  # noqa: E402
+from hub_fixture import FIX, T0, hubdata_lua
+from officer_pc import parse, parse_file, uploads
 
 
-def upload(tmp_path, name, lua):
-    s = Spool(tmp_path / f"{name}.db")
-    s.import_sv(parse_file(str(FIX / "basic.lua")), name)
-    hubdata.import_hub(s.db, parse(lua), s.guild_names(), name)
-    ingest = FakeIngest()
-    Uploader(s, discord.Webhook("https://x/ingest", "ingest", ingest), name).run()
-    return ingest.messages
+def upload(name, lua):
+    return uploads(parse_file(str(FIX / "basic.lua")), name, parse(lua))
 
 
 def count(a, table):
@@ -36,8 +22,8 @@ def test_two_collectors_give_every_hub_row_once_and_the_newest_wins(tmp_path):
     mid = 1
     for name, lua in (("TestaCollector", hubdata_lua()),
                       ("SecondOfficer", hubdata_lua(bank_t=T0 + 400, skill=170))):
-        msgs = upload(tmp_path, name, lua)
-        for _, content, data in msgs:
+        msgs = upload(name, lua)
+        for content, data in msgs:
             out = a.process_upload(mid, name, content, data)
             assert out.status == "ok", out.reason
             mid += 1

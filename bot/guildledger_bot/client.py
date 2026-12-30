@@ -19,7 +19,7 @@ import time
 
 import discord as dpy
 from discord import app_commands
-from guildledger.config import resolve_tz
+from .config import resolve_tz
 
 from .collection import collectors, ingest
 from .collection.ops import Ops
@@ -141,7 +141,7 @@ class LedgerBot(dpy.Client):
             self._on_server = OnServer(self._archive)
 
         def open_background():
-            from guildledger import discord as gl_discord
+            from .archive import discord as gl_discord
             self._bg_archive = Archive(self.cfg.db_path)
             self._bg_archive.db.execute("PRAGMA busy_timeout=15000")
             self._poster = make_poster(self._bg_archive, self.cfg)

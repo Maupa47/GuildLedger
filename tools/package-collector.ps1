@@ -7,9 +7,9 @@
       AmazingHub\   (as in the repository; THIRD_PARTY.md)
       No programs, no settings, no data.
 
-  GuildLedger-collector-<v>.zip        for an officer who collects (companion\COLLECTOR.md); for setting one up by hand:
+  GuildLedger-collector-<v>.zip        for an officer who collects (companion\README.md); for setting one up by hand:
       GuildLedger\, AmazingHub\   the same addon folders
-      companion\                  the program (code only), starters, config.example.toml, COLLECTOR.md (no secrets)
+      companion\                  companion.py, start-companion.cmd, README.md (no secrets)
       Send the officer this zip, and separately and privately their own #gl-ingest webhook URL.
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\tools\package-collector.ps1
@@ -69,10 +69,8 @@ Write-Host "==> $packZip   (CurseForge / players)"
 
 # --- collector package -------------------------------------------------------------------------------------
 $compDst = Join-Path $stage "companion"
-New-Item -ItemType Directory -Force (Join-Path $compDst "guildledger") | Out-Null
-Get-ChildItem (Join-Path $root "companion\guildledger") -File -Filter *.py |
-    Copy-Item -Destination (Join-Path $compDst "guildledger")
-foreach ($f in "start-companion.cmd", "autostart-on.cmd", "autostart-off.cmd", "config.example.toml", "COLLECTOR.md") {
+New-Item -ItemType Directory -Force $compDst | Out-Null
+foreach ($f in "companion.py", "start-companion.cmd", "README.md") {
     Copy-Item (Join-Path $root "companion\$f") $compDst
 }
 

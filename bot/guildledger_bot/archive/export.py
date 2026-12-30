@@ -1,6 +1,6 @@
 """Plain-text archive: logs/<guild>/chat-YYYY-MM-DD.log and logs/<guild>/roster-YYYY.log.
 
-Files are regenerated from the spool (whole day / whole year), so re-running is idempotent and
+Files are regenerated from the archive (whole day / whole year), so re-running is idempotent and
 late rows land in the right place.
 """
 
@@ -13,7 +13,7 @@ from datetime import datetime, tzinfo
 from pathlib import Path
 from typing import Any
 
-from .store import Spool
+from .store import ChatArchive
 from .wowtext import plain
 
 NO_TEXT = "(text not captured)"
@@ -73,16 +73,16 @@ def _write(path: Path, lines: list[str]) -> None:
     os.replace(tmp, path)
 
 
-def export(spool: Spool, logs_dir: str | Path, tz: tzinfo | None, since: int | None = None) -> list[Path]:
+def export(archive: ChatArchive, logs_dir: str | Path, tz: tzinfo | None, since: int | None = None) -> list[Path]:
     """Write log files for everything at or after ``since`` (unix s; None = all). Returns files written."""
     logs_dir = Path(logs_dir)
     written: list[Path] = []
-    for guild, name in spool.guild_names().items():
+    for guild, name in archive.guild_names().items():
         base = logs_dir / guild_dir_name(name, guild)
 
         days: dict[str, list[str]] = defaultdict(list)
         start = _day_start(since, tz) if since else None
-        for r in spool.chat_rows(guild, start):
+        for r in archive.chat_rows(guild, start):
             days[_local(r["ts_utc"], tz).strftime("%Y-%m-%d")].append(chat_line(r, tz))
         for day, lines in sorted(days.items()):
             p = base / f"chat-{day}.log"
@@ -91,7 +91,7 @@ def export(spool: Spool, logs_dir: str | Path, tz: tzinfo | None, since: int | N
 
         years: dict[int, list[str]] = defaultdict(list)
         start = _year_start(since, tz) if since else None
-        for r in spool.event_rows(guild, start):
+        for r in archive.event_rows(guild, start):
             years[_local(r["ts_utc"], tz).year].append(event_line(r, tz))
         for year, lines in sorted(years.items()):
             p = base / f"roster-{year}.log"

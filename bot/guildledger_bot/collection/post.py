@@ -1,13 +1,13 @@
-"""Posting from the archive: the companion's Poster (guildledger.direct), driven by the bot's settings.
-The bot posts through two webhooks in the log channels, like direct mode; it needs no send permission there."""
+"""Posting from the archive: archive/poster.py, driven by the bot's settings.
+The bot posts through two webhooks in the log channels; it needs no send permission there."""
 
 from __future__ import annotations
 
 import logging
 
-from guildledger import discord
-from guildledger.config import resolve_tz
-from guildledger.direct import PostResult, Poster
+from ..archive import discord
+from ..config import resolve_tz
+from ..archive.poster import PostResult, Poster
 
 from . import loot
 from ..config import BotConfig

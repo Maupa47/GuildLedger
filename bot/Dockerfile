@@ -11,7 +11,7 @@ WORKDIR /app
 COPY companion/ /app/companion/
 COPY bot/ /app/bot/
 COPY shared/ /app/shared/
-RUN pip install --no-cache-dir /app/companion /app/bot \
+RUN pip install --no-cache-dir /app/bot \
     && rm -rf /app/companion/tests /app/bot/tests
 
 USER guildledger

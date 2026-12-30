@@ -1,23 +1,19 @@
-"""Local SQLite spool (spool.db). Same tables as the bot's archive plus ``uploaded``.
+"""The archive's tables for chat, joins and leaves, members and link codes, and how rows of several officers become one.
 
-Import is idempotent: rows are keyed by the IDs in shared/schema.md, so importing the same
-SavedVariables file twice adds nothing.
+Importing is idempotent: rows are keyed by the IDs in shared/schema.md, so the same upload twice adds nothing.
+The columns ``uploaded`` (here, in loot.py and in hubdata.py) are from the time when the companion used the same tables
+on officers' PCs; nothing reads them any more.
 """
 
 from __future__ import annotations
 
-import logging
 import sqlite3
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterator
 
 from . import beacons, hubdata, loot
-from .svparse import as_dict, as_list
 
-log = logging.getLogger(__name__)
-
-SCHEMAS_READ = (1, 2, 3)  # 2: chat key rb -> relayed_by; 3: guilds[..].links (Discord link requests)
 STREAMS = {"g", "o", "d", "x"}
 CHAT_SRC = {"live", "meta", "event"}
 EVENT_KINDS = {"join", "leave", "kick", "promote", "demote"}
@@ -63,10 +59,6 @@ CREATE TABLE IF NOT EXISTS link_rows(
 """
 
 
-class SchemaError(ValueError):
-    pass
-
-
 @dataclass
 class ImportResult:
     chat_new: int = 0
@@ -96,7 +88,7 @@ class ImportResult:
                 f"events +{self.events_new}, members +{self.members_new}, skipped {self.skipped}")
 
 
-class Spool:
+class ChatArchive:
     def __init__(self, path: str | Path):
         self.path = str(path)
         if self.path != ":memory:":
@@ -111,7 +103,7 @@ class Spool:
         self._migrate()
 
     def _migrate(self) -> None:
-        """Additive column changes for spools created by older versions."""
+        """Additive column changes for archives created by older versions."""
         cols = {r["name"] for r in self.db.execute("PRAGMA table_info(events)")}
         if "window_from" not in cols:
             with self.db:
@@ -130,42 +122,13 @@ class Spool:
     def close(self) -> None:
         self.db.close()
 
-    def __enter__(self) -> "Spool":
+    def __enter__(self) -> "ChatArchive":
         return self
 
     def __exit__(self, *exc: Any) -> None:
         self.close()
 
     # ------------------------------------------------------------------ import
-
-    def import_sv(self, data: dict[str, Any], collector: str) -> ImportResult:
-        """Import a parsed SavedVariables chunk (the dict from svparse.parse)."""
-        root = data.get("GuildLedgerDB")
-        if not isinstance(root, dict):
-            raise SchemaError("no GuildLedgerDB table in file")
-        schema = root.get("schema")
-        if schema not in SCHEMAS_READ:
-            raise SchemaError(f"unsupported schema {schema!r} (this version reads {SCHEMAS_READ})")
-        res = ImportResult()
-        with self.db:
-            for club_id, g in as_dict(root.get("guilds")).items():
-                if not isinstance(g, dict):
-                    continue
-                guild = str(club_id)
-                res.guilds.append(guild)
-                self._guild(guild, g.get("name"))
-                for row in as_list(g.get("chat")):
-                    self._chat(guild, row, collector, res)
-                for row in as_list(g.get("ev")):
-                    self._event(guild, row, collector, res)
-                self.import_links(guild, as_list(g.get("links")), collector, res)
-                roster = as_dict(g.get("roster"))
-                if roster:
-                    members = [dict(m, g=guid) for guid, m in roster.items() if isinstance(m, dict)]
-                    self.import_roster(guild, _int(g.get("rosterAt")), members, res)
-                self._supersede(guild)
-        res.beacons_new = beacons.import_sv(self.db, root, collector)  # shared/schema.md 9
-        return res
 
     def import_rows(self, guild: str, name: str | None, chat: list[Any], events: list[Any],
                     collector: str) -> ImportResult:
@@ -352,23 +315,6 @@ class Spool:
             res.events_dup += 1
         return True
 
-    # ------------------------------------------------------------------ upload (companion, mode "upload")
-
-    def pending_upload(self, guild: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-        """Rows not yet uploaded, in the SavedVariables key format of shared/schema.md 1."""
-        chat = [_chat_wire(r) for r in self.db.execute(
-            "SELECT * FROM chat WHERE guild=? AND uploaded=0 ORDER BY ts_utc, id", (guild,))]
-        events = [_event_wire(r) for r in self.db.execute(
-            "SELECT * FROM events WHERE guild=? AND uploaded=0 ORDER BY ts_utc, rowid", (guild,))]
-        return chat, events
-
-    def mark_uploaded(self, guild: str, chat_keys: list[tuple[str, str]], event_ids: list[str]) -> None:
-        with self.db:
-            self.db.executemany("UPDATE chat SET uploaded=1 WHERE guild=? AND stream=? AND id=?",
-                                [(guild, s, i) for s, i in chat_keys])
-            self.db.executemany("UPDATE events SET uploaded=1 WHERE guild=? AND id=?",
-                                [(guild, i) for i in event_ids])
-
     def _supersede(self, guild: str) -> None:
         """diff/log rows lose to a sys row of the same family+target within 12 h; log beats diff."""
         db = self.db
@@ -458,42 +404,6 @@ class Spool:
             if cur.rowcount:
                 res.links_new += 1
 
-    def pending_links(self, guild: str) -> list[dict[str, Any]]:
-        out = []
-        for r in self.db.execute("SELECT * FROM link_rows WHERE guild=? AND uploaded=0 ORDER BY ts_utc", (guild,)):
-            row = {"id": r["id"], "t": r["ts_utc"], "k": r["kind"], "tag": r["tag"], "n": r["name"]}
-            if r["code"]:
-                row["code"] = r["code"]
-            if r["guid"]:
-                row["g"] = r["guid"]
-            out.append(row)
-        return out
-
-    def mark_links_uploaded(self, guild: str, ids: list[str]) -> None:
-        with self.db:
-            self.db.executemany("UPDATE link_rows SET uploaded=1 WHERE guild=? AND id=?", [(guild, i) for i in ids])
-
-    # ------------------------------------------------------------------ roster upload (companion)
-
-    def pending_roster(self, guild: str) -> tuple[int, list[dict[str, Any]]] | None:
-        """The current roster for upload, if a newer snapshot arrived since the last upload."""
-        at = int(self.get_state(f"roster_at:{guild}", "0") or 0)
-        if not at or at <= int(self.get_state(f"roster_uploaded:{guild}", "0") or 0):
-            return None
-        rows = self.db.execute("SELECT * FROM members WHERE guild=? AND in_guild=1 ORDER BY guid", (guild,)).fetchall()
-        members = []
-        for r in rows:
-            m: dict[str, Any] = {"g": r["guid"], "n": r["name"]}
-            for key, col in (("r", "rank_index"), ("rn", "rank_name"), ("l", "level"), ("c", "class"),
-                             ("fs", "first_seen"), ("ls", "last_seen")):
-                if r[col] is not None:
-                    m[key] = r[col]
-            members.append(m)
-        return at, members
-
-    def mark_roster_uploaded(self, guild: str, at: int) -> None:
-        self.set_state(f"roster_uploaded:{guild}", str(at))
-
     # ------------------------------------------------------------------ queries
 
     def guild_names(self) -> dict[str, str]:
@@ -577,33 +487,6 @@ def _chat_row(r: Any) -> dict[str, Any] | None:
         "posted": 1 if r.get("pd") is True else 0,  # upload: direct mode already posted it
         "relayed_by": _str(r.get("rb")) if text is not None else None,  # schema 2
     }
-
-
-def _chat_wire(r: sqlite3.Row) -> dict[str, Any]:
-    out: dict[str, Any] = {"id": r["id"], "t": r["ts_utc"], "s": r["stream"], "a": r["author"], "src": r["src"]}
-    if r["guid"]:
-        out["g"] = r["guid"]
-    if r["text"] is not None:
-        out["m"] = r["text"]
-    if r["relayed_by"]:
-        out["rb"] = r["relayed_by"]
-    for key, col in (("fd", "from_discord"), ("ed", "edited"), ("del", "deleted")):
-        if r[col]:
-            out[key] = True
-    if r["posted"]:
-        out["pd"] = True  # already posted by this collector in direct mode: the bot must not post it again
-    return out
-
-
-def _event_wire(r: sqlite3.Row) -> dict[str, Any]:
-    out: dict[str, Any] = {"id": r["id"], "t": r["ts_utc"], "p": bool(r["precise"]), "k": r["kind"],
-                           "n": r["name"], "src": r["src"]}
-    for key, col in (("g", "guid"), ("by", "actor"), ("d", "detail"), ("w", "window_from")):
-        if r[col] is not None:
-            out[key] = r[col]
-    if r["posted"]:
-        out["pd"] = True
-    return out
 
 
 def _event_row(r: Any) -> dict[str, Any] | None:

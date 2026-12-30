@@ -1,10 +1,9 @@
-"""mode = "direct": post new rows from the spool to the chat and roster webhooks (CLAUDE.md 3, 6, 7.4).
+"""Post new rows of the archive to the chat and roster log channels, through two webhooks.
 
 Rules
 - A row is marked posted only after Discord confirmed its message; a failed run resumes where it stopped.
 - Order: ts_utc per channel. Rows older than the newest already posted go into a "late entries" block
   with full dates; posted messages are never edited or deleted.
-- First run for a guild marks everything already in the spool as posted, unless post_backlog.
 - Superseded events are never posted; diff/log events wait HOLD_EVENTS seconds so a better row can arrive.
 - Chat rows without text ("meta"): meta = "summary" (default) posts one line per run of them,
   "lines" posts each as "(text not captured)", "skip" posts nothing for them.
@@ -19,7 +18,7 @@ from datetime import tzinfo
 from typing import Any
 
 from . import discord
-from .store import Spool
+from .store import ChatArchive
 
 log = logging.getLogger(__name__)
 
@@ -37,59 +36,34 @@ class PostResult:
     def summary(self) -> str:
         s = f"posted {self.chat_rows} chat row(s) in {self.chat_messages} message(s), {self.events} roster event(s)"
         if self.skipped_backlog:
-            s += f"; {self.skipped_backlog} older row(s) marked as posted without posting (first run)"
+            s += f"; {self.skipped_backlog} older row(s) not posted"
         return s
 
 
 class Poster:
-    def __init__(self, spool: Spool, chat: discord.Webhook | None, roster: discord.Webhook | None,
+    def __init__(self, archive: ChatArchive, chat: discord.Webhook | None, roster: discord.Webhook | None,
                  tz: tzinfo | None, meta: str = "summary", now=time.time, hold_chat: int = 0):
         if meta not in META_MODES:
             raise ValueError(f"meta must be one of {META_MODES}")
-        self.spool, self.chat, self.roster, self.tz, self.meta, self.now = spool, chat, roster, tz, meta, now
-        self.hold_chat = hold_chat  # bot: chat rows wait this long so another collector's copy can add text
+        self.archive, self.chat, self.roster, self.tz, self.meta, self.now = archive, chat, roster, tz, meta, now
+        self.hold_chat = hold_chat  # chat rows wait this long so another collector's copy can add text
 
     # ------------------------------------------------------------------ public
 
-    def run(self, post_backlog: bool = False, since: int | None = None) -> PostResult:
-        """since (bot): rows older than this are archived but marked posted without posting, instead of
-        the direct-mode first-run rule."""
+    def run(self, since: int | None = None) -> PostResult:
+        """since: rows older than this stay in the archive but are never posted."""
         res = PostResult()
-        for guild in self.spool.guild_names():
+        for guild in self.archive.guild_names():
             if since is not None:
                 res.skipped_backlog += self._skip_before(guild, since)
-            else:
-                res.skipped_backlog += self._init_guild(guild, post_backlog)
             if self.chat:
                 self._post_chat(guild, res)
             if self.roster:
                 self._post_events(guild, res)
         return res
 
-    # ------------------------------------------------------------------ first run
-
-    def _init_guild(self, guild: str, post_backlog: bool) -> int:
-        key = f"direct_init:{guild}"
-        if self.spool.get_state(key):
-            return 0
-        if post_backlog:
-            self.spool.set_state(key, "1")
-            return 0
-        db = self.spool.db
-        with db:
-            n = db.execute("UPDATE chat SET posted=1 WHERE guild=? AND posted=0", (guild,)).rowcount
-            n += db.execute("UPDATE events SET posted=1 WHERE guild=? AND posted=0", (guild,)).rowcount
-            hi = db.execute("SELECT MAX(ts_utc) FROM chat WHERE guild=?", (guild,)).fetchone()[0]
-            hie = db.execute("SELECT MAX(ts_utc) FROM events WHERE guild=?", (guild,)).fetchone()[0]
-        self.spool.set_state(key, "1")
-        if hi is not None:
-            self.spool.set_state(f"chat_last:{guild}", str(hi))
-        if hie is not None:
-            self.spool.set_state(f"events_last:{guild}", str(hie))
-        return n
-
     def _skip_before(self, guild: str, since: int) -> int:
-        db = self.spool.db
+        db = self.archive.db
         with db:
             n = db.execute("UPDATE chat SET posted=1 WHERE guild=? AND posted=0 AND ts_utc < ?",
                            (guild, since)).rowcount
@@ -100,8 +74,8 @@ class Poster:
     # ------------------------------------------------------------------ chat
 
     def _post_chat(self, guild: str, res: PostResult) -> None:
-        db = self.spool.db
-        last = int(self.spool.get_state(f"chat_last:{guild}", "0") or 0)
+        db = self.archive.db
+        last = int(self.archive.get_state(f"chat_last:{guild}", "0") or 0)
         cutoff = int(self.now()) - self.hold_chat if self.hold_chat else 2 ** 62
         rows = db.execute("SELECT * FROM chat WHERE guild=? AND posted=0 AND ts_utc <= ? ORDER BY ts_utc, id",
                           (guild, cutoff)).fetchall()
@@ -128,7 +102,7 @@ class Poster:
                      .fetchone()[0] for s, i in keys)
             if hi > last:
                 last = hi
-                self.spool.set_state(f"chat_last:{guild}", str(last))
+                self.archive.set_state(f"chat_last:{guild}", str(last))
 
     def _day(self, ts: int) -> str:
         return discord._local(ts, self.tz).strftime("%Y-%m-%d")
@@ -176,9 +150,9 @@ class Poster:
     # ------------------------------------------------------------------ events
 
     def _post_events(self, guild: str, res: PostResult) -> None:
-        db = self.spool.db
+        db = self.archive.db
         cutoff = int(self.now()) - HOLD_EVENTS
-        last = int(self.spool.get_state(f"events_last:{guild}", "0") or 0)
+        last = int(self.archive.get_state(f"events_last:{guild}", "0") or 0)
         rows = db.execute(
             "SELECT * FROM events WHERE guild=? AND posted=0 AND superseded_by IS NULL"
             " AND (src='sys' OR ts_utc <= ?) ORDER BY ts_utc, rowid", (guild, cutoff)).fetchall()
@@ -191,4 +165,4 @@ class Poster:
             hi = max(r["ts_utc"] for r in batch)
             if hi > last:
                 last = hi
-                self.spool.set_state(f"events_last:{guild}", str(last))
+                self.archive.set_state(f"events_last:{guild}", str(last))

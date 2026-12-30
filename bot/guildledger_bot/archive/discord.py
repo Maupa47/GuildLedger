@@ -1,4 +1,4 @@
-"""Discord formatting (CLAUDE.md 7.4) and a small webhook client (stdlib only).
+"""Discord formatting and a small webhook client (stdlib only).
 
 Webhook URLs are secrets: they are never logged, and errors only name the webhook's role ("chat").
 """

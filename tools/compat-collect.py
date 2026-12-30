@@ -10,7 +10,7 @@ when present. Never writes there. Character names, GUIDs and chat text are strip
     python tools/compat-collect.py --sv "<...>/WTF/Account/<ACCOUNT>/SavedVariables"
     python tools/compat-collect.py --all           # write every run again, not only new ones
 
-Standard library only; reuses companion/guildledger/svparse.py and detect.py.
+Standard library only; finds and reads the files with companion/companion.py.
 """
 
 from __future__ import annotations
@@ -24,8 +24,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "companion"))
-from guildledger import detect  # noqa: E402
-from guildledger.svparse import as_dict, as_list, parse_file  # noqa: E402
+from companion import entries, find_saved_files, read_lua, table  # noqa: E402
 
 OUT = ROOT / "docs" / "dev" / "compat" / "compat-runs"
 OURS = ("AmazingHub", "GuildLedger")
@@ -47,7 +46,7 @@ def find_sv(explicit: str | None) -> Path:
     if explicit:
         return Path(explicit)
     best: tuple[float, Path] | None = None
-    for gl in detect.find_sv_files():
+    for gl in find_saved_files():
         dev = gl.parent / "AmazingHubDev.lua"
         if dev.is_file():
             t = dev.stat().st_mtime
@@ -63,7 +62,7 @@ def load(path: Path, name: str) -> Any:
     if not path.is_file():
         return None
     try:
-        return parse_file(str(path)).get(name)
+        return read_lua(path.read_bytes()).get(name)
     except Exception as e:  # noqa: BLE001 - a half-written file is reported, not fatal
         print(f"  could not read {path.name}: {e}")
         return None
@@ -104,7 +103,7 @@ def describe(rec: dict[str, Any]) -> str:
 
 def records_between(recs: Any, start: int, end: int, time_key: str) -> list[dict[str, Any]]:
     out = []
-    for r in as_list(recs) if isinstance(recs, (list, dict)) else []:
+    for r in entries(recs) if isinstance(recs, (list, dict)) else []:
         if isinstance(r, dict) and isinstance(r.get(time_key), (int, float)) and start - 5 <= r[time_key] <= end + 5:
             out.append(r)
     return out
@@ -114,31 +113,31 @@ def report(run: dict[str, Any], hub: Any, gl: Any, bugs: Any, taint: list[str]) 
     start = int(run.get("started") or 0)
     end = int(run.get("finished") or run.get("smokeDone") or start + 3600)
     when = dt.datetime.fromtimestamp(start).strftime("%Y-%m-%d %H:%M") if start else "?"
-    addons = as_dict(run.get("addons"))
+    addons = table(run.get("addons"))
     lines = [f"# Lab run {run.get('set')}: {clean(run.get('label'), 100)}", "",
              f"- When: {when}; build {clean(run.get('build'), 30)}; hub style {clean(run.get('style'), 20)}; "
              f"gamepad mode {'on' if run.get('gamepad') else 'off'}",
              f"- Verdict: **{run.get('verdict') or 'not closed (no /amazing lab done)'}**"]
     if run.get("bisect"):
-        lines.append("- Part of a bisect: only " + ", ".join(clean(x, 40) for x in as_list(run.get("chosen"))))
+        lines.append("- Part of a bisect: only " + ", ".join(clean(x, 40) for x in entries(run.get("chosen"))))
     if run.get("bisectResult") is not None:
-        left = as_list(run.get("bisectResult"))
+        left = entries(run.get("bisectResult"))
         lines.append("- Bisect result: " + (" + ".join(clean(x, 40) for x in left) if left else "needs the whole set"))
     lines += ["", f"## Addons on ({len(addons)})", "",
               ", ".join(f"{clean(k, 48)} {clean(v, 24)}" for k, v in sorted(addons.items())), ""]
 
     lines += ["## Smoke run", "", "| Step | What it left |", "|---|---|"]
-    for s in as_list(run.get("steps")):
+    for s in entries(run.get("steps")):
         if not isinstance(s, dict):
             continue
-        recs = [describe(r) for r in as_list(s.get("records")) if isinstance(r, dict)]
+        recs = [describe(r) for r in entries(s.get("records")) if isinstance(r, dict)]
         lines.append(f"| {clean(s.get('name'), 60)} | {'<br>'.join(recs) if recs else 'nothing'} |")
-    manual = [describe(r) for r in as_list(as_dict(run.get("manual")).get("records")) if isinstance(r, dict)]
+    manual = [describe(r) for r in entries(table(run.get("manual")).get("records")) if isinstance(r, dict)]
     lines += ["", "## Manual steps", ""] + ([f"- {m}" for m in manual] or ["- nothing recorded"])
 
-    hub_recs = records_between(as_dict(as_dict(hub).get("compat")).get("errors"), start, end, "last")
-    gl_recs = records_between(as_dict(gl).get("errs"), start, end, "last")
-    bug_recs = records_between(as_dict(bugs).get("errors"), start, end, "time")
+    hub_recs = records_between(table(table(hub).get("compat")).get("errors"), start, end, "last")
+    gl_recs = records_between(table(gl).get("errs"), start, end, "last")
+    bug_recs = records_between(table(bugs).get("errors"), start, end, "time")
     lines += ["", "## Error records in this run's time", ""]
     if not (hub_recs or gl_recs or bug_recs):
         lines.append("- none")
@@ -168,7 +167,7 @@ def main() -> None:
     sv = find_sv(a.sv)
     out = Path(a.out)
     dev = load(sv / "AmazingHubDev.lua", "AmazingHubDevDB")
-    runs = as_dict(as_dict(as_dict(dev).get("lab")).get("runs"))
+    runs = table(table(table(dev).get("lab")).get("runs"))
     if not runs:
         sys.exit("The developer addon's file has no lab runs yet (/amazing lab run <set>, then /reload or logout).")
     hub = load(sv / "AmazingHub.lua", "AmazingHubDB")
@@ -178,7 +177,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     written = 0
     summary = []
-    for rid, run in sorted(runs.items(), key=lambda kv: as_dict(kv[1]).get("started") or 0):
+    for rid, run in sorted(runs.items(), key=lambda kv: table(kv[1]).get("started") or 0):
         if not isinstance(run, dict):
             continue
         path = out / (re.sub(r"[^A-Za-z0-9_-]", "", str(rid)) + ".md")   # <yyyymmdd-hhmmss>-<set>.md
