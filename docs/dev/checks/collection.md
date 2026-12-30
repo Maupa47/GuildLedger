@@ -82,3 +82,17 @@ Result: (pending)
 
 Result 2026-12-25: CP-1 passed; CP-3 passed with the admin's account (the package was taken back with `/collector remove`,
 because a new package replaces the website key the person had). Open: CP-2, CP-4.
+
+## The members' companion (2026-12-30) — after updating the bot
+
+Needs a second Discord account with the role Linked Member and without officer rights.
+
+| # | Do | Expect |
+|---|---|---|
+| CM-1 | as admin: delete the old button in companion-setup, `/collector panel channel:#companion-setup` | the new text with a part for members and one for officers, and the button |
+| CM-2 | as the member: press **Get my companion** | a zip and two steps, only visible to them; `/collector list` shows "guild chat only" beside the name |
+| CM-3 | open `config.toml` from that zip | `send_hub_data = false`, `website_key` is empty |
+| CM-4 | start it on a PC whose addon is not a collector, write a line in guild chat, `/reload` | the line is in the Discord guild chat log once |
+| CM-5 | `/collector remove` for that member | their webhook is gone from `#gl-ingest` |
+
+Result: (pending)

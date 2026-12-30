@@ -1,6 +1,7 @@
-"""Collectors set up from Discord: `/collector panel` posts one button for every officer who sees that channel
+"""Collectors set up from Discord: `/collector panel` posts one button for everybody who sees that channel
 (or `/collector invite @officer`, a button for that one, 0.6.0). The bot makes their personal upload webhook in
-#gl-ingest and hands them a ready collector package (zip) with their key for the guild website.
+#gl-ingest and hands them a ready package (zip). Officers get the full one with their key for the guild website;
+members get one for guild chat, and the bot takes nothing else from it (`chat_only`, ingest.guild_chat_only).
 
 - The registry (which webhook belongs to whom) lives in the archive database, next to the uploads. The
   `[collectors]` lines in config.toml keep working beside it.
@@ -59,6 +60,22 @@ STEPS = (
 )
 
 
+MEMBER_STEPS = (
+    "**Your guild companion** (only you can see this message).\n"
+    "1. Unzip it somewhere permanent, e.g. `Documents\\Guild companion`.\n"
+    "2. Double-click **`start-companion.cmd`** in it. It finds your game by itself and installs Python if it is missing."
+    " Answer **y** if it may start together with Windows.\n"
+    "That is all. In the game there is nothing to switch on: leave **Collector (officers)** in the settings off.\n"
+    "It sends guild chat and nothing else. To stop, close it and delete the folder. **Never share the zip**, it holds your"
+    " personal upload link."
+)
+MEMBERS_FULL = ("All places for members' companions are taken: Discord allows only a few upload links. Your addon already"
+                " passes guild chat on to the officers' companions, so nothing is missing without it.")
+# Discord allows few webhooks in one channel (error 30007 beyond that). This many are for members, the rest for officers.
+MEMBER_PLACES = 10
+TOO_MANY_WEBHOOKS = 30007
+
+
 def clean_name(name: str) -> str:
     """A collector name for the archive and the upload message: one line, no control characters."""
     name = re.sub(r"[\x00-\x1f\x7f`]", " ", name or "")
@@ -74,22 +91,42 @@ class Collector:
     channel_id: int | None
     first_upload_at: int | None
     last_upload_at: int | None = None
+    chat_only: bool = False  # a member's companion: the bot takes only guild chat from it
 
 
 class Registry:
     def __init__(self, archive: "Archive", now=time.time):
         self.db, self.now = archive.db, now
         self.db.executescript(_DDL)
+        with self.db:
+            for table in ("collector_invites", "collectors"):
+                if "chat_only" not in {r[1] for r in self.db.execute(f"PRAGMA table_info({table})")}:
+                    self.db.execute(f"ALTER TABLE {table} ADD COLUMN chat_only INTEGER NOT NULL DEFAULT 0")
 
-    def invite(self, user_id: int, name: str, by: int | None, channel_id: int | None) -> None:
+    def invite(self, user_id: int, name: str, by: int | None, channel_id: int | None, chat_only: bool = False) -> None:
         with self.db:
             self.db.execute(
-                "INSERT INTO collector_invites(discord_user_id, name, invited_by, created_at, channel_id)"
-                " VALUES(?,?,?,?,?) ON CONFLICT(discord_user_id) DO UPDATE SET name=excluded.name,"
-                " invited_by=excluded.invited_by, created_at=excluded.created_at, channel_id=excluded.channel_id",
-                (user_id, name, by, int(self.now()), channel_id))
-            self.db.execute("UPDATE collectors SET name=?, channel_id=? WHERE discord_user_id=?",
-                            (name, channel_id, user_id))
+                "INSERT INTO collector_invites(discord_user_id, name, invited_by, created_at, channel_id, chat_only)"
+                " VALUES(?,?,?,?,?,?) ON CONFLICT(discord_user_id) DO UPDATE SET name=excluded.name,"
+                " invited_by=excluded.invited_by, created_at=excluded.created_at, channel_id=excluded.channel_id,"
+                " chat_only=excluded.chat_only",
+                (user_id, name, by, int(self.now()), channel_id, int(chat_only)))
+            self.db.execute("UPDATE collectors SET name=?, channel_id=?, chat_only=? WHERE discord_user_id=?",
+                            (name, channel_id, int(chat_only), user_id))
+            if chat_only:
+                self.db.execute("DELETE FROM website_keys WHERE user_id=?", (user_id,))
+
+    def invited_by_admin(self, user_id: int) -> bool:
+        """Invited by name with /collector invite, not by pressing the button themselves."""
+        return self.db.execute("SELECT 1 FROM collector_invites WHERE discord_user_id=? AND invited_by<>?",
+                               (user_id, user_id)).fetchone() is not None
+
+    def is_chat_only(self, user_id: int) -> bool:
+        r = self.db.execute("SELECT chat_only FROM collector_invites WHERE discord_user_id=?", (user_id,)).fetchone()
+        return bool(r and r[0])
+
+    def chat_only_hooks(self) -> set[int]:
+        return {r[0] for r in self.db.execute("SELECT webhook_id FROM collectors WHERE chat_only=1")}
 
     def invited(self, user_id: int) -> tuple[str, int | None] | None:
         r = self.db.execute("SELECT name, channel_id FROM collector_invites WHERE discord_user_id=?",
@@ -102,11 +139,12 @@ class Registry:
         return Collector(*r) if r else None
 
     def add(self, webhook_id: int, user_id: int, name: str, channel_id: int | None) -> None:
-        """Register the officer's webhook (a second one for the same officer replaces the first)."""
+        """Register somebody's webhook (a second one for the same person replaces the first)."""
+        chat_only = int(self.is_chat_only(user_id))
         with self.db:
             self.db.execute("DELETE FROM collectors WHERE discord_user_id=?", (user_id,))
-            self.db.execute("INSERT INTO collectors(webhook_id, discord_user_id, name, created_at, channel_id)"
-                            " VALUES(?,?,?,?,?)", (webhook_id, user_id, name, int(self.now()), channel_id))
+            self.db.execute("INSERT INTO collectors(webhook_id, discord_user_id, name, created_at, channel_id, chat_only)"
+                            " VALUES(?,?,?,?,?,?)", (webhook_id, user_id, name, int(self.now()), channel_id, chat_only))
 
     def remove(self, user_id: int) -> int | None:
         """Forget the officer (invitation and webhook). Returns the webhook ID to delete in Discord."""
@@ -135,9 +173,9 @@ class Registry:
                                 " first_upload_at IS NULL", (int(self.now()), webhook_id)).rowcount
         if not n:
             return None
-        r = self.db.execute("SELECT webhook_id, discord_user_id, name, created_at, channel_id, first_upload_at"
+        r = self.db.execute("SELECT webhook_id, discord_user_id, name, created_at, channel_id, first_upload_at, chat_only"
                             " FROM collectors WHERE webhook_id=?", (webhook_id,)).fetchone()
-        return Collector(*r)
+        return Collector(*r[:6], chat_only=bool(r[6]))
 
     def overview(self, config_collectors: dict[int, str]) -> tuple[list[Collector], list[tuple[str, int | None]],
                                                                     list[tuple[int, str]]]:
@@ -145,8 +183,8 @@ class Registry:
         open invitations (user id, name))."""
         last = {r[0]: r[1] for r in self.db.execute(
             "SELECT collector, MAX(received_at) FROM uploads WHERE status='ok' GROUP BY collector")}
-        reg = [Collector(*r, last_upload_at=last.get(r[2])) for r in self.db.execute(
-            "SELECT webhook_id, discord_user_id, name, created_at, channel_id, first_upload_at FROM collectors"
+        reg = [Collector(*r[:6], last_upload_at=last.get(r[2]), chat_only=bool(r[6])) for r in self.db.execute(
+            "SELECT webhook_id, discord_user_id, name, created_at, channel_id, first_upload_at, chat_only FROM collectors"
             " ORDER BY name")]
         cfg = [(name, last.get(name)) for name in sorted(set(config_collectors.values()))]
         have = {c.user_id for c in reg}
@@ -193,15 +231,24 @@ class PackageButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:col:get:(?P
 
 PANEL = (
     "## Set up your companion\n"
-    "The companion is a small program on your PC. While you play it sends the guild log, raids and loot to our archive,"
-    " and brings sign-ups and raid weeks from the website into the game.\n\n"
-    "Press the button. Only you see the answer: a zip with everything in it, made for you, and three steps to follow."
+    "The companion is a small program on your PC. While you play, it helps to keep our guild log complete."
+    " It is voluntary, and you miss nothing without it.\n\n"
+    "**Members:** it sends guild chat and nothing else.\n"
+    "**Officers:** it also sends the roster, raids, loot and the guild bank, and brings sign-ups and raid weeks from the"
+    " website into the game.\n\n"
+    "Press the button. Only you see the answer: a zip made for you and the steps to follow."
     " You can press it again at any time, for example for a new PC.\n\n"
-    "**Never share the zip.** It holds your personal upload link and your key for the website."
+    "**Never share the zip.** It holds your personal upload link."
 )
 
 
-def for_officers(channel, server) -> bool:
+def is_officer(inter) -> bool:
+    """The same rule as community/common.py, which this package must not import."""
+    rights = getattr(inter, "permissions", None)
+    return bool(rights and (rights.manage_roles or rights.administrator))
+
+
+def not_public(channel, server) -> bool:
     """A channel everybody can see must not hand out upload links."""
     return channel is not None and server is not None and not channel.permissions_for(server.default_role).view_channel
 
@@ -213,7 +260,8 @@ async def label_for(bot: "LedgerBot", user, name: str | None = None) -> str:
 
 
 class PanelButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:col:panel"):
-    """One button for all officers: whoever may see its channel may use it (admin, 2026-12-25)."""
+    """One button for everybody who may see its channel. Officers get the full companion, members one from which the bot
+    takes only guild chat (admin, 2026-12-30). Pressed again after a change of roles, it follows the new role."""
 
     def __init__(self):
         super().__init__(dpy.ui.Button(label="Get my companion", style=dpy.ButtonStyle.success,
@@ -227,12 +275,16 @@ class PanelButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:col:panel"):
         bot: LedgerBot = interaction.client  # type: ignore[assignment]
         await interaction.response.defer(ephemeral=True, thinking=True)
         user = interaction.user
-        if not for_officers(interaction.channel, interaction.guild):
+        if not not_public(interaction.channel, interaction.guild):
             await interaction.followup.send("This channel is open to everybody now, so I hand out nothing here.",
                                             ephemeral=True)
             return
-        if await bot._db(bot._collectors.invited, user.id) is None:
-            await bot._db(bot._collectors.invite, user.id, await label_for(bot, user), user.id, interaction.channel_id)
+        if not await bot._db(bot._collectors.invited_by_admin, user.id):
+            known = await bot._db(bot._collectors.invited, user.id)
+            name = known[0] if known else await label_for(bot, user)
+            await bot._db(bot._collectors.invite, user.id, name, user.id, interaction.channel_id,
+                          not is_officer(interaction))
+            await bot.refresh_collectors()
         text, file = await hand_out(bot, user.id)
         kw = {"file": file} if file else {}
         await interaction.followup.send(text, ephemeral=True, allowed_mentions=NO_MENTIONS, **kw)
@@ -251,7 +303,7 @@ def package_view(uid: int) -> dpy.ui.View:
 
 
 async def _webhook_url(bot: "LedgerBot", user_id: int, name: str, channel_id: int | None) -> str:
-    """The officer's upload link: their existing webhook if Discord still has it, else a new one."""
+    """This person's upload link: their existing webhook if Discord still has it, else a new one."""
     reg = bot._collectors
     current = await bot._db(reg.by_user, user_id)
     if current is not None:
@@ -270,12 +322,17 @@ async def _webhook_url(bot: "LedgerBot", user_id: int, name: str, channel_id: in
 
 
 async def hand_out(bot: "LedgerBot", user_id: int) -> tuple[str, dpy.File | None]:
-    """Make (or re-make) the invited officer's package. Returns the answer text and the zip."""
+    """Make (or re-make) somebody's package. Returns the answer text and the zip."""
     reg = bot._collectors
     inv = await bot._db(reg.invited, user_id)
     if inv is None:
         return "This invitation was withdrawn. Ask the GuildLedger admin for a new one.", None
     name, channel_id = inv
+    chat_only = await bot._db(reg.is_chat_only, user_id)
+    if chat_only and await bot._db(reg.by_user, user_id) is None \
+            and len(await bot._db(reg.chat_only_hooks)) >= MEMBER_PLACES:
+        await bot._db(reg.remove, user_id)  # no open invitation stays behind
+        return MEMBERS_FULL, None
     try:
         url = await _webhook_url(bot, user_id, name, channel_id)
     except dpy.Forbidden:
@@ -283,18 +340,38 @@ async def hand_out(bot: "LedgerBot", user_id: int) -> tuple[str, dpy.File | None
                 " Webhooks** permission in `#gl-ingest`; then press the button again."), None
     except dpy.DiscordException as e:
         log.error("collector %s: could not get the webhook: %s", name, e)
+        if getattr(e, "code", None) == TOO_MANY_WEBHOOKS:
+            await bot._db(reg.remove, user_id)
+            return (MEMBERS_FULL if chat_only else "The upload channel has no room for another link. The admin can free"
+                    " one with `/collector remove`."), None
         return "Discord refused that just now. Try the button again in a minute.", None
     try:
-        key = await bot._db(reg.new_website_key, user_id, name) if bot.cfg.website_url else ""
-        data = await bot._db(package.personal_zip, name, url, bot.cfg.website_url, key)
+        if chat_only:
+            data = await bot._db(package.member_zip, name, url)
+        else:
+            key = await bot._db(reg.new_website_key, user_id, name) if bot.cfg.website_url else ""
+            data = await bot._db(package.personal_zip, name, url, bot.cfg.website_url, key)
     except (package.PackageError, OSError) as e:
         log.error("collector package: %s", e)
         return "The package could not be built on the server (the admin finds the reason in the bot's log).", None
-    return STEPS, dpy.File(io.BytesIO(data), zip_name(name))
+    return MEMBER_STEPS if chat_only else STEPS, dpy.File(io.BytesIO(data), zip_name(name))
+
+
+async def left_server(bot: "LedgerBot", user_id: int) -> None:
+    """A member who left Discord: their upload link goes, and their place is free. Officers' links: /collector remove."""
+    if not await bot._db(bot._collectors.is_chat_only, user_id):
+        return
+    webhook_id = await bot._db(bot._collectors.remove, user_id)
+    await bot.refresh_collectors()
+    if webhook_id is not None:
+        try:
+            await (await bot.fetch_webhook(webhook_id)).delete(reason="left the server")
+        except dpy.DiscordException as e:
+            log.warning("member companion: could not delete webhook %s: %s", webhook_id, e)
 
 
 def register(bot: "LedgerBot") -> None:
-    group = app_commands.Group(name="collector", description="Admin: officers whose PCs send the guild log",
+    group = app_commands.Group(name="collector", description="Admin: whose PCs send the guild log",
                                default_permissions=dpy.Permissions(manage_guild=True), guild_only=True)
 
     def ts(t: int | None) -> str:
@@ -317,12 +394,12 @@ def register(bot: "LedgerBot") -> None:
             " later to download the package once more.",
             view=package_view(user.id), allowed_mentions=dpy.AllowedMentions(users=[user]))
 
-    @group.command(name="panel", description="Post one button for all officers: each gets their own companion package")
-    @app_commands.describe(channel="A channel only officers can see (default: this one)")
+    @group.command(name="panel", description="Post one button: officers get the full companion, members one for guild chat")
+    @app_commands.describe(channel="A channel that not everybody can see (default: this one)")
     async def panel(inter: dpy.Interaction, channel: dpy.TextChannel | None = None):
         where = channel or inter.channel
-        if not for_officers(where, inter.guild):
-            await inter.followup.send("Everybody can see that channel. Pick one that only officers can see: whoever"
+        if not not_public(where, inter.guild):
+            await inter.followup.send("Everybody can see that channel. Pick one for verified members or officers: whoever"
                                       " sees the button gets an upload link.", ephemeral=True)
             return
         try:
@@ -358,7 +435,7 @@ def register(bot: "LedgerBot") -> None:
     async def list_(inter: dpy.Interaction):
         reg, cfg, open_ = await bot._db(bot._collectors.overview, bot.cfg.collectors)
         lines = ["**Collectors set up through the bot**"]
-        lines += [f"- **{dpy.utils.escape_markdown(c.name)}** (<@{c.user_id}>): "
+        lines += [f"- **{dpy.utils.escape_markdown(c.name)}** (<@{c.user_id}>{', guild chat only' if c.chat_only else ''}): "
                   + (f"last upload {ts(c.last_upload_at)}" if c.first_upload_at else "package handed out, no upload yet")
                   for c in reg] or ["- none"]
         if cfg:

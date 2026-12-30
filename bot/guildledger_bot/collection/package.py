@@ -1,5 +1,5 @@
-"""The companion as a zip for one officer: the program and a config.toml with their name, upload link and website key.
-The bot hands it to that officer only (collectors.py). The zip that installed companions update from has no config.toml;
+"""The companion as a zip for one person: the program and a config.toml with their name, upload link and website key.
+The bot hands it to that person only (collectors.py). The zip that installed companions update from has no config.toml;
 tools/build-companion-release.py makes it.
 """
 
@@ -63,3 +63,11 @@ def personal_zip(name: str, upload_link: str, website_address: str = "", website
                                      website_address=website_address, website_key=website_key)
     config = config.replace("\n", "\r\n")  # for Notepad
     return make_zip({**program_files(folder), "config.toml": config.encode("utf-8")})
+
+
+def member_zip(name: str, upload_link: str) -> bytes:
+    """For a member: without the addon's collector role and with Amazing Hub switched off, only guild chat is sent."""
+    folder = find_companion()
+    companion = load_companion(folder)
+    config = companion.change_config(companion.EMPTY_CONFIG, your_name=name, upload_link=upload_link, send_hub_data=False)
+    return make_zip({**program_files(folder), "config.toml": config.replace("\n", "\r\n").encode("utf-8")})

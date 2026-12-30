@@ -40,6 +40,22 @@ class GuildRows:
     hub: list[tuple[str, dict[str, Any]]] = field(default_factory=list)  # (type, row), shared/schema.md 8
 
 
+def guild_chat_only(guilds: dict[str, GuildRows], known: set[str]) -> dict[str, GuildRows]:
+    """What the bot takes from a member's companion: lines of guild chat with their text. Everything else is dropped,
+    whatever the file holds, because anybody can change a file on their own PC: points, loot, link codes, the roster, and
+    also "!link" lines, which would link the character of whoever is named as the author."""
+    out = {}
+    for guild, rows in guilds.items():
+        if guild not in known:
+            continue
+        lines = [{k: r[k] for k in ("id", "t", "a", "g", "m", "fd") if k in r} | {"s": "g", "src": "live"} for r in rows.chat
+                 if r.get("s", "g") == "g" and r.get("src", "live") in ("live", "club") and isinstance(r.get("m"), str)
+                 and "!link" not in r["m"].lower()]
+        if lines:
+            out[guild] = GuildRows(chat=lines)
+    return out
+
+
 def parse_content(content: str) -> Header:
     """'gl1 <collector> <rowcount> <sha256>' (the collector name may contain spaces)."""
     parts = (content or "").strip().split()

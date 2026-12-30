@@ -1,6 +1,6 @@
 # The guild companion
 
-A small program for officers. Addons cannot use the internet, they can only save files on your PC. The companion reads
+A small program for our guild, voluntary for everybody. Addons cannot use the internet, they can only save files on your PC. The companion reads
 the files of our two addons while you play, sends what is new to our guild's Discord bot, and brings raid sign-ups from
 the guild website into the game.
 
@@ -12,6 +12,9 @@ the guild website into the game.
 | `README.md` | this text |
 
 The program makes a folder `data` for what it has to remember. There is no chat in it.
+
+**Officers and members get different versions.** This text describes the officers' version, which sends everything below.
+**A member's version sends guild chat and nothing else:** see "For members" at the end of the privacy part.
 
 ## Privacy: what is read, what is sent, and where it goes
 
@@ -37,6 +40,11 @@ The program makes a folder `data` for what it has to remember. There is no chat 
 
 To send **nothing from Amazing Hub**, write `send_hub_data = false` into `config.toml`.
 
+**For members:** you have the members' version if `send_hub_data` is `false` in your `config.toml` and `website_key` is empty.
+Nothing from Amazing Hub is sent and the website is not asked. Without the officers' setting in the game, GuildLedger saves
+only guild chat on your PC: who wrote what and when. So this is all there is to send, although the program's window names
+more. Whatever else arrived, our bot would throw it away. You need only steps 1 and 2 below: leave **Collector (officers)** off.
+
 **It talks to three places and to nowhere else:**
 
 | Where | What it gets | Why |
@@ -61,7 +69,7 @@ reach the internet.
 1. **Discord:** in the channel **companion-setup**, press **Get my companion** and download the zip. Only you can see it.
 2. **Your PC:** unzip it somewhere permanent, for example `Documents\GuildLedger`, and double-click
    `start-companion.cmd`. It asks whether it should start together with Windows: answer **y**. It finds your game by itself.
-3. **In the game:** `/amazing`, **Settings**, **Collector (officers)**, tick the box, **Reload now**. This counts for all
+3. **In the game, only officers:** `/amazing`, **Settings**, **Collector (officers)**, tick the box, **Reload now**. This counts for all
    your characters on this WoW account. With a second account, do it there once too.
 
 The window says "your upload link works", and after a `/reload` "sent to our Discord".

@@ -34,8 +34,10 @@ class Archive(ChatArchive):
         super().__init__(path)
         self.db.executescript(_DDL)
 
-    def process_upload(self, message_id: int, collector: str, content: str, data: bytes | None) -> Outcome:
-        """Check and merge one upload. `collector` comes from the webhook ID, never from the file."""
+    def process_upload(self, message_id: int, collector: str, content: str, data: bytes | None,
+                       chat_only: bool = False) -> Outcome:
+        """Check and merge one upload. `collector` and `chat_only` (a member's companion) come from the webhook ID, never
+        from the file."""
         if self.db.execute("SELECT 1 FROM uploads WHERE message_id=?", (message_id,)).fetchone():
             return Outcome("seen")
         try:
@@ -43,6 +45,8 @@ class Archive(ChatArchive):
             if data is None:
                 raise ingest.Rejected("no attachment")
             guilds = ingest.decode(data, header)
+            if chat_only:
+                guilds = ingest.guild_chat_only(guilds, {r[0] for r in self.db.execute("SELECT DISTINCT guild FROM members")})
         except ingest.Rejected as e:
             self._record(message_id, collector, 0, None, "rejected", str(e))
             return Outcome("rejected", str(e))

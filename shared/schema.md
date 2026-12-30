@@ -112,6 +112,10 @@ records:** older bots reject the unknown record type. The bot takes the collecto
 webhook-ID list, never from the file. The companion remembers a fingerprint of every row it has sent;
 a row whose content changes is uploaded again; the bot merges it by the rules above.
 
+**A member's companion:** the bot's registry marks the webhook as `chat_only`. From such an upload the bot takes only `chat` rows
+of stream `g` with text and `src` `live`, for a guild it already knows, with the keys `id t a g m fd`; `!link` lines and every
+other row are dropped (`bot/guildledger_bot/collection/ingest.py`, `guild_chat_only`). The companion's format is the same.
+
 **Test upload (0.6.0):** at its first start with a new upload link the companion sends one empty file
 (gzip of nothing, `gl1 <collector> 0 <sha256>`). It carries no rows; a bot of any version accepts it. The bot
 uses the first accepted upload of a webhook made by `/collector invite` to report "… is connected".
