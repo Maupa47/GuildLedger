@@ -347,6 +347,8 @@ def _merge_doc(db, guild, kind, r, res):
     did, rev, at, gone, rec = str(r["id"]), int(r.get("rev") or 0), int(r.get("at") or 0), int(bool(r.get("gone"))), r["rec"]
     if not isinstance(rec, dict) or not did or len(did) > 80:
         raise ValueError("bad list row")
+    if kind == "poll":                              # when the file with these votes was saved; 0 from companions before 0.16
+        rec = {**rec, "seen": int(r.get("seen") or 0)}
     old = db.execute("SELECT rev, at, gone, rec FROM hub_docs WHERE guild=? AND kind=? AND id=?", (guild, kind, did)).fetchone()
     if old:
         was = json.loads(old["rec"])
@@ -369,10 +371,10 @@ def _merge_doc(db, guild, kind, r, res):
                     if (_int(as_dict(v).get("ts")) or 0) > (_int(as_dict(new["rsvps"].get(k)).get("ts")) or -1):
                         new["rsvps"][k] = v
             else:                                   # a vote carries no time: the file that was saved last counts
-                seen, seen_before = int(r.get("seen") or 0), int(was.get("seen") or 0)
-                older, newer = (was, rec) if seen >= seen_before else (rec, was)
+                seen_before = int(was.get("seen") or 0)
+                older, newer = (was, rec) if rec["seen"] >= seen_before else (rec, was)
                 new["votes"] = {**as_dict(older.get("votes")), **as_dict(newer.get("votes"))}
-                new["seen"] = max(seen, seen_before)
+                new["seen"] = max(rec["seen"], seen_before)
                 new["closed"] = bool(was.get("closed") or rec.get("closed"))
             rec, rev, at = new, max(rev, old["rev"]), max(at, old["at"])
     text = json.dumps(rec, sort_keys=True)
