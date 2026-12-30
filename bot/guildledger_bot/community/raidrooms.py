@@ -2,7 +2,8 @@
 them, who gets in and when they go. Pure logic and the bot's own tables; the Discord side is raidrooms_ui.py, the plans
 come from raidweeks.py, the private messages are raidmessages.py.
 
-A second night with the same group shares the room of its first night. The bot remembers every channel and role it made
+A second night with the same group shares the text channel and the voice room of its first night, and the names say both
+days (admin, 2026-12-30). The bot remembers every channel and role it made
 (`raid_rooms`) and never deletes one it did not make; it also remembers whom it gave the role (`raid_access`), so a role
 an officer gave by hand stays.
 """
@@ -47,8 +48,8 @@ class Room:
     def first(self) -> Night:
         return self.nights[0]
 
-    def _day(self) -> dt.datetime:
-        return dt.datetime.fromtimestamp(self.first.start, self.tz)
+    def _days(self, form) -> list[str]:
+        return list(dict.fromkeys(form(dt.datetime.fromtimestamp(n.start, self.tz)) for n in self.nights))
 
     @property
     def label(self) -> str:
@@ -56,17 +57,18 @@ class Room:
 
     @property
     def role_name(self) -> str:
-        return f"{self.label}, {self._day():%a} {self._day().day} {self._day():%b}"
+        return f"{self.label}, " + " + ".join(self._days(lambda d: f"{d:%a} {d.day} {d:%b}"))
 
     @property
     def text_name(self) -> str:
-        """In the server's naming style; the day tells this week's raid 1 from next week's."""
-        slug = re.sub(r"[^a-z0-9]+", "-", self.label.replace("'", "").lower()).strip("-")
-        return f"⚔️〡{slug}-{self._day():%a}-{self._day().day}".lower()
+        """`⚔️〡raid3〡sat〡hyjal`, with both days for a second night. Without "-" (admin, 2026-12-30): Discord makes one of
+        every space in a text channel's name and drops invisible characters (tried 2026-12-30), but keeps the 〡."""
+        place = re.sub(r"[^a-z]", "", self.first.name.replace("'", "").lower().split()[0])
+        return "〡".join(["⚔️", f"raid{self.first.number}", *self._days(lambda d: f"{d:%a}".lower()), place])
 
     @property
     def voice_name(self) -> str:
-        return f"🔊〡{self.label}"
+        return f"🔊〡{self.label}" + (", " + " + ".join(self._days(lambda d: f"{d:%a}")) if len(self.nights) > 1 else "")
 
     @property
     def until(self) -> int:
@@ -99,7 +101,8 @@ class Room:
             if free > 0:
                 lines.append(f"{free} seat{'s' if free > 1 else ''} open")
         lines.append("\n✅ will be there, ❔ no answer yet. Answer with the buttons here, in game (Raids > This week) or on the website."
-                     f" The voice room opens an hour before the raid. This channel is deleted <t:{self.until}:R>.")
+                     f" The voice room opens an hour before the raid"
+                     f"{' and stays for both nights' if len(self.nights) > 1 else ''}. This channel is deleted <t:{self.until}:R>.")
         return _split("**Your raid**", lines)
 
 

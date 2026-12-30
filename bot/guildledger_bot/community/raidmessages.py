@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 import discord as dpy
 
 from .common import NO_MENTIONS, esc
-from .raidpost import DEFAULT_START, ROLES, parse_start, short
+from .raidpost import DEFAULT_START, ROLES, WEEK_ORIGIN, parse_start, short
 from .raidweeks import Night, Weeks, mkey, names
 
 if TYPE_CHECKING:
@@ -199,7 +199,7 @@ HEAD = "**Your raids, week of <t:{0}:D>**"
 
 
 async def render(bot: "LedgerBot", m: Mine) -> tuple[str, dpy.ui.View | None]:
-    head = HEAD.format(min(n.start for n, _ in m.seats))
+    head = HEAD.format(WEEK_ORIGIN + m.week * 604800 + 43200)
     ask = await bot._db(bot._weeks.can_answer)
     return (m.text(head, await links_of(bot)),
             answer_view([n for n, _ in m.seats], bot._weeks.now(), stop=True) if ask else None)
