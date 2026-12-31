@@ -7,7 +7,7 @@ and the loot council vote run in a raid.
 **Files, in load order**: the original hub's `WishlistSystem.lua`, `SoftResSystem.lua`, `LootTracker.lua`,
 `LootRule.lua`, `LootMaster.lua`, `LootCouncil.lua`, `Points.lua`, `LootEquity.lua`, `LootWindow.lua`,
 `PointsPanel.lua`, `UI/LootCouncil.lua`; ours `WishImport.lua`, `LootPack.lua`, `LootScreens.lua`, `LootBids.lua`, `LootLead.lua`, `LootAlts.lua`, `PointsSync.lua`, `PracticeRoll.lua` (the tutorial's pretend roll:
-`LootMaster` calls `ask.practice` instead of sending an answer, `Features/Tour/`), `RaidDrops.lua`.
+`LootMaster` calls `ask.practice` instead of sending an answer, `Features/Tour/`), `RaidDrops.lua`, `LootReserves.lua`, `GuestReserves.lua`, `HandOver.lua`, `LootDesk.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): the hub's loot functions (`Core.lua`, `LootRule.lua`,
 `LootMaster.lua`, `Points.lua`, `SoftResSystem.lua`, `WishlistSystem.lua`, `CoreManager.lua`, `LootWindow.lua`,
@@ -22,7 +22,7 @@ the raid organisation's digest (`Org.DigestParts`, `Org.DigestChecks`, `Org.Answ
 `PointsSync.SendRows`. Tests: `hub_loot_hooks.lua` (on the whole hub).
 
 **Saved data** (in `AmazingHubDB`, per guild unless said): `lootHistory`, `lootMaster`, `points`, `lootPrios`,
-`guildWishlists`, `wishlists`, `softRes` (with `softRes.distributed`), `raidDrops`. Settings: `packLoot`, `lootRuleAt`,
+`guildWishlists`, `wishlists`, `softRes` (with `softRes.distributed`), `raidDrops`, `guestReserves`, `handOver`. Settings: `packLoot`, `lootRuleAt`,
 `rollDuration`.
 
 **Messages**: hub sync domains `points`, `guildcfg` (the rule); comm types `LP`, `WL`. The eleven hidden loot models
@@ -62,6 +62,12 @@ stay in the code (decision 5 of 2026-12-01).
   press of somebody who reserved the item is a `/roll 1-100`; the master looter's addon then starts the time again (`JOIN`), takes only
   rolls of those who reserved it, and the highest wins for `LP.OsPrice()`, main and off spec alike (`softRes` first in `LP.Rule().order`).
   Who counts is settled at the announce (`LV.Names`: set before `LV.Lock()`, in the raid, not won since). The old `SoftResSystem.lua` stays off.
+- Guests' reserves (admin, 2026-12-31; `GuestReserves.lua`): the master looter pastes a softres.it export ("Gargul" string or CSV,
+  `SoftRes:Read`); it counts for players outside the guild only, through `LV.Names`, two a raid (`R.Cap`), until 12 hours after the raid's
+  start (without one: 48 hours). It stays on that PC. Names: without capitals, the surname may be missing when only one in the raid fits;
+  `GR.Assign` for the rest. The raid's chat tells those guests to `/roll`, by the click on Open Roll. Gargul's code is not ours to use.
+- Still to hand over (admin, 2026-12-31; `HandOver.lua`): `LootMaster.pendingTrades` is the saved `db.handOver` (24 hours); the time left
+  is the item's tooltip line (`Compat.TradeTimeLeft`; not measured on Forever, else "given ... ago"). `LootDesk.lua` is the window of both.
 - A raid loot leader (admin, 2026-12-28; `LootLead.lua`): `LootLead.Keeper()` = an officer or a member an officer named for a time. It opens
   the loot table, the charge, the undo, the bosses and the raid's end; every other gate stays `IsOfficer`. `LootLead.Admit` checks what
   others send; `Tell`/`TellAgain` keep the entries until an officer's hub has them.
@@ -92,4 +98,4 @@ stay in the code (decision 5 of 2026-12-01).
 - Shift + left click on an item in the roll popup and the loot table links it (`HandleModifiedItemClick`).
 
 **Checks**: Open: round TB in `docs/dev/checks/raids.md`. Passed (2026-12-24): `docs/dev/archive/checks-done-2026.md` (ND; L1, L2, L3, L5, PS, LR; the raid evening L6). Open: L5-8 and RE-20 in Discord (`docs/dev/OPEN.md` section 3).
-`SMOKE_TEST.md` steps 13 and 14. Tests: `addon/tests/test_hub_loot.py` (with `hub_loot_live.lua`), `test_hub_points_sync.py`.
+`SMOKE_TEST.md` steps 13 and 14. Tests: `addon/tests/test_hub_loot.py` (with `hub_loot_live.lua`), `test_hub_loot_desk.py`, `test_hub_points_sync.py`.

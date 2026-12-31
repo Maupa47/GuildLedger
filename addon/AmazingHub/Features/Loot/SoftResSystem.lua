@@ -53,59 +53,92 @@ function SoftRes:Initialize()
 end
 
 ----------------------------------------------------------------------
--- Import: auto-detect format (Gargul base64 or CSV) and load
+-- Read: a softres.it export (Gargul's string or the CSV; the format is found out) as
+-- { [itemId] = { { name, class, note, plusOnes, hard? }, ... } }, "gargul" or "csv", and its metadata.
+-- Nil and the reason when it cannot be read. Nothing is saved: Features/Loot/GuestReserves.lua keeps its own.
 ----------------------------------------------------------------------
-function SoftRes:Import(raw)
-    if not raw or raw == "" then
-        AmazingHub:Print(L["SoftRes: no data to import."])
-        return false
-    end
-    raw = raw:gsub("^%s+", ""):gsub("%s+$", "")
-
+function SoftRes:Read(raw)
+    raw = (raw or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    if raw == "" then return nil, L["SoftRes: no data to import."] end
     -- CSV detection: header row or first field is a plain number followed by comma
     if raw:match("^ItemId,") or raw:match("^%d+,[^|]") then
-        return self:ImportCSV(raw)
+        return self:ReadCSV(raw), "csv"
     end
+    local columns = self:Columns(raw)
+    if columns then return columns, "csv" end
+    return self:ReadGargul(raw)
+end
 
-    return self:ImportGargul(raw)
+-- A CSV whose first line names its columns, in any order ("Item,ItemId,From,Name,..."); nil when it is none.
+local function cells(line)
+    local out, at = {}, 1
+    while at <= #line + 1 do
+        local quoted, past = line:match('^"(.-)"(),', at)
+        if not quoted then quoted, past = line:match('^"(.-)"()$', at) end
+        if quoted then
+            out[#out + 1], at = quoted, past + 1
+        else
+            local comma = line:find(",", at, true) or #line + 1
+            out[#out + 1], at = line:sub(at, comma - 1), comma + 1
+        end
+    end
+    return out
+end
+function SoftRes:Columns(raw)
+    local at, items
+    for line in raw:gmatch("[^\r\n]+") do
+        local row = cells(line)
+        if not at then
+            at, items = {}, {}
+            for i, head in ipairs(row) do at[(head:lower():gsub("[^a-z]", ""))] = i end
+            if not (at.itemid and at.name) then return nil end
+        else
+            local item, name = tonumber(row[at.itemid]), row[at.name]
+            if item and name and name ~= "" then
+                items[item] = items[item] or {}
+                table.insert(items[item], { name = name, class = row[at.class or 0] or "", note = "", plusOnes = 0 })
+            end
+        end
+    end
+    return items
+end
+
+function SoftRes:Import(raw)
+    local items, source, meta = self:Read(raw)
+    if not items then
+        AmazingHub:Print(source)
+        return false
+    end
+    return self:LoadItems(items, source, meta)
 end
 
 ----------------------------------------------------------------------
 -- Gargul export: base64 → zlib decompress → JSON
 ----------------------------------------------------------------------
-function SoftRes:ImportGargul(raw)
+function SoftRes:ReadGargul(raw)
     local compressed = Base64Decode(raw)
-    if not compressed or #compressed == 0 then
-        AmazingHub:Print(L["SoftRes: could not base64-decode import string."])
-        return false
-    end
+    if not compressed or #compressed == 0 then return nil, L["SoftRes: could not base64-decode import string."] end
 
     local LibDeflate = LibStub and LibStub("LibDeflate", true)
-    if not LibDeflate then
-        AmazingHub:Print(L["SoftRes: LibDeflate not available."])
-        return false
-    end
+    if not LibDeflate then return nil, L["SoftRes: LibDeflate not available."] end
 
-    local jsonStr = LibDeflate:DecompressZlib(compressed)
-    if not jsonStr then
-        AmazingHub:Print(L["SoftRes: decompression failed. Make sure you copied the full Gargul export."])
-        return false
+    local read, jsonStr = pcall(LibDeflate.DecompressZlib, LibDeflate, compressed)
+    if not read or not jsonStr then
+        return nil, L["SoftRes: decompression failed. Make sure you copied the full Gargul export."]
     end
 
     local ok, data = pcall(JsonDecode, jsonStr)
     if not ok or type(data) ~= "table" then
-        AmazingHub:Print(L["SoftRes: failed to parse JSON. The import string may be corrupted."])
-        return false
+        return nil, L["SoftRes: failed to parse JSON. The import string may be corrupted."]
     end
-
-    return self:LoadFromParsed(data, "gargul")
+    return self:ItemsOf(data), "gargul", type(data.metadata) == "table" and data.metadata or nil
 end
 
 ----------------------------------------------------------------------
 -- Legacy CSV: ItemId,Name,Class,Note,Plus
 -- Also accepts a simpler two-column format: ItemId,Name
 ----------------------------------------------------------------------
-function SoftRes:ImportCSV(raw)
+function SoftRes:ReadCSV(raw)
     local items = {}
     local first = true
     for line in (raw .. "\n"):gmatch("([^\r\n]*)\r?\n") do
@@ -129,16 +162,16 @@ function SoftRes:ImportCSV(raw)
             end
         end
     end
-    return self:LoadItems(items, "csv", nil)
+    return items
 end
 
 ----------------------------------------------------------------------
 -- Parse the decoded Gargul JSON structure
 ----------------------------------------------------------------------
-function SoftRes:LoadFromParsed(data, source)
+function SoftRes:ItemsOf(data)
     local items = {}
 
-    -- softreserves: each entry has a player name and a list of item IDs
+    -- softreserves: each entry has a player name and a list of items: plain IDs, or { id = ... }
     if type(data.softreserves) == "table" then
         for _, sr in ipairs(data.softreserves) do
             local name  = sr.name  or sr.Name  or ""
@@ -148,7 +181,7 @@ function SoftRes:LoadFromParsed(data, source)
             local list  = sr.Items or sr.items or {}
             if name ~= "" and type(list) == "table" then
                 for _, rawId in ipairs(list) do
-                    local itemId = tonumber(rawId)
+                    local itemId = tonumber(type(rawId) == "table" and (rawId.id or rawId.Id) or rawId)
                     if itemId then
                         items[itemId] = items[itemId] or {}
                         table.insert(items[itemId], {
@@ -181,7 +214,7 @@ function SoftRes:LoadFromParsed(data, source)
         end
     end
 
-    return self:LoadItems(items, source, data.metadata)
+    return items
 end
 
 ----------------------------------------------------------------------

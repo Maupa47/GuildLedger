@@ -30,6 +30,8 @@ bot then holds chat 60 s before posting.
 00. **Instant link with a matching key** (admin's go 2026-12-29): built for 0.16.0 (addon, companion, bot, one text on the
    website). Left: the release (bot before companion), then round IK (`docs/dev/checks/discord.md`).
 01. **The companion as one file** (admin's go 2026-12-29): built, goes out with 0.16.0 (bot before the tag). Then round CF (`docs/dev/checks/collection.md`).
+02. **Guests' reserves from softres.it, the hand-over list, the tooltip's "Reserved by"** (admin's go 2026-12-31): built, not released. Round GS
+   (`docs/dev/checks/loot.md`); no real Forever export was seen yet.
 0. **0.15.0: link codes without an officer online** (admin, 2026-12-25): released 2026-12-25 (bot, companion,
    CurseForge); the linking week runs since that morning. Left: round LK
    (`docs/dev/checks/discord.md`). Then **the Discord rework** (admin's go 2026-12-25): the linking week is built (`/setup week`, look-only website) and
