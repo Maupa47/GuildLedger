@@ -69,6 +69,8 @@ function LV.Names(lm, item)
         for _, g in ipairs(given[item] or {}) do had = had or (same(g.name, w.name) and g.at >= w.at) end
         if name and not had then out[#out + 1] = name end
     end
+    local GR = AmazingHub.GuestReserves   -- players outside the guild, from softres.it (admin, 2026-12-31)
+    for _, name in ipairs(GR and GR.Names(lm, item) or {}) do out[#out + 1] = name end
     return out
 end
 
@@ -109,6 +111,7 @@ function LV.Tell(lm)
         line = line and (line .. "," .. n) or n
     end
     lm:SafeSendAddon(LM.PREFIX, head .. line, "RAID")
+    if AmazingHub.GuestReserves then AmazingHub.GuestReserves.Say(lm, loot) end
 end
 
 -- The first roll of somebody who reserved the item: from here on only they can get it, and the time starts again.
@@ -221,11 +224,13 @@ LV.NOTE = "Reserved on the wishlist: two items a raid. The highest roll wins and
 function LV.Awarded(name, item)
     if not item then return end
     LV.Given(name, item)
+    if AmazingHub.GuestReserves then AmazingHub.GuestReserves.Won(name, item, true) end
     if isMe(name) and R and R.Won then R.Won(item) end
 end
 function LV.TakenBack(name, item)
     if not item then return end
     LV.NotGiven(name, item)
+    if AmazingHub.GuestReserves then AmazingHub.GuestReserves.Won(name, item, nil) end
     if isMe(name) and R and R.Undone then R.Undone(item) end
 end
 
