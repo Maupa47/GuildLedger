@@ -248,6 +248,11 @@ function AmazingHub:CreateOrgNight(frame)
     local raidPage = newPage("raid", "Raid", 1)
     local lootPage = AmazingHub.NightLoot and newPage("loot", "Loot", 2)
     if lootPage then pages.loot.refresh = AmazingHub.NightLoot.Build(lootPage) end
+    if AmazingHub.RaidLead then   -- the small window for the raid itself (Features/RaidLead)
+        local b = UI:CreateButton(frame, "Raid lead window", 140, 22)
+        b:SetPoint("TOPLEFT", 216, -UI.GAP)
+        b:SetScript("OnClick", function() AmazingHub.RaidLead.Window.Toggle() end)
+    end
 
     local scroll, content = UI:CreateScrollFrame(raidPage, "AmazingHubOrgNightScroll")
     scroll:SetPoint("TOPLEFT", 0, 0)

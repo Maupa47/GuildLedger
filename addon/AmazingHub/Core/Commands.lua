@@ -55,6 +55,7 @@ local function printHelp()
     if AmazingHub.ConsumableChecker then  -- Anniversary and retail, not Forever (ADR-0014, issue #187)
         helpLine("/amazing cons",      L["Check raid consumables"])
     end
+    if AmazingHub.RaidLead then helpLine("/amazing lead", "Raid lead window: marks, buffs, ready check") end
     helpLine("/amazing specs",         L["Scan group talent specs"])
     helpLine("/amazing export <what>", AmazingHub.LootTracker and L["Export roster, attendance or loot"]
         or L["Export roster or attendance"])   -- the loot history is on retail too since issue #183
@@ -532,6 +533,8 @@ local function handleCommand(msg)
         else
             AmazingHub:ShowImportPopup()
         end
+    elseif msg == "lead" then
+        if AmazingHub.RaidLead then AmazingHub.RaidLead.Window.Toggle() end
     elseif msg == "raid start" then
         -- /amazing raid start — one step of the Iniciar raide button, as its click (issue #400): typed, it is a key
         -- press, which WoW: Forever lets an invite out of. On the raid near now (ButtonRaid: the site's, or one pasted

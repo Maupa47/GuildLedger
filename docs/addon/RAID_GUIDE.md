@@ -44,6 +44,10 @@ bosses pay points only when the leader is an officer, and only an officer's loot
 4. **Raids > Raid night**: press **Start raid** (or **Invite**). Each click does one step: invite, make
    a raid, invite the rest, arrange the groups. The lines below say who is missing.
 5. Set the game's loot method to **Master Looter**.
+6. **Raid lead window** (same page, or `/amazing lead`): a small window that stays where you drag it. It shows who lacks
+   buffs, blessings, flask or elixirs and food; **Tell** posts one line in raid chat, with the names. Also there: marks
+   for your target, ready check, pull countdown, invites, **Make them assistants** and the loot table. Raid leads who
+   are no officers open it with `/amazing lead`. In a fight the game hides buffs, and the window cannot be closed or moved.
 
 ### After a boss
 
