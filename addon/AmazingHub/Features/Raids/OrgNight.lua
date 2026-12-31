@@ -334,8 +334,8 @@ function AmazingHub:CreateOrgNight(frame)
         end
         if LL then
             y = y + line("Raid loot leader", LEFT, y, 740, GOLD, 13) + 2
-            y = y + line("For a raid without an officer: opens the loot table for one member, charges the points and pays the bosses. "
-                .. "Name them while both of you are online.", LEFT, y, 740, GREY, 11) + 4
+            y = y + line("The lead of a published raid and everybody with the rank " .. LL.RankName() .. " can be loot master without this. "
+                .. "Here you name somebody else, while both of you are online.", LEFT, y, 540, GREY, 11) + 4
             for _, l in ipairs(LL.Now()) do
                 line(l.name .. ", until " .. LL.UntilText(l.t), LEFT + 12, y + 4, 300)
                 button("Take back", LEFT + 320, y, 100, function() name(l.key) end)

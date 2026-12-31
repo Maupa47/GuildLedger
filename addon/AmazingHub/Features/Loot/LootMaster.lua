@@ -2532,7 +2532,7 @@ function LootMaster:AwardLootNow(playerName, silent, free)
     -- got it (issue #336).
     if AmazingHub.LootTracker then
         local itemName = AmazingHub.Compat.GetItemInfo(itemLink)
-        AmazingHub.LootTracker:RecordMLAward({
+        local entry = {
             why        = self:AwardWhy(playerName, rule, free),
             rolls      = self:OwnRollsFor(itemLink),   -- every answer and roll (admin, 2026-12-15)
             itemLink   = itemLink,
@@ -2545,7 +2545,10 @@ function LootMaster:AwardLootNow(playerName, silent, free)
             raid       = raidName,
             instanceID = instanceID,
             fromML     = true,
-        })
+        }
+        AmazingHub.LootTracker:RecordMLAward(entry)
+        -- Amazing Hub: the officers who are not in the raid hear a loot leader's award too (Features/Loot/LootLead.lua)
+        if AmazingHub.LootLead then award.aw = AmazingHub.LootLead.Awarded(entry, itemId) end
     end
 
     -- DKP: charge the winner when the guild runs the points system and a
@@ -2809,6 +2812,7 @@ function LootMaster:UndoLastAward()
     end
     award.undone = true
     forgetAward(award.player, award.itemId, award.timestamp)
+    if AmazingHub.LootLead then AmazingHub.LootLead.TakenBack(award.aw) end   -- Amazing Hub
     if AmazingHub.LootReserves then AmazingHub.LootReserves.TakenBack(award.player, award.itemId) end   -- Amazing Hub
     -- Into the accounts of the core the award was made in (issue #338), whatever core is the raid's now.
     local function giveBack()

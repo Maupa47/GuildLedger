@@ -162,7 +162,7 @@ local NIGHT = { id = "night", steps = {
 -- What came on 2026-12-28, for officers who read the two walks above before.
 local FRESH = { id = "fresh", steps = {
     officerStep("extend", "draft", "1. A second night", "Extend, on a raid: the same group on one more day. The day that suits most stands first."),
-    officerStep("leader", "night", "2. No officer there?", "Name a raid loot leader. They can open the loot table for that raid, nothing else."),
+    officerStep("leader", "night", "2. No officer there?", "The raid's lead and your Veterans can hand out the loot. For anybody else, name a raid loot leader here."),
     { id = "unusual", title = "3. Unusual sign-ups", text = "Who often says no, stopped signing up or does not answer. Each got a friendly line already.",
         needs = "management", tab = "management", sub = "data", skip = function() return not officer() end,
         target = function(w) return w.tabPanels and w.tabPanels.management end,
