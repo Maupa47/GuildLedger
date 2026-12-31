@@ -263,7 +263,7 @@ Templates inherited:
 
 - `CommunitiesFrame`: 3 place(s): AmazingHub/Core/Core.lua:648, AmazingHub/Core/Core.lua:664, AmazingHub/Core/Core.lua:757
 - `DEFAULT_CHAT_FRAME`: 2 place(s): AmazingHub/Core/Core.lua:822, AmazingHub/Features/Pack/WhisperBox.lua:69
-- `GameTooltip`: 234 place(s): AmazingHub/Core/Core.lua:736, AmazingHub/Core/Core.lua:737, AmazingHub/Core/Core.lua:738, AmazingHub/Core/Core.lua:740, AmazingHub/Core/Probe.lua:267, AmazingHub/Features/Leadership/BanList.lua:603, AmazingHub/Features/Loot/WishlistSystem.lua:558, AmazingHub/Features/Loot/SoftResSystem.lua:386 …
+- `GameTooltip`: 234 place(s): AmazingHub/Core/Core.lua:736, AmazingHub/Core/Core.lua:737, AmazingHub/Core/Core.lua:738, AmazingHub/Core/Core.lua:740, AmazingHub/Core/Probe.lua:267, AmazingHub/Features/Leadership/BanList.lua:603, AmazingHub/Features/Loot/WishlistSystem.lua:558, AmazingHub/Features/Loot/SoftResSystem.lua:388 …
 - `GuildBankFrame`: 2 place(s): AmazingHub/Features/Bank/GuildBankPanel.lua:1469, AmazingHub/Features/Bank/GuildBankPanel.lua:1590
 - `GuildFrame`: 3 place(s): AmazingHub/Core/Core.lua:647, AmazingHub/Core/Core.lua:663, AmazingHub/Core/Core.lua:754
 - `HideUIPanel`: 2 place(s): AmazingHub/Core/Core.lua:663, AmazingHub/Core/Core.lua:664
@@ -342,16 +342,16 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Core/Style.lua:497 (frame script)
 - AmazingHub/Core/Style.lua:498 (frame script)
 - AmazingHub/Core/Style.lua:499 (frame script)
-- AmazingHub/Core/Utils.lua:1037 (hook body)
-- AmazingHub/Core/Utils.lua:1114 (frame script)
-- AmazingHub/Core/Utils.lua:1115 (frame script)
-- AmazingHub/Core/Utils.lua:1164 (frame script)
-- AmazingHub/Core/Utils.lua:1167 (frame script)
-- AmazingHub/Core/Utils.lua:1170 (frame script)
-- AmazingHub/Core/Utils.lua:1179 (frame script)
+- AmazingHub/Core/Utils.lua:1058 (hook body)
+- AmazingHub/Core/Utils.lua:1135 (frame script)
+- AmazingHub/Core/Utils.lua:1136 (frame script)
 - AmazingHub/Core/Utils.lua:1185 (frame script)
-- AmazingHub/Core/Utils.lua:1214 (frame script)
-- AmazingHub/Core/Utils.lua:1220 (frame script)
+- AmazingHub/Core/Utils.lua:1188 (frame script)
+- AmazingHub/Core/Utils.lua:1191 (frame script)
+- AmazingHub/Core/Utils.lua:1200 (frame script)
+- AmazingHub/Core/Utils.lua:1206 (frame script)
+- AmazingHub/Core/Utils.lua:1235 (frame script)
+- AmazingHub/Core/Utils.lua:1241 (frame script)
 - AmazingHub/Core/Commands.lua:887 (slash)
 - AmazingHub/Core/Probe.lua:340 (event script)
 - AmazingHub/Core/Probe.lua:417 (event script)

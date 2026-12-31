@@ -37,6 +37,9 @@ end
 local ok, v = within('{"a":[1,{"b":"x\\"y","n":null}],"c":true,"d":false,"e":-2.5,"f":"é"}')
 check(ok and v.a[1] == 1 and v.a[2].b == 'x"y' and v.a[2].n == nil and v.c == true and v.d == false and v.e == -2.5
   and v.f == "é", "objects, lists, strings with escapes, numbers, booleans and null, as always")
+ok, v = within([[ ["\u00d6ra","\u006e","\u20AC","\ud83d\ude00","\uzz","a\u00e9"] ]])
+check(ok and v[1] == "Öra" and v[2] == "n" and v[3] == "€" and v[4] == "😀" and v[5] == "uzz" and v[6] == "aé",
+  "characters written by their number, as softres.it writes names")
 ok, v = within(" [ ] ")
 check(ok and type(v) == "table" and #v == 0, "an empty list")
 ok, v = within("{}")

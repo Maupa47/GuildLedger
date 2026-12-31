@@ -69,7 +69,8 @@ function SoftRes.Read(raw)
     return SoftRes.ReadGargul(raw)
 end
 
--- A CSV whose first line names its columns, in any order ("Item,ItemId,From,Name,..."); nil when it is none.
+-- A CSV whose first line names its columns, in any order ("Item Name,Item ID,From,Raider Name,..." on the Forever site, "Item,ItemId,From,Name,..."
+-- before); nil when it is none.
 local function cells(line)
     local out, at = {}, 1
     while at <= #line + 1 do
@@ -91,6 +92,7 @@ function SoftRes.Columns(raw)
         if not at then
             at, items = {}, {}
             for i, head in ipairs(row) do at[(head:lower():gsub("[^a-z]", ""))] = i end
+            at.name, at.class = at.name or at.raidername, at.class or at.raiderclass
             if not (at.itemid and at.name) then return nil end
         else
             local item, name = tonumber(row[at.itemid]), row[at.name]

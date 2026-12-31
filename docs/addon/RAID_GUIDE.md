@@ -61,7 +61,9 @@ bosses pay points only when the leader is an officer, and only an officer's loot
 
 An item in your bags: Alt + click it to start its roll.
 
-**Guests who want to reserve** (from 6 January): a guest with the addon wishes and reserves in **Raids > Wishlists** or **Loot > Wishlists**, like members; the raid's addons hear it in the group. For guests without the addon: make the raid on softres.it (WoW Forever, 2 soft-reserves) and send guests the link. Before the
+**Guests who want to reserve** (from 6 January): a guest with the addon wishes and reserves in **Raids > Wishlists** or **Loot > Wishlists**, like members; the raid's addons hear it in the group.
+For guests without the addon: make the raid on softres.it (WoW Forever, 2 soft-reserves, the raid's date in its settings) and send guests the link.
+Its **User Protection** is on by itself: guests must then log in there; switch it off to let them reserve without an account. Before the
 raid the master looter copies the export for Gargul there and pastes it under **Raids > Raid night > Loot > Hand over > Import** (or `/amazing softres`, for a loot master who is no officer). Names it
 did not find in the raid get a list **This is ...** to pick from. Members keep reserving on their wishlist.
 
