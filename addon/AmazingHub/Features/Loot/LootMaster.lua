@@ -306,7 +306,7 @@ function LootMaster:Initialize()
     if lmdb.lootThreshold    == nil then lmdb.lootThreshold    = 3    end
 
     self:LoadCfg()
-    self.pendingTrades      = {}
+    self.pendingTrades      = AmazingHub.HandOver and AmazingHub.HandOver.Load() or {}   -- Amazing Hub: kept over a /reload (HandOver.lua)
 
     -- /roll lines are read through the localized RANDOM_ROLL_RESULT ("%s rolls %d (%d-%d)." in
     -- English), by AmazingHub:MatchFormat: a language that numbers its arguments ("%1$s ... %2$d")
@@ -2871,6 +2871,7 @@ function LootMaster:QueueForTrade(playerName, itemLink, itemId)
         link = itemLink,
         itemId = itemId,
         timestamp = GetServerTime(),
+        by = AmazingHub.Compat.PlayerName(),   -- Amazing Hub: the character whose bags it is in (HandOver.lua)
     })
     AmazingHub:Print(string.format(L["|cffFFFF00Trade queued:|r %s for %s. Open trade with them."], itemLink, playerName))
 end

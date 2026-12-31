@@ -52,10 +52,6 @@ local function makeRow(parent)
         if not (self.item or self.open) then return end
         self:SetBackdropColor(C.rowHover.r, C.rowHover.g, C.rowHover.b, C.rowHover.a or 1)
         if self.item then K.Tooltip(self, self.item) end
-        if self.item and self.who and #self.who.held > 0 then
-            GameTooltip:AddLine("Reserved by " .. namesOf(self.who.held), C.gold.r, C.gold.g, C.gold.b, true)
-            GameTooltip:Show()
-        end
     end)
     b:SetScript("OnLeave", function(self)
         self:SetBackdropColor(self.back.r, self.back.g, self.back.b, self.back.a or 1)

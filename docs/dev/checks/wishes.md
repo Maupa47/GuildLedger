@@ -37,7 +37,7 @@ you is online, or skip them.
 | WR-3 | **All slots** again, press **Can wear** | Only what your class can wear or use, left and right. Tell us any item that is wrongly there or missing |
 | WR-4 | Press **My class** | Only items somebody of your class wishes for; the numbers count that class only |
 | WR-5 | Click **Raiders**, then a player of another class | Both buttons are now for that player's class (the line beside them names it), the second says **Same class** |
-| WR-6 | Switch both off. Look at an item B reserved, point at it | "1 reserved" beside it; the tooltip says "Reserved by B" |
+| WR-6 | Switch both off. Look at an item B reserved, point at it | "1 reserved" beside it; the tooltip says "Reserved by: B"; pointing at the number shows the names too |
 | WR-7 | Log in with a character C of a third account that never had the pack (or whose list is empty), while only a member with the pack is online | After about two minutes C sees the lists under **Raiders** |
 | WR-8 | Stay online while somebody changes a list on the website and an officer's companion brings it in | At the latest after about 20 minutes everybody online has it |
 | WR-9 | Add wishes until more than 30 | No stop before 60 |

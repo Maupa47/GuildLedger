@@ -50,6 +50,7 @@ function N.DropLine(r)
 end
 
 local BUTTONS = {
+    { "Hand over", function() if AmazingHub.LootDesk then AmazingHub.LootDesk.Show() end end },   -- and guests' reserves (admin, 2026-12-31)
     { "Loot table", function() if AmazingHub.LootMaster and AmazingHub.LootMaster.ShowRollFrame then AmazingHub.LootMaster:ShowRollFrame() end end },
     { "Points", function() UI:OpenWindow("loot", "accounts") end },
     { "Loot rules", function() UI:OpenWindow("loot", "rule") end },
@@ -103,7 +104,7 @@ function N.Build(frame)
         if room < 200 then room = 740 end
         local y = 0
         local LM = AmazingHub.LootMaster
-        text((LM and LM.IsMasterLooter and LM:IsMasterLooter()) and "You hand out the loot: the loot table opens when you loot a boss."
+        text((LM and LM.IsMasterLooter and LM:IsMasterLooter()) and "You hand out the loot: the loot table opens when you loot a boss. Alt + click an item in your bags to start its roll."
             or "You are not the master looter.", 4, y, room - 8, grey, 11)
         y = y + 20
         local perRow = math.max(1, math.floor((room - 4) / 110))
