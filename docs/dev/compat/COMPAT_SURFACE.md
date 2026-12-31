@@ -10,14 +10,14 @@ The exact global reads and writes come from the compiled code (`test_compat.py`)
 ### GuildLedger
 
 - Interface: `16001`
-- Version: `0.15.0`
+- Version: `0.16.0`
 - SavedVariables: `GuildLedgerDB`
 - files loaded: 14 (0 XML)
 
 ### AmazingHub
 
 - Interface: `16001`
-- Version: `0.15.0`
+- Version: `0.16.0`
 - SavedVariables: `AmazingHubDB`
 - OptionalDeps: `GuildLedger, AmazingHubDev`
 - files loaded: 222 (0 XML)
