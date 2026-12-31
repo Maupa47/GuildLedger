@@ -9,11 +9,11 @@ Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OP
 | | Where | State |
 |---|---|---|
 | **Part 1: addon pack** | | |
-| Players | CurseForge "Amazing Forever Guild Pack" | 0.15.0 (seen there 2026-12-25) |
-| Code | `main` on GitHub `Maupa47/GuildLedger` (public); CI runs every test on push | 0.15.0 (PR #46 merged 2026-12-25); tag `pre-cleanup` marks 0.9.6 |
+| Players | CurseForge "Amazing Forever Guild Pack" | 0.16.0 (seen there 2026-12-31, uploaded 2026-12-30) |
+| Code | `main` on GitHub `Maupa47/GuildLedger` (public); CI runs every test on push | 0.16.0; tag `pre-cleanup` marks 0.9.6 |
 | **Part 2: collection system** | | |
-| Bot | the VPS (`<server>` = `[deploy] ssh` in `bot\config.toml`), systemd `guildledger-bot` | 0.15.0 (`main` with PR #46, deployed 2026-12-25) |
-| Companion release | GitHub release (officers' companions update from it) | `v0.15.0` (2026-12-25) |
+| Bot | the VPS (`<server>` = `[deploy] ssh` in `bot\config.toml`), systemd `guildledger-bot` | 0.16.0 (`main` e2e9d19, deployed 2026-12-30) |
+| Companion release | GitHub release (officers' companions update from it) | `v0.16.0` (2026-12-30) |
 | Collectors | the admin; two officers to add | officers: the button in companion-setup (`/collector panel`) |
 | Backups | VPS, daily 04:30, 14 days | restore check passed 2026-11-12 |
 | Monitoring | `#gl-ops` | **off**: `[ops] webhook` empty (docs/collection/ADMIN.md section 5) |
@@ -27,10 +27,13 @@ bot then holds chat 60 s before posting.
 
 ## Next steps (in order)
 
-00. **Instant link with a matching key** (admin's go 2026-12-29): built for 0.16.0 (addon, companion, bot, one text on the
+0. **0.16.0 is released** (2026-12-30: bot, website, companion, then the pack on CurseForge). The admin tested "the most important
+   things"; everything "built, not released" below up to PR 72 is in it, its rounds stay open. Around 6 January: the website's loot guide.
+
+0a. **Instant link with a matching key** (admin's go 2026-12-29): built for 0.16.0 (addon, companion, bot, one text on the
    website). Left: the release (bot before companion), then round IK (`docs/dev/checks/discord.md`).
-01. **The companion as one file** (admin's go 2026-12-29): built, goes out with 0.16.0 (bot before the tag). Then round CF (`docs/dev/checks/collection.md`).
-0. **0.15.0: link codes without an officer online** (admin, 2026-12-25): released 2026-12-25 (bot, companion,
+0b2. **The companion as one file** (admin's go 2026-12-29): merged 2026-12-30 (companion and bot 0.16.0). Left: round CF (`docs/dev/checks/collection.md`).
+0b. **0.15.0: link codes without an officer online** (admin, 2026-12-25): released 2026-12-25 (bot, companion,
    CurseForge); the linking week runs since that morning. Left: round LK
    (`docs/dev/checks/discord.md`). Then **the Discord rework** (admin's go 2026-12-25): the linking week is built (`/setup week`, look-only website) and
    deployed (admin, said 2026-12-25). Round LW (`docs/dev/checks/discord.md`): LW-3 and LW-4 are open. The
@@ -53,11 +56,11 @@ bot then holds chat 60 s before posting.
    (new companion). Then round WL (`docs/dev/checks/wishes.md`). **Soft reserves** (2026-12-29, built, not released): two wishes a raid; the first of them who
    presses starts a roll among those who reserved the item, for the off-spec price; from 6 January 2027, with an officers' switch (round SR, `wishes.md`). A new game build is looked for daily (workflow `catalog-check`).
 
-0b. **The new tutorial** (admin, 2026-12-26), built, not released: the Start here list, the practice roll, the "?" on
+0c. **The new tutorial** (admin, 2026-12-26), built, not released: the Start here list, the practice roll, the "?" on
    every page instead of the tour. Left: round ST (`docs/dev/checks/tour.md`),
    three members try it before the release.
 
-1. **Officers:** update the pack to 0.15.0 (why: OPEN.md sections 11 to 13); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
+1. **Officers:** update the pack to 0.16.0 (why: OPEN.md sections 11 to 13); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
 2. **The addon's in-game checks all passed** (admin, 2026-12-24: tested over several days, everything worked); the
    rounds are in `docs/dev/archive/checks-done-2026.md`. Still to note when it happens: the measurements in
    [docs/dev/OPEN.md](docs/dev/OPEN.md) sections 2 and 12.
