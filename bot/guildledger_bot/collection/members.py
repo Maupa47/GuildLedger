@@ -107,12 +107,11 @@ def _wish(r: dict, now: int) -> dict | None:
     rec = r.get("rec")
     if not isinstance(rec, dict) or _time(r.get("at"), now) is None or not isinstance(rec.get("w"), list):
         return None
-    items = [i for i in rec["w"] if _num(i, -9_999_999, 9_999_999)][:30]
+    items = list(dict.fromkeys(abs(i) for i in rec["w"][:60] if _num(i, -9_999_999, 9_999_999)))    # negative: off spec until 0.16.0
     out: dict[str, Any] = {"w": items}
     held = rec.get("r")                                     # item, since when, item, since when, ...
-    if isinstance(held, list) and len(held) <= 60:
-        pairs = [(i, t) for i, t in zip(held[::2], held[1::2]) if (i in items or -i in items if type(i) is int else False)
-                 and _time(t, now)]
+    if isinstance(held, list) and len(held) <= 120:
+        pairs = [(i, t) for i, t in zip(held[::2], held[1::2]) if type(i) is int and i in items and _time(t, now)]
         if pairs:
             out["r"] = [n for pair in pairs for n in pair]
     return {"at": r["at"], "rec": out}

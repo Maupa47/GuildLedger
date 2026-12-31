@@ -20,10 +20,10 @@ local function lists()
     local on = R.Enabled()
     for _, r in ipairs(W.Raiders()) do
         local mine = on and R.Of(r.key) or {}
-        for _, e in ipairs(W.Of(r.key)) do
-            local to = mine[e.item] and held.reserved or held.wished
-            to[e.item] = to[e.item] or {}
-            table.insert(to[e.item], { name = r.name, class = r.class })
+        for _, item in ipairs(W.Of(r.key)) do
+            local to = mine[item] and held.reserved or held.wished
+            to[item] = to[item] or {}
+            table.insert(to[item], { name = r.name, class = r.class })
         end
     end
     return held

@@ -191,22 +191,25 @@ corpse and none once the drop is known. `list`: about once an hour for the whole
 heard), up to 40 items not in the pack. At most 20 messages an hour per client; never in a lockdown or a boss fight;
 guests neither send nor keep. Receivers check every field and take at most 200 items an hour from one sender.
 
-**Domain `wish`** (admin 2026-12-26; not released yet; Features/Wishes/Wishes.lua): the raiders' wishlists, GUILD only, BULK. A
-wishlist is `{ k = "Name-Realm", at = time of the last change, w = { item IDs, in the order of the wish, negative = off spec } }`,
-at most 30 wishes; an empty one stays, so that an older one does not come back. Newest `at` wins (not more than 600 s ahead).
+**Domain `wish`** (admin 2026-12-26, changed 2026-12-31; Features/Wishes/Wishes.lua): the raiders' wishlists, GUILD only, BULK. A
+wishlist is `{ k = "Name-Realm", at = time of the last change, w = { item IDs } }`, the reserved ones first,
+at most 60 wishes (a client until 0.16.0 cuts after 30). A negative ID was a wish for the off spec until 0.16.0: read as a normal one, not written
+any more. An empty one stays, so that an older one does not come back. Newest `at` wins (not more than 600 s ahead); of the same `at` the longer one.
 Since the soft reserves (admin 2026-12-29; Features/Wishes/Reserves.lua) a list may carry `r = { item, time, item, time, ... }`: the
 items of `w` its player reserved and since when, at most two a raid instance count. A list without `r` (an older client, the
 website) says nothing about reserves: the receiver keeps the ones it holds for the items still in `w` and marks them `o = 1`
 (worked out, not said by the player), and takes an `r` said by the player at the same `at`.
+`m = 1` (2026-12-31): a member passed the list on. The player's own `mine` replaces such a list whatever its `at`; of the same `at` one without
+`m` wins; a player's own client does not take one that lacks an item it reserved itself, and says `mine` once more.
 
 | `act` | Who | When | Size |
 |---|---|---|---|
-| `mine` `{ at, w, r }` | every member, the own character only (the sender is the character) | 5 s after the last click; once 60-240 s after login, not again within 30 min | ≤ 30 numbers + 2 per reserve ≈ 300 B, 1-2 chunks |
-| `ask` `{ n, h, hr }` (how many lists I hold, their checksum, the reserves' checksum; an officer compares `hr` only when it is there) | every member | once, 20-60 s after login | ≈ 20 B |
-| `lists` `{ l = { { k, at, w, r, o, s, sr } } }` (`s`, `sr` on the first row: the checksums of the whole book) | officers only | 2-10 s after an `ask` whose checksum differs, not when another officer answered with the same book, at most one answer per 300 s and officer; after lists from the website | ≤ 40 lists a message (≈ 4 KB before compression), 30 s apart |
+| `mine` `{ at, w, r }` | every member, the own character only (the sender is the character) | 5 s after the last click; once 60-240 s after login, not again within 30 min | ≤ 60 numbers + 2 per reserve ≈ 500 B, 1-3 chunks |
+| `ask` `{ n, h, hr, c }` (how many lists I hold, their checksum, the reserves' checksum, how many wishes; `hr` and `c` are compared only when they are there) | every member | 20-60 s after login, then every 600-1200 s (until 0.16.0 once) | ≈ 25 B |
+| `lists` `{ l = { { k, at, w, r, o, m, s, sr } } }` (`s`, `sr` on the first row: the checksums of the whole book) | officers; since 2026-12-31 members too (a client until 0.16.0 takes them from officers only) | after an `ask` whose sums differ: an officer after 2-10 s, a member after 25-60 s; only lists nobody passed on in the last 120 s, `s` and `sr` only when it is the whole book; at most one answer per 300 s (member: 900 s); after lists from the website | ≤ 40 lists a message (≈ 4 KB before compression), 30 s apart |
 
 Nothing in a lockdown or a boss fight; guests neither send nor keep. A client that does not know the domain ignores it. Saved:
-`wishBook = { lists = { [key] = { at, w, r, o } }, sent = { [own key] = time } }`; the old hub's `wishlists` and `guildWishlists`
+`wishBook = { lists = { [key] = { at, w, r, o, m } }, sent = { [own key] = time } }`; the old hub's `wishlists` and `guildWishlists`
 stay untouched and unread.
 
 Points `snapshot` since 0.13.0 (admin, 2026-12-16): a changed loot setting sends it **without** `standings` (a client up
@@ -400,7 +403,7 @@ data does not change. `rev` is the hub's own revision (`sync.rev[<domain>][<key>
 | `poll` | `polls.list[id]` | `question, options, author, ts, closed, votes {key: option from 1}` | higher `rev` (domain `poll`) replaces the question; votes of all collectors together; of two different votes of one member the one from the file saved last counts (row key `seen`, from companion 0.16); `closed` is final |
 | `bulletin` | `bulletin.messages`, whole, id `board` | `messages [id, text, author, ts, exp]` | higher `rev` (`bulletin`, `board`) |
 
-| `wish` (2026-12-26) | `wishBook.lists[key]`, id = member | `w [item IDs, negative = off spec]`, `r [item, time, ...]` (2026-12-29: soft reserves, only when the hub has any said) | newer `at` replaces |
+| `wish` (2026-12-26) | `wishBook.lists[key]`, id = member | `w [item IDs, negative = off spec until 0.16.0]`, `r [item, time, ...]` (2026-12-29: soft reserves, only when the hub has any said) | newer `at` replaces; same `at`: the longer `w` |
 
 What the website shows of them: `docs/dev/WEB_SPEC.md`. Who voted for what is never shown.
 

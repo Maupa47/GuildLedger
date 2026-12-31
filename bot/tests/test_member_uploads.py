@@ -57,7 +57,7 @@ def test_own_data_counts_at_once_and_only_own_data(a):
     assert rows(a, "SELECT member, name FROM raid_signups") == [("mem ber", "Mem Ber")]
     assert rows(a, "SELECT member, name, recipes FROM hub_profs") == [("mem ber", "Mem Ber", "[2387]")]
     assert [(i, json.loads(r)) for i, r in rows(a, "SELECT id, rec FROM hub_docs")] == [
-        ("mem ber", {"w": [19019, -18832], "r": [19019, NOW - 9]})]
+        ("mem ber", {"w": [19019, 18832], "r": [19019, NOW - 9]})]
 
 
 def test_a_tampered_file_changes_nothing_that_belongs_to_officers(a):
