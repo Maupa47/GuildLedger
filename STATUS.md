@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-29. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
+Last updated: 2026-12-31. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
 Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OPEN.md). Finished work:
 [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md).
 
@@ -30,6 +30,8 @@ bot then holds chat 60 s before posting.
 0. **0.16.0 is released** (2026-12-30: bot, website, companion, then the pack on CurseForge). The admin tested "the most important
    things"; everything "built, not released" below up to PR 72 is in it, its rounds stay open. Around 6 January: the website's loot guide.
 
+0c. **Raid lead window** (admin's go 2026-12-31): built, not released (next pack after 0.16.0; addon only). Left: round RW
+   (`docs/dev/checks/raidlead.md`).
 0a. **Instant link with a matching key** (admin's go 2026-12-29): built for 0.16.0 (addon, companion, bot, one text on the
    website). Left: the release (bot before companion), then round IK (`docs/dev/checks/discord.md`).
 0b2. **The companion as one file** (admin's go 2026-12-29): merged 2026-12-30 (companion and bot 0.16.0). Left: round CF (`docs/dev/checks/collection.md`).

@@ -1080,7 +1080,7 @@ local function inCombat() return InCombatLockdown ~= nil and InCombatLockdown() 
 -- never that one is missing; so is one with a buff past the MAX_AURAS read. Nil, nothing read: in
 -- combat (the check runs out of it, at the ready check and before the pull), while the client says
 -- auras are secret, without the aura API, or for a unit showing no buff at all, whose auras have not
--- reached this client.
+-- reached this client; the third answer is then "none", for a caller who knows the unit is in sight.
 function Compat.UnitBuffIDs(unit)
     if Compat.IsSecret(unit) or inCombat() then return nil end
     local secrets = C_Secrets and C_Secrets.ShouldAurasBeSecret
@@ -1102,8 +1102,24 @@ function Compat.UnitBuffIDs(unit)
             if Compat.IsSecret(id) or not tonumber(id) then complete = false else ids[#ids + 1] = id end
         end
     end
-    if #ids == 0 and complete then return nil end
+    if #ids == 0 and complete then return nil, nil, "none" end   -- read, and it showed no buff at all
     return ids, complete
+end
+
+-- Why a group member's buffs cannot be read just now: "offline", "dead" or "far" (out of sight of this client); nil when
+-- they can. An answer the client keeps secret counts as "far": nobody is called unbuffed on a guess (the raid lead
+-- window, Features/RaidLead).
+function Compat.UnitUnreadable(unit)
+    local function ask(fn, want)
+        if not fn then return false end
+        local ok, v = pcall(fn, unit)
+        if not ok or Compat.IsSecret(v) then return nil end
+        return (v and true or false) == want
+    end
+    if ask(UnitIsConnected, false) then return "offline" end
+    if ask(UnitIsDeadOrGhost, true) then return "dead" end
+    if ask(UnitIsVisible, true) ~= true then return "far" end
+    return nil
 end
 
 -- Whether my main hand carries a temporary enchant (an oil, a stone, a shaman's imbue), on retail:
@@ -1778,11 +1794,25 @@ end
 
 -- A ready check (issue #378): the leader's or an assistant's, where the client has it.
 function Compat.CanReadyCheck()
-    return DoReadyCheck ~= nil
+    return ((C_PartyInfo and C_PartyInfo.DoReadyCheck) or DoReadyCheck) ~= nil
 end
 function Compat.DoReadyCheck()
-    if not DoReadyCheck then return false end
-    return (pcall(DoReadyCheck))
+    local check = (C_PartyInfo and C_PartyInfo.DoReadyCheck) or DoReadyCheck   -- WoW: Forever has it in C_PartyInfo
+    if not check then return false end
+    return (pcall(check))
+end
+
+-- The game's own pull countdown on everybody's screen, `seconds` long (0 stops it), and making somebody an assistant:
+-- both from a click only, for the group's leader (the countdown: an assistant too). False where the call is missing or
+-- raises.
+function Compat.Countdown(seconds)
+    if not (C_PartyInfo and C_PartyInfo.DoCountdown) then return false end
+    return (pcall(C_PartyInfo.DoCountdown, seconds))
+end
+function Compat.PromoteToAssistant(name)
+    local promote = C_PartyInfo and C_PartyInfo.PromoteToAssistant
+    if not promote or type(name) ~= "string" or Compat.IsSecret(name) then return false end
+    return (pcall(promote, name, true))
 end
 
 -- Whether I may invite somebody: alone, the group's leader, or a raid's assistant (issue #341), read past the

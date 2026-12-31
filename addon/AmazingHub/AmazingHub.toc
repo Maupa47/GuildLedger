@@ -250,3 +250,6 @@ Features\Raids\RaidNews.lua
 Features\Raids\OrgRemind.lua
 Features\Leadership\PlayerSetup.lua
 Features\Leadership\DataPanel.lua
+Data\RaidBuffs.lua
+Features\RaidLead\Check.lua
+Features\RaidLead\Window.lua
