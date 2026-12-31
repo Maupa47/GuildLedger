@@ -714,11 +714,21 @@ function Points:OnBossKill(encounterName)
     local pool = self:Pool()
     if not (pool and pool.config and pool.config.autoAward) then return end
     if not keeper() then return end
-    if not (UnitIsGroupLeader and UnitIsGroupLeader("player"))
-        and not (AmazingHub.LootLead and AmazingHub.LootLead.PaysBosses()) then return end
-    local amount = cfg().bossAward or 0
+    local amount, reason = cfg().bossAward or 0, encounterName or L["Boss kill"]
     if amount <= 0 then return end
-    self:AwardRaidGroup(amount, encounterName or L["Boss kill"])
+    if not (UnitIsGroupLeader and UnitIsGroupLeader("player")) then
+        -- Amazing Hub: a loot leader's client, at once or when nobody else paid (Features/Loot/LootLead.lua)
+        local LL, at = AmazingHub.LootLead, GetServerTime()
+        local wait = LL and LL.BossWait()
+        if not wait then return end
+        if wait > 0 then
+            AmazingHub.Compat.After(wait, function()
+                if keeper() and not LL.BossPaid(reason, at) then self:AwardRaidGroup(amount, reason) end
+            end)
+            return
+        end
+    end
+    self:AwardRaidGroup(amount, reason)
 end
 
 -- The raid night a session belongs to, the same on every client that was in the raid: the instance (on
@@ -768,7 +778,8 @@ local function sessionKeys(session)
     return seen, everyone
 end
 
-local function onRaidEnd(self, session)
+-- `again`: a loot leader's client looks whether the payer paid, and gives what is missing (LootLead.RaidEndLater).
+local function onRaidEnd(self, session, again)
     -- Amazing Hub: the raid-night points are paid unless an officer switched them off (Features/Loot/LootScreens.lua)
     if AmazingHub.LootScreens and AmazingHub.LootScreens.RaidEndOn then AmazingHub.LootScreens.RaidEndOn() end
     local pool = self:Pool()
@@ -777,7 +788,13 @@ local function onRaidEnd(self, session)
     local first, last = snaps[1], snaps[#snaps]
     if not (first and first.members) then return 0 end
     local seen, everyone = sessionKeys(session)
-    if self:RaidEndPayer(session, everyone) ~= AmazingHub:GetPlayerKey(AmazingHub.Compat.PlayerName()) then return 0 end
+    local payer = self:RaidEndPayer(session, everyone)
+    if not again and payer ~= AmazingHub:GetPlayerKey(AmazingHub.Compat.PlayerName()) then
+        if AmazingHub.LootLead then
+            AmazingHub.LootLead.RaidEndLater(payer, everyone, function() self:OnRaidEnd(session, true) end)
+        end
+        return 0
+    end
     local night = self:RaidNight(session)
     -- The counters the loot rule feeds per raid attended, whatever the points' own switch says; the
     -- raid night names each entry.
@@ -811,10 +828,10 @@ local function onRaidEnd(self, session)
     self:Refresh()
     return #entries
 end
-function Points:OnRaidEnd(session)
+function Points:OnRaidEnd(session, again)
     -- Amazing Hub: one raid night pays a player once, whichever of their characters (Features/Loot/LootAlts.lua)
-    if AmazingHub.LootAlts and AmazingHub.LootAlts.PayingTonight then return AmazingHub.LootAlts.PayingTonight(onRaidEnd, self, session) end
-    return onRaidEnd(self, session)
+    if AmazingHub.LootAlts and AmazingHub.LootAlts.PayingTonight then return AmazingHub.LootAlts.PayingTonight(onRaidEnd, self, session, again) end
+    return onRaidEnd(self, session, again)
 end
 
 ----------------------------------------------------------------------

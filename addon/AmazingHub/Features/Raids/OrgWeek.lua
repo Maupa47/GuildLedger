@@ -96,8 +96,11 @@ function AmazingHub:CreateOrgWeek(frame)
         local any = false
         local LL = AmazingHub.LootLead   -- a raid without an officer (admin, 2026-12-28; Features/Loot/LootLead.lua)
         if LL and LL.Mine() then
-            y = y + line(string.format("You are raid loot leader until %s. When you are the master looter, the loot table opens "
-                .. "for you, and your awards charge the points.", LL.UntilText(LL.Window(Org.MyKey(), now()).t)), LEFT, y, 740, GOLD, 12) + 8
+            local w = LL.Window(Org.MyKey(), now())
+            y = y + line((w.rank and "With your guild rank you can hand out the loot of our raids."
+                or string.format("You %s until %s.", w.lead and "can hand out the loot of the raid you lead" or "are raid loot leader",
+                    LL.UntilText(w.t))) .. " When you are the master looter, the loot table opens for you, and your awards charge the points.",
+                LEFT, y, 540, GOLD, 12) + 8
         end
         for _, week in ipairs(Plan.WeeksNow()) do
             local plan, doc = Plan.Published(week)

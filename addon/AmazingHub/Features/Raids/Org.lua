@@ -1184,7 +1184,7 @@ local function wire()
     local SS = AmazingHub.SyncService
     if SS then
         if type(SS.OFFICER_DOMAINS) == "table" then SS.OFFICER_DOMAINS.org = true end
-        if type(SS.MEMBER_ACTIONS) == "table" then SS.MEMBER_ACTIONS.org = { answer = true, want = true } end
+        if type(SS.MEMBER_ACTIONS) == "table" then SS.MEMBER_ACTIONS.org = { answer = true, want = true, lootaward = true } end
         if SS.On then SS:On("org", Org.OnSync) end
     end
 end
