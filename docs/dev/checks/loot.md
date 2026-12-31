@@ -90,3 +90,26 @@ Before: `.\tools\install.ps1 -Copy` on two PCs, restart the game, BugSack on. Yo
 | LL-9 | BugSack on both | No new Lua error |
 
 Result: (pending)
+
+## Loot GS: guests' reserves from softres.it, hand over, tooltip (2026-12-31)
+
+A is the master looter (officer), B a member, G a player of another guild (GS-6 to GS-9 need G). Before 6 January A needs the developer addon
+and `/run AmazingHub.LootPack.TEST = true` for GS-7 to GS-9 (off again with `/reload`; never in a real raid).
+
+| # | Do | Expect |
+|---|---|---|
+| GS-1 | A, on softres.it: **WoW Forever**, a raid, 2 soft-reserves, Create. Reserve an item as G's character, one as B's, one with a misspelled name | Three players on the sheet |
+| GS-2 | A, on the sheet: copy the export for **Gargul**. In the game **Raids > Raid night > Loot > Hand over > Import**, paste, **Import** | The three names with their items. If it says it cannot read the text: send Claude the text |
+| GS-3 | A: the same with a few letters as text | The window stays open and says why, in red |
+| GS-4 | Look at B's line | "in the guild: the wishlist counts instead" |
+| GS-5 | A: `/reload`, open it again | Everything is still there |
+| GS-6 | G joins A's raid; at the misspelled name pick G under **This is ...** | "in your raid as ..." |
+| GS-7 | A: start the item G reserved (Alt + click it in the bags, **Open Roll**) | Raid chat, from A: "[Reserved] G: you reserved this on softres.it, type /roll to go for it." |
+| GS-8 | B bids, then G types `/roll` | The time starts again; only G counts; B's window says G reserved it |
+| GS-9 | A: end it, **Award** to G | G pays the off-spec price; "(won)" behind the item in the window |
+| GS-10 | A: award an item from the bags to B; look at the loot table's **Hand over (1)** and click it | The item, B's name and the time left ("1 h 50 min left"). If it says "given ... ago": tell Claude, the game does not show the time |
+| GS-11 | A: `/reload`, open it again. Stand beside B, press **Trade** | Still there; the trade opens and the item lies in it. After the trade it is off the list |
+| GS-12 | Point at an item somebody reserved or wished for, in the bags, a chat link and the wishlist | "Reserved by: ..." and "Wished for by: ..." with the names |
+| GS-13 | BugSack on all | No new Lua error |
+
+Result: (pending)

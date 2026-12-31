@@ -2,7 +2,7 @@
 ## Title: |cffFFD700Amazing Hub|r |cff888888(Amazing Forever Guild Pack)|r
 ## Notes: Guild window for the Amazing guild: roster, professions and recipes, calendar, guild members on the map.
 ## Author: Maupa
-## Version: 0.15.0
+## Version: 0.16.0
 ## SavedVariables: AmazingHubDB
 ## DefaultState: enabled
 ## IconTexture: Interface\AddOns\AmazingHub\Media\minimap-logo
@@ -242,6 +242,10 @@ Features\Crafts\DropShare.lua
 Features\Wishes\Wishes.lua
 Features\Wishes\Reserves.lua
 Features\Loot\LootReserves.lua
+Features\Loot\GuestReserves.lua
+Features\Loot\HandOver.lua
+Features\Loot\LootDesk.lua
+Features\Wishes\WishTips.lua
 Features\Wishes\WishPanel.lua
 Features\Raids\RaidFixes.lua
 Features\Roster\Names.lua
