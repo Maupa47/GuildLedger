@@ -11,17 +11,39 @@ WL-12). A second person or a second account plays "the other player".
 |---|---|---|
 | WL-1 | `/amazing`, click **Raids**, then **Wishlists** | Left the items of one open raid by boss, right **My wishlist (0)** |
 | WL-2 | Choose each raid in the first list, then one boss in the second | Only raids that are open are there; the items belong to that boss. Point at an item: its tooltip |
-| WL-3 | Click **Wish** on three items | They stand on the right as 1, 2, 3; the button now says **Remove** |
-| WL-4 | Click **Up** on the third, **Main** on another, then **x** on one | The order changes, Main turns to **Off**, the item is gone |
+| WL-3 | Click **Wish** on three items | They stand on the right, sorted by raid and boss; the button now says **Remove** |
+| WL-4 | Click **x** on one | The item is gone from the right. No **Up**, no **Main/Off** and no numbers anywhere (changed 2026-12-31) |
 | WL-5 | Wait ten seconds. The other player (online, new pack) opens Wishlists and clicks **Raiders** | Your character with the number of wishes; a click on it shows your list |
 | WL-6 | The other player wishes for one of your items; after ten seconds click **2 wishes** beside it | Both names |
 | WL-7 | `/reload`, open Wishlists again | Your list is unchanged. BugSack: no new Lua error, no chat line |
 | WL-8 | Website: **Loot > Wishlist** after the companion uploaded (after a `/reload`) | The same list as in the game |
-| WL-9 | Website: add an item, change its spec, remove another | The page shows it at once |
+| WL-9 | Website: add an item, remove another | The page shows it at once |
 | WL-10 | Website, **Admin**: switch on **Send website wishlists into the game**. The officer with the companion waits two minutes, then `/reload` | About a minute later the change from WL-9 is in Raids > Wishlists |
 | WL-11 | Website: open an item somebody wishes for | "Wished by" with the names |
 | WL-12 | Website, **Admin**: switch off **Everybody sees all wishlists**, look as a member who is no officer, switch it on again | While it is off the member sees only their own lists |
 | WL-13 | Raids > Wishlists: go through the three raids; then the same on the website | No white name. Purple for almost all, orange for Undying Leaf, blue for the Corrupted ... Shards and a few class books, green for Tome of Tranquilizing Shot and Onyxia Hide Backpack |
+
+Result: (pending)
+
+## WR: wishlist round (2026-12-31)
+
+A is you, B another player of the guild, both on the new version; B reserves two items first. WR-7 and WR-8 need a time when no officer but
+you is online, or skip them.
+
+| # | Do | Expect |
+|---|---|---|
+| WR-1 | **Raids > Wishlists**, type a part of an item's name that drops in another raid than the one chosen | The item is found; the line above it names the raid and the boss |
+| WR-2 | Empty the search, choose **All raids**, then a slot in the list beside the search, for example **Trinkets** | Only trinkets, left and on your own list |
+| WR-3 | **All slots** again, press **Can wear** | Only what your class can wear or use, left and right. Tell us any item that is wrongly there or missing |
+| WR-4 | Press **My class** | Only items somebody of your class wishes for; the numbers count that class only |
+| WR-5 | Click **Raiders**, then a player of another class | Both buttons are now for that player's class (the line beside them names it), the second says **Same class** |
+| WR-6 | Switch both off. Look at an item B reserved, point at it | "1 reserved" beside it; the tooltip says "Reserved by B" |
+| WR-7 | Log in with a character C of a third account that never had the pack (or whose list is empty), while only a member with the pack is online | After about two minutes C sees the lists under **Raiders** |
+| WR-8 | Stay online while somebody changes a list on the website and an officer's companion brings it in | At the latest after about 20 minutes everybody online has it |
+| WR-9 | Add wishes until more than 30 | No stop before 60 |
+| WR-10 | In a raid the loot master starts an item that is on your list, then one you reserved | The window says **On your wishlist**, then **You reserved this item** |
+| WR-11 | Website, **Loot > Wishlists**: the filters on top, for your list and for another raider's | The same as in the game; "reserved" with the names when you point at it |
+| WR-12 | BugSack | No new Lua error |
 
 Result: (pending)
 

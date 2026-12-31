@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import sqlite3
 import time
 from pathlib import Path
@@ -49,14 +50,14 @@ def test_wishlist_of_a_character(site):
     assert _wish(site, c, a).status_code == 303 and _wish(site, c, b).status_code == 303
     assert _ids(site, me) == [a, b]
     _wish(site, c, b, "spec"), _wish(site, c, b, "up")
-    assert _ids(site, me) == [-b, a], "off spec is negative, one place up"
+    assert _ids(site, me) == [a, b], "no off spec and no places any more"
     town = next(i for i in catalog.items() if not site.guild.raid_item(i))
     _wish(site, c, town), _wish(site, c, 999999999)
-    assert _ids(site, me) == [-b, a], "only items of the raids that are open"
+    assert _ids(site, me) == [a, b], "only items of the raids that are open"
     page = text_of(c.get("/loot/wishlist").text)
     assert catalog.name_of(a) in page and "Hyjal Summit" in page
     _wish(site, c, a, "remove")
-    assert _ids(site, me) == [-b]
+    assert _ids(site, me) == [b]
     _game_list(site, me, int(time.time()) + 100, [a])
     assert _ids(site, me) == [a], "changed later in the game: that one counts"
     _wish(site, c, a, "remove")
@@ -66,12 +67,12 @@ def test_wishlist_of_a_character(site):
     assert _ids(site, me) == []
 
 
-def test_a_wishlist_ends_at_30_and_is_changed_by_its_player_only(site):
+def test_a_wishlist_ends_at_60_and_is_changed_by_its_player_only(site):
     c, me, other = site.client("member"), site.member_of("member"), site.member_of("lead")
-    items = sorted(next(r for r in site.guild.open_raids.values() if len(r["items"]) > 40)["items"])
-    _game_list(site, me, int(time.time()) - 50, items[:30])
-    _wish(site, c, items[35])
-    assert len(_ids(site, me)) == 30
+    items = sorted(next(r for r in site.guild.open_raids.values() if len(r["items"]) > 70)["items"])
+    _game_list(site, me, int(time.time()) - 50, items[:60])
+    _wish(site, c, items[65])
+    assert len(_ids(site, me)) == 60
     before = _ids(site, other)
     assert _wish(site, c, items[0], who=other).status_code == 403 and _wish(site, site.client("officer"), items[0], who=me).status_code == 403
     assert _ids(site, other) == before
@@ -95,10 +96,30 @@ def test_what_is_reserved_in_the_game_shows_and_stays_with_the_wish(site):
     c, me = site.client("member"), site.member_of("member")
     a, b = sorted(next(iter(site.guild.open_raids.values()))["items"])[:2]
     _game_list(site, me, int(time.time()) - 60, [a, -b], r=[b, 1799000000, 5, 1799000000])
-    assert [w["reserved"] for w in site.guild.wishlist(me)] == [False, True]
+    assert [w["reserved"] for w in site.guild.wishlist(me)] == [True, False], "the reserved one first; off spec is a wish like any other"
     _wish(site, c, a, "remove")
     assert site.guild.wishlists[me]["src"] == "web" and [w["reserved"] for w in site.guild.wishlist(me)] == [True]
     assert ">reserved<" in c.get("/loot/wishlist").text and "reserved" in text_of(c.get(f"/item/{b}").text)
+
+
+def test_the_filters_are_for_the_character_that_is_looked_at(site):
+    from amazing_web import wear
+    c, me, other = site.client("member"), site.member_of("member"), site.member_of("lead")
+    raids = list(site.guild.open_raids.values())
+    names = {i: catalog.name_of(i) for r in raids for i in r["items"]}
+    shown = lambda path: set(re.findall(r'href="/item/(\d+)"', c.get("/loot/wishlist?" + path).text))  # noqa: E731
+    first, last = sorted(raids[0]["items"])[0], sorted(raids[-1]["items"])[-1]
+    assert str(last) in shown(f"for={me}&q={names[last]}"), "the search looks in all raids"
+    cls = site.guild.index[me]["cls"].upper()
+    fits = {i for r in raids for i in r["items"] if wear.can_wear(cls, {**(catalog.items().get(i) or {}), "name": names[i]})}
+    got = {int(i) for i in shown(f"for={me}&raid=all&wear=1")}
+    assert got and fits <= got and len(fits) < len(names) and got <= set(names)
+    rings = {int(i) for i in shown(f"for={me}&raid=all&slot=finger")}
+    assert rings and all(catalog.items()[i]["slot"] == "finger" for i in rings)
+    now = int(time.time())
+    _game_list(site, other, now, [first, last], r=[first, now - 9])
+    page = c.get(f"/loot/wishlist?for={other}&raid=all&same=1").text
+    assert "reserved</a>" in page and site.guild.name(other) in page and str(first) in shown(f"for={other}&raid=all&same=1")
 
 
 def test_wishes_of_an_older_website_become_the_main_characters_list(tmp_path):

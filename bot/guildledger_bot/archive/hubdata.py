@@ -357,8 +357,8 @@ def _merge_doc(db, guild, kind, r, res):
         if kind in ("craftorder", "bankreq"):
             if (at, _STATE.get(rec.get("st"), 0)) <= (old["at"], _STATE.get(was.get("st"), 0)):
                 return
-        elif kind == "wish":                        # one list per character: the newer one
-            if at <= old["at"]:
+        elif kind == "wish":                        # one list per character: the newer one; of the same time the longer one
+            if (at, len(rec.get("w") or ())) <= (old["at"], len(was.get("w") or ())):   # (a client until 0.16.0 cuts it)
                 return
         elif kind in ("bulletin", "bankneeds"):     # the whole board: the higher revision
             if rev <= old["rev"]:
