@@ -26,7 +26,6 @@ addon/AmazingHub/Core/Compat.lua W113 C_Item 18
 addon/AmazingHub/Core/Compat.lua W113 C_MythicPlus 4
 addon/AmazingHub/Core/Compat.lua W113 C_NameUtil 3
 addon/AmazingHub/Core/Compat.lua W113 C_PaperDollInfo 3
-addon/AmazingHub/Core/Compat.lua W113 C_PartyInfo 8
 addon/AmazingHub/Core/Compat.lua W113 C_PlayerInfo 2
 addon/AmazingHub/Core/Compat.lua W113 C_QuestLog 3
 addon/AmazingHub/Core/Compat.lua W113 C_Secrets 2
@@ -58,7 +57,7 @@ addon/AmazingHub/Core/Compat.lua W113 Constants 2
 addon/AmazingHub/Core/Compat.lua W113 ConvertToRaid 1
 addon/AmazingHub/Core/Compat.lua W113 CursorHasItem 2
 addon/AmazingHub/Core/Compat.lua W113 DepositGuildBankMoney 2
-addon/AmazingHub/Core/Compat.lua W113 DoReadyCheck 3
+addon/AmazingHub/Core/Compat.lua W113 DoReadyCheck 2
 addon/AmazingHub/Core/Compat.lua W113 EJ_GetEncounterInfo 2
 addon/AmazingHub/Core/Compat.lua W113 EJ_GetInstanceInfo 2
 addon/AmazingHub/Core/Compat.lua W113 EJ_GetLootFilter 2
@@ -294,7 +293,6 @@ addon/AmazingHub/Features/Groups/GroupsPanel.lua W212 2
 addon/AmazingHub/Features/Groups/GroupsPanel.lua W432 2
 addon/AmazingHub/Features/Groups/LFGBoard.lua W113 tContains 1
 addon/AmazingHub/Features/Groups/LFGBoard.lua W212 14
-addon/AmazingHub/Features/Groups/PugInspector.lua W113 GetRaidRosterInfo 1
 addon/AmazingHub/Features/Groups/PugInspector.lua W113 UnitExists 1
 addon/AmazingHub/Features/Groups/PugInspector.lua W212 7
 addon/AmazingHub/Features/Groups/UI/PugInspector.lua W212 2
@@ -376,7 +374,6 @@ addon/AmazingHub/Features/Loot/LootCouncil.lua W113 strlower 6
 addon/AmazingHub/Features/Loot/LootCouncil.lua W212 9
 addon/AmazingHub/Features/Loot/LootEquity.lua W212 1
 addon/AmazingHub/Features/Loot/LootLead.lua W113 UnitExists 1
-addon/AmazingHub/Features/Loot/LootMaster.lua W113 C_PartyInfo 6
 addon/AmazingHub/Features/Loot/LootMaster.lua W113 ContainerFrameItemButton_OnModifiedClick 1
 addon/AmazingHub/Features/Loot/LootMaster.lua W113 GetInventoryItemLink 2
 addon/AmazingHub/Features/Loot/LootMaster.lua W113 GetLootMethod 4
@@ -424,7 +421,6 @@ addon/AmazingHub/Features/Raids/CalendarPanel.lua W113 YES 2
 addon/AmazingHub/Features/Raids/CalendarPanel.lua W113 tinsert 1
 addon/AmazingHub/Features/Raids/CalendarPanel.lua W212 3
 addon/AmazingHub/Features/Raids/ConsumableChecker.lua W113 UnitExists 1
-addon/AmazingHub/Features/Raids/ConsumableChecker.lua W113 UnitIsConnected 1
 addon/AmazingHub/Features/Raids/ConsumableChecker.lua W212 4
 addon/AmazingHub/Features/Raids/CoreManager.lua W113 strsplit 1
 addon/AmazingHub/Features/Raids/CoreManager.lua W212 18
@@ -448,7 +444,6 @@ addon/AmazingHub/Features/Raids/OrgPlanning.lua W432 2
 addon/AmazingHub/Features/Raids/OrgPool.lua W542 1
 addon/AmazingHub/Features/Raids/OrgWeek.lua W212 1
 addon/AmazingHub/Features/Raids/RaidHUD.lua W113 CombatLogGetCurrentEventInfo 1
-addon/AmazingHub/Features/Raids/RaidHUD.lua W113 GetRaidRosterInfo 2
 addon/AmazingHub/Features/Raids/RaidHUD.lua W113 floor 5
 addon/AmazingHub/Features/Raids/RaidHUD.lua W113 format 2
 addon/AmazingHub/Features/Raids/RaidHUD.lua W113 wipe 1
@@ -460,7 +455,6 @@ addon/AmazingHub/Features/Raids/RaidPlan.lua W113 UnitIsGroupAssistant 2
 addon/AmazingHub/Features/Raids/RaidPlan.lua W212 5
 addon/AmazingHub/Features/Raids/RaidPlanPanel.lua W113 tinsert 1
 addon/AmazingHub/Features/Raids/RaidTracker.lua W113 UnitExists 2
-addon/AmazingHub/Features/Raids/RaidTracker.lua W113 UnitIsConnected 1
 addon/AmazingHub/Features/Raids/RaidTracker.lua W113 tinsert 4
 addon/AmazingHub/Features/Raids/RaidTracker.lua W212 8
 addon/AmazingHub/Features/Raids/RaiderPanel.lua W113 CANCEL 1
@@ -471,7 +465,6 @@ addon/AmazingHub/Features/Raids/Resistances.lua W212 2
 addon/AmazingHub/Features/Raids/SpecChecker.lua W113 CanInspect 1
 addon/AmazingHub/Features/Raids/SpecChecker.lua W113 NotifyInspect 1
 addon/AmazingHub/Features/Raids/SpecChecker.lua W113 UnitExists 2
-addon/AmazingHub/Features/Raids/SpecChecker.lua W113 UnitIsConnected 1
 addon/AmazingHub/Features/Raids/SpecChecker.lua W212 10
 addon/AmazingHub/Features/Roster/AltAutoDetect.lua W212 15
 addon/AmazingHub/Features/Roster/AltDeparture.lua W212 6
@@ -527,7 +520,6 @@ addon/AmazingHub/Features/Search/Search.lua W113 strlower 4
 addon/AmazingHub/Features/Search/Search.lua W212 2
 addon/AmazingHub/Features/Search/Search.lua W432 1
 addon/AmazingHub/Features/Web/CompanionExport.lua W212 9
-addon/AmazingHub/Features/Web/CompanionImport.lua W113 GetRaidRosterInfo 1
 addon/AmazingHub/Features/Web/CompanionImport.lua W113 strlower 1
 addon/AmazingHub/Features/Web/CompanionImport.lua W212 13
 addon/AmazingHub/Features/Web/SiteLoot.lua W212 3

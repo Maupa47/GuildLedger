@@ -20,7 +20,7 @@ The exact global reads and writes come from the compiled code (`test_compat.py`)
 - Version: `0.16.0`
 - SavedVariables: `AmazingHubDB`
 - OptionalDeps: `GuildLedger, AmazingHubDev`
-- files loaded: 226 (0 XML)
+- files loaded: 229 (0 XML)
 
 ## 2. Globals written
 
@@ -39,6 +39,7 @@ The exact global reads and writes come from the compiled code (`test_compat.py`)
 - `AmazingHubInbox` (assignment)
 - `AmazingHubItemCatalog` (assignment)
 - `AmazingHubItemSources` (assignment)
+- `AmazingHubRaidBuffs` (assignment)
 - `AmazingHubRecipeLearn` (assignment)
 - `AmazingHub_OnAddonCompartmentClick` (function)
 - `BINDING_HEADER_AMAZINGHUB` (binding text)
@@ -104,6 +105,7 @@ Named frames (`…` = a name built at run time from this start):
 - `AmazingHubGuildChatScroll`
 - `AmazingHubItemCard`
 - `AmazingHubJournalScroll`
+- `AmazingHubLeadFrame`
 - `AmazingHubLedgerScroll`
 - `AmazingHubLootAlts`
 - `AmazingHubLootCouncilFrame`
@@ -262,7 +264,7 @@ Templates inherited:
 
 - `CommunitiesFrame`: 3 place(s): AmazingHub/Core/Core.lua:648, AmazingHub/Core/Core.lua:664, AmazingHub/Core/Core.lua:757
 - `DEFAULT_CHAT_FRAME`: 2 place(s): AmazingHub/Core/Core.lua:822, AmazingHub/Features/Pack/WhisperBox.lua:69
-- `GameTooltip`: 221 place(s): AmazingHub/Core/Core.lua:736, AmazingHub/Core/Core.lua:737, AmazingHub/Core/Core.lua:738, AmazingHub/Core/Core.lua:740, AmazingHub/Core/Probe.lua:267, AmazingHub/Features/Leadership/BanList.lua:603, AmazingHub/Features/Loot/WishlistSystem.lua:558, AmazingHub/Features/Loot/SoftResSystem.lua:386 …
+- `GameTooltip`: 234 place(s): AmazingHub/Core/Core.lua:736, AmazingHub/Core/Core.lua:737, AmazingHub/Core/Core.lua:738, AmazingHub/Core/Core.lua:740, AmazingHub/Core/Probe.lua:267, AmazingHub/Features/Leadership/BanList.lua:603, AmazingHub/Features/Loot/WishlistSystem.lua:558, AmazingHub/Features/Loot/SoftResSystem.lua:386 …
 - `GuildBankFrame`: 2 place(s): AmazingHub/Features/Bank/GuildBankPanel.lua:1469, AmazingHub/Features/Bank/GuildBankPanel.lua:1590
 - `GuildFrame`: 3 place(s): AmazingHub/Core/Core.lua:647, AmazingHub/Core/Core.lua:663, AmazingHub/Core/Core.lua:754
 - `HideUIPanel`: 2 place(s): AmazingHub/Core/Core.lua:663, AmazingHub/Core/Core.lua:664
@@ -297,11 +299,11 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 | kind | guarded on the line | not visibly guarded |
 |---|---|---|
 | chat filter | 0 | 3 |
-| event script | 26 | 44 |
-| frame script | 24 | 1054 |
+| event script | 26 | 45 |
+| frame script | 24 | 1069 |
 | hook body | 0 | 19 |
 | slash | 0 | 1 |
-| timer | 38 | 174 |
+| timer | 38 | 175 |
 
 Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 
@@ -328,13 +330,13 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Core/Compat.lua:213 (timer)
 - AmazingHub/Core/Compat.lua:218 (timer)
 - AmazingHub/Core/Compat.lua:220 (timer)
-- AmazingHub/Core/Compat.lua:1484 (hook body)
-- AmazingHub/Core/Compat.lua:1608 (hook body)
-- AmazingHub/Core/Compat.lua:1622 (hook body)
-- AmazingHub/Core/Compat.lua:1627 (hook body)
-- AmazingHub/Core/Compat.lua:2212 (timer)
-- AmazingHub/Core/Compat.lua:2230 (timer)
-- AmazingHub/Core/Compat.lua:2656 (event script)
+- AmazingHub/Core/Compat.lua:1500 (hook body)
+- AmazingHub/Core/Compat.lua:1624 (hook body)
+- AmazingHub/Core/Compat.lua:1638 (hook body)
+- AmazingHub/Core/Compat.lua:1643 (hook body)
+- AmazingHub/Core/Compat.lua:2242 (timer)
+- AmazingHub/Core/Compat.lua:2260 (timer)
+- AmazingHub/Core/Compat.lua:2686 (event script)
 - AmazingHub/Core/Style.lua:332 (frame script)
 - AmazingHub/Core/Style.lua:364 (frame script)
 - AmazingHub/Core/Style.lua:496 (frame script)
@@ -351,7 +353,7 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Core/Utils.lua:1185 (frame script)
 - AmazingHub/Core/Utils.lua:1214 (frame script)
 - AmazingHub/Core/Utils.lua:1220 (frame script)
-- AmazingHub/Core/Commands.lua:884 (slash)
+- AmazingHub/Core/Commands.lua:887 (slash)
 - AmazingHub/Core/Probe.lua:340 (event script)
 - AmazingHub/Core/Probe.lua:417 (event script)
 - AmazingHub/Core/Probe.lua:438 (timer)
@@ -1466,8 +1468,9 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Raids/OrgWeek.lua:76 (frame script)
 - AmazingHub/Features/Raids/NightLoot.lua:149 (frame script)
 - AmazingHub/Features/Raids/OrgNight.lua:244 (frame script)
-- AmazingHub/Features/Raids/OrgNight.lua:277 (frame script)
-- AmazingHub/Features/Raids/OrgNight.lua:462 (frame script)
+- AmazingHub/Features/Raids/OrgNight.lua:254 (frame script)
+- AmazingHub/Features/Raids/OrgNight.lua:282 (frame script)
+- AmazingHub/Features/Raids/OrgNight.lua:467 (frame script)
 - AmazingHub/Features/Raids/OrgForm.lua:258 (frame script)
 - AmazingHub/Features/Raids/OrgForm.lua:263 (frame script)
 - AmazingHub/Features/Raids/OrgForm.lua:329 (frame script)
@@ -1600,6 +1603,22 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Leadership/DataPanel.lua:330 (frame script)
 - AmazingHub/Features/Leadership/DataPanel.lua:373 (frame script)
 - AmazingHub/Features/Leadership/DataPanel.lua:374 (frame script)
+- AmazingHub/Features/RaidLead/Window.lua:50 (frame script)
+- AmazingHub/Features/RaidLead/Window.lua:52 (frame script)
+- AmazingHub/Features/RaidLead/Window.lua:57 (frame script)
+- AmazingHub/Features/RaidLead/Window.lua:76 (frame script)
+- AmazingHub/Features/RaidLead/Window.lua:81 (frame script)
+- AmazingHub/Features/RaidLead/Window.lua:122 (frame script)
+- AmazingHub/Features/RaidLead/Window.lua:130 (frame script)
+- AmazingHub/Features/RaidLead/Window.lua:140 (frame script)
+- AmazingHub/Features/RaidLead/Window.lua:143 (frame script)
+- AmazingHub/Features/RaidLead/Window.lua:192 (frame script)
+- AmazingHub/Features/RaidLead/Window.lua:195 (frame script)
+- AmazingHub/Features/RaidLead/Window.lua:196 (frame script)
+- AmazingHub/Features/RaidLead/Window.lua:197 (frame script)
+- AmazingHub/Features/RaidLead/Window.lua:204 (frame script)
+- AmazingHub/Features/RaidLead/Window.lua:356 (timer)
+- AmazingHub/Features/RaidLead/Window.lua:397 (event script)
 
 Unsure:
 

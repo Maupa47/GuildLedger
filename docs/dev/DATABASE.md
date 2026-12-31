@@ -29,6 +29,7 @@ was seen.
    ```
 
    Expected: every run ends with "passed" and no "failed".
+   After a game patch also `python tools/build-raid-buffs.py`: flasks, elixirs, food and buffs for the raid lead window.
 5. **Release** the pack (docs/addon/CURSEFORGE.md) and deploy the bot (docs/collection/ADMIN.md). Members get new drop
    sources with the pack; Discord with the deploy.
 

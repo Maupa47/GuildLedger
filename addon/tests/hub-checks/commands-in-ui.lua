@@ -106,6 +106,7 @@ local IN_UI = {
   avail       = { { "Features/Guild/CommunityPanel.lua", "AmazingHub.LFGBoard:Show()" } },
   -- The Bank tab (issue #380); its sort and stop are the bar under the game's bank.
   bank        = { { "UI/Features.lua", 'id = "bank"' }, { "Features/Bank/GuildBankPanel.lua", "B:StartSort(B:OrganizableTabs())" } },
+  lead        = { { "Features/Raids/OrgNight.lua", "AmazingHub.RaidLead.Window.Toggle()" } },
   compat      = { { "Features/Pack/SettingsPlus.lua", "AmazingHub.CompatGuard.Show()" } },
 }
 local ALIAS = {
