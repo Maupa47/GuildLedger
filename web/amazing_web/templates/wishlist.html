@@ -1,25 +1,29 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="page-head"><h1>Wishlists</h1><p>Items you hope for from the raids that are open. One list per character, the first item is the one you want most. {% if bids %}In{% else %}For raids from 6 January on, in{% endif %} the game you can reserve two of them a raid (Raids &gt; Wishlists): when one drops, those who reserved it go first.</p></div>
+<div class="page-head"><h1>Wishlists</h1><p>Items you hope for from the raids that are open. One list per character. {% if bids %}In{% else %}For raids from 6 January on, in{% endif %} the game you can reserve two of them a raid (Raids &gt; Wishlists): when one drops, those who reserved it go first.</p></div>
 <nav class="tabs"><a href="/loot">Standings</a><a href="/loot/history">Loot history</a><a href="/loot/wishlist" aria-current="page">Wishlists</a><a href="/items">Items</a></nav>
 {% if own_chars|length > 1 or not own %}<div class="row" style="margin-bottom:16px"><span class="lbl">My characters</span>{% for k, name in own_chars %}<a class="chip{% if k == who %} gold{% endif %}" href="?for={{ k|urlencode }}">{{ name }}</a>{% endfor %}</div>{% endif %}
 {% set edit = own and on('wishlist_web') %}
-{% macro keep() %}{{ m.csrf_input() }}<input type="hidden" name="for" value="{{ who }}"><input type="hidden" name="raid" value="{{ raid }}"><input type="hidden" name="boss" value="{{ boss }}">{% endmacro %}
+{% macro keep() %}{{ m.csrf_input() }}<input type="hidden" name="for" value="{{ who }}">{% for k, v in f.items() if v %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}{% endmacro %}
+<form method="get" class="row" style="margin-bottom:16px" aria-label="Filters"><input type="hidden" name="for" value="{{ who }}">
+  <select name="raid" data-auto aria-label="Raid" style="width:auto"><option value="all">All raids</option>{% for i, r in raids.items() %}<option value="{{ i }}"{% if i == raid %} selected{% endif %}>{{ r.name }}</option>{% endfor %}</select>
+  {% if raid %}<select name="boss" data-auto aria-label="Boss" style="width:auto"><option value="">All bosses</option>{% for b in raids[raid].bosses %}<option{% if b == f.boss %} selected{% endif %}>{{ b }}</option>{% endfor %}</select>{% endif %}
+  <select name="slot" data-auto aria-label="Slot" style="width:auto"><option value="">All slots</option>{% for k, name in slots %}<option value="{{ k }}"{% if k == f.slot %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+  {% if who_class %}<label class="check"><input type="checkbox" name="wear" value="1" data-auto{% if f.wear %} checked{% endif %}> A {{ who_class }} can wear it</label>
+  <label class="check"><input type="checkbox" name="same" value="1" data-auto{% if f.same %} checked{% endif %}> A {{ who_class }} wishes for it</label>{% endif %}
+  <input type="search" name="q" value="{{ f.q }}" placeholder="Find in all raids…" aria-label="Find in all raids" style="max-width:220px"><button class="btn">{{ icon('search') }}Search</button></form>
 <div class="cols">
 <div class="stack">
-<section class="card"><div class="card-head"><h2>{{ who_name or 'No character yet' }}</h2><span class="chip">{{ wishes|length }} of {{ max }}</span></div>
-  {% if wishes %}<ul class="list">{% for w in wishes %}<li><span class="dim num">{{ w.place }}</span><span class="grow">{{ m.item(w.item_id, w.item_name, w.quality) }}</span>{% if w.reserved %}<span class="chip gold">reserved</span>{% endif %}
-    {% if edit %}<form method="post" class="row" style="flex-wrap:nowrap">{{ keep() }}<input type="hidden" name="item" value="{{ w.item_id }}">
-      <button class="btn sm ghost" name="act" value="spec" title="Change between main and off spec">{{ 'Off spec' if w.offspec else 'Main spec' }}</button>{% if not loop.first %}<button class="btn sm ghost" name="act" value="up" title="One place up">Up</button>{% endif %}<button class="icon-btn" name="act" value="remove" title="Remove">{{ icon('x', 's') }}</button></form>
-    {% elif w.offspec %}<span class="chip">off spec</span>{% endif %}</li>{% endfor %}</ul>
+<section class="card"><div class="card-head"><h2>{{ who_name or 'No character yet' }}</h2><span class="chip">{% if wishes|length < total %}{{ wishes|length }} of {{ total }} shown{% else %}{{ total }} of {{ max }}{% endif %}</span></div>
+  {% if wishes %}<ul class="list">{% for w in wishes %}<li><span class="grow">{{ m.item(w.item_id, w.item_name, w.quality) }}</span>{% if w.reserved %}<span class="chip gold">reserved</span>{% endif %}
+    {% if edit %}<form method="post" class="row" style="flex-wrap:nowrap">{{ keep() }}<input type="hidden" name="item" value="{{ w.item_id }}"><button class="icon-btn" name="act" value="remove" title="Remove">{{ icon('x', 's') }}</button></form>{% endif %}</li>{% endfor %}</ul>
+  {% elif total %}<p class="soft">No wish matches the filters.</p>
   {% else %}{{ m.empty('star', 'No wishes yet', 'Pick a raid and press Wish beside an item.' if edit else '') }}{% endif %}</section>
-{% if edit %}<section class="card"><h2>Items of the open raids</h2>
-  <div class="row">{% for i, r in raids.items() %}<a class="chip{% if i == raid %} gold{% endif %}" href="?for={{ who|urlencode }}&amp;raid={{ i }}">{{ r.name }}</a>{% endfor %}</div>
-  {% if raid %}<div class="row" style="margin-top:10px"><a class="chip{% if not boss %} gold{% endif %}" href="?for={{ who|urlencode }}&amp;raid={{ raid }}">All bosses</a>{% for b in raids[raid].bosses %}<a class="chip{% if b == boss %} gold{% endif %}" href="?for={{ who|urlencode }}&amp;raid={{ raid }}&amp;boss={{ b|urlencode }}">{{ b }}</a>{% endfor %}</div>
-  {% set have = wishes|map(attribute='item_id')|list %}
-  <form method="post">{{ keep() }}{% for b, rows in raids[raid].bosses.items() %}{% if not boss or b == boss %}<h3 style="margin:16px 0 4px">{{ b }}</h3><ul class="list">{% for r in rows %}<li><span class="grow">{{ m.item(r.item_id, r.name, r.quality) }}</span>{% if count.get(r.item_id) %}<a class="chip" href="/item/{{ r.item_id }}">{{ count[r.item_id] }} wish{{ '' if count[r.item_id] == 1 else 'es' }}</a>{% endif %}
-    {% if r.item_id in have %}<span class="chip ok">on the list</span>{% else %}<button class="btn sm" name="item" value="{{ r.item_id }}">Wish</button>{% endif %}</li>{% endfor %}</ul>{% endif %}{% endfor %}</form>
-  {% else %}<p class="soft">No raid drops are known yet.</p>{% endif %}</section>{% endif %}
+<section class="card"><h2>Items of the open raids</h2>
+  <form method="post">{{ keep() }}{% for head, rows in shown %}<h3 style="margin:16px 0 4px">{{ head }}</h3><ul class="list">{% for r in rows %}{% set w = wished.get(r.item_id) %}<li><span class="grow">{{ m.item(r.item_id, r.name, r.quality) }}</span>
+    {% if w and w.held %}<a class="chip gold" href="/item/{{ r.item_id }}" title="{{ w.held|join(', ') }}">{{ w.held|length }} reserved</a>{% endif %}{% if w %}<a class="chip" href="/item/{{ r.item_id }}">{{ w.n }} wish{{ '' if w.n == 1 else 'es' }}</a>{% endif %}
+    {% if edit %}{% if r.item_id in have %}<span class="chip ok">on the list</span>{% else %}<button class="btn sm" name="item" value="{{ r.item_id }}">Wish</button>{% endif %}{% endif %}</li>{% endfor %}</ul>
+    {% else %}<p class="soft">{{ 'No item matches.' if raids else 'No raid drops are known yet.' }}</p>{% endfor %}</form></section>
 </div>
 {% if others %}<section class="card"><h2>Raiders with a wishlist</h2><ul class="list">{% for r in others %}<li><a class="grow cc c-{{ r.cls }}" href="?for={{ r.member|urlencode }}">{{ r.name }}</a><span class="soft">{{ r.n }}</span></li>{% endfor %}</ul></section>{% endif %}
 </div>

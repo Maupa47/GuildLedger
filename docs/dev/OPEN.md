@@ -190,7 +190,8 @@ Spec: `docs/dev/WEB_SPEC.md`. Checks: `docs/dev/checks/web.md`: W11, W17, W19 of
 
 ## 16. Item database and wishlists (built 2026-12-26, not released)
 
-- Rounds DB (`docs/dev/checks/crafts.md`) and WL (`docs/dev/checks/wishes.md`).
+- Rounds DB (`docs/dev/checks/crafts.md`), WL and WR (`docs/dev/checks/wishes.md`).
+- Who can wear what comes from public guides (`WearRules.lua`); not measured. Unsure: a second weapon for shamans.
 - To confirm by the admin: the whole guild sees every wishlist (Claude's choice).
 - Raid sizes: the game's group list (`Data/GroupActivities.lua`) gives Hyjal Summit and The Barrow Deeps 40 players, public
   guides say 20 and 10. Not measured; nothing was changed.
