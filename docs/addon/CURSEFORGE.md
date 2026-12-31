@@ -154,7 +154,7 @@ LOOT WITHOUT AN OFFICER
 HANDING OUT LOOT
 - The "Hand over" list shows who won what and how long it can still be traded. It stays after a /reload.
 - Item tooltips show "Reserved by" and "Wished for by".
-- Guests from other guilds can reserve on softres.it: the loot master pastes the sheet's Gargul export
+- Guests from other guilds can reserve on softres.it: the loot master pastes the sheet's Gargul or CSV export
   (/amazing softres). Reserves count from 6 January. Members keep reserving on their wishlist.
 
 WISHLISTS
