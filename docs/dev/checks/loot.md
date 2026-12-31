@@ -98,7 +98,7 @@ and `/run AmazingHub.LootPack.TEST = true` for GS-7 to GS-9 (off again with `/re
 
 | # | Do | Expect |
 |---|---|---|
-| GS-1 | A, on softres.it: **WoW Forever**, a raid, 2 soft-reserves, Create. Reserve an item as G's character, one as B's, one with a misspelled name | Three players on the sheet |
+| GS-1 | A, on softres.it: **WoW Forever**, a raid, 2 soft-reserves, Create. Reserve an item as G's character, one as B's, one with a misspelled name (the site wants first and last name; **User Protection** off = nobody has to log in there) | Three players on the sheet |
 | GS-2 | A, on the sheet: copy the export for **Gargul**. In the game **Raids > Raid night > Loot > Hand over > Import**, paste, **Import** | The three names with their items. If it says it cannot read the text: send Claude the text |
 | GS-3 | A: the same with a few letters as text | The window stays open and says why, in red |
 | GS-4 | Look at B's line | "in the guild: the wishlist counts instead" |
