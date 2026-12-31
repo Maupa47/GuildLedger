@@ -47,6 +47,28 @@ you is online, or skip them.
 
 Result: (pending)
 
+## WG: the Loot tab and guests (2026-12-31)
+
+A is in the guild (officer, master looter), G is a character outside the guild with the pack, on this version. WG-7 to WG-9 before 6 January: A needs the developer
+addon and `/run AmazingHub.LootPack.TEST = true` (never in a real raid).
+
+| # | Do | Expect |
+|---|---|---|
+| WG-1 | A: `/amazing` > **Loot** | The last page is **Wishlists**; **Items** is gone |
+| WG-2 | A: press **Wish** there, then open **Raids > Wishlists** | The same page with the same list |
+| WG-3 | A: type "wishlist" and then an item from a dungeon in the hub's search | The page is found; the item still opens its card |
+| WG-4 | G: `/amazing` | **Raids** and **Loot**, both with **Wishlists**; only G's own list, no "Raiders", no numbers of others |
+| WG-5 | G: wish for three items of one raid, **Reserve** two of them, then the third | Two say **Reserved**; the third: "2 of 2 reserved in ..." |
+| WG-6 | A invites G. Wait half a minute. A: **Wishlists > Raiders** | "G (guest)" with 3 wishes, two reserved; the item's tooltip says "Reserved by: G (guest)" |
+| WG-7 | A makes it a raid, waits, starts an item G reserved (reserved before the raid started). G presses a button | As for members: G rolls, "Reserved by G", nobody else's answer counts |
+| WG-8 | A: **Award** to G. G looks at the wishlist | The item is still a wish, **Reserve** is free again |
+| WG-9 | A: **Hand over**, import a softres.it sheet with G on it | G's row says "reserved in the addon: that counts instead" |
+| WG-10 | G in the group: remove a wish; A looks again half a minute later | One less |
+| WG-11 | G: `/reload` | The list is still there |
+| WG-12 | BugSack on both | No new Lua error |
+
+Result: (pending)
+
 ## SR: soft reserves (2026-12-29)
 
 Before 6 January 2027 a reserve gives nothing. To try it earlier: A needs the developer addon and types

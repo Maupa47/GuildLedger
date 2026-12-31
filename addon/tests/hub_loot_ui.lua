@@ -211,7 +211,7 @@ do
   check(LM:BlockedLine("Anna", { k = "points", min = -10 }, { dkp = -30 }) == "[Loot] Anna: not in this roll (-30 points; needs -10)", "the floor in words")
 end
 
--- Loot > Items and the item card (docs/dev/archive/database-instructions.md B5), on the real window
+-- The item card (docs/dev/archive/database-instructions.md B5), on the real window. Loot > Wishlists: hub_wishpanel.lua
 do
   officer = false
   local game = AmazingHub.Client.game
@@ -223,18 +223,9 @@ do
   AmazingHub.QualityColors = AmazingHub.QualityColors or {}
   dofile(ADDON .. "/Features/Crafts/ItemDB.lua")
   local K = dofile(ADDON .. "/Features/Crafts/ItemCard.lua")
-  local win = lootWindow()
-  win.SelectSub("items")
-  check(win.ActiveSub() == "items", "Loot > Items opens")
-  local p2 = win.panels.items
-  check(shows(p2, "Cave") and shows(p2, "First") and shows(p2, "Blade of Tests") and shows(p2, "Source not seen yet"), "the browser's rows")
-  local b
-  walk(p2, function(f) if f.item == 41 and f.scripts and f.scripts.OnClick then b = f end end)
-  check(b, "the item's row")
-  b.scripts.OnClick(b)
+  check(AmazingHub.BuildLootItems == nil and not lootWindow().panels.items, "Loot > Items is gone (admin, 2026-12-31)")
+  K.Show(41)
   check(K.frame:IsShown() and has(K.frame.name:GetText(), "Blade of Tests") and has(K.frame.body:GetText(), "seen 2 times"), "its card")
-  p2.slot:Select("head")
-  check(#p2.list == 2 and p2.list[2].item == 42, "the slot filter")
   K.Show(777777)
   check(has(K.frame.name:GetText(), "777777"), "a card for an item nobody knows")
   AmazingHub.Wishlist, AmazingHub.Client.game = catalog, game

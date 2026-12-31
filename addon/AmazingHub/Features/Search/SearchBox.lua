@@ -184,7 +184,7 @@ S.PLACES = {
     { "Loot rules", "loot", "rule", "loot rules dkp points price main spec off spec" },
     { "Points (DKP)", "loot", "accounts", "points dkp standings balance award charge" },
     { "Loot history", "loot", "history", "loot history items won" },
-    { "Loot items: where they drop", "loot", "items", "loot items drops boss raid dungeon database where drop" },
+    { "Wishlists: raid items", "loot", "wishes", "wish wishlist wishlists loot items drops boss raid database where drop reserve" },
     { "Craft orders", "recipes", nil, "craft order crafting enchant profession recipe crafter" },
     { "Guild bank", "bank", nil, "guild bank gold items ledger" },
     { "Guild calendar", "calendar", nil, "calendar events dates" },

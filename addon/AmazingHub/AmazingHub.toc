@@ -242,6 +242,7 @@ Features\Crafts\DropShare.lua
 Features\Wishes\Wishes.lua
 Features\Wishes\Reserves.lua
 Features\Wishes\WearRules.lua
+Features\Wishes\GuestWishes.lua
 Features\Loot\LootReserves.lua
 Features\Loot\GuestReserves.lua
 Features\Loot\HandOver.lua
