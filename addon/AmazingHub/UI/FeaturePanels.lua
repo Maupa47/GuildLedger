@@ -1373,9 +1373,10 @@ function AmazingHub:ShowExportPopup(titleStr, text)
 end
 
 ----------------------------------------------------------------------
--- SoftRes import popup: paste Gargul export string or CSV
+-- SoftRes import popup: paste Gargul export string or CSV. `take(text)`, when given, gets the text instead of
+-- SoftRes:Import; false and a reason keeps the window open and shows it.
 ----------------------------------------------------------------------
-function AmazingHub:ShowSoftResImportPopup()
+function AmazingHub:ShowSoftResImportPopup(take)
     if self.srImportPopup then self.srImportPopup:Hide() end
 
     local f = CreateFrame("Frame", "AmazingHubSRImportPopup", UIParent, "BackdropTemplate")
@@ -1428,7 +1429,14 @@ function AmazingHub:ShowSoftResImportPopup()
     importBtn:SetPoint("BOTTOMRIGHT", -12, 10)
     importBtn:SetScript("OnClick", function()
         local raw = editBox:GetText()
-        if AmazingHub.SoftRes then
+        if take then
+            local ok, why = take(raw)
+            if not ok then
+                hint:SetTextColor(1, 0.3, 0.3)
+                hint:SetText(why or "")
+                return
+            end
+        elseif AmazingHub.SoftRes then
             AmazingHub.SoftRes:Import(raw)
         end
         f:Hide()

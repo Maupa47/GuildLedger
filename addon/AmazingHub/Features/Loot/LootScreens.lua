@@ -406,6 +406,7 @@ function LS.LootTable(lm, f)
         end
     end)
     f.packBankBtn = b
+    if AmazingHub.LootDesk then AmazingHub.LootDesk.TableButton(f) end
 end
 
 -- LootMaster:RefreshRollFrame ends with LS.RollFrame(self): one's own points, the bank button, a refusal, the price.
@@ -413,6 +414,7 @@ function LS.RollFrame(lm)
     local self = lm
     local f = self.lootTable
     if not (f and f:IsShown() and f.packBankBtn) then return end
+    if AmazingHub.LootDesk then AmazingHub.LootDesk.Count(f) end
     if AmazingHub.Names and f.ruleText and not (f.ruleText:GetText() or ""):find("You have", 1, true) then   -- one's own points, always in sight
         f.ruleText:SetText(string.format("%s \194\183 You have %d points", f.ruleText:GetText() or "", AmazingHub.Names.MyPoints()))
     end
