@@ -6,7 +6,7 @@
 -- asks GR.Names, and the raid's addons hear them in the same RES message. The sheet stays on this PC; nothing sends it.
 --   Names are typed by hand on the website: they are compared without capitals, a missing surname is fine as long as only
 --   one player in the raid can be meant, and the master looter can say who somebody is (GR.Assign).
--- The window: LootDesk.lua. The export's format: SoftRes:Read (SoftResSystem.lua).
+-- The window: LootDesk.lua. The export's format: SoftRes.Read (SoftResSystem.lua).
 ----------------------------------------------------------------------
 local GR = {}
 AmazingHub.GuestReserves = GR
@@ -38,7 +38,7 @@ end
 -- The export's text. True, or false and the reason; then the sheet before it stays.
 function GR.Import(raw)
     if not LP.Officer() then return false, "Only officers and raid loot leaders can import reserves." end
-    local items, kind, meta = AmazingHub.SoftRes:Read(raw)
+    local items, kind, meta = AmazingHub.SoftRes.Read(raw)
     if not items then return false, kind end
     local by, guests, ids = {}, {}, {}
     for item in pairs(items) do ids[#ids + 1] = item end

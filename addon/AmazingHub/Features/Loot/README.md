@@ -63,7 +63,7 @@ stay in the code (decision 5 of 2026-12-01).
   rolls of those who reserved it, and the highest wins for `LP.OsPrice()`, main and off spec alike (`softRes` first in `LP.Rule().order`).
   Who counts is settled at the announce (`LV.Names`: set before `LV.Lock()`, in the raid, not won since). The old `SoftResSystem.lua` stays off.
 - Guests' reserves (admin, 2026-12-31; `GuestReserves.lua`): the master looter pastes a softres.it export ("Gargul" string or CSV,
-  `SoftRes:Read`); it counts for players outside the guild only, through `LV.Names`, two a raid (`R.Cap`), until 12 hours after the raid's
+  `SoftRes.Read`); it counts for players outside the guild only, through `LV.Names`, two a raid (`R.Cap`), until 12 hours after the raid's
   start (without one: 48 hours). It stays on that PC. Names: without capitals, the surname may be missing when only one in the raid fits;
   `GR.Assign` for the rest. The raid's chat tells those guests to `/roll`, by the click on Open Roll. Gargul's code is not ours to use.
 - Still to hand over (admin, 2026-12-31; `HandOver.lua`): `LootMaster.pendingTrades` is the saved `db.handOver` (24 hours); the time left

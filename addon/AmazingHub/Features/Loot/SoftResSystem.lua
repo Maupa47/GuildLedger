@@ -57,16 +57,16 @@ end
 -- { [itemId] = { { name, class, note, plusOnes, hard? }, ... } }, "gargul" or "csv", and its metadata.
 -- Nil and the reason when it cannot be read. Nothing is saved: Features/Loot/GuestReserves.lua keeps its own.
 ----------------------------------------------------------------------
-function SoftRes:Read(raw)
+function SoftRes.Read(raw)
     raw = (raw or ""):gsub("^%s+", ""):gsub("%s+$", "")
     if raw == "" then return nil, L["SoftRes: no data to import."] end
     -- CSV detection: header row or first field is a plain number followed by comma
     if raw:match("^ItemId,") or raw:match("^%d+,[^|]") then
-        return self:ReadCSV(raw), "csv"
+        return SoftRes.ReadCSV(raw), "csv"
     end
-    local columns = self:Columns(raw)
+    local columns = SoftRes.Columns(raw)
     if columns then return columns, "csv" end
-    return self:ReadGargul(raw)
+    return SoftRes.ReadGargul(raw)
 end
 
 -- A CSV whose first line names its columns, in any order ("Item,ItemId,From,Name,..."); nil when it is none.
@@ -84,7 +84,7 @@ local function cells(line)
     end
     return out
 end
-function SoftRes:Columns(raw)
+function SoftRes.Columns(raw)
     local at, items
     for line in raw:gmatch("[^\r\n]+") do
         local row = cells(line)
@@ -104,7 +104,7 @@ function SoftRes:Columns(raw)
 end
 
 function SoftRes:Import(raw)
-    local items, source, meta = self:Read(raw)
+    local items, source, meta = SoftRes.Read(raw)
     if not items then
         AmazingHub:Print(source)
         return false
@@ -115,7 +115,7 @@ end
 ----------------------------------------------------------------------
 -- Gargul export: base64 → zlib decompress → JSON
 ----------------------------------------------------------------------
-function SoftRes:ReadGargul(raw)
+function SoftRes.ReadGargul(raw)
     local compressed = Base64Decode(raw)
     if not compressed or #compressed == 0 then return nil, L["SoftRes: could not base64-decode import string."] end
 
@@ -131,14 +131,14 @@ function SoftRes:ReadGargul(raw)
     if not ok or type(data) ~= "table" then
         return nil, L["SoftRes: failed to parse JSON. The import string may be corrupted."]
     end
-    return self:ItemsOf(data), "gargul", type(data.metadata) == "table" and data.metadata or nil
+    return SoftRes.ItemsOf(data), "gargul", type(data.metadata) == "table" and data.metadata or nil
 end
 
 ----------------------------------------------------------------------
 -- Legacy CSV: ItemId,Name,Class,Note,Plus
 -- Also accepts a simpler two-column format: ItemId,Name
 ----------------------------------------------------------------------
-function SoftRes:ReadCSV(raw)
+function SoftRes.ReadCSV(raw)
     local items = {}
     local first = true
     for line in (raw .. "\n"):gmatch("([^\r\n]*)\r?\n") do
@@ -168,7 +168,7 @@ end
 ----------------------------------------------------------------------
 -- Parse the decoded Gargul JSON structure
 ----------------------------------------------------------------------
-function SoftRes:ItemsOf(data)
+function SoftRes.ItemsOf(data)
     local items = {}
 
     -- softreserves: each entry has a player name and a list of items: plain IDs, or { id = ... }
