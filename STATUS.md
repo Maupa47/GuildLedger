@@ -27,6 +27,8 @@ bot then holds chat 60 s before posting.
 
 ## Next steps (in order)
 
+0-. **0.16.1 is prepared, not released** (loot master for Veterans and the raid lead; version and changelog, `docs/addon/CURSEFORGE.md`): merge only once it is on CurseForge.
+
 0. **0.16.0 is released** (2026-12-30: bot, website, companion, then the pack on CurseForge). The admin tested "the most important
    things"; everything "built, not released" below up to PR 72 is in it, its rounds stay open. Around 6 January: the website's loot guide.
 

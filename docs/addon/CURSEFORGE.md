@@ -141,6 +141,17 @@ Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
 ```
 
+## Changelog for 0.16.1
+
+```
+LOOT WITHOUT AN OFFICER
+- Members of the rank just below the officers (Veterans) can be loot master in every raid. Nobody has to name them.
+- The lead of a published raid can hand out the loot too, from 2 hours before its start.
+- Set them as master looter in the game as usual: the loot table opens by itself.
+- What they hand out reaches the officers' points and loot history, also when no officer was in the raid.
+- Officers and everybody who hands out loot need this version.
+```
+
 ## Changelog for 0.16.0
 
 ```
