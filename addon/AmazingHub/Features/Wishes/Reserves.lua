@@ -102,6 +102,12 @@ function R.Who(item, by)
     return out
 end
 
+-- What the roll and bid window says about an item (admin, 2026-12-31): whether I reserved it or wish for it, or nil.
+function R.Mark(item)
+    if not item or not W.On(item) then return nil end
+    return R.Enabled() and R.On(item) and "You reserved this item" or "On your wishlist"
+end
+
 ----------------------------------------------------------------------
 -- Won: the reserve is used up and the player may pick another item. Taken back by the master looter: it stands again, as
 -- old as it was. The wish itself stays on the list.

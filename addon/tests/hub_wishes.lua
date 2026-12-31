@@ -70,15 +70,16 @@ check(ann.W.InRaids(105) and not ann.W.InRaids(104), "a green book the lists nam
 eq(ann.ItemDB.Facts(101).quality, 4, "an item outside the catalogue has its colour")
 
 -- 2. My list.
-check(ann.W.Add(101) and ann.W.Add(102, true), "two wishes")
+check(ann.W.Add(102) and ann.W.Add(101), "two wishes")
 check(ann.W.Add(201) == false and ann.W.Add(999) == false, "no dungeon item, no unknown item")
-check(ann.W.On(101) == "main" and ann.W.On(102) == "off" and ann.W.On(103) == nil, "main and off spec")
-ann.W.Up(102)
-eq(ann.W.Mine()[1].item, 102, "one place up")
+check(ann.W.On(101) and ann.W.On(102) and not ann.W.On(103), "on my list")
+eq(table.concat(ann.W.Sort({ 103, 101, 102 }, { [101] = 1 }), ","), "101,102,103", "shown: the reserved one, then by boss")
 local out = ann.run(10)
 eq(#out, 1, "many clicks are one message")
-eq(table.concat(out[1].data.w, ","), "-102,101", "off spec is negative, in the order of the wish")
+eq(table.concat(out[1].data.w, ","), "102,101", "in the order of the wish")
 local mine = out
+ann.W.Book().lists["Ann Brook-Realm"].w = { -102, 101 }   -- an off-spec wish of before 0.16.1 is a wish like any other
+eq(table.concat(ann.W.Mine(), ","), "102,101", "read")
 
 -- 3. Another member hears it; nobody can speak for somebody else.
 local bob = client("Bob Dale")
@@ -87,9 +88,8 @@ eq(#bob.W.Raiders(), 1, "the list arrived")
 eq(bob.W.Wanted()[102][1].name, "Ann Brook", "who wishes for it")
 bob.hear("Stranger", mine)
 eq(#bob.W.Raiders(), 1, "nothing from outside the guild")
-bob.hear("Offi Alt", { { act = "lists", data = { l = { { k = "Ann Brook-Realm", at = clock, w = {} } } } } })
-eq(#bob.W.Raiders(), 1, "a member cannot change somebody else's list")
 bob.hear("Ann Brook", { { act = "mine", data = { at = clock + 9999, w = { 101 } } }, { act = "mine", data = { at = clock, w = { "x" } } },
+  { act = "lists", data = { l = { { k = "Ann Brook-Realm", at = clock + 9999, w = {} }, 7 } } },
   { act = "mine", data = { at = 5, w = {} } }, { act = "mine", data = 7 } })
 eq(#bob.W.Of("Ann Brook-Realm"), 2, "a list from the future, a damaged and an old one are not taken")
 
@@ -110,10 +110,12 @@ eq(#second.run(0), 0, "the other officer stands down")
 late.use(); late.hear("Offi Cer", answer)
 eq(#late.W.Of("Ann Brook-Realm"), 2, "the late one has the list")
 late.W.Ask(); ask = late.run(0)
-offi.use(); offi.hear("Offi Alt", ask)
+offi.use(); offi.hear("Offi Alt", { ask[1] })
 eq(#offi.run(1000), 0, "no answer when both hold the same")
 bob.use(); bob.hear("Offi Alt", { { act = "ask", data = { n = 0, h = 0 } } })
-eq(#bob.run(1000), 0, "a member does not answer")
+eq(#bob.run(20), 0, "a member waits for the officers")
+bob.hear("Offi Cer", answer)
+eq(#bob.run(100), 0, "and says nothing when one said it all")
 
 -- 5. The website's lists: an officer takes and passes on what is new; the member's own client takes it from the officer.
 offi.use()
@@ -122,7 +124,7 @@ eq(offi.W.FromWebsite(web, true), 1, "one new list, nobody outside the guild")
 eq(offi.W.FromWebsite(web, true), 0, "not a second time")
 local pass = offi.run(0)
 ann.use(); ann.hear("Offi Cer", pass)
-eq(ann.W.Mine()[1].item, 103, "changed on the website, shown in the game")
+eq(ann.W.Mine()[1], 103, "changed on the website, shown in the game")
 eq(#ann.run(100), 0, "and not sent again")
 check(ann.W.FromWebsite({ { k = "Bob Dale-Realm", at = clock, w = { 101 } } }, false) == 0 and #ann.W.Of("Bob Dale-Realm") == 0, "a member takes only their own")
 -- an officer with an older list of mine hears the newer one
@@ -149,10 +151,12 @@ eq(#ann.run(10), 0, "nothing in the lockdown")
 boxed = false
 eq(#ann.run(40), 1, "after it")
 
--- 8. At most 30; officers only when the guild decides so.
-for i = 1, 40 do ann.db.packSeen.drops[i] = { i = 1, n = "Open Raid", k = "raid", e = 11, b = "First", x = 1, t = clock, items = { { 500 + i, 4, "Thing " .. i } } } end
-for i = 1, 40 do ann.W.Add(500 + i) end
-eq(#ann.W.Mine(), 30, "the list is full")
+-- 8. At most 60; officers only when the guild decides so.
+for i = 1, 70 do ann.db.packSeen.drops[i] = { i = 1, n = "Open Raid", k = "raid", e = 11, b = "First", x = 1, t = clock, items = { { 500 + i, 4, "Thing " .. i } } } end
+for i = 1, 70 do ann.W.Add(500 + i) end
+eq(#ann.W.Mine(), 60, "the list is full")
+check(ann.W.SaveReserves({ 555, clock }), "reserved")
+eq(ann.W.Book().lists["Ann Brook-Realm"].w[1], 555, "the reserved one is sent first: a client until 0.16.0 keeps 30")
 local shy = client("Bob Dale", "officers")
 shy.hear("Ann Brook", mine)
 eq(#shy.W.Raiders(), 0, "a member does not see the others' lists then")
@@ -187,6 +191,71 @@ do
   local a = old.run(20)
   eq(#a, 1, "a newer one: the reserves differ")
   eq(a[1].data.l[1].sr, hr, "and says what they add up to")
+end
+
+-- 10. Members pass lists on too, and everybody asks again and again (admin, 2026-12-31: "maybe do a more regular ask").
+do
+  local KEY = "Ann Brook-Realm"
+  local function row(at, w, r, o) return { { act = "lists", data = { l = { { k = KEY, at = at, w = w, r = r, o = o } } } } } end
+  local function held(c) return table.concat(c.W.Of(KEY), ",") end
+  local T = clock
+  local bob2, new, off2, ann2 = client("Bob Dale"), client("Offi Alt"), client("Second Cer"), client("Ann Brook")
+  bob2.use(); bob2.hear("Ann Brook", { { act = "mine", data = { at = T, w = { 101, 102 }, r = { 101, T } } } })
+  new.use(); new.W.Start()
+  local asks = 0
+  for _ = 1, 60 do for _, m in ipairs(new.run(60)) do if m.act == "ask" then asks = asks + 1 end end end
+  check(asks >= 3 and asks <= 7, "asks about every quarter of an hour: " .. asks)
+  -- no officer is there: the member answers
+  new.W.Ask(); local ask2 = new.run(0)
+  bob2.use(); bob2.hear("Offi Alt", ask2)
+  local said = bob2.run(70)
+  eq(#said, 1, "a member answers")
+  new.use(); new.hear("Bob Dale", said)
+  eq(held(new), "101,102", "heard from a member")
+  eq(new.W.Book().lists[KEY].m, 1, "marked as passed on")
+  eq(#new.W.ReservesOf(KEY), 2, "with what is reserved")
+  -- an officer who holds less: the member adds what was missing only
+  off2.use(); off2.hear("Bob Dale", { { act = "mine", data = { at = T, w = { 102 } } } })
+  bob2.use(); clock = clock + 2000
+  bob2.hear("Offi Alt", { { act = "ask", data = { n = 9, h = 9 } } })
+  bob2.hear("Second Cer", { { act = "lists", data = { l = { { k = "Bob Dale-Realm", at = T, w = { 102 }, s = "1:5" } } } } })
+  said = bob2.run(70)
+  eq(#said, 1, "still something to say")
+  eq(#said[1].data.l, 1, "only what was not said"); eq(said[1].data.l[1].k, KEY, "that one")
+  check(said[1].data.l[1].s == nil, "and it is not the whole book")
+  bob2.hear("Offi Alt", { { act = "ask", data = { n = 9, h = 9 } } })
+  eq(#bob2.run(300), 0, "not again within a quarter of an hour")
+  -- the player's word and an officer's beat a member's
+  new.use()
+  new.hear("Bob Dale", row(T + 50, {}))
+  eq(held(new), "", "a newer list from a member is taken")
+  new.hear("Ann Brook", { { act = "mine", data = { at = T, w = { 101, 102 }, r = { 101, T } } } })
+  eq(held(new), "101,102", "but the player's own word sets it right")
+  check(new.W.Book().lists[KEY].m == nil, "said by the player")
+  new.hear("Bob Dale", row(T, { 101, 102, 103 }))
+  eq(held(new), "101,102", "of the same time a member's word does not count more")
+  -- my own list: a member's newer one is taken, but never one without what I reserved
+  ann2.use()
+  ann2.hear("Bob Dale", row(T, { 101, 102 }, { 101, T }))
+  eq(held(ann2), "101,102", "a new computer: my list comes back from a member")
+  ann2.hear("Bob Dale", row(T + 60, { 102 }, {}))
+  eq(held(ann2), "101,102", "nobody takes away what I reserved")
+  local again = ann2.run(20)
+  eq(#again, 1, "and I say it once more"); eq(again[1].act, "mine", "my list")
+  ann2.hear("Bob Dale", row(T + 70, { 102, 101, 103 }, { 101, T }, 1))
+  eq(held(ann2), "102,101,103", "a change on the website, passed on by a member")
+  ann2.hear("Offi Cer", row(T + 80, { 102 }, {}))
+  eq(held(ann2), "102", "an officer's word counts")
+  -- a list a client until 0.16.0 cut after 30 has the same time: the longer one stays, and is asked for
+  local long, short = {}, {}
+  for i = 1, 45 do long[i] = 500 + i; if i <= 30 then short[i] = 500 + i end end
+  new.use(); clock = clock + 100
+  new.hear("Offi Cer", row(clock, short)); eq(#new.W.Of(KEY), 30, "cut")
+  local n, h, hr, c = new.W.Sum()
+  new.hear("Offi Cer", row(clock, long)); eq(#new.W.Of(KEY), 45, "whole")
+  local n2, h2, hr2, c2 = new.W.Sum()
+  check(n == n2 and h == h2 and hr == hr2 and c2 == c + 15, "only the number of wishes tells them apart")
+  new.hear("Offi Cer", row(clock, short)); eq(#new.W.Of(KEY), 45, "stays whole")
 end
 shy.use()   -- test_hub_wishes.py reads its book
 return "ok"

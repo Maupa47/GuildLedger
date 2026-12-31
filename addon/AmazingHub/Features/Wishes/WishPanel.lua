@@ -1,24 +1,35 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - wishlists: Raids > Wishlists (Amazing Forever Guild Pack; our own file)
--- Admin, 2026-12-26. Left: the items of the open raids (pick raid, boss, or type a name), each with a button and the
--- number of raiders who wish for it. Right: my own list, all raiders with a list, one raider's list, or who wishes for
--- one item. On my own list "Reserve" marks two a raid that go first (admin, 2026-12-29). Data and sync: Wishes.lua, Reserves.lua. CreateRaidHubPanel (Features/Roster/RosterFrame.lua) builds it.
+-- Admin, 2026-12-26. Left: the items of the open raids (pick raid, boss, or type a name), each with a button, how many
+-- raiders wish for it and how many reserved it. Right: my own list, all raiders with a list, one raider's list, or who
+-- wishes for one item. On my own list "Reserve" marks two a raid that go first (admin, 2026-12-29). The search looks in all
+-- raids; slot, "Can wear" and "My class" narrow both sides, for the character being looked at (admin, 2026-12-31).
+-- Data and sync: Wishes.lua, Reserves.lua, WearRules.lua. CreateRaidHubPanel (Features/Roster/RosterFrame.lua) builds it.
 ----------------------------------------------------------------------
 local W = AmazingHub.Wishes
 local UI, C = AmazingHub.UI, AmazingHub.Colors
 local Compat = AmazingHub.Compat
 local R = AmazingHub.Reserves
-if not (W and W.Raids and R and R.Of) then return end
+if not (W and W.CanWear and R and R.Of) then return end
 local I, K = AmazingHub.ItemDB, AmazingHub.ItemCard
 
 local ROW_H = 24
 local WHITE = "Interface\\Buttons\\WHITE8x8"
 local LEFT_SHARE = 0.57     -- of the width, for the items
-local NARROW = 700          -- under this: half each, no "Up" and spec buttons, short hints
+local NARROW = 700          -- under this: half each, short hints
 
 local function ink(quality) return AmazingHub.QualityColors[quality or 1] or C.text end
 local function fromWhen() return R.Active() and "" or " from " .. AmazingHub.LootPack.START_TEXT end
 local function plural(n, one, many) return n .. " " .. (n == 1 and one or many) end
+local function className(class)
+    return type(LOCALIZED_CLASS_NAMES_MALE) == "table" and LOCALIZED_CLASS_NAMES_MALE[class] or class:sub(1, 1) .. class:sub(2):lower()
+end
+-- "Ann, Bo and 3 more"
+local function namesOf(list)
+    local shown = {}
+    for i = 1, math.min(#list, 8) do shown[i] = list[i].name end
+    return table.concat(shown, ", ") .. (#list > #shown and string.format(" and %d more", #list - #shown) or "")
+end
 
 -- One row for both lists: a line of text, or an item with its picture.
 local function makeRow(parent)
@@ -67,7 +78,7 @@ local function setItem(b, item, x)
 end
 
 function AmazingHub.CreateWishPanel(_, p)
-    local state = { raid = nil, boss = "", query = "", view = "mine", key = nil, item = nil }
+    local state = { raid = "", boss = "", query = "", slot = "", wear = false, same = false, view = "mine", key = nil, item = nil }
     local left, right = CreateFrame("Frame", nil, p), CreateFrame("Frame", nil, p)
     left:SetPoint("TOPLEFT", 0, 0)
     left:SetPoint("BOTTOMLEFT", 0, 4)
@@ -84,25 +95,45 @@ function AmazingHub.CreateWishPanel(_, p)
     local boss = UI:CreateDropdown(left, 180, 22)
     boss:SetPoint("LEFT", raid, "RIGHT", 6, 0)
     boss:SetPoint("RIGHT", left, "RIGHT", -20, 0)
-    local box = UI:CreateInput(left, 150, 22, { placeholder = "Find an item", max = 40 })
+    local box = UI:CreateInput(left, 150, 22, { placeholder = "Find in all raids", max = 40 })
     box:SetPoint("TOPLEFT", 0, -30)
+    local slot = UI:CreateDropdown(left, 180, 22)
+    slot:SetPoint("LEFT", box, "RIGHT", 6, 0)
+    slot:SetPoint("RIGHT", left, "RIGHT", -20, 0)
+    local wearBtn = UI:CreateButton(left, "Can wear", 72, 22)
+    wearBtn:SetPoint("TOPLEFT", 0, -58)
+    local sameBtn = UI:CreateButton(left, "My class", 72, 22)
+    sameBtn:SetPoint("LEFT", wearBtn, "RIGHT", 6, 0)
+    UI:AddTooltip(wearBtn, "Only what the class can wear", { "Your class, or the class of the raider whose list you are looking at." })
+    UI:AddTooltip(sameBtn, "Only what the same class wishes for", { "Your class, or the class of the raider whose list you are looking at." })
     local note = UI:CreateText(left, "", 11, C.textSoft.r, C.textSoft.g, C.textSoft.b)
-    note:SetPoint("LEFT", box, "RIGHT", 10, 0)
+    note:SetPoint("LEFT", sameBtn, "RIGHT", 10, 0)
     note:SetPoint("RIGHT", left, "RIGHT", -20, 0)
     note:SetJustifyH("LEFT")
     note:SetWordWrap(false)
+
+    -- The class the filters are for: that of the raider on the right, else my own.
+    local function classOf(raiders)
+        for _, r in ipairs(state.view == "one" and raiders or {}) do if r.key == state.key then return r.class end end
+        local me = AmazingHub.Org.Roster()[W.MyKey() or ""]
+        return me and me.class or type(UnitClass) == "function" and select(2, UnitClass("player")) or nil
+    end
     local narrow = false
+    local shownFor          -- the class the filters are for
+    local warned = false    -- the note says why a click did nothing
     local function tell(text)
+        warned = text ~= nil
         local col = text and C.warn or C.textSoft
         local rest = not R.Enabled() and (narrow and "It reserves nothing." or "A wish shows interest. It reserves nothing.")
-        note:SetText(text or rest or narrow and "Reserve two a raid." or "Reserve two a raid" .. fromWhen() .. ": they go first.")
+        local filter = shownFor and (state.wear or state.same) and className(shownFor) .. (narrow and "" or " only")
+        note:SetText(text or filter or rest or narrow and "Reserve two a raid." or "Reserve two a raid" .. fromWhen() .. ": they go first.")
         note:SetTextColor(col.r, col.g, col.b)
     end
     tell()
     local function act(ok, why) tell(not ok and why or nil) draw() end
 
     local itemHolder = CreateFrame("Frame", nil, left)
-    itemHolder:SetPoint("TOPLEFT", 0, -60)
+    itemHolder:SetPoint("TOPLEFT", 0, -88)
     itemHolder:SetPoint("BOTTOMRIGHT", -20, 0)
     local function createItem(parent)
         local b = makeRow(parent)
@@ -114,52 +145,84 @@ function AmazingHub.CreateWishPanel(_, p)
         b.count = UI:CreateButton(b, "", 62, 18)
         b.count:SetPoint("RIGHT", b.wish, "LEFT", -4, 0)
         b.count:SetScript("OnClick", function() state.view, state.item = "item", b.item draw() end)
+        b.count:HookScript("OnEnter", function(self)
+            if not b.who then return end
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:AddLine("Wished for by " .. namesOf(b.who), 1, 1, 1, true)
+            if #b.who.held > 0 then GameTooltip:AddLine("Reserved by " .. namesOf(b.who.held), C.gold.r, C.gold.g, C.gold.b, true) end
+            GameTooltip:Show()
+        end)
+        b.count:HookScript("OnLeave", function() GameTooltip:Hide() end)
+        b.held = UI:CreateText(b, "", 11, C.gold.r, C.gold.g, C.gold.b)
+        b.held:SetPoint("RIGHT", b.count, "LEFT", -6, 0)
         return b
     end
     local function fillItem(b, r, i)
         local item = r.item
-        b.item = item
+        local held = item and #r.who.held or 0
+        b.item, b.who = item, r.who
+        b.held:SetText(held > 0 and not narrow and held .. " reserved" or "")
         b.tex:SetShown(item ~= nil)
         b.wish:SetShown(item ~= nil)
-        b.count:SetShown(item ~= nil and r.n > 0)
+        b.count:SetShown(item ~= nil and #r.who > 0)
         if not item then
             layRow(b, 2, 4, 6)
             b.name:SetText(r.head)
             b.name:SetTextColor(C.gold.r, C.gold.g, C.gold.b)
             return
         end
-        layRow(b, i, 28, r.n > 0 and 140 or 74)
+        layRow(b, i, 28, #r.who == 0 and 74 or held > 0 and not narrow and 206 or 140)
         setItem(b, item, 4)
-        b.count.label:SetText(plural(r.n, "wish", "wishes"))
+        b.count.label:SetText(narrow and held > 0 and held .. " res." or plural(#r.who, "wish", "wishes"))
         b.wish.label:SetText(r.on and "Remove" or "Wish")
     end
     local items = UI.MakeVirtualList(itemHolder, "AmazingHubWishItemsScroll", ROW_H, createItem, fillItem)
 
-    local function wanted(facts)
+    -- Is the item among what search, slot and "Can wear" leave?
+    local function wanted(item)
+        local facts = I.Facts(item)
+        if state.slot ~= "" and W.SlotGroup(facts) ~= state.slot then return false end
+        if state.wear and shownFor and not W.CanWear(shownFor, facts) then return false end
+        if state.query == "" then return true end
         local S = AmazingHub.PackSearch
         local text = (facts.name or "") .. " " .. (facts.slot or "") .. " " .. (facts.kind or "")
         if S and S.Match then return S.Match(text, state.query) end
         return text:lower():find(state.query:lower(), 1, true) ~= nil
     end
-    local function drawItems(byItem)
+    -- Who wishes for an item and, in `held`, who reserved it; with "My class" only that class.
+    local NOBODY = { held = {} }
+    local function wishers(list, reserved)
+        if not list then return NOBODY end
+        local out = { held = {} }
+        for _, r in ipairs(list) do
+            if not state.same or not shownFor or r.class == shownFor then
+                out[#out + 1] = r
+                if reserved[r.key][list.item] then out.held[#out.held + 1] = r end
+            end
+        end
+        return out
+    end
+    local function drawItems(byItem, reserved)
         local rows, raids = {}, W.Raids()
+        local every = state.raid == "" or state.query ~= ""   -- the search looks in all raids
         for _, r in ipairs(raids) do
-            if r.id == state.raid then
-                for _, b in ipairs(r.bosses) do
-                    if state.boss == "" or state.boss == b.id then
-                        local head = #rows + 1
-                        for _, id in ipairs(b.items) do
-                            if state.query == "" or wanted(I.Facts(id)) then
-                                if not rows[head] then rows[head] = { head = b.name } end
-                                rows[#rows + 1] = { item = id, n = #(byItem[id] or {}), on = W.On(id) }
-                            end
+            for _, b in ipairs((every or r.id == state.raid) and r.bosses or {}) do
+                if every or state.boss == "" or state.boss == b.id then
+                    local head = #rows + 1
+                    for _, id in ipairs(b.items) do
+                        local list = byItem[id]
+                        if list then list.item = id end
+                        local who = wanted(id) and wishers(list, reserved)
+                        if who and (not state.same or #who > 0) then
+                            if not rows[head] then rows[head] = { head = every and r.name .. ": " .. b.name or b.name } end
+                            rows[#rows + 1] = { item = id, who = who, on = W.On(id) }
                         end
                     end
                 end
             end
         end
         if #rows == 0 then
-            rows[1] = { head = #raids == 0 and "No raid drops are known yet." or "No item matches." }
+            rows[1] = { head = #raids == 0 and "No raid drops are known yet." or state.same and "Nobody of that class wishes for such an item." or "No item matches." }
         end
         items:SetData(rows)
         p.items = rows
@@ -176,20 +239,27 @@ function AmazingHub.CreateWishPanel(_, p)
         boss:SetValue("")
     end
     local function fillRaids()
-        local options, found = {}, false
-        for i, r in ipairs(W.Raids()) do
-            options[i] = { value = r.id, text = r.name }
+        local options, found = { { value = "", text = "All raids" } }, state.raid == ""
+        for _, r in ipairs(W.Raids()) do
+            options[#options + 1] = { value = r.id, text = r.name }
             found = found or r.id == state.raid
         end
         raid:SetOptions(options)
-        if not found then
-            state.raid = options[1] and options[1].value
+        if not found then state.raid = "" end
+        if not found or raid:GetValue() == nil then
             raid:SetValue(state.raid)
             fillBosses()
         end
     end
     raid.onSelect = function(_, value) state.raid = value fillBosses() tell() draw() end
     boss.onSelect = function(_, value) state.boss = value tell() draw() end
+    local slots = { { value = "", text = "All slots" } }
+    for i, g in ipairs(W.SLOTS) do slots[i + 1] = { value = g[1], text = g[2] } end
+    slot:SetOptions(slots)
+    slot:SetValue("")
+    slot.onSelect = function(_, value) state.slot = value tell() draw() end
+    wearBtn:SetScript("OnClick", function() state.wear = not state.wear tell() draw() end)
+    sameBtn:SetScript("OnClick", function() state.same = not state.same tell() draw() end)
     local turn = 0
     box:HookScript("OnTextChanged", function(field)   -- a moment after the last letter
         turn = turn + 1
@@ -222,70 +292,66 @@ function AmazingHub.CreateWishPanel(_, p)
         local b = makeRow(parent)
         b.drop = UI:CreateButton(b, "x", 20, 18)
         b.drop:SetPoint("RIGHT", -3, 0)
-        b.up = UI:CreateButton(b, "Up", 30, 18)
-        b.up:SetPoint("RIGHT", b.drop, "LEFT", -3, 0)
-        b.spec = UI:CreateButton(b, "", 44, 18)
-        b.spec:SetPoint("RIGHT", b.up, "LEFT", -3, 0)
         b.hold = UI:CreateButton(b, "", 64, 18)
+        b.hold:SetPoint("RIGHT", b.drop, "LEFT", -3, 0)
         UI:AddTooltip(b.hold, "Reserve this item", { "Two for each raid. When it drops, press main or off spec: then only", "those who reserved it roll. The highest roll wins, for the", "price of off spec.",
             "Set it before the raid starts; later it counts for the next one." })
         b.hold:SetScript("OnClick", function() act(R.Set(b.item, not R.On(b.item))) end)
         UI:AddTooltip(b.drop, "Remove from my wishlist")
-        UI:AddTooltip(b.up, "One place up")
-        UI:AddTooltip(b.spec, "Main or off spec", { "Click to change it." })
         b.drop:SetScript("OnClick", function() act(W.Remove(b.item)) end)
-        b.up:SetScript("OnClick", function() act(W.Up(b.item)) end)
-        b.spec:SetScript("OnClick", function() act(W.Add(b.item, W.On(b.item) == "main")) end)
         b.side:SetPoint("RIGHT", -8, 0)
         return b
     end
     local function fillEntry(b, r, i)
         b.item, b.open = r.item, r.open
         b.tex:SetShown(r.item ~= nil)
-        for _, part in ipairs({ b.drop, b.up, b.spec, b.hold }) do part:SetShown(r.edit == true) end
-        if narrow then b.up:Hide() b.spec:Hide() end
+        for _, part in ipairs({ b.drop, b.hold }) do part:SetShown(r.edit == true) end
         if not R.Enabled() then b.hold:Hide() end
-        b.hold:SetPoint("RIGHT", narrow and b.drop or b.spec, "LEFT", -3, 0)
         b.hold.label:SetText(r.held and "Reserved" or "Reserve")
         UI:SetSelected(b.hold, r.held == true)
         b.side:SetShown(not r.edit)
         b.side:SetText(r.side or "")
-        layRow(b, i, r.item and 46 or 8, r.edit and (narrow and 95 or 175) or r.item and (r.held and 100 or 60) or r.held and 128 or 84)
+        layRow(b, i, r.item and 28 or 8, r.edit and 95 or r.held and 70 or r.item and 8 or 84)
         if r.item then
-            setItem(b, r.item, 24)
-            b.spec.label:SetText(r.off and "Off" or "Main")
+            setItem(b, r.item, 4)
         else
             b.name:SetText(r.text)
             local red, green, blue = C.text.r, C.text.g, C.text.b
             if r.class then red, green, blue = AmazingHub:GetClassColor(r.class) end
             b.name:SetTextColor(red, green, blue)
         end
-        if not b.place then
-            b.place = UI:CreateText(b, "", 11, C.label.r, C.label.g, C.label.b)
-            b.place:SetPoint("LEFT", 2, 0)
-            b.place:SetWidth(20)
-            b.place:SetJustifyH("CENTER")
-        end
-        b.place:SetText(r.item and tostring(r.place) or "")
     end
     local entries = UI.MakeVirtualList(listHolder, "AmazingHubWishListScroll", ROW_H, createEntry, fillEntry)
 
     local function openRaider(key) return function() state.view, state.key = "one", key draw() end end
     local VIEWS = {}
+    -- The list of a member key, the reserved ones first, then by raid and boss; what the filters leave of it.
+    local function listOf(key, edit)
+        local rows, held, list = {}, R.Of(key), W.Of(key)
+        for _, id in ipairs(W.Sort(list, held)) do
+            if wanted(id) then
+                rows[#rows + 1] = { item = id, edit = edit, held = held[id] ~= nil, side = held[id] and "reserved" or "" }
+            end
+        end
+        return rows, #list
+    end
     function VIEWS.mine()
-        local rows = {}
-        local held = R.Of(W.MyKey())
-        for i, e in ipairs(W.Mine()) do rows[i] = { item = e.item, off = e.off, place = i, edit = true, held = held[e.item] ~= nil } end
-        local here
-        for _, r in ipairs(W.Raids()) do if r.id == state.raid then here = r end end
-        return rows, #rows == 0 and (narrow and "Press Wish beside an item." or "Empty. Press Wish beside an item on the left.")
-            or here and R.Enabled() and string.format(narrow and "%d of %d reserved" or "Reserved %d of %d in " .. here.name .. ". Most wanted first.", R.Count(here.id), R.PER_RAID)
-            or string.format("%d of %d", #rows, W.MAX)
+        local rows, all = listOf(W.MyKey(), true)
+        if all == 0 then return rows, narrow and "Press Wish beside an item." or "Empty. Press Wish beside an item on the left." end
+        if #rows < all then return rows, string.format("%d of %d shown", #rows, all) end
+        for _, r in ipairs(R.Enabled() and W.Raids() or {}) do
+            if r.id == state.raid then
+                return rows, string.format(narrow and "%d of %d reserved" or "Reserved %d of %d in " .. r.name, R.Count(r.id), R.PER_RAID)
+            end
+        end
+        return rows, string.format(narrow and "%d of %d" or "%d of %d wishes", all, W.MAX)
     end
     function VIEWS.all(raiders)
         local rows = {}
-        for i, r in ipairs(raiders) do
-            rows[i] = { text = r.name, class = r.class, side = plural(r.n, "wish", "wishes"), open = openRaider(r.key) }
+        for _, r in ipairs(raiders) do
+            if not state.same or not shownFor or r.class == shownFor then
+                rows[#rows + 1] = { text = r.name, class = r.class, side = plural(r.n, "wish", "wishes"), open = openRaider(r.key) }
+            end
         end
         return rows, W.VISIBLE ~= "guild" and not AmazingHub:IsOfficer() and "Officers see the lists of the others."
             or #rows == 0 and "Nobody has a wishlist yet." or "Click a name to see the list."
@@ -294,20 +360,18 @@ function AmazingHub.CreateWishPanel(_, p)
         local name
         for _, r in ipairs(raiders) do if r.key == state.key then name = r.name end end
         if not name then return VIEWS.all(raiders) end
-        local rows, held = {}, R.Of(state.key)
-        for i, e in ipairs(W.Of(state.key)) do
-            rows[i] = { item = e.item, place = i, held = held[e.item] ~= nil, side = held[e.item] and (e.off and "reserved, off" or "reserved") or e.off and "off spec" or "" }
-        end
-        return rows, "Wishlist of " .. name
+        local rows, all = listOf(state.key)
+        return rows, "Wishlist of " .. name .. (#rows < all and string.format(", %d of %d shown", #rows, all) or "")
     end
-    function VIEWS.item(_, byItem)
-        local rows = {}
+    function VIEWS.item(_, byItem, reserved)
+        local rows, list = {}, byItem[state.item] or {}
+        list.item = state.item
+        local who = wishers(list, reserved)
         for _, first in ipairs({ true, false }) do   -- who reserved it on top
-            for _, r in ipairs(byItem[state.item] or {}) do
-                local held = R.Of(r.key)[state.item] ~= nil
+            for _, r in ipairs(who) do
+                local held = reserved[r.key][state.item] ~= nil
                 if held == first then
-                    rows[#rows + 1] = { text = r.name, class = r.class, held = held, open = openRaider(r.key),
-                        side = (held and "reserved, " or "") .. "no. " .. r.place .. (r.off and ", off" or "") }
+                    rows[#rows + 1] = { text = r.name, class = r.class, held = held, open = openRaider(r.key), side = held and "reserved" or "" }
                 end
             end
         end
@@ -315,10 +379,15 @@ function AmazingHub.CreateWishPanel(_, p)
     end
 
     function draw()
-        local raiders, byItem = W.Raiders(), W.Wanted()
+        local raiders, byItem, reserved = W.Raiders(), W.Wanted(), {}
+        for _, r in ipairs(raiders) do reserved[r.key] = R.Of(r.key) end
+        shownFor = classOf(raiders)
         fillRaids()
-        drawItems(byItem)
-        local rows, text = VIEWS[state.view](raiders, byItem)
+        drawItems(byItem, reserved)
+        local rows, text = VIEWS[state.view](raiders, byItem, reserved)
+        UI:SetSelected(wearBtn, state.wear)
+        UI:SetSelected(sameBtn, state.same)
+        sameBtn.label:SetText(state.view == "one" and state.key ~= W.MyKey() and "Same class" or "My class")
         mineTab.label:SetText(string.format("My wishlist (%d)", #W.Mine()))
         allTab.label:SetText(string.format("Raiders (%d)", #raiders))
         UI:SetSelected(mineTab, state.view == "mine")
@@ -326,6 +395,7 @@ function AmazingHub.CreateWishPanel(_, p)
         title:SetText(text)
         entries:SetData(rows)
         p.entries, p.title = rows, title
+        if not warned then tell() end
     end
     p.Draw, p.state = draw, state
 

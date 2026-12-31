@@ -13,7 +13,7 @@
     {% else %}<p class="soft">We have not seen it drop in our raids{% if recipes %}: it is crafted{% endif %}.</p>{% endif %}</section>
   {% if level >= VERIFIED %}<section class="card"><div class="card-head"><h2>Who won it</h2>{% if wish_count %}<span class="chip">{{ wish_count }} wish{{ '' if wish_count == 1 else 'es' }}</span>{% endif %}</div>
     {% if winners %}<ul class="list">{% for l in winners %}<li><span class="grow">{{ m.who(l.name, l.cls) }}</span><small class="dim">{{ l.ts_utc|when('d') }}</small></li>{% endfor %}</ul>{% else %}<p class="soft">Nobody yet.</p>{% endif %}
-    {% if wishers %}<hr><div class="lbl">Wished by</div><div class="row" style="margin-top:6px">{% for w in wishers %}<a class="chip" href="/c/{{ w.name|urlencode }}">{{ w.name }}{% if w.reserved %} · reserved{% endif %}{% if w.offspec %} · off spec{% endif %}</a>{% endfor %}</div>{% endif %}</section>{% endif %}
+    {% if wishers %}<hr><div class="lbl">Wished by</div><div class="row" style="margin-top:6px">{% for w in wishers %}<a class="chip" href="/c/{{ w.name|urlencode }}">{{ w.name }}{% if w.reserved %} · reserved{% endif %}</a>{% endfor %}</div>{% endif %}</section>{% endif %}
   {% for r in recipes %}<section class="card"><div class="card-head"><h2>Crafted: {{ r.name }}</h2><span class="chip">{{ r.profession }}{% if r.learn %} · skill {{ r.learn }}{% endif %}</span></div>
     {% if r.mats %}<div class="lbl">Materials</div><ul class="list">{% for mid, n in r.mats %}<li><span class="grow">{{ m.item(mid) }}</span><span class="soft">×{{ n }}</span></li>{% endfor %}</ul>{% endif %}
     {% if level >= VERIFIED %}<div class="lbl" style="margin-top:10px">Who can craft it</div>

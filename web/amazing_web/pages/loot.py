@@ -5,9 +5,10 @@ from __future__ import annotations
 import json
 from urllib.parse import urlencode
 
-from .. import catalog
+from .. import catalog, wear
 from ..core import GUEST, OFFICER, VERIFIED, Ctx, local, now, page
 from ..raidweek import mkey
+from ..archive import WISHES_MAX, class_name
 from .common import my_keys
 
 SLOTS = {"INVTYPE_HEAD": "Head", "INVTYPE_NECK": "Neck", "INVTYPE_SHOULDER": "Shoulder", "INVTYPE_CLOAK": "Back", "INVTYPE_CHEST": "Chest",
@@ -60,12 +61,13 @@ def history(c: Ctx):
                     who_name=c.guild.name(who) if who else "", q=c.qi("q", 3))
 
 
-WISHES_MAX = 30           # as in the hub (Features/Wishes/Wishes.lua, W.MAX)
+WISH_FILTERS = ("raid", "boss", "q", "slot", "wear", "same")
 
 
 @page("/loot/wishlist", level=VERIFIED, methods=("GET", "POST"))
 def wishlist(c: Ctx):
-    """One list per character: a member's own to change, the others' to read."""
+    """One list per character: a member's own to change, the others' to read. The filters are for the character that is looked
+    at (admin, 2026-12-31); the search looks in all raids."""
     if not c.member and c.looking:
         return c.deny(VERIFIED)
     g, post = c.guild, c.request.method == "POST"
@@ -76,27 +78,56 @@ def wishlist(c: Ctx):
     if post:
         if not own:
             return c.deny(VERIFIED)
-        here = "/loot/wishlist?" + urlencode({k: v for k, v in (("for", who), ("raid", c.f("raid")), ("boss", c.f("boss"))) if v})
+        here = "/loot/wishlist?" + urlencode({k: v for k, v in (("for", who), *((f, c.f(f)) for f in WISH_FILTERS)) if v})
         if not c.on("wishlist_web"):
             return c.redirect(here, "Wishlist changes on the website are switched off.", "warn")
         return _change_wish(c, who, local(c.f("back"), here))
     if who and not own and (not see_all or not (g.index.get(who) or {}).get("in_guild")):
         return c.deny(OFFICER) if not see_all else c.not_found("wishlist")
     raids = g.open_raids
-    raid = c.qi("raid") if c.qi("raid") in raids else next(iter(raids), 0)
+    f = {k: c.q(k) for k in WISH_FILTERS}
+    raid = 0 if f["raid"] == "all" else c.qi("raid") if c.qi("raid") in raids else next(iter(raids), 0)
+    cls = (g.index.get(who) or {}).get("cls", "")
+    wanted = _wish_filter(f, cls)
+    same = f["same"] and cls
+    wished = {}
+    for i, rows in (g.wished if see_all else {}).items():
+        rows = [w for w in rows if not same or w["cls"] == cls]
+        if rows:
+            wished[i] = {"n": len(rows), "held": [w["name"] for w in rows if w["reserved"]]}
+    shown = []                                         # (heading, items) of what the filters leave
+    for n, r in raids.items():
+        for b, rows in r["bosses"].items():
+            if f["q"] or not raid or (n == raid and f["boss"] in ("", b)):
+                rows = [r2 for r2 in rows if wanted(r2["item_id"]) and (not same or r2["item_id"] in wished)]
+                if rows:
+                    shown.append((b if raid and not f["q"] else f"{r['name']}: {b}", rows))
+    wishes = g.wishlist(who) if who else []
     others = [{"member": m, "name": g.name(m), "cls": g.index[m].get("cls", ""), "n": len(r["w"])} for m, r in g.wishlists.items()
               if r["w"] and (g.index.get(m) or {}).get("in_guild")] if see_all else []
     return c.render("wishlist.html", title="Wishlists", bids=now() >= BIDS_START, who=who, who_name=g.name(who) if who else "", own=own,
-                    own_chars=[(k, g.name(k)) for k in mine], wishes=g.wishlist(who) if who else [], raids=raids, raid=raid,
-                    boss=c.q("boss"), others=sorted(others, key=lambda r: r["name"]), max=WISHES_MAX,
-                    count={i: len(r) for i, r in g.wished.items()} if see_all else {})
+                    own_chars=[(k, g.name(k)) for k in mine], wishes=[w for w in wishes if wanted(w["item_id"])], total=len(wishes), have={w["item_id"] for w in wishes},
+                    raids=raids, raid=raid, f=f, shown=shown, wished=wished, slots=[s[:2] for s in wear.SLOTS], who_class=class_name(cls), others=sorted(others, key=lambda r: r["name"]), max=WISHES_MAX)
+
+
+def _wish_filter(f: dict, cls: str):
+    """Is an item among what the search, the slot and "can wear" leave?"""
+    words = f["q"].lower().split()
+
+    def wanted(i: int) -> bool:
+        item = {**(catalog.items().get(i) or {}), "name": catalog.name_of(i)}
+        if f["slot"] and wear.slot_group(item) != f["slot"] or f["wear"] and not wear.can_wear(cls.upper(), item):
+            return False
+        text = f"{item['name']} {item.get('slot') or ''} {item.get('kind') or ''}".lower()
+        return all(w in text for w in words)
+    return wanted
 
 
 def _change_wish(c: Ctx, who: str, back: str):
     g, item = c.guild, c.fi("item")
     held = g.wishlists.get(who, {"at": 0, "w": []})
     w = list(held["w"])
-    at = next((n for n, i in enumerate(w) if abs(i) == item), None)
+    at = w.index(item) if item in w else None
     name, act = catalog.name_of(item), c.f("act") or "add"
     if act == "add" and at is None:
         if not g.raid_item(item):
@@ -110,14 +141,9 @@ def _change_wish(c: Ctx, who: str, back: str):
     elif act == "remove":
         del w[at]
         said = f"{name} is removed."
-    elif act == "spec":
-        w[at] = -w[at]
-        said = f"{name}: {'off' if w[at] < 0 else 'main'} spec."
-    elif act == "up" and at > 0:
-        w[at - 1], w[at] = w[at], w[at - 1]
-        said = f"{name} is one place higher."
     else:
         return c.redirect(back)
+    w.sort(key=lambda i: i not in held.get("r", ()))    # the reserved ones first: a game client until 0.16.0 keeps only 30
     c.db.x("INSERT INTO wishlists(member, user_id, at, w) VALUES(?,?,?,?) ON CONFLICT(member) DO UPDATE SET"
            " user_id=excluded.user_id, at=excluded.at, w=excluded.w",
            (who, c.user["id"], max(now(), held["at"] + 1), json.dumps(w)))

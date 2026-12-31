@@ -241,6 +241,7 @@ Features\Crafts\ItemCard.lua
 Features\Crafts\DropShare.lua
 Features\Wishes\Wishes.lua
 Features\Wishes\Reserves.lua
+Features\Wishes\WearRules.lua
 Features\Loot\LootReserves.lua
 Features\Loot\GuestReserves.lua
 Features\Loot\HandOver.lua
