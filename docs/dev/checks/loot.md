@@ -52,6 +52,27 @@ master looter, B and C raiders (C can be left out). BI-12 needs a player of anot
 
 Result: (pending)
 
+## Loot VL: Veterans and the raid's lead as loot master (2026-12-31)
+
+Before: `.\tools\install.ps1 -Copy` on two PCs, restart the game, BugSack on. You (officer) and a Veteran, both with the new version. Nobody is
+named under **Raid night**.
+
+| # | Do | Expect |
+|---|---|---|
+| VL-1 | The Veteran: **Raids > This week** | "With your guild rank you can hand out the loot of our raids ..." on top |
+| VL-2 | The Veteran leads a group with master loot, set to themselves, and opens a corpse with an item (or Alt + click on an item in the bags) | The loot table opens |
+| VL-3 | They roll an item out and **Award** it | The points are charged; your **Loot > Accounts** shows the same within a few seconds |
+| VL-4 | You are not in that group: wait 2 minutes, then **Loot > History** | The item is there, with who got it, once |
+| VL-5 | The Veteran takes the award back; wait 2 minutes | The points are back, and the item is gone from your history |
+| VL-6 | Log out. The Veteran gives another item. Log in again, wait 3 minutes | Charge and item are there, once |
+| VL-7 | A member who is no Veteran leads a published raid: they open **Raids > This week** less than 2 hours before the start | "You can hand out the loot of the raid you lead until ..." |
+| VL-8 | That lead is master looter and opens a corpse | The loot table opens |
+| VL-9 | A boss dies in a raid led by a Veteran without the addon, with a second Veteran who has it | Everybody gets the boss points once, up to a minute later |
+| VL-10 | **Raids > Raid night** | The text says that the lead and the Veterans need no naming; the lists leave them out |
+| VL-11 | BugSack on both | No new Lua error |
+
+Result: (pending)
+
 ## Loot LL: a raid loot leader (2026-12-28)
 
 Before: `.\tools\install.ps1 -Copy` on two PCs, restart the game, BugSack on. You (officer) and a member with the new version, both online.

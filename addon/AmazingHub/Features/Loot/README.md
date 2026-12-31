@@ -67,10 +67,13 @@ stay in the code (decision 5 of 2026-12-01).
   start (without one: 48 hours). It stays on that PC. Names: without capitals, the surname may be missing when only one in the raid fits;
   `GR.Assign` for the rest. The raid's chat tells those guests to `/roll`, by the click on Open Roll. Gargul's code is not ours to use.
 - Still to hand over (admin, 2026-12-31; `HandOver.lua`): `LootMaster.pendingTrades` is the saved `db.handOver` (24 hours); the time left
-  is the item's tooltip line (`Compat.TradeTimeLeft`; not measured on Forever, else "given ... ago"). `LootDesk.lua` is the window of both.
-- A raid loot leader (admin, 2026-12-28; `LootLead.lua`): `LootLead.Keeper()` = an officer or a member an officer named for a time. It opens
+  is the item's tooltip line (`Compat.TradeTimeLeft`; not measured on Forever, else "given ... ago"). `LootDesk.lua` is the window of both
+  (`/amazing softres`).
+- A raid loot leader (admin, 2026-12-28 and 2026-12-31; `LootLead.lua`): `LootLead.Keeper()` = an officer, whoever has the rank just below the
+  officers, the lead of a published raid around its time, or a member an officer named for a time. It opens
   the loot table, the charge, the undo, the bosses and the raid's end; every other gate stays `IsOfficer`. `LootLead.Admit` checks what
-  others send; `Tell`/`TellAgain` keep the entries until an officer's hub has them.
+  others send; `Tell`/`TellAgain` keep the entries until an officer's hub has them. `Awarded` tells the officers who were not there what was
+  handed out (`lootaward`). Bosses and the raid's end: `Place` orders the loot leaders in the raid, the next one pays after 30 seconds if nobody did.
 - Rolls and bids are in chat at once, by the player's click: `LootBids.RollClick` makes the game's `/roll`, `bidClick` says the bid.
   The popup's `ANS` is only sent for a roll the master looter did not read.
 - With "the highest roll", the winner (admin, 2026-12-20, replaces Loot 2): the answer (main spec first), then the roll, then the points

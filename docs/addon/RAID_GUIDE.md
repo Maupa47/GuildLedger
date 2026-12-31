@@ -58,7 +58,7 @@ bosses pay points only when the leader is an officer, and only an officer's loot
 An item in your bags: Alt + click it to start its roll.
 
 **Guests who want to reserve** (from 6 January): make the raid on softres.it (WoW Forever, 2 soft-reserves) and send guests the link. Before the
-raid the master looter copies the export for Gargul there and pastes it under **Raids > Raid night > Loot > Hand over > Import**. Names it
+raid the master looter copies the export for Gargul there and pastes it under **Raids > Raid night > Loot > Hand over > Import** (or `/amazing softres`, for a loot master who is no officer). Names it
 did not find in the raid get a list **This is ...** to pick from. Members keep reserving on their wishlist.
 
 Nobody asked: an item that can be sold gets the button **To the guild bank**; press **Disenchant** for the others.
@@ -88,7 +88,8 @@ A raid week starts on Wednesday. Normally the next week is published on Friday e
    is** on a raid you like, then **Propose again**: that raid keeps its night and its members, the rest is planned anew.
 3. **Publish**. When you change a published week, the dialog first lists who is moved, no longer seated or newly
    seated; they see it on their Raid News card. Each raid appears in the calendar and in *This week* of the players seated in it; nobody else sees it. Officers see the whole plan in *This week*.
-   A raid without an officer: under **Raid night** name a **Raid loot leader**; the loot table then opens for that member.
+   A raid without an officer: its lead, and everybody with the guild rank just below the officers (Veteran), can be loot master: set them as
+   master looter in the game, and the loot table opens for them. For anybody else, name a **Raid loot leader** under **Raid night**.
 4. During the week: **This week** shows who can't make it. **Put in ...** lists the raiders who are free.
 
 Change a published week: **Draft > Change the published plan**, then **Publish** again.

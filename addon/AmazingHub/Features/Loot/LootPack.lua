@@ -500,13 +500,17 @@ do
     if type(def) == "table" then def.condition = function() return false end end
 end
 
--- /amazing wish..., /amazing softres..., /amazing open wishlist: one line, nothing opens. The /amazing command
+-- /amazing open loot lists and, for members, /amazing softres: one line, nothing opens. The /amazing command
 -- (Core/Commands.lua) asks this first.
 function LP.Command(msg)
     local m = (type(msg) == "string" and msg or ""):lower():gsub("^%s+", "")
     -- Wishlists are back since 2026-12-26, as information only, in a place of their own (Features/Wishes/).
     if AmazingHub.CreateWishPanel and (m:match("^wish") or m:match("^open%s+wishlist")) then
         AmazingHub.UI:OpenWindow("raids", "wishes")
+        return true
+    end
+    if m:match("^softres") and AmazingHub.LootDesk and LP.Officer() then   -- guests' reserves and what is to hand over (admin, 2026-12-31)
+        AmazingHub.LootDesk.Show()
         return true
     end
     if m:match("^wish") or m:match("^softres") or m:match("^open%s+wishlist")

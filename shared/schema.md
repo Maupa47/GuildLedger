@@ -172,11 +172,14 @@ own sign-up from it (`x`, section 8). Every row is sent since O5. `cfg` and
 | `night` (admin 2026-12-26; not released yet): `{ v = one raid's record }`, section 8 "Raid nights" | officers | after a raid, by the one officer whose client pays the raid's end; when an officer corrects a raider; as the answer to a `want n<week>` (1–5 s later, by one officer, ≤ 1 per minute per week) | NORMAL; as an answer: BULK | one raid: 40 rows ≈ 4 KB before compression, ≤ 10 chunks; a week ≈ 7 raids. In the `digest` one checksum per week (`n`, 9 weeks, ≈ 100 B); a week is asked for ≤ 4 times per session and client. Clients that do not know it ignore it |
 | `loot` (admin 2026-12-28; not released yet): the raid loot leaders, a document as `leads`; `v = { [key] = { f = from, t = until } }`, ≤ 20 names, ended ones 14 days longer. Revision in the `digest` (`loot`) | officers | when an officer names one or takes one back; as the answer to a `want loot`, as `leads` | NORMAL | 1 message; a few a week. Older clients ignore it |
 | `lootgot` (same): `{ n = short name in lower case, o = op of the first entry }`: an officer's hub has these points entries of a loot leader | officers | 1–5 s after a `delta` of a loot leader, by the first officer (the others stand down) | BULK | ≈ 60 B per `delta`: ≤ 40 a raid |
+| `lv` in the `digest` (admin 2026-12-31): 2 = this hub also takes the entries of the rank below the officers and of a raid's lead. A hub without it (0.16.0) takes only those of members named in `loot`; the others keep theirs for a hub with it | officers | in every digest | BULK | 4 B |
+| `lootaward` (admin 2026-12-31): `{ l = { { op, i = item ID, l = link, n = item name, q = quality, p = player, t = time, r = raid, g = instance ID } } }`, taken back: `{ op, t, u = true }`; what a loot leader handed out, for officers who were not in the raid. `op` = `A<time, hex>-<item ID>-<giver's short name>` | loot leaders (no officers) | 60 s after an award, gathered; again when an officer's `digest` with `lv` is heard, ≤ once in 10 minutes, until a `lootgot` names the message's first `op` | BULK | ≤ 20 awards a message, ≈ 200 B each before compression; a raid ≈ 10 to 40 awards. Only officers' clients keep it, clients that do not know it ignore it |
 | `old` (same): `{ l = { { id, st, n, c } } }`, raids older than the record (section 8 "Raid nights"). In the `digest`: `old = { n, h }`, ≈ 20 B | officers | the answer to a `want old`, by one officer; the same difference is asked for ≤ 2 times a session | BULK | 20 raids a message ≈ 6 KB before compression; a year ≈ 300 raids ≈ 15 messages, only for an officer who lacks some |
 | `stats` (O5) | officers and raid leads | on Close the night (≤ one per raid night), and as the answer to a `want stats` (one officer, ≤ 1 per minute) | NORMAL | ~4 chunks for 110 raiders |
 
-**Points `delta` of a raid loot leader** (admin, 2026-12-28; not released yet; Features/Loot/LootLead.lua): the same message, from a member an
-officer named (`loot` above). A client takes it only for entries made in that member's time, of kind `raid` (0 to 100 points), `spend` (to -200)
+**Points `delta` of a raid loot leader** (admin, 2026-12-28 and 2026-12-31; not released yet; Features/Loot/LootLead.lua): the same message, from a member an
+officer named (`loot` above), whose guild rank is the one just below the officers', or who leads a published raid (2 hours before its start to 12
+hours after it); the last two every client works out itself. A client takes it only for entries made in that member's time, of kind `raid` (0 to 100 points), `spend` (to -200)
 and `undo` (to 200), ≤ 60 a message; everything else of the domain stays the officers'. The sender keeps the entries (`org.lootPending`, ≤ 1000)
 until a `lootgot` names them, and sends them again, joined, when a `digest` with `loot` is heard, ≤ once in 10 minutes. Same budget as an officer's
 awards: one message a boss and an item. Older clients refuse it and get the points from an officer's `rows`.
@@ -319,7 +322,7 @@ a realmless `"<Guild>-"` key (pack 0.6) is dropped when a `"<Guild>-<Realm>"` ke
 | Hub data | Fields read |
 |---|---|
 | `points` (guild pool) and `cores[<core>].points` (a raid core's own pool) | `mode` (dkp/epgp/council); `standings[<key>] = {name, class, current, earned, spent}`; `log[i] = {ts, key, name, delta, reason, author, kind}` (newest first, ≤ 500; the hub's own `op` IDs are not kept in the log) |
-| `lootHistory[i]` (master-loot awards, newest first, ≤ 500) | `itemLink, itemName, quality, player, playerKey, timestamp, raid` (item ID from the link) |
+| `lootHistory[i]` (master-loot awards, newest first, ≤ 500) | `itemLink, itemName, quality, player, playerKey, timestamp, raid` (item ID from the link); `aw` = the `op` of a loot leader's award (section 5b, `lootaward`; the companion does not read it) |
 | `guildWishlists[<lower name>]` (every member's synced list) | `name, class, wishlist[i] = {itemId, itemLink, order, isOffspec}` |
 | `raidTracker.sessions[<startTime>]` | `instanceID, name, size, startTime, endTime, isGuildRaid, encounters[i] = {id, name, startTime, endTime, success}, players[<key>] = true` |
 

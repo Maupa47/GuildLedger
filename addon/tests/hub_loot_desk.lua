@@ -8,6 +8,7 @@ GetServerTime = function() return now end
 GetTime = function() return now end
 IsInGroup = function() return true end
 IsInRaid = function() return true end
+GetNumGuildMembers = GetNumGuildMembers or function() return 0 end
 UnitName = UnitName or function() return "Lead" end
 UnitClass = UnitClass or function() return "Mage", "MAGE" end
 UnitFullName = UnitFullName or function() return "Lead", "Realm" end
@@ -134,6 +135,8 @@ f.Refresh()
 HO.Done(LM.pendingTrades[1])
 check(#A.db.handOver == 2, "Done takes it off")
 f.Refresh()
+f:Hide()
+check(LP.Command("softres") and f:IsShown(), "/amazing softres opens it, also for a loot master who is no officer")
 f:Hide()
 A.IsOfficer = function() return false end
 check(LD.Show() == nil, "not for members")
