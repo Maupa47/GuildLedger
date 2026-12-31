@@ -112,10 +112,6 @@ records:** older bots reject the unknown record type. The bot takes the collecto
 webhook-ID list, never from the file. The companion remembers a fingerprint of every row it has sent;
 a row whose content changes is uploaded again; the bot merges it by the rules above.
 
-**A member's companion:** the bot's registry marks the webhook as `chat_only`. From such an upload the bot takes only `chat` rows
-of stream `g` with text and `src` `live`, for a guild it already knows, with the keys `id t a g m fd`; `!link` lines and every
-other row are dropped (`bot/guildledger_bot/collection/ingest.py`, `guild_chat_only`). The companion's format is the same.
-
 **Test upload (0.6.0):** at its first start with a new upload link the companion sends one empty file
 (gzip of nothing, `gl1 <collector> 0 <sha256>`). It carries no rows; a bot of any version accepts it. The bot
 uses the first accepted upload of a webhook made by `/collector invite` to report "… is connected".
@@ -559,3 +555,30 @@ when that lies up to 5 minutes ahead; key `(week, raid, member)`. The bot also r
 `settings` (`sw_plan_to_game`), and expects `web.db` beside its own database. It writes nothing else there.
 
 Not sent: craft orders, polls and events (admin, 2026-12-25).
+
+## 11. Members' companions: `POST /api/upload` (admin 2026-12-31)
+
+Member's companion (no `upload_link`, only a website key) -> website (`web/amazing_web/pages/companion.py`) -> `web.db`
+`member_uploads(id, user_id, at, data)` -> the bot's posting round (`bot/guildledger_bot/collection/members.py`), which deletes the row after
+taking it. The body is the file of section 4 (gzip, JSON lines), without the message; `Authorization: Bearer <key>` as in section 10.
+Answers: 200, 400 no gzip, 401 unknown key, 403 not on our Discord, no linked character in the guild or the switch `member_upload` is off,
+413 above 1 MB, 429 too many (120 an hour, 40 not yet taken).
+
+**Who is believed about what.** The Discord account comes from the key, its characters from `links` + `members.in_guild`; never from the file.
+
+| Kind | What the bot does |
+|---|---|
+| `signup`, `wish`, `prof` of an own character | checked field by field, then merged as in section 8 (the newer one wins). A sign-up with `x` is an officer's and dropped. A time more than 10 minutes ahead is not taken |
+| `chat` (stream `g`, with text, at most 14 days old, no `!link`), `bank_tab`, `bank_money`, `bank_log`, `drop` | into `unconfirmed`, never into the officers' tables |
+| everything else, and every `gone` | dropped |
+
+`unconfirmed(guild, kind, id, user_id, name, t, received_at, rec JSON)`: at most 5000 rows a person, 30 days. After every upload `settle` removes
+what the officers' tables have (same id) or know newer (bank tab, money). A chat line that an officer's game saw without its text
+gets it (`relayed_by` = the member) if the author matches and all members say the same. Only the website shows `unconfirmed`, marked; Discord and the game never get it.
+An officer's own live text replaces one that was passed on (`archive/store.py`, `_chat`).
+
+`from_members(guild, kind, member, at)`: a sign-up or wishlist the archive has from the member's own companion only. `/api/drop` goes on handing
+it to officers' companions until an officer's upload has that `at` or a later one.
+
+**`GET /api/drop` for a member's key:** `signups` and `wishes` of their own characters, no `plans`, no `answers`. For everybody there is `characters`
+(names of the key owner's characters in the guild): a member's companion sends `signup`, `wish` and `prof` rows of these only. It is not written into `Inbox.lua`.

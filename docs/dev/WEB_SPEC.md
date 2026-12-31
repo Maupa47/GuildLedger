@@ -108,6 +108,7 @@ sits behind a switch in `/admin` and says so on the page:
 | Switch | Off (now) | Needs |
 |---|---|---|
 | `signup_to_game` | a website sign-up shows on the website and in the builder only | built 2026-12-25: an officer's companion with a key (`/officer/companion`, `/api/drop`; `shared/schema.md` 10) |
+| `member_upload` | members get no companion, `/api/upload` refuses | built 2026-12-31: `shared/schema.md` 11 |
 | `plan_to_game` | a website-published week shows on the website only | same |
 | `discord_mirror` | the Discord page shows a notice | bot fills `discord_presence`, `discord_messages` (bot round) |
 | `discord_write` | no write box | bot posts through a webhook (bot round) |
@@ -168,7 +169,7 @@ icons only, below 900px the bottom bar of the phone view (a centred strip above 
 
 - `docs/dev/WEB_ROUND_BOT.md`: sign-in links and link reminders from the bot, notifications as Discord messages,
   Discord presence and channels on the website, a channel, voice room, role and event per raid, the guest route,
-  the upload door for members' companions.
+  (the upload door for members' companions: built 2026-12-31, `shared/schema.md` 11).
 - `docs/dev/WEB_ROUND_ADDON.md`: the drop box in our own format, what the hub takes from it (website sign-ups,
   plans, wishes), new upload rows (calendar, craft orders, bank requests, polls, notices), the in-game checks.
 

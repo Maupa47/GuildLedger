@@ -31,7 +31,6 @@ def bot(tmp_path):
         return None
     return SimpleNamespace(cfg=SimpleNamespace(server_id=SERVER), intents=SimpleNamespace(members=True), clock=clock,
                            server=server, get_guild=lambda _: server, _db=db, _on_server=store, _signup=object(),
-                           _collectors=SimpleNamespace(is_chat_only=lambda uid: False),
                            _on_server_at=float("-inf"), sync_roles=nothing, setting_bool=nothing)
 
 

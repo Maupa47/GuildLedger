@@ -57,6 +57,8 @@ def test_nothing_can_be_changed(site, url):
     r = site.post(c, url, {"act": "add"})
     if url in ("/me", "/home/arrange", "/roster/columns", "/notifications"):
         assert r.status_code in (200, 303) and "link your character" not in str(r.headers)
+    elif url == "/api/upload":
+        assert r.status_code == 401             # a companion's key, not a browser
     else:
         assert r.status_code in (303, 403), url
         if r.status_code == 303:

@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import io
+import sqlite3
 import tomllib
 import zipfile
 from types import SimpleNamespace
@@ -14,7 +15,7 @@ pytest.importorskip("discord")
 import discord as dpy  # noqa: E402
 
 import companion  # noqa: E402
-from guildledger_bot.collection import collectors, ingest  # noqa: E402
+from guildledger_bot.collection import collectors  # noqa: E402
 from guildledger_bot.client import OK  # noqa: E402
 
 from test_client import CHANNEL, Msg, make_bot, shutdown, upload_msg  # noqa: E402
@@ -264,99 +265,41 @@ def test_the_panel_hands_out_nothing_where_everybody_can_see_it(tmp_path):
     assert len(posted) == 1 and "Never share the zip" in posted[0][0]
 
 
-def rows_of_a_tampered_file():
-    chat = {"t": 1_800_000_000, "a": "Vic Tim-Realm", "g": "Player-1-1"}
-    return [("9", "chat", {**chat, "id": "1", "s": "g", "m": "hello", "src": "live"}),
-            ("9", "chat", {**chat, "id": "2", "s": "g", "m": " !LINK ABC123", "src": "live"}),
-            ("9", "chat", {**chat, "id": "3", "s": "o", "m": "officer talk", "src": "live"}),
-            ("9", "chat", {**chat, "id": "4", "s": "g", "src": "meta"}),
-            ("9", "event", {"id": "e1", "t": 1_800_000_000, "k": "kick", "n": "Vic Tim-Realm", "src": "sys"}),
-            ("9", "link", {"id": "l1", "t": 1_800_000_000, "k": "key", "code": "made-up", "tag": "x", "n": "Vic Tim-Realm"}),
-            ("9", "roster", {"at": 1_900_000_000, "members": [{"g": "Player-6-6", "n": "Fake-Realm", "r": 0}]})]
-
-
-def test_a_member_gets_a_chat_only_companion_and_the_bot_takes_nothing_else(tmp_path):
-    ingest = IngestChannel()
-
-    async def go():
-        bot, room = await bot_with(tmp_path, ingest)
-
-        def q(sql):
-            return bot._db(lambda: [tuple(r) for r in bot._archive.db.execute(sql)])
-        await bot._db(bot._archive.import_roster, "9", 1_700_000_000, [{"g": "Player-1-1", "n": "Vic Tim-Realm", "r": 5}])
-        inter, told = press(bot, Room(), 77, "Mem Ber", officer=False)
-        await collectors.PanelButton().callback(inter)
-        await bot.on_message(Msg(1, *companion.pack(rows_of_a_tampered_file(), None, "Mem Ber"), webhook_id=7001))
-        got = {t: await q(f"SELECT * FROM {t}") for t in ("events", "link_rows", "website_keys")}
-        got["chat"] = await q("SELECT guild, id, text FROM chat")
-        got["members"] = await q("SELECT name, in_guild FROM members")
-        inter, promoted = press(bot, Room(), 77, "Mem Ber")          # an officer now: the same link, everything counts
-        await collectors.PanelButton().callback(inter)
-        await bot.on_message(Msg(2, *companion.pack(rows_of_a_tampered_file(), None, "Mem Ber"), webhook_id=7001))
-        events = len(await q("SELECT * FROM events"))
-        inter, demoted = press(bot, Room(), 77, "Mem Ber", officer=False)
-        await collectors.PanelButton().callback(inter)
-        after = set(bot._chat_only), await q("SELECT * FROM website_keys")
-        await shutdown(bot)
-        return told, room.sent, got, promoted, events, demoted, after
-    told, announced, got, promoted, events, demoted, after = asyncio.run(go())
-    text, file = told[0]
-    config = tomllib.loads(unzip(file)["config.toml"].decode())
-    assert config["send_hub_data"] is False and config["website_key"] == "" and config["upload_link"] == SECRET
-    assert text == collectors.MEMBER_STEPS and announced == []
-    assert got == {"events": [], "link_rows": [], "website_keys": [], "chat": [("9", "1", "hello")],
-                   "members": [("Vic Tim-Realm", 1)]}
-    assert events == 1 and tomllib.loads(unzip(promoted[0][1])["config.toml"].decode())["website_key"]
-    assert demoted[0][0] == collectors.MEMBER_STEPS and after == ({7001}, []) and len(ingest.created) == 1
-
-
-def test_lines_for_an_unknown_guild_and_marks_on_a_line_are_dropped():
-    line = {"id": "1", "t": 5, "a": "A-Realm", "s": "g", "m": "hi", "src": "live"}
-    made_up = {"pd": True, "del": True, "ed": True, "rb": "Some Body"}
-    got = ingest.guild_chat_only({"9": ingest.GuildRows(chat=[{**line, **made_up}]), "8": ingest.GuildRows(chat=[line])}, {"9"})
-    assert got == {"9": ingest.GuildRows(chat=[line])}
-
-
-def test_an_invited_member_keeps_the_full_companion(tmp_path):
-    async def go():
-        bot, _ = await bot_with(tmp_path, IngestChannel())
-        await bot._db(bot._collectors.invite, 77, "Trus Ted", ADMIN, INVITE_CHANNEL)
-        inter, told = press(bot, Room(), 77, officer=False)
-        await collectors.PanelButton().callback(inter)
-        out = told[0][0], set(bot._chat_only)
-        await shutdown(bot)
-        return out
-    assert asyncio.run(go()) == (collectors.STEPS, set())
-
-
-def test_members_places_are_limited_and_discords_own_limit_is_explained(tmp_path, monkeypatch):
-    monkeypatch.setattr(collectors, "MEMBER_PLACES", 1)
+def test_a_member_gets_a_companion_without_an_upload_link(tmp_path):
     ingest = IngestChannel()
 
     async def go():
         bot, _ = await bot_with(tmp_path, ingest)
-        out = []
+        said = []
 
-        async def one(uid, officer):
-            inter, told = press(bot, Room(), uid, officer=officer)
+        async def one(uid=77, officer=False):
+            inter, told = press(bot, Room(), uid, "Mem Ber", officer)
             await collectors.PanelButton().callback(inter)
-            out.append(told[0])
-        await one(1, False)
-        await one(2, False)     # no place left
-        await one(1, False)     # who has one can fetch it again
-        open_ = (await bot._db(bot._collectors.overview, {}))[2]
-        assert open_ == [], "whoever got no place leaves no open invitation"
-        await one(3, True)      # officers are not counted
-        for uid in (1, 3):      # both leave Discord: the member's link goes by itself, the officer's by command
-            await collectors.left_server(bot, uid)
-        assert [h.deleted for h in ingest.created] == [True, False] and 7001 not in bot._hooks
+            said.append(told[0])
 
-        async def full(name, reason=None):
-            raise dpy.HTTPException(SimpleNamespace(status=400, reason="Bad Request"), {"code": 30007, "message": "full"})
-        ingest.create_webhook = full
-        await one(4, True)
+        def linked():
+            db = bot._archive.db
+            bot._archive.import_roster("9", 1_700_000_000, [{"g": "Player-1-1", "n": "Mem Ber", "r": 5}])
+            db.execute("INSERT INTO links(guild, guid, name, discord_user_id, linked_at) VALUES('9','Player-1-1','Mem Ber',77,1)")
+            db.commit()
+        await one()                                     # the website's switch is off
+        web = sqlite3.connect(bot.cfg.db_path.with_name("web.db") if hasattr(bot.cfg.db_path, "with_name") else tmp_path / "web.db")
+        web.execute("CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT)")
+        web.execute("INSERT INTO settings VALUES('sw_member_upload', '1')")
+        web.commit()
+        await one()                                     # no linked character
+        await bot._db(linked)
+        await one()
+        hooks = len(ingest.created)
+        await one(officer=True)                         # became an officer ...
+        await one()                                     # ... and is none any more: the upload link goes
+        await bot._db(bot._collectors.invite, 77, "Mem Ber", ADMIN, INVITE_CHANNEL)
+        await one()                                     # the admin invited them by name: the full one
         await shutdown(bot)
-        return out
-    out = asyncio.run(go())
-    assert [file is not None for _, file in out] == [True, False, True, True, False]
-    assert out[1][0] == collectors.MEMBERS_FULL and "/collector remove" in out[4][0]
+        return said, hooks
+    said, hooks = asyncio.run(go())
+    assert [text for text, _ in said] == [collectors.NOT_YET, collectors.LINK_FIRST, collectors.MEMBER_STEPS, collectors.STEPS,
+                                          collectors.MEMBER_STEPS, collectors.STEPS] and hooks == 0
+    config = tomllib.loads(unzip(said[2][1])["config.toml"].decode())
+    assert config["upload_link"] == "" and len(config["website_key"]) >= 40 and config["website_address"]
+    assert [h.deleted for h in ingest.created] == [True, False]

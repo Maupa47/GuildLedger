@@ -83,16 +83,21 @@ Result: (pending)
 Result 2026-12-25: CP-1 passed; CP-3 passed with the admin's account (the package was taken back with `/collector remove`,
 because a new package replaces the website key the person had). Open: CP-2, CP-4.
 
-## The members' companion (2026-12-30) — after updating the bot
+## The members' companion (2026-12-31)
 
-Needs a second Discord account with the role Linked Member and without officer rights.
+Needs: bot and website deployed. **M** = a member with a linked character and without officer rights, on their own PC, with the addon pack.
+Nothing of this was tried on Windows, in the game or on Discord.
 
 | # | Do | Expect |
 |---|---|---|
-| CM-1 | as admin: delete the old button in companion-setup, `/collector panel channel:#companion-setup` | the new text with a part for members and one for officers, and the button |
-| CM-2 | as the member: press **Get my companion** | a zip and two steps, only visible to them; `/collector list` shows "guild chat only" beside the name |
-| CM-3 | open `config.toml` from that zip | `send_hub_data = false`, `website_key` is empty |
-| CM-4 | start it on a PC whose addon is not a collector, write a line in guild chat, `/reload` | the line is in the Discord guild chat log once |
-| CM-5 | `/collector remove` for that member | their webhook is gone from `#gl-ingest` |
+| CM-1 | admin: `/collector panel channel:#companion-setup`, delete the old message | the text has a part for members and one for officers |
+| CM-2 | M presses the button while the switch is off (let only M see the channel for the test) | "not switched on yet" |
+| CM-3 | website > Admin > **Companion for members** on; M presses again | a zip and two steps, only visible to M |
+| CM-4 | M unzips it, starts `start-companion.cmd` | the window lists what a member's sends; "website: connected" or what waits |
+| CM-5 | M signs up for raids on the website, waits 5 minutes, `/reload`, waits 90 seconds | the hub's "My sign-up" says "Changed on the website", with no officer needed |
+| CM-6 | M changes the sign-up in the game, `/reload`, waits 2 minutes | the website shows the change |
+| CM-7 | M writes in guild chat while no collector is online, `/reload`, waits 2 minutes | website > Guild chat: the line with the mark "unconfirmed"; not in Discord |
+| CM-8 | an officer with a companion logs in, waits 3 minutes, `/reload`, waits 3 minutes | the mark is gone; the line is in the Discord log once |
+| CM-9 | admin: `/collector remove` for M | M's window says within 5 minutes that the key is not valid any more |
 
 Result: (pending)

@@ -21,6 +21,9 @@
 <span class="chip st-{{ s }}">{{ {'W': 'Want', 'C': 'Can', 'B': 'Backup', 'N': 'No'}.get(s, s) }}</span>
 {%- endmacro %}
 {# one line of in-game chat; an alt's line names the main beside it #}
+{% macro unconfirmed(by) -%}
+<small class="chip warn" title="Sent by {{ by }}'s companion. No officer's upload has shown it yet.">unconfirmed</small>
+{%- endmacro %}
 {% macro chatline(r) -%}
-<div class="line{% if r.stream == 'o' %} off{% endif %}"><time>{{ r.ts_utc|when('t') }}</time> <b class="cc c-{{ r.cls }}">{{ r.who }}</b>{% if r.main %} <small class="dim">({{ r.main }})</small>{% endif %}{% if r.stream != 'g' %} <small class="chip">{{ r.channel }}</small>{% endif %}{% if r.from_discord %} <small class="chip info">Discord</small>{% endif %} <span>{{ r.text }}</span></div>
+<div class="line{% if r.stream == 'o' %} off{% endif %}"><time>{{ r.ts_utc|when('t') }}</time> <b class="cc c-{{ r.cls }}">{{ r.who }}</b>{% if r.main %} <small class="dim">({{ r.main }})</small>{% endif %}{% if r.stream != 'g' %} <small class="chip">{{ r.channel }}</small>{% endif %}{% if r.from_discord %} <small class="chip info">Discord</small>{% endif %} <span>{{ r.text }}</span>{% if r.from %} {{ unconfirmed(r.from) }}{% endif %}</div>
 {%- endmacro %}

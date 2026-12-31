@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable
@@ -21,7 +22,7 @@ import discord as dpy
 from discord import app_commands
 from .config import resolve_tz
 
-from .collection import collectors, ingest
+from .collection import collectors, ingest, members
 from .collection.ops import Ops
 from .collection.post import make_loot_poster, make_poster, post_loot_once, post_once
 from .community import (bank_ui, items, commands, common, counters, crafts_ui, directory_ui, instant_ui, onboarding_ui,
@@ -71,6 +72,7 @@ class LedgerBot(dpy.Client):
         self._poster = None
         self._loot_poster = None
         self._ops: Ops | None = None
+        self._member_uploads: members.MemberUploads | None = None
         self._links: Links | None = None
         self._instant: Instant | None = None
         self._collectors: collectors.Registry | None = None
@@ -99,7 +101,6 @@ class LedgerBot(dpy.Client):
         self._week_at = float("-inf")
         self._on_server_at = float("-inf")
         self._hooks: dict[int, str] = dict(cfg.collectors)  # webhook ID -> collector name (config + registry)
-        self._chat_only: set[int] = set()  # webhooks of members' companions: only guild chat is taken from them
         self.tree = app_commands.CommandTree(self)
         self._roles_at = 0.0
         self._daily_at: float | None = None
@@ -147,6 +148,7 @@ class LedgerBot(dpy.Client):
             self._bg_archive.db.execute("PRAGMA busy_timeout=15000")
             self._poster = make_poster(self._bg_archive, self.cfg)
             self._loot_poster = make_loot_poster(self._bg_archive, self.cfg)
+            self._member_uploads = members.MemberUploads(self._bg_archive.db, Path(self.cfg.db_path).with_name("web.db"))
             hook = gl_discord.Webhook(self.cfg.ops_webhook, "ops") if self.cfg.ops_webhook else None
             self._ops = Ops(self._bg_archive, hook, self.cfg.timezone, self.cfg.report_hour,
                             self.cfg.alert_after_hours)
@@ -179,9 +181,7 @@ class LedgerBot(dpy.Client):
     async def refresh_collectors(self) -> None:
         """Allowed upload webhooks: the config file's plus those made with /collector invite."""
         registered = await self._db(self._collectors.names)
-        chat_only = await self._db(self._collectors.chat_only_hooks)
         self._hooks = {**registered, **self.cfg.collectors}
-        self._chat_only = chat_only - set(self.cfg.collectors)
 
     async def _welcome_collector(self, webhook_id: int) -> None:
         """The first accepted upload of a collector set up through the bot: tell the admin it works."""
@@ -190,8 +190,6 @@ class LedgerBot(dpy.Client):
             return
         text = f"✅ <@{c.user_id}>'s collector (**{dpy.utils.escape_markdown(c.name)}**) is connected: first upload received."
         log.info("collector %s: first upload received", c.name)
-        if c.chat_only:  # a member's: nobody needs to read in the channel who runs one
-            return
         try:
             channel = self.get_channel(c.channel_id) if c.channel_id else None
             if channel is not None:
@@ -216,6 +214,7 @@ class LedgerBot(dpy.Client):
     async def _post_loop(self) -> None:
         while not self.is_closed():
             try:
+                await self._member_round()
                 await self._bg(post_once, self._bg_archive, self.cfg, self._poster)
                 await self._bg(post_loot_once, self._bg_archive, self.cfg, self._loot_poster)
                 await self._bg(self._ops.tick)
@@ -231,6 +230,13 @@ class LedgerBot(dpy.Client):
             except Exception:  # noqa: BLE001 - keep the loop alive; the next round retries
                 log.exception("posting round failed")
             await asyncio.sleep(self.cfg.post_every)
+
+    async def _member_round(self) -> None:
+        """What members' companions sent through the website (collection/members.py). Trouble there stops nothing else."""
+        try:
+            await self._bg(self._member_uploads.run)
+        except sqlite3.Error as e:
+            log.warning("members' uploads: %s", e)
 
     async def _link_round(self) -> None:
         """New link requests -> confirmations -> a DM with Confirm / Not me; hourly role sync."""
@@ -282,7 +288,6 @@ class LedgerBot(dpy.Client):
     async def on_raw_member_remove(self, payload: dpy.RawMemberRemoveEvent) -> None:
         if payload.guild_id == self.cfg.server_id and self._signup is not None:
             await self._db(self._on_server.left, payload.user.id)
-            await collectors.left_server(self, payload.user.id)
             if await self.setting_bool("signup.on", False) and await self._db(self._signup.has_record, payload.user.id):
                 await self._db(self._signup.left_server, payload.user.id)
 
@@ -390,8 +395,7 @@ class LedgerBot(dpy.Client):
                 log.warning("upload %s from %s: download failed (%s); will retry on next backfill",
                             msg.id, collector, e)
                 return
-        out: Outcome = await self._bg(self._bg_archive.process_upload, msg.id, collector, msg.content, data,
-                                      msg.webhook_id in self._chat_only)
+        out: Outcome = await self._bg(self._bg_archive.process_upload, msg.id, collector, msg.content, data)
         if out.status == "seen":
             return
         try:

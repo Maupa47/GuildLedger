@@ -160,7 +160,7 @@ class ChatArchive:
             return
         db = self.db
         cur = db.execute(
-            "SELECT text, edited, deleted, author, from_discord, posted FROM chat WHERE guild=? AND stream=? AND id=?",
+            "SELECT text, edited, deleted, author, from_discord, posted, relayed_by FROM chat WHERE guild=? AND stream=? AND id=?",
             (guild, row["stream"], row["id"]),
         ).fetchone()
         if cur is not None:
@@ -175,6 +175,10 @@ class ChatArchive:
                 if cur["posted"] and not row["posted"]:
                     # it went out as "text not captured": post it again, now with text, as a late entry
                     sets.append("posted=0")
+            elif cur["relayed_by"] and row["text"] is not None and not row["relayed_by"] and row["text"] != cur["text"]:
+                # a member had passed the text on, this collector's own game saw it: the collector's counts
+                sets += ["text=?", "relayed_by=NULL", "posted=0"]
+                args.append(row["text"])
             if cur["author"] == UNKNOWN_AUTHOR and row["author"] != UNKNOWN_AUTHOR:
                 sets.append("author=?")
                 args.append(row["author"])

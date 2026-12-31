@@ -30,6 +30,8 @@ bot then holds chat 60 s before posting.
 00. **Instant link with a matching key** (admin's go 2026-12-29): built for 0.16.0 (addon, companion, bot, one text on the
    website). Left: the release (bot before companion), then round IK (`docs/dev/checks/discord.md`).
 01. **The companion as one file** (admin's go 2026-12-29): built, goes out with 0.16.0 (bot before the tag). Then round CF (`docs/dev/checks/collection.md`).
+02. **A companion for verified members** (admin's choice 2026-12-31): built (bot, website, companion 0.16.1), switched off. Left: deploy bot
+   and website, the switch, round CM (`docs/dev/checks/collection.md`), open companion-setup.
 0. **0.15.0: link codes without an officer online** (admin, 2026-12-25): released 2026-12-25 (bot, companion,
    CurseForge); the linking week runs since that morning. Left: round LK
    (`docs/dev/checks/discord.md`). Then **the Discord rework** (admin's go 2026-12-25): the linking week is built (`/setup week`, look-only website) and

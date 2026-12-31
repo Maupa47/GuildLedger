@@ -241,11 +241,28 @@ class Guild:
             w, held = wish_ids(rec.get("w")), rec.get("r")
             out[r["id"]] = {"at": r["at"] or 0, "w": w, "src": "game",
                             "r": {i for i in (held[::2] if isinstance(held, list) else []) if i in w or -i in w}}
+        alone = self.only_members_have("wish")          # as old as the website's, but no officer's game has it yet
         for r in self.db.w("SELECT member, at, w FROM wishlists"):
-            if r["at"] > out.get(r["member"], {"at": 0})["at"]:
+            had = out.get(r["member"], {"at": 0})["at"]
+            if r["at"] > had - (had > 0 and alone.get(r["member"]) == had):
                 out[r["member"]] = {"at": r["at"], "w": (w := wish_ids(loads(r["w"], []))), "src": "web",
                                     "r": {i for i in out.get(r["member"], {}).get("r", ()) if i in w or -i in w}}
         return out
+
+    def only_members_have(self, kind: str) -> dict[str, int]:
+        """member -> the time of a sign-up or wishlist that came from the member's own companion, while no officer's upload
+        has shown it: the archive has it, the guild's game perhaps not (the bot's collection/members.py)."""
+        return {r["member"]: r["at"] for r in self.db.a("SELECT member, at FROM from_members WHERE guild=? AND kind=?", (self.key, kind))}
+
+    def unconfirmed(self, kind: str, most: int = 500) -> list[dict]:
+        """What only members' companions sent so far, the newest first, each thing once: {id, t, by, ...the row}."""
+        out: dict[str, dict] = {}
+        for r in self.db.a("SELECT id, t, name, rec FROM unconfirmed WHERE guild=? AND kind=? ORDER BY t DESC, received_at LIMIT ?",
+                           (self.key, kind, most)):
+            rec = loads(r["rec"], None)
+            if isinstance(rec, dict):
+                out.setdefault(r["id"], {**rec, "id": r["id"], "t": r["t"], "by": r["name"]})
+        return list(out.values())
 
     def wishlist(self, member: str) -> list[dict]:
         rec = self.wishlists.get(member, {"w": [], "r": set()})
@@ -477,14 +494,27 @@ class Guild:
             tabs.append({"tab": r["tab"], "name": r["name"] or f"Tab {r['tab']}", "read_at": r["read_at"],
                          "read_by": short(r["read_by"]), "slots": sorted(slots, key=lambda s: s["slot"])})
         money = self.db.a1("SELECT read_at, copper, read_by FROM bank_money WHERE guild=?", (self.key,))
+        read = {t["tab"]: t for t in tabs}
+        newer = []                                      # not in `tabs` and `stock`: nobody plans with what is not confirmed
+        for u in self.unconfirmed("bank_tab"):
+            t = read.get(int(u["id"]))
+            if not t or u["t"] > t["read_at"]:
+                newer.append({"tab": int(u["id"]), "name": u["name"] or (t or {}).get("name") or f"Tab {u['id']}", "read_at": u["t"],
+                              "read_by": u["by"], "slots": [{"item_id": i, "count": n, "name": catalog.name_of(i),
+                                                             "quality": catalog.quality_of(i)} for _, i, n in u["slots"]]})
+        gold = next((u for u in self.unconfirmed("bank_money") if not money or u["t"] > money["read_at"]), None)
         stock: dict[int, int] = {}
         for t in tabs:
             for s in t["slots"]:
                 stock[s["item_id"]] = stock.get(s["item_id"], 0) + s["count"]
-        return {"tabs": tabs, "money": dict(money) if money else None, "stock": stock}
+        return {"tabs": tabs, "money": dict(money) if money else None, "stock": stock,
+                "newer": sorted(newer, key=lambda t: t["tab"]), "newer_money": gold}
 
     def bank_log(self, limit: int = 100) -> list[dict]:
         out = [dict(r) for r in self.db.a("SELECT * FROM bank_log WHERE guild=? ORDER BY ts_utc DESC LIMIT ?", (self.key, limit))]
+        out += [{"ts_utc": u["t"], "who": u["n"], "kind": u["ty"], "item_id": u["item"], "count": u["c"], "copper": u["g"], "from": u["by"]}
+                for u in self.unconfirmed("bank_log")]
+        out = sorted(out, key=lambda r: -r["ts_utc"])[:limit]
         for r in out:
             r["item_name"] = catalog.name_of(r["item_id"]) if r.get("item_id") else None
             r["quality"] = catalog.quality_of(r.get("item_id"))
@@ -498,6 +528,11 @@ class Guild:
             "SELECT instance_id, encounter_id, instance_name, kind, encounter_name, exact, count, last_ts FROM item_sources"
             " WHERE guild=? AND item_id=? ORDER BY count DESC", (self.key, item_id))]
         have = {(r["instance_id"], r["encounter_id"]) for r in out}
+        for u in self.unconfirmed("drop", 5000):
+            if u["item"] == item_id and (u["inst"], u["enc"]) not in have:
+                have.add((u["inst"], u["enc"]))
+                out.append({"instance_id": u["inst"], "encounter_id": u["enc"], "instance_name": u["iname"], "kind": "",
+                            "encounter_name": u["ename"], "exact": 0, "count": 0, "last_ts": u["t"], "from": u["by"]})
         return out + [{**r, "count": 0, "last_ts": 0} for r in catalog.listed()
                       if r["item"] == item_id and (r["instance"], r["encounter"]) not in have]
 
@@ -568,9 +603,15 @@ class Guild:
         if before:
             sql += " AND ts_utc<?"
             args.append(before)
+        rows = [dict(r) for r in self.db.a(sql + " ORDER BY ts_utc DESC LIMIT ?", (*args, limit))]
+        if not streams or "g" in streams:
+            find = text.lower()
+            rows += [{"ts_utc": u["t"], "stream": "g", "author": u["a"], "text": u["m"], "from_discord": u["fd"], "from": u["by"]}
+                     for u in self.unconfirmed("chat", 5000)
+                     if (not before or u["t"] < before) and (find in u["m"].lower() or find in u["a"].lower())]
+            rows = sorted(rows, key=lambda r: -r["ts_utc"])[:limit]
         out = []
-        for r in self.db.a(sql + " ORDER BY ts_utc DESC LIMIT ?", (*args, limit)):
-            d = dict(r)
+        for d in rows:
             k = mkey(d["author"])
             m, own = self.index.get(k), self.owner(k)
             d["who"] = m["name"] if m else short(d["author"])

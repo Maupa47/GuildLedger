@@ -137,6 +137,14 @@ def drop_id(inst: int, source: int, item: int, t: int) -> str:
 def merge(db: sqlite3.Connection, guild: str, kind: str, rows: Iterable[dict[str, Any]],
           collector: str | None) -> HubResult:
     res = HubResult()
+    with db:
+        for r in rows:
+            merge_one(db, guild, kind, r, collector, res)
+    return res
+
+
+def merge_one(db: sqlite3.Connection, guild: str, kind: str, r: dict[str, Any], collector: str | None, res: HubResult) -> None:
+    """One row, inside the caller's transaction."""
     fn = {"prof": _merge_prof, "bank_tab": _merge_tab, "bank_money": _merge_money, "bank_log": _merge_log,
           "altlink": _merge_alt, "signup": _merge_signup, "raidplan": _merge_plan, "raidstats": _merge_stats,
           "trainer": _merge_trainer, "drop": _merge_drop,
@@ -145,14 +153,11 @@ def merge(db: sqlite3.Connection, guild: str, kind: str, rows: Iterable[dict[str
         def fn(db, guild, r, collector, res):
             _merge_doc(db, guild, kind, r, res)
     if fn is None:
-        return res
-    with db:
-        for r in rows:
-            try:
-                fn(db, guild, r, collector, res)
-            except (KeyError, TypeError, ValueError):
-                res.skipped += 1
-    return res
+        return
+    try:
+        fn(db, guild, r, collector, res)
+    except (KeyError, TypeError, ValueError):
+        res.skipped += 1
 
 
 def _merge_prof(db, guild, r, collector, res):

@@ -9,8 +9,9 @@ import time
 from pathlib import Path
 from typing import Any
 
-# 2 (2026-12-25): users.prefs, what a member arranged for themselves (roster columns, Home); 3: companion_keys; 5: wishlists
-SCHEMA = 5
+# 2 (2026-12-25): users.prefs, what a member arranged for themselves (roster columns, Home); 3: companion_keys; 5: wishlists;
+# 6: member_uploads
+SCHEMA = 6
 
 DDL = """
 CREATE TABLE IF NOT EXISTS users(
@@ -108,6 +109,8 @@ CREATE TABLE IF NOT EXISTS outbox(
   taken INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS companion_keys(
   user_id INTEGER PRIMARY KEY, name TEXT, hash TEXT NOT NULL UNIQUE, created INTEGER NOT NULL, used INTEGER);
+CREATE TABLE IF NOT EXISTS member_uploads(
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, at INTEGER NOT NULL, data BLOB NOT NULL);
 """
 
 
