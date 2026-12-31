@@ -1,16 +1,20 @@
-"""The guild companion: a small program that an officer runs while playing World of Warcraft.
+"""The guild companion: a small program that runs on your PC while you play World of Warcraft.
 
 The game does not let addons use the internet. Our two addons can only save files on your PC. This program reads
 those files, sends what is new to our guild's Discord bot, and brings raid sign-ups from the guild website into the
 game. It is started with "start-companion.cmd"; the settings are in "config.toml".
 
+There are two kinds of it, with the same program: the OFFICERS' companion has an upload_link in config.toml and sends
+the whole guild log. The MEMBERS' companion has none. It sends much less, and brings in only what is about your own characters.
+
 PRIVACY, THE SHORT VERSION
 
   What it reads    Two files that WoW writes on every /reload and logout: GuildLedger.lua and AmazingHub.lua.
-  What it sends    Guild data only. Part 1 below names every single thing.
+  What it sends    Guild data only. Part 1 below names every single thing, for officers and for members.
   Where it goes    To three places, and nowhere else (part 2 refuses any other address):
-                     1. our guild's Discord    the guild data, through your personal upload link
-                     2. our guild's website    nothing but your personal key, to ask for sign-ups and raid weeks
+                     1. our guild's Discord    officers: the guild data, through your personal upload link
+                     2. our guild's website    your personal key, to ask for sign-ups and raid weeks; members: also the
+                                               guild data that a member's companion sends
                      3. GitHub                 nothing, it only downloads new versions of this program
   What it writes   Its own folder, the addon file "Inbox.lua" in the game's AddOns folder, and the Windows start
                    shortcut if you want one.
@@ -19,7 +23,7 @@ PRIVACY, THE SHORT VERSION
 HOW TO READ THIS FILE
 
   Part 1   What is sent                    Part 6   From the addons' files to a list of guild data
-  Part 2   The only door to the internet   Part 7   Sending to Discord
+  Part 2   The only door to the internet   Part 7   Sending to Discord or to the website
   Part 3   Settings                        Part 8   From the website into the game
   Part 4   Finding the addons' files       Part 9   Updates and start with Windows
   Part 5   Reading the addons' files       Part 10  The main loop: start reading here
@@ -44,7 +48,7 @@ import zipfile
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 
-__version__ = "0.16.0"
+__version__ = "0.16.1"
 
 HERE = Path(__file__).resolve().parent
 CONFIG = HERE / "config.toml"
@@ -53,7 +57,7 @@ MEMORY = DATA / "memory.json"
 
 
 class Problem(Exception):
-    """Something went wrong that the officer should read about. The program goes on and tries again later."""
+    """Something went wrong that you should read about. The program goes on and tries again later."""
 
 
 def say(text):
@@ -112,6 +116,22 @@ SENT_FROM_AMAZING_HUB = {
 }
 
 
+# A MEMBER'S companion sends only these kinds of the lists above, to our guild's website. The first three only for your OWN
+# characters. The others are what every guild member sees; they are marked "unconfirmed" until an officer's upload has them.
+SENT_BY_MEMBERS_ABOUT_THEMSELVES = ("signup", "wish", "prof")
+SENT_BY_MEMBERS_ABOUT_THE_GUILD = ("chat", "bank_tab", "bank_money", "bank_log", "drop")
+
+
+def what_a_member_sends(rows, my_characters):
+    """Of all rows only the ones above. Officer chat never, and nothing about somebody else's character."""
+    def may_go(kind, row):
+        if kind in SENT_BY_MEMBERS_ABOUT_THEMSELVES:
+            return (row["id"] if kind == "wish" else row["member"]) in my_characters
+        return kind in SENT_BY_MEMBERS_ABOUT_THE_GUILD and (kind != "chat" or row.get("s") == "g")
+
+    return [(guild, kind, row) for guild, kind, row in rows if may_go(kind, row)]
+
+
 def fields_of(kind):
     """The field names of a GuildLedger row: "t=time" stands for the field "t"."""
     return re.findall(r"(?:^|  )(\w+)", SENT_FROM_GUILDLEDGER[kind])
@@ -119,6 +139,16 @@ def fields_of(kind):
 
 def tell_what_is_sent(settings):
     """Shown in the window at every start."""
+    if settings.is_member:
+        print("\nWhat this program sends to our guild's website:")
+        print("  - guild chat, never officer chat")
+        if settings.send_hub_data:
+            print("  - the raid sign-up, wishlist and professions of your own characters")
+            print("  - what lies in the guild bank and its log, and what bosses dropped, as your game saw it")
+        else:
+            print("  - nothing from Amazing Hub (send_hub_data = false in config.toml)")
+        print("It never sends whispers, party or raid chat, passwords or other files. All details: README.md\n")
+        return
     print("\nWhat this program sends to our guild's Discord:")
     print("  - guild chat (officer chat only if you typed /gl officer on), joins, leaves, kicks and ranks")
     print("  - the member list, Discord link codes, errors of our addons")
@@ -159,7 +189,7 @@ class _StayHere(urllib.request.HTTPRedirectHandler):
 def is_allowed(address, website=""):
     if DISCORD.fullmatch(address) or address.startswith(GITHUB):
         return True
-    return is_website(website) and address == website + "/api/drop"
+    return is_website(website) and address in (website + "/api/drop", website + "/api/upload")
 
 
 def is_website(address):
@@ -194,10 +224,10 @@ EMPTY_CONFIG = """\
 #
 # PRIVATE: upload_link and website_key work like passwords. Never send this file to anyone and never post it.
 
-# Your name in the guild. It is sent along with your uploads.
+# Your name in the guild. An officer's name is sent along with the uploads.
 your_name = ""
 
-# PRIVATE. Your personal link to our guild's Discord. The bot made it for you.
+# PRIVATE, only for officers. Your personal link to our guild's Discord. Without it this is a member's companion.
 upload_link = ""
 
 # The guild website, and PRIVATE your personal key for it. Without a key nothing comes from the website into the game.
@@ -229,6 +259,11 @@ class Settings:
     start_with_windows: bool | str = "ask"
     update_automatically: bool = True
     wow_folder: str = ""
+
+    @property
+    def is_member(self):
+        """A member's companion: it sends less, and to the website (part 1)."""
+        return not self.upload_link and bool(self.website_key)
 
 
 def change_config(text, **changes):
@@ -262,7 +297,7 @@ def load_settings():
     settings = Settings(**{s.name: raw[s.name] for s in fields(Settings) if s.name in raw})
     settings.your_name = " ".join(settings.your_name.split()) or "collector"
     settings.website_address = settings.website_address.rstrip("/")
-    if not DISCORD.fullmatch(settings.upload_link):
+    if not settings.is_member and not DISCORD.fullmatch(settings.upload_link):
         raise Problem("config.toml has no working upload_link. Get your companion again in our Discord channel"
                       " companion-setup.")
     return settings
@@ -760,10 +795,10 @@ def drop_rows(hub):
 
 
 # ======================================================================================================================
-# PART 7   PRIVACY: SENDING TO DISCORD
+# PART 7   PRIVACY: SENDING TO DISCORD, OR FOR MEMBERS TO OUR WEBSITE
 #
-# New rows are packed into a small file and posted with your personal upload link into a channel that only the bot
-# reads. The program remembers what it has sent as fingerprints (a fingerprint is a short number made from a row; the
+# New rows are packed into a small file. An officer's goes with the personal upload link into a Discord channel that only the
+# bot reads, a member's with the personal key to our website, where the bot fetches it. The program remembers what it has sent as fingerprints (a fingerprint is a short number made from a row; the
 # row cannot be read back from it). Nothing else of the guild data stays in this folder.
 # ======================================================================================================================
 
@@ -789,7 +824,7 @@ def pack(rows, guild_name, collector):
 
 def upload(rows, names, settings, when_sent):
     """Send rows [(guild, kind, row), ...] in as many files as needed. `when_sent(rows)` is called for each file that
-    Discord has confirmed, so that nothing is lost if the next one fails."""
+    has arrived, so that nothing is lost if the next one fails."""
     for guild in dict.fromkeys(guild for guild, _, _ in rows):
         waiting, size = [row for row in rows if row[0] == guild], ROWS_PER_FILE
         while waiting:
@@ -798,7 +833,10 @@ def upload(rows, names, settings, when_sent):
             if len(file) > LARGEST_FILE and size > 1:
                 size //= 2
                 continue
-            post_to_discord(settings.upload_link, message, file)
+            if settings.is_member:
+                post_to_website(settings, file)
+            else:
+                post_to_discord(settings.upload_link, message, file)
             when_sent(part)
             waiting = waiting[size:]
 
@@ -822,6 +860,17 @@ def post_to_discord(upload_link, message, file):
                           " channel companion-setup.")
         else:
             raise Problem(f"Discord answered with error {answer.status}")
+
+
+def post_to_website(settings, file):
+    answer = internet(settings.website_address + "/api/upload", file, {"Authorization": f"Bearer {settings.website_key}",
+                                                                      "Content-Type": "application/gzip"}, settings.website_address)
+    if answer.status in (401, 403):
+        raise KeyRefused(WHY_REFUSED[answer.status, True])
+    if answer.status == 429:
+        raise Problem("website: too many uploads at once")
+    if answer.status != 200:
+        raise Problem(f"website: it answered an upload with error {answer.status}")
 
 
 def count_kinds(rows):
@@ -853,16 +902,23 @@ class KeyRefused(Problem):
     pass
 
 
-def ask_website(address, key):
+WHY_REFUSED = {                                         # (the website's answer, is it a member's companion?)
+    (401, False): "website: your key is not valid any more. Get a new one there (Officers > Companion).",
+    (403, False): "website: your key only works while you are an officer.",
+    (401, True): "website: your key is not valid any more. Get your companion again in our Discord channel companion-setup.",
+    (403, True): "website: your key only works while you are in our guild and Discord and your character is linked, and while"
+                 " the companion for members is switched on.",
+}
+
+
+def ask_website(address, key, is_member=False):
     """What waits on the website for the game."""
     if not is_website(address) or not re.fullmatch(r"[A-Za-z0-9_-]{20,100}", key):
         raise Problem("website: the address or the key in config.toml is damaged. Get a new key on the website"
                       " (Officers > Companion).")
     answer = internet(address + "/api/drop", headers={"Authorization": f"Bearer {key}"}, website=address)
-    if answer.status == 401:
-        raise KeyRefused("website: your key is not valid any more. Get a new one there (Officers > Companion).")
-    if answer.status == 403:
-        raise KeyRefused("website: your key only works while you are an officer.")
+    if answer.status in (401, 403):
+        raise KeyRefused(WHY_REFUSED[answer.status, is_member])
     if answer.status != 200:
         raise Problem(f"website: it answered with error {answer.status}")
     return check_website_answer(answer.body)
@@ -899,7 +955,7 @@ def check_website_answer(body):
     if not isinstance(waiting.get("guild"), str) or any(not isinstance(waiting.get(part, []), list) for part in INBOX_PARTS) \
             or any(part not in waiting for part in ("signups", "plans", "answers")):
         raise Problem("website: its answer is incomplete")
-    return {name: waiting[name] for name in ("v", "at", "guild", *INBOX_PARTS) if name in waiting}
+    return {name: waiting[name] for name in ("v", "at", "guild", *INBOX_PARTS, "characters") if name in waiting}
 
 
 def to_lua(value, depth=0):
@@ -975,17 +1031,21 @@ def hide_from_git(path):
         return False
 
 
-def bring_website_into_game(settings, saved_files):
-    """The text for the window."""
+def bring_website_into_game(settings, saved_files, my_characters=None):
+    """The text for the window. `my_characters`: a set that gets the names of your characters, as the website knows them."""
     inboxes = {inbox.resolve(): inbox for inbox in map(find_inbox, saved_files) if inbox}
     if not inboxes:
         raise Problem("website: the addon Amazing Hub was not found in your game")
     try:
-        waiting = ask_website(settings.website_address, settings.website_key)
+        waiting = ask_website(settings.website_address, settings.website_key, settings.is_member)
     except KeyRefused:
         for inbox in inboxes.values():                  # a key that was taken back leaves nothing behind
             write_inbox(inbox, NOTHING_WAITING)
         raise
+    names = [name.lower() for name in entries(waiting.pop("characters", None)) if isinstance(name, str)]
+    if my_characters is not None:
+        my_characters.clear()
+        my_characters.update(names)
     if not any([write_inbox(inbox, waiting) for inbox in inboxes.values()]):
         return "website: connected, nothing new"
     signups, plans, answers, wishes = (len(waiting.get(part, [])) for part in INBOX_PARTS)
@@ -1122,14 +1182,17 @@ class Companion:
         self.files = []                                 # every GuildLedger.lua
         self.read_version = {}                          # file -> which version of it was read
         self.names = {}                                 # guild number -> guild name
-        self.waiting = {}                               # file -> rows that Discord does not have yet
+        self.waiting = {}                               # file -> rows that were not sent yet
+        self.my_characters = set()                      # a member's companion: whose sign-ups and professions may go
         self.due = {"search": 0, "send": 0, "website": 0, "website file": 0, "update": time.monotonic() + LOOK_FOR_UPDATE_EVERY}
         self.last_said = {}
         try:
             self.memory = json.loads(MEMORY.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             self.memory = {}
-        self.memory.setdefault("sent", {})              # file -> fingerprints of the rows that Discord has
+        if self.memory.get("is_member", False) != settings.is_member:
+            self.memory = {"is_member": settings.is_member}     # what went to the one place is not at the other
+        self.memory.setdefault("sent", {})              # file -> fingerprints of the rows that were sent
 
     def is_due(self, what, again_in):
         if time.monotonic() < self.due[what]:
@@ -1152,14 +1215,20 @@ class Companion:
             if self.settings.send_hub_data and self.names:      # the guild's name is in the first file
                 self.read_if_changed(file.with_name("AmazingHub.lua"), self.read_amazing_hub)
         if self.is_due("send", TRY_AGAIN_AFTER):
-            self.attempt("Discord", self.send)
+            self.attempt("upload", self.send)
         if WEBSITE_FILE.exists() and self.is_due("website file", 30):
             self.attempt("website", lambda: take_website_file(self.settings))
             self.due["website"] = 0
         if self.settings.website_key and self.files and self.is_due("website", ASK_WEBSITE_EVERY):
-            self.attempt("website", lambda: self.say_once("website", bring_website_into_game(self.settings, self.files)))
+            self.attempt("website", self.ask_website)
         if self.settings.update_automatically and self.is_due("update", LOOK_FOR_UPDATE_EVERY):
             self.attempt("update", self.tell_about_update)
+
+    def ask_website(self):
+        before = set(self.my_characters)
+        self.say_once("website", bring_website_into_game(self.settings, self.files, self.my_characters))
+        if self.settings.is_member and self.my_characters != before:
+            self.read_version.clear()                   # read the files again: now it is known which rows are about you
 
     def attempt(self, topic, action):
         try:
@@ -1192,6 +1261,8 @@ class Companion:
         except Exception as error:                      # whatever is wrong with this file, the next /reload writes a new one
             self.say_once(file, f"{file.name} cannot be read: {error}")
             return
+        if self.settings.is_member:
+            rows = what_a_member_sends(rows, self.my_characters)
         sent = set(self.memory["sent"].get(str(file), ()))
         now = {fingerprint(*row): row for row in rows}
         self.memory["sent"][str(file)] = [mark for mark in now if mark in sent]         # forget what is gone from the file
@@ -1207,7 +1278,8 @@ class Companion:
         return rows_from_amazing_hub(saved, self.names, saved_at)
 
     def send(self):
-        self.test_upload_link()
+        if not self.settings.is_member:
+            self.test_upload_link()
         for file, waiting in self.waiting.items():
             if not waiting:
                 continue
@@ -1218,10 +1290,10 @@ class Companion:
                     self.memory["sent"][str(file)].append(marks[id(row)])
                     del waiting[marks[id(row)]]
                 self.save_memory()
-                say(f"sent to our Discord: {count_kinds(rows)}")
+                say(f"sent to our {'website' if self.settings.is_member else 'Discord'}: {count_kinds(rows)}")
 
             upload(list(waiting.values()), self.names, self.settings, remember)
-        self.last_said.pop("Discord", None)
+        self.last_said.pop("upload", None)
 
     def test_upload_link(self):
         """Once for every new upload link: an empty upload. The bot then tells the admin that you are connected."""

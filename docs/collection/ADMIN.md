@@ -58,14 +58,27 @@ The data exists only if officers give out points and items through Amazing Hub i
 collector's `/reload` or logout. Wishlists are not part of the guild's loot rules, so `/wish` and `/wishlist` are
 switched off (`[loot] wishlists = true` brings them back; nothing stored is deleted).
 
-## 3. Adding an officer as a collector
+## 3. Adding an officer as a collector, and companions for members
 
 Once: give the bot the **Manage Webhooks** permission in `#gl-ingest` (channel → Edit Channel → Permissions).
 
 **One button for all officers (2026-12-25):** `/collector panel channel:#companion-setup` posts a permanent button **Get my
-companion**. Every officer who sees that channel gets their own package from it, without an invitation; the bot refuses a
-channel @everyone can see. Whoever may see the channel may get an upload link, so keep it to officers; taking someone's
-officer role away does not switch their collector off: `/collector remove` does. Steps 2 and 3 are the same for both ways.
+companion**. Every officer (Discord right *Manage Roles*) who sees that channel gets their own package from it, without an invitation; the
+bot refuses a channel @everyone can see. Taking someone's officer role away does not switch their collector off:
+`/collector remove` does. Steps 2 and 3 are the same for both ways.
+
+**Members (2026-12-31):** whoever presses the same button without officer rights gets a member's companion. Needs:
+
+1. Bot and website deployed (both, in any order; nothing happens before step 2).
+2. Website > **Admin** > switch **Companion for members** on. Off again = all of them stop at once.
+3. `/collector panel channel:#companion-setup` once more (the text changed), delete the old message, then let the role
+   Linked Member see the channel.
+
+A member's companion has no upload link, only a website key, so Discord's limit on webhooks does not count. The key works while the member is
+on our Discord and has a linked character in the guild. The bot believes it only about the member's own characters: raid
+sign-up, wishlist, professions. Guild chat, bank and boss drops wait as "unconfirmed" on the website until an officer's upload shows
+the same, 30 days at most. Everything else in the file is thrown away. To stop one member: `/collector remove`, or website > Officers >
+Companion > All keys. `/collector invite` always gives the full companion: only for people you trust like an officer.
 
 The package's `config.toml` also holds the officer's key for the website (sign-ups and raid weeks into the game). It is new
 with every package, and the one before stops working. The address comes from `[website] url` in `bot\config.toml` (default:

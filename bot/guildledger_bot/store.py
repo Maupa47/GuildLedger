@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .archive import beacons, hubdata, loot
 from .archive.store import ChatArchive, ImportResult
-from .collection import ingest
+from .collection import ingest, members
 
 log = logging.getLogger(__name__)
 
@@ -33,6 +33,7 @@ class Archive(ChatArchive):
     def __init__(self, path: str | Path):
         super().__init__(path)
         self.db.executescript(_DDL)
+        members.ensure(self.db)
 
     def process_upload(self, message_id: int, collector: str, content: str, data: bytes | None) -> Outcome:
         """Check and merge one upload. `collector` comes from the webhook ID, never from the file."""
@@ -63,6 +64,8 @@ class Archive(ChatArchive):
                 for kind in hubdata.ROW_TYPES:
                     hubdata.merge(self.db, guild, kind, [r for k, r in rows.hub if k == kind], collector)
                 beacons.merge(self.db, guild, "beacon", [r for k, r in rows.hub if k == "beacon"], collector)
+                members.officer_has(self.db, guild, rows.hub)
+            members.settle(self.db, guild)   # what members had sent before and this upload confirms or knows better
             for k in ("chat_new", "chat_updated", "chat_merged", "chat_dup", "events_new", "events_dup",
                       "events_updated", "members_new", "links_new", "skipped"):
                 setattr(total, k, getattr(total, k) + getattr(res, k))

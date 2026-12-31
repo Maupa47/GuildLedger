@@ -40,6 +40,7 @@ SWITCHES: dict[str, tuple[bool, str, str]] = {
     "wishlist_web": (True, "Wishlist changes on the website", "Members change the wishlists of their characters here. A wish is information only."),
     "wishlist_all": (True, "Everybody sees all wishlists", "Verified members see who wishes for what. Off: only their own lists; officers see all. The game's Amazing Hub shows them to every member either way."),
     "wishes_to_game": (False, "Send website wishlists into the game", "Through the companion of an officer who has a key, the same way as sign-ups."),
+    "member_upload": (False, "Companion for members", "Verified members get their own companion in Discord (companion-setup). It counts for their own characters; guild chat, bank and drops from it stay marked until an officer's upload shows the same."),
     "orders": (True, "Craft orders", "Members ask for a craft, crafters take the order."),
     "bank_requests": (True, "Bank requests", "Members ask for something from the guild bank; officers decide."),
     "gallery_upload": (True, "Gallery uploads", "Verified members upload pictures and add video links."),

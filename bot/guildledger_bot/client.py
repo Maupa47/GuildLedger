@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable
@@ -21,7 +22,7 @@ import discord as dpy
 from discord import app_commands
 from .config import resolve_tz
 
-from .collection import collectors, ingest
+from .collection import collectors, ingest, members
 from .collection.ops import Ops
 from .collection.post import make_loot_poster, make_poster, post_loot_once, post_once
 from .community import (bank_ui, items, commands, common, counters, crafts_ui, directory_ui, instant_ui, onboarding_ui,
@@ -71,6 +72,7 @@ class LedgerBot(dpy.Client):
         self._poster = None
         self._loot_poster = None
         self._ops: Ops | None = None
+        self._member_uploads: members.MemberUploads | None = None
         self._links: Links | None = None
         self._instant: Instant | None = None
         self._collectors: collectors.Registry | None = None
@@ -146,6 +148,7 @@ class LedgerBot(dpy.Client):
             self._bg_archive.db.execute("PRAGMA busy_timeout=15000")
             self._poster = make_poster(self._bg_archive, self.cfg)
             self._loot_poster = make_loot_poster(self._bg_archive, self.cfg)
+            self._member_uploads = members.MemberUploads(self._bg_archive.db, Path(self.cfg.db_path).with_name("web.db"))
             hook = gl_discord.Webhook(self.cfg.ops_webhook, "ops") if self.cfg.ops_webhook else None
             self._ops = Ops(self._bg_archive, hook, self.cfg.timezone, self.cfg.report_hour,
                             self.cfg.alert_after_hours)
@@ -211,6 +214,7 @@ class LedgerBot(dpy.Client):
     async def _post_loop(self) -> None:
         while not self.is_closed():
             try:
+                await self._member_round()
                 await self._bg(post_once, self._bg_archive, self.cfg, self._poster)
                 await self._bg(post_loot_once, self._bg_archive, self.cfg, self._loot_poster)
                 await self._bg(self._ops.tick)
@@ -226,6 +230,13 @@ class LedgerBot(dpy.Client):
             except Exception:  # noqa: BLE001 - keep the loop alive; the next round retries
                 log.exception("posting round failed")
             await asyncio.sleep(self.cfg.post_every)
+
+    async def _member_round(self) -> None:
+        """What members' companions sent through the website (collection/members.py). Trouble there stops nothing else."""
+        try:
+            await self._bg(self._member_uploads.run)
+        except sqlite3.Error as e:
+            log.warning("members' uploads: %s", e)
 
     async def _link_round(self) -> None:
         """New link requests -> confirmations -> a DM with Confirm / Not me; hourly role sync."""

@@ -37,6 +37,8 @@ bot then holds chat 60 s before posting.
 0a2. **Guests' reserves from softres.it, the hand-over list, the tooltip's "Reserved by"** (admin's go 2026-12-31): built, after 0.16.0. Round GS
    (`docs/dev/checks/loot.md`); no real Forever export was seen yet.
 0b2. **The companion as one file** (admin's go 2026-12-29): merged 2026-12-30 (companion and bot 0.16.0). Left: round CF (`docs/dev/checks/collection.md`).
+0b3. **A companion for verified members** (admin's choice 2026-12-31): built (bot, website, companion 0.16.1), switched off. Left: deploy bot
+   and website, the switch, round CM (`docs/dev/checks/collection.md`), open companion-setup.
 0b. **0.15.0: link codes without an officer online** (admin, 2026-12-25): released 2026-12-25 (bot, companion,
    CurseForge); the linking week runs since that morning. Left: round LK
    (`docs/dev/checks/discord.md`). Then **the Discord rework** (admin's go 2026-12-25): the linking week is built (`/setup week`, look-only website) and
