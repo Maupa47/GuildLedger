@@ -126,4 +126,84 @@ be("Cid"); LL.Set(K("Bo"), now + 3600); check(#LL.Now() == 1 and LL.Is("Bo"), "B
 LL.Set(K("Bo"), nil); now = now + LL.SLACK + 1
 check(not LL.Is("Bo") and #LL.Now() == 0, "and taken back")
 check(LL.Validate({ x = { f = 1, t = 2 } }) == nil and LL.Validate({ x = true }) == nil, "nonsense is no document")
+
+-- ── 6. The rank below the officers, unnamed (admin, 2026-12-31) ──
+names[#names + 1] = "Vic"; names[#names + 1] = "Val"; ranks.Vic, ranks.Val = 4, 4
+worlds.Vic, worlds.Val = world(), world()
+A.db.settings.officerMaxRank = 3
+be("Vic")
+check(LL.Rank() == 4 and LL.Window("Vic", now).rank and LL.Mine() and LP.Officer(), "a Veteran may always")
+check(not LL.Is("Bo") and LL.Window("Vic", now - LL.KEEP - 1) == nil, "a member may not, nor for an old entry")
+be("Cid"); check(#LL.Choices() == 2, "nobody names a Veteran"); be("Vic")
+sent = {}
+P:Charge(K("Bo"), 40, "Ring")
+check(hear("Bo", "Vic", last("delta")) and hear("Dot", "Vic", last("delta")), "their charge counts")
+sent, later = {}, {}
+now = now + 700
+check(hear("Vic", "Dot", { dom = "org", act = "digest", data = { cfg = 0, loot = 0 } }) and #later == 0, "0.16.0 would not take it: kept")
+check(hear("Vic", "Dot", { dom = "org", act = "digest", data = { cfg = 0, loot = 0, lv = 2 } }) and #later > 0, "a newer hub does")
+later = {}
+
+-- ── 7. The lead of a published raid, unnamed ──
+local start = now + 3600
+A.OrgPlan.When = function() return start end
+local plan = { v = { raids = { { id = "a", night = 3, lead = K("Bo"), seats = {} } } } }
+for _, w in pairs(worlds) do w.org.plans = { [1] = plan } end
+be("Bo")
+check(LL.Mine() and LL.Window("Bo", now).lead and LL.Window("Bo", now).t == start + LL.AFTER, "from two hours before")
+check(LL.Window("Bo", start - LL.BEFORE - LL.SLACK - 1) == nil and LL.Window("Bo", start + LL.AFTER + LL.SLACK + 1) == nil, "not all week")
+local listed = LL.Choices({ lead = K("Bo"), seats = { { k = K("Bo") }, { k = K("Ann") }, { k = K("Vic") } } })
+check(#listed == 0 or (#listed == 1 and listed[1].value == K("Ann")), "the list names only who needs it")
+
+-- ── 8. Who pays: the first at once, the next when nobody did ──
+local group, leader = { "Ann", "Vic", "Val" }, 1
+UnitExists = function(u) return tonumber(u:match("%d+")) <= #group end
+GetNumGroupMembers = function() return #group end
+A.Compat.UnitIdentity = function(u) return group[tonumber(u:match("%d+"))], "Realm", "MAGE" end
+UnitIsGroupLeader = function(u) return u == "player" and group[leader] == me or u == "raid" .. leader end
+be("Val"); check(LL.BossWait() == 0, "a member leads: the first by name pays")
+be("Vic"); check(LL.BossWait() == LL.TURN, "the second waits")
+be("Ann"); check(LL.BossWait() == nil, "a member never")
+A.LootMaster.MasterLooterName = function() return "Vic" end
+be("Vic"); check(LL.BossWait() == 0, "the master looter comes first")
+leader = 3
+check(LL.BossWait() == LL.TURN, "a Veteran leads: their hub pays, mine only if it does not")
+later = {}; P:OnBossKill("Dragon")
+local before = P:Get(K("Ann"))
+check(#later == 1, "nothing yet")
+run(); check(P:Get(K("Ann")) == before + 10, "nobody paid: now")
+later = {}; P:OnBossKill("Dragon Two")
+P:ApplyEntry({ op = "hers", key = K("Ann"), name = "Ann", delta = 10, ts = now, kind = "raid", reason = "Dragon Two" })
+before = P:Get(K("Ann")); run(); check(P:Get(K("Ann")) == before, "somebody paid: nothing twice")
+group[4] = "Dot"; leader = 4; check(LL.BossWait() == nil, "an officer leads: theirs")
+do   -- the raid's end
+  later = {}
+  local paid = 0
+  LL.RaidEndLater(K("Dot"), { K("Vic") }, function() paid = paid + 1 end); check(#later == 0, "an officer pays it")
+  LL.RaidEndLater(K("Val"), { K("Val"), K("Vic") }, function() paid = paid + 1 end); run(); check(paid == 1, "or I look later")
+end
+
+-- ── 9. What was handed out reaches the officers who were not there ──
+A.db.lootHistory = {}
+local function gave(at) return { itemLink = "|cffa335ee|Hitem:777::|h[Blade]|h|r", itemName = "Blade", quality = 4, player = "Ann",
+  timestamp = at, raid = "Hyjal Summit", instanceID = 534, fromML = true } end
+be("Vic"); sent, later = {}, {}
+local op = LL.Awarded(gave(now), 777)
+check(op and #worlds.Vic.org.lootAwards == 1 and last("lootaward") == nil, "gathered first")
+run(); local m = last("lootaward")
+check(m and #m.data.l == 1, "then told")
+check(hear("Bo", "Vic", m) and #A.db.lootHistory == 0, "a member's hub keeps nothing")
+hear("Dot", "Vic", m); hear("Dot", "Vic", m)
+check(#A.db.lootHistory == 1 and A.db.lootHistory[1].player == "Ann" and A.db.lootHistory[1].aw == op, "an officer's has it, once")
+A.db.lootHistory = { gave(now + 20) }
+hear("Dot", "Vic", m); check(#A.db.lootHistory == 1 and A.db.lootHistory[1].aw == op, "heard in the raid already: the same one")
+hear("Dot", "Ann", m); local forged = deep(m); forged.data.l[1].op = op:gsub("vic", "ann")
+A.db.lootHistory = {}; hear("Dot", "Ann", forged); check(#A.db.lootHistory == 0, "not from a member")
+hear("Dot", "Vic", m)
+be("Vic"); LL.TakenBack(op); check(#worlds.Vic.org.lootAwards == 1 and worlds.Vic.org.lootAwards[1].u, "an undo waits")
+hear("Vic", "Dot", { dom = "org", act = "lootgot", data = { n = "vic", o = op } })
+check(#worlds.Vic.org.lootAwards == 1, "the answer to the award does not end the undo")
+be("Vic"); run(); hear("Dot", "Vic", last("lootaward")); check(#A.db.lootHistory == 0, "taken back there too")
+hear("Vic", "Dot", { dom = "org", act = "lootgot", data = { n = "vic", o = op } })
+check(#worlds.Vic.org.lootAwards == 0, "confirmed: done")
 return "ok"
