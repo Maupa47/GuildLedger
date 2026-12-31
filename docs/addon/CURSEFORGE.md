@@ -163,6 +163,12 @@ WISHLISTS
 - See how many players reserved an item, and who. The roll and bid window tells you when an item is on your wishlist
   or reserved by you.
 - Missing wishlists arrive by themselves. "Up" and "Main/Off" are gone.
+
+RAID LEAD WINDOW
+- /amazing lead opens a small second window for whoever leads the raid. It stays where you drag it.
+- It shows who lacks class buffs, blessings, flask or elixirs, and food. "Tell" posts the names in raid chat, only when
+  you click. In a fight the game does not let it read buffs.
+- Buttons for target marks, ready check, countdown, invites, assistants and the loot table.
 ```
 
 ## Changelog for 0.16.0
