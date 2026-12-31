@@ -40,6 +40,25 @@ function R.Of(key)
     return out
 end
 
+-- Of a guest's items (softres.it, Features/Loot/GuestReserves.lua) the first PER_RAID of each raid, and how many were too
+-- many. Items no list knows count together as one more raid.
+function R.Cap(items)
+    local out, used, over = {}, {}, 0
+    for _, item in ipairs(items) do
+        local raids, room = {}, true
+        for raid in pairs(W.RaidsOf(item)) do raids[#raids + 1] = raid end
+        if #raids == 0 then raids[1] = "?" end
+        for _, raid in ipairs(raids) do room = room and (used[raid] or 0) < R.PER_RAID end
+        if room then
+            out[#out + 1] = item
+            for _, raid in ipairs(raids) do used[raid] = (used[raid] or 0) + 1 end
+        else
+            over = over + 1
+        end
+    end
+    return out, over
+end
+
 function R.On(item) return R.Of(W.MyKey())[item] ~= nil end
 
 -- How many I reserved in the raid `id`.

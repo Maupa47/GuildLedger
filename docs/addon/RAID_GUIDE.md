@@ -57,6 +57,13 @@ bosses pay points only when the leader is an officer, and only an officer's loot
    Somebody without the pack: type their name under *Answer for someone*, pick MS or OS, **Enter answer**.
 4. When everybody answered, or with **End now**: read the line above **Award**. It names the winner and what they pay.
 5. Press **Award**. If the game does not hand the item over, chat says "Trade queued": trade the winner.
+   **Hand over** (top right of the loot table) lists what is still to trade and how long it can be; it stays after a `/reload`.
+
+An item in your bags: Alt + click it to start its roll.
+
+**Guests who want to reserve** (from 6 January): make the raid on softres.it (WoW Forever, 2 soft-reserves) and send guests the link. Before the
+raid the master looter copies the export for Gargul there and pastes it under **Raids > Raid night > Loot > Hand over > Import** (or `/amazing softres`, for a loot master who is no officer). Names it
+did not find in the raid get a list **This is ...** to pick from. Members keep reserving on their wishlist.
 
 Nobody asked: an item that can be sold gets the button **To the guild bank**; press **Disenchant** for the others.
 Wrong person: **Undo last award** (bottom left) gives the points back. Get the item back by trade.
