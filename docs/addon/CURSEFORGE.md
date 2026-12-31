@@ -150,6 +150,19 @@ LOOT WITHOUT AN OFFICER
 - Set them as master looter in the game as usual: the loot table opens by itself.
 - What they hand out reaches the officers' points and loot history, also when no officer was in the raid.
 - Officers and everybody who hands out loot need this version.
+
+HANDING OUT LOOT
+- The "Hand over" list shows who won what and how long it can still be traded. It stays after a /reload.
+- Item tooltips show "Reserved by" and "Wished for by".
+- Guests from other guilds can reserve on softres.it: the loot master pastes the sheet's Gargul export
+  (/amazing softres). Reserves count from 6 January. Members keep reserving on their wishlist.
+
+WISHLISTS
+- A wishlist holds 60 items. The search covers all raids. Filter by slot, by what your class can wear, and by what
+  others of your class wish for.
+- See how many players reserved an item, and who. The roll and bid window tells you when an item is on your wishlist
+  or reserved by you.
+- Missing wishlists arrive by themselves. "Up" and "Main/Off" are gone.
 ```
 
 ## Changelog for 0.16.0
