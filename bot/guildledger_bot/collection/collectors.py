@@ -1,6 +1,9 @@
-"""Collectors set up from Discord: `/collector panel` posts one button for every officer who sees that channel
-(or `/collector invite @officer`, a button for that one, 0.6.0). The bot makes their personal upload webhook in
-#gl-ingest and hands them a ready collector package (zip) with their key for the guild website.
+"""Collectors set up from Discord: `/collector panel` posts one button for everybody who sees that channel
+(or `/collector invite @officer`, a button for that one, 0.6.0).
+
+- An officer gets a personal upload webhook in #gl-ingest and a ready package (zip) with it and their key for the website.
+- A member with a linked character gets a package with a website key only (admin, 2026-12-31). It uploads through the
+  website, and the bot believes it only about the member's own characters (members.py).
 
 - The registry (which webhook belongs to whom) lives in the archive database, next to the uploads. The
   `[collectors]` lines in config.toml keep working beside it.
@@ -25,7 +28,7 @@ from typing import TYPE_CHECKING
 import discord as dpy
 from discord import app_commands
 
-from . import package
+from . import members, package
 
 if TYPE_CHECKING:
     from ..client import LedgerBot
@@ -57,6 +60,19 @@ STEPS = (
     "Already have a companion? Close it, unzip this over its folder, start it again. The website key works on"
     " the PC with your newest package only."
 )
+
+
+MEMBER_STEPS = (
+    "**Your guild companion** (only you can see this message).\n"
+    "1. Unzip it somewhere permanent, e.g. `Documents\\Guild companion`.\n"
+    "2. Double-click **`start-companion.cmd`** in it. It finds your game by itself and installs Python if it is missing."
+    " Answer **y** if it may start together with Windows.\n"
+    "That is all. In the game there is nothing to switch on: leave **Collector (officers)** in the settings off.\n"
+    "What it sends, and what never: `README.md` inside. To stop, close it and delete the folder.\n"
+    "**Never share the zip**: it holds your personal key. A new package switches the key of the one before off."
+)
+LINK_FIRST = ("The companion is for verified members: link your character first (`/link`), then press the button again.")
+NOT_YET = "The companion for members is not switched on yet. Try again another day."
 
 
 def clean_name(name: str) -> str:
@@ -95,6 +111,11 @@ class Registry:
         r = self.db.execute("SELECT name, channel_id FROM collector_invites WHERE discord_user_id=?",
                             (user_id,)).fetchone()
         return (r[0], r[1]) if r else None
+
+    def invited_by_admin(self, user_id: int) -> bool:
+        """Invited by name with /collector invite, not by pressing the button themselves."""
+        return self.db.execute("SELECT 1 FROM collector_invites WHERE discord_user_id=? AND invited_by<>?",
+                               (user_id, user_id)).fetchone() is not None
 
     def by_user(self, user_id: int) -> Collector | None:
         r = self.db.execute("SELECT webhook_id, discord_user_id, name, created_at, channel_id, first_upload_at"
@@ -193,15 +214,24 @@ class PackageButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:col:get:(?P
 
 PANEL = (
     "## Set up your companion\n"
-    "The companion is a small program on your PC. While you play it sends the guild log, raids and loot to our archive,"
-    " and brings sign-ups and raid weeks from the website into the game.\n\n"
-    "Press the button. Only you see the answer: a zip with everything in it, made for you, and three steps to follow."
+    "The companion is a small program on your PC. It is voluntary.\n\n"
+    "**Members:** it connects your own characters with the guild website: your sign-ups, wishlist and professions, in both"
+    " directions, without waiting for an officer. It also helps to keep guild chat, bank and boss drops complete.\n"
+    "**Officers:** it sends the whole guild log, raids and loot, and brings everybody's sign-ups and the raid weeks from the"
+    " website into the game.\n\n"
+    "Press the button. Only you see the answer: a zip made for you, and the steps to follow."
     " You can press it again at any time, for example for a new PC.\n\n"
-    "**Never share the zip.** It holds your personal upload link and your key for the website."
+    "**Never share the zip.** It holds your personal key."
 )
 
 
-def for_officers(channel, server) -> bool:
+def is_officer(inter) -> bool:
+    """The same rule as community/common.py, which this package must not import."""
+    rights = getattr(inter, "permissions", None)
+    return bool(rights and (rights.manage_roles or rights.administrator))
+
+
+def not_public(channel, server) -> bool:
     """A channel everybody can see must not hand out upload links."""
     return channel is not None and server is not None and not channel.permissions_for(server.default_role).view_channel
 
@@ -213,7 +243,8 @@ async def label_for(bot: "LedgerBot", user, name: str | None = None) -> str:
 
 
 class PanelButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:col:panel"):
-    """One button for all officers: whoever may see its channel may use it (admin, 2026-12-25)."""
+    """One button for everybody who may see its channel: officers and whoever the admin invited by name get the full
+    companion, members with a linked character their own one."""
 
     def __init__(self):
         super().__init__(dpy.ui.Button(label="Get my companion", style=dpy.ButtonStyle.success,
@@ -227,9 +258,13 @@ class PanelButton(dpy.ui.DynamicItem[dpy.ui.Button], template=r"gl:col:panel"):
         bot: LedgerBot = interaction.client  # type: ignore[assignment]
         await interaction.response.defer(ephemeral=True, thinking=True)
         user = interaction.user
-        if not for_officers(interaction.channel, interaction.guild):
+        if not not_public(interaction.channel, interaction.guild):
             await interaction.followup.send("This channel is open to everybody now, so I hand out nothing here.",
                                             ephemeral=True)
+            return
+        if not is_officer(interaction) and not await bot._db(bot._collectors.invited_by_admin, user.id):
+            text, file = await hand_out_to_member(bot, user)
+            await interaction.followup.send(text, ephemeral=True, allowed_mentions=NO_MENTIONS, **({"file": file} if file else {}))
             return
         if await bot._db(bot._collectors.invited, user.id) is None:
             await bot._db(bot._collectors.invite, user.id, await label_for(bot, user), user.id, interaction.channel_id)
@@ -293,6 +328,41 @@ async def hand_out(bot: "LedgerBot", user_id: int) -> tuple[str, dpy.File | None
     return STEPS, dpy.File(io.BytesIO(data), zip_name(name))
 
 
+async def hand_out_to_member(bot: "LedgerBot", user) -> tuple[str, dpy.File | None]:
+    """A member's package: the website key is all it needs. Whether they are still a member, the website checks each time."""
+    if not bot.cfg.website_url or not await bot._bg(bot._member_uploads.switched_on):
+        return NOT_YET, None
+    if not await bot._db(members.characters, bot._archive.db, user.id):
+        return LINK_FIRST, None
+    if await bot._db(bot._collectors.invited, user.id) is not None:     # was an officer: the full companion ends
+        await take_back(bot, user.id, "no officer any more")
+    name = await label_for(bot, user)
+    key = await bot._db(bot._collectors.new_website_key, user.id, name)
+    try:
+        data = await bot._db(package.personal_zip, name, "", bot.cfg.website_url, key)
+    except (package.PackageError, OSError) as e:
+        log.error("member package: %s", e)
+        return "The package could not be built on the server (the admin finds the reason in the bot's log).", None
+    return MEMBER_STEPS, dpy.File(io.BytesIO(data), "Guild-companion.zip")
+
+
+async def take_back(bot: "LedgerBot", user_id: int, reason: str) -> str:
+    """Forget a collector and delete their upload link. Returns what happened, for the admin."""
+    webhook_id = await bot._db(bot._collectors.remove, user_id)
+    await bot.refresh_collectors()
+    if webhook_id is None:
+        return "They have no upload link. Any open invitation and the website key from their package are gone."
+    try:
+        await (await bot.fetch_webhook(webhook_id)).delete(reason=f"GuildLedger collector removed: {reason}")
+    except dpy.NotFound:
+        pass
+    except dpy.DiscordException as e:
+        log.error("collector removal: could not delete webhook %s: %s", webhook_id, e)
+        return ("Their uploads are ignored from now on, but I could not delete the webhook in Discord;"
+                " delete it by hand in `#gl-ingest` → Integrations → Webhooks.")
+    return "Their upload link is deleted: uploads from their PC stop working at once."
+
+
 def register(bot: "LedgerBot") -> None:
     group = app_commands.Group(name="collector", description="Admin: officers whose PCs send the guild log",
                                default_permissions=dpy.Permissions(manage_guild=True), guild_only=True)
@@ -317,13 +387,13 @@ def register(bot: "LedgerBot") -> None:
             " later to download the package once more.",
             view=package_view(user.id), allowed_mentions=dpy.AllowedMentions(users=[user]))
 
-    @group.command(name="panel", description="Post one button for all officers: each gets their own companion package")
-    @app_commands.describe(channel="A channel only officers can see (default: this one)")
+    @group.command(name="panel", description="Post one button: officers get the full companion, members their own one")
+    @app_commands.describe(channel="A channel that not everybody can see (default: this one)")
     async def panel(inter: dpy.Interaction, channel: dpy.TextChannel | None = None):
         where = channel or inter.channel
-        if not for_officers(where, inter.guild):
-            await inter.followup.send("Everybody can see that channel. Pick one that only officers can see: whoever"
-                                      " sees the button gets an upload link.", ephemeral=True)
+        if not not_public(where, inter.guild):
+            await inter.followup.send("Everybody can see that channel. Pick one for verified members or for officers: an officer"
+                                      " who presses the button gets an upload link.", ephemeral=True)
             return
         try:
             await where.send(PANEL, view=panel_view(), allowed_mentions=NO_MENTIONS)
@@ -338,20 +408,7 @@ def register(bot: "LedgerBot") -> None:
     async def remove(inter: dpy.Interaction, user: dpy.User):
         if not inter.response.is_done():
             await inter.response.defer(ephemeral=True, thinking=True)
-        webhook_id = await bot._db(bot._collectors.remove, user.id)
-        await bot.refresh_collectors()
-        note = "They had no collector set up here; any open invitation is withdrawn."
-        if webhook_id is not None:
-            note = "Their upload link is deleted: uploads from their PC stop working at once."
-            try:
-                hook = await bot.fetch_webhook(webhook_id)
-                await hook.delete(reason=f"GuildLedger collector removed by {inter.user}")
-            except dpy.NotFound:
-                pass
-            except dpy.DiscordException as e:
-                log.error("collector removal: could not delete webhook %s: %s", webhook_id, e)
-                note = ("Their uploads are ignored from now on, but I could not delete the webhook in Discord;"
-                        " delete it by hand in `#gl-ingest` → Integrations → Webhooks.")
+        note = await take_back(bot, user.id, f"by {inter.user}")
         await inter.followup.send(f"{user.mention}: {note}", ephemeral=True, allowed_mentions=NO_MENTIONS)
 
     @group.command(name="list", description="Who is set up as a collector, and when they last uploaded")

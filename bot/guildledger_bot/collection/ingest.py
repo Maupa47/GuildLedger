@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import io
 import json
+import zlib
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -53,15 +54,16 @@ def parse_content(content: str) -> Header:
     return Header(" ".join(parts[1:-2]), int(rows), sha)
 
 
-def decode(data: bytes, header: Header) -> dict[str, GuildRows]:
+def decode(data: bytes, header: Header | None) -> dict[str, GuildRows]:
+    """The rows by guild. `header` None: from a member, who came through the website instead of a Discord message."""
     if len(data) > MAX_ATTACHMENT:
         raise Rejected("attachment too large")
-    if hashlib.sha256(data).hexdigest() != header.sha256:
+    if header and hashlib.sha256(data).hexdigest() != header.sha256:
         raise Rejected("sha256 does not match the attachment")
     try:
         with gzip.GzipFile(fileobj=io.BytesIO(data)) as gz:
             raw = gz.read(MAX_UNZIPPED + 1)
-    except (OSError, EOFError) as e:
+    except (OSError, EOFError, zlib.error) as e:
         raise Rejected("attachment is not gzip") from e
     if len(raw) > MAX_UNZIPPED:
         raise Rejected("attachment unpacks too large")
@@ -73,7 +75,7 @@ def decode(data: bytes, header: Header) -> dict[str, GuildRows]:
             continue
         try:
             obj = json.loads(line)
-        except json.JSONDecodeError as e:
+        except (ValueError, RecursionError) as e:
             raise Rejected(f"line {n} is not JSON") from e
         if not isinstance(obj, dict) or not isinstance(obj.get("guild"), str):
             raise Rejected(f"line {n} has no guild")
@@ -106,6 +108,6 @@ def decode(data: bytes, header: Header) -> dict[str, GuildRows]:
         count += 1
         if count > MAX_ROWS:
             raise Rejected("too many rows")
-    if count != header.rows:
+    if header and count != header.rows:
         raise Rejected(f"row count {count} does not match the message ({header.rows})")
     return out

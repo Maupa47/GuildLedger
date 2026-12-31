@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import io
+import sqlite3
 import tomllib
 import zipfile
 from types import SimpleNamespace
@@ -205,7 +206,7 @@ class Room:
         self.sent.append((text, kw))
 
 
-def press(bot, room, uid, name="Offi Cer"):
+def press(bot, room, uid, name="Offi Cer", officer=True):
     told = []
 
     async def quiet(*a, **kw):
@@ -214,7 +215,8 @@ def press(bot, room, uid, name="Offi Cer"):
     async def send(text, **kw):
         assert kw["ephemeral"] is True
         told.append((text, kw.get("file")))
-    inter = SimpleNamespace(client=bot, user=SimpleNamespace(id=uid, display_name=name), channel=room, channel_id=INVITE_CHANNEL,
+    rights = SimpleNamespace(manage_roles=officer, administrator=False)
+    inter = SimpleNamespace(client=bot, permissions=rights, user=SimpleNamespace(id=uid, display_name=name), channel=room, channel_id=INVITE_CHANNEL,
                             guild=SimpleNamespace(default_role="everyone"), response=SimpleNamespace(defer=quiet),
                             followup=SimpleNamespace(send=send))
     return inter, told
@@ -261,3 +263,43 @@ def test_the_panel_hands_out_nothing_where_everybody_can_see_it(tmp_path):
     told, refused, posted = asyncio.run(go())
     assert told[0][1] is None and "open to everybody" in told[0][0] and ingest.created == [] and refused == []
     assert len(posted) == 1 and "Never share the zip" in posted[0][0]
+
+
+def test_a_member_gets_a_companion_without_an_upload_link(tmp_path):
+    ingest = IngestChannel()
+
+    async def go():
+        bot, _ = await bot_with(tmp_path, ingest)
+        said = []
+
+        async def one(uid=77, officer=False):
+            inter, told = press(bot, Room(), uid, "Mem Ber", officer)
+            await collectors.PanelButton().callback(inter)
+            said.append(told[0])
+
+        def linked():
+            db = bot._archive.db
+            bot._archive.import_roster("9", 1_700_000_000, [{"g": "Player-1-1", "n": "Mem Ber", "r": 5}])
+            db.execute("INSERT INTO links(guild, guid, name, discord_user_id, linked_at) VALUES('9','Player-1-1','Mem Ber',77,1)")
+            db.commit()
+        await one()                                     # the website's switch is off
+        web = sqlite3.connect(bot.cfg.db_path.with_name("web.db") if hasattr(bot.cfg.db_path, "with_name") else tmp_path / "web.db")
+        web.execute("CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT)")
+        web.execute("INSERT INTO settings VALUES('sw_member_upload', '1')")
+        web.commit()
+        await one()                                     # no linked character
+        await bot._db(linked)
+        await one()
+        hooks = len(ingest.created)
+        await one(officer=True)                         # became an officer ...
+        await one()                                     # ... and is none any more: the upload link goes
+        await bot._db(bot._collectors.invite, 77, "Mem Ber", ADMIN, INVITE_CHANNEL)
+        await one()                                     # the admin invited them by name: the full one
+        await shutdown(bot)
+        return said, hooks
+    said, hooks = asyncio.run(go())
+    assert [text for text, _ in said] == [collectors.NOT_YET, collectors.LINK_FIRST, collectors.MEMBER_STEPS, collectors.STEPS,
+                                          collectors.MEMBER_STEPS, collectors.STEPS] and hooks == 0
+    config = tomllib.loads(unzip(said[2][1])["config.toml"].decode())
+    assert config["upload_link"] == "" and len(config["website_key"]) >= 40 and config["website_address"]
+    assert [h.deleted for h in ingest.created] == [True, False]

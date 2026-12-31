@@ -70,6 +70,10 @@ companion's folder; it moves the key into `config.toml` and deletes the file. Th
 key. The file is like a password. Members on a pack before 0.14.0 keep seeing their older sign-up in their own hub; the
 officers see the new one.
 
+**Companions for members** (switch "Companion for members", off at first; `docs/collection/ADMIN.md` 3): a member's own sign-ups
+and wishlists take the same way, for their own characters only. They stay in the list "Waiting for the game" until an officer's
+game has them too. Chat, bank and drops from members carry the mark "unconfirmed".
+
 ### From the game
 
 Calendar events, craft orders, bank requests and needs, polls and the bulletin of the Amazing Hub show on the website, marked

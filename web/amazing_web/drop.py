@@ -100,6 +100,7 @@ class _Names:
 
 def _signups(g: Guild, names: _Names) -> list[dict]:
     game = {r["member"]: r["at"] or 0 for r in g.db.a("SELECT member, at FROM raid_signups WHERE guild=?", (g.key,))}
+    game = {m: at - (at == g.only_members_have("signup").get(m)) for m, at in game.items()}
     linked = {g.owner(m) for m in g.uid_by_member}
     out = []
     for r in g.db.w("SELECT member, at, off, rec FROM signups WHERE at>? ORDER BY at DESC LIMIT ?",
@@ -182,6 +183,19 @@ def _wishes(g: Guild, names: _Names) -> list[dict]:
         if rec["src"] == "web" and m and m["in_guild"] and g.owner(member) in linked:
             out.append({"k": names.key(member), "at": rec["at"], "w": rec["w"]})
     return sorted(out, key=lambda r: -r["at"])[:MAX_WISHLISTS]
+
+
+def waiting_for_member(g: Guild, uid: int, signups: bool, wishes: bool) -> dict:
+    """For a member's companion: what waits for their own characters, and which characters those are. Nobody else's."""
+    own = characters(g, uid)
+    out = waiting(g, signups, False, wishes)
+    for part in ("signups", "wishes"):
+        out[part] = [r for r in out[part] if mkey(r["k"]) in own]
+    return {**out, "characters": sorted(own.values())}
+
+
+def characters(g: Guild, uid: int) -> dict[str, str]:
+    return {m["member"]: m["name"] for m in g.user_chars(uid) if m["in_guild"]}
 
 
 def waiting(g: Guild, signups: bool, plans: bool, wishes: bool = False) -> dict:

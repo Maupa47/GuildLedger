@@ -850,6 +850,15 @@ end
 ----------------------------------------------------------------------
 local function malformed() error("json", 0) end
 
+-- A character by its number, as UTF-8 ("\u00d6" in a pasted softres.it export is an O with two dots).
+local function utf8Char(n)
+    local char, floor = string.char, math.floor
+    if n < 128 then return char(n) end
+    if n < 2048 then return char(192 + floor(n / 64), 128 + n % 64) end
+    if n < 65536 then return char(224 + floor(n / 4096), 128 + floor(n / 64) % 64, 128 + n % 64) end
+    return char(240 + floor(n / 262144), 128 + floor(n / 4096) % 64, 128 + floor(n / 64) % 64, 128 + n % 64)
+end
+
 local function decodeJson(s)
     local pos = 1
 
@@ -873,7 +882,19 @@ local function decodeJson(s)
                 parts[#parts+1] = s:sub(start, pos - 1)
                 pos = pos + 1
                 local e = s:sub(pos, pos)
-                parts[#parts+1] = (e == 'n' and '\n') or (e == 'r' and '\r')
+                local hex = e == 'u' and s:match("^%x%x%x%x", pos + 1)
+                if hex then
+                    local n = tonumber(hex, 16)
+                    pos = pos + 4
+                    -- Beyond the first 65536 characters: two of them make one.
+                    local low = n >= 0xD800 and n < 0xDC00 and s:match("^\\u([dD][c-fC-F]%x%x)", pos + 1)
+                    if low then
+                        n = 0x10000 + (n - 0xD800) * 1024 + tonumber(low, 16) - 0xDC00
+                        pos = pos + 6
+                    end
+                    hex = utf8Char(n)
+                end
+                parts[#parts+1] = hex or (e == 'n' and '\n') or (e == 'r' and '\r')
                               or  (e == 't' and '\t') or e
                 pos   = pos + 1
                 start = pos

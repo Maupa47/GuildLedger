@@ -65,7 +65,7 @@ def test_without_a_sign_in_nothing_can_be_sent(site, url):
     c = site.client()
     before = site.db.w1("SELECT COUNT(*) n FROM applications")["n"]
     r = site.post(c, url, {"name": "Somebody", "act": "add"})
-    if url == "/api/drop":
+    if url in ("/api/drop", "/api/upload"):
         assert r.status_code == 401          # the companion's door: its key, not a browser
     else:
         assert r.status_code == 303 and r.headers["location"].startswith("/signin"), url

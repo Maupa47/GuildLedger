@@ -20,6 +20,10 @@
 {% if b.tabs %}<div class="grid g2">{% for t in b.tabs %}<section class="card"><div class="card-head"><h2>{{ t.name }}</h2><small class="dim">{{ t.slots|length }} stacks · read {{ t.read_at|ago }}</small></div>
   <div class="bankgrid">{% for s in t.slots %}<button type="button" class="bankslot q-{{ s.quality|qual }}" {% if on('bank_requests') %}data-open="req" data-item="{{ s.item_id }}" data-name="{{ s.name }}" data-max="{{ s.count }}"{% endif %} title="{{ s.name }}"><span class="item">{{ s.name }}</span>{% if s.count > 1 %}<b>{{ s.count }}</b>{% endif %}</button>{% endfor %}</div></section>{% endfor %}</div>
 {% else %}<section class="card">{{ m.empty('vault', 'The bank was not read yet', 'It appears after an officer opens the guild bank with the addon and uploads.') }}</section>{% endif %}
+{% if b.newer or b.newer_money %}<section class="card" style="margin-top:16px" id="unconfirmed"><div class="card-head"><h2>Newer, from members' companions</h2><span class="chip warn">unconfirmed</span></div>
+  <p class="soft">It moves up when an officer's upload shows the same.</p>
+  {% if b.newer_money %}<p>{{ b.newer_money.copper|gold }} <small class="dim">from {{ b.newer_money.by }}, {{ b.newer_money.t|ago }}</small></p>{% endif %}
+  {% for t in b.newer %}<h3>{{ t.name }} <small class="dim">from {{ t.read_by }}, {{ t.read_at|ago }}</small></h3><p>{% for s in t.slots %}{{ m.item(s.item_id, s.name, s.quality, s.count) }}{% if not loop.last %}, {% endif %}{% else %}<span class="soft">empty</span>{% endfor %}</p>{% endfor %}</section>{% endif %}
 {% if on('bank_requests') %}<dialog id="req"><form method="post" class="card" style="border:0">{{ m.csrf_input() }}<input type="hidden" name="act" value="new"><input type="hidden" name="item">
   <h2>Ask for <span data-req-name></span></h2><label class="field"><span class="lbl">How many</span><input type="number" name="qty" value="1" min="1"></label>
   <label class="field"><span class="lbl">What for (optional)</span><input type="text" name="note" maxlength="300"></label>
