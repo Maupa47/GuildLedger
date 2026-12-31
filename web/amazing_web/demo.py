@@ -204,9 +204,10 @@ def build(archive_path: str, db: DB, cfg: Config, seed_no: int = 7, now: int | N
             json.dumps([people[50]["name"]] if p["i"] == 14 else [])))
     drops = sorted({r["item"] for r in catalog.listed()}) or epics
     for p in rng.sample(raiders, 24):
-        wish = [-i if rng.random() < 0.3 else i for i in rng.sample(drops, 3)]
+        wish = rng.sample(drops, 3)
+        rng.random(), rng.random(), rng.random()      # keeps the made-up guild after this line as it was
         ex("INSERT INTO hub_docs(guild,kind,id,at,rec) VALUES(?,?,?,?,?)",
-           (GUILD, "wish", p["member"], now - rng.randint(1, 20) * 86400, json.dumps({"w": wish, "r": [abs(wish[0]), now - 86400]})))
+           (GUILD, "wish", p["member"], now - rng.randint(1, 20) * 86400, json.dumps({"w": wish, "r": [wish[0], now - 86400]})))
 
     # ---- sign-ups, and published plans for this week and the next
     hrng = random.Random(5)

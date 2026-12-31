@@ -58,6 +58,7 @@ check(ok == false and why:find("2 of 2 reserved", 1, true), "not a third in the 
 W.Remove(items[1])
 check(not R.On(items[1]) and R.Set(items[3], true), "off the wishlist, off the reserves, and there is room again")
 check(R.Won(items[3]) and not R.On(items[3]) and W.On(items[3]), "won: used up, the wish stays")
+check(R.Mark(items[2]) == "You reserved this item" and R.Mark(items[3]) == "On your wishlist" and R.Mark(items[4]) == nil, "what the roll window says")
 check(R.Undone(items[3]) and R.On(items[3]), "taken back: it stands again")
 do
   local flat = W.ReservesOf(me)

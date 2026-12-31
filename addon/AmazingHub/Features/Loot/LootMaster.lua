@@ -3262,10 +3262,12 @@ function LootMaster:ShowRollPopup(itemLink, duration, itemId, ask)
     if st.prio then chips[#chips + 1] = string.format(L["Officer prio #%d"], st.prio) end
     if st.wishlist then chips[#chips + 1] = string.format(L["Wishlist #%d"], st.wishlist) end
     for _, c in ipairs(st.counters) do chips[#chips + 1] = string.format(L["%s tonight: %d"], c.name, c.value or 0) end
+    local mark = AmazingHub.Reserves and AmazingHub.Reserves.Mark and AmazingHub.Reserves.Mark(itemId)   -- Amazing Hub
+    if mark then table.insert(chips, 1, mark) end
     if #chips == 0 and not (AmazingHub.LootHidden and AmazingHub.LootHidden("lists")) then chips[1] = L["Not on your lists"] end -- Amazing Hub
     local badges, widths = {}, {}
     for i, text in ipairs(chips) do
-        local b = UI:CreateBadge(f, text)
+        local b = UI:CreateBadge(f, text, mark and i == 1 and C.ok or nil)
         badges[i], widths[i] = b, b:GetWidth() or 60
     end
     f.standing = chips
