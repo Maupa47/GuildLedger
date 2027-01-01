@@ -175,5 +175,8 @@ with a raid ahead in which **you** have a seat, and **M**, a linked member with 
 | RC-11 | two hours after the raid; two days after | the voice room is gone (once it is empty); the channel and the role are gone, every other channel is there |
 | RC-12 | `/setup raidrooms state:on messages:on` | channels for all published raids; the private messages go out slowly, about four a minute |
 | RC-13 | extend a published raid to a second night (Draft > Extend, publish), `/reload` as a collector | the same channel says "One more night" and its name has both days; the voice room stays from the first night to two hours after the second, the role is pinged an hour before each night |
+| RC-14 | open a raid's channel | below the post with the line-up stands "Commands for this channel"; a click on `/raidping` there puts the command into the message box |
+| RC-15 | as officer or that raid's lead: `/raidping message:Test` in the raid's channel | one message "📣 @Raid … your name: Test", the raiders get a ping; only you see "Sent" and who was not reached |
+| RC-16 | a raider who is neither lead nor officer uses `/raidping` | "Only this raid's lead and the officers can ping the whole raid.", no message |
 
 Result: (pending)
