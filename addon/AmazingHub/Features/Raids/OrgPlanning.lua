@@ -53,6 +53,9 @@ local SWITCHES = {
     { "showRaiders", "Show the old Raiders sub-tab (after /reload)" },
 }
 
+-- The same lists in Settings > Officers (Features/Pack/OfficerSettings.lua).
+AmazingHub.OrgSettings = { groups = SETTINGS, switches = SWITCHES }
+
 local function dateLabel(days)
     local _, m, d = Org.CivilFromDays(days)
     return string.format("%s %02d.%02d", Org.WeekdayName(days), d, m)
