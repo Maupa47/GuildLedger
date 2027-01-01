@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Literal
 import discord as dpy
 from discord import app_commands
 
-from . import raidrooms
+from . import raidping, raidrooms
 from .bank import Board
 from .common import NO_MENTIONS, reply
 from .raidmessages import answer_view, messages_round, usual_start
@@ -197,7 +197,7 @@ async def _update(bot, server, category, officers, room: Room, row: dict, who: d
 
 
 async def _post(bot, ch, room: Room, row: dict, now: float) -> int:
-    texts = room.text()
+    texts = [*room.text(), raidping.note(getattr(bot, "_command_ids", {}))]
     view = answer_view(room.nights, now) if await bot._db(bot._weeks.can_answer) else None
     h = Board.digest([*texts, str(len(view.children) if view else 0)])
     if h == row["hash"]:

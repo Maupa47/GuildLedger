@@ -71,6 +71,9 @@ officers see, and a voice room that opens an hour before. A raid with a second
 night keeps the same channel and room for both. Two days after the raid the channel is deleted with everything in
 it. **Stop these messages** turns the private messages off for you. You need a linked character (section 2).
 
+Raid leads and officers: `/raidping message:` in a raid's channel pings everybody in that raid with your message. A note
+in each raid channel lists the commands that help there.
+
 ## Pinned post
 
 > **Welcome!** Press **Verify** in #welcome and tell the bot which character you play (or that you are a guest). Voice
