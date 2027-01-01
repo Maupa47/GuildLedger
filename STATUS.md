@@ -114,7 +114,7 @@ bot then holds chat 60 s before posting.
 9b. **All on one page, and a raid's own time** (admin, 2027-01-01): built, not released (addon only; after 0.16.1). Left: round OP
    (`docs/dev/checks/raids.md`).
 10. **Raid channels and raid messages** (admin, 2026-12-28; bot only): live and switched on since 2026-12-30.
-   Left: deploy "one voice room for both nights", then rounds RC-3 to RC-13 (`docs/dev/checks/discord.md`).
+   Left: deploy `/raidping` and the note with commands (2027-01-01), then rounds RC-3 to RC-16 (`docs/dev/checks/discord.md`).
 
 ## Known limits
 

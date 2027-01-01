@@ -213,6 +213,11 @@ only the roles of that menu, never any other role. Roles with moderator permissi
   3. `state:one raid raid:1`: a test with that raid only. Then `state:on`.
   4. `messages:me`: the private messages with **I'll be there** and **Can't make it** go only to you. Then `messages:on`.
 
+  `/raidping message:` in a raid's text channel pings everybody in that raid (the raid's role). For that raid's lead and the
+  officers; the answer names the seated raiders it could not reach because they have no linked Discord account. Discord
+  itself also lets everybody in the channel mention the role. The bot keeps a note with the useful commands in each raid
+  channel.
+
   `state:off` stops new channels and changes; what exists is still removed after its raid. The answers are kept in the
   website's data and need its switch *Send website raid plans into the game* (website > Admin) to reach the game, at an
   officer's next login with a connected companion. A week published in game reaches the bot after a collector's log out
