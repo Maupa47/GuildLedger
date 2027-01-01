@@ -268,9 +268,9 @@ end
 -- can come; the hours never decide who is seated. A member without hours in the sign-up fits only the guild's own
 -- time (slotHour). Ties go to the start nearest slotHour. `byId` = pool entries by key (their `rec.h`).
 -- Returns { st = start hour, fit = members who can come, total = seats, xt = hours it could run longer with all
--- of them (0 to Plan.EXTRA_MAX) }.
+-- of them (0 to Plan.EXTRA_MAX), at = function(hour) -> members who can come then }. `start`: that hour, not the best.
 Plan.EXTRA_MAX = 3
-function Plan.Window(raid, byId, cfg)
+function Plan.Window(raid, byId, cfg, start)
     local L, D = cfg.hours, cfg.slotHour
     local spans = {}
     for _, s in ipairs(raid.seats or {}) do
@@ -295,17 +295,20 @@ function Plan.Window(raid, byId, cfg)
             best, bestN = h, n
         end
     end
+    if start then best, bestN = start, count(start, L) end
     local xt = 0
     if bestN > 0 then
         while xt < Plan.EXTRA_MAX and count(best, L + xt + 1) == bestN do xt = xt + 1 end
     end
-    return { st = best, fit = bestN, total = #spans, xt = xt }
+    return { st = best, fit = bestN, total = #spans, xt = xt, at = function(h) return count(h, L) end }
 end
 
--- Every raid of a plan gets its window (Propose, and each look at the draft, as seats change by hand).
+-- Every raid of a plan gets its window (Propose, and each look at the draft, as seats change by hand). A raid whose time
+-- is fixed (`raid.fix`, a draft's own mark: "hand" = an officer set it, "pub" = it is published already) keeps its start
+-- (admin, 2027-01-01).
 function Plan.SetWindows(plan, byId, cfg)
     for _, raid in ipairs(plan.raids or {}) do
-        local w = Plan.Window(raid, byId, cfg)
+        local w = Plan.Window(raid, byId, cfg, raid.fix and Plan.StartHour(cfg, raid) or nil)
         raid.st = w.st ~= cfg.slotHour and w.st or nil   -- the guild's own time needs no field
         raid.xt = w.xt > 0 and w.xt or nil
     end
@@ -844,7 +847,7 @@ function Plan.Publish(plan)
     local clean = Plan.Copy(plan)
     clean.pins = nil
     for _, r in ipairs(clean.raids) do
-        r.lock = nil   -- a draft's own mark, not sent
+        r.lock, r.fix = nil, nil   -- a draft's own marks, not sent
         for _, s in ipairs(r.seats) do s.pin = nil end
     end
     local doc = { rev = ((type(held) == "table" and held.rev) or 0) + 1, at = serverNow(),

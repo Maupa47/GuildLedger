@@ -77,6 +77,7 @@ A guild window with:
     No) and, if they differ, your raid hours; dates in the next six weeks that differ; competitive or relaxed and up to three
     members you would like to raid with (the more names, the less each one counts); a last look. Afterwards the page shows your
     sign-up with the calendar: click a date, or **Change** beside a line. **Save**.
+    Rather everything at once? **All on one page** at the top right; **Step by step** brings the steps back. The hub remembers it.
     The line under it says when an officer received it, or that an officer changed or removed it (save again if that is wrong), or that it was changed on the guild website (the newest counts). From level 58.
     **Several characters**: linked characters share one sign-up. Your days, dates, raids and wishes count for all; on the first page each one
     gets its roles and how much you want to raid on it (First choice, Also good, Only if needed, Not raiding). You get one seat a night, whichever
@@ -84,7 +85,7 @@ A guild window with:
   - *This week*: your raids (night, start time (3 hours, from 20:00 unless the raid says otherwise), lead, your role). Click **I'll be there** or
     **Can't make it** (the raid lead then puts a backup in). Where you are a backup and why you got no raid.
   - Officers: *Planning* (the sign-ups in numbers, **Edit** and **Remove** beside each one, nights against roles, settings (also how much First choice, Also good and Only if needed count), approve raid leads), *Draft*
-    (**Propose**, change seats by hand, **Add a raid ...** for another group, **Extend** for a second night with the same one, *keep this raid as it is* to keep a raid whole while the rest is proposed again,
+    (**Propose**, change seats by hand, **Add a raid ...** for another group, with its own time if you like, a raid's start time on its card, **Extend** for a second night with the same one, *keep this raid as it is* to keep a raid whole while the rest is proposed again,
     **Publish**: one calendar event per raid; the dialog names who a change moves), *Raid night* (**Start raid**
     invites the seated raiders step by step, who is missing, who runs no raid addon, **Close the night** counts who came;
     its *Loot* page has the loot table, your group's points and what dropped tonight).

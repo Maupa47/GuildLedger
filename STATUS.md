@@ -111,6 +111,8 @@ bot then holds chat 60 s before posting.
    reminder every two days (round SU); one sign-up for all characters of a player with a priority each (round AL, `docs/dev/checks/raids.md`).
    The website has the same steps and planner rules (round SW, `docs/dev/checks/web.md`). Left: release the pack and deploy the website together,
    else they propose different weeks; then the rounds.
+9b. **All on one page, and a raid's own time** (admin, 2027-01-01): built, not released (addon only; after 0.16.1). Left: round OP
+   (`docs/dev/checks/raids.md`).
 10. **Raid channels and raid messages** (admin, 2026-12-28; bot only): live and switched on since 2026-12-30.
    Left: deploy "one voice room for both nights", then rounds RC-3 to RC-13 (`docs/dev/checks/discord.md`).
 

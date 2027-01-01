@@ -79,8 +79,31 @@ function Plan.SetRole(draft, raidId, key, role)
     return true
 end
 
+-- A raid's time set by an officer (admin, 2027-01-01: "add raid also with option to set time manually"): `hour` 0-23 server
+-- time, or nil for the time most of its members can come. OrgPlan's SetWindows leaves a fixed one alone.
+function Plan.SetStart(draft, raidId, hour, cfg)
+    local raid = Plan.RaidOf(draft, raidId)
+    if not raid or (hour ~= nil and (type(hour) ~= "number" or hour % 1 ~= 0 or hour < 0 or hour > 23)) then return false end
+    raid.fix = hour and "hand" or nil
+    raid.st = hour and hour ~= cfg.slotHour and hour or nil   -- the guild's own time needs no field
+    return true
+end
+
+-- The list of start times: { { value = hour, text } }, first "best" (-1). With `raid`, how many of its members can come.
+function Plan.StartOptions(cfg, raid, byId)
+    local win = raid and #raid.seats > 0 and Plan.Window(raid, byId, cfg) or nil
+    local function clock(h) return string.format("%02d:%02d", h, cfg.slotMinute or 0) end
+    local out = { { value = -1, text = win and "When most can come: " .. clock(win.st) or "When most can come" } }
+    for _, h in ipairs(Org.DayHours()) do
+        out[#out + 1] = { value = h, text = clock(h) .. (h == cfg.slotHour and ", the usual time" or "")
+            .. (win and string.format(" (%d of %d can)", win.at(h), win.total) or "") }
+    end
+    return out
+end
+
 -- A raid added by hand. what = { size = 10|20|40, night = 1-7 } for another, empty group; { second = raidId, night,
--- same = true } for a second night of that raid, with `same` its players who can come that night. Both are kept whole
+-- same = true } for a second night of that raid, with `same` its players who can come that night; `start` = its hour (without
+-- it the best one; a second night starts when its first one does, if that time is fixed). Both are kept whole
 -- when the officer proposes again (raid.lock), a second night's first one too. `pool` = Pool.Build's all. Returns the
 -- raid and how many of the first night could not be taken over, or nil and a sentence.
 function Plan.AddRaid(draft, what, pool, cfg, leads)
@@ -94,7 +117,8 @@ function Plan.AddRaid(draft, what, pool, cfg, leads)
         if Plan.RaidOf(draft, base.id .. "-2") then return nil, "This raid has its second night already." end
         if base.night == night then return nil, "The first night is on that day: pick another night." end
         base.lock = true
-        raid = { id = base.id .. "-2", size = base.size, gid = base.gid, second = true, of = base.id }
+        raid = { id = base.id .. "-2", size = base.size, gid = base.gid, second = true, of = base.id,
+            fix = base.fix, st = base.fix and base.st or nil }
     else
         if what.size ~= 10 and what.size ~= 20 and what.size ~= 40 then return nil, "Pick the raid first." end
         local used, gid = {}, 0
@@ -113,6 +137,7 @@ function Plan.AddRaid(draft, what, pool, cfg, leads)
         Plan.RefreshLead(raid, leads)
     end
     table.insert(draft.raids, raid)
+    if what.start then Plan.SetStart(draft, raid.id, what.start, cfg) end
     Plan.SortRaids(draft.raids)
     return raid, left
 end
@@ -142,6 +167,7 @@ function Plan.StartDraft(week)
         local draft = pub and Plan.Copy(pub) or { week = week, mode = "fresh", raids = {}, reasons = {} }
         draft.reasons = draft.reasons or {}
         for _, r in ipairs(draft.raids) do
+            r.fix = "pub"   -- people have answered to this time: it moves only when an officer moves it
             if r.hand or r.second then
                 r.lock = true
                 local base = r.of and Plan.RaidOf(draft, r.of)

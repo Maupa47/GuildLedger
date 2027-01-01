@@ -359,6 +359,18 @@ def test_voice_room_and_the_end(w):
     assert set(w.server.channels) == {CATEGORY, CHANNEL}, "only what the bot made"
 
 
+def test_a_raid_with_its_own_time(w):
+    """A start set by an officer (admin, 2027-01-01): the post, the voice room and the end follow it."""
+    w.publish([raid(20, 3, GROUP, st=17)])
+    start = START - 3 * 3600
+    w.clock.t = start - 3700
+    w.rounds()
+    assert f"<t:{start}:F>" in w.text().texts()[0] and w.room()["voice_id"] is None
+    w.clock.t = start - 3500
+    w.rounds(2)
+    assert w.room()["voice_id"] in w.server.channels and w.room()["until"] == start + 3 * 3600 + 2 * 86400
+
+
 def test_a_second_night_shares_the_channel(w):
     second = raid(20, 5, GROUP[:2], id=f"{ROOT}-2", second=True, of=ROOT)
     w.publish([raid(20, 3, GROUP), second])
