@@ -160,7 +160,7 @@ def test_slash_commands_are_registered(tmp_path):
         await shutdown(bot)
         return names
     assert asyncio.run(go()) == ["Characters", "activity", "bank", "catalog", "chars", "collector", "craft", "dkp", "inactive", "item", "joined", "link",
-                                 "linkapprove", "linkstatus", "loot", "main", "roles", "seen", "setup", "unlink",
+                                 "linkapprove", "linkstatus", "loot", "main", "raidping", "roles", "seen", "setup", "unlink",
                                  "whois"]
 
 
