@@ -26,7 +26,7 @@ from .collection import collectors, ingest, members
 from .collection.ops import Ops
 from .collection.post import make_loot_poster, make_poster, post_loot_once, post_once
 from .community import (bank_ui, items, commands, common, counters, crafts_ui, directory_ui, instant_ui, onboarding_ui,
-                        openweek_ui, raidmessages, raidpost_ui, raidrooms_ui, roles, rolemenus_ui, setup, signup_ui, titles)
+                        openweek_ui, raidmessages, raidping, raidpost_ui, raidrooms_ui, roles, rolemenus_ui, setup, signup_ui, titles)
 from .community.bank import Board
 from .community.crafts import CraftForum
 from .community.directory import Directory
@@ -88,6 +88,7 @@ class LedgerBot(dpy.Client):
         self._weeks: RaidWeeks | None = None
         self._rooms: RaidRooms | None = None
         self._raid_book: RaidBook | None = None
+        self._command_ids: dict[str, int] = {}      # slash command -> its id, to show it as something to click
         self._rooms_absent: dict[int, float] = {}   # raiders who are not on the server, when looked for last
         self._week: OpenWeek | None = None
         self._on_server: OnServer | None = None
@@ -162,6 +163,7 @@ class LedgerBot(dpy.Client):
         crafts_ui.register_crafts(self)
         bank_ui.register_bank(self)
         items.register_items(self)
+        raidping.register_raidping(self)
         common.defer_all(self.tree)   # every command says "thinking" before its first database call
         self.add_dynamic_items(commands.LinkButton, collectors.PackageButton, collectors.PanelButton, onboarding_ui.VerifyButton,
                                onboarding_ui.PickButton, onboarding_ui.CodeButton, instant_ui.KeyButton, rolemenus_ui.RoleSelect,
@@ -171,9 +173,10 @@ class LedgerBot(dpy.Client):
                 if self.cfg.server_id:
                     server = dpy.Object(id=self.cfg.server_id)
                     self.tree.copy_global_to(guild=server)
-                    await self.tree.sync(guild=server)
+                    made = await self.tree.sync(guild=server)
                 else:
-                    await self.tree.sync()
+                    made = await self.tree.sync()
+                self._command_ids = {c.name: c.id for c in made or () if c.type is dpy.AppCommandType.chat_input}
             except dpy.DiscordException as e:
                 log.error("could not register slash commands (re-invite the bot with the applications.commands"
                           " scope?): %s", e)
