@@ -390,10 +390,6 @@ end
 -- These are rank/membership changes, which are Blizzard-protected, so they
 -- route to the native-panel handoff rather than executing directly.
 ----------------------------------------------------------------------
-function GuildManager:ConfirmSetRank(name)
-    self:_protectedNotice(L["Set Rank"], name)
-end
-
 function GuildManager:ConfirmKick(name)
     self:_protectedNotice(L["Remove from guild"], name)
 end
