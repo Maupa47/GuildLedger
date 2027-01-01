@@ -3,7 +3,7 @@
 -- One entry per thing a member wants, each with a lesson of at most three steps (played by Tour.lua). StartHere.lua
 -- draws the list. An entry:
 --   id, title, text    what the row says;  button: its button (default "Show me")
---   tab                the tab the yellow ! sits on while the entry is open
+--   tab                the tab the yellow ! sits on while the entry is open (none: what it teaches is on no tab)
 --   for_()             whether this character gets the entry now
 --   done()             whether the member has really done it, read from the hub's own data
 --   keep               true: once done, it stays done for the account (else done() is asked each time: a raid
@@ -237,14 +237,59 @@ local DISCORD = { id = "discord", steps = {
 ----------------------------------------------------------------------
 local function crafts() return AmazingHub.craftsTab and AmazingHub.craftsTab.panel end
 
-local CRAFTER = { id = "crafter", steps = {
-    Tour.TabStep("recipes", "Every recipe the guild can make."),
-    { id = "recipe", title = "Find a crafter", text = "Search an item. The names beside it can make it for you.",
+local openBefore
+
+local CRAFTS = { id = "crafts", steps = {
+    Tour.TabStep("recipes", "Every recipe, and who in the guild can make it."),
+    { id = "recipe", title = "Find a recipe", text = "Pick a profession on the left, or search an item.",
         hint = "Click any recipe to open it.", later = true, needs = "recipes", tab = "recipes",
-        target = function() local p = crafts(); return p and p.searchBox end,
-        done = function() local p = crafts(); return p and p.RecipeOpen and p.RecipeOpen() end,
-        at = { "above", "left", "below" } },
-}, onEnd = markWhenFinished("crafter") }
+        enter = function() local p = crafts(); openBefore = p and p.state and p.state.open end,
+        target = function(w) return w.tabPanels and w.tabPanels.recipes end,
+        done = function()
+            local p = crafts()
+            if not (p and p.RecipeOpen and p.RecipeOpen()) then openBefore = nil return false end
+            return p.state.open ~= openBefore   -- one left open from before does not count
+        end,
+        at = { "left", "right", "inside" }, align = "bottom", corner = "BOTTOMRIGHT" },
+    { id = "order", title = "Order it", text = "Here is who can make it. Say who brings the materials. Send order is real: press it only if you want it.",
+        needs = "recipes", tab = "recipes",
+        target = function() local p = crafts(); return p and p.detail end,
+        at = { "left", "right", "below", "above" } },
+}, onEnd = markWhenFinished("crafts") }
+
+----------------------------------------------------------------------
+-- The search in the title bar (Features/Search/SearchBox.lua): type, click a result
+----------------------------------------------------------------------
+local function searchBox() local w = AmazingHub.RosterFrame; return w and w.packSearchBox end
+local function picked() local S = AmazingHub.PackSearch; return S and S.picked or 0 end
+local pickedBefore
+
+local SEARCH = { id = "search", steps = {
+    { id = "type", title = "Search everything", text = "Members, items, recipes, settings: one box for all.",
+        hint = "Type two letters or more.", later = true,
+        enter = function() local b = searchBox(); if b then b:SetText("") end end,
+        target = searchBox,
+        done = function()
+            local b = searchBox()
+            return b and #((b:GetText() or ""):gsub("%s+", "")) >= 2
+        end,
+        at = { "left", "above", "below" } },
+    { id = "results", title = "Go there", text = "The results stand in groups: members, items, settings.",
+        hint = "Click a line to go there.", later = true, free = true,
+        enter = function() pickedBefore = picked() end,
+        target = function()
+            local drop = AmazingHub.PackSearch and AmazingHub.PackSearch.drop
+            return drop and drop:IsShown() and drop or searchBox()
+        end,
+        done = function() return picked() > (pickedBefore or 0) end,
+        at = { "left", "right", "inside" } },
+    { id = "link", title = "One more thing", text = "Shift + click on an item in the results puts its link into your chat.",
+        target = searchBox, at = { "left", "above", "below" } },
+}, onEnd = function(finished)
+    local b = searchBox()
+    if b then b:SetText(""); b:ClearFocus() end
+    if finished then AmazingHub.StartHere.MarkDone("search") end
+end }
 
 ----------------------------------------------------------------------
 -- The entries, in the order they stand in the list
@@ -294,9 +339,10 @@ Lessons.ENTRIES = {
     { id = "fresh", tab = "raids", title = "New for officers", text = "Second night, loot leader, unusual sign-ups.", keep = true,
         for_ = function() return officer() and Lessons.HasTab("raids") and AmazingHub.CreateOrgPanel ~= nil end,
         done = function() return false end, lesson = FRESH },
-    { id = "crafter", tab = "recipes", title = "Find a crafter", text = "Who in the guild can make what.", keep = true,
-        for_ = function() return Lessons.HasTab("recipes") and not oldEnough() end,
-        done = function() return false end, lesson = CRAFTER },
+    { id = "search", title = "Find anything", text = "One box for members, items, recipes, settings.", keep = true,
+        for_ = function() return AmazingHub.PackSearch ~= nil end, done = function() return false end, lesson = SEARCH },
+    { id = "crafts", tab = "recipes", title = "Have something crafted", text = "Who can make it, and how to order it.", keep = true,
+        for_ = function() return Lessons.HasTab("recipes") end, done = function() return false end, lesson = CRAFTS },
 }
 
 ----------------------------------------------------------------------
@@ -304,8 +350,8 @@ Lessons.ENTRIES = {
 -- the entry whose lesson its button plays. By tab id. addon/tests/test_hub_tour.py fails when a tab has no text.
 ----------------------------------------------------------------------
 Lessons.PAGES = {
-    home = { "What matters to you right now.", "Your next raid, craft orders and guild chat are here.",
-        "Click the > on a box to open its page.", "Adjust widgets chooses which boxes you see." },
+    home = { "What matters to you now: raids, orders, guild chat.", "Click the > on a box to open its page.",
+        "Adjust widgets chooses which boxes you see.", "The search at the top finds everything.", entry = "search" },
     roster = { "Everybody in the guild.", "Click a member to see gear and professions.", "Click a column's title to sort by it.",
         "Search by name, class or rank." },
     raids = { "How you get into raids.", "My sign-up: your roles and your nights.",
@@ -315,7 +361,7 @@ Lessons.PAGES = {
     loot = { "Your loot points and how items are given out.", "You earn points by raiding.", "Only the winner of an item pays points.",
         "Main spec goes first, then the highest bid.", entry = "bid", other = "roll" },
     recipes = { "Who in the guild can make what.", "Search an item, then click it to see its crafters.",
-        "Order sends the crafter your request.", "The list on the right shows all open orders.", entry = "crafter" },
+        "Order sends the crafter your request.", "The list on the right shows all open orders.", entry = "crafts" },
     bank = { "What the guild bank holds.", "It is as new as the last member who opened the bank.", "Needs: what the guild is collecting.",
         "Requests: ask the officers for an item." },
     guild = { "What is going on in the guild.", "Bulletin: news from the officers.", "Rules: how we play together.",

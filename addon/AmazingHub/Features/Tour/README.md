@@ -7,6 +7,8 @@ Teaches the hub one thing at a time (admin, 2026-12-26; before: a tour of fourte
   its tab) and a button that plays a lesson of up to three steps on the real page. An entry is ticked by what the member
   really did, never by clicking through; the x takes it off. With nothing left to do the card is gone. Officers have three entries more (plan a
   raid week, run a loot night, what is new for them): walks that press nothing, ticked when read to the end.
+- **For everybody, at any level** (admin, 2027-01-01): the search (type, click a result) and the Crafts tab (find a recipe, who makes
+  it, how to order; the lesson sends nothing). Last in the list, ticked when read to the end.
 - **The practice roll**: the real roll window with a pretend item (`Features/Loot/PracticeRoll.lua`); nothing is sent.
 - **"Help"** at the right end of the tabs (until 2026-12-28 a small "?"; gold as long as a lesson is open): what the open page is for,
   its lesson, and **All lessons**.
@@ -23,7 +25,7 @@ tab** needs a text in `Lessons.PAGES`; the test fails without one. Texts: a few 
 for `StartHere.Banner` and refreshes it; `UI/Window.lua` has the "Help" button and tells `PageHelp.TabChanged`; the
 `/amazing` command (`Core/Commands.lua`) asks `PackTour.Command` first; the Settings button and the search open the list
 through `PackTour.Restart`. The lessons read `OrgPanelFrame.views` and the Raids tab's `SubTab(key)`, `Wishes.Mine`, `Ledger.linkRow` and the Crafts panel's
-`searchBox` and `RecipeOpen`. A guest has no list, no lesson and no "?" (`PackTour.Start`, `StartHere.Pending`,
+`state.open`, `detail` and `RecipeOpen`, and the search's `packSearchBox`, `PackSearch.drop` and `PackSearch.picked`. A guest has no list, no lesson and no "?" (`PackTour.Start`, `StartHere.Pending`,
 `PageHelp.TabChanged` ask `Guest.Is`).
 
 **Saved data** (account-wide): `AmazingHubDB.startHere` = `{ done = { [entry] = time }, off = { [entry] = true } }`,
