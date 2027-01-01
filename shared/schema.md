@@ -385,7 +385,7 @@ hyphen in lower case, `name` that name as written.
 | `bank_log` | `id, k, t, ty, n, item, c, g, t2` | `id = sha1("k\|t\|ty\|n\|item\|c\|g\|t2")[:16]`, the n-th equal line in the ledger `…#n` (two equal deposits in one hour are two lines); insert-if-absent (the hub syncs its ledger, so every client holds the same lines in the same order) |
 | `altlink` | `alt, main, author, t, removed, legacy` | key `alt`; a newer `t` replaces (`removed`: unlinked) |
 | `signup` (0.9.0) | `member, name, at, off, rec` (the hub's sign-up record whole, `org.signups[key].rec`) | key `member`; a newer `at` replaces |
-| `raidplan` (0.9.0) | `week, rev, at, by, plan, answers` (`org.plans[week].v` and `org.answers[week]`, whole) | key `week`; a higher `(rev, at)` replaces; the same with more answers replaces |
+| `raidplan` (0.9.0) | `week, rev, at, by, plan, answers` (`org.plans[week].v` and `org.answers[week]`, whole) | key `week`; a higher `(rev, at)` replaces the plan; of the answers each raider's newest `t` per raid stays, whichever upload brought it (since 2027-01-01) |
 | `raidstats` (0.9.0) | `rev, at, by, stats` (`org.statsDoc.v` whole) | one per guild; a higher `(rev, at)` replaces |
 | `trainer` (0.9.4) | `spell, skill, seen` (`packSeen.trainer[spell]`, `packSeen.trainerAt`): the profession skill at which a trainer teaches a recipe | key `spell`; a newer `seen` with another skill replaces |
 | `drop` (0.9.4) | `id, t, inst, iname, kind ("raid"/"dungeon"), enc, ename, npc, item, name, quality, exact` (`packSeen.drops[i]`, one row per item) | `id = "inst\|enc or npc\|item\|floor(t/300)"`; insert-if-absent, the neighbouring five minutes count as the same |
