@@ -314,6 +314,8 @@ local function createWindow()
     f.more = more
     local help = UI:CreateButton(rule, "Help", HELP_W - 6, 22)
     help:SetPoint("RIGHT", rule, "RIGHT", -RULE_PAD, 0)
+    -- Always red (admin, 2027-01-01): the game's red button in Classic, a red line and text in Modern
+    UI:SetButtonVariant(help, AmazingHub.Style:Current() == "forever" and "primary" or "danger")
     help:Hide()
     f.helpButton = help
 
