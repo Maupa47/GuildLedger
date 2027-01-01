@@ -112,7 +112,7 @@ bot then holds chat 60 s before posting.
    The website has the same steps and planner rules (round SW, `docs/dev/checks/web.md`). Left: release the pack and deploy the website together,
    else they propose different weeks; then the rounds.
 10. **Raid channels and raid messages** (admin, 2026-12-28; bot only): live and switched on since 2026-12-30.
-   Left: deploy `/raidping` and the note with commands (2027-01-01), then rounds RC-3 to RC-16 (`docs/dev/checks/discord.md`).
+   `/raidping` and the note with commands are live since 2027-01-01. Left: deploy its private messages, then rounds RC-3 to RC-17 (`docs/dev/checks/discord.md`).
 
 ## Known limits
 
