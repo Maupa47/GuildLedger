@@ -179,5 +179,6 @@ with a raid ahead in which **you** have a seat, and **M**, a linked member with 
 | RC-15 | as officer or that raid's lead: `/raidping message:Test` in the raid's channel | one message "📣 @Raid … your name: Test", the raiders get a ping; only you see "Sent", how many got the private message and who was not reached |
 | RC-16 | a raider who is neither lead nor officer uses `/raidping` | "Only this raid's lead and the officers can ping the whole raid.", no message |
 | RC-17 | after RC-15, look at your own private messages (you need a seat in that raid) | "📣 your name in #raid channel (Raid n …): Test" with the button **Stop these messages**; a click on the channel opens it |
+| RC-18 | a raider who said yes declines in the addon, then an officer with the companion types `/reload` | within about two minutes the raid's post shows them under "Can't make it" and the seat as open |
 
 Result: (pending)

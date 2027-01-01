@@ -62,6 +62,24 @@ def test_raid_signups_weeks_and_counts_are_kept_whole_and_the_newest_counts(guil
     assert guild.db.execute("SELECT rev FROM raid_plans WHERE week=1094").fetchone()[0] == 2
 
 
+def test_the_newest_answer_of_each_raider_counts(archive):
+    """2027-01-01: a "no" after a "yes" was lost, because the texts' lengths were compared."""
+    def bring(rev, **answers):
+        row = {"week": 9, "rev": rev, "at": T0 + rev, "by": f"O{rev}", "plan": {"rev": rev},
+               "answers": {"9-10-0": {k: {"a": a, "t": t} for k, (a, t) in answers.items()}}}
+        return hubdata.merge(archive.db, G, "raidplan", [row], "t").plans
+
+    def held():
+        rev, by, answers = archive.db.execute("SELECT rev, by, answers FROM raid_plans").fetchone()
+        return rev, by, {k: v["a"] for k, v in json.loads(answers)["9-10-0"].items()}
+    assert bring(1, Ann=("yes", 10), Bob=("yes", 10)) == 1
+    assert bring(1, Ann=("no", 20), Bob=("yes", 10)) == 1 and held() == (1, "O1", {"Ann": "no", "Bob": "yes"})
+    assert bring(1, Ann=("yes", 10), Bob=("yes", 10)) == 0, "another officer's older file"
+    assert bring(2, Cid=("yes", 30)) == 1 and held() == (2, "O2", {"Ann": "no", "Bob": "yes", "Cid": "yes"})
+    assert bring(1, Bob=("no", 40)) == 1 and held() == (2, "O2", {"Ann": "no", "Bob": "no", "Cid": "yes"})
+    assert json.loads(archive.db.execute("SELECT plan FROM raid_plans").fetchone()[0]) == {"rev": 2}
+
+
 def test_raid_nights_of_two_collectors_become_one():
     key, seat = "Alia Testwood-Forever", {"p": T0, "q": T0}
     base = {"id": "1094-10-0", "w": 1094, "size": 10, "st": T0 + 90000, "en": T0 + 100800, "at": T0}
