@@ -33,8 +33,8 @@ you is online, or skip them.
 | # | Do | Expect |
 |---|---|---|
 | WR-1 | **Raids > Wishlists**, type a part of an item's name that drops in another raid than the one chosen | The item is found; the line above it names the raid and the boss |
-| WR-2 | Empty the search, choose **All raids**, then a slot in the list beside the search, for example **Trinkets** | Only trinkets, left and on your own list |
-| WR-3 | **All slots** again, press **Can wear** | Only what your class can wear or use, left and right. Tell us any item that is wrongly there or missing |
+| WR-2 | Empty the search, choose **All raids**, then a slot in the list beside the search, for example **Trinkets** | Only trinkets on the left |
+| WR-3 | **All slots** again, press **Can wear** | Only what your class can wear or use, on the left. Tell us any item that is wrongly there or missing |
 | WR-4 | Press **My class** | Only items somebody of your class wishes for; the numbers count that class only |
 | WR-5 | Click **Raiders**, then a player of another class | Both buttons are now for that player's class (the line beside them names it), the second says **Same class** |
 | WR-6 | Switch both off. Look at an item B reserved, point at it | "1 reserved" beside it; the tooltip says "Reserved by: B"; pointing at the number shows the names too |
@@ -65,7 +65,9 @@ addon and `/run AmazingHub.LootPack.TEST = true` (never in a real raid).
 | WG-9 | A: **Hand over**, import a softres.it sheet with G on it | G's row says "reserved in the addon: that counts instead" |
 | WG-10 | G in the group: remove a wish; A looks again half a minute later | One less |
 | WG-11 | G: `/reload` | The list is still there |
-| WG-12 | BugSack on both | No new Lua error |
+| WG-12 | A: on **My wishlist** choose a raid, then a slot in the two lists above it; then open another raider's list | Only those wishes; the line under them says how many of how many, and how many reserved in that raid. The left side does not change |
+| WG-13 | A signed-up character, two days after the last save (or `/run AmazingHub.Org.Mine().ok = GetServerTime() - 3 * 86400`, then wait a minute outside a fight) | The window "Can you still raid on these days?" has a line about your wishlist and **Adjust my wishlist**, which opens it |
+| WG-14 | BugSack on both | No new Lua error |
 
 Result: (pending)
 

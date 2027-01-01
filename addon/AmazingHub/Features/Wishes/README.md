@@ -9,8 +9,8 @@ which knows the raids, bosses and drops, and `ItemCard.lua`, whose icon and tool
 saw), without green ones. 60 wishes for each character (30 until 0.16.0). No order and no main or off spec since 2026-12-31: the lists show the
 reserved ones first, then by raid and boss.
 
-**Finding items**: the search looks in all raids. Slot, **Can wear** and **My class** narrow both sides, for the character being looked at:
-my own, or the raider whose list is open. The class rules come from public guides; what is unknown is shown. `web/amazing_web/wear.py` has the
+**Finding items**: the search looks in all raids. Raid, boss, slot, **Can wear** and **My class** are for the items on the left; the last two go by the character being looked at:
+my own, or the raider whose list is open. A list on the right has its own two filters, raid and slot (admin, 2027-01-01). The class rules come from public guides; what is unknown is shown. `web/amazing_web/wear.py` has the
 same rules, a test compares the two.
 
 **The roll and bid window** says "On your wishlist" or "You reserved this item" (`R.Mark`, `LootMaster:ShowRollPopup`).

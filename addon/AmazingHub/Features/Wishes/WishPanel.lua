@@ -3,7 +3,8 @@
 -- Admin, 2026-12-26. Left: the items of the open raids (pick raid, boss, or type a name), each with a button, how many
 -- raiders wish for it and how many reserved it. Right: my own list, all raiders with a list, one raider's list, or who
 -- wishes for one item. On my own list "Reserve" marks two a raid that go first (admin, 2026-12-29). The search looks in all
--- raids; slot, "Can wear" and "My class" narrow both sides, for the character being looked at (admin, 2026-12-31).
+-- raids; "Can wear" and "My class" are for the character being looked at (admin, 2026-12-31). A list on the right has its
+-- own two filters, raid and slot (admin, 2027-01-01); those on the left do not touch it.
 -- Data and sync: Wishes.lua, Reserves.lua, WearRules.lua. CreateRaidHubPanel (Features/Roster/RosterFrame.lua) and
 -- CreateLootWindow (Features/Loot/LootWindow.lua) build one each. A guest sees only their own list (GuestWishes.lua).
 ----------------------------------------------------------------------
@@ -83,7 +84,8 @@ local made = 0
 function AmazingHub.CreateWishPanel(_, p)
     made = made + 1
     local function guest() return AmazingHub.Guest ~= nil and AmazingHub.Guest.Is() end
-    local state = { raid = "", boss = "", query = "", slot = "", wear = false, same = false, view = "mine", key = nil, item = nil }
+    local state = { raid = "", boss = "", query = "", slot = "", wear = false, same = false, view = "mine", key = nil, item = nil,
+        listRaid = "", listSlot = "" }
     local left, right = CreateFrame("Frame", nil, p), CreateFrame("Frame", nil, p)
     left:SetPoint("TOPLEFT", 0, 0)
     left:SetPoint("BOTTOMLEFT", 0, 4)
@@ -242,6 +244,7 @@ function AmazingHub.CreateWishPanel(_, p)
         state.boss = ""
         boss:SetValue("")
     end
+    local listRaid
     local function fillRaids()
         local options, found = { { value = "", text = "All raids" } }, state.raid == ""
         for _, r in ipairs(W.Raids()) do
@@ -249,6 +252,8 @@ function AmazingHub.CreateWishPanel(_, p)
             found = found or r.id == state.raid
         end
         raid:SetOptions(options)
+        listRaid:SetOptions(options)
+        listRaid:SetValue(state.listRaid)
         if not found then state.raid = "" end
         if not found or raid:GetValue() == nil then
             raid:SetValue(state.raid)
@@ -285,13 +290,36 @@ function AmazingHub.CreateWishPanel(_, p)
     mineTab:SetScript("OnClick", function() state.view = "mine" draw() end)
     allTab:SetScript("OnClick", function() state.view = "all" draw() end)
     local title = UI:CreateText(right, "", 12, C.textSoft.r, C.textSoft.g, C.textSoft.b)
-    title:SetPoint("TOPLEFT", 0, -34)
-    title:SetPoint("RIGHT", right, "RIGHT", -20, 0)
     title:SetJustifyH("LEFT")
     title:SetWordWrap(false)
     local listHolder = CreateFrame("Frame", nil, right)
-    listHolder:SetPoint("TOPLEFT", 0, -60)
-    listHolder:SetPoint("BOTTOMRIGHT", -20, 0)
+    -- The filters of the list below them: my own or one raider's.
+    listRaid = UI:CreateDropdown(right, 110, 22)
+    local listSlot = UI:CreateDropdown(right, 110, 22)
+    listRaid:SetPoint("TOPLEFT", 0, -30)
+    listSlot:SetPoint("LEFT", listRaid, "RIGHT", 6, 0)
+    listSlot:SetOptions(slots)
+    listSlot:SetValue("")
+    listRaid.onSelect = function(_, value) state.listRaid = value draw() end
+    listSlot.onSelect = function(_, value) state.listSlot = value draw() end
+    local filtersShown
+    local function showFilters(on)
+        if on == filtersShown then return end
+        filtersShown = on
+        listRaid:SetShown(on)
+        listSlot:SetShown(on)
+        title:ClearAllPoints()
+        title:SetPoint("TOPLEFT", 0, on and -62 or -34)
+        title:SetPoint("RIGHT", right, "RIGHT", -20, 0)
+        listHolder:ClearAllPoints()
+        listHolder:SetPoint("TOPLEFT", 0, on and -88 or -60)
+        listHolder:SetPoint("BOTTOMRIGHT", -20, 0)
+    end
+    showFilters(true)
+    local function listed(id)
+        return (state.listRaid == "" or W.RaidsOf(id)[state.listRaid] ~= nil)
+            and (state.listSlot == "" or W.SlotGroup(I.Facts(id)) == state.listSlot)
+    end
     local function createEntry(parent)
         local b = makeRow(parent)
         b.drop = UI:CreateButton(b, "x", 20, 18)
@@ -329,11 +357,11 @@ function AmazingHub.CreateWishPanel(_, p)
 
     local function openRaider(key) return function() state.view, state.key = "one", key draw() end end
     local VIEWS = {}
-    -- The list of a member key, the reserved ones first, then by raid and boss; what the filters leave of it.
+    -- The list of a member key, the reserved ones first, then by raid and boss; what its filters leave of it.
     local function listOf(key, edit)
         local rows, held, list = {}, R.Of(key), W.Of(key)
         for _, id in ipairs(W.Sort(list, held)) do
-            if wanted(id) then
+            if listed(id) then
                 rows[#rows + 1] = { item = id, edit = edit, held = held[id] ~= nil, side = held[id] and "reserved" or "" }
             end
         end
@@ -342,11 +370,9 @@ function AmazingHub.CreateWishPanel(_, p)
     function VIEWS.mine()
         local rows, all = listOf(W.MyKey(), true)
         if all == 0 then return rows, narrow and "Press Wish beside an item." or "Empty. Press Wish beside an item on the left." end
-        if #rows < all then return rows, string.format("%d of %d shown", #rows, all) end
-        for _, r in ipairs(R.Enabled() and W.Raids() or {}) do
-            if r.id == state.raid then
-                return rows, string.format(narrow and "%d of %d reserved" or "Reserved %d of %d in " .. r.name, R.Count(r.id), R.PER_RAID)
-            end
+        if state.listRaid ~= "" or state.listSlot ~= "" then
+            return rows, string.format("%d of %d shown", #rows, all)
+                .. (state.listRaid ~= "" and R.Enabled() and string.format(", %d of %d reserved", R.Count(state.listRaid), R.PER_RAID) or "")
         end
         return rows, string.format(narrow and "%d of %d" or "%d of %d wishes", all, W.MAX)
     end
@@ -403,6 +429,7 @@ function AmazingHub.CreateWishPanel(_, p)
         allTab.label:SetText(string.format("Raiders (%d)", #raiders))
         UI:SetSelected(mineTab, state.view == "mine")
         UI:SetSelected(allTab, state.view ~= "mine")
+        showFilters(state.view == "mine" or state.view == "one")
         title:SetText(text)
         entries:SetData(rows)
         p.entries, p.title = rows, title
@@ -428,6 +455,8 @@ function AmazingHub.CreateWishPanel(_, p)
         local half = math.max(80, math.floor((width * (1 - share) - 40) / 2))
         mineTab:SetWidth(math.min(120, half))
         allTab:SetWidth(math.min(120, half))
+        listRaid:SetWidth(math.min(190, half))
+        listSlot:SetWidth(math.min(160, half))
         if p:IsVisible() then tell() draw() end
     end)
 end
