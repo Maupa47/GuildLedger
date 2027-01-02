@@ -21,3 +21,19 @@ Before: `.\tools\install.ps1 -Copy`, then restart the game.
 | DB-6 | play on for the evening | BugSack: no new Lua error |
 
 Result: (pending)
+
+## Crafts SK: sort the recipes by skill (2027-01-02)
+
+Before: `.\tools\install.ps1 -Copy`, then restart the game.
+
+| # | Do | Expect |
+|---|---|---|
+| SK-1 | `/amazing` > **Crafts** > **Recipes**, pick a profession | the column is called SKILL (was LEARN) with a small arrow; the lowest skill stands first (if you sorted this table before, your last choice stands) |
+| SK-2 | move the mouse over SKILL | the word turns white |
+| SK-3 | scroll down a bit, then click SKILL | the highest skill stands first, the arrow turns, the list is back at its top |
+| SK-4 | click SKILL again | the lowest stands first; recipes without a number (Trainer, Recipe, Auto) are at the end both ways |
+| SK-5 | `/reload`, open Crafts again | sorted as you left it |
+| SK-6 | **Loot** > the points table: click a heading | sorts as before, the heading turns white under the mouse |
+| SK-7 | play on | BugSack: no new Lua error |
+
+Result: (pending)
