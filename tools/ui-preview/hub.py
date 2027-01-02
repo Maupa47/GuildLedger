@@ -15,7 +15,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 ADDONS = ROOT / "addon"
 FONT_DIR = ADDONS / "AmazingHub" / "Media" / "Fonts"
-STYLES = {"classic": "forever", "modern": "amazinghub"}     # the hub's two looks, as AmazingHubDB.style names them
+# The hub's looks, as AmazingHubDB keeps them: style, and look for one of the three trial looks (UI/Style/Looks.lua)
+STYLES = {"classic": ("forever", None), "modern": ("amazinghub", None), "bronze": ("forever", "bronze"),
+          "wartable": ("forever", "wartable"), "book": ("forever", "book")}
 
 
 @dataclass
@@ -249,7 +251,10 @@ def render_scene(opt: Options) -> Scene:
                 errors.append(f"loading {p.relative_to(ROOT).as_posix()}: {err}")
 
     # A returning player: the first-run welcome is done (Features/Tour/).
-    step(f"AmazingHubDB = AmazingHubDB or {{}}; AmazingHubDB.style = '{STYLES[opt.style]}'")
+    style, look = STYLES[opt.style]
+    step(f"AmazingHubDB = AmazingHubDB or {{}}; AmazingHubDB.style = '{style}'")
+    if look:
+        step(f"AmazingHubDB.look = '{look}'")
     for addon in addons:
         step(f"PREVIEW.fire('ADDON_LOADED', '{addon}')")
     step("PREVIEW.fire('PLAYER_LOGIN')")

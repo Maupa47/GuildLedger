@@ -226,6 +226,7 @@ local function colour(name, r, g, b)
 end
 local GREY, GOLD, WHITE = colour("label", 0.7, 0.7, 0.7), colour("gold", 1, 0.82, 0), { 1, 1, 1 }
 local LEFT = 4
+local WHY_H = 30        -- room under a raid's head for what the Invite button has to say (two lines)
 
 -- Two pages (admin, 2026-12-15): Raid (when, where, with whom) and Loot (NightLoot.lua).
 function AmazingHub:CreateOrgNight(frame)
@@ -292,7 +293,12 @@ function AmazingHub:CreateOrgNight(frame)
         dd:Show()
         return dd
     end
-    local function stepper(x, y, rosterFn)
+    local cards, nC, openRaids = {}, 0, {}      -- openRaids[id]: names shown or not, when somebody chose
+    local function raise(b)      -- over the raid's head, which is a frame of its own
+        if b.SetFrameLevel and content.GetFrameLevel then b:SetFrameLevel((content:GetFrameLevel() or 1) + 6) end
+        return b
+    end
+    local function stepper(x, y, rosterFn, whyX, whyY, whyW)
         nS = nS + 1
         local s = pooled(steppers, nS, function()
             local holder = {}
@@ -309,14 +315,16 @@ function AmazingHub:CreateOrgNight(frame)
         s:ClearAllPoints(); s:SetPoint("TOPLEFT", x, -y); s:Show()
         local why = rawget(s, "why")
         if why then
-            why:ClearAllPoints(); why:SetPoint("TOPLEFT", x + 210, -y - 4); why:SetWidth(520); why:Show()
+            why:ClearAllPoints(); why:SetPoint("TOPLEFT", whyX, -whyY); why:SetWidth(whyW); why:Show()
         end
         return s
     end
 
     function refresh()
-        nT, nB, nD, nS = 0, 0, 0, 0
-        local y = 0
+        nT, nB, nD, nS, nC = 0, 0, 0, 0, 0
+        local y, seenOne = 0, false
+        local W = content.GetWidth and content:GetWidth() or 0
+        W = W >= 480 and W - 8 or 740
         local cfg = Org.Cfg()
         local C = AmazingHub.Compat
         local members = (C and C.GroupRoster) and C.GroupRoster() or {}
@@ -328,26 +336,15 @@ function AmazingHub:CreateOrgNight(frame)
         local any = false
         y = y + line("Raid night", LEFT, y, 740, GOLD, 14) + 4
         y = y + line("Invite asks every seated raider who is online and not in your group; a click does one step "
-            .. "(invite, make a raid, invite the rest, arrange the groups). Only the group's leader or an assistant can invite.",
-            LEFT, y, 740, GREY, 11) + 10
+            .. "(invite, make a raid, invite the rest, arrange the groups). Only the group's leader or an assistant can invite. "
+            .. "Green light: online. Tick: in your group. Faint: offline.",
+            LEFT, y, W, GREY, 11) + 10
         local LL = AmazingHub.LootLead   -- raid loot leaders (admin, 2026-12-28; Features/Loot/LootLead.lua)
         local function name(key, at)
             local doc, why = LL.Set(key, at)
             note = doc and (at and short(key) .. " is raid loot leader until " .. LL.UntilText(at) .. "."
                 or short(key) .. " is no raid loot leader any more.") or (why or "")
             refresh()
-        end
-        if LL then
-            y = y + line("Raid loot leader", LEFT, y, 740, GOLD, 13) + 2
-            y = y + line("The lead of a published raid and everybody with the rank " .. LL.RankName() .. " can be loot master without this. "
-                .. "Here you name somebody else, while both of you are online.", LEFT, y, 540, GREY, 11) + 4
-            for _, l in ipairs(LL.Now()) do
-                line(l.name .. ", until " .. LL.UntilText(l.t), LEFT + 12, y + 4, 300)
-                button("Take back", LEFT + 320, y, 100, function() name(l.key) end)
-                y = y + 26
-            end
-            dropdown("Until tomorrow, somebody online ...", LEFT, y, 300, LL.Choices(), function(v) name(v, GetServerTime() + 86400) end)
-            y = y + 32
         end
         for _, week in ipairs(Plan.WeeksNow()) do
             local plan = Plan.Published(week)
@@ -358,36 +355,59 @@ function AmazingHub:CreateOrgNight(frame)
                 if day >= today - 1 then
                     any = true
                     local _, m, d = Org.CivilFromDays(day)
-                    local title = string.format("%s, %s %02d.%02d%s", Plan.RaidTitle(raid), Org.WeekdayName(day), d, m,
-                        day == today and " \194\183 tonight" or "")
-                    y = y + line(title, LEFT, y, 740, day == today and GOLD or WHITE, 13) + 2
-                    y = y + line("Lead: " .. (raid.lead and short(raid.lead) or "none") .. ". "
-                        .. Plan.TimeLabel(cfg, raid) .. "." .. (raid.xt and string.format(" Could run %d hour%s longer", raid.xt,
-                        raid.xt > 1 and "s" or "") .. "." or ""), LEFT, y, 740, GREY, 11) + 6
-                    for _, role in ipairs({ "T", "H", "D" }) do   -- with whom (admin, 2026-12-15)
-                        local names = {}
-                        for _, s in ipairs(Night.Holders(raid, answers[raid.id])) do
-                            if s.r == role then names[#names + 1] = short(s.k) end
-                        end
-                        table.sort(names)
-                        if #names > 0 then
-                            y = y + line(Plan.ROLE_PLURAL[role] .. ": " .. table.concat(names, ", "), LEFT + 12, y, 728, nil, 11) + 2
-                        end
+                    local r, tonight, closed = raid, day == today, stats.closed and stats.closed[raid.id]
+                    local first1 = not seenOne
+                    seenOne = true
+                    -- The names of tonight's raid (or the next one) are open, the later ones folded, until a click says so.
+                    local open = openRaids[raid.id]
+                    if open == nil then open = tonight or first1 end
+                    local people, online, of = { T = {}, H = {}, D = {} }, 0, 0
+                    local away = {}
+                    for _, x in ipairs(Night.Missing(raid, answers[raid.id], roster, inGroup, me)) do away[x.key] = x end
+                    for _, s in ipairs(Night.Holders(raid, answers[raid.id])) do
+                        local g, x = roster and roster[s.k], away[s.k]
+                        local saved = AmazingHub.db and AmazingHub.db.members and AmazingHub.db.members[s.k]
+                        local p = { name = short(s.k), class = g and g.class or saved and saved.class,
+                            inGroup = x == nil and s.k ~= me, online = x == nil or x.online }
+                        table.insert(people[s.r] or people.D, p)
+                        of = of + 1
+                        if p.online then online = online + 1 end
                     end
-                    y = y + 4
-                    local r = raid
-                    stepper(LEFT, y, function() return Night.Roster(r, answers[r.id]) end)
-                    y = y + 30
-                    local missing = Night.Missing(raid, answers[raid.id], roster, inGroup, me)
-                    if #missing == 0 then
-                        y = y + line("Everyone seated is in your group.", LEFT + 12, y, 728, GREY, 11) + 4
-                    else
-                        local on, off = {}, {}
-                        for _, x in ipairs(missing) do table.insert(x.online and on or off, x.name) end
-                        if #on > 0 then y = y + line("Missing, online: " .. table.concat(on, ", "), LEFT + 12, y, 728) + 2 end
-                        if #off > 0 then y = y + line("Missing, offline: " .. table.concat(off, ", "), LEFT + 12, y, 728, GREY) + 2 end
-                        y = y + 4
+                    for _, list in pairs(people) do table.sort(list, function(a, b) return a.name < b.name end) end
+                    nC = nC + 1
+                    local card = cards[nC] or AmazingHub.NightCard.New(content)
+                    cards[nC] = card
+                    card:ClearAllPoints(); card:SetPoint("TOPLEFT", LEFT, -y); card:Show()
+                    local h, bx, by = AmazingHub.NightCard.Fill(card, W - LEFT, {
+                        title = Plan.RaidTitle(raid) .. (tonight and " \194\183 tonight" or ""), raid = Plan.raidName(raid.size),
+                        sub = string.format("%s %02d.%02d. %s. Lead: %s. %d of %d online.", Org.WeekdayName(day), d, m,
+                            Plan.TimeLabel(cfg, raid), raid.lead and short(raid.lead) or "none", online, of)
+                            .. (raid.xt and string.format(" Could run %d hour%s longer.", raid.xt, raid.xt > 1 and "s" or "") or ""),
+                        people = open and people or nil, gap = open and WHY_H or 0,
+                        buttons = open and (closed and 308 or 420) or 104,
+                    })
+                    local x = LEFT + bx - 100
+                    raise(button(open and "Hide names" or "Show names", x, y + by, 100, function()
+                        openRaids[r.id] = not open
+                        refresh()
+                    end))
+                    if open then
+                        if not closed then
+                            x = x - 112
+                            raise(button("Close the night", x, y + by, 108, function()
+                                local doc, why = Night.Close(week, r.id)
+                                note = doc and ("Closed " .. Plan.RaidTitle(r) .. ": who was in your group counts as came.") or (why or "")
+                                refresh()
+                            end))
+                        end
+                        local top = AmazingHub.NightCard.Beside(card, W - LEFT) and (card.pics and 64 or 52) or (card.pics and 94 or 84)
+                        local s = raise(stepper(x - 204, y + by, function() return Night.Roster(r, answers[r.id]) end,
+                            LEFT + 8, y + top + 2, W - 24))
+                        -- One red button on the page: tonight's (or the next raid's) invite.
+                        if UI.SetButtonVariant then UI:SetButtonVariant(s, first1 and "primary" or nil) end
                     end
+                    y = y + h
+                    if open then
                     local PS = AmazingHub.PlayerSetup   -- DBM or BigWigs (admin, 2026-12-15)
                     if PS then
                         local keys = {}
@@ -397,19 +417,12 @@ function AmazingHub:CreateOrgNight(frame)
                             local names = {}
                             for i, k in ipairs(e[2]) do names[i] = short(k) end
                             table.sort(names)
-                            if #names > 0 then y = y + line(e[1] .. table.concat(names, ", "), LEFT + 12, y, 728, GREY, 11) + 2 end
+                            if #names > 0 then y = y + line(e[1] .. table.concat(names, ", "), LEFT + 12, y, W - 24, GREY, 11) + 2 end
                         end
                         y = y + 4
                     end
-                    if stats.closed and stats.closed[raid.id] then
-                        y = y + line("Closed: the counts are kept.", LEFT + 12, y, 728, GREY, 11) + 6
-                    else
-                        button("Close the night", LEFT, y, 150, function()
-                            local doc, why = Night.Close(week, r.id)
-                            note = doc and ("Closed " .. Plan.RaidTitle(r) .. ": who was in your group counts as came.") or (why or "")
-                            refresh()
-                        end)
-                        y = y + 28
+                    if closed then
+                        y = y + line("Closed: the counts are kept.", LEFT + 12, y, W - 24, GREY, 11) + 6
                     end
                     local who = LL and LL.Choices(raid) or {}
                     if #who > 0 then
@@ -432,17 +445,31 @@ function AmazingHub:CreateOrgNight(frame)
                             y = y + 28
                         end
                     end
-                    y = y + 10
+                    end   -- of the open raid
+                    y = y + 14
                 end
             end
         end
         if not any then
             y = y + line("No published raid this week or next.", LEFT, y, 740, GREY) + 4
         end
+        if LL then
+            y = y + line("Raid loot leader", LEFT, y, 740, GOLD, 13) + 2
+            y = y + line("The lead of a published raid and everybody with the rank " .. LL.RankName() .. " can be loot master without this. "
+                .. "Here you name somebody else, while both of you are online.", LEFT, y, 540, GREY, 11) + 4
+            for _, l in ipairs(LL.Now()) do
+                line(l.name .. ", until " .. LL.UntilText(l.t), LEFT + 12, y + 4, 300)
+                button("Take back", LEFT + 320, y, 100, function() name(l.key) end)
+                y = y + 26
+            end
+            dropdown("Until tomorrow, somebody online ...", LEFT, y, 300, LL.Choices(), function(v) name(v, GetServerTime() + 86400) end)
+            y = y + 32
+        end
         if note ~= "" then y = y + line(note, LEFT, y + 6, 740, GOLD) + 12 end
         for i = nT + 1, #texts do texts[i]:Hide() end
         for i = nB + 1, #buttons do buttons[i]:Hide() end
         for i = nD + 1, #dds do dds[i]:Hide() end
+        for i = nC + 1, #cards do cards[i]:Hide() end
         for i = nS + 1, #steppers do
             steppers[i]:Hide()
             local why = rawget(steppers[i], "why")
@@ -465,6 +492,16 @@ function AmazingHub:CreateOrgNight(frame)
     frame.ShowPage = showPage
     local function again() showPage(page) end
     frame:HookScript("OnShow", again)
+    -- The names' columns follow the window's width (drawn again once the dragging rests).
+    local waiting, width = false, nil
+    content:HookScript("OnSizeChanged", function(_, w)
+        if waiting or not w or w == width or not raidPage:IsVisible() then return end
+        waiting = true
+        C_Timer.After(0.2, function()
+            waiting, width = false, content:GetWidth()
+            if raidPage:IsVisible() then AmazingHub:SafeCall(refresh) end
+        end)
+    end)
     return again
 end
 

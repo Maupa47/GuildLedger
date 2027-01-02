@@ -23,6 +23,7 @@ local function obj(parent, kind)
   function o:GetWidth() return 0 end
   function o:GetStringHeight() return 12 end
   function o:SetEnabled(v) self.enabled = v and true or false end
+  function o:CreateTexture() return obj(self, "Texture") end
   function o:HasFocus() return false end
   return o
 end
@@ -104,6 +105,7 @@ dofile(ADDON .. "/Features/Raids/OrgSecond.lua")
 dofile(ADDON .. "/Features/Raids/OrgPlanning.lua")
 dofile(ADDON .. "/Features/Raids/OrgDraft.lua")
 dofile(ADDON .. "/Features/Raids/OrgWeek.lua")
+dofile(ADDON .. "/Features/Raids/NightCard.lua")
 dofile(ADDON .. "/Features/Raids/OrgNight.lua")
 dofile(ADDON .. "/Features/Raids/OrgForm.lua")
 dofile(ADDON .. "/Features/Raids/OrgSteps.lua")
@@ -506,7 +508,14 @@ check(made == 1 and findText("^Published%. Members see it"), "published with one
 -- O5: the raid night view lists the published raid with Invite, who is missing, Close the night.
 find("Raid night").scripts.OnClick()
 check(find("Invite") or find("Start raid"), "the invite button")
-check(findText("^Missing, online: "), "who is missing")
+-- each name once, by role (Features/Raids/NightCard.lua), and folded away by a click
+check(findText("^Tanks$") and findText("^Healers$") and findText("^Damage$"), "the raiders by role")
+check(findText("^Tank Two$") and findText("^Heal One$"), "their names")
+check(findText("%d+ of %d+ online%."), "how many are online")
+find("Hide names").scripts.OnClick()
+check(findText("^Tanks$").parent.shown == false and not find("Close the night").shown, "folded: only its head")
+find("Show names").scripts.OnClick()
+check(findText("^Tanks$").parent.shown and find("Close the night").shown, "open again")
 -- DBM or BigWigs (Features/Leadership/PlayerSetup.lua): who has none, and of whom it is not known
 AmazingHub.PlayerSetup = { Without = function(keys) return { keys[1] }, {} end }
 find("Raid night").scripts.OnClick()

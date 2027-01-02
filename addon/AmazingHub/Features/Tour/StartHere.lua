@@ -197,6 +197,8 @@ function Start.Banner(parent)
     card.more:SetScript("OnClick", function() Start.ShowAll(not Start.all) end)
     card.count:SetPoint("RIGHT", card.more, "LEFT", -10, 0)
     card.rows, card.list = {}, {}
+    card.hdr, card.headH = head, 25
+    if AmazingHub.Style then AmazingHub.Style:After("CardHead", card) end
 
     function card.Height(width)
         card.wide = (width or 0) >= WIDE

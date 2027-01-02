@@ -297,7 +297,7 @@ local function createWindow()
     local ruleLine = UI:CreateSeparator(rule)
     ruleLine:SetPoint("BOTTOMLEFT", sideL, 0)
     ruleLine:SetPoint("BOTTOMRIGHT", -sideR, 0)
-    f.rule = rule
+    f.rule, f.ruleLine = rule, ruleLine
 
     for _, def in ipairs(tabFeatures()) do
         local tab = UI:CreateTab(rule, def.label, TAB_MIN_W)
@@ -488,6 +488,9 @@ local function createWindow()
             return
         end
         if self.band == "bar" then return end
+        -- The War table look: the tabs in a menu at the left side (UI/Style/SideMenu.lua), while the window has room
+        local Looks = AmazingHub.StyleLooks
+        if Looks and Looks.Side and Looks.Side.Tabs(self, shown) then return end
 
         local officerFrom -- Amazing Hub: the officers' tabs at the right end, after a gap (Classic look)
         local W = AmazingHub.StyleForever and AmazingHub.StyleForever.Wire
