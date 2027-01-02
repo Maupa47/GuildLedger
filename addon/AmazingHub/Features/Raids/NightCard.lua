@@ -36,7 +36,8 @@ end
 -- A class's picture: the group finder's round one, else the character creation's.
 local function classIcon(tex, class)
     local name = type(class) == "string" and "groupfinder-icon-class-" .. class:lower() or nil
-    local at = type(class) == "string" and type(CLASS_ICON_TCOORDS) == "table" and CLASS_ICON_TCOORDS[class] or nil
+    local cuts = _G.CLASS_ICON_TCOORDS
+    local at = type(class) == "string" and type(cuts) == "table" and cuts[class] or nil
     if name and atlas(name) then
         tex:SetTexCoord(0, 1, 0, 1)
         tex:SetAtlas(name)
