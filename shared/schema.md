@@ -243,9 +243,7 @@ who announced that roll; older clients ignore it. Since then a typed `/roll` tha
 (with the bid), `BID`, `ACK` and `NO`; at most `ANSWER_BUDGET` answers per raider and item are read. In a bid rule the number that ends
 an answer's label in `ASK` ("MS · 60") is that answer's least bid; the header's number is the lowest of them (all an older client
 shows). `NO` may say `points` (how many it takes) and, with `balance`, the most one may bid; older clients say "Not in this roll."
-A bid that counts leaves at least 10 seconds: the master looter's timer and every raider's clock do that by themselves on `BID`. The same
-bid twice (admin, 2027-01-02): at the end the master looter's addon draws a roll for each who shares it and sends the existing `ROLL`, one per player; an older client
-shows it in place of the bid. An older master looter's addon still refuses the second one with `low`. A
+A bid that counts leaves at least 10 seconds: the master looter's timer and every raider's clock do that by themselves on `BID`. A
 roll button makes the game's `/roll`; `ANS` follows only when no `ROLL` came back within 2 seconds.
 Guild pool config, sent with the existing points snapshot: `packBids` (1 the highest bid from 2027-01-06 00:00 CET on, 0 the highest roll; missing =
 1), `packReserves` (1 soft reserves from the same day on, 0 none; missing = 1), `packBidMin` (the least main spec bid; missing = 60), `packStartOut` (what players outside the guild start with where bids decide;

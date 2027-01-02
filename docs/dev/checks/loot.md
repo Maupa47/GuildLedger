@@ -49,8 +49,6 @@ master looter, B and C raiders (C can be left out). BI-12 needs a player of anot
 | BI-12 | A guest who never raided with us: look at the points in the window, bid 60 | 60 points, the bid counts; 61 does not |
 | BI-13 | **Now > Start here > Practise a loot roll** | Two bids are there; one click on **Main spec** wins |
 | BI-14 | BugSack on all | No new Lua error |
-| BI-15 | B and C bid the same number for main spec (type it), nobody goes higher; A lets the time run out | Both windows say "Highest: 60 (B and 1 more ...)"; at the end both get a roll, the higher one stands first |
-| BI-16 | A: **Award** | The winner pays the bid, not the roll; raid chat shows "[Rolls] ..." with both numbers |
 
 Result: (pending)
 

@@ -54,8 +54,7 @@ stay in the code (decision 5 of 2026-12-01).
   History shows them on a click (`LootScreens.ShowRolls`); so does a name under "Won by" on an item's card
   (`ItemCard.ShowDrops` asks `LootScreens.DropsOf`, `DropLine`; 2026-12-20).
 - Bids (admin, 2026-12-28; `LootBids.lua`, `LP.Bids`): `LP.Rule` makes both answers bids with their own least one (`min`, 60 and 40), order
-  answer, bid, roll, points, and the winner pays the bid. Open, a bid stands; the same bid as the best one counts too, and at the end `LB.DrawTies` draws
-  a roll for everybody who shares a bid (admin, 2027-01-02); `LP.MaxBid` = balance minus the floor. An officers'
+  answer, bid, points, and the winner pays the bid. Open, one step up, a bid stands; `LP.MaxBid` = balance minus the floor. An officers'
   setting (`packBids`) switches them off for the highest roll at `itemCost`. They start by themselves at `LP.START` (6 January 2027; admin, 2026-12-29):
   `LP.Bids()` = switched on and started. Before it `LP.Price()` is `itemCost` (30), after it `bidMin` (60); `itemCost` is never raised, because
   0.15.0 charges it (`LP.Upgrade` puts it back on a PC that ran the test version). `LP.TEST` with the developer addon tries them early.

@@ -130,11 +130,8 @@ do
   check(not row and why == "held", "and not back to off spec")
   row, why = LM:TakeAnswer("Ann Smith", "PASS", 0, "")
   check(not row and why == "held", "nor a pass")
-  row, why, n = LM:TakeAnswer("Stranger", "MS", 59, "")
-  check(not row, "not under the least")
-  check(LM:TakeAnswer("Stranger", "MS", 60, ""), "the same bid as the best one counts: a roll decides (admin, 2027-01-02)")
   row, why, n = LM:TakeAnswer("Stranger", "MS", 60, "")
-  check(not row and why == "low" and n == 61, "but one's own is only raised")
+  check(not row and why == "low" and n == 61, "over the best one")
   check(LM:TakeAnswer("Stranger", "MS", 70, ""), "a guest with 70 points: 70")
   row, why, n = LM:TakeAnswer("Newcomer", "MS", 71, "")
   check(not row and why == "balance" and n == 60, "a new guest may bid 60, no more")
@@ -153,40 +150,10 @@ do
   check(row and row.bid == 71 and #chat == c + 1 and chat[#chat][2] == "[Loot] Lead: main spec, bid 71", "said at once: " .. tostring(chat[#chat][2]))
   LM:EndRolling()
   check(LM.activeLoot.sortedResults[1].name == "Lead", "the highest bid wins")
-  for _, r in ipairs(LM.activeLoot.sortedResults) do check(not r.roll, "nobody shares a bid: no roll") end
   LM:AwardLoot("Lead")
   check(P:Get(A:GetPlayerKey("Lead")) == 19, "and pays 71 of 90: " .. P:Get(A:GetPlayerKey("Lead")))
   local h = A.db.lootHistory[1]
   check(h and h.rolls and h.rolls[1].b == 71 and LS.RollLines(h)[1]:find("bid 71 (won)", 1, true), "the history keeps the bids")
-  -- the same bid twice: a roll decides, whoever bid first or holds more points (admin, 2027-01-02)
-  do
-    local was = math.random
-    local draws = { 20, 20, 90 }
-    math.random = function(a, b) return table.remove(draws, 1) or was(a, b) end
-    open("A3")
-    check(LM:TakeAnswer("Ann Smith", "MS", 60, "") and LM:TakeAnswer("Newcomer", "MS", 60, ""), "two at 60")
-    check(LM:TakeAnswer("Stranger", "OS", 65, ""), "and a higher one for off spec")
-    local said = LM:DecisionText({ LM.rolls[A:GetPlayerKey("Ann Smith")], LM.rolls[A:GetPlayerKey("Newcomer")] }, LR:Active(), false)
-    check(said:find("the same bid as Newcomer: a roll decides at the end", 1, true), "in words: " .. said)
-    local e, c2 = #echo, #chat
-    LM:EndRolling()
-    math.random = was
-    local s = LM.activeLoot.sortedResults
-    check(s[1].name == "Newcomer" and s[1].roll == 90 and s[2].name == "Ann Smith" and s[2].roll == 20 and s[3].name == "Stranger" and not s[3].roll,
-      "the higher roll first, never the same number twice; main spec before off spec")
-    check(#echo == e + 2 and echo[e + 1][2] == "ROLL|A3|Ann Smith|MS|20" and echo[e + 2][2] == "ROLL|A3|Newcomer|MS|90", "the raid's windows hear both")
-    check(LR:PriceFor(s[1], s, 60, LR:Active()) == 60, "the winner pays the bid")
-    LM:AwardLoot("Newcomer")
-    local rolls
-    for i = c2 + 1, #chat do rolls = rolls or chat[i][2]:match("^%[Rolls%] (.+)$") end
-    check(rolls == "Newcomer MS 90, Ann Smith MS 20", "raid chat hears them with the award's click: " .. tostring(rolls))
-    check(LS.RollLines(A.db.lootHistory[1])[1]:find("bid 60, roll 90 (won)", 1, true), "the history keeps both")
-    check(P:Get(A:GetPlayerKey("Newcomer")) == 0, "60 of a guest's 60")
-    -- points that reach only as far as the best bid
-    open("A4")
-    LM:TakeAnswer("Ann Smith", "MS", 60, "")
-    check(LB.LeastHere(LM, "Other", "MS") == 60 and LB.LeastHere(LM, "Stranger", "MS") == 61, "an empty box: the same bid when one more is too much")
-  end
   -- a roll the master looter enters by hand is said once, not again at the end
   cfg.packBids = 0
   open("A2")
@@ -252,26 +219,9 @@ do
   check(not t.cancelled and f:IsShown() and f.highText:GetText():find("66 (Bo Jones", 1, true), "ten more seconds after 27 of 30")
   press(f, 1)
   check(#ans == 2 and ans[2][3] == 67 and #chat == 1, "67 is sent, but not said: with 30 points the master looter refuses it")
-  f.bidBox:SetText("65"); press(f, 1)
-  check(#ans == 2 and f.replyText:GetText() == "At least 66 for main spec now.", "as much as the best one is the least")
-  f.bidBox:SetText("")
-  hear("BID|B3|Cid|MS|66")
-  check(f.highText:GetText() == "Highest: 66 (Bo Jones and 1 more, main spec)", "a shared bid: " .. f.highText:GetText())
-  hear("ROLL|B3|Cid|MS|44")
-  check(f.liveRolls:GetText():find("Cid, main spec, bid 66, roll 44", 1, true), "and its roll: " .. f.liveRolls:GetText())
   local sent = #ans
   press(f, 3)
   check(#ans == sent and not f:IsShown(), "Pass closes the window and does not take the bid back")
-  -- with points for 60 and no more: the button alone goes up to the best bid
-  f = open("B4", LR:Encode(LR:Active(), 30))
-  hear("BID|B4|Bo Jones|MS|60")
-  press(f, 1)
-  check(ans[#ans][3] == 60 and chat[#chat][2] == "[Bid] 60, main spec: " .. LINK, "60 as well")
-  hear("BID|B4|Lead|MS|60")
-  sent = #ans
-  press(f, 1)
-  check(#ans == sent and f.replyText:GetText() == "You share the highest bid: a roll decides.", "no second click: " .. tostring(f.replyText:GetText()))
-  press(f, 3)
   LM.heardRolls, LM.heard = nil, nil
   for i = #undo, 1, -1 do undo[i]() end
 end

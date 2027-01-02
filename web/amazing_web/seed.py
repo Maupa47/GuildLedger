@@ -63,7 +63,7 @@ Points belong to the player: all your characters share one balance.
 
 **From 6 January 2027** you bid for an item: from **60 points** for main spec, from **40** for off spec. Only the winner pays, exactly the bid.
 
-When an item drops you bid for main spec or off spec, or pass. Main spec goes before off spec; then the **highest bid** wins. If two bid the same, a roll decides. You can raise a bid until the time is up, not take it back.
+When an item drops you bid for main spec or off spec, or pass. Main spec goes before off spec; then the **highest bid** wins. You can raise a bid until the time is up, not take it back.
 
 ## Wishes
 
