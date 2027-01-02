@@ -485,7 +485,7 @@ function AmazingHub:CreateRaidHubPanel(container, mainFrame)
     }) do
         if not hide[st.key] then SUBTABS[#SUBTABS + 1] = st end
     end
-    for i = #SUBTABS, 1, -1 do if hide[SUBTABS[i].key] then table.remove(SUBTABS, i) end end   -- a guest: no wishlists
+    for i = #SUBTABS, 1, -1 do if hide[SUBTABS[i].key] then table.remove(SUBTABS, i) end end
 
     local activeSubTab = nil
 

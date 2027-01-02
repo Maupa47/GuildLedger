@@ -1359,7 +1359,7 @@ function AmazingHub:CreateLootWindow(container, _mainFrame)
         { key = "accounts", label = L["Accounts"], absent = not AmazingHub.Points },
         { key = "lists",    label = L["Lists"],    absent = not (AmazingHub.Wishlist or AmazingHub.SoftRes) },
         { key = "history",  label = L["History"] },
-        { key = "items",    label = "Items", absent = not AmazingHub.BuildLootItems }, -- Amazing Hub
+        { key = "wishes",   label = "Wishlists", absent = not AmazingHub.CreateWishPanel }, -- Amazing Hub: the page of Raids > Wishlists
     }
     -- Amazing Hub: sub-tabs the pack hides, and its names for them (Features/Loot/LootPack.lua)
     for _, s in ipairs(SUBS) do
@@ -1395,7 +1395,13 @@ function AmazingHub:CreateLootWindow(container, _mainFrame)
         end,
         lists = buildLists,
         history = buildHistory,
-        items = function(p) AmazingHub:BuildLootItems(p) end, -- Amazing Hub (ItemCard.lua)
+        wishes = function(p)   -- Amazing Hub (Features/Wishes/WishPanel.lua)
+            local page = CreateFrame("Frame", nil, p)
+            page:SetPoint("TOPLEFT", GAP, -GAP)
+            page:SetPoint("BOTTOMRIGHT", -GAP, 0)
+            AmazingHub:CreateWishPanel(page)
+            p.page = page
+        end,
     }
 
     select = function(key, filter)

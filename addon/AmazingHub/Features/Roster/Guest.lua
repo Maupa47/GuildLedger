@@ -1,7 +1,7 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - guests (Amazing Forever Guild Pack 0.9.3; our own file, not upstream)
 -- docs/dev/archive/guest-instructions.md, docs/dev/archive/GUEST_AUDIT.md. A player with the pack who is not in our guild (no
--- guild, or another one) is a guest: the hub shows the raid sign-up, their raids and the loot rules, nothing else;
+-- guild, or another one) is a guest: the hub shows the raid sign-up, their raids, their wishlist and the loot rules, nothing else;
 -- J stays the game's; nothing goes to the guild they may be in.
 --
 --   Guest -> group (PARTY/RAID) -> any member's hub -> "org/guest" over GUILD -> officers.
@@ -544,6 +544,8 @@ function Guest.OnAddonMessage(prefix, msg, channel, sender)
         end
     elseif d.a == "s" then
         Guest.OnState(d, sender, channel)
+    elseif d.a == "w" and AmazingHub.Wishes and AmazingHub.Wishes.TakeGuest then
+        AmazingHub.Wishes.TakeGuest(d, sender, channel)   -- a guest's wishlist (Features/Wishes/GuestWishes.lua)
     end
 end
 
@@ -554,7 +556,7 @@ function Guest.FromGuild(sender, channel)
 end
 
 ----------------------------------------------------------------------
--- The guest's hub: the raid sign-up, their raids, the loot rules
+-- The guest's hub: the raid sign-up, their raids, their wishlist, the loot rules
 ----------------------------------------------------------------------
 Guest.TABS = { raids = true, loot = true }
 
@@ -573,11 +575,11 @@ end
 function Guest.ToggleRoster() if UI.ToggleMain then UI:ToggleMain() end end
 function Guest.OpenGuildFinder() if UI.OpenWindow then UI:OpenWindow("raids", "organisation") end end
 function Guest.RaidSubs()
-    return { cores = true, raiders = true, signup = true, sessions = true, wishes = true }
+    return { cores = true, raiders = true, signup = true, sessions = true }
 end
 -- Rules stay: the Loot tab falls back to them.
 function Guest.LootSubHidden(key)
-    return key == "sub:accounts" or key == "sub:history" or key == "sub:items" or key == "sub:lists"
+    return key == "sub:accounts" or key == "sub:history" or key == "sub:lists"
 end
 
 -- The window always falls back to Now, which a guest does not have: to Raids instead (its SetActiveTab, UI/Window.lua,
@@ -616,6 +618,8 @@ if type(CreateFrame) == "function" then
                 C_Timer.NewTicker(Guest.TICK, function()
                     AmazingHub:SafeCall(Guest.Tick)
                     AmazingHub:SafeCall(Guest.TellPoints)
+                    local W = AmazingHub.Wishes
+                    if W and W.GuestTick then AmazingHub:SafeCall(W.GuestTick) end
                 end)
             end
         elseif event == "PLAYER_GUILD_UPDATE" then
