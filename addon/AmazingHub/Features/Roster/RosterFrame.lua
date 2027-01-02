@@ -485,11 +485,11 @@ function AmazingHub:CreateRaidHubPanel(container, mainFrame)
     }) do
         if not hide[st.key] then SUBTABS[#SUBTABS + 1] = st end
     end
-    for i = #SUBTABS, 1, -1 do if hide[SUBTABS[i].key] then table.remove(SUBTABS, i) end end   -- a guest: no wishlists
+    for i = #SUBTABS, 1, -1 do if hide[SUBTABS[i].key] then table.remove(SUBTABS, i) end end
 
     local activeSubTab = nil
 
-    local function mayOpen(st) return not st.officerOnly or AmazingHub:IsOfficer() end
+    local function mayOpen(st) return not st.officerOnly or AmazingHub:IsOfficer() or (st.view and st.view.may and st.view.may()) or false end
     local function mark(key)
         activeSubTab = key
         for _, st in ipairs(SUBTABS) do st.button:SetActive(st.key == key) end
@@ -632,7 +632,11 @@ function AmazingHub:CreateRosterPanel(parent, host)
             sub = UI:CreateText(card, subLabelText, 8, C.textDim.r, C.textDim.g, C.textDim.b)
             if thin then sub:SetPoint("LEFT", value, "RIGHT", 8, -6) else sub:SetPoint("BOTTOMLEFT", 12, 8) end
         else
-            if thin then lbl:SetPoint("LEFT", value, "RIGHT", 8, 0) else lbl:SetPoint("BOTTOMLEFT", 12, 8) end
+            if thin then
+                lbl:SetPoint("LEFT", value, "RIGHT", 8, 0)
+                lbl:SetPoint("RIGHT", -4, 0)      -- two lines in a narrow card
+                lbl:SetJustifyH("LEFT")
+            else lbl:SetPoint("BOTTOMLEFT", 12, 8) end
         end
 
         return value, sub
@@ -1956,32 +1960,9 @@ end
 ----------------------------------------------------------------------
 local memberDropdown = CreateFrame("Frame", "AmazingHubMemberDropdown", UIParent, "UIDropDownMenuTemplate")
 
-local function MemberDropdown_Initialize(self, level, menuList)
+local function MemberDropdown_Initialize(self, level)
     local data = self.memberData
     if not data then return end
-
-    -- Submenu: "Definir Rank" rank picker (level 2)
-    if level == 2 and menuList == "SETRANK" then
-        local GM = AmazingHub.GuildManager
-        if not GM then return end
-        local currentRank = GM:GetRankIndex(data.fullName or data.name)   -- the realm tells namesakes apart (#184)
-        for _, rank in ipairs(GM:GetRanks()) do
-            -- Skip Guild Master (rank 0): GuildPromote cannot grant GM rank.
-            if rank.index > 0 then
-                local rinfo = UIDropDownMenu_CreateInfo()
-                rinfo.text = rank.name
-                rinfo.checked = (rank.index == currentRank)
-                rinfo.disabled = (rank.index == currentRank)
-                local targetRank = rank.index
-                rinfo.func = function()
-                    AmazingHub.GuildManager:ConfirmSetRank(data.name, targetRank)
-                    if CloseDropDownMenus then CloseDropDownMenus() end
-                end
-                UIDropDownMenu_AddButton(rinfo, level)
-            end
-        end
-        return
-    end
 
     local info = UIDropDownMenu_CreateInfo()
     local myName = AmazingHub.Compat.PlayerName()
@@ -2023,43 +2004,6 @@ local function MemberDropdown_Initialize(self, level, menuList)
             InspectUnit(data.name)
         end
         UIDropDownMenu_AddButton(info, level)
-    end
-
-    -- Rank management (gated on actual guild permission, not just GM)
-    if not isMe and AmazingHub.GuildManager then
-        local GM = AmazingHub.GuildManager
-        local canPromote, canDemote = GM:CanPromote(), GM:CanDemote()
-
-        if canPromote then
-            info = UIDropDownMenu_CreateInfo()
-            info.notCheckable = true
-            info.text = "|cff66FF66" .. (GUILD_PROMOTE or L["Promote"]) .. "|r"
-            info.func = function()
-                AmazingHub.GuildManager:Promote(data.name)
-                AmazingHub.GuildManager:RefreshUI()
-            end
-            UIDropDownMenu_AddButton(info, level)
-        end
-
-        if canDemote then
-            info = UIDropDownMenu_CreateInfo()
-            info.notCheckable = true
-            info.text = "|cffFFCC66" .. (GUILD_DEMOTE or L["Demote"]) .. "|r"
-            info.func = function()
-                AmazingHub.GuildManager:Demote(data.name)
-                AmazingHub.GuildManager:RefreshUI()
-            end
-            UIDropDownMenu_AddButton(info, level)
-        end
-
-        if canPromote or canDemote then
-            info = UIDropDownMenu_CreateInfo()
-            info.notCheckable = true
-            info.hasArrow = true
-            info.text = L["Set Rank"]
-            info.menuList = "SETRANK"
-            UIDropDownMenu_AddButton(info, level)
-        end
     end
 
     -- Guild remove (with confirmation + action logging)

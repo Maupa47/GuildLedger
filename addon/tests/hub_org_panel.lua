@@ -23,6 +23,7 @@ local function obj(parent, kind)
   function o:GetWidth() return 0 end
   function o:GetStringHeight() return 12 end
   function o:SetEnabled(v) self.enabled = v and true or false end
+  function o:CreateTexture() return obj(self, "Texture") end
   function o:HasFocus() return false end
   return o
 end
@@ -104,6 +105,7 @@ dofile(ADDON .. "/Features/Raids/OrgSecond.lua")
 dofile(ADDON .. "/Features/Raids/OrgPlanning.lua")
 dofile(ADDON .. "/Features/Raids/OrgDraft.lua")
 dofile(ADDON .. "/Features/Raids/OrgWeek.lua")
+dofile(ADDON .. "/Features/Raids/NightCard.lua")
 dofile(ADDON .. "/Features/Raids/OrgNight.lua")
 dofile(ADDON .. "/Features/Raids/OrgForm.lua")
 dofile(ADDON .. "/Features/Raids/OrgSteps.lua")
@@ -336,6 +338,34 @@ check(not Org.Mine().off and Org.Mine().w == "WCNNNNN" and S.mode == "view" and 
   "on the last page: signed up")
 clock = clock + 5
 check(Org.Save({ r = "HD", s = 2, n = 3, w = "WCNNNNN" }) and not Org.Mine().off, "and signed up again")
+-- All on one page and back (admin, 2027-01-01): the same questions under each other; what is filled in stays
+do
+  S.go("view")
+  click(on("All on one page"))
+  check(S.mode == "all" and AmazingHub.db.org.onePage, "remembered")
+  for _, k in ipairs({ "role", "raids", "week", "dates", "group" }) do check(S.pages[k].frame.shown, k .. " is on it") end
+  check(not S.pages.view.frame.shown and not S.pages.check.frame.shown and not nextB.shown, "nothing to save yet")
+  check(findText("^For Me Myself%.\n"), "the status line is on it")
+  S.form.n, S.dirty = 4, true; S.go("view")
+  check(S.mode == "all" and nextB.shown and nextB.enabled and nextB.label.text == "Save", "a change can be saved")
+  click(find("Step by step"))
+  check(S.mode == "view" and S.form.n == 4 and S.dirty and not AmazingHub.db.org.onePage, "back, the change is still there")
+  click(on("All on one page")); clock = clock + 5; click(nextB)
+  check(Org.Mine().n == 4 and S.mode == "all" and not S.dirty, "saved, still one page")
+  clock = clock + 5; click(find("Withdraw")); asked.data.go()
+  check(Org.Mine().off and S.mode == "all" and nextB.label.text == "Sign up" and not nextB.enabled and findText("^Pick at least one role%.$"), "a new sign-up on one page")
+  S.form.r, S.form.s, S.form.n = "HD", 2, 3
+  S.dirty = true; S.leave()
+  check(Org.Mine().off, "not finished: no sign-up")
+  click(find("Step by step"))
+  check(S.mode == "steps" and S.step == 1 and S.form.r == "HD" and findText("^Would you lead a raid%?"), "the steps go on where an answer is missing")
+  click(find("All on one page"))
+  F.SetLead(S.form, "no"); S.form.w = "WCNNNNN"; S.go("steps", 1)
+  check(nextB.enabled, "the dates are not asked for here")
+  clock = clock + 5; click(nextB)
+  check(not Org.Mine().off and Org.Mine().n == 3, "signed up")
+  click(find("Step by step"))
+end
 -- Several characters: a row each with roles and priority; linking the ones seen on the account
 do
   local before, single = Org.Mine(), S.form.others
@@ -506,7 +536,14 @@ check(made == 1 and findText("^Published%. Members see it"), "published with one
 -- O5: the raid night view lists the published raid with Invite, who is missing, Close the night.
 find("Raid night").scripts.OnClick()
 check(find("Invite") or find("Start raid"), "the invite button")
-check(findText("^Missing, online: "), "who is missing")
+-- each name once, by role (Features/Raids/NightCard.lua), and folded away by a click
+check(findText("^Tanks$") and findText("^Healers$") and findText("^Damage$"), "the raiders by role")
+check(findText("^Tank Two$") and findText("^Heal One$"), "their names")
+check(findText("%d+ of %d+ online%."), "how many are online")
+find("Hide names").scripts.OnClick()
+check(findText("^Tanks$").parent.shown == false and not find("Close the night").shown, "folded: only its head")
+find("Show names").scripts.OnClick()
+check(findText("^Tanks$").parent.shown and find("Close the night").shown, "open again")
 -- DBM or BigWigs (Features/Leadership/PlayerSetup.lua): who has none, and of whom it is not known
 AmazingHub.PlayerSetup = { Without = function(keys) return { keys[1] }, {} end }
 find("Raid night").scripts.OnClick()

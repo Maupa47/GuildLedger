@@ -268,9 +268,9 @@ end
 -- can come; the hours never decide who is seated. A member without hours in the sign-up fits only the guild's own
 -- time (slotHour). Ties go to the start nearest slotHour. `byId` = pool entries by key (their `rec.h`).
 -- Returns { st = start hour, fit = members who can come, total = seats, xt = hours it could run longer with all
--- of them (0 to Plan.EXTRA_MAX) }.
+-- of them (0 to Plan.EXTRA_MAX), at = function(hour) -> members who can come then }. `start`: that hour, not the best.
 Plan.EXTRA_MAX = 3
-function Plan.Window(raid, byId, cfg)
+function Plan.Window(raid, byId, cfg, start)
     local L, D = cfg.hours, cfg.slotHour
     local spans = {}
     for _, s in ipairs(raid.seats or {}) do
@@ -295,17 +295,20 @@ function Plan.Window(raid, byId, cfg)
             best, bestN = h, n
         end
     end
+    if start then best, bestN = start, count(start, L) end
     local xt = 0
     if bestN > 0 then
         while xt < Plan.EXTRA_MAX and count(best, L + xt + 1) == bestN do xt = xt + 1 end
     end
-    return { st = best, fit = bestN, total = #spans, xt = xt }
+    return { st = best, fit = bestN, total = #spans, xt = xt, at = function(h) return count(h, L) end }
 end
 
--- Every raid of a plan gets its window (Propose, and each look at the draft, as seats change by hand).
+-- Every raid of a plan gets its window (Propose, and each look at the draft, as seats change by hand). A raid whose time
+-- is fixed (`raid.fix`, a draft's own mark: "hand" = an officer set it, "pub" = it is published already) keeps its start
+-- (admin, 2027-01-01).
 function Plan.SetWindows(plan, byId, cfg)
     for _, raid in ipairs(plan.raids or {}) do
-        local w = Plan.Window(raid, byId, cfg)
+        local w = Plan.Window(raid, byId, cfg, raid.fix and Plan.StartHour(cfg, raid) or nil)
         raid.st = w.st ~= cfg.slotHour and w.st or nil   -- the guild's own time needs no field
         raid.xt = w.xt > 0 and w.xt or nil
     end
@@ -844,7 +847,7 @@ function Plan.Publish(plan)
     local clean = Plan.Copy(plan)
     clean.pins = nil
     for _, r in ipairs(clean.raids) do
-        r.lock = nil   -- a draft's own mark, not sent
+        r.lock, r.fix = nil, nil   -- a draft's own marks, not sent
         for _, s in ipairs(r.seats) do s.pin = nil end
     end
     local doc = { rev = ((type(held) == "table" and held.rev) or 0) + 1, at = serverNow(),
@@ -1070,7 +1073,9 @@ local function onAnswer(env, sender)
     local d = env.data
     if type(d) ~= "table" or type(d.w) ~= "number" or type(d.id) ~= "string" then return end
     local key = AmazingHub:LocalMemberKey(sender)
-    if takeAnswer(d.w, d.id, key, d.a, d.t, d.y) and Org.OnChanged then pcall(Org.OnChanged) end
+    local new = takeAnswer(d.w, d.id, key, d.a, d.t, d.y)
+    if new and AmazingHub.OrgReport then AmazingHub.OrgReport.Heard(d.w, d.id, key, d.a, d.t, d.y) end
+    if new and Org.OnChanged then pcall(Org.OnChanged) end
 end
 
 -- A seated member: "I'll be there" / "Can't make it". Also the calendar's own answer for the raid's event.
@@ -1086,6 +1091,7 @@ function Plan.Answer(week, raidId, yes, why, fromCal)
     if (why or fromCal) and held then t = math.max(t, held.t + 1) end   -- a click in the same second is still the newer answer
     takeAnswer(week, raidId, key, a, t, why)
     publish("answer", { w = week, id = raidId, a = a, t = t, y = why }, "NORMAL")
+    if AmazingHub.OrgReport then AmazingHub.OrgReport.Heard(week, raidId, key, a, t, why) end
     local o, Cal = db(), AmazingHub.Calendar
     local ev = o and o.events[raidId]
     if Cal and Cal.Rsvp and ev and not why and not fromCal then pcall(Cal.Rsvp, Cal, ev, a, Org.ROLE_KEYS[seat.r], true) end

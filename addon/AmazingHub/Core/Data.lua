@@ -152,6 +152,8 @@ AmazingHub.GameFontOnly = ({ koKR = true, zhCN = true, zhTW = true })[AmazingHub
 -- size unless one is given); text with no role is IBM Plex Sans. Sans is
 -- clamped to 11px and mono to 10px. Never outlined. Returns the file and size used.
 function AmazingHub:ApplyFont(fontString, size, role)
+    -- The Open book look: a text on its light page is written in ink (UI/Style/Ink.lua). Nothing in the other looks.
+    if AmazingHub.Style and AmazingHub.Style.look then AmazingHub.Style:After("ApplyFont", fontString) end
     local spec = role and AmazingHub.Fonts[role]
     local file = type(spec) == "table" and spec.file or SANS
     local px = tonumber(size) or (type(spec) == "table" and spec.size) or SANS_MIN

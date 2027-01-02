@@ -35,7 +35,7 @@
 </section>
 <section class="card" data-step="dates" data-title="Dates"><h2 data-su="dates-title">Is anything different in the next weeks?</h2><p class="soft">A holiday, a birthday, a free evening: set that date apart from your usual week. Past dates fall away by themselves.</p>
   <label class="check" data-su="same" hidden style="margin-bottom:12px"><input type="checkbox" name="same" value="1"><span>Nothing is different</span></label>
-  <div class="dategrid cal7">{% for d in dates %}{% set key = d.strftime('%Y%m%d') %}{% set cur = (R.d or {}).get(key, '') %}{% if d < today %}<div class="past"><span>{{ d.strftime('%a') }}<b>{{ d.strftime('%d.%m.') }}</b></span></div>{% else %}
+  <div class="dategrid cal7">{% for d in dates %}{% set key = d.strftime('%Y%m%d') %}{% set cur = own.get(key, '') %}{% if d < today %}<div class="past"><span>{{ d.strftime('%a') }}<b>{{ d.strftime('%d.%m.') }}</b></span></div>{% else %}
     <label data-day="{{ loop.index0 % 7 }}"><span>{{ d.strftime('%a') }}<b>{{ d.strftime('%d.%m.') }}</b></span>
       <select name="d_{{ key }}" aria-label="{{ d.strftime('%A %d %B') }}"><option value="">as usual</option>{% for code, name in [('W', 'Want'), ('C', 'Can'), ('B', 'Backup'), ('N', 'No')] %}<option value="{{ code }}"{% if cur == code %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>{% endif %}{% endfor %}</div>
 </section>

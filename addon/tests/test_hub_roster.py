@@ -197,3 +197,32 @@ def test_guest_mode_through_the_real_functions():
     from test_hub_tour import _whole_hub_with
 
     assert _whole_hub_with("hub_guest_hooks.lua") == "ok"
+
+
+def test_member_menu_has_no_rank_changes():
+    """2027-01-01: Promote, Demote and Set Rank are gone from the right-click menu, also for somebody whose rank may
+    do both (the game lets no addon change a rank); the other entries stay. Runs the menu's own piece of the file."""
+    src = (HUB / "Features/Roster/RosterFrame.lua").read_text("utf-8")
+    menu = src[src.index("local memberDropdown = CreateFrame"):src.index("-- Row tooltip (rich info on hover)")]
+    lua = _luajit().LuaRuntime()
+    lua.execute("""
+        L = setmetatable({}, { __index = function(_, k) return k end })
+        items = {}
+        function CreateFrame() return {} end
+        function UIDropDownMenu_CreateInfo() return {} end
+        function UIDropDownMenu_AddButton(info) items[#items + 1] = info.text .. (info.hasArrow and " >" or "") end
+        function UIDropDownMenu_Initialize(frame, init) init(frame, 1) end
+        function ToggleDropDownMenu() end
+        function GetRealmName() return "Realm" end
+        local yes = function() return true end
+        AmazingHub = {
+            Compat = { PlayerName = function() return "Me" end, CanEditPublicNote = yes },
+            GuildManager = { CanPromote = yes, CanDemote = yes, CanKick = yes },
+        }
+        function AmazingHub:IsOfficer() return true end
+    """)
+    lua.execute(menu + '\nAmazingHub:ShowMemberContextMenu(nil, { name = "Bob", key = "Bob-Realm", isOnline = true })')
+    items = list(lua.eval("items").values())
+    assert items[:4] == ["Bob", "Whisper", "Invite", "Inspect"]
+    assert "|cffFF6666Remove from guild|r" in items and "Amazing Hub Detail" in items
+    assert not [i for i in items if "romote" in i or "emote" in i or "Rank" in i or ">" in i]

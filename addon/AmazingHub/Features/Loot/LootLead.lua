@@ -101,14 +101,21 @@ function LL.RankName()
     return type(name) == "string" and name ~= "" and name or "the rank below the officers"
 end
 
+-- The lowest rank that may: the one below the officers, unless an officer closed it (Settings > Officers; OrgReport.lua).
+function LL.Limit() return AmazingHub.OrgReport and AmazingHub.OrgReport.Limit("loot") or LL.Rank() end
+-- The time an officer named `name` for, or the published raid they lead, that holds `at`; nil without either.
+function LL.Appointed(name, at)
+    local want = short(name)
+    if want == "" then return nil end
+    return named(want, at) or leads(want, at)
+end
+
 -- Why `name` may hand out loot at the moment `at`, or nil: an officer's appointment or the lead of a raid, { f, t }, or the
 -- rank, { rank = true }. The rank is the one of today: what was made longer ago than LL.KEEP is not taken any more.
 function LL.Window(name, at)
-    local want = short(name)
-    if want == "" then return nil end
-    local w = named(want, at) or leads(want, at)
+    local w = LL.Appointed(name, at)
     if w then return w end
-    if at >= now() - LL.KEEP and AmazingHub:HasRankUpToByName(name, LL.Rank()) then return { rank = true } end
+    if at >= now() - LL.KEEP and AmazingHub:HasRankUpToByName(name, LL.Limit()) then return { rank = true } end
     return nil
 end
 -- Is this player a raid loot leader now?
@@ -220,7 +227,7 @@ function LL.Choices(raid)
     local out, roster = {}, Org.Roster()
     local function add(key)
         local m = roster[key]
-        if m and not AmazingHub:HasRankUpToByName(key, LL.Rank()) and not (raid and raid.lead == key) then
+        if m and not AmazingHub:HasRankUpToByName(key, LL.Limit()) and not (raid and raid.lead == key) then
             out[#out + 1] = { value = key, text = (key:match("^([^-]+)") or key) .. (raid and not m.online and " (offline)" or "") }
         end
     end

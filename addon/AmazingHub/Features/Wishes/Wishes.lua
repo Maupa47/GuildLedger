@@ -38,7 +38,11 @@ local function guest() return AmazingHub.Guest and AmazingHub.Guest.Is and Amazi
 local function officer() return AmazingHub.IsOfficer and AmazingHub:IsOfficer() and true or false end
 local function whole(v, least, most) return type(v) == "number" and v == math.floor(v) and v >= least and v <= most end
 local function wait(span) return span[1] + math.random() * (span[2] - span[1]) end
-local function changed() if W.OnChanged then AmazingHub:SafeCall(W.OnChanged) end end
+-- The panels to draw again: Raids > Wishlists and Loot > Wishlists (WishPanel.lua).
+local listeners = {}
+function W.Listen(fn) listeners[#listeners + 1] = fn end
+function W.Changed() for _, fn in ipairs(listeners) do AmazingHub:SafeCall(fn) end end
+local changed = W.Changed
 
 ----------------------------------------------------------------------
 -- The book: db.wishBook = { lists = { [member key] = { at, w, r, o, m } }, sent = { [my character] = time } }
@@ -46,10 +50,13 @@ local function changed() if W.OnChanged then AmazingHub:SafeCall(W.OnChanged) en
 -- An empty list stays, so that an older one does not come back. r: { item, time, item, time, ... }, the reserved ones of w and since when; nil when nobody said
 -- (an older client, the website). o: r was worked out here from the list before, not said by the player.
 -- m: a member passed it on. The player's own word and an officer's count more.
+-- Beside them `guests`: the lists of guests who were in my group (GuestWishes.lua), never part of the guild's sync. A guest's
+-- own hub keeps its book with the guest's data (Guest.DB), with nothing but their own lists.
 ----------------------------------------------------------------------
 function W.Book()
     local db = AmazingHub.db
-    if type(db) ~= "table" or guest() then return nil end
+    if guest() then db = AmazingHub.Guest.DB and AmazingHub.Guest.DB() end
+    if type(db) ~= "table" then return nil end
     if type(db.wishBook) ~= "table" then db.wishBook = {} end
     local b = db.wishBook
     if type(b.lists) ~= "table" then b.lists = {} end
@@ -141,10 +148,15 @@ end
 ----------------------------------------------------------------------
 -- My own list
 ----------------------------------------------------------------------
--- The items a member key wishes for, as they are kept.
-function W.Of(key)
+-- The list of a member or of a guest, or nil.
+local function recOf(key)
     local book = W.Book()
-    local rec, out = book and key and book.lists[key], {}
+    if not book or not key then return nil end
+    return book.lists[key] or type(book.guests) == "table" and book.guests[key] or nil
+end
+-- The items a key wishes for, as they are kept.
+function W.Of(key)
+    local rec, out = recOf(key), {}
     for _, v in ipairs(type(rec) == "table" and rec.w or {}) do out[#out + 1] = math.abs(v) end
     return out
 end
@@ -176,8 +188,7 @@ end
 
 -- The reserves of a member key as they are kept, { item, time, ... }; and my own ones changed (Reserves.lua).
 function W.ReservesOf(key)
-    local book = W.Book()
-    local rec = book and key and book.lists[key]
+    local rec = recOf(key)
     return type(rec) == "table" and type(rec.r) == "table" and rec.r or {}
 end
 function W.SaveReserves(r) return save(W.Mine(), r) end
@@ -280,28 +291,40 @@ end
 ----------------------------------------------------------------------
 function W.MaySee(key) return W.VISIBLE == "guild" or key == W.MyKey() or officer() end
 
--- Raiders with a wish, by name: { key, name, class, n, at, mine }
-function W.Raiders()
+-- Everybody whose list counts: { [key] = { rec, class, guest } }, the members and the guests heard lately.
+function W.People()
     local book, roster, out = W.Book(), AmazingHub.Org.Roster(), {}
     local me = W.MyKey()
     for key, rec in pairs(book and book.lists or {}) do
         local m = roster[key]
-        if type(rec) == "table" and #rec.w > 0 and (m or key == me) and W.MaySee(key) then
-            out[#out + 1] = { key = key, name = key:match("^([^-]+)") or key, class = m and m.class or nil, n = #rec.w,
-                at = rec.at, mine = key == me }
+        if type(rec) == "table" and (m or key == me) then out[key] = { rec = rec, class = m and m.class or nil } end
+    end
+    for key, rec in pairs(W.GuestLists and W.GuestLists() or {}) do
+        if not out[key] then out[key] = { rec = rec, class = rec.c, guest = true } end
+    end
+    return out
+end
+
+-- Raiders with a wish, by name: { key, name, class, n, at, mine, guest }
+function W.Raiders()
+    local me, out = W.MyKey(), {}
+    for key, p in pairs(W.People()) do
+        if #p.rec.w > 0 and W.MaySee(key) then
+            out[#out + 1] = { key = key, name = key:match("^([^-]+)") or key, class = p.class, n = #p.rec.w,
+                at = p.rec.at, mine = key == me, guest = p.guest }
         end
     end
     table.sort(out, function(a, b) return a.name < b.name end)
     return out
 end
 
--- Who wishes for what: { [item] = { { key, name, class }, ... } }, by name.
+-- Who wishes for what: { [item] = { { key, name, class, guest }, ... } }, by name.
 function W.Wanted()
     local out = {}
     for _, r in ipairs(W.Raiders()) do
         for _, id in ipairs(W.Of(r.key)) do
             out[id] = out[id] or {}
-            table.insert(out[id], { key = r.key, name = r.name, class = r.class })
+            table.insert(out[id], { key = r.key, name = r.name, class = r.class, guest = r.guest })
         end
     end
     return out
@@ -313,6 +336,7 @@ end
 local function quiet()
     return (Compat.InChatLockdown and Compat.InChatLockdown()) or (Compat.IsEncounterInProgress and Compat.IsEncounterInProgress())
 end
+W.Quiet = quiet
 local function send(act, data) return SS:Publish("wish", act, data, { priority = "BULK" }) ~= nil end
 local function later(seconds, fn) Compat.After(seconds, function() AmazingHub:SafeCall(fn) end) end
 
@@ -328,6 +352,7 @@ function W.SendMine()
     local rec = book and key and book.lists[key]
     if not rec then return false end
     if quiet() then W.QueueSend(30) return false end
+    if guest() then return W.TellGroup ~= nil and W.TellGroup() end   -- to the group, never to a guild
     if not send("mine", { at = rec.at, w = rec.w, r = rec.r or {} }) then return false end
     book.sent[key] = now()
     return true
@@ -353,7 +378,7 @@ function W.Sum()
 end
 
 function W.Ask()
-    if not W.Book() then return false end
+    if guest() or not W.Book() then return false end
     if quiet() then later(30, W.Ask) return false end
     later(wait(W.ASK_AGAIN), W.Ask)
     local n, h, hr, c = W.Sum()
@@ -441,6 +466,7 @@ end
 -- The website's lists (Features/Raids/OrgInbox.lua): the newest counts. A member takes only the lists of this
 -- account's own characters; an officer takes all and passes on what was new.
 function W.FromWebsite(list, isOfficer)
+    if guest() then return 0 end
     local rows, own = {}, AmazingHub.Org.DB() and AmazingHub.Org.DB().mine or {}
     for i = 1, math.min(type(list) == "table" and #list or 0, 400) do
         local r = list[i]
@@ -469,7 +495,8 @@ SS:On("wish", W.OnSync)
 
 function W.Start()
     local book, key = W.Book(), W.MyKey()
-    if not book or not key then return end
+    if not book or not key or guest() then return end
+    if W.GuestStart then W.GuestStart() end
     later(wait(W.ASK), W.Ask)
     local rec = book.lists[key]
     if rec and #rec.w > 0 and now() - (book.sent[key] or 0) >= W.AGAIN then W.QueueSend(wait(W.LOGIN)) end

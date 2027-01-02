@@ -2,6 +2,7 @@
 -- Amazing Hub - Raids > My sign-up (Amazing Forever Guild Pack; our own file, not upstream; admin, 2026-12-26)
 --   One question a page instead of one long form: Role, Raids, My week, Dates, Group, Check. Next waits until the page
 --   is answered. Who is signed up sees an overview with the calendar instead; "Change" opens one page by itself.
+--   "All on one page" (admin, 2027-01-01) shows the same pages under each other instead, for who prefers that.
 --   The answers: OrgForm.lua. Saving: Org.Save. The officers' "Edit" of a member's sign-up is OrgPanel.lua's.
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
@@ -10,6 +11,7 @@ local Org, F = AmazingHub.Org, AmazingHub.OrgForm
 local Steps = {}
 AmazingHub.OrgSteps = Steps
 
+local words, choices = F.Text, F.Choices
 local LEFT, BAR_H, FOOT_H = 4, 30, 38
 local GREY = "|cff7d7263%s|r"
 local floor = math.floor
@@ -38,45 +40,14 @@ local function walked(set)
     return m.steps == true
 end
 
--- Text laid out by hand: at(x, y, width) places it and returns its height.
-local function words(parent, str, size, r, g, b)
-    local fs = UI:CreateText(parent, str, size or 12, r or 1, g or 1, b or 1)
-    fs:SetJustifyH("LEFT")
-    if fs.SetWordWrap then fs:SetWordWrap(true) end
-    function fs.At(x, y, w)
-        fs:ClearAllPoints()
-        fs:SetPoint("TOPLEFT", x, -y)
-        fs:SetWidth(math.max(w, 40))
-        return math.ceil(fs:GetStringHeight() or size or 12)
-    end
-    return fs
+-- All questions on one page, or one a page (org.onePage, on this PC for all characters).
+function Steps.OnePage(set)
+    local db = Org.DB()
+    if not db then return false end
+    if set ~= nil then db.onePage = set or nil end
+    return db.onePage == true
 end
-
--- A row of buttons that share the width: { key, label, wish }. row.At(x, y, width) returns its height.
-local function choices(parent, list, height, onClick)
-    local row = { buttons = {} }
-    for i, e in ipairs(list) do
-        local b = UI:CreateButton(parent, e[2], e[3], height)
-        b.wish = e[3]
-        b:SetScript("OnClick", function() onClick(e[1]) end)
-        row.buttons[i] = b
-        row[e[1]] = b
-    end
-    function row.At(x, y, w)
-        local want = -6
-        for _, b in ipairs(row.buttons) do want = want + b.wish + 6 end
-        local k = math.min(1, (w + 6) / (want + 6))
-        for _, b in ipairs(row.buttons) do
-            local bw = floor((b.wish + 6) * k) - 6
-            b:ClearAllPoints()
-            b:SetPoint("TOPLEFT", x, -y)
-            b:SetWidth(bw)
-            x = x + bw + 6
-        end
-        return height
-    end
-    return row
-end
+local ONE = { "role", "raids", "week", "dates", "group" }   -- what stands on the one page
 
 -- The form of what is saved, with the player's other characters.
 local function formOf(rec)
@@ -94,8 +65,9 @@ function Steps.Build(panel)
     local S = { step = 1, form = formOf((Org.Mine())) }
     local pages, refresh = {}, nil
     local mine = Org.Mine()
-    S.mode = mine and not mine.off and "view" or "steps"
-    if S.mode == "steps" and F.TakeDraft(S.form) then
+    local function fits(mode) return Steps.OnePage() and "all" or mode end
+    S.mode = fits(mine and not mine.off and "view" or "steps")
+    if not (mine and not mine.off) and F.TakeDraft(S.form) then
         S.dirty, S.step, S.note = true, F.FirstOpen(S.form) or #F.STEPS, "Your answers from last time are filled in."
     end
 
@@ -108,7 +80,7 @@ function Steps.Build(panel)
         for _, p in pairs(pages) do if p.calendar then p.calendar.menu.Close() end end
     end
     local function go(mode, step)
-        S.mode, S.step, S.note = mode, step or S.step, nil
+        S.mode, S.step, S.note = fits(mode), step or S.step, nil
         closeMenus()
         top()
         refresh()
@@ -117,6 +89,27 @@ function Steps.Build(panel)
         S.dirty, S.note = true, note
         refresh()
     end
+
+    -- From one page to the steps and back; what is filled in stays.
+    local function switch()
+        local one = not Steps.OnePage()
+        Steps.OnePage(one)
+        local rec = Org.Mine()
+        local signed = rec and not rec.off
+        go(signed and "view" or "steps", signed and 1 or F.FirstOpen(S.form) or #F.STEPS)
+    end
+    local function askWithdraw()
+        AmazingHub:ShowDialog("AMAZINGHUB_ORG_WITHDRAW", "Withdraw your raid sign-up" .. (F.Several(S.form) and ", with all your characters" or "") .. "?\nYou are not planned any more, and you lose your place in the order of sign-ups.",
+            nil, { go = function()
+                if Org.Withdraw() then F.KeepDraft(nil); S.form, S.dirty = formOf(nil), nil; go("steps", 1) end
+            end })
+    end
+    local flip = UI:CreateButton(content, "All on one page", 124, 24)
+    flip:SetPoint("TOPRIGHT", -6, -2)
+    flip:SetScript("OnClick", switch)
+    local away = UI:CreateButton(content, "Withdraw", 84, 24)
+    away:SetPoint("RIGHT", flip, "LEFT", -6, 0)
+    away:SetScript("OnClick", askWithdraw)
 
     -- The steps' names over the page, and the buttons under it.
     local bar = CreateFrame("Frame", nil, panel)
@@ -167,8 +160,12 @@ function Steps.Build(panel)
     ------------------------------------------------------------------
     local function page(key, title, sub)
         local p = { frame = CreateFrame("Frame", nil, content) }
-        p.frame:SetPoint("TOPLEFT", 0, 0)
-        p.frame:SetPoint("TOPRIGHT", 0, 0)
+        function p.Put(y)
+            p.frame:ClearAllPoints()
+            p.frame:SetPoint("TOPLEFT", 0, -y)
+            p.frame:SetPoint("TOPRIGHT", 0, -y)
+        end
+        p.Put(0)
         p.frame:SetHeight(10)
         p.title = words(p.frame, title, 18)
         p.sub = words(p.frame, sub or "", 12, soft())
@@ -246,7 +243,7 @@ function Steps.Build(panel)
             local text = several and "" or "For " .. name .. "."
             local level, cfg = Org.MyLevel(), Org.Cfg()
             if level < cfg.seatLevel then text = text .. string.format(" You are seated once you reach level %d.", cfg.seatLevel) end
-            if F.IsGuest() and not rec or rec and rec.off then text = text .. "\n" .. Org.StatusLine() end
+            if F.IsGuest() and not rec or rec and (rec.off or S.mode == "all") then text = text .. "\n" .. Org.StatusLine() end
             who:SetText((text:gsub("^%s+", "")))
             for i = 1, math.max(#rows, #chars) do
                 local c, w = chars[i], row(i)
@@ -466,14 +463,16 @@ function Steps.Build(panel)
         function p.Refresh()
             p.calendar.Refresh()
             UI:SetSelected(same, S.form.same and not S.form.d)
-            same:SetShown(not S.form.d)
+            same:SetShown(not S.form.d and S.mode ~= "all")
         end
         function p.Layout(w)
             local y = p.Head(w)
-            y = y + p.calendar.Place(LEFT, y, w) + 6
-            same:ClearAllPoints()
-            same:SetPoint("TOPLEFT", LEFT, -y)
-            return y + 28
+            if S.mode ~= "all" then   -- above the calendar: twelve weeks are longer than the window
+                same:ClearAllPoints()
+                same:SetPoint("TOPLEFT", LEFT, -y)
+                y = y + 32
+            end
+            return y + p.calendar.Place(LEFT, y, w) + 6
         end
     end
 
@@ -594,12 +593,9 @@ function Steps.Build(panel)
         local all = UI:CreateButton(f, "Go through all steps", 160, 24)
         all:SetScript("OnClick", function() S.form.same = nil; go("steps", 1) end)
         local withdraw = UI:CreateButton(f, "Withdraw", 84, 24)
-        withdraw:SetScript("OnClick", function()
-            AmazingHub:ShowDialog("AMAZINGHUB_ORG_WITHDRAW", "Withdraw your raid sign-up" .. (F.Several(S.form) and ", with all your characters" or "") .. "?\nYou are not planned any more, and you lose your place in the order of sign-ups.",
-                nil, { go = function()
-                    if Org.Withdraw() then F.KeepDraft(nil); S.form, S.dirty = formOf(nil), nil; go("steps", 1) end
-                end })
-        end)
+        withdraw:SetScript("OnClick", askWithdraw)
+        local one = UI:CreateButton(f, "All on one page", 124, 24)
+        one:SetScript("OnClick", switch)
         local new = words(f, "New: the sign-up goes step by step now. Please go through it once; your answers are filled in.", 12, gold())
         local rows = lines(f, { "role", "raids", "week", "group" }, "one")
         local when = title(f, "My next weeks: click a date to change it")
@@ -616,8 +612,13 @@ function Steps.Build(panel)
         function p.Layout(w)
             withdraw:ClearAllPoints()
             withdraw:SetPoint("TOPLEFT", w - 88, -2)
+            local allW = w < 590 and 84 or 160   -- beside the title in a narrow window too
+            all.label:SetText(allW == 84 and "All steps" or "Go through all steps")
+            all:SetWidth(allW)
             all:ClearAllPoints()
-            all:SetPoint("TOPLEFT", w - 254, -2)
+            all:SetPoint("TOPLEFT", w - 94 - allW, -2)
+            one:ClearAllPoints()
+            one:SetPoint("TOPLEFT", w - 224 - allW, -2)
             local y = p.Head(w)
             if not walked() then y = y + new.At(LEFT, y, w) + 8 end
             y = rows.At(y, w) + 8
@@ -631,7 +632,7 @@ function Steps.Build(panel)
     ------------------------------------------------------------------
     local function save()
         for _, n in ipairs(pages.group.names) do n.box:ClearFocus() end
-        local full = S.mode == "steps"
+        local full = S.mode == "steps" or S.mode == "all"
         local rec, why = Org.Save(S.form)
         if not rec then S.note = why; refresh(); return end
         if full then walked(true) end
@@ -646,25 +647,25 @@ function Steps.Build(panel)
         local rec = Org.Mine()
         local signed = rec and not rec.off
         if not S.dirty or rec and S.form.at ~= rec.at and Org.FromElsewhere(rec) then return end
-        local last = S.mode == "steps" and S.step == #F.STEPS
+        local last = S.mode == "steps" and S.step == #F.STEPS or S.mode == "all"
         local ready = signed or last
         for _, s in ipairs(F.STEPS) do
-            -- "Go through all steps" asks for the dates again; the ones saved stand
-            if F.Missing(S.form, s[1]) and not (signed and s[1] == "dates") then ready = false end
+            -- "Go through all steps" asks for the dates again; the ones saved stand. The one page never asks for them
+            if F.Missing(S.form, s[1]) and not ((signed or S.mode == "all") and s[1] == "dates") then ready = false end
         end
         local new = ready and Org.Save(S.form)
         if new then
             if last then walked(true) end
             F.KeepDraft(nil)
-            S.form, S.dirty, S.mode = formOf(new), nil, "view"
+            S.form, S.dirty, S.mode = formOf(new), nil, fits("view")
             S.note = signed and "Your changes were saved when you left the page." or "Your sign-up was saved when you left the page."
         elseif not signed then
             F.KeepDraft(S.form)
         end
     end
-    local function current() return S.mode == "view" and "view" or F.STEPS[S.step][1] end
+    local function current() return S.mode == "view" and "view" or S.mode == "all" and ONE[1] or F.STEPS[S.step][1] end
     left:SetScript("OnClick", function()
-        if S.mode == "view" then
+        if S.mode == "view" or S.mode == "all" then
             local _, why = Org.StillRight()
             S.note = why
             refresh()
@@ -700,8 +701,17 @@ function Steps.Build(panel)
         end
         local w = (content:GetWidth() or 0) - LEFT - 6
         if w < 200 then w = 860 end   -- not laid out yet
-        local p = pages[current()]
-        local height = p.Layout(w) + 8
+        local p, height = pages[current()], 0
+        if S.mode == "all" then   -- under each other
+            for _, key in ipairs(ONE) do
+                p = pages[key]
+                p.Put(height)
+                height = height + p.Layout(w) + (key == ONE[#ONE] and 8 or 30)
+            end
+        else
+            p.Put(0)
+            height = p.Layout(w) + 8
+        end
         content:SetHeight(height)
         placeFoot(S.mode == "steps" and BAR_H + 8 or 6, height - (p.spare or 0) + 6)
     end
@@ -711,7 +721,7 @@ function Steps.Build(panel)
         -- an officer or the website changed it meanwhile, or the reminder saved it: the page shows what counts now
         if rec and S.form.at ~= rec.at and (Org.FromElsewhere(rec) or not S.dirty) then
             S.form, S.dirty = formOf(rec), nil
-            S.mode, S.step = rec.off and "steps" or "view", 1
+            S.mode, S.step = fits(rec.off and "steps" or "view"), 1
         end
         -- the guild's list or a link arrived after the form was made
         if AmazingHub.OrgAlts and not F.IsGuest() and not F.Several(S.form) then
@@ -719,7 +729,7 @@ function Steps.Build(panel)
             if #S.form.others > 0 then S.form.p = S.form.p or 1 end
         end
         local signed = rec and not rec.off
-        if S.mode ~= "steps" and not signed then S.mode, S.step = "steps", 1 end
+        if (S.mode == "view" or S.mode == "one") and not signed then S.mode, S.step = "steps", 1 end
         local cfg, level = Org.Cfg(), Org.MyLevel()
         local open = level >= cfg.minLevel
         closed:SetText(open and "" or string.format("Sign-up opens at level %d. You are level %d.", cfg.minLevel, level))
@@ -732,9 +742,15 @@ function Steps.Build(panel)
         scroll:SetPoint("TOPLEFT", 0, -(S.mode == "steps" and BAR_H + 8 or 6))
         scroll:SetPoint("BOTTOMRIGHT", -(UI.SCROLL_GUTTER or 26), FOOT_H + 2)
 
-        local now = current()
-        for key, p in pairs(pages) do p.frame:SetShown(key == now) end
-        pages[now].Refresh()
+        local now, all = current(), S.mode == "all"
+        for key, p in pairs(pages) do p.frame:SetShown(not all and key == now) end
+        for _, key in ipairs(all and ONE or { now }) do
+            pages[key].frame:Show()
+            pages[key].Refresh()
+        end
+        flip:SetShown(all or S.mode == "steps")
+        flip.label:SetText(all and "Step by step" or "All on one page")
+        away:SetShown(all and signed or false)
         local reach = F.FirstOpen(S.form) or #F.STEPS
         for i, b in ipairs(chips) do
             local name = i .. "  " .. (i == 1 and F.Several(S.form) and "Characters" or F.STEPS[i][2])
@@ -743,16 +759,21 @@ function Steps.Build(panel)
         end
 
         local missing = S.mode ~= "view" and F.Missing(S.form, now) or nil
+        if all then
+            missing = nil
+            for _, key in ipairs(ONE) do missing = missing or key ~= "dates" and F.Missing(S.form, key) or nil end
+        end
         if S.mode == "steps" and now == "check" then missing = select(2, F.FirstOpen(S.form)) end
         local due = signed and GetServerTime() - (rec.ok or rec.at) > 86400
         right.label:SetText(S.mode == "steps" and S.step < #F.STEPS and "Next" or signed and "Save" or "Sign up")
-        right:SetShown(S.mode ~= "view" or S.dirty or false)
+        local home = S.mode == "view" or all and signed   -- nothing to save until something changes
+        right:SetShown(not home or S.dirty or false)
         right:SetEnabled(not missing)
         if UI.SetButtonVariant then UI:SetButtonVariant(right, missing and "secondary" or "primary") end
-        left.label:SetText(S.mode == "view" and "Still right" or (S.mode == "one" or S.step == 1) and "Cancel" or "Back")
-        left:SetShown(S.mode == "view" and due and not S.dirty or S.mode == "one" or S.mode == "steps" and (S.step > 1 or signed) or false)
-        undo:SetShown(S.mode == "view" and S.dirty or false)
-        hint:SetText(S.note or missing or S.mode == "view" and S.dirty and "Not saved yet." or "")
+        left.label:SetText(home and "Still right" or (S.mode == "one" or S.step == 1) and "Cancel" or "Back")
+        left:SetShown(home and due and not S.dirty or S.mode == "one" or S.mode == "steps" and (S.step > 1 or signed) or false)
+        undo:SetShown(home and S.dirty or false)
+        hint:SetText(S.note or missing or home and S.dirty and "Not saved yet." or "")
         layout()
     end
 

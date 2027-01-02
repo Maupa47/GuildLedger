@@ -197,3 +197,58 @@ The game cannot show 12 weeks at once; the rule is tested with made-up raids. Af
 | NS-3 | In spring: a raider with one no-show older than 12 weeks who never came since | Still 4 strikes in both |
 
 Result: (pending)
+
+## Raids OP: all on one page, and a raid's own time (2027-01-01)
+
+Not in 0.16.1: the version after it. OP-7 to OP-12 as an officer, on next week's draft.
+
+| # | Do | Expect |
+|---|---|---|
+| OP-1 | `/amazing` > **Raids** > **My sign-up** (you are signed up), click **All on one page** at the top | All questions under each other with your answers: roles, raids, week, dates, group; **Withdraw** and **Step by step** at the top right |
+| OP-2 | Scroll down, change one day | **Save** and **Undo** appear at the bottom, "Not saved yet." |
+| OP-3 | Click **Save** | The buttons go; the page stays as one page |
+| OP-4 | `/reload`, open My sign-up again | Still one page, with the change |
+| OP-5 | Change something, do not save, click **Step by step** | The overview, with the change and "Not saved yet." Click **Undo** |
+| OP-6 | On a character that is not signed up: **All on one page** | A yellow line beside **Sign up** names what is missing; once all is answered **Sign up** works |
+| OP-7 | **Raids > Draft**: **Add a raid ...** > Another 10, **on ...** a day, **at ...** 18:00, **Add** | The new raid's card says "18:00 to 21:00"; the note says it too |
+| OP-8 | Put two players in with **+ tank** and **+ healer** | The time stays 18:00 to 21:00; beside it how many of them can come |
+| OP-9 | Click the time on the card | A list: "When most can come: ..." on top, then every hour with how many can |
+| OP-10 | Pick **When most can come** on one raid, another hour on a second one, **Publish** | This week, the calendar and the raid's card on **Now** show these times |
+| OP-11 | **Change the published plan**, swap a player, look at the times | No time moved |
+| OP-12 | Discord, after a `/reload` of an officer with the companion, and the website | The raid's channel, the week post and the website show the same times; the voice room opens an hour before the raid's own start. A changed time is posted in the channel as "New time" |
+
+Result: (pending)
+
+## Raids VR: a raid without an officer is reported (2027-01-02)
+
+You are the officer, V a Veteran (the rank just below the officers). Both have this version. VR-4 to VR-9 need a real raid of at least 10 minutes
+without an officer in it, best a published one in which V has a seat.
+
+| # | Do | Expect |
+|---|---|---|
+| VR-1 | You: **Settings > Officers**, click **Raids without an officer: who may pass on what** | Five lines, each with a rank; all say Veteran (your guild's name for it) "and above" |
+| VR-2 | Set **Boss kills and wipes** to "Officers only", `/reload`, look again; set it back | It stayed. In the first line (loot) nothing below Veteran can be chosen |
+| VR-3 | V: **Raids** | The tab **Raid night** is there, with **Raid lead window**; no "Close the night", no "Raid loot leader". A member of a lower rank does not have the tab |
+| VR-4 | You stay out of the raid but online. V's raid kills or wipes on a boss, a green or better item drops, everybody leaves | Nothing appears in chat that was not there before |
+| VR-5 | Wait 5 minutes, then **Leadership > Data > Raid nights** | The raid has its numbers (came, no-show, bosses, length) instead of "not recorded" |
+| VR-6 | Click the raid | On top "Reported by V"; each raider is right. Somebody who came late says so |
+| VR-7 | **Loot > History > All drops**, that evening | The items of that raid, with who got them |
+| VR-8 | Excuse a raider who did not come, `/reload`, look again | Still excused |
+| VR-9 | The same with all officers offline during the raid and for 10 minutes after it; then log in while V is online and wait 5 minutes | As VR-5 to VR-7 |
+| VR-10 | No officer online: a seated raider clicks **Can't make it**. Then you log in (V online, the raider offline), wait 5 minutes | Raids > This week shows the no |
+| VR-11 | BugSack on both | No new Lua error |
+
+## Raids DT60: 60 single dates and a calendar of 12 weeks (2027-01-02)
+
+Not in 0.16.1: the version after it.
+
+| # | Do | Expect |
+|---|---|---|
+| DT60-1 | `/amazing`, **Raids**, **My sign-up**, scroll down | The calendar shows 12 weeks, this week first |
+| DT60-2 | Click a date in the first row, one in the middle and one in the last row, pick **No** each time | The small menu is readable each time, above or below the date |
+| DT60-3 | Set more than 20 dates, **Save**, `/reload`, look again | All dates are still there, also those in the last weeks |
+| DT60-4 | An officer on 0.16.1 or 0.16.0: **Raids**, **Planning** | You are still in the list of sign-ups (that version knows your nearest 20 dates) |
+| DT60-5 | An officer on the new version: **Planning**, **Edit** on your sign-up, scroll down | The same 12 weeks with all your dates |
+| DT60-6 | **Go through all steps**, step 4 | "Nothing is different" stands above the calendar when no date is set |
+
+Result: (pending)

@@ -154,7 +154,7 @@ own sign-up from it (`x`, section 8). Every row is sent since O5. `cfg` and
 
 | Kind | Sender | When | Priority | Worst case, whole guild |
 |---|---|---|---|---|
-| `org` field in the member data `BC` (no new kind; O2) | each character with a sign-up | with its member broadcast: every 300 s, on a save, when answering a request (≥ 120 s apart) | BULK | +1 chunk per broadcast (≈ 75 B on the wire; ≈ 120 B with three names to raid with, 0.13.0; `m` + 5 B, `x` + the officer's name, only on a sign-up an officer changed; `p` and `a1`-`a5` + ≈ 20 B per further character, only for players with several); 110 raiders ≤ 22 extra/min; 1 000 signed up ≤ 200/min |
+| `org` field in the member data `BC` (no new kind; O2) | each character with a sign-up | with its member broadcast: every 300 s, on a save, when answering a request (≥ 120 s apart) | BULK | +1 chunk per broadcast (≈ 75 B on the wire; ≈ 120 B with three names to raid with, 0.13.0; `m` + 5 B, `x` + the officer's name, only on a sign-up an officer changed; `p` and `a1`-`a5` + ≈ 20 B per further character, only for players with several; `d2`, `d3` + ≤ 130 B, only with more than 20 single dates); 110 raiders ≤ 22 extra/min; 1 000 signed up ≤ 200/min |
 | `setup` field in the member data `BC` (no new kind; 0.13.0, admin 2026-12-15): `{ l = "c"\|"m" (Classic or Modern look), a = { dbm = version, bw = version } }`; `a` empty = neither DBM nor BigWigs runs, `a` or `setup` missing = not known; a version ≤ 24 printable characters; nothing about any other addon | every client | with its member broadcast, as `org` | BULK | ≈ 30 B, no chunk of its own; older clients keep it unread |
 | `seen` receipt (O2) | officers | at most once a minute per officer, only when sign-ups new to it were stored; ≤ 20 keys per message | BULK | 1–2 messages per officer per minute; 5 officers ≤ 10/min; usually 0 |
 | `relay` sign-ups (O2) | officers | after answering a request for data (`CommSystem:_Answer`, ≥ 120 s apart), at most every 10 min per officer; only sign-ups stored in the last 3 days, ≤ 60 per message | BULK | 60 sign-ups ≈ 2 KB ≈ 9 chunks; 5 officers ≤ 5 relays per 10 min |
@@ -174,6 +174,11 @@ own sign-up from it (`x`, section 8). Every row is sent since O5. `cfg` and
 | `lootgot` (same): `{ n = short name in lower case, o = op of the first entry }`: an officer's hub has these points entries of a loot leader | officers | 1–5 s after a `delta` of a loot leader, by the first officer (the others stand down) | BULK | ≈ 60 B per `delta`: ≤ 40 a raid |
 | `lv` in the `digest` (admin 2026-12-31): 2 = this hub also takes the entries of the rank below the officers and of a raid's lead. A hub without it (0.16.0) takes only those of members named in `loot`; the others keep theirs for a hub with it | officers | in every digest | BULK | 4 B |
 | `lootaward` (admin 2026-12-31): `{ l = { { op, i = item ID, l = link, n = item name, q = quality, p = player, t = time, r = raid, g = instance ID } } }`, taken back: `{ op, t, u = true }`; what a loot leader handed out, for officers who were not in the raid. `op` = `A<time, hex>-<item ID>-<giver's short name>` | loot leaders (no officers) | 60 s after an award, gathered; again when an officer's `digest` with `lv` is heard, ≤ once in 10 minutes, until a `lootgot` names the message's first `op` | BULK | ≤ 20 awards a message, ≈ 200 B each before compression; a raid ≈ 10 to 40 awards. Only officers' clients keep it, clients that do not know it ignore it |
+| `share` (admin 2027-01-02): which rank may pass on what of a raid without an officer, a document as `leads`; `v = { loot, who, boss, drop, ans = lowest rank index 0-9 }`, a missing one = the rank below the officers; `loot` never below that rank. Revision in the `digest` (`share`) | officers | on change; as the answer to a `want share` | NORMAL | 1 message, ≈ 60 B |
+| `rp` in the `digest` (same): 1 = this hub takes reports | officers | in every digest | BULK | 4 B |
+| `report` (same): `{ id = "<instance>-<start>", i = instance ID, n = name, z = size, st, en, m = { [key] = { first, last } }, b = { { encounter ID, name, start, end, 1 killed or 0 } }, d = { { t, e, b, it, q, l, w, c } } }`, times in `m` and `b` are seconds after `st`, `d` as `raidDrops` (section 8); ≤ 60 players, 60 bosses, 120 drops. What its sender may not pass on is left out, and taken out again by the receiver. Kept only by officers' hubs | whoever `share` lets, the lead of a published raid and a named raid loot leader for their raid; no officers | 20 s after a guild raid was saved, the raid's leader first, each next one 45 s later and only while fewer than 2 reported; again 5-60 s after an officer's `digest` with `rp`, ≤ once in 10 minutes and 5 times a session, until a `reportgot` for it or for 2 others of that raid; waits at most 14 days | BULK | a 40 raid ≈ 8 KB before compression, estimated 15-25 chunks; ≤ 2 a raid |
+| `reportans` (same): `{ l = { { w = week, i = raid, k = member, a, t, y } } }`, seat answers heard while no officer was online, ≤ 60 | as `report`, kind `ans` | 5-60 s after an officer's `digest` with `rp`; not what somebody else just passed on | BULK | usually under 10 answers, 1-2 chunks |
+| `reportgot` (same): `{ n = short name in lower case, o = the report's id, i, t = its start }`, for answers `o` = `a<time><member>` and no `i`, `t` | officers | 1-5 s after a `report` or `reportans`, by the first officer | BULK | ≈ 60 B each |
 | `old` (same): `{ l = { { id, st, n, c } } }`, raids older than the record (section 8 "Raid nights"). In the `digest`: `old = { n, h }`, ≈ 20 B | officers | the answer to a `want old`, by one officer; the same difference is asked for ≤ 2 times a session | BULK | 20 raids a message ≈ 6 KB before compression; a year ≈ 300 raids ≈ 15 messages, only for an officer who lacks some |
 | `stats` (O5) | officers and raid leads | on Close the night (≤ one per raid night), and as the answer to a `want stats` (one officer, ≤ 1 per minute) | NORMAL | ~4 chunks for 110 raiders |
 
@@ -208,7 +213,7 @@ website) says nothing about reserves: the receiver keeps the ones it holds for t
 | `ask` `{ n, h, hr, c }` (how many lists I hold, their checksum, the reserves' checksum, how many wishes; `hr` and `c` are compared only when they are there) | every member | 20-60 s after login, then every 600-1200 s (until 0.16.0 once) | ≈ 25 B |
 | `lists` `{ l = { { k, at, w, r, o, m, s, sr } } }` (`s`, `sr` on the first row: the checksums of the whole book) | officers; since 2026-12-31 members too (a client until 0.16.0 takes them from officers only) | after an `ask` whose sums differ: an officer after 2-10 s, a member after 25-60 s; only lists nobody passed on in the last 120 s, `s` and `sr` only when it is the whole book; at most one answer per 300 s (member: 900 s); after lists from the website | ≤ 40 lists a message (≈ 4 KB before compression), 30 s apart |
 
-Nothing in a lockdown or a boss fight; guests neither send nor keep. A client that does not know the domain ignores it. Saved:
+Nothing in a lockdown or a boss fight; guests neither send nor keep this domain (theirs: `AmzHubGuest`, `a = "w"` below). A client that does not know the domain ignores it. Saved:
 `wishBook = { lists = { [key] = { at, w, r, o, m } }, sent = { [own key] = time } }`; the old hub's `wishlists` and `guildWishlists`
 stay untouched and unread.
 
@@ -263,6 +268,11 @@ pause. `a = "o"` officer -> WHISPER: `at` of the sign-up, `q`, `acc` accepted, `
 `a = "p"` officer -> PARTY/RAID: `p = { [name] = points }` of the guests in the group (at most 40), sent by the group's
 leader or the loot master if an officer, when a balance changed (2 s after an entry, else the 15 s check) and for all
 every 5 min. The only kind a guest takes from the group; it keeps its own number, for display only.
+`a = "w"` guest -> PARTY/RAID (admin, 2026-12-31; Features/Wishes/GuestWishes.lua): the guest's own wishlist, `c` class, `at`, `w`, `r` as in
+domain `wish`; 1-4 parts, BULK, never in a lockdown or a boss fight: 5 s after the last click, on joining a group, and at most
+every 5 min when more players are in the group than last time. No answer. Every member's hub in the group keeps it (only the sender's own, only for somebody who is not on
+the roster); it is not passed on, a client until 0.16.1 ignores it. Saved apart from the guild's lists: `wishBook.guests = { [key] = { at, w, r, c, t = heard,
+h = last heard with a reserve } }`, at most 100, 14 days; not in the checksums, not uploaded. The guest keeps the list in `packGuest.wishBook`.
 
 ## 6. Discord link (schema 3, docs/dev/archive/PACK_PLAN.md section 10)
 
@@ -385,7 +395,7 @@ hyphen in lower case, `name` that name as written.
 | `bank_log` | `id, k, t, ty, n, item, c, g, t2` | `id = sha1("k\|t\|ty\|n\|item\|c\|g\|t2")[:16]`, the n-th equal line in the ledger `…#n` (two equal deposits in one hour are two lines); insert-if-absent (the hub syncs its ledger, so every client holds the same lines in the same order) |
 | `altlink` | `alt, main, author, t, removed, legacy` | key `alt`; a newer `t` replaces (`removed`: unlinked) |
 | `signup` (0.9.0) | `member, name, at, off, rec` (the hub's sign-up record whole, `org.signups[key].rec`) | key `member`; a newer `at` replaces |
-| `raidplan` (0.9.0) | `week, rev, at, by, plan, answers` (`org.plans[week].v` and `org.answers[week]`, whole) | key `week`; a higher `(rev, at)` replaces; the same with more answers replaces |
+| `raidplan` (0.9.0) | `week, rev, at, by, plan, answers` (`org.plans[week].v` and `org.answers[week]`, whole) | key `week`; a higher `(rev, at)` replaces the plan; of the answers each raider's newest `t` per raid stays, whichever upload brought it (since 2027-01-01) |
 | `raidstats` (0.9.0) | `rev, at, by, stats` (`org.statsDoc.v` whole) | one per guild; a higher `(rev, at)` replaces |
 | `trainer` (0.9.4) | `spell, skill, seen` (`packSeen.trainer[spell]`, `packSeen.trainerAt`): the profession skill at which a trainer teaches a recipe | key `spell`; a newer `seen` with another skill replaces |
 | `drop` (0.9.4) | `id, t, inst, iname, kind ("raid"/"dungeon"), enc, ename, npc, item, name, quality, exact` (`packSeen.drops[i]`, one row per item) | `id = "inst\|enc or npc\|item\|floor(t/300)"`; insert-if-absent, the neighbouring five minutes count as the same |
@@ -416,8 +426,8 @@ instance_id, instance, kind, encounter_id, encounter, npc, item_id, item_name, q
 uploaded)`, and in the bot `item_sources` (worked out from `loot`, `raids` and `drops`;
 `bot/guildledger_bot/collection/sources.py`).
 
-**`raidDrops`** (0.13.0, admin 2026-12-15; `Features/Loot/RaidDrops.lua`), in the hub's guild data, on this PC only (not sent, not
-uploaded): every item of green quality or better that dropped in a raid, a ring of 1 500, newest last: `{ t (server time), i
+**`raidDrops`** (0.13.0, admin 2026-12-15; `Features/Loot/RaidDrops.lua`), in the hub's guild data, on this PC (not uploaded; sent
+only in a `report`, section 5b, whose rows an officer's hub adds with `by` = the reporter): every item of green quality or better that dropped in a raid, a ring of 1 500, newest last: `{ t (server time), i
 (instance ID), n (its name), e (encounter ID, 0 none), b (boss), it (item ID), q (quality; missing until the client knows the
 item), l (the item's name as seen), w (who got it; missing: nobody seen yet), c (count above 1) }`.
 
@@ -444,13 +454,14 @@ start hour 0-23 server time, where most of its members can come; without it `cfg
 from 10:00 to 09:59, so 00 to 09 are the night after `night`, before that only 00 to 05) and `xt` (1-3: hours it could
 run longer with all of them, for officers). An older client drops both when it reads the plan, so a plan republished by
 an officer on an older pack loses them (its calendar events go back to the guild's time); the bytes stay within the
-`plan` row's budget (two small numbers per raid). The draft's own marks (`pin`, `lock`, `pins`) never travel.
+`plan` row's budget (two small numbers per raid). The draft's own marks (`pin`, `lock`, `fix`, `pins`) never travel.
+Since 2027-01-01 `st` may also be an hour an officer set by hand: the same field, whole hours, every reader follows it.
 Since 0.13.0 (admin, 2026-12-16) a raid may carry `hand` (true: a group an officer added by hand, whose players may hold a
 seat in that size already); without it an older client shows the raid as any other. A second night made in the draft is the same
 `second`/`of` raid as before (`id` = first night's id + "-2").
 **Raid nights** (`org.nights[<raid id>]`, `night` message, `raidnight` row; admin, 2026-12-26; `Features/Raids/OrgRecord.lua`), officers'
 clients only, 12 weeks: `{ id, w (week), size, at (the plan this night comes from), st, en (planned start and end, UTC), b, e (the group was
-seen from / to; missing: nobody recorded the raid), gone (the plan that dropped the raid), old (true: rebuilt from before the record existed), r = { [member key] =
+seen from / to; missing: nobody recorded the raid), gone (the plan that dropped the raid), rp (`{ [name] = time }`: members who reported it from the raid, 2027-01-02; not in the checksum, the bot and older hubs drop it), old (true: rebuilt from before the record existed), r = { [member key] =
 { p (first published with a seat), q, o (newest plan with / without the seat), h = { [time] = "y"/"n" } (every answer, ≤ 12), c (came), f, l
 (seen first / last), on (online when the raid began), x = { s = "excused"/"came"/"noshow"/"declined"/"auto", at, by } (an officer's word; "auto" takes it back), y = { s = "u"/"s"/"o", at } (the reason given for a "no": something came up, the sign-up was wrong, another) } } }`. Facts only;
 what they mean is worked out when read (`Record.Result`). Two records of a raid are joined field by field: earliest `p f b`, latest `q o l e gone`,
@@ -464,7 +475,7 @@ asks again. It sends nothing by itself; "still right" is an own Save (one member
 raiders cost at most about 55 extra saves a day, inside the budgets of `org` and `seen` (section 5b).
 
 **Sign-up format** (`org.signups[key].rec`, docs/dev/archive/organisation-instructions.md 8 A): `v` (1), `at`, `ok`, `r`
-(roles "THD" in order), `l`, `e` (true: reserve lead), `s` (raids 1/2/4 added), `n`, `w` (7 states from the reset day), `d` (dates), `b`, `off`,
+(roles "THD" in order), `l`, `e` (true: reserve lead), `s` (raids 1/2/4 added), `n`, `w` (7 states from the reset day), `d` (single dates, at most 20), `d2`, `d3`, `b`, `off`,
 `f` (first signed up, unix seconds; kept through changes, new after a withdrawal; without it `at` counts). `h` (0.11.0,
 admin 2026-12-15: the hours a player can raid, "FFTT" server time, from FF to TT o'clock, TT at or before FF = the next
 day, one window for all days; odd values are dropped, the sign-up stays; older clients keep it as a future field).
@@ -474,13 +485,17 @@ day, one window for all days; odd values are dropped, the sign-up stays; older c
 `m` (0.13.0, admin 2026-12-16): how the player likes to raid, "C" competitive, "R" relaxed, "CR" both; missing or both = no
 preference. `x` (0.13.0): the name of the officer who changed the sign-up, or with `off` took the player off it; the player's
 next own Save drops it. Odd values of both are dropped, the sign-up stays. Older clients keep and pass both on as future fields.
+`d2`, `d3` (after 0.16.1, admin 2027-01-02: 60 single dates instead of 20): the nearest 20 dates are in `d`, the later ones here as text: the first
+day's key, then one letter a day (`W C B N`, `-` = a day without an answer of its own), at most 52 days each: `"20270210W--N"`. Only set with more than 20
+dates. A client up to 0.16.1 refuses a sign-up with more than 20 dates in `d`; this way it takes it, counts the nearest 20 and passes the two on as future
+fields. An odd one is dropped, the sign-up stays. Written by `Org.SplitDates` and the website's `raidweek.split_dates`, one test for both.
 `web` (0.14.0, admin 2026-12-25; true): saved on the guild website. The member's hub takes such a record from an officer's relay
 as it takes one with `x`; the next own Save drops it. A client up to 0.13.0 keeps and passes it on, but its own member's hub
 does not take the sign-up over: it goes on showing the older one.
 `p` (after 0.15.0, admin 2026-12-26; 0 to 3): how much the player wants to raid on this character, 1 first choice, 2 also good, 3 only if
 needed, 0 not raiding; missing = 1. `a1` to `a5`: the player's other characters, `"<p><roles> <name>"` ("2T Alto", "0 Alto"; ≤ 60 characters, the
 sign-up of an older client has none). The characters the alt links join are one player and read together (`Alts.Merge`): the newest record gives
-the shared fields (`at ok s n w d h b b2 b3 m l e x web`), the earliest `f` counts, and for each character the newest word on it gives `r` and `p`, its
+the shared fields (`at ok s n w d d2 d3 h b b2 b3 m l e x web`), the earliest `f` counts, and for each character the newest word on it gives `r` and `p`, its
 own record before a sibling's at the same moment. A name that is no linked character of the sender is ignored. Odd values are dropped, the
 sign-up stays. Older clients keep all six and pass them on as future fields, and plan each character by its own record.
 The website reads and writes them the same way (`web/amazing_web/alts.py`); a save there writes one record per character.

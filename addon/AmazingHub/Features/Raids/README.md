@@ -9,8 +9,8 @@ cores, raiders, attendance and readiness, and a card on the screen when somethin
 `Readiness.lua`, `Resistances.lua`, `RaidPlan.lua`, `Calendar.lua`, `GameCalendar.lua`,
 `ConsumableChecker.lua`, `SpecChecker.lua`, `RaidPlanPanel.lua`, `RaiderPanel.lua`, `CalendarPanel.lua`,
 `CorePanel.lua`, `RaidHUD.lua`; ours `OrgSolver.lua`, `OrgSeats.lua` (its last steps: who signed up first, second seats), `Org.lua`, `OrgAlts.lua` (one sign-up for all characters of a player), `OrgFix.lua`, `OrgPool.lua`,
-`OrgPlan.lua`, `OrgRecord.lua`, `OrgOld.lua`, `OrgStrikes.lua`, `OrgEdit.lua`, `OrgSecond.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgInbox.lua`, `OrgWeek.lua`, `NightLoot.lua`, `OrgNight.lua`, `OrgForm.lua`,
-`OrgSteps.lua`, `OrgPanel.lua`, `RaidFixes.lua`, `RaidNews.lua`, `OrgRemind.lua`.
+`OrgPlan.lua`, `OrgRecord.lua`, `OrgOld.lua`, `OrgStrikes.lua`, `OrgEdit.lua`, `OrgSecond.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgInbox.lua`, `OrgWeek.lua`, `NightLoot.lua`, `NightCard.lua` (draws one raid of Raid night by role), `OrgNight.lua`, `OrgForm.lua`,
+`OrgSteps.lua`, `OrgPanel.lua`, `RaidFixes.lua`, `RaidNews.lua`, `OrgRemind.lua`; after the loot files `OrgReport.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): `DataCollector:GetBroadcastData` ends with `Org.Broadcasting`,
 `StoreReceivedData` hands over to `Org.Storing`, `CommSystem:_Answer` ends with `Org.Answered`, `CommSystem:FullSync` (the Sync
@@ -28,7 +28,7 @@ gone; the readiness, enchant and spec modules stay, other screens read them. Tes
 `attendancePenalties`, `raidLeaderRanks`, `consumableChecks`, and `org` (inside it: `signups`, `mine`, `receipts`,
 `plans`, `news` (with `weekly`, the raid week of the last Thursday question to who is not signed up), `hours3` (the guild master's client
 set raids to 3 hours once) and the `cfgDoc`, `leadsDoc`, `guestsDoc`, `statsDoc` revisions); account-wide
-`AmazingHubDB.orgMine`. A draft's raid may carry `lock` (kept whole, never sent); a sign-up `h` (raid hours), a
+`AmazingHubDB.orgMine`. A draft's raid may carry `lock` (kept whole) and `fix` (its time stays), never sent; a sign-up `h` (raid hours), a
 published raid `st` and `xt` (its own start hour, how much longer it could run); a sign-up `m` (competitive or relaxed) and `x`
 (the officer who changed it), a raid `hand` (added by hand): `shared/schema.md` 8.
 Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
@@ -42,6 +42,10 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
   officers' clients only; facts are stored, `Record.Result` says what they mean. `OrgPlan.lua` tells it of plans and answers,
   `RaidTracker.lua` of who is there (`Seen`) and of a raid's end (`Ended`). Close the night stays as it was.
   Who was paid for a boss was there too (`Record.FromPoints`).
+- A raid without an officer (`OrgReport.lua`; admin, 2027-01-02): the hub of a Veteran or the raid's lead sends who was there and when, the
+  bosses, the drops and the answers no officer heard, and keeps them until an officer's hub says it has them. Which rank may pass on what:
+  `Rep.Limit`, Settings > Officers. Reports only add (`Record.Reported`, `RaidDrops.Merge`); never open the old `RAID_DATA` to
+  members, it takes over whole attendance tables. Raid night shows for `Rep.SeesNight`. Tests: `hub_raid_report.lua`.
 - What declines and no-shows cost (`OrgStrikes.lua`; admin, 2026-12-26: "Both ends"): worked out when read, stored nowhere, shown
   in Leadership > Data. In the roster (`w_reliable`, 0 to 50, 8 by default, 0 = off): ten strikes take the whole weight off a seat's
   worth, and on the finished week strikes come before the sign-up's time (`before` in `OrgSolver.lua`): sat out and none, then
@@ -69,6 +73,11 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
 - After 12 weeks a night's record becomes two lists, who came and who did not (`OrgOld.lua`; admin, 2026-12-28), for good.
 - "Extend" (`OrgSecond.lua`; admin, 2026-12-28): the same group on another day, best day first, on every raid of the draft and of
   the published plan; a raid that is not published yet may move to a better pair of days.
+- A raid's time by hand (admin, 2027-01-01): "at ..." beside **Add a raid** and the time on each card of the draft, whole hours
+  (`Plan.SetStart`, `Plan.StartOptions`). `raid.fix` is the draft's own mark, never sent: "hand" = an officer's, "pub" = it was
+  published with this time. `Plan.SetWindows` leaves a fixed time alone; without it a raid starts when most of its members can.
+- "All on one page" (`Steps.OnePage`, saved as `org.onePage` on this PC; admin, 2027-01-01): the same pages under each other, without
+  the overview; the dates need no answer there. "Step by step" goes back; what is filled in stays.
 - My sign-up (`OrgSteps.lua`; admin, 2026-12-26): one question a page, `OrgForm.Missing` says what a page still needs, and nothing
   is filled in for a first sign-up. Signed up: the overview; its calendar's changes wait for Save, or for
   the page or the window to close: `leave` saves them then, also at `/reload` and logout (admin, 2026-12-28). An unfinished first
@@ -78,7 +87,7 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
   `Plan.Answer`; admin, 2026-12-28); "Tentative" leaves the seat's answer alone.
 - The officers' Edit is
   `OrgPanel.lua`'s one-page form. `news[key].steps`: this character went through the steps once.
-- The reminder (`OrgRemind.lua`; same day): `remindDays` after `ok`, shown by RaidNews's timer when its card is not up; it shows the
+- The reminder (`OrgRemind.lua`; same day; since 2027-01-01 with a line about the own wishlist and a button to it, `Remind.WishText`): `remindDays` after `ok`, shown by RaidNews's timer when its card is not up; it shows the
   next week that is not published. `news[key].later` = "Later" was pressed; `news[key].noraid` = "I don't raid" on the weekly card.
 - Withdrawing is a record of its own, `{ v, at, off = true }` (`Org.Withdraw`): a field left out never clears a
   receiver's copy.

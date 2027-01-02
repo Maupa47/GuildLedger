@@ -15,7 +15,8 @@ RAIDS = {10: "Barrow Deeps", 20: "Hyjal Summit", 40: "Onyxia's Lair"}
 DAYS = ["Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Monday", "Tuesday"]
 ROLES = (("T", "Tanks"), ("H", "Healers"), ("D", "Damage"))
 STATES = {"W": "Want", "C": "Can", "B": "Backup", "N": "No"}
-MAX_DATES = 20                # single dates in a sign-up (the hub's Org.MAX_DATES)
+MAX_DATES = 60                # single dates in a sign-up (the hub's Org.MAX_DATES)
+NEAR_DATES, LATER_DAYS = 20, 52   # as the hub keeps them: the nearest in `d`, later ones as text in `d2`, `d3` (Org.SplitDates)
 SIZE_BITS = {10: 1, 20: 2, 40: 4}
 
 
@@ -98,10 +99,39 @@ def title(raid: dict, nos: dict[str, int]) -> str:
             + (", second night" if raid.get("second") else ""))
 
 
+def split_dates(dates: dict[str, str]) -> dict[str, Any]:
+    """{"20270210": "W", ...} -> `d`, `d2`, `d3` of a record (shared/schema.md 8); the same text as the hub's Org.SplitDates."""
+    keys, later = sorted(dates), []
+    for k in keys[NEAR_DATES:]:
+        day = dt.date(int(k[:4]), int(k[4:6]), int(k[6:]))
+        if not later or (day - later[-1][0]).days >= LATER_DAYS:
+            later.append([day, k])
+        row = later[-1]
+        row[1] += "-" * ((day - row[0]).days - (len(row[1]) - 8)) + dates[k]
+    return {"d": {k: dates[k] for k in keys[:NEAR_DATES]}, **{f: row[1] for f, row in zip(("d2", "d3"), later)}}
+
+
+def dates_of(rec: dict) -> dict[str, str]:
+    """All single dates of a sign-up, those in `d2` and `d3` too."""
+    out = {}
+    for f in ("d2", "d3"):
+        t = rec.get(f)
+        if isinstance(t, str) and re.fullmatch(r"\d{8}[WCBN-]{1,%d}" % LATER_DAYS, t, re.ASCII) and (first := real_date(t[:8])):
+            out |= {(first + dt.timedelta(days=i)).strftime("%Y%m%d"): s for i, s in enumerate(t[8:]) if s != "-"}
+    return out | (rec["d"] if isinstance(rec.get("d"), dict) else {})
+
+
+def real_date(key: str) -> dt.date | None:
+    try:
+        return dt.date(int(key[:4]), int(key[4:6]), int(key[6:8]))
+    except ValueError:
+        return None
+
+
 def clean_rec(form: dict, old: dict | None, now: int) -> dict:
     """A sign-up record in the hub's format (shared/schema.md 8) from a form; odd values are dropped."""
     old = dict(old or {})
-    rec: dict[str, Any] = {k: v for k, v in old.items() if k not in ("x", "off")}
+    rec: dict[str, Any] = {k: v for k, v in old.items() if k not in ("x", "off", "d2", "d3")}
     roles = "".join(c for c in dict.fromkeys(str(form.get("r", "")).upper()) if c in "THD")
     rec.update(v=1, at=now, ok=now, r=roles or "D")
     rec["f"] = old.get("f") if old.get("f") and not old.get("off") else now
@@ -120,9 +150,9 @@ def clean_rec(form: dict, old: dict | None, now: int) -> dict:
     rec["w"] = (w + "NNNNNNN")[:7]
     dates = {}
     for k, v in (form.get("d") or {}).items():
-        if re.fullmatch(r"\d{8}", str(k)) and v in ("W", "C", "B", "N") and len(dates) < MAX_DATES:
+        if re.fullmatch(r"\d{8}", str(k), re.ASCII) and real_date(str(k)) and v in ("W", "C", "B", "N") and len(dates) < MAX_DATES:
             dates[str(k)] = v
-    rec["d"] = dates
+    rec.update(split_dates(dates))
     for key in ("b", "b2", "b3"):
         name = str(form.get(key, "")).strip()
         if 2 <= len(name.encode()) <= 48 and not re.search(r"[\x00-\x1f\x7f|]", name):
@@ -145,8 +175,7 @@ def clean_rec(form: dict, old: dict | None, now: int) -> dict:
 def state_on(rec: dict, week: int, night: int, tz: dt.tzinfo) -> str:
     """What a sign-up says for one night (1 = the reset day): a single date beats the weekly pattern."""
     day = first_day(week, tz) + dt.timedelta(days=night - 1)
-    d = rec.get("d") if isinstance(rec.get("d"), dict) else {}
-    one = d.get(day.strftime("%Y%m%d"))
+    one = dates_of(rec).get(day.strftime("%Y%m%d"))
     if one in STATES:
         return one
     w = str(rec.get("w") or "")

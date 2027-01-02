@@ -114,6 +114,32 @@ for i, t in ipairs(bad) do check(Org.Validate(rec(t)) == nil, "out of range #" .
 local many = {}
 for i = 1, 21 do many[Org.KeyOfDays(Org.Today() + i)] = "N" end
 check(Org.Validate(rec({ d = many })) == nil, "more than 20 dates")
+-- 60 single dates (admin, 2027-01-02): the nearest 20 in `d`, the later ones in `d2` and `d3`, so that a client up to
+-- 0.16.1, which refuses more than 20 and keeps unknown text up to 60 characters, still takes the sign-up.
+do
+  local all, n, today, state = {}, 0, Org.Today(), { "W", "C", "B", "N" }
+  for i = 0, 83 do if i % 7 < 5 then n = n + 1; all[Org.KeyOfDays(today + i)] = state[i % 4 + 1] end end
+  check(n == 60, "sixty dates over twelve weeks")
+  local d, d2, d3 = Org.SplitDates(all)
+  local near = 0
+  for _ in pairs(d) do near = near + 1 end
+  check(near == 20 and #d2 <= Org.FUTURE_TEXT and #d3 <= Org.FUTURE_TEXT and not (d2 .. d3):find("[%c|]"), "an older client takes and keeps it")
+  local clean = Org.Validate(rec({ d = d, d2 = d2, d3 = d3 }))
+  check(clean and clean.d2 == d2 and clean.d3 == d3, "they travel")
+  local same, back = true, Org.Dates(clean)
+  for i = 0, 83 do
+    local key = Org.KeyOfDays(today + i)
+    if back[key] ~= all[key] or Org.StateOn(clean, 1, key) ~= (all[key] or "W") then same = false end
+  end
+  check(same and Org.Dates(rec()) == nil, "every date comes back")
+  check(select(2, Org.SplitDates(d)) == nil and Org.SplitDates(nil) == nil, "up to 20 dates look as before")
+  local odd = Org.Validate(rec({ d2 = "20261301W", d3 = "hello" }))
+  check(odd and odd.d2 == nil and odd.d3 == nil and Org.Validate(rec({ d2 = { 1 } })).d2 == nil, "odd ones are dropped")
+  local built = Org.Build({ r = "D", s = 1, n = 2, w = "WWWWWWW", d = all }, "Ann-Test", nil, NOW)
+  check(built and built.d2 == d2 and built.d3 == d3, "saved like this: " .. tostring(d2))
+  all[Org.KeyOfDays(today + 5)] = "N"
+  check(not select(2, Org.StepDate(all, Org.KeyOfDays(today + 6))), "the 62nd is refused")
+end
 check(Org.Validate(rec({ r = "T" })), "a tank alone is fine since 2026-12-15 (the form warns)")
 check(Org.Validate(rec({ r = "H" })), "a healer alone is fine")
 check(Org.Validate(rec({ r = "D" })), "damage alone is fine")

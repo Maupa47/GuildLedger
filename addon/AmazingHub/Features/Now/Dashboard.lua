@@ -148,6 +148,7 @@ function AmazingHub:CreateDashboardPanel(panel)
                 arrow:SetTextColor(C.label.r, C.label.g, C.label.b)
             end)
         end
+        if AmazingHub.Style then AmazingHub.Style:After("CardHead", card) end
         return card
     end
 

@@ -25,6 +25,17 @@ def test_pack_steps_through_the_real_functions():
     assert lua.execute(Path(__file__).with_name("hub_pack_hooks.lua").read_text("utf-8")) == "ok"
 
 
+def test_officer_settings_page():
+    """Settings > Officers: every officer setting is on it, saved by the setters of the screens it came from."""
+    from test_toc_load import load
+
+    lua, errors = load("AmazingHub")
+    assert errors == []
+    frames = Path(__file__).with_name("hub_pack_hooks.lua").read_text("utf-8").split("local A, UI =")[0]
+    checks = Path(__file__).with_name("hub_officer_settings.lua").read_text("utf-8")
+    assert lua.execute(frames + "\n" + checks) == "ok"
+
+
 def wrappers_in(feature: str) -> list[str]:
     """What the files of Features/<feature> wrap or replace in other files (cleanup C4b). A file that keeps a function
     in a local and then defines it again is a wrapper, and one that defines a function another file defines replaces
@@ -66,7 +77,7 @@ def test_table_sort_flips_and_keeps_the_table_order_until_a_heading_is_clicked()
         local settings = {}
         AmazingHub = { GetSetting = function(_, k) return settings[k] end, SetSetting = function(_, k, v) settings[k] = v end }
         function CreateFrame()
-            return { SetAllPoints = function() end, SetScript = function(self, _, fn) self.click = fn end }
+            return { SetPoint = function() end, SetScript = function(self, what, fn) self[what] = fn end }
         end
     """)
     lua.execute((HUB / "Features/Pack/TableSort.lua").read_text("utf-8"))
@@ -77,12 +88,13 @@ def test_table_sort_flips_and_keeps_the_table_order_until_a_heading_is_clicked()
             { name = "Bram" }, { name = "Dax", current = 50 } } end
         local res = {}
         res[#res + 1] = names(T.Apply("dkp", rows(), T.POINTS))           -- nothing chosen: as given
-        local fs = { text = "", GetParent = function() return {} end, SetText = function(self, t) self.text = t end }
+        local fs = { text = "", GetParent = function() return {} end, SetText = function(self, t) self.text = t end,
+            GetTextColor = function() return 0.5, 0.5, 0.5 end, SetTextColor = function(self, r) self.r = r end }
         local redraws = 0
         T.Header(fs, "dkp", "current", "CURRENT", function() redraws = redraws + 1 end, true)
-        fs.amzSortButton.click()
+        fs.amzSortButton.OnClick()
         res[#res + 1] = names(T.Apply("dkp", rows(), T.POINTS))           -- largest first, empty last, ties stable
-        fs.amzSortButton.click()
+        fs.amzSortButton.OnClick()
         res[#res + 1] = names(T.Apply("dkp", rows(), T.POINTS))           -- flipped
         T.Toggle("dkp", "name")
         res[#res + 1] = names(T.Apply("dkp", rows(), T.POINTS))           -- text, case-insensitive
@@ -97,6 +109,42 @@ def test_table_sort_flips_and_keeps_the_table_order_until_a_heading_is_clicked()
         "alia,Bram,Cora,Dax",
         "2|MEMBER |TInterface\\BUTTONS\\Arrow-Up-Up:12:12|t",
     ]
+
+
+def test_recipes_start_sorted_by_skill_and_one_click_turns_them_to_the_highest_first():
+    """The real Crafts tab: the SKILL heading's arrow, its click, and the list back at its top."""
+    import sys
+    sys.path.insert(0, str(HUB.parents[1] / "tools" / "ui-preview"))
+    import hub
+    probe = """
+        local p = AmazingHub.craftsTab.panel
+        local function look(what)
+            local skills, known = {}, true
+            for _, r in ipairs(p.state.results) do
+                local s = AmazingHub.RecipeSkill.Learn(r)
+                if s then assert(known, "a recipe without a skill stands before one with it") skills[#skills + 1] = s
+                else known = false end
+            end
+            local up, down = skills[1] < skills[#skills], skills[1] > skills[#skills]
+            for i = 2, #skills do
+                if skills[i] < skills[i - 1] then up = false elseif skills[i] > skills[i - 1] then down = false end
+            end
+            DEFAULT_CHAT_FRAME:AddMessage("SORT " .. what .. " " .. (up and "up" or down and "down" or "mixed"))
+        end
+        local heading
+        for _, h in pairs(p.headerCells) do if (h:GetText() or ""):find("^SKILL") then heading = h end end
+        look("start")
+        AmazingHubProfessionsScroll.offset = 30
+        heading.amzSortButton:GetScript("OnClick")(heading.amzSortButton)
+        look("click")
+        DEFAULT_CHAT_FRAME:AddMessage("SORT offset " .. FauxScrollFrame_GetOffset(AmazingHubProfessionsScroll))
+        heading.amzSortButton:GetScript("OnClick")(heading.amzSortButton)
+        look("again")
+    """
+    scene = hub.render_scene(hub.Options(tab="recipes", after=[probe]))
+    assert not scene.errors
+    said = [line.split("SORT ")[1] for line in scene.chat if "SORT " in line]
+    assert said == ["start up", "click down", "offset 0", "again up"]
 
 
 def test_saved_data_without_realm_is_copied_to_the_realm_key_once():

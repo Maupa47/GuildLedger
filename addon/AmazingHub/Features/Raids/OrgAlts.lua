@@ -15,7 +15,7 @@ local Alts = {}
 AmazingHub.OrgAlts = Alts
 
 Alts.FIELDS = { "a1", "a2", "a3", "a4", "a5" }
-Alts.SHARED = { "v", "at", "ok", "s", "n", "w", "d", "h", "b", "b2", "b3", "m", "l", "e", "x", "web" }
+Alts.SHARED = { "v", "at", "ok", "s", "n", "w", "d", "d2", "d3", "h", "b", "b2", "b3", "m", "l", "e", "x", "web" }
 Alts.NAMES = { [0] = "Not raiding", "First choice", "Also good", "Only if needed" }
 Alts.ORDER = { 1, 2, 3, 0 }
 

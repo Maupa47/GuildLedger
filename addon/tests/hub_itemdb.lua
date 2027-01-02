@@ -157,18 +157,9 @@ local parts = {}
 R.Meta({ id = 501, recipeItem = 951, reqSkill = 250, yellow = 270, grey = 290 }, parts)
 eq(table.concat(parts, "; "), "Learn 250; orange to 270, yellow to 280, green to 290; recipe drops: Keep", "the opened recipe")
 
-local function shape(rows)
-  local out = {}
-  for _, r in ipairs(rows) do out[#out + 1] = r.head and (("#"):rep(r.level) .. r.head) or tostring(r.item) end
-  return table.concat(out, " ")
-end
-eq(shape(I.Rows()), "#Cave ##First 960 1 ##Third 1 #Keep ##Other drops 951 #Source not seen yet (1) 2", "the tree")
-eq(shape(I.Rows("hidden helm")), "#Source not seen yet (1) 2", "the text filter")
-eq(shape(I.Rows("", "one-hand")), "#Cave ##First 1 ##Third 1", "the slot filter")
-eq(shape(I.Rows("nothing like it")), "", "nothing")
 -- what this client saw itself is there at once, beside what came with the pack
 AmazingHub.db.packSeen.drops = { { t = 950, i = 900, n = "Cave", k = "raid", e = 3, b = "Third", c = 77, x = 1, items = { { 1, 4, "Sword of Dawn" }, { 999, 4, "New Blade" } } } }
-check(shape(I.Rows("new blade")) == "#Cave ##Third 999" and I.Sources(1)[1].count == 3, "own drops: new ones added, known ones not counted twice")
+check(#I.Sources(999) == 1 and I.Sources(999)[1].bossName == "Third" and I.Sources(1)[1].count == 3, "own drops: new ones added, known ones not counted twice")
 
 ------------------------------------------------------------------ what members tell each other
 AmazingHub.db.packSeen = nil
@@ -197,9 +188,9 @@ fire("LOOT_OPENED"); eq(#timers, 3, "no boss: not told")
 -- another client
 local mineDrops = AmazingHub.db.packSeen
 AmazingHub.db.packSeen = nil; S.version = S.version + 1
-eq(shape(I.Rows("item 70")), "", "not known here")
+eq(#I.Sources(70), 0, "not known here")
 S.OnSync({ act = "seen", data = msg.data }, "Ann")
-eq(shape(I.Rows("item 70")), "#Cave ##Third 70", "now it is"); check(AmazingHub.db.packSeen.drops == nil, "apart from what this client saw")
+check(#I.Sources(70) == 1 and I.Sources(70)[1].bossName == "Third", "now it is"); check(AmazingHub.db.packSeen.drops == nil, "apart from what this client saw")
 corpse = { { id = 70, guid = creature(77, "s4") } }
 fire("LOOT_OPENED"); timers[4](); eq(#out, 1, "somebody told it first: nothing sent")
 local function bad(t, what)

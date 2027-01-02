@@ -178,6 +178,7 @@ Features\Roster\ChatTag.lua
 Features\Loot\WishImport.lua
 Features\Ledger\LedgerPanel.lua
 Features\Pack\SettingsPlus.lua
+Features\Pack\OfficerSettings.lua
 Features\Pack\Windows.lua
 Features\Pack\Links.lua
 Features\Search\ClearBox.lua
@@ -190,6 +191,10 @@ Features\Now\NowWidgets.lua
 UI\Style\StyleForever.lua
 UI\Style\StyleKit.lua
 UI\Style\StyleWire.lua
+UI\Style\Looks.lua
+UI\Style\Ink.lua
+UI\Style\SideMenu.lua
+UI\Style\Banners.lua
 UI\Style\ModernColours.lua
 Features\Compat\CompatGuard.lua
 Features\Compat\CompatLadder.lua
@@ -212,6 +217,7 @@ Features\Raids\OrgDraft.lua
 Features\Raids\OrgInbox.lua
 Features\Raids\OrgWeek.lua
 Features\Raids\NightLoot.lua
+Features\Raids\NightCard.lua
 Features\Raids\OrgNight.lua
 Features\Raids\OrgForm.lua
 Features\Raids\OrgSteps.lua
@@ -235,6 +241,7 @@ Features\Crafts\RecipeSkill.lua
 Features\Crafts\TrainerSeen.lua
 Features\Crafts\DropSeen.lua
 Features\Loot\RaidDrops.lua
+Features\Raids\OrgReport.lua
 Data\ItemSources.lua
 Features\Crafts\ItemDB.lua
 Features\Crafts\ItemCard.lua
@@ -242,6 +249,7 @@ Features\Crafts\DropShare.lua
 Features\Wishes\Wishes.lua
 Features\Wishes\Reserves.lua
 Features\Wishes\WearRules.lua
+Features\Wishes\GuestWishes.lua
 Features\Loot\LootReserves.lua
 Features\Loot\GuestReserves.lua
 Features\Loot\HandOver.lua

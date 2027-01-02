@@ -2,7 +2,7 @@
 -- Amazing Hub - Raids > Draft (Amazing Forever Guild Pack; our own file, not upstream)
 -- docs/dev/archive/organisation-instructions.md section 9 "Planning", phase O4: Propose (fresh or keep groups), the
 -- draft as raid cards, every seat a menu (replace, role, pin, take out, move, swap), Add per role, Add a raid (a group
--- or a second night by hand: OrgEdit.lua, admin 2026-12-16), a raid's night and its pin, what
+-- or a second night by hand: OrgEdit.lua, admin 2026-12-16), a raid's night and its pin, its time, what
 -- breaks a rule marked and named, the raiders without a raid and why, Publish after one confirmation.
 -- Officers only. Logic: OrgPlan.lua; the solver: OrgSolver.lua.
 ----------------------------------------------------------------------
@@ -81,6 +81,7 @@ function Plan.Propose(week, mode, done, progress)
         for _, raid in ipairs(draft.raids) do
             local before = old and Plan.RaidOf(old, raid.id)
             if before and before.pin and before.night == raid.night then raid.pin = true end
+            if before and before.fix == "hand" and before.night == raid.night then raid.fix, raid.st = "hand", before.st end
             for _, s in ipairs(raid.seats) do
                 if draft.pins and draft.pins[raid.id .. "|" .. s.k] then s.pin = true end
             end
@@ -167,17 +168,21 @@ function AmazingHub:CreateOrgDraft(frame)
     local noteLine = text("", 12, colour("gold", 1, 0.82, 0))
     y = y + 24
     -- Add a raid by hand (admin, 2026-12-16): another group, or a second night of a group
-    local addWhat = UI:CreateDropdown(content, 300, 22)
+    local addWhat = UI:CreateDropdown(content, 250, 22)
     addWhat:SetPoint("TOPLEFT", LEFT, -y)
     addWhat:SetPlaceholder("Add a raid ...")
     addWhat.listWidth = 330
     local addNight = UI:CreateDropdown(content, 110, 22)
     addNight:SetPoint("LEFT", addWhat, "RIGHT", 6, 0)
     addNight:SetPlaceholder("on ...")
+    local addTime = UI:CreateDropdown(content, 110, 22)   -- its time by hand (admin, 2027-01-01)
+    addTime:SetPoint("LEFT", addNight, "RIGHT", 6, 0)
+    addTime:SetPlaceholder("at ...")
+    addTime.listWidth = 190
     local addRaid = UI:CreateButton(content, "Add", 60, 22)
-    addRaid:SetPoint("LEFT", addNight, "RIGHT", 6, 0)
+    addRaid:SetPoint("LEFT", addTime, "RIGHT", 6, 0)
     local addSame = UI:CreateCheckbox(content, "with the same players")
-    addSame:SetPoint("LEFT", addRaid, "RIGHT", 10, 0)
+    addSame:SetPoint("TOPLEFT", addWhat, "BOTTOMLEFT", 0, -4)   -- a row of its own: a narrow window cut it
     addSame.checkbox:SetChecked(true)
     y = y + 30
     local cardsTop = y
@@ -291,15 +296,17 @@ function AmazingHub:CreateOrgDraft(frame)
         else
             local draft = Plan.StartDraft(week)
             local raid, left = nil, nil
+            local start = addTime:GetValue()
             if draft then
                 raid, left = Plan.AddRaid(draft, { size = kind == "new" and tonumber(id) or nil, second = kind == "second" and id or nil,
-                    night = addNight:GetValue(), same = addSame.checkbox:GetChecked() and true or false }, built.all, cfg, Org.Leads())
+                    night = addNight:GetValue(), same = addSame.checkbox:GetChecked() and true or false,
+                    start = start and start >= 0 and start or nil }, built.all, cfg, Org.Leads())
             end
             if raid then
-                note = string.format("Added: %s on %s. Fill it with + tank, + healer and + damage.",
-                    Plan.Title(raid, draft), dateLabel(Org.WeekFirstDay(week) + raid.night - 1))
+                note = string.format("Added: %s on %s%s. Fill it with + tank, + healer and + damage.", Plan.Title(raid, draft),
+                    dateLabel(Org.WeekFirstDay(week) + raid.night - 1), raid.fix and ", " .. Plan.TimeLabel(cfg, raid, true) or "")
                 if left > 0 then note = note .. string.format(" %d of the first night cannot come that day.", left) end
-                addWhat:SetValue(nil); addNight:SetValue(nil)
+                addWhat:SetValue(nil); addNight:SetValue(nil); addTime:SetValue(nil)
             else
                 note = left or "The guild's data is not loaded yet."
             end
@@ -340,10 +347,11 @@ function AmazingHub:CreateOrgDraft(frame)
         noteLine:SetText(note)
 
         local built, cfg = poolFor(week)
+        addTime:SetOptions(Plan.StartOptions(cfg))
         local leads = Org.Leads()
         local plan = draft or pub
         if plan then Plan.SortRaids(plan.raids) end   -- drafts and plans kept from before 2026-12-10 too
-        local yy = cardsTop
+        local yy = cardsTop + (addSame:IsShown() and 24 or 0)
         if not plan then
             if not busy then
                 status:SetText(string.format("No draft for this week. %d raiders in the pool. Propose makes one.", #built.pool))
@@ -386,10 +394,19 @@ function AmazingHub:CreateOrgDraft(frame)
                     or "|cffff4040none yet|r"), x, cy, CARD_W, colour("label", 0.7, 0.7, 0.7))
                 cy = cy + 16
                 -- raid hours (admin, 2026-12-15): the window, who can come, and a note when it could run longer
-                local win = Plan.Window(raid, byId, cfg)
-                aText(string.format("%s, %d of %d can come", Plan.TimeLabel(cfg, raid, true), win.fit, win.total),
-                    x, cy, CARD_W, colour("label", 0.7, 0.7, 0.7))
-                cy = cy + 16
+                local win = Plan.Window(raid, byId, cfg, Plan.StartHour(cfg, raid))
+                local hours = Plan.TimeLabel(cfg, raid, true)
+                if draft then   -- the time is a list: an officer may set it (admin, 2027-01-01)
+                    local dd = aDropdown(hours:gsub(" server time$", ""), x, cy, 130, Plan.StartOptions(cfg, raid, byId), function(v)
+                        Plan.SetStart(draft, raid.id, v >= 0 and v or nil, cfg); save()
+                    end)
+                    dd.listWidth = 240
+                    aText(win.total > 0 and string.format("%d of %d can come", win.fit, win.total) or "server time", x + 138, cy + 3, CARD_W - 138, colour("label", 0.7, 0.7, 0.7))
+                    cy = cy + 22
+                else
+                    aText(string.format("%s, %d of %d can come", hours, win.fit, win.total), x, cy, CARD_W, colour("label", 0.7, 0.7, 0.7))
+                    cy = cy + 16
+                end
                 if win.xt > 0 then
                     aText(string.format("Could run %d hour%s longer: all of them can stay.", win.xt, win.xt > 1 and "s" or ""),
                         x, cy, CARD_W, colour("success", 0.3, 0.9, 0.3))

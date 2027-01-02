@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import sqlite3
 from pathlib import Path
 
+import pytest
 from site_helpers import REPO
 
 from amazing_web import alts, jobs, planner, solver
 from amazing_web.db import now
-from amazing_web.raidweek import WEEK_ORIGIN, first_day, mkey, parse_start, raids_of, seats_of, week_of, when
+from amazing_web.raidweek import WEEK_ORIGIN, dates_of, first_day, mkey, parse_start, raids_of, seats_of, state_on, week_of, when
 
 FORM = {"r1": "H", "r2": "D", "r3": "", "l": "1", "s20": "1", "s40": "1", "n": "3", "w0": "W", "w1": "C", "w2": "N", "w3": "B",
         "w4": "W", "w5": "N", "w6": "N", "b": "Altchar", "mC": "C", "h1": "19", "h2": "23"}
@@ -42,6 +44,31 @@ def test_a_member_saves_changes_and_withdraws_the_sign_up(site):
     assert rec["r"] == "D" and rec["n"] == 7 and rec["w"][0] == "N" and "h" not in rec and "b" not in rec and "m" not in rec
     site.post(c, "/raids/signup", {"withdraw": "1"})
     assert site.guild.signups[me]["off"]
+
+
+def test_sixty_dates_are_kept_as_the_hub_keeps_them(site):
+    c, me = site.client("member"), site.member_of("member")
+    start = first_day(week_of(), site.cfg.tz) + dt.timedelta(days=7)
+    want = {(start + dt.timedelta(days=i)).strftime("%Y%m%d"): "WCBN"[i % 4] for i in range(77) if i % 7 < 6}
+    want = dict(list(want.items())[:60])
+    site.post(c, "/raids/signup", {**FORM, **{f"d_{k}": v for k, v in want.items()}, "d_20261399": "W"})
+    rec = site.guild.signups[me]["rec"]
+    assert len(rec["d"]) == 20 and len(rec["d2"]) <= 60 and "d3" not in rec and dates_of(rec) == want    # 0.16.1 takes 20 and text of 60
+    nights = {(start + dt.timedelta(days=7 * w + i)).strftime("%Y%m%d"): state_on(rec, week_of() + 1 + w, i + 1, site.cfg.tz)
+              for w in range(10) for i in range(7)}
+    assert {k: nights[k] for k in want} == want
+    page = c.get("/raids/signup").text
+    dated = page[page.index('class="dategrid'):]
+    assert page.count('name="d_') >= 78 and dated[:dated.index("</section>")].count(" selected") == 60 and 'data-max="60"' in page
+    lupa = pytest.importorskip("lupa.lua51")
+    lua = lupa.LuaRuntime(unpack_returned_tuples=True)
+    lua.execute("AmazingHub = { Client = { maxLevel = 60 } }")
+    lua.execute((REPO / "addon/AmazingHub/Features/Raids/Org.lua").read_text(encoding="utf-8"))
+    org = lua.globals().AmazingHub.Org
+    d, d2, d3 = org.SplitDates(lua.table_from(want))
+    assert (dict(d), d2, d3) == (rec["d"], rec["d2"], rec.get("d3"))
+    site.post(c, "/raids/signup", FORM)
+    assert dates_of(site.guild.signups[me]["rec"]) == {} and "d2" not in site.guild.signups[me]["rec"]
 
 
 def _twin(site, who: str) -> tuple[str, str]:

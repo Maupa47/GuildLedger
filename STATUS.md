@@ -32,8 +32,17 @@ bot then holds chat 60 s before posting.
 0. **0.16.0 is released** (2026-12-30: bot, website, companion, then the pack on CurseForge). The admin tested "the most important
    things"; everything "built, not released" below up to PR 72 is in it, its rounds stay open. Around 6 January: the website's loot guide.
 
+0d. **Settings > Officers**: every officer setting on one page (admin, 2027-01-01): built, for the pack after 0.16.1 (addon only). Left:
+   round OP (`docs/dev/checks/settings.md`).
 0c. **Raid lead window** (admin's go 2026-12-31): built, not released (next pack after 0.16.0; addon only). Left: round RW
    (`docs/dev/checks/raidlead.md`).
+0d. **Help button always red** (admin, 2027-01-01): built, after 0.16.1 (addon only). Left: ST-20 in `docs/dev/checks/tour.md`. 
+0e. **Three new looks on trial** (admin, 2027-01-02): Bronze, War table, Open book, in Settings > Interface; Raid night by role in every look.
+   Built, after 0.16.1 (addon only). Left: rounds LK1 and RN in `docs/dev/checks/looks.md`. All five styles stay to choose from.
+0f. **Promote, Demote and Set Rank gone from the Roster's right-click menu** (admin, 2027-01-01): built, for the version after 0.16.1. Round RM
+   (`docs/dev/checks/roster.md`).
+0e. **Raid reports from Veterans, and who may pass on what** (admin, 2027-01-02): built, for the next test version. Round VR
+   (`docs/dev/checks/raids.md`).
 0a. **Instant link with a matching key** (admin's go 2026-12-29): built for 0.16.0 (addon, companion, bot, one text on the
    website). Left: the release (bot before companion), then round IK (`docs/dev/checks/discord.md`).
 0a2. **Guests' reserves from softres.it, the hand-over list, the tooltip's "Reserved by"** (admin's go 2026-12-31): built, after 0.16.0. Round GS
@@ -61,14 +70,15 @@ bot then holds chat 60 s before posting.
    **Item database** (2026-12-26): game build 1.60.1.71619, raid items and boss drops of the open raids; goes out with the
    next pack, bot and website deploy. Our raids' own drops are in
    (export of 2026-12-26). Then round DB (`docs/dev/checks/crafts.md`).
+   **Recipes sorted by skill** (admin, 2027-01-02): built, not released; round SK (same file).
    **Wishlists** (2026-12-26, built, not released): Raids > Wishlists, the website's Loot > Wishlist, and the way between them
    (new companion). Then round WL (`docs/dev/checks/wishes.md`). **Wishlist round** (2026-12-31, built, not released): regular ask for missing lists,
-   60 wishes, search over all raids, filters for slot, class and "my class", who reserved an item, "On your wishlist" in the roll window (round WR). **Soft reserves** (2026-12-29, built, not released): two wishes a raid; the first of them who
+   60 wishes, search over all raids, filters for slot, class and "my class", who reserved an item, "On your wishlist" in the roll window (round WR). **Loot > Wishlists instead of Items, and wishlists for guests; own filters for a list; the wishlist in the two-day reminder** (2026-12-31 and 2027-01-01, for the version after 0.16.1; addon only): round WG. **Soft reserves** (2026-12-29, built, not released): two wishes a raid; the first of them who
    presses starts a roll among those who reserved the item, for the off-spec price; from 6 January 2027, with an officers' switch (round SR, `wishes.md`). A new game build is looked for daily (workflow `catalog-check`).
 
 0c. **The new tutorial** (admin, 2026-12-26), built, not released: the Start here list, the practice roll, the "?" on
    every page instead of the tour. Left: round ST (`docs/dev/checks/tour.md`),
-   three members try it before the release.
+   three members try it before the release. Two lessons more (2027-01-01, after 0.16.1): the search and the Crafts tab (ST-26 to ST-31).
 
 1. **Officers:** update the pack to 0.16.0 (why: OPEN.md sections 11 to 13); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
 2. **The addon's in-game checks all passed** (admin, 2026-12-24: tested over several days, everything worked); the
@@ -113,8 +123,12 @@ bot then holds chat 60 s before posting.
    reminder every two days (round SU); one sign-up for all characters of a player with a priority each (round AL, `docs/dev/checks/raids.md`).
    The website has the same steps and planner rules (round SW, `docs/dev/checks/web.md`). Left: release the pack and deploy the website together,
    else they propose different weeks; then the rounds.
+9b. **All on one page, and a raid's own time** (admin, 2027-01-01): built, not released (addon only; after 0.16.1). Left: round OP
+   (`docs/dev/checks/raids.md`).
+9c. **60 single dates, 12 weeks in the calendar** (admin, 2027-01-02): built, not released. Order: bot, website, then the pack after 0.16.1. Left: round DT60
+   (`raids.md`), SW-10 (`web.md`).
 10. **Raid channels and raid messages** (admin, 2026-12-28; bot only): live and switched on since 2026-12-30.
-   Left: deploy "one voice room for both nights", then rounds RC-3 to RC-13 (`docs/dev/checks/discord.md`).
+   `/raidping` and the note with commands are live since 2027-01-01. Left: deploy its private messages and the fix for a "no" after a "yes" (the post kept the yes), then rounds RC-3 to RC-18 (`docs/dev/checks/discord.md`).
 
 ## Known limits
 

@@ -58,13 +58,23 @@ s.same = true
 check(#row(cloth).who == 2 and #row(plate).who == 1 and #row(plate).who.held == 0, "my class only: two mages, and the warrior's reserve is not told")
 s.same, s.wear = false, true
 check(row(cloth) and not row(plate), "what a mage can wear")
-check(names() == tostring(cloth), "my own list too")
+-- a list has its own two filters (admin, 2027-01-01)
+check(#p.entries == 2, "my own list stays whole")
+s.listSlot = "chest"
+check(#p.entries == 2 and names():find(tostring(cloth)), "both are chests")
+s.listSlot = "neck"
+check(names() == "" and p.title:GetText() == "0 of 2 shown", "by slot: " .. p.title:GetText())
+s.listSlot, s.listRaid = "", raids[1].id
+check(names():find(tostring(cloth)) and p.title:GetText() == "2 of 2 shown, 0 of 2 reserved", "by raid: " .. p.title:GetText())
+s.listRaid = raids[#raids].id
+check(names() == "" and row(cloth), "another raid: the left side stays")
+s.listRaid = ""
 s.view, s.key = "one", "Bo-Realm"
 check(row(plate) and names() == plate .. "," .. cloth, "the warrior's list, for the warrior: the reserved one first")
 s.view, s.wear = "mine", false
 s.slot = "neck"
 p.Draw()
-check(#p.items > 0 and #p.entries == 0, "necklaces")
+check(#p.items > 0 and #p.entries == 2, "necklaces, and my list as it was")
 for _, r in ipairs(p.items) do check(not r.item or A.ItemDB.Facts(r.item).slot == "neck", "only those") end
 s.slot, s.raid = "", raids[1].id
 local last = raids[#raids]

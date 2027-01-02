@@ -101,6 +101,7 @@ channel. Lines an officer has received are deleted from your copy right away.
   runs no raid addon, tonight's loot, **Close the night** counts who came).
 - **Loot:** award and charge points, the raid's boss kills pay by themselves; the numbers (price, off-spec share,
   cap, floor) are the guild's and reach every officer.
+- **Settings > Officers:** every setting only officers can change, on one page.
 - GuildLedger is the in-game half of a guild logging system: officers who run it as a *collector* send the guild
   chat, every join, leave, kick and rank change, and the raid sign-ups to a permanent archive and to Discord. That
   part needs a small companion program and a personal upload link from your guild's admin; it is **not** part of

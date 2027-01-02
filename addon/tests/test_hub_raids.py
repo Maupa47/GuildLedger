@@ -154,3 +154,11 @@ def test_raids_and_roster_steps_through_the_real_functions():
     from test_hub_tour import _whole_hub_with
 
     assert _whole_hub_with("hub_raids_hooks.lua") == "ok"
+
+
+def test_raid_reports():
+    """Admin, 2027-01-02 (hub_raid_report.lua): a raid without an officer is reported by a Veteran or its lead; officers
+    set which rank may pass on what."""
+    from test_hub_tour import _whole_hub_with
+
+    assert _whole_hub_with("hub_raid_report.lua") == "ok"

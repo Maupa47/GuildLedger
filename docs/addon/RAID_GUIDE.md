@@ -27,7 +27,7 @@ Post this in Discord (the **Loot** part is about bidding, which starts on 6 Janu
 > • You start with 30 points (guests: 60). Each boss gives 10, each raid night 20. You can hold 90.
 > • Nobody goes below -30: you need at least 30 points to bid for main spec, and 10 for off spec.
 > • All your characters share your points. Raiding on an alt? Log in once on each character, type `/amazing myalts`, press **Link**, and tell an officer.
-> • Your points and all rules: `/amazing`, **Loot > Rules**. Who asked for an item and what they bid: **Loot > History**, click the item; or click it in **Loot > Items** and then a name under *Won by*.
+> • Your points and all rules: `/amazing`, **Loot > Rules**. Who asked for an item and what they bid: **Loot > History**, click the item; or click it in **Loot > Wishlists** and then a name under *Won by*.
 
 ## Raid lead and loot master
 
@@ -42,7 +42,7 @@ bosses pay points only when the leader is an officer, and only an officer's loot
 3. **Loot > Rules**, at the bottom: the guild's **Disenchanters** and **Bank characters** (one list for all officers).
    An item goes to the first of them who is in the raid; with no disenchanter in the raid nothing is given.
 4. **Raids > Raid night**: press **Start raid** (or **Invite**). Each click does one step: invite, make
-   a raid, invite the rest, arrange the groups. The lines below say who is missing.
+   a raid, invite the rest, arrange the groups. Below, each name stands once under its role: a green light is online, a tick is in your group, faint is offline.
 5. Set the game's loot method to **Master Looter**.
 6. **Raid lead window** (same page, or `/amazing lead`): a small window that stays where you drag it. It shows who lacks
    buffs, blessings, flask or elixirs and food; **Tell** posts one line in raid chat, with the names. Also there: marks
@@ -61,7 +61,8 @@ bosses pay points only when the leader is an officer, and only an officer's loot
 
 An item in your bags: Alt + click it to start its roll.
 
-**Guests who want to reserve** (from 6 January): make the raid on softres.it (WoW Forever, 2 soft-reserves, the raid's date in its settings) and send guests the link.
+**Guests who want to reserve** (from 6 January): a guest with the addon wishes and reserves in **Raids > Wishlists** or **Loot > Wishlists**, like members; the raid's addons hear it in the group.
+For guests without the addon: make the raid on softres.it (WoW Forever, 2 soft-reserves, the raid's date in its settings) and send guests the link.
 Its **User Protection** is on by itself: guests must then log in there; switch it off to let them reserve without an account. Before the
 raid the master looter copies the export for Gargul there and pastes it under **Raids > Raid night > Loot > Hand over > Import** (or `/amazing softres`, for a loot master who is no officer). Names it
 did not find in the raid get a list **This is ...** to pick from. Members keep reserving on their wishlist.
@@ -89,12 +90,13 @@ A raid week starts on Wednesday. Normally the next week is published on Friday e
 2. **Draft**: the same week, **Propose**. Change what you like: click a seat to take somebody out, pin them, let them play
    their other role, or pick who takes the seat under **Replace with**; **+ tank**, **+ healer**, **+ damage** put somebody in; the menu for the night.
    **Extend: add a second night ...** on a raid copies its group to another day; the list shows how many of them can come on each day.
-   **Add a raid ...** makes another group: pick it and the night, **Add**, then fill it. Raids are numbered by date: the first of the week is raid 1. Red lines name broken rules. Tick **keep this raid as it
+   **Add a raid ...** makes another group: pick it, the night and, if you like, the time (**at ...**), **Add**, then fill it. Each raid's time is a list on its card: pick an hour, or **When most can come**. A time you picked stays; so does the time of a raid that is published already. Raids are numbered by date: the first of the week is raid 1. Red lines name broken rules. Tick **keep this raid as it
    is** on a raid you like, then **Propose again**: that raid keeps its night and its members, the rest is planned anew.
 3. **Publish**. When you change a published week, the dialog first lists who is moved, no longer seated or newly
    seated; they see it on their Raid News card. Each raid appears in the calendar and in *This week* of the players seated in it; nobody else sees it. Officers see the whole plan in *This week*.
    A raid without an officer: its lead, and everybody with the guild rank just below the officers (Veteran), can be loot master: set them as
    master looter in the game, and the loot table opens for them. For anybody else, name a **Raid loot leader** under **Raid night**.
+   They see **Raid night** too, and after the raid their addon sends the officers who was there, the bosses and the drops, by itself. Which rank may pass on what: **Settings > Officers**.
 4. During the week: **This week** shows who can't make it. **Put in ...** lists the raiders who are free.
 
 Change a published week: **Draft > Change the published plan**, then **Publish** again.

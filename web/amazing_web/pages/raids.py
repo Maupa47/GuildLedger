@@ -7,10 +7,10 @@ import json
 
 from .. import alts, catalog, planner
 from ..core import GUEST, LEAD, OFFICER, VERIFIED, Ctx, loads, local, now, page
-from ..raidweek import DAYS, MAX_DATES, RAIDS, clean_rec, first_day, mkey, numbers, raids_of, seats_of, short, title, week_of
+from ..raidweek import DAYS, MAX_DATES, RAIDS, clean_rec, dates_of, first_day, mkey, numbers, raids_of, seats_of, short, title, week_of
 from .common import my_keys, signup_state, usual, week_view
 
-SIGNUP_WEEKS = 6      # the calendar of the sign-up, as in the hub
+SIGNUP_WEEKS = 12     # the calendar of the sign-up, as in the hub
 
 
 def _week(c: Ctx) -> int:
@@ -105,7 +105,7 @@ def signup(c: Ctx):
     first = first_day(week_of(), c.cfg.tz)
     dates = [(first + dt.timedelta(days=i)) for i in range(SIGNUP_WEEKS * 7)]
     return c.render("signup.html", title="Raid sign-up", su=su, rec=rec if live else {}, live=live, other=other, target=target, su_chars=chars,
-                    prios=[(p, alts.NAMES[p]) for p in (1, 2, 3, 0)], today=today, max_dates=MAX_DATES,
+                    prios=[(p, alts.NAMES[p]) for p in (1, 2, 3, 0)], today=today, max_dates=MAX_DATES, own=dates_of(rec) if live else {},
                     state=signup_state(c) if not other else None, days=DAYS, dates=dates, raid_names=RAIDS,
                     names=sorted(m["name"] for m in g.members if (m["level"] or 0) >= 58), start=usual(c))
 

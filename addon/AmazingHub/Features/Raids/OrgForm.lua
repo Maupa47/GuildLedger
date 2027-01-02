@@ -15,7 +15,7 @@ F.STEPS = { { "role", "Role" }, { "raids", "Raids" }, { "week", "My week" }, { "
 F.STATES = { "W", "C", "B", "N" }
 F.SHORT = { W = "Want", C = "Can", B = "Backup", N = "No" }
 F.HEX = { W = "59c75c", C = "fadb47", B = "f5851f", N = "e05a50" }
-F.WEEKS = 6
+F.WEEKS = 12   -- of the calendar (admin, 2027-01-02; 6 before)
 F.OPEN = "???????"   -- a first sign-up's week: no day answered yet
 
 local floor = math.floor
@@ -33,8 +33,7 @@ function F.Of(mine)
     if type(mine) == "table" and not mine.off then
         local f = {}
         for k, v in pairs(mine) do f[k] = v end
-        f.d = nil
-        for k, v in pairs(mine.d or {}) do f.d = f.d or {}; f.d[k] = v end
+        f.d, f.d2, f.d3 = Org.Dates(mine), nil, nil
         f.lead = mine.l and "yes" or mine.e and "res" or "no"
         return f
     end
@@ -164,6 +163,49 @@ end
 
 function F.HasRaid(f, bit) return floor((f.s or 0) / bit) % 2 == 1 end
 function F.ToggleRaid(f, bit) f.s = (f.s or 0) + (F.HasRaid(f, bit) and -bit or bit) end
+
+----------------------------------------------------------------------
+-- Parts of the pages
+----------------------------------------------------------------------
+-- Text laid out by hand: at(x, y, width) places it and returns its height.
+function F.Text(parent, str, size, r, g, b)
+    local fs = UI:CreateText(parent, str, size or 12, r or 1, g or 1, b or 1)
+    fs:SetJustifyH("LEFT")
+    if fs.SetWordWrap then fs:SetWordWrap(true) end
+    function fs.At(x, y, w)
+        fs:ClearAllPoints()
+        fs:SetPoint("TOPLEFT", x, -y)
+        fs:SetWidth(math.max(w, 40))
+        return math.ceil(fs:GetStringHeight() or size or 12)
+    end
+    return fs
+end
+
+-- A row of buttons that share the width: { key, label, wish }. row.At(x, y, width) returns its height.
+function F.Choices(parent, list, height, onClick)
+    local row = { buttons = {} }
+    for i, e in ipairs(list) do
+        local b = UI:CreateButton(parent, e[2], e[3], height)
+        b.wish = e[3]
+        b:SetScript("OnClick", function() onClick(e[1]) end)
+        row.buttons[i] = b
+        row[e[1]] = b
+    end
+    function row.At(x, y, w)
+        local want = -6
+        for _, b in ipairs(row.buttons) do want = want + b.wish + 6 end
+        local k = math.min(1, (w + 6) / (want + 6))
+        for _, b in ipairs(row.buttons) do
+            local bw = floor((b.wish + 6) * k) - 6
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", x, -y)
+            b:SetWidth(bw)
+            x = x + bw + 6
+        end
+        return height
+    end
+    return row
+end
 
 ----------------------------------------------------------------------
 -- The sign-up in words
