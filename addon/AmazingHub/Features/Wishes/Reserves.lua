@@ -91,16 +91,19 @@ function R.Set(item, on)
     return W.SaveReserves(list)
 end
 
--- Who reserved `item` (before the time `by`, when given): { { key, name, at }, ... } by name.
+-- Who reserved `item` (before the time `by`, when given), members and guests: { { key, name, at, guest }, ... } by name.
 function R.Who(item, by)
-    local book, roster, out = W.Book(), AmazingHub.Org.Roster(), {}
-    for key in pairs(book and book.lists or {}) do
-        local at = (roster[key] or key == W.MyKey()) and #W.ReservesOf(key) > 0 and R.Of(key)[item]
-        if at and (not by or at <= by) then out[#out + 1] = { key = key, name = key:match("^([^-]+)") or key, at = at } end
+    local out = {}
+    for key, p in pairs(W.People()) do
+        local at = #W.ReservesOf(key) > 0 and R.Of(key)[item]
+        if at and (not by or at <= by) then out[#out + 1] = { key = key, name = key:match("^([^-]+)") or key, at = at, guest = p.guest } end
     end
     table.sort(out, function(a, b) return a.name < b.name end)
     return out
 end
+
+-- Did the guest `name` reserve in the addon? Then that counts, not the softres.it sheet (Features/Loot/GuestReserves.lua).
+function R.GuestHas(name) return W.GuestReserved ~= nil and W.GuestReserved(AmazingHub:GetPlayerKey(name)) end
 
 -- What the roll and bid window says about an item (admin, 2026-12-31): whether I reserved it or wish for it, or nil.
 function R.Mark(item)

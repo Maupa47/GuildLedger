@@ -251,8 +251,6 @@ addon/AmazingHub/Features/Crafts/CraftOrdersPanel.lua W211 1
 addon/AmazingHub/Features/Crafts/CraftOrdersPanel.lua W212 8
 addon/AmazingHub/Features/Crafts/CraftOrdersPanel.lua W431 1
 addon/AmazingHub/Features/Crafts/CraftOrdersPanel.lua W432 13
-addon/AmazingHub/Features/Crafts/ItemCard.lua W212 2
-addon/AmazingHub/Features/Crafts/ItemCard.lua W432 5
 addon/AmazingHub/Features/Crafts/ProfSync.lua W212 2
 addon/AmazingHub/Features/Crafts/Professions.lua W212 4
 addon/AmazingHub/Features/Crafts/ProfessionsPanel.lua W113 FauxScrollFrame_GetOffset 1

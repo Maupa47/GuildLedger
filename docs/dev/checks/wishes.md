@@ -33,8 +33,8 @@ you is online, or skip them.
 | # | Do | Expect |
 |---|---|---|
 | WR-1 | **Raids > Wishlists**, type a part of an item's name that drops in another raid than the one chosen | The item is found; the line above it names the raid and the boss |
-| WR-2 | Empty the search, choose **All raids**, then a slot in the list beside the search, for example **Trinkets** | Only trinkets, left and on your own list |
-| WR-3 | **All slots** again, press **Can wear** | Only what your class can wear or use, left and right. Tell us any item that is wrongly there or missing |
+| WR-2 | Empty the search, choose **All raids**, then a slot in the list beside the search, for example **Trinkets** | Only trinkets on the left |
+| WR-3 | **All slots** again, press **Can wear** | Only what your class can wear or use, on the left. Tell us any item that is wrongly there or missing |
 | WR-4 | Press **My class** | Only items somebody of your class wishes for; the numbers count that class only |
 | WR-5 | Click **Raiders**, then a player of another class | Both buttons are now for that player's class (the line beside them names it), the second says **Same class** |
 | WR-6 | Switch both off. Look at an item B reserved, point at it | "1 reserved" beside it; the tooltip says "Reserved by: B"; pointing at the number shows the names too |
@@ -44,6 +44,30 @@ you is online, or skip them.
 | WR-10 | In a raid the loot master starts an item that is on your list, then one you reserved | The window says **On your wishlist**, then **You reserved this item** |
 | WR-11 | Website, **Loot > Wishlists**: the filters on top, for your list and for another raider's | The same as in the game; "reserved" with the names when you point at it |
 | WR-12 | BugSack | No new Lua error |
+
+Result: (pending)
+
+## WG: the Loot tab and guests (2026-12-31)
+
+A is in the guild (officer, master looter), G is a character outside the guild with the pack, on this version. WG-7 to WG-9 before 6 January: A needs the developer
+addon and `/run AmazingHub.LootPack.TEST = true` (never in a real raid).
+
+| # | Do | Expect |
+|---|---|---|
+| WG-1 | A: `/amazing` > **Loot** | The last page is **Wishlists**; **Items** is gone |
+| WG-2 | A: press **Wish** there, then open **Raids > Wishlists** | The same page with the same list |
+| WG-3 | A: type "wishlist" and then an item from a dungeon in the hub's search | The page is found; the item still opens its card |
+| WG-4 | G: `/amazing` | **Raids** and **Loot**, both with **Wishlists**; only G's own list, no "Raiders", no numbers of others |
+| WG-5 | G: wish for three items of one raid, **Reserve** two of them, then the third | Two say **Reserved**; the third: "2 of 2 reserved in ..." |
+| WG-6 | A invites G. Wait half a minute. A: **Wishlists > Raiders** | "G (guest)" with 3 wishes, two reserved; the item's tooltip says "Reserved by: G (guest)" |
+| WG-7 | A makes it a raid, waits, starts an item G reserved (reserved before the raid started). G presses a button | As for members: G rolls, "Reserved by G", nobody else's answer counts |
+| WG-8 | A: **Award** to G. G looks at the wishlist | The item is still a wish, **Reserve** is free again |
+| WG-9 | A: **Hand over**, import a softres.it sheet with G on it | G's row says "reserved in the addon: that counts instead" |
+| WG-10 | G in the group: remove a wish; A looks again half a minute later | One less |
+| WG-11 | G: `/reload` | The list is still there |
+| WG-12 | A: on **My wishlist** choose a raid, then a slot in the two lists above it; then open another raider's list | Only those wishes; the line under them says how many of how many, and how many reserved in that raid. The left side does not change |
+| WG-13 | A signed-up character, two days after the last save (or `/run AmazingHub.Org.Mine().ok = GetServerTime() - 3 * 86400`, then wait a minute outside a fight) | The window "Can you still raid on these days?" has a line about your wishlist and **Adjust my wishlist**, which opens it |
+| WG-14 | BugSack on both | No new Lua error |
 
 Result: (pending)
 

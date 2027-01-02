@@ -15,12 +15,7 @@ I.names = data.names or {}   -- items with a source that are not in the catalogu
 I.quality = data.quality or {}   -- how good those are
 I.greens = data.greens or {}     -- green ones that are still a boss's own drop
 
-I.OTHER = "Other drops"
-I.UNSEEN = "Source not seen yet"
-I.UNSEEN_MAX = 200     -- rows of that group at once; the filters narrow it
-
 local Compat = AmazingHub.Compat
-local function lower(s) return type(s) == "string" and s:lower() or "" end
 
 ----------------------------------------------------------------------
 -- Sources
@@ -211,89 +206,6 @@ end
 
 function I.KnownText(n)
     return n == 0 and "Nobody in the guild knows this." or "Known by " .. n .. (n == 1 and " member." or " members.")
-end
-
-----------------------------------------------------------------------
--- The browser: rows { head, level } and { item, facts }. slot "" = all.
-----------------------------------------------------------------------
-local function wanted(f, query, slot)
-    if slot ~= "" and f.slot ~= slot then return false end
-    local S = AmazingHub.PackSearch
-    if query == "" then return true end
-    if S and S.Match then return S.Match((f.name or "") .. " " .. (f.kind or ""), query) end
-    return lower(f.name):find(lower(query), 1, true) ~= nil
-end
-
-local function byName(a, b)
-    if a.facts.name ~= b.facts.name then return tostring(a.facts.name) < tostring(b.facts.name) end
-    return a.item < b.item
-end
-
-function I.Slots()
-    local W, seen, out = AmazingHub.Wishlist, {}, {}
-    for _, e in pairs(W and W.catalog or {}) do
-        if e.slot and e.slot ~= "" and not seen[e.slot] then
-            seen[e.slot] = true
-            out[#out + 1] = e.slot
-        end
-    end
-    table.sort(out)
-    return out
-end
-
--- Could the item come from a raid or dungeon nobody saw yet? The files do not say; a rare or better item that binds on
--- pickup and is not crafted may.
-function I.MayDrop(id, e)
-    if (e.quality or 0) < 3 or e.bind ~= 1 then return false end
-    return I.Crafted(id) == nil
-end
-
-function I.Rows(query, slot)
-    query, slot = query or "", slot or ""
-    local tree, seen = {}, {}
-    for _, id in ipairs(I.Known()) do
-        local f = I.Facts(id)
-        for _, s in ipairs(I.Sources(id)) do
-            seen[id] = true
-            if wanted(f, query, slot) then
-                local inst = tree[s.inst] or { name = s.instName, bosses = {} }
-                tree[s.inst] = inst
-                local boss = inst.bosses[s.enc] or { name = s.enc == 0 and I.OTHER or s.bossName, items = {},
-                    order = s.enc == 0 and 999 or I.bosses[s.enc] and I.bosses[s.enc][3] or 99 }
-                inst.bosses[s.enc] = boss
-                boss.items[#boss.items + 1] = { item = id, facts = f }
-            end
-        end
-    end
-    local out, insts = {}, {}
-    for _, inst in pairs(tree) do insts[#insts + 1] = inst end
-    table.sort(insts, function(a, b) return a.name < b.name end)
-    for _, inst in ipairs(insts) do
-        out[#out + 1] = { head = inst.name, level = 1 }
-        local bosses = {}
-        for _, b in pairs(inst.bosses) do bosses[#bosses + 1] = b end
-        table.sort(bosses, function(a, b)
-            if a.order ~= b.order then return a.order < b.order end
-            return a.name < b.name
-        end)
-        for _, b in ipairs(bosses) do
-            out[#out + 1] = { head = b.name, level = 2 }
-            table.sort(b.items, byName)
-            for _, r in ipairs(b.items) do out[#out + 1] = r end
-        end
-    end
-    local rest, W = {}, AmazingHub.Wishlist
-    for id, e in pairs(W and W.catalog or {}) do
-        if not seen[id] and wanted(e, query, slot) and I.MayDrop(id, e) then rest[#rest + 1] = { item = id, facts = e } end
-    end
-    if #rest > 0 then
-        table.sort(rest, byName)
-        local text = I.UNSEEN .. " (" .. #rest .. ")"
-        if #rest > I.UNSEEN_MAX then text = text .. ": the first " .. I.UNSEEN_MAX .. ", type to find others" end
-        out[#out + 1] = { head = text, level = 1 }
-        for i = 1, math.min(#rest, I.UNSEEN_MAX) do out[#out + 1] = rest[i] end
-    end
-    return out
 end
 
 return I

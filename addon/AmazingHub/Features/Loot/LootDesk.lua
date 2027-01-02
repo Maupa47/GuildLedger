@@ -12,7 +12,7 @@ LD.W, LD.H, LD.EVERY = 500, 440, 5
 local ROW = 24
 local WHITE, RED, GREEN = { r = 1, g = 1, b = 1 }, { r = 1, g = 0.35, b = 0.3 }, { r = 0.4, g = 0.9, b = 0.4 }
 local WHO = { away = "not in your raid", unclear = "more than one in your raid has this first name",
-    member = "in the guild: the wishlist counts instead" }
+    member = "in the guild: the wishlist counts instead", own = "reserved in the addon: that counts instead" }
 
 local function itemName(id)
     local name, _, q = AmazingHub.Compat.GetItemInfo(id)

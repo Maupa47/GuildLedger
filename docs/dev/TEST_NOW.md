@@ -105,7 +105,7 @@ table. **Cancel** the roll, then **Award** the same number of points back.
 **C1. Fight errors (RE-8b).** In a fight, point at your buffs, your spells and the enemy. Expect: no Lua error.
 - Result: ok (admin, 2026-12-24)
 
-**C2. Drops (RE-8d).** Kill a boss, loot something green or better. Expect: after a minute it is in Loot > Items under
+**C2. Drops (RE-8d).** Kill a boss, loot something green or better. Expect: after a minute it is in Loot > Items (since 2026-12-31: Loot > Wishlists, raid items only) under
 that boss, for you and for the helper.
 - Result: ok (admin, 2026-12-24)
 

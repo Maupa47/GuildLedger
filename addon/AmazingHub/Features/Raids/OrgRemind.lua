@@ -3,7 +3,7 @@
 -- 2026-12-26). Every two days (`remindDays`, an officers' setting) after a signed-up player last saved or confirmed,
 --   a small window shows the next raid week that is not published yet, as their sign-up has it. A day can be changed
 --   right there. In game only, for guild characters at the seat level; never in a fight, in an instance, during the
---   tour or over the raid news card; Settings > Chat switches it off with that card. Nothing goes into chat.
+--   tour or over the raid news card. Under it a line about the own wishlist and a button to it (admin, 2027-01-01); Settings > Chat switches it off with that card. Nothing goes into chat.
 -- RaidNews.lua's timer asks. Loads after it.
 ----------------------------------------------------------------------
 local UI, C = AmazingHub.UI, AmazingHub.Colors or {}
@@ -13,6 +13,7 @@ AmazingHub.OrgRemind = Remind
 
 Remind.LATER = 12 * 3600   -- "Later" is quiet for this long
 local W, PAD, DAY_W, GAP = 588, 14, 75, 6
+local HEIGHT, WISH_H = 196, 38     -- of the window, and what the wishlist adds
 
 local function away()
     if News.Busy() then return true end
@@ -42,7 +43,7 @@ end
 
 local card
 local function build()
-    local f = News.Popup("AmazingHubRaidRemind", W, 196)
+    local f = News.Popup("AmazingHubRaidRemind", W, HEIGHT)
     f:SetPoint("TOP", 0, -140)
     local gold = C.gold or { r = 1, g = 0.82, b = 0 }
     local soft = C.label or { r = 0.7, g = 0.7, b = 0.7 }
@@ -86,6 +87,13 @@ local function build()
     f.open = UI:CreateButton(f, "Open my sign-up", 150, 26)
     f.open:SetPoint("LEFT", f.yes, "RIGHT", 8, 0)
     f.open:SetScript("OnClick", function() later(); News.Open("mine") end)
+    f.wishes = UI:CreateButton(f, "Adjust my wishlist", 150, 26)
+    f.wishes:SetPoint("BOTTOMRIGHT", -PAD, PAD + 26 + 12)
+    f.wishes:SetScript("OnClick", function() later(); UI:OpenWindow("raids", "wishes") end)
+    f.wish = UI:CreateText(f, "", 12)
+    f.wish:SetPoint("LEFT", f, "BOTTOMLEFT", PAD, PAD + 26 + 12 + 13)
+    f.wish:SetPoint("RIGHT", f.wishes, "LEFT", -10, 0)
+    f.wish:SetJustifyH("LEFT")
     f.later = UI:CreateButton(f, "Later", 90, 26)
     f.later:SetPoint("BOTTOMRIGHT", -PAD, PAD)
     f.later:SetScript("OnClick", later)
@@ -100,6 +108,17 @@ function Remind.Keep()
     if card then card.dirty = nil end
 end
 
+-- The line about the own wishlist, or nil while no raid's items are known.
+function Remind.WishText()
+    local Wishes, R = AmazingHub.Wishes, AmazingHub.Reserves
+    if not (Wishes and Wishes.Raids and R and R.Of) or #Wishes.Raids() == 0 then return nil end
+    local n, held = #Wishes.Mine(), 0
+    if n == 0 then return "Your wishlist is empty. Which items do you want from the raids?" end
+    for _ in pairs(R.Of(Wishes.MyKey())) do held = held + 1 end
+    return string.format("Your wishlist: %d %s%s. Anything to change?", n, n == 1 and "item" or "items",
+        R.Enabled() and ", " .. held .. " reserved" or "")
+end
+
 function Remind.Refresh()
     local first = select(2, Org.WeekKeys(card.week))
     for i, b in ipairs(card.days) do
@@ -108,6 +127,10 @@ function Remind.Refresh()
         b:Show4(F.DayText(days), Org.StateOn(card.form, i, b.dateKey), card.form.d and card.form.d[b.dateKey] ~= nil, false)
     end
     card.line:SetText(card.note or (Org.MyKey():match("^([^-]+)") or "") .. ": " .. F.Words(card.form, "raids") .. ".")
+    local wish = Remind.WishText()
+    card.wish:SetText(wish or "")
+    card.wishes:SetShown(wish ~= nil)
+    card:SetHeight(HEIGHT + (wish and WISH_H or 0))
     card.yes.label:SetText(card.dirty and "Save" or "Yes, still right")
 end
 
