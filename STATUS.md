@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-31. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
+Last updated: 2027-01-02. Keep this file current and short (at most about 60 lines). Overview: [README.md](README.md).
 Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OPEN.md). Finished work:
 [docs/dev/archive/DONE-2026.md](docs/dev/archive/DONE-2026.md).
 
@@ -12,8 +12,8 @@ Everything not tested, not measured or not built: [docs/dev/OPEN.md](docs/dev/OP
 | Players | CurseForge "Amazing Forever Guild Pack" | 0.16.0 (seen there 2026-12-31, uploaded 2026-12-30) |
 | Code | `main` on GitHub `Maupa47/GuildLedger` (public); CI runs every test on push | 0.16.0; tag `pre-cleanup` marks 0.9.6 |
 | **Part 2: collection system** | | |
-| Bot | the VPS (`<server>` = `[deploy] ssh` in `bot\config.toml`), systemd `guildledger-bot` | 0.16.0 (`main` e2e9d19, deployed 2026-12-30) |
-| Companion release | GitHub release (officers' companions update from it) | `v0.16.0` (2026-12-30) |
+| Bot | the VPS (`<server>` = `[deploy] ssh` in `bot\config.toml`), systemd `guildledger-bot` | 0.16.1 (`main` 31ff413, deployed 2027-01-02, with the website) |
+| Companion release | GitHub release (officers' companions update from it) | `v0.16.1` (2027-01-01) |
 | Collectors | the admin; two officers to add | officers: the button in companion-setup (`/collector panel`) |
 | Backups | VPS, daily 04:30, 14 days | restore check passed 2026-11-12 |
 | Monitoring | `#gl-ops` | **off**: `[ops] webhook` empty (docs/collection/ADMIN.md section 5) |
@@ -26,6 +26,8 @@ Discord is only as current as the last `/reload` or logout of any collector (WoW
 bot then holds chat 60 s before posting.
 
 ## Next steps (in order)
+
+0-. **0.17.0 is prepared, not released** (everything since 0.16.0; replaces 0.16.1, which was never uploaded; "after 0.16.1" below means 0.17.0; changelog in `docs/addon/CURSEFORGE.md`): merge only once it is on CurseForge. Bot, website and companion for it are live.
 
 0. **0.16.0 is released** (2026-12-30: bot, website, companion, then the pack on CurseForge). The admin tested "the most important
    things"; everything "built, not released" below up to PR 72 is in it, its rounds stay open. Around 6 January: the website's loot guide.

@@ -41,10 +41,9 @@ The pack contains two addons. Each works on its own; together they show each oth
   nights that suit you. Officers plan the week (the addon proposes it, they adjust it) and publish it to the guild
   calendar. You see your raids under *This week* and answer **I'll be there** or **Can't make it**; the raid lead
   puts a backup in. Raid leads invite everyone with one click per step.
-- **Loot** — one set of loot rules for the whole guild: points with a fixed price, main spec before off spec,
-  then the higher roll. Prices show on the roll buttons; your points and everybody's rolls show on every roll. All
-  your characters share your points. *Items* shows what your guild saw each boss drop, *History* what dropped in
-  your raids.
+- **Loot** — one set of loot rules for the whole guild: reserve two items a raid on your wishlist, bid with
+  your points for the rest, main spec before off spec. Officers choose the rules. All your characters share your
+  points. *Wishlists* shows who wishes for what, *History* what dropped in your raids.
 - **Roster** — every member with rank, class, level, item level, last seen and professions; the columns are yours
   to choose.
 - **Crafts** — who in the guild can craft what, with materials and what teaches the recipe. Send a craft order to
@@ -140,6 +139,64 @@ three times a session.
 
 Made by **Maupa**. Amazing Hub is based on the MIT-licensed guild addon *GuildOS* — thank you!
 Licence: MIT (see `LICENSE.txt` and `AmazingHub/THIRD_PARTY.md`).
+```
+
+## Changelog for 0.17.0
+
+0.16.1 was prepared and never uploaded; its changes are in here.
+
+```
+FROM 6 JANUARY: RESERVES AND BIDDING
+Both start by themselves on 6 January. Everybody should have this version by then. Officers and everybody who hands
+out loot must have it.
+- Reserve two items a raid on your wishlist, before the raid starts. If somebody who reserved an item goes for it,
+  only those who reserved it can roll for it.
+- Nobody reserved it: you bid with your points, and the highest bid wins.
+
+LOOT WITHOUT AN OFFICER
+- Members of the rank just below the officers (Veterans) can be loot master in every raid. Nobody has to name them.
+- The lead of a published raid can hand out the loot too, from 2 hours before its start.
+- Set them as master looter in the game as usual: the loot table opens by itself.
+- After a raid without an officer, the addon of a Veteran or of the raid's lead tells the officers who was there, which
+  bosses died and what dropped. Officers choose who may report what: Settings > Officers.
+
+HANDING OUT LOOT
+- The "Hand over" list shows who won what and how long it can still be traded. It stays after a /reload.
+- Item tooltips show "Reserved by" and "Wished for by".
+- Guests without the addon can reserve on softres.it: the loot master pastes the sheet's Gargul or CSV export
+  (/amazing softres).
+
+WISHLISTS
+- Loot > Wishlists takes the place of Loot > Items. It is the same page as Raids > Wishlists.
+- A wishlist holds 60 items. The search covers all raids. Filter by slot, by what your class can wear, and by what
+  others of your class wish for.
+- See how many players reserved an item, and who. The roll and bid window tells you when an item is on your wishlist
+  or reserved by you.
+- Guests from other guilds who have the addon get a wishlist too, and can reserve on it.
+- Missing wishlists arrive by themselves. "Up" and "Main/Off" are gone.
+
+THREE NEW LOOKS TO TRY
+- Settings > Interface > Interface style: Bronze, War table and Open book. They are unfinished and still have bugs: we
+  want to know what you like, what you don't, and your own ideas. Classic and Modern stay as they are.
+
+RAID SIGN-UP
+- "All on one page" shows every question of My sign-up at once, if you like that better than the steps.
+- The calendar shows the next 12 weeks, and you can set 60 single dates instead of 20.
+- The reminder every two days also leads to your wishlist.
+
+LEADING A RAID
+- /amazing lead opens a small second window for whoever leads the raid. It stays where you drag it.
+- It shows who lacks class buffs, blessings, flask or elixirs, and food. "Tell" posts the names in raid chat, only when
+  you click. In a fight the game does not let it read buffs.
+- Buttons for target marks, ready check, countdown, invites, assistants and the loot table.
+- Raid night lists everybody by role: tanks, healers, damage. Veterans see this page too.
+
+ALSO NEW
+- Crafts: recipes start sorted by skill. Click SKILL to turn the order.
+- Two new lessons under Help: find anything with the search, and have something crafted. The Help button is always red.
+- Officers: one page with all officer settings (Settings > Officers), and a start time of its own for every raid in
+  the draft.
+- The Roster's right-click menu no longer offers Promote, Demote and Set Rank: the game lets no addon change a rank.
 ```
 
 ## Changelog for 0.16.0
