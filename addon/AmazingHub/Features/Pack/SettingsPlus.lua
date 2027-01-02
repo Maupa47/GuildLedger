@@ -11,7 +11,7 @@
 --                   GuildLedger's map switches and the look of the dots (through GuildLedgerAPI)
 --   Profile page    "Collector (officers)": the officer's role switch (/gl collector on|off)
 -- Fold-out: on a page with two sections or more every heading becomes "+"/"-"; a click opens or closes its
--- section. The first section of a page starts open, the others closed; what the player chose is remembered
+-- section. The first section of a page starts open (not on a page that set F.allClosed), the others closed; what the player chose is remembered
 -- (settings.openSections, by title). Rows of a closed section are hidden through the rows' own `shown`, so
 -- upstream's Layout moves everything below up.
 --
@@ -80,9 +80,14 @@ end
 -- so far its section headings and switches. Plus.Reveal opens one: the page, its section, scrolled to it,
 -- and the line blinks.
 ----------------------------------------------------------------------
-local PAGE_ORDER = { "profile", "interface", "chat", "modules", "rules", "data" }
+local PAGE_ORDER = { "profile", "interface", "chat", "modules", "rules", "data", "officers" }
+-- The pages this player can open: Officers (OfficerSettings.lua) only for officers.
+local function pages()
+    if AmazingHub.OfficerSettings and AmazingHub:IsOfficer() then return PAGE_ORDER end
+    return { unpack(PAGE_ORDER, 1, #PAGE_ORDER - 1) }
+end
 local PAGE_LABEL = { profile = "Profile", interface = "Interface", chat = "Chat", modules = "Modules",
-    rules = "Rules", data = "Data" }
+    rules = "Rules", data = "Data", officers = "Officers" }
 local index = {}   -- [page] = { entries }
 local function T(k) local L = AmazingHub.L; return L and L[k] or k end
 
@@ -123,16 +128,18 @@ Plus.STATIC = {
 
 -- Every page indexed, once a session (0.9.0): a page never opened is built into a hidden frame, so the search
 -- finds all its switches; Reveal then opens the real page at that section.
-local indexedAll = false
+local tried = {}   -- by page: a rank that comes later still gets the officers' page
 function Plus.IndexAll()
-    if indexedAll then return end
-    indexedAll = true
     if not (AmazingHub.RefreshSettingsPanel and type(CreateFrame) == "function" and AmazingHub.db) then return end
-    local host = CreateFrame("Frame", nil, UIParent)
-    host:SetSize(600, 400)
-    host:Hide()
-    for _, page in ipairs(PAGE_ORDER) do
-        if not index[page] then
+    local host
+    for _, page in ipairs(pages()) do
+        if not index[page] and not tried[page] then
+            tried[page] = true
+            if not host then
+                host = CreateFrame("Frame", nil, UIParent)
+                host:SetSize(600, 400)
+                host:Hide()
+            end
             local content = CreateFrame("Frame", nil, host)
             content:SetSize(560, 400)
             Plus.hidden = true
@@ -144,15 +151,17 @@ function Plus.IndexAll()
 end
 
 function Plus.Index()
-    local out = {}
-    for _, page in ipairs(PAGE_ORDER) do
+    local out, seen = {}, {}
+    for _, page in ipairs(pages()) do
         out[#out + 1] = { page = page, pageLabel = T("Settings"), label = T(PAGE_LABEL[page]) }
         local built, have = index[page] or {}, {}
         for _, e in ipairs(built) do
-            out[#out + 1] = e
-            have[e.label] = true
+            -- the officers' page repeats settings of other pages: found once
+            if page ~= "officers" or not seen[e.label] then out[#out + 1] = e end
+            have[e.label], seen[e.label] = true, true
         end
-        for _, s in ipairs(Plus.STATIC[page] or {}) do
+        local fixed = page == "officers" and AmazingHub.OfficerSettings.Lines() or Plus.STATIC[page] or {}
+        for _, s in ipairs(fixed) do
             if not have[s.label] then
                 out[#out + 1] = { page = page, pageLabel = pageLabel(page), label = s.label, section = s.section }
             end
@@ -191,7 +200,7 @@ function Plus.Fold(F)
     if type(heads) ~= "table" or #heads < 2 then return end
     local open = openSections()
     for i, h in ipairs(heads) do
-        if open[h.title] == nil then open[h.title] = i == 1 end
+        if open[h.title] == nil then open[h.title] = i == 1 and not F.allClosed end
         local isOpen = function() return open[h.title] == true end
         local last = heads[i + 1] and (heads[i + 1].first - 1) or #F.rows
         for r = h.row + 1, last do

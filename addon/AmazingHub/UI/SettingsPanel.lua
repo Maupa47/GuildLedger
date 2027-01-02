@@ -16,10 +16,18 @@ local SUBS = {
     { key = "chat",      label = L["Chat and alerts"] },
     { key = "modules",   label = L["Modules"] },
     { key = "rules",     label = L["Guild rules"] },
+    { key = "officers",  label = L["Officers"] },   -- Amazing Hub: officers only (Features/Pack/OfficerSettings.lua)
     { key = "data",      label = L["Data and support"] },
 }
 -- The categories before #367, so an old deep link or command still lands on the right page.
 local OLD_KEYS = { general = "profile", raid = "rules", officer = "rules", about = "data" }
+-- Amazing Hub: every officer setting on one page, for officers only; anybody else lands on the guild's rules.
+local function officersPage() return AmazingHub.OfficerSettings ~= nil and AmazingHub:IsOfficer() and true or false end
+local function pageOf(key)
+    key = OLD_KEYS[key] or key
+    if key == "officers" and not officersPage() then return "rules" end
+    return key
+end
 
 local MAX_W       = 640   -- one column of settings reads best at this width
 local TWO_COL_W   = 830   -- the module lists split in two from here (a 900px window: 900 - 2x12 - 24 - 20)
@@ -144,7 +152,7 @@ end
 function Form:Section(title, shown)
     local first = #self.rows + 1
     if #self.rows > 0 then
-        self:Row(UI:CreateSeparator(self.content), { gap = 20, wide = true, h = 1, shown = shown })
+        self:Row(UI:CreateSeparator(self.content), { gap = self.tight and 8 or 20, wide = true, h = 1, shown = shown })
     end
     local fs = self.content:CreateFontString(nil, "OVERLAY")
     AmazingHub:ApplyFont(fs, nil, "sectionTitle")
@@ -152,7 +160,7 @@ function Form:Section(title, shown)
     fs:SetTextColor(C.text.r, C.text.g, C.text.b)
     fs:SetJustifyH("LEFT")
     fs:SetText(title)
-    self:Row(fs, { gap = 12, wide = true, shown = shown })
+    self:Row(fs, { gap = self.tight and 7 or 12, wide = true, shown = shown })
     self.__amzHeads = self.__amzHeads or {}
     self.__amzHeads[#self.__amzHeads + 1] = { title = title, first = first, row = #self.rows, fs = fs }
     return fs
@@ -702,11 +710,9 @@ PAGES.modules = function(F)
     end
 end
 
--- Officers change these for the whole guild; members read what applies.
-PAGES.rules = function(F, isOfficer)
+-- Officers change these for the whole guild; members read what applies. Settings > Officers shows them too.
+local function ruleSections(F, isOfficer)
     local S = AmazingHub.db.settings
-    F:Note(isOfficer and L["These apply to the whole guild: a change goes to every member running Amazing Hub."]
-        or L["Only officers change these. This is what applies in your guild now."], { gap = 0 })
 
     local numRanks = GuildControlGetNumRanks and GuildControlGetNumRanks() or 0
     local function rankName(idx)   -- 0-based, as AmazingHub stores ranks
@@ -923,6 +929,14 @@ PAGES.rules = function(F, isOfficer)
     end
 end
 
+PAGES.rules = function(F, isOfficer)
+    F:Note(isOfficer and L["These apply to the whole guild: a change goes to every member running Amazing Hub."]
+        or L["Only officers change these. This is what applies in your guild now."], { gap = 0 })
+    ruleSections(F, isOfficer)
+end
+
+PAGES.officers = function(F) AmazingHub.OfficerSettings.Build(F, ruleSections) end
+
 PAGES.data = function(F, isOfficer)
     F:Section(L["Your data"])
     F:Buttons({
@@ -1079,7 +1093,7 @@ end
 ----------------------------------------------------------------------
 local function shapeOf(key, isOfficer)
     local parts = { key, isOfficer and "officer" or "member" }
-    if key == "rules" and GuildControlGetNumRanks then
+    if (key == "rules" or key == "officers") and GuildControlGetNumRanks then
         for i = 1, GuildControlGetNumRanks() or 0 do   -- a rank renamed is a new shape too
             parts[#parts + 1] = tostring(GuildControlGetRankName and GuildControlGetRankName(i) or i)
         end
@@ -1092,7 +1106,7 @@ local function shapeOf(key, isOfficer)
 end
 
 function AmazingHub:RefreshSettingsPanel(content, key)
-    key = OLD_KEYS[key] or key
+    key = pageOf(key)
     if not PAGES[key] then key = "profile" end
     boot = boot or { font = AmazingHubDB and AmazingHubDB.font == "game", modules = {} }
     local isOfficer = AmazingHub:IsOfficer()
@@ -1153,7 +1167,7 @@ function AmazingHub:CreateSettingsPanel(parent, _mainFrame)
     end
 
     local function selectSub(key)
-        key = OLD_KEYS[key] or key
+        key = pageOf(key)
         if not parent.subPanels[key] then key = "profile" end
         parent.activeSub = key
         for k, info in pairs(parent.subPanels) do info.scroll:SetShown(k == key) end
@@ -1168,10 +1182,16 @@ function AmazingHub:CreateSettingsPanel(parent, _mainFrame)
     -- Amazing Hub: measured at every layout and one frame after every show, not once while it is built: the first
     -- time a font is used the game may still answer with another font's width, and the tabs came out too narrow.
     local function flowTabs()
+        local list = {}
         for _, t in ipairs(tabList) do
-            t:SetWidth(math.max(TAB_MIN, math.ceil(t.label:GetStringWidth()) + TAB_PAD))
+            local on = t ~= tabs.officers or officersPage()
+            t:SetShown(on)
+            if on then
+                t:SetWidth(math.max(TAB_MIN, math.ceil(t.label:GetStringWidth()) + TAB_PAD))
+                list[#list + 1] = t
+            end
         end
-        UI:FlowBar(bar, tabList, { gap = 4, rowGap = 4, rowH = TAB_H })
+        UI:FlowBar(bar, list, { gap = 4, rowGap = 4, rowH = TAB_H })
     end
 
     for _, s in ipairs(SUBS) do

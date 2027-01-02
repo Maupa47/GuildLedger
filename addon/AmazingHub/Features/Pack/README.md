@@ -4,8 +4,15 @@ What makes the hub the guild's pack: hidden tabs, the pack's own settings sectio
 windows that come to the front and reopen whole, shift-click links everywhere, whispers without the game's chat box,
 and sorting a table by its column heading.
 
-**Files, in load order**: ours `PackMigrate.lua`, `PackTweaks.lua`, `TableSort.lua`, `SettingsPlus.lua`, `Windows.lua`,
+**Files, in load order**: ours `PackMigrate.lua`, `PackTweaks.lua`, `TableSort.lua`, `SettingsPlus.lua`, `OfficerSettings.lua`, `Windows.lua`,
 `Links.lua`, `WhisperBox.lua`.
+
+**Settings > Officers** (`OfficerSettings.lua`; admin, 2027-01-01): every setting only officers can change, on one page,
+officers only. It stores nothing: it calls the setters of Loot, Raids > Planning, Guild rules, Discipline and Notes and
+marks, and draws Loot's forms with Loot's own functions (`AmazingHub.DrawPointsSettings`, `LootScreens.DrawRules`,
+`DrawNames`, `DrawItems`). The planning's numbers come from `AmazingHub.OrgSettings` (`OrgPlanning.lua`). **A new officer
+setting gets a line here too**; `hub_officer_settings.lua` fails when a raid or loot number is missing. A Save sends only
+the numbers that were typed, over what is in force.
 
 **Saved data** (in `AmazingHubDB`, per guild unless said): `chatTweaks` (with Roster); account-wide
 `AmazingHubDB._packRealmMerged`. Settings: `packChatDefaults` (4 since 2026-12-15: the
@@ -28,4 +35,4 @@ switches, lays out the fold-out click areas, and calls `SettingsPlus.Extend` on 
 
 **Checks**: Passed:
 `docs/dev/archive/checks-done-2026.md`: 0.9.2 fixes (P10: the whisper box, 2026-12-24), Hub round H, cleanup C4b step 3 (CP1 to CP13). `SMOKE_TEST.md` step 16. Tests:
-`addon/tests/test_hub_pack.py` (with `hub_pack_hooks.lua`: the whole hub in TOC order, `hub_settings.lua`).
+`addon/tests/test_hub_pack.py` (with `hub_pack_hooks.lua`: the whole hub in TOC order, `hub_settings.lua`, `hub_officer_settings.lua`). Open: round OP (`docs/dev/checks/settings.md`).

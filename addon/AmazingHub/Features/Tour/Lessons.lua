@@ -373,7 +373,7 @@ Lessons.PAGES = {
     ledger = { "Connects the game with our Discord.", "Type your code from Discord here, once.",
         "Everything else runs by itself.", entry = "discord" },
     settings = { "Make the hub yours.", "Interface: look, size and widgets.", "The search at the top finds settings too.",
-        "Officers set the guild rules here too." },
+        "Officers: all your settings are on the page Officers." },
 }
 
 return Lessons
