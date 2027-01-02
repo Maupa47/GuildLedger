@@ -273,6 +273,7 @@ end
 
 local function pick(r)
     if not r then return end
+    S.picked = (S.picked or 0) + 1   -- the search lesson waits for it (Features/Tour/Lessons.lua)
     hide()
     if box then box:ClearFocus() end
     if IsShiftKeyDown and IsShiftKeyDown() and (r.item or r.spell) then

@@ -239,7 +239,7 @@ function Start.PaintTabs()
     local w = AmazingHub.RosterFrame
     if not (w and w.tabs) then return end
     local marked = {}
-    for i, e in ipairs(Start.Pending()) do if i <= Start.SHOW then marked[e.tab] = true end end
+    for i, e in ipairs(Start.Pending()) do if i <= Start.SHOW and e.tab then marked[e.tab] = true end end
     for _, tab in ipairs(w.tabs) do
         local on = marked[tab.key] or false
         if on and not tab.startMark then
