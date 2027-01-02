@@ -22,7 +22,7 @@ Rep.KINDS = {
     { "who", "Who was in the raid, and when" },
     { "boss", "Boss kills and wipes" },
     { "drop", "Everything that dropped" },
-    { "ans", "Seat answers given while no officer was online" },
+    { "ans", "Seat answers no officer was online for" },
 }
 Rep.KEEP = 14 * 86400        -- a report waits this long for an officer
 Rep.KEPT = 8                 -- raids kept

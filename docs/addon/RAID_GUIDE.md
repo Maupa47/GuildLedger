@@ -96,6 +96,7 @@ A raid week starts on Wednesday. Normally the next week is published on Friday e
    seated; they see it on their Raid News card. Each raid appears in the calendar and in *This week* of the players seated in it; nobody else sees it. Officers see the whole plan in *This week*.
    A raid without an officer: its lead, and everybody with the guild rank just below the officers (Veteran), can be loot master: set them as
    master looter in the game, and the loot table opens for them. For anybody else, name a **Raid loot leader** under **Raid night**.
+   They see **Raid night** too, and after the raid their addon sends the officers who was there, the bosses and the drops, by itself. Which rank may pass on what: **Settings > Officers**.
 4. During the week: **This week** shows who can't make it. **Put in ...** lists the raiders who are free.
 
 Change a published week: **Draft > Change the published plan**, then **Publish** again.
