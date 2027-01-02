@@ -69,6 +69,137 @@ local NUMBER_FIELDS = {
     { key = "refundPct",      label = L["Back to whoever loses (%):"], hint = L["Share of the entry cost given back"] },
 }
 
+AmazingHub.PointsFields = NUMBER_FIELDS   -- their labels, for the search (Features/Pack/OfficerSettings.lua)
+
+-- The points' settings of the core picked, for its officers: one place for each (issue #346).
+-- Drawn into `content` at its width, which takes the form's height; `refresh` draws again after a change of shape.
+-- Loot > Points > Account settings and Settings > Officers (Features/Pack/OfficerSettings.lua) both show it.
+function AmazingHub.DrawPointsSettings(content, scope, refresh)
+    local P = AmazingHub.Points
+    local function inScope(fn, ...) return P:InCore(scope, fn, ...) end
+    for _, child in pairs({ content:GetChildren() }) do child:Hide() end
+    for _, region in pairs({ content:GetRegions() }) do region:Hide() end
+    local mode = inScope(P.GetMode, P)
+    local cfg = inScope(function() return P:Pool().config end) or {}
+    local epgp = AmazingHub:GetLootSystem(scope) == "epgp" or mode == "epgp"
+    local y = 0
+    -- A form's label: the left column, in the text colour (#371).
+    local function lbl(text, yy)
+        local t = UI:CreateText(content, text, 12, C.text.r, C.text.g, C.text.b)
+        t:SetPoint("TOPLEFT", 0, -(yy + 4))
+        return t
+    end
+    -- The label column: past the widest label, never before 200; the form's every field starts there.
+    local widths = {}
+    for i, f in ipairs(NUMBER_FIELDS) do
+        local probe = UI:CreateText(content, f.label, 12)
+        widths[i] = probe:GetStringWidth() or 0
+        probe:Hide()
+    end
+    for _, text in ipairs({ L["Mode:"], L["Decay rounding:"] }) do
+        local probe = UI:CreateText(content, text, 12)
+        widths[#widths + 1] = probe:GetStringWidth() or 0
+        probe:Hide()
+    end
+    local x = UI.LabelColumn(widths, 0, 12, 200)
+
+    -- Mode: DKP or Loot Council; EPGP is the loot system's own (issue #319).
+    if AmazingHub:GetLootSystem(scope) ~= "epgp" and not (AmazingHub.LootHidden and AmazingHub.LootHidden("mode")) then
+        lbl(L["Mode:"], y)
+        local modes = { { value = "dkp", text = "DKP" }, { value = "council", text = L["Loot Council"] } }
+        if mode == "epgp" then table.insert(modes, 2, { value = "epgp", text = "EPGP" }) end
+        local modeDD = UI:CreateDropdown(content, 160, 22)
+        modeDD:SetPoint("TOPLEFT", x, -y)
+        modeDD:SetOptions(modes)
+        modeDD:SetValue(mode)
+        modeDD.isMode = true
+        modeDD.onSelect = function(_, m) P:SetMode(m, scope); refresh() end
+        y = y + 30
+    end
+    for _, f in ipairs(NUMBER_FIELDS) do
+        if not ((f.epgp and not epgp) or (f.dkp and epgp)) and not (AmazingHub.LootHidden and AmazingHub.LootHidden(f.key)) then
+            lbl(f.label, y)
+            local box = input(content, 60, true, 6)
+            box:SetPoint("TOPLEFT", x, -y)
+            box:SetText(tostring(cfg[f.key] or 0))
+            box.pointsKey = f.key
+            local key = f.key
+            UI:AttachSaveButton(box, function(b2)
+                local kept = P:SetConfigKey(key, b2:GetText(), scope)
+                if kept ~= nil then b2:SetText(tostring(kept)) end
+            end, { state = true })
+            if f.hint then
+                local h = UI:CreateText(content, f.hint, 11, C.textSoft.r, C.textSoft.g, C.textSoft.b)
+                h:SetPoint("LEFT", box.saveButton, "RIGHT", 8, 0)
+                h:SetPoint("RIGHT", content, "RIGHT", -4, 0)
+                h:SetJustifyH("LEFT")
+                if h.SetWordWrap then h:SetWordWrap(false) end
+            end
+            y = y + 28
+        end
+    end
+    if not (AmazingHub.LootHidden and AmazingHub.LootHidden("decayRound")) then -- Amazing Hub
+    lbl(L["Decay rounding:"], y)
+    local roundDD = UI:CreateDropdown(content, 140, 22)
+    roundDD:SetPoint("TOPLEFT", x, -y)
+    roundDD:SetOptions({ { value = "near", text = L["Nearest"] }, { value = "up", text = L["Up"] }, { value = "down", text = L["Down"] } })
+    roundDD:SetValue(cfg.decayRound or "near")
+    roundDD.onSelect = function(_, v) P:SetConfigKey("decayRound", v, scope) end
+    y = y + 30
+    end -- Amazing Hub
+    if AmazingHub.LootPackFields then y = AmazingHub.LootPackFields(content, y, x) end -- Amazing Hub
+    -- A switch at the content's edge, its box flush with the labels above it (#371).
+    local function switch(key, text)
+        local cb = UI:CreateCheckbox(content, text, 14)
+        cb:SetPoint("TOPLEFT", 0, -(y + 4))
+        cb.checkbox:SetChecked(cfg[key] == true)
+        cb.checkbox.pointsKey = key
+        cb.checkbox.onChanged = function(_, checked) P:SetConfigKey(key, checked, scope) end
+        y = y + 26
+    end
+    switch("raidEndAwards", L["Pay the raid-end awards (the raid leader's client pays)"])
+    switch("autoAward", L["Auto-award on boss kill (raid leader only)"])
+
+    -- The guild's own reasons to earn (issue #309): each with what it gives and how much a week.
+    -- A section of the form, under the shared title (#371).
+    y = y + HEAD_ABOVE
+    local rsTitle = UI:CreateSectionTitle(content, L["OTHER REASONS TO EARN POINTS"])
+    rsTitle:SetPoint("TOPLEFT", 0, -y)
+    y = y + 26
+    for _, r in ipairs(inScope(P.GetReasons, P)) do
+        local line = UI:CreateText(content, string.format(
+            (r.weekly or 0) > 0 and L["%s: %d points, up to %d a week"] or L["%s: %d points"],
+            r.name, r.value, r.weekly), 12, C.text.r, C.text.g, C.text.b)
+        line:SetPoint("TOPLEFT", 0, -(y + 4))
+        local del = UI:CreateButton(content, L["Remove"], 70, 22)
+        del:SetPoint("TOPLEFT", x + 160, -y)
+        local rk = r.key
+        del:SetScript("OnClick", function() inScope(P.SetReason, P, rk); refresh() end)
+        y = y + 28
+    end
+    y = y + HINT_H + 2
+    local function reasonBox(width, numeric, bx, tip)
+        local box = input(content, width, numeric, numeric and 4 or 40)
+        box:SetPoint("TOPLEFT", bx, -y)
+        local h = UI:CreateText(content, tip, 11, C.textSoft.r, C.textSoft.g, C.textSoft.b)
+        h:SetPoint("BOTTOMLEFT", box, "TOPLEFT", 0, 2)
+        return box
+    end
+    local rsName = reasonBox(180, false, 0, L["Reason"])
+    local rsValue = reasonBox(50, true, 186, L["Points"])
+    local rsWeekly = reasonBox(50, true, 242, L["Per week"])
+    local rsAdd = UI:CreateButton(content, L["Add reason"], 100, 22)
+    rsAdd:SetPoint("TOPLEFT", 302, -y)
+    rsAdd:SetScript("OnClick", function()
+        local name = strtrim(rsName:GetText() or "")
+        if name == "" or not tonumber(rsValue:GetText()) then return end
+        inScope(P.SetReason, P, name, name, rsValue:GetText(), rsWeekly:GetText())
+        refresh()
+    end)
+    y = y + 34
+    content:SetHeight(math.max(1, y))
+end
+
 function AmazingHub:BuildLootAccounts(panel)
     -- Amazing Hub: the raid-night points are paid unless switched off (Features/Loot/LootScreens.lua)
     if AmazingHub.LootScreens and AmazingHub.LootScreens.RaidEndOn then AmazingHub.LootScreens.RaidEndOn() end
@@ -307,8 +438,6 @@ function AmazingHub:BuildLootAccounts(panel)
     local logEmpty = UI:CreateText(logChild, L["No history."], 11, C.textSoft.r, C.textSoft.g, C.textSoft.b)
     logEmpty:SetPoint("TOPLEFT", 4, -4)
 
-    local drawSettings   -- below
-
     local function refresh()
         if not panel:IsVisible() then return end
         scopeHolds()
@@ -351,7 +480,7 @@ function AmazingHub:BuildLootAccounts(panel)
         if settingsOpen then
             standScroll:Hide(); logScroll:Hide(); standHead:Hide(); logHead:Hide()
             setScroll:Show()
-            drawSettings()
+            AmazingHub.DrawPointsSettings(setChild, scope, refresh)
             return
         end
         setScroll:Hide()
@@ -449,132 +578,6 @@ function AmazingHub:BuildLootAccounts(panel)
             logEmpty:SetShown(#log == 0)
             logChild:SetHeight(math.max(1, #log * 30))
         end
-    end
-
-    -- The points' settings of the core picked, for its officers: one place for each (issue #346).
-    drawSettings = function()
-        local content = setChild
-        for _, child in pairs({ content:GetChildren() }) do child:Hide() end
-        for _, region in pairs({ content:GetRegions() }) do region:Hide() end
-        local mode = inScope(P.GetMode, P)
-        local cfg = inScope(function() return P:Pool().config end) or {}
-        local epgp = AmazingHub:GetLootSystem(scope) == "epgp" or mode == "epgp"
-        local y = 0
-        -- A form's label: the left column, in the text colour (#371).
-        local function lbl(text, yy)
-            local t = UI:CreateText(content, text, 12, C.text.r, C.text.g, C.text.b)
-            t:SetPoint("TOPLEFT", 0, -(yy + 4))
-            return t
-        end
-        -- The label column: past the widest label, never before 200; the form's every field starts there.
-        local widths = {}
-        for i, f in ipairs(NUMBER_FIELDS) do
-            local probe = UI:CreateText(content, f.label, 12)
-            widths[i] = probe:GetStringWidth() or 0
-            probe:Hide()
-        end
-        for _, text in ipairs({ L["Mode:"], L["Decay rounding:"] }) do
-            local probe = UI:CreateText(content, text, 12)
-            widths[#widths + 1] = probe:GetStringWidth() or 0
-            probe:Hide()
-        end
-        local x = UI.LabelColumn(widths, 0, 12, 200)
-
-        -- Mode: DKP or Loot Council; EPGP is the loot system's own (issue #319).
-        if AmazingHub:GetLootSystem(scope) ~= "epgp" and not (AmazingHub.LootHidden and AmazingHub.LootHidden("mode")) then
-            lbl(L["Mode:"], y)
-            local modes = { { value = "dkp", text = "DKP" }, { value = "council", text = L["Loot Council"] } }
-            if mode == "epgp" then table.insert(modes, 2, { value = "epgp", text = "EPGP" }) end
-            local modeDD = UI:CreateDropdown(content, 160, 22)
-            modeDD:SetPoint("TOPLEFT", x, -y)
-            modeDD:SetOptions(modes)
-            modeDD:SetValue(mode)
-            modeDD.isMode = true
-            modeDD.onSelect = function(_, m) P:SetMode(m, scope); refresh() end
-            y = y + 30
-        end
-        for _, f in ipairs(NUMBER_FIELDS) do
-            if not ((f.epgp and not epgp) or (f.dkp and epgp)) and not (AmazingHub.LootHidden and AmazingHub.LootHidden(f.key)) then
-                lbl(f.label, y)
-                local box = input(content, 60, true, 6)
-                box:SetPoint("TOPLEFT", x, -y)
-                box:SetText(tostring(cfg[f.key] or 0))
-                box.pointsKey = f.key
-                local key = f.key
-                UI:AttachSaveButton(box, function(b2)
-                    local kept = P:SetConfigKey(key, b2:GetText(), scope)
-                    if kept ~= nil then b2:SetText(tostring(kept)) end
-                end, { state = true })
-                if f.hint then
-                    local h = UI:CreateText(content, f.hint, 11, C.textSoft.r, C.textSoft.g, C.textSoft.b)
-                    h:SetPoint("LEFT", box.saveButton, "RIGHT", 8, 0)
-                    h:SetPoint("RIGHT", content, "RIGHT", -4, 0)
-                    h:SetJustifyH("LEFT")
-                    if h.SetWordWrap then h:SetWordWrap(false) end
-                end
-                y = y + 28
-            end
-        end
-        if not (AmazingHub.LootHidden and AmazingHub.LootHidden("decayRound")) then -- Amazing Hub
-        lbl(L["Decay rounding:"], y)
-        local roundDD = UI:CreateDropdown(content, 140, 22)
-        roundDD:SetPoint("TOPLEFT", x, -y)
-        roundDD:SetOptions({ { value = "near", text = L["Nearest"] }, { value = "up", text = L["Up"] }, { value = "down", text = L["Down"] } })
-        roundDD:SetValue(cfg.decayRound or "near")
-        roundDD.onSelect = function(_, v) P:SetConfigKey("decayRound", v, scope) end
-        y = y + 30
-        end -- Amazing Hub
-        if AmazingHub.LootPackFields then y = AmazingHub.LootPackFields(content, y, x) end -- Amazing Hub
-        -- A switch at the content's edge, its box flush with the labels above it (#371).
-        local function switch(key, text)
-            local cb = UI:CreateCheckbox(content, text, 14)
-            cb:SetPoint("TOPLEFT", 0, -(y + 4))
-            cb.checkbox:SetChecked(cfg[key] == true)
-            cb.checkbox.pointsKey = key
-            cb.checkbox.onChanged = function(_, checked) P:SetConfigKey(key, checked, scope) end
-            y = y + 26
-        end
-        switch("raidEndAwards", L["Pay the raid-end awards (the raid leader's client pays)"])
-        switch("autoAward", L["Auto-award on boss kill (raid leader only)"])
-
-        -- The guild's own reasons to earn (issue #309): each with what it gives and how much a week.
-        -- A section of the form, under the shared title (#371).
-        y = y + HEAD_ABOVE
-        local rsTitle = UI:CreateSectionTitle(content, L["OTHER REASONS TO EARN POINTS"])
-        rsTitle:SetPoint("TOPLEFT", 0, -y)
-        y = y + 26
-        for _, r in ipairs(inScope(P.GetReasons, P)) do
-            local line = UI:CreateText(content, string.format(
-                (r.weekly or 0) > 0 and L["%s: %d points, up to %d a week"] or L["%s: %d points"],
-                r.name, r.value, r.weekly), 12, C.text.r, C.text.g, C.text.b)
-            line:SetPoint("TOPLEFT", 0, -(y + 4))
-            local del = UI:CreateButton(content, L["Remove"], 70, 22)
-            del:SetPoint("TOPLEFT", x + 160, -y)
-            local rk = r.key
-            del:SetScript("OnClick", function() inScope(P.SetReason, P, rk); refresh() end)
-            y = y + 28
-        end
-        y = y + HINT_H + 2
-        local function reasonBox(width, numeric, bx, tip)
-            local box = input(content, width, numeric, numeric and 4 or 40)
-            box:SetPoint("TOPLEFT", bx, -y)
-            local h = UI:CreateText(content, tip, 11, C.textSoft.r, C.textSoft.g, C.textSoft.b)
-            h:SetPoint("BOTTOMLEFT", box, "TOPLEFT", 0, 2)
-            return box
-        end
-        local rsName = reasonBox(180, false, 0, L["Reason"])
-        local rsValue = reasonBox(50, true, 186, L["Points"])
-        local rsWeekly = reasonBox(50, true, 242, L["Per week"])
-        local rsAdd = UI:CreateButton(content, L["Add reason"], 100, 22)
-        rsAdd:SetPoint("TOPLEFT", 302, -y)
-        rsAdd:SetScript("OnClick", function()
-            local name = strtrim(rsName:GetText() or "")
-            if name == "" or not tonumber(rsValue:GetText()) then return end
-            inScope(P.SetReason, P, name, name, rsValue:GetText(), rsWeekly:GetText())
-            refresh()
-        end)
-        y = y + 34
-        content:SetHeight(math.max(1, y))
     end
 
     if settingsBtn then

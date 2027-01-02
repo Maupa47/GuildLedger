@@ -30,6 +30,8 @@ bot then holds chat 60 s before posting.
 0. **0.16.0 is released** (2026-12-30: bot, website, companion, then the pack on CurseForge). The admin tested "the most important
    things"; everything "built, not released" below up to PR 72 is in it, its rounds stay open. Around 6 January: the website's loot guide.
 
+0d. **Settings > Officers**: every officer setting on one page (admin, 2027-01-01): built, for the pack after 0.16.1 (addon only). Left:
+   round OP (`docs/dev/checks/settings.md`).
 0c. **Raid lead window** (admin's go 2026-12-31): built, not released (next pack after 0.16.0; addon only). Left: round RW
    (`docs/dev/checks/raidlead.md`).
 0d. **Help button always red** (admin, 2027-01-01): built, after 0.16.1 (addon only). Left: ST-20 in `docs/dev/checks/tour.md`. 

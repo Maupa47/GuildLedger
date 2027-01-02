@@ -201,7 +201,7 @@ end
 
 -- A pack number; `sign` -1 shows a floor as how far below zero. What is refused leaves the old value.
 local function packField(content, label, name, y, x, sign, note)
-    local function shown() return sign * num(LP.Get(name)) end
+    local function shown() return sign * num(LP.Get(name)) + 0 end   -- + 0: never "-0"
     local box = field(content, label, y, x, shown(), 60, true, function(v)
         local n = tonumber(v)
         local ok, why
@@ -260,10 +260,11 @@ local function switch(content, label, name, y, x, redraw, note)
     return y + FIELD
 end
 
-local function drawSettings(content, y, redraw)
+-- The officers' settings in parts, each drawn at `y` and answering where it ends: Loot > Rules shows them one under the
+-- other, Settings > Officers each in a section of its own (Features/Pack/OfficerSettings.lua).
+function LS.DrawRules(content, y, redraw)
     local x = 200
     local cfg = LM:LootSettings("")
-    y = title(content, "SETTINGS FOR OFFICERS", y)
     y = packField(content, "Attendance for main spec (%):", "minAttendancePct", y, x, 1, "0 = off. Shared with all officers")
     y = switch(content, "Bidding:", "bids", y, x, redraw, "Off: the highest roll. For all officers")
     y = switch(content, "Soft reserves:", "reserves", y, x, redraw, "Two a raid, on the wishlist. For all officers")
@@ -290,12 +291,16 @@ local function drawSettings(content, y, redraw)
     dd:SetValue(cfg.lootThreshold or 3)
     dd.lootKey = "lootThreshold"
     dd.onSelect = function(_, q) LM:SetLootSetting("lootThreshold", q, "") end
-    y = y + FIELD
-    -- 2026-12-15 (admin): disenchanters and bank characters are lists for the whole guild; an item goes to the first
-    -- one who is in the raid. A name is picked from the guild or typed, and kept in its proper spelling.
+    return y + FIELD
+end
+
+-- 2026-12-15 (admin): disenchanters and bank characters are lists for the whole guild; an item goes to the first
+-- one who is in the raid. A name is picked from the guild or typed, and kept in its proper spelling.
+function LS.DrawNames(content, y, redraw, first)
+    local cfg = LM:LootSettings("")
     for _, e in ipairs({ { "DISENCHANTERS", "de", "Bound items nobody wants go to the first of them who is in the raid." },
         { "BANK CHARACTERS", "bank", "Recipes and items to sell go to the first of them who is in the raid (else the first)." } }) do
-        y = title(content, e[1], y)
+        y = title(content, e[1], y, first and e[2] == "de")
         y = text(content, e[3] .. " Shared with all officers.", y, 0, 11, C.textSoft) + 4
         for _, n in ipairs(LP.Names(e[2])) do
             text(content, n, y + 4)
@@ -325,8 +330,10 @@ local function drawSettings(content, y, redraw)
             y = text(content, string.format("Until the list has a name, this PC's old setting counts: %s.", old), y, 0, 11, C.textSoft) + 4
         end
     end
+    return y
+end
 
-    y = title(content, "SPECIAL ITEMS", y)
+function LS.DrawItems(content, y, redraw)
     y = text(content, "These items are not rolled for: when you open a roll for one, it goes to the bank character or the "
         .. "disenchanter at once. Shared with all officers.", y, 0, 11, C.textSoft) + 4
     for _, e in ipairs(LP.Items()) do
@@ -355,6 +362,12 @@ local function drawSettings(content, y, redraw)
     end
     y = y + FIELD
     return text(content, "Click into the field, then shift-click an item, or type the item's number.", y, 0, 11, C.textSoft)
+end
+
+local function drawSettings(content, y, redraw)
+    y = LS.DrawRules(content, title(content, "SETTINGS FOR OFFICERS", y), redraw)
+    y = LS.DrawNames(content, y, redraw)
+    return LS.DrawItems(content, title(content, "SPECIAL ITEMS", y), redraw)
 end
 
 -- Loot > Rules, in place of upstream's model picker and rule editor (AmazingHub:RefreshLootRuleTab hands over to it).
