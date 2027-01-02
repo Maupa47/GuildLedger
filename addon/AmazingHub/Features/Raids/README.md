@@ -28,7 +28,7 @@ gone; the readiness, enchant and spec modules stay, other screens read them. Tes
 `attendancePenalties`, `raidLeaderRanks`, `consumableChecks`, and `org` (inside it: `signups`, `mine`, `receipts`,
 `plans`, `news` (with `weekly`, the raid week of the last Thursday question to who is not signed up), `hours3` (the guild master's client
 set raids to 3 hours once) and the `cfgDoc`, `leadsDoc`, `guestsDoc`, `statsDoc` revisions); account-wide
-`AmazingHubDB.orgMine`. A draft's raid may carry `lock` (kept whole, never sent); a sign-up `h` (raid hours), a
+`AmazingHubDB.orgMine`. A draft's raid may carry `lock` (kept whole) and `fix` (its time stays), never sent; a sign-up `h` (raid hours), a
 published raid `st` and `xt` (its own start hour, how much longer it could run); a sign-up `m` (competitive or relaxed) and `x`
 (the officer who changed it), a raid `hand` (added by hand): `shared/schema.md` 8.
 Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
@@ -69,6 +69,11 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
 - After 12 weeks a night's record becomes two lists, who came and who did not (`OrgOld.lua`; admin, 2026-12-28), for good.
 - "Extend" (`OrgSecond.lua`; admin, 2026-12-28): the same group on another day, best day first, on every raid of the draft and of
   the published plan; a raid that is not published yet may move to a better pair of days.
+- A raid's time by hand (admin, 2027-01-01): "at ..." beside **Add a raid** and the time on each card of the draft, whole hours
+  (`Plan.SetStart`, `Plan.StartOptions`). `raid.fix` is the draft's own mark, never sent: "hand" = an officer's, "pub" = it was
+  published with this time. `Plan.SetWindows` leaves a fixed time alone; without it a raid starts when most of its members can.
+- "All on one page" (`Steps.OnePage`, saved as `org.onePage` on this PC; admin, 2027-01-01): the same pages under each other, without
+  the overview; the dates need no answer there. "Step by step" goes back; what is filled in stays.
 - My sign-up (`OrgSteps.lua`; admin, 2026-12-26): one question a page, `OrgForm.Missing` says what a page still needs, and nothing
   is filled in for a first sign-up. Signed up: the overview; its calendar's changes wait for Save, or for
   the page or the window to close: `leave` saves them then, also at `/reload` and logout (admin, 2026-12-28). An unfinished first

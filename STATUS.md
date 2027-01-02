@@ -63,6 +63,7 @@ bot then holds chat 60 s before posting.
    **Item database** (2026-12-26): game build 1.60.1.71619, raid items and boss drops of the open raids; goes out with the
    next pack, bot and website deploy. Our raids' own drops are in
    (export of 2026-12-26). Then round DB (`docs/dev/checks/crafts.md`).
+   **Recipes sorted by skill** (admin, 2027-01-02): built, not released; round SK (same file).
    **Wishlists** (2026-12-26, built, not released): Raids > Wishlists, the website's Loot > Wishlist, and the way between them
    (new companion). Then round WL (`docs/dev/checks/wishes.md`). **Wishlist round** (2026-12-31, built, not released): regular ask for missing lists,
    60 wishes, search over all raids, filters for slot, class and "my class", who reserved an item, "On your wishlist" in the roll window (round WR). **Loot > Wishlists instead of Items, and wishlists for guests; own filters for a list; the wishlist in the two-day reminder** (2026-12-31 and 2027-01-01, for the version after 0.16.1; addon only): round WG. **Soft reserves** (2026-12-29, built, not released): two wishes a raid; the first of them who
@@ -115,6 +116,8 @@ bot then holds chat 60 s before posting.
    reminder every two days (round SU); one sign-up for all characters of a player with a priority each (round AL, `docs/dev/checks/raids.md`).
    The website has the same steps and planner rules (round SW, `docs/dev/checks/web.md`). Left: release the pack and deploy the website together,
    else they propose different weeks; then the rounds.
+9b. **All on one page, and a raid's own time** (admin, 2027-01-01): built, not released (addon only; after 0.16.1). Left: round OP
+   (`docs/dev/checks/raids.md`).
 10. **Raid channels and raid messages** (admin, 2026-12-28; bot only): live and switched on since 2026-12-30.
    `/raidping` and the note with commands are live since 2027-01-01. Left: deploy its private messages and the fix for a "no" after a "yes" (the post kept the yes), then rounds RC-3 to RC-18 (`docs/dev/checks/discord.md`).
 

@@ -2,14 +2,16 @@
 -- Amazing Hub - click a column heading to sort by it, click again to flip ascending / descending
 -- (Amazing Forever Guild Pack 0.5.4; our own file, not upstream). Used by the DKP standings and both Professions
 -- tables (patches there); the Roster sorts this way already. Until a heading is clicked a table
--- keeps its own order. The choice is remembered per table (settings.tableSort).
---
+-- keeps its own order, or the one T.DEFAULT names for it. The choice is remembered per table (settings.tableSort).
 ----------------------------------------------------------------------
 local T = {}
 AmazingHub.TableSort = T
 
 local UP = "|TInterface\\BUTTONS\\Arrow-Up-Up:12:12|t"     -- the Roster's own arrows (RosterFrame.lua)
 local DOWN = "|TInterface\\BUTTONS\\Arrow-Down-Up:12:12|t"
+
+-- How a table is sorted, arrow included, until a heading is clicked: the recipes by skill, lowest first.
+T.DEFAULT = { ["prof-recipes"] = { key = "skill", asc = true } }
 
 local function store()
     local s = AmazingHub:GetSetting("tableSort")
@@ -20,21 +22,18 @@ local function store()
     return s
 end
 
--- The chosen column of table `id` and its direction: key, asc (nil when none was chosen).
+-- The column table `id` is sorted by and its direction: key, asc (nil when none was chosen and it has no default).
 function T.Get(id)
     local e = store()[id]
-    if type(e) == "table" and type(e.key) == "string" then return e.key, e.asc == true end
+    if type(e) ~= "table" or type(e.key) ~= "string" then e = T.DEFAULT[id] end
+    if e then return e.key, e.asc == true end
 end
 
 -- A click on column `key`: the same column flips, another one starts ascending (numbers: largest first).
 function T.Toggle(id, key, numeric)
-    local s = store()
-    local e = s[id]
-    if type(e) == "table" and e.key == key then
-        e.asc = not e.asc
-    else
-        s[id] = { key = key, asc = not numeric }
-    end
+    local now, asc = T.Get(id)
+    if now == key then asc = not asc else asc = not numeric end
+    store()[id] = { key = key, asc = asc }
 end
 
 -- Sort `list` in place by the chosen column: getters[key](row) gives a number, a string or nil. Empty cells go
@@ -74,8 +73,13 @@ function T.Header(fs, id, key, label, onChange, numeric)
     local btn = fs.amzSortButton
     if not btn then
         btn = CreateFrame("Button", nil, fs:GetParent())
-        btn:SetAllPoints(fs)
+        btn:SetPoint("TOPLEFT", fs, "TOPLEFT", 0, 6)          -- the letters alone are a thin strip to hit
+        btn:SetPoint("BOTTOMRIGHT", fs, "BOTTOMRIGHT", 0, -6)
         fs.amzSortButton = btn
+        -- Lights up under the mouse, as the Roster's headings do: it can be clicked.
+        local r, g, b = fs:GetTextColor()
+        btn:SetScript("OnEnter", function() fs:SetTextColor(1, 1, 1) end)
+        btn:SetScript("OnLeave", function() fs:SetTextColor(r, g, b) end)
     end
     btn:SetScript("OnClick", function()
         T.Toggle(id, key, numeric)

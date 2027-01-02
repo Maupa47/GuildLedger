@@ -585,6 +585,20 @@ do
   local plan = { raids = { r } }
   Plan.SetWindows(plan, m, hcfg)
   check(r.st == 17 and r.xt == nil, "the window on the raid")
+  -- a time set by an officer stays when seats change, until they ask for the best one again (admin, 2027-01-01)
+  r.id, r.night = "x", 1
+  check(Plan.SetStart(plan, "x", 21, hcfg) and r.st == 21 and r.fix == "hand", "21:00 by hand")
+  Plan.SetWindows(plan, m, hcfg)
+  check(r.st == 21 and Plan.Window(r, m, hcfg, 21).fit == 0 and Plan.Window(r, m, hcfg).at(17) == 2, "kept, and who can come then")
+  check(Plan.SetStart(plan, "x", 20, hcfg) and r.st == nil, "the usual time has no field")
+  Plan.SetWindows(plan, m, hcfg)
+  check(r.st == nil and r.fix == "hand", "and is kept too")
+  for _, bad in ipairs({ 24, -1, 19.5, "19" }) do check(not Plan.SetStart(plan, "x", bad, hcfg), "no such hour") end
+  local so = Plan.StartOptions(hcfg, r, m)
+  check(#so == 25 and so[1].text == "When most can come: 17:00" and so[9].text == "17:00 (2 of 3 can)" and so[12].text == "20:00, the usual time (1 of 3 can)", "the list: " .. so[12].text)
+  check(Plan.SetStart(plan, "x", nil, hcfg) and not r.fix, "back to the best")
+  Plan.SetWindows(plan, m, hcfg)
+  check(r.st == 17, "the best hour again")
   -- the start follows the window; past midnight is the next day
   local epoch = AmazingHub.Compat.EpochOfRealm
   AmazingHub.Compat.EpochOfRealm = nil   -- the stub answers 0 for every time
@@ -682,6 +696,16 @@ do
   check(#s2.seats == 1 and s2.seats[1].k == K("Cc Three") and s2.seats[1].r == "H" and missed == 1, "Aa One sits in group 2 that night")
   check(Plan.RaidOf(d, id).lock, "its first night is kept too")
   check(not Plan.AddRaid(d, { second = id, night = 3 }, pool, cfg, leads), "one second night")
+  do   -- added with its time; a second night starts when its first one does
+    local t = { week = WEEK, raids = {} }
+    local a = Plan.AddRaid(t, { size = 20, night = 5, start = 18 }, pool, cfg, leads)
+    local b = Plan.AddRaid(t, { second = a.id, night = 6 }, pool, cfg, leads)
+    local c = Plan.AddRaid(t, { second = a.id, night = 6, start = 15 }, pool, cfg, leads)
+    check(a.st == 18 and a.fix == "hand" and b.st == 18 and b.fix == "hand" and not c, "18:00 on both nights")
+    Plan.SetWindows(t, {}, cfg)
+    check(a.st == 18 and b.st == 18, "and it stays")
+    check(Plan.Validate(t).raids[1].fix == nil and Plan.Validate(t).raids[1].st == 18, "the draft's mark does not travel, the time does")
+  end
   local opts = {}
   for _, o in ipairs(Plan.AddRaidOptions(d)) do opts[#opts + 1] = o.value end
   check(table.concat(opts, " ") == "new:10 new:20 new:40 second:" .. r2.id, "what can be added: " .. table.concat(opts, " "))
