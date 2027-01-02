@@ -63,7 +63,7 @@ local COLUMNS = {
     },
 }
 local HEADERS = {
-    recipes  = { name = L["RECIPE"], skill = "LEARN", --[[ Amazing Hub ]] who = L["CRAFTERS"], req = L["REQUIRES"] },
+    recipes  = { name = L["RECIPE"], skill = "SKILL", --[[ Amazing Hub: to learn it ]] who = L["CRAFTERS"], req = L["REQUIRES"] },
     crafters = { name = L["MEMBER"], skill = L["LEVEL"], who = L["RECIPES"], req = L["SPECIALIZATION"] },
 }
 
@@ -664,7 +664,7 @@ function AmazingHub:CreateProfessionsPanel(parent, _win)
                 fs:SetText(HEADERS[state.mode][col.key])
                 if AmazingHub.TableSort then -- Amazing Hub: heading = sort button with an arrow
                     AmazingHub.TableSort.Header(fs, "prof-" .. state.mode, col.key, HEADERS[state.mode][col.key],
-                        function() panel:Refresh() end, AmazingHub.TableSort.PROFESSIONS_NUMERIC[col.key])
+                        function() panel:Refresh(true) end, AmazingHub.TableSort.PROFESSIONS_NUMERIC[col.key])
                 end
             end
         end
@@ -693,6 +693,7 @@ function AmazingHub:CreateProfessionsPanel(parent, _win)
 
     -- Reachable by the caller and by tools/professions-panel.lua, which drives the panel like a user.
     panel.state, panel.railButtons, panel.rows, panel.detail = state, railButtons, rows, detail
+    panel.headerCells = headerCells
     panel.tabRecipes, panel.tabCrafters, panel.search, panel.filterTabs = tabRecipes, tabCrafters, search, filterTabs
     return panel
 end
