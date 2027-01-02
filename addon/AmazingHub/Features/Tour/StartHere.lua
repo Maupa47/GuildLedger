@@ -239,7 +239,7 @@ function Start.PaintTabs()
     -- Help stands out as long as something is open
     if w.helpButton and UI.SetButtonVariant then UI:SetButtonVariant(w.helpButton, #Start.Pending() > 0 and "primary" or nil) end
     local marked = {}
-    for i, e in ipairs(Start.Pending()) do if i <= Start.SHOW then marked[e.tab] = true end end
+    for i, e in ipairs(Start.Pending()) do if i <= Start.SHOW and e.tab then marked[e.tab] = true end end
     for _, tab in ipairs(w.tabs) do
         local on = marked[tab.key] or false
         if on and not tab.startMark then
