@@ -100,7 +100,7 @@ def test_table_sort_flips_and_keeps_the_table_order_until_a_heading_is_clicked()
     ]
 
 
-def test_recipes_start_sorted_by_skill_and_one_click_turns_them_to_the_highest_first(capsys):
+def test_recipes_start_sorted_by_skill_and_one_click_turns_them_to_the_highest_first():
     """The real Crafts tab: the SKILL heading's arrow, its click, and the list back at its top."""
     import sys
     sys.path.insert(0, str(HUB.parents[1] / "tools" / "ui-preview"))
@@ -118,7 +118,7 @@ def test_recipes_start_sorted_by_skill_and_one_click_turns_them_to_the_highest_f
             for i = 2, #skills do
                 if skills[i] < skills[i - 1] then up = false elseif skills[i] > skills[i - 1] then down = false end
             end
-            print("SORT " .. what .. " " .. (up and "up" or down and "down" or "mixed"))
+            DEFAULT_CHAT_FRAME:AddMessage("SORT " .. what .. " " .. (up and "up" or down and "down" or "mixed"))
         end
         local heading
         for _, h in pairs(p.headerCells) do if (h:GetText() or ""):find("^SKILL") then heading = h end end
@@ -126,13 +126,13 @@ def test_recipes_start_sorted_by_skill_and_one_click_turns_them_to_the_highest_f
         AmazingHubProfessionsScroll.offset = 30
         heading.amzSortButton:GetScript("OnClick")(heading.amzSortButton)
         look("click")
-        print("SORT offset " .. FauxScrollFrame_GetOffset(AmazingHubProfessionsScroll))
+        DEFAULT_CHAT_FRAME:AddMessage("SORT offset " .. FauxScrollFrame_GetOffset(AmazingHubProfessionsScroll))
         heading.amzSortButton:GetScript("OnClick")(heading.amzSortButton)
         look("again")
     """
     scene = hub.render_scene(hub.Options(tab="recipes", after=[probe]))
     assert not scene.errors
-    said = [line.split("SORT ")[1] for line in capsys.readouterr().out.splitlines() if "SORT " in line]
+    said = [line.split("SORT ")[1] for line in scene.chat if "SORT " in line]
     assert said == ["start up", "click down", "offset 0", "again up"]
 
 
