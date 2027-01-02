@@ -573,8 +573,8 @@ local function lootTab(UI)
   -- 96 with PointsSync, OrgFix and OrgEdit.lua (2026-12-16); 97 with OrgInbox.lua (2026-12-25). 112 with OrgSecond.lua (2026-12-28). 113 with LootLead.lua, 114 with OrgOld.lua, 115 with OrgUnusual.lua. 117 with Reserves.lua and LootReserves.lua (2026-12-29).
   -- 96 without Audit and Raid Tools (2026-12-26); 100 with the sign-up's OrgForm, OrgSteps and OrgRemind.lua and with OrgRecord.lua;
   -- 104 with the tutorial's four files; 106 with the two files of the wishlists; 108 with OrgStrikes.lua and DataPanel.lua; 110 with OrgAlts and OrgSeats.lua (one sign-up for all characters, same day).
-  -- 121 with GuestReserves, HandOver, LootDesk and WishTips.lua, 122 with WearRules.lua (2026-12-31), 124 with RaidLead's two, 125 with OfficerSettings.lua (2027-01-01).
-  check(#uiFiles == 125, "the files once in UI/ are all read: " .. #uiFiles)
+  -- 121 with GuestReserves, HandOver, LootDesk and WishTips.lua, 122 with WearRules.lua (2026-12-31), 124 with RaidLead's two, 126 with OfficerSettings.lua and GuestWishes.lua (2027-01-01).
+  check(#uiFiles == 126, "the files once in UI/ are all read: " .. #uiFiles)
   for _, w in ipairs(WRITES) do
     for _, path in ipairs(uiFiles) do
       if path ~= w[2] and path ~= "Features/Loot/LootPack.lua" and path ~= "Features/Loot/LootScreens.lua" then   -- Amazing Hub: LootPack saves no setting; LootScreens draws the Rules tab in place of LootWindow

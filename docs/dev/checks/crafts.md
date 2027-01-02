@@ -13,8 +13,8 @@ Before: `.\tools\install.ps1 -Copy`, then restart the game.
 
 | # | Do | Expect |
 |---|---|---|
-| DB-1 | `/amazing` > **Loot** > **Items** | Hyjal Summit, The Barrow Deeps and Onyxia's Lair are listed with their bosses, in raid order, trash as "Other drops" |
-| DB-2 | type "Dreamcaller" in the filter there | Dreamcaller's Visage under Hyjal Summit, Bandalar |
+| DB-1 | `/amazing` > **Loot** > **Wishlists** (the page **Items** until 0.16.1), All raids | Hyjal Summit, The Barrow Deeps and Onyxia's Lair are listed with their bosses, in raid order, trash as "Trash and other drops" |
+| DB-2 | type "Dreamcaller" in the search there | Dreamcaller's Visage under Hyjal Summit, Bandalar |
 | DB-3 | click it | the card says "Hyjal Summit · Bandalar, Summit Guardian: listed, not seen by us yet", or "seen …" if it dropped for us |
 | DB-4 | in a raid: open a boss's loot, then look up one of its items there | "seen once" (or more) instead of "listed" |
 | DB-5 | website, after its deploy: **Items** > the chip "Hyjal Summit" | the bosses with their items, each "listed" or "seen N×" |
