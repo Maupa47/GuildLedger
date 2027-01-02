@@ -215,7 +215,7 @@ function Night.CanInvite(roster)
 end
 
 ----------------------------------------------------------------------
--- The view: Raids > Raid night (officers)
+-- The view: Raids > Raid night (officers, and who may run a raid without one: OrgReport.lua, Rep.SeesNight)
 ----------------------------------------------------------------------
 local UI = AmazingHub.UI
 local Cc = AmazingHub.Colors or {}
@@ -339,6 +339,7 @@ function AmazingHub:CreateOrgNight(frame)
             .. "(invite, make a raid, invite the rest, arrange the groups). Only the group's leader or an assistant can invite. "
             .. "Green light: online. Tick: in your group. Faint: offline.",
             LEFT, y, W, GREY, 11) + 10
+        local boss = officer()   -- naming a loot leader, closing a night and a second night stay the officers'
         local LL = AmazingHub.LootLead   -- raid loot leaders (admin, 2026-12-28; Features/Loot/LootLead.lua)
         local function name(key, at)
             local doc, why = LL.Set(key, at)
@@ -384,7 +385,7 @@ function AmazingHub:CreateOrgNight(frame)
                             Plan.TimeLabel(cfg, raid), raid.lead and short(raid.lead) or "none", online, of)
                             .. (raid.xt and string.format(" Could run %d hour%s longer.", raid.xt, raid.xt > 1 and "s" or "") or ""),
                         people = open and people or nil, gap = open and WHY_H or 0,
-                        buttons = open and (closed and 308 or 420) or 104,
+                        buttons = open and ((closed or not boss) and 308 or 420) or 104,
                     })
                     local x = LEFT + bx - 100
                     raise(button(open and "Hide names" or "Show names", x, y + by, 100, function()
@@ -392,7 +393,7 @@ function AmazingHub:CreateOrgNight(frame)
                         refresh()
                     end))
                     if open then
-                        if not closed then
+                        if boss and not closed then
                             x = x - 112
                             raise(button("Close the night", x, y + by, 108, function()
                                 local doc, why = Night.Close(week, r.id)
@@ -424,12 +425,12 @@ function AmazingHub:CreateOrgNight(frame)
                     if closed then
                         y = y + line("Closed: the counts are kept.", LEFT + 12, y, W - 24, GREY, 11) + 6
                     end
-                    local who = LL and LL.Choices(raid) or {}
+                    local who = LL and boss and LL.Choices(raid) or {}
                     if #who > 0 then
                         dropdown("Raid loot leader for this raid ...", LEFT, y, 300, who, function(v) name(v, LL.RaidUntil(week, r)) end)
                         y = y + 28
                     end
-                    if cfg["second" .. raid.size] and not raid.second and not Plan.RaidOf(plan, raid.id .. "-2") then
+                    if boss and cfg["second" .. raid.size] and not raid.second and not Plan.RaidOf(plan, raid.id .. "-2") then
                         local built = Plan.PoolFor(week)
                         local opts = {}
                         for _, n in ipairs(Night.SecondNights(plan, raid, built.all, answers[raid.id])) do
@@ -453,9 +454,9 @@ function AmazingHub:CreateOrgNight(frame)
         if not any then
             y = y + line("No published raid this week or next.", LEFT, y, 740, GREY) + 4
         end
-        if LL then
+        if LL and boss then
             y = y + line("Raid loot leader", LEFT, y, 740, GOLD, 13) + 2
-            y = y + line("The lead of a published raid and everybody with the rank " .. LL.RankName() .. " can be loot master without this. "
+            y = y + line("The lead of a published raid" .. (LL.Limit() >= LL.Rank() and " and everybody with the rank " .. LL.RankName() or "") .. " can be loot master without this. "
                 .. "Here you name somebody else, while both of you are online.", LEFT, y, 540, GREY, 11) + 4
             for _, l in ipairs(LL.Now()) do
                 line(l.name .. ", until " .. LL.UntilText(l.t), LEFT + 12, y + 4, 300)

@@ -489,7 +489,7 @@ function AmazingHub:CreateRaidHubPanel(container, mainFrame)
 
     local activeSubTab = nil
 
-    local function mayOpen(st) return not st.officerOnly or AmazingHub:IsOfficer() end
+    local function mayOpen(st) return not st.officerOnly or AmazingHub:IsOfficer() or (st.view and st.view.may and st.view.may()) or false end
     local function mark(key)
         activeSubTab = key
         for _, st in ipairs(SUBTABS) do st.button:SetActive(st.key == key) end

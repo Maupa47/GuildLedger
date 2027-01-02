@@ -218,3 +218,24 @@ Not in 0.16.1: the version after it. OP-7 to OP-12 as an officer, on next week's
 | OP-12 | Discord, after a `/reload` of an officer with the companion, and the website | The raid's channel, the week post and the website show the same times; the voice room opens an hour before the raid's own start. A changed time is posted in the channel as "New time" |
 
 Result: (pending)
+
+## Raids VR: a raid without an officer is reported (2027-01-02)
+
+You are the officer, V a Veteran (the rank just below the officers). Both have this version. VR-4 to VR-9 need a real raid of at least 10 minutes
+without an officer in it, best a published one in which V has a seat.
+
+| # | Do | Expect |
+|---|---|---|
+| VR-1 | You: **Settings > Officers**, click **Raids without an officer: who may pass on what** | Five lines, each with a rank; all say Veteran (your guild's name for it) "and above" |
+| VR-2 | Set **Boss kills and wipes** to "Officers only", `/reload`, look again; set it back | It stayed. In the first line (loot) nothing below Veteran can be chosen |
+| VR-3 | V: **Raids** | The tab **Raid night** is there, with **Raid lead window**; no "Close the night", no "Raid loot leader". A member of a lower rank does not have the tab |
+| VR-4 | You stay out of the raid but online. V's raid kills or wipes on a boss, a green or better item drops, everybody leaves | Nothing appears in chat that was not there before |
+| VR-5 | Wait 5 minutes, then **Leadership > Data > Raid nights** | The raid has its numbers (came, no-show, bosses, length) instead of "not recorded" |
+| VR-6 | Click the raid | On top "Reported by V"; each raider is right. Somebody who came late says so |
+| VR-7 | **Loot > History > All drops**, that evening | The items of that raid, with who got them |
+| VR-8 | Excuse a raider who did not come, `/reload`, look again | Still excused |
+| VR-9 | The same with all officers offline during the raid and for 10 minutes after it; then log in while V is online and wait 5 minutes | As VR-5 to VR-7 |
+| VR-10 | No officer online: a seated raider clicks **Can't make it**. Then you log in (V online, the raider offline), wait 5 minutes | Raids > This week shows the no |
+| VR-11 | BugSack on both | No new Lua error |
+
+Result: (pending)
