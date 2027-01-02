@@ -74,7 +74,7 @@ A guild window with:
 - **Raids**; the whole evening step by step: `RAID_GUIDE.md`:
   - *My sign-up*: six short steps. Your roles in order (a tank or healer with no second role is warned: fewer seats) and whether you
     would lead a raid; the raids you want and how many nights a week; your usual week, one answer per day (Want, Can, Backup,
-    No) and, if they differ, your raid hours; dates in the next six weeks that differ; competitive or relaxed and up to three
+    No) and, if they differ, your raid hours; up to 60 dates in the next 12 weeks that differ; competitive or relaxed and up to three
     members you would like to raid with (the more names, the less each one counts); a last look. Afterwards the page shows your
     sign-up with the calendar: click a date, or **Change** beside a line. **Save**.
     Rather everything at once? **All on one page** at the top right; **Step by step** brings the steps back. The hub remembers it.

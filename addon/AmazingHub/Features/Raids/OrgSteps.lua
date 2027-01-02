@@ -467,11 +467,12 @@ function Steps.Build(panel)
         end
         function p.Layout(w)
             local y = p.Head(w)
-            y = y + p.calendar.Place(LEFT, y, w) + 6
-            if S.mode == "all" then return y end
-            same:ClearAllPoints()
-            same:SetPoint("TOPLEFT", LEFT, -y)
-            return y + 28
+            if S.mode ~= "all" then   -- above the calendar: twelve weeks are longer than the window
+                same:ClearAllPoints()
+                same:SetPoint("TOPLEFT", LEFT, -y)
+                y = y + 32
+            end
+            return y + p.calendar.Place(LEFT, y, w) + 6
         end
     end
 

@@ -115,6 +115,8 @@ bot then holds chat 60 s before posting.
    else they propose different weeks; then the rounds.
 9b. **All on one page, and a raid's own time** (admin, 2027-01-01): built, not released (addon only; after 0.16.1). Left: round OP
    (`docs/dev/checks/raids.md`).
+9c. **60 single dates, 12 weeks in the calendar** (admin, 2027-01-02): built, not released. Order: bot, website, then the pack after 0.16.1. Left: round DT60
+   (`raids.md`), SW-10 (`web.md`).
 10. **Raid channels and raid messages** (admin, 2026-12-28; bot only): live and switched on since 2026-12-30.
    `/raidping` and the note with commands are live since 2027-01-01. Left: deploy its private messages and the fix for a "no" after a "yes" (the post kept the yes), then rounds RC-3 to RC-18 (`docs/dev/checks/discord.md`).
 

@@ -100,6 +100,7 @@ def _signup(r: dict, now: int) -> dict | None:
         days = {k: v for k, v in dates.items() if re.fullmatch(r"20\d{6}", k, re.ASCII) and v in ("W", "C", "B", "N")}
         if days:
             out["d"] = days
+    out |= {k: rec[k] for k in ("d2", "d3") if fits(k, r"20\d{6}[WCBN-]{1,52}")}     # the dates after the first 20
     return {"at": rec["at"], "off": False, "rec": {**out, **alts}}
 
 

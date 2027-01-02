@@ -88,6 +88,12 @@ def test_odd_extras_of_a_sign_up_are_dropped(a):
         **{k: SIGNUP[k] for k in ("v", "at", "ok", "r", "s", "n", "w")}, "b": "<ok>", "d": {"20270121": "C"}, "a1": "2T Alto"}
 
 
+def test_the_dates_after_the_first_twenty_come_along(a):
+    send(a, signup("Mem Ber", d2="20270210W--N", d3="2027021|W"))
+    rec = json.loads(rows(a, "SELECT rec FROM raid_signups")[0][0])
+    assert rec["d2"] == "20270210W--N" and "d3" not in rec
+
+
 def test_the_newer_one_wins_and_an_officers_older_copy_deletes_nothing(a):
     officer(a, signup("Mem Ber", at=NOW - 500))
     send(a, signup("Mem Ber"))
