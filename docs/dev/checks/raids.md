@@ -197,3 +197,24 @@ The game cannot show 12 weeks at once; the rule is tested with made-up raids. Af
 | NS-3 | In spring: a raider with one no-show older than 12 weeks who never came since | Still 4 strikes in both |
 
 Result: (pending)
+
+## Raids OP: all on one page, and a raid's own time (2027-01-01)
+
+Not in 0.16.1: the version after it. OP-7 to OP-12 as an officer, on next week's draft.
+
+| # | Do | Expect |
+|---|---|---|
+| OP-1 | `/amazing` > **Raids** > **My sign-up** (you are signed up), click **All on one page** at the top | All questions under each other with your answers: roles, raids, week, dates, group; **Withdraw** and **Step by step** at the top right |
+| OP-2 | Scroll down, change one day | **Save** and **Undo** appear at the bottom, "Not saved yet." |
+| OP-3 | Click **Save** | The buttons go; the page stays as one page |
+| OP-4 | `/reload`, open My sign-up again | Still one page, with the change |
+| OP-5 | Change something, do not save, click **Step by step** | The overview, with the change and "Not saved yet." Click **Undo** |
+| OP-6 | On a character that is not signed up: **All on one page** | A yellow line beside **Sign up** names what is missing; once all is answered **Sign up** works |
+| OP-7 | **Raids > Draft**: **Add a raid ...** > Another 10, **on ...** a day, **at ...** 18:00, **Add** | The new raid's card says "18:00 to 21:00"; the note says it too |
+| OP-8 | Put two players in with **+ tank** and **+ healer** | The time stays 18:00 to 21:00; beside it how many of them can come |
+| OP-9 | Click the time on the card | A list: "When most can come: ..." on top, then every hour with how many can |
+| OP-10 | Pick **When most can come** on one raid, another hour on a second one, **Publish** | This week, the calendar and the raid's card on **Now** show these times |
+| OP-11 | **Change the published plan**, swap a player, look at the times | No time moved |
+| OP-12 | Discord, after a `/reload` of an officer with the companion, and the website | The raid's channel, the week post and the website show the same times; the voice room opens an hour before the raid's own start. A changed time is posted in the channel as "New time" |
+
+Result: (pending)

@@ -449,7 +449,8 @@ start hour 0-23 server time, where most of its members can come; without it `cfg
 from 10:00 to 09:59, so 00 to 09 are the night after `night`, before that only 00 to 05) and `xt` (1-3: hours it could
 run longer with all of them, for officers). An older client drops both when it reads the plan, so a plan republished by
 an officer on an older pack loses them (its calendar events go back to the guild's time); the bytes stay within the
-`plan` row's budget (two small numbers per raid). The draft's own marks (`pin`, `lock`, `pins`) never travel.
+`plan` row's budget (two small numbers per raid). The draft's own marks (`pin`, `lock`, `fix`, `pins`) never travel.
+Since 2027-01-01 `st` may also be an hour an officer set by hand: the same field, whole hours, every reader follows it.
 Since 0.13.0 (admin, 2026-12-16) a raid may carry `hand` (true: a group an officer added by hand, whose players may hold a
 seat in that size already); without it an older client shows the raid as any other. A second night made in the draft is the same
 `second`/`of` raid as before (`id` = first night's id + "-2").
