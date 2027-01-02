@@ -70,7 +70,7 @@ bot then holds chat 60 s before posting.
 
 0c. **The new tutorial** (admin, 2026-12-26), built, not released: the Start here list, the practice roll, the "?" on
    every page instead of the tour. Left: round ST (`docs/dev/checks/tour.md`),
-   three members try it before the release.
+   three members try it before the release. Two lessons more (2027-01-01, after 0.16.1): the search and the Crafts tab (ST-26 to ST-31).
 
 1. **Officers:** update the pack to 0.16.0 (why: OPEN.md sections 11 to 13); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
 2. **The addon's in-game checks all passed** (admin, 2026-12-24: tested over several days, everything worked); the

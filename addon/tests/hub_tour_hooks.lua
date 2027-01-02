@@ -41,6 +41,16 @@ local function shows(want, what)
   return ticked, all
 end
 
+AmazingHubDB.startHere = nil
+shows("raid,bid,discord,search", "a new member: four open ones, the crafts when one of them is done")
+-- The two for everybody at any level have their own part below (1b); here the list without them.
+local everybody = {}
+for _, id in ipairs({ "search", "crafts" }) do
+  local e = Start.Entry(id)
+  everybody[e], e.for_ = e.for_, function() return false end
+end
+AmazingHubDB.startHere = nil
+
 -- ── 1. The list: ticked by what was really done ──
 local ticked, all = shows("open+,raid,bid,discord", "a new member at 60")
 check(ticked == 1 and all == 4, "1 of 4 done")
@@ -75,24 +85,25 @@ officer = false
 check(#Start.List() == 0, "a member does not")
 AmazingHubDB.startHere = { done = { bid = 1 }, off = { discord = true } }
 level, openRaids = 20, {}
-shows("open+,bid+,crafter", "below the sign-up level: crafts, no raid")
+for e, for_ in pairs(everybody) do e.for_ = for_ end
+shows("open+,bid+,search,crafts", "below the sign-up level: the search and the crafts, no raid")
 Start.PutAway()
 check(#Start.List() == 0, "/amazing tour skip puts the list away")
 Start.Open()
-shows("bid+,discord,crafter", "/amazing tour shows every lesson, the done ones too")
+shows("bid+,discord,search,crafts", "/amazing tour shows every lesson, the done ones too")
 check(Start.all, "until the window closes"); win:Fire("OnHide"); check(not Start.all, "closed: the short list again")
-shows("open+,bid+,discord,crafter", "and what was put away is back on it")
+shows("open+,discord,search,crafts", "and what was put away is back on it")
 do   -- a guild that gives items to the highest roll practises a roll
   local bids = Practice.Bidding
   Practice.Bidding = function() return false end
-  shows("open+,roll,discord,crafter", "the roll instead of the bid")
+  shows("roll,discord,search,crafts", "the roll instead of the bid")
   Practice.Bidding = bids
 end
 IsInGuild = function() return false end
 check(#Start.Pending() == 0, "no guild, no list")
 IsInGuild = function() return true end
 A.OrgPlan.WeeksNow = function() error("broken") end
-check(#Start.Pending() == 2, "an error in one entry's data leaves the others standing")
+check(#Start.Pending() == 3, "an error in one entry's data leaves the others standing")
 A.OrgPlan.WeeksNow = function() return { 1 } end
 
 -- ── 2. The ! sits on the tabs of the open entries ──
@@ -106,6 +117,35 @@ check(marked():find("recipes") and not marked():find("raids"), "the ! on Crafts,
 Start.PutAway()
 check(marked() == "", "gone with the list")
 Lessons.HasTab = hasTab
+
+-- ── 2b. The search lesson and the Crafts lesson, played by what the player does ──
+AmazingHubDB.startHere = nil
+Lessons.HasTab = function() return true end
+win:Show()
+local box, S = win.packSearchBox, A.PackSearch
+local jumped
+S.Query = function() return { { title = "Tabs", rows = { { text = "Raids", go = function() jumped = true end } } } } end
+local lessonBox
+local make = CreateFrame
+CreateFrame = function(kind, name, ...) local f = make(kind, name, ...) if name == "AmazingHubTour" then lessonBox = f end return f end
+local function count() return tonumber(((lessonBox.count:GetText() or ""):match("^(%d+)"))) end
+Start.Play("search")
+CreateFrame = make
+S.picked = nil
+local function at(n, what) Tour.Tick() check(Tour.running and count() == n, what .. ": " .. tostring(count())) end
+at(1, "waits for the typing")
+box:SetText("r"); at(1, "one letter is not enough")
+box:SetText("ra"); at(2, "two letters: on to the results")
+S.Render("ra")
+at(2, "waits for the click")
+check(S.drop:IsShown(), "the results are open")
+box:Fire("OnEnterPressed")   -- opens the marked line, as a click does
+at(3, "a result clicked: the last box")
+check(jumped, "and the search did its own job")
+Tour.Advance(true)
+check(not Tour.running and Start.IsDone(Start.Entry("search")) and box:GetText() == "", "read to the end: ticked, the box empty")
+Start.Play("search"); Tour.Advance(true)
+check(not Tour.running, "Later ends it")
 
 -- ── 3. Texts: every tab has its "?", a few words each ──
 for _, def in ipairs(UI:AllFeatures()) do
