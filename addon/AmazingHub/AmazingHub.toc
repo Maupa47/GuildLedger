@@ -178,6 +178,7 @@ Features\Roster\ChatTag.lua
 Features\Loot\WishImport.lua
 Features\Ledger\LedgerPanel.lua
 Features\Pack\SettingsPlus.lua
+Features\Pack\OfficerSettings.lua
 Features\Pack\Windows.lua
 Features\Pack\Links.lua
 Features\Search\ClearBox.lua
