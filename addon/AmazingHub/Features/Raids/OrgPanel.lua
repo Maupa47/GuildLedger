@@ -501,7 +501,7 @@ end
 
 -- The raid organisation's screens: My sign-up, This week and the officers' three. Their tabs are the Raids tab's own
 -- sub-tabs (admin, 2026-12-26; Features/Roster/RosterFrame.lua): `panel.viewList` names them in order
--- (`officers`: theirs alone), `panel.OnView(key)` is called with the one that shows. `panel.views[key]`, its button set
+-- (`officers`: theirs alone, or also whoever `may()` lets in), `panel.OnView(key)` is called with the one that shows. `panel.views[key]`, its button set
 -- there, is what the tour reads.
 function AmazingHub:CreateOrgPanel(panel)
     local function view()
@@ -515,7 +515,8 @@ function AmazingHub:CreateOrgPanel(panel)
         { key = "week", label = "This week", frame = view() },
         { key = "planning", label = "Planning", frame = view(), officers = true },
         { key = "draft", label = "Draft", frame = view(), officers = true },
-        { key = "night", label = "Raid night", frame = view(), officers = true },
+        { key = "night", label = "Raid night", frame = view(), officers = true,   -- and who may run a raid without one
+            may = function() return AmazingHub.OrgReport ~= nil and AmazingHub.OrgReport.SeesNight() end },
     }
     local builders = { week = "CreateOrgWeek", planning = "CreateOrgPlanning", draft = "CreateOrgDraft",
         night = "CreateOrgNight" }
@@ -534,7 +535,7 @@ function AmazingHub:CreateOrgPanel(panel)
     end
     local function select(key)
         for _, v in ipairs(views) do
-            if v.officers and not AmazingHub:IsOfficer() and v.key == key then key = "mine" end
+            if v.key == key and v.officers and not AmazingHub:IsOfficer() and not (v.may and v.may()) then key = "mine" end
         end
         if key == "edit" and not (AmazingHub:IsOfficer() and edit.E.key) then key = "planning" end
         active = key

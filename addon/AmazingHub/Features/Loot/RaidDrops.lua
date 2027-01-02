@@ -5,7 +5,8 @@
 -- Two sources, joined so that an item is one row:
 --   the loot window this player opens (Features/Crafts/DropSeen.lua hands it over): the item and its boss;
 --   the game's own loot lines ("X receives loot: ..."): the item and who got it, also from corpses others opened.
--- Kept on this PC only (db.raidDrops, shared/schema.md 8), nothing is sent. Shown in Loot > History > All drops
+-- Kept on this PC (db.raidDrops, shared/schema.md 8); after a raid without an officer one member's list goes to the officers
+-- (Features/Raids/OrgReport.lua). Shown in Loot > History > All drops
 -- (LootWindow.lua) and on the raid night's Loot page (Features/Raids/NightLoot.lua). Follows the switch of the loot
 -- history (feature "lootTracker"). Loads after DropSeen.lua.
 ----------------------------------------------------------------------
@@ -148,6 +149,59 @@ function R.OnLine(text)
     local enc, boss = AmazingHub.DropSeen.Boss(0, inst, t)
     add({ t = t, i = inst, n = name, e = enc, b = boss, it = id, q = q, l = link:match("|h%[(.-)%]|h"), w = who,
         c = count > 1 and count or nil })
+end
+
+----------------------------------------------------------------------
+-- A raid report (Features/Raids/OrgReport.lua): what one member's list holds of a raid, and an officer's list taking it
+----------------------------------------------------------------------
+-- The items of one instance between two times, at most `most`, as they may travel.
+function R.Between(inst, from, to, most)
+    local out = {}
+    for _, r in ipairs(list() or {}) do
+        if r.i == inst and r.t >= from and r.t <= to and #out < most then
+            out[#out + 1] = { t = r.t, e = r.e, b = r.b, it = r.it, q = r.q, l = r.l, w = r.w, c = r.c }
+        end
+    end
+    return out
+end
+
+-- Takes rows somebody reported, `by` = their name. Each of them is one item: one this list has already (the same item in the
+-- same raid, a hand-out apart at most, and not somebody else's) only learns who got it; the others are added.
+function R.Merge(rows, by)
+    local l, used = list(), {}
+    if not l or not on() then return 0 end
+    local function first(name) return name and (name:match("^([^%-]+)") or name):lower() end
+    local function find(x, sameOwner)
+        for _, r in ipairs(l) do
+            if not used[r] and r.it == x.it and r.i == x.i and math.abs(r.t - x.t) <= R.HANDOUT then
+                if sameOwner and r.w and first(r.w) == first(x.w) then return r end
+                if not sameOwner and (not r.w or not x.w) then return r end
+            end
+        end
+    end
+    local hit, n = {}, 0
+    for pass = 1, 2 do   -- the sure ones first
+        for _, x in ipairs(rows) do
+            local r = not hit[x] and find(x, pass == 1)
+            if r then
+                hit[x], used[r] = true, true
+                r.w, r.c = r.w or x.w, r.c or x.c
+            end
+        end
+    end
+    for _, x in ipairs(rows) do
+        if not hit[x] then
+            x.by = by
+            l[#l + 1] = x
+            n = n + 1
+        end
+    end
+    if n > 0 then
+        table.sort(l, function(a, b) return a.t < b.t end)
+        while #l > R.MAX do table.remove(l, 1) end
+    end
+    if R.onChange then pcall(R.onChange) end
+    return n
 end
 
 ----------------------------------------------------------------------

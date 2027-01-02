@@ -17,6 +17,7 @@ Record.EARLY = 3600            -- a group counts from an hour before the start .
 Record.AFTER = 3 * 3600        -- ... to three hours after the planned end
 Record.LATE, Record.LEFT = 900, 900   -- seen first / last this long after the start / before the end of the raid
 Record.ONLINE = 1800           -- "was online" is asked in the first half hour
+Record.REPORTERS = 10          -- names of who reported a raid (OrgReport.lua)
 Record.ASKS = 4                -- a week is asked for this often in a session, at most
 
 local function serverNow() return type(GetServerTime) == "function" and GetServerTime() or time() end
@@ -32,7 +33,7 @@ local function high(a, b) if a and b then return math.max(a, b) end return a or 
 -- c = in the group, f / l = seen first / last, on = online when the raid began, x = { s, at, by } an officer's word,
 -- y = { s, at } the reason given for a "no" (Record.WHY).
 -- Of the record: at = the plan its night comes from, st / en = planned start and end, b / e = the group was seen from / to,
--- gone = the plan that dropped the raid.
+-- gone = the plan that dropped the raid, rp = { [name] = time } who reported it from the raid (OrgReport.lua).
 local ROW_LOW, ROW_HIGH = { "p", "f" }, { "q", "o", "l" }
 
 local function mergeRow(a, b)
@@ -68,6 +69,9 @@ function Record.Merge(a, b)
     local new = (b.at > a.at or (b.at == a.at and b.st > a.st)) and b or a
     local out = { id = a.id, w = a.w, size = new.size, st = new.st, en = new.en, at = new.at,
         old = (a.old and b.old) or nil, gone = high(a.gone, b.gone), b = low(a.b, b.b), e = high(a.e, b.e), r = {} }
+    for _, rp in ipairs({ a.rp or {}, b.rp or {} }) do
+        for name, t in pairs(rp) do out.rp = out.rp or {}; out.rp[name] = high(out.rp[name], t) end
+    end
     for k, row in pairs(a.r) do out.r[k] = mergeRow(row, b.r[k] or {}) end
     for k, row in pairs(b.r) do if not a.r[k] then out.r[k] = mergeRow(row, {}) end end
     return out
@@ -85,6 +89,14 @@ function Record.Validate(v)
     local out = { id = v.id, w = v.w, size = v.size, st = v.st, en = v.en, at = v.at, gone = num(v.gone) and v.gone or nil,
         old = v.old == true or nil, b = num(v.b) and v.b or nil, e = num(v.e) and v.e or nil, r = {} }
     local n = 0
+    for name, t in pairs(type(v.rp) == "table" and v.rp or {}) do
+        n = n + 1
+        if n <= Record.REPORTERS and type(name) == "string" and #name <= 48 and not name:find("[%c|]") and num(t) then
+            out.rp = out.rp or {}
+            out.rp[name] = t
+        end
+    end
+    n = 0
     for k, row in pairs(v.r) do
         n = n + 1
         if n > Record.ROWS_MAX or type(k) ~= "string" or #k > 80 or type(row) ~= "table" then return nil end
@@ -297,6 +309,33 @@ function Record.Seen(session, members, now)
         for k, row in pairs(rec.r) do if row.p and not row.c and online[owner(k)] then row.on = true end end
     end
     return rec
+end
+
+-- Whether this raid's record has `key`'s player with a seat, or already as there.
+function Record.Knows(rec, key)
+    if not key then return false end
+    for k, row in pairs(rec.r) do
+        if (row.p or row.c) and owner(k) == owner(key) then return true end
+    end
+    return false
+end
+
+-- A member who was there reports it (OrgReport.lua): `seen` = { [key] = { first, last } }, the group was seen from `b` to
+-- `e`. It only adds: nobody is taken out, and an officer's word (x) stays above it.
+function Record.Reported(rec, seen, b, e, by)
+    if not isOfficer() then return false end
+    local from, to = rec.st - Record.EARLY, rec.en + Record.AFTER
+    local function within(t) return math.max(from, math.min(to, t)) end
+    rec.b, rec.e = low(rec.b, within(b)), high(rec.e, within(e))
+    local seat = {}
+    for k, row in pairs(rec.r) do if row.p then seat[owner(k)] = seat[owner(k)] or k end end
+    for k, t in pairs(seen) do
+        local row = rowOf(rec, rec.r[k] and rec.r[k].p and k or seat[owner(k)] or k)
+        if row then row.c, row.f, row.l = true, low(row.f, within(t[1])), high(row.l, within(t[2])) end
+    end
+    rec.rp = rec.rp or {}
+    rec.rp[by] = serverNow()
+    return true
 end
 
 -- The points as a second witness: a boss paid everybody in the raid at that moment, so who was paid was there, also when no

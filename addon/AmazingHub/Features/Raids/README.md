@@ -10,7 +10,7 @@ cores, raiders, attendance and readiness, and a card on the screen when somethin
 `ConsumableChecker.lua`, `SpecChecker.lua`, `RaidPlanPanel.lua`, `RaiderPanel.lua`, `CalendarPanel.lua`,
 `CorePanel.lua`, `RaidHUD.lua`; ours `OrgSolver.lua`, `OrgSeats.lua` (its last steps: who signed up first, second seats), `Org.lua`, `OrgAlts.lua` (one sign-up for all characters of a player), `OrgFix.lua`, `OrgPool.lua`,
 `OrgPlan.lua`, `OrgRecord.lua`, `OrgOld.lua`, `OrgStrikes.lua`, `OrgEdit.lua`, `OrgSecond.lua`, `OrgPlanning.lua`, `OrgDraft.lua`, `OrgInbox.lua`, `OrgWeek.lua`, `NightLoot.lua`, `NightCard.lua` (draws one raid of Raid night by role), `OrgNight.lua`, `OrgForm.lua`,
-`OrgSteps.lua`, `OrgPanel.lua`, `RaidFixes.lua`, `RaidNews.lua`, `OrgRemind.lua`.
+`OrgSteps.lua`, `OrgPanel.lua`, `RaidFixes.lua`, `RaidNews.lua`, `OrgRemind.lua`; after the loot files `OrgReport.lua`.
 
 **Joined to the rest** (cleanup C4b, wraps nothing): `DataCollector:GetBroadcastData` ends with `Org.Broadcasting`,
 `StoreReceivedData` hands over to `Org.Storing`, `CommSystem:_Answer` ends with `Org.Answered`, `CommSystem:FullSync` (the Sync
@@ -42,6 +42,10 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
   officers' clients only; facts are stored, `Record.Result` says what they mean. `OrgPlan.lua` tells it of plans and answers,
   `RaidTracker.lua` of who is there (`Seen`) and of a raid's end (`Ended`). Close the night stays as it was.
   Who was paid for a boss was there too (`Record.FromPoints`).
+- A raid without an officer (`OrgReport.lua`; admin, 2027-01-02): the hub of a Veteran or the raid's lead sends who was there and when, the
+  bosses, the drops and the answers no officer heard, and keeps them until an officer's hub says it has them. Which rank may pass on what:
+  `Rep.Limit`, Settings > Officers. Reports only add (`Record.Reported`, `RaidDrops.Merge`); never open the old `RAID_DATA` to
+  members, it takes over whole attendance tables. Raid night shows for `Rep.SeesNight`. Tests: `hub_raid_report.lua`.
 - What declines and no-shows cost (`OrgStrikes.lua`; admin, 2026-12-26: "Both ends"): worked out when read, stored nowhere, shown
   in Leadership > Data. In the roster (`w_reliable`, 0 to 50, 8 by default, 0 = off): ten strikes take the whole weight off a seat's
   worth, and on the finished week strikes come before the sign-up's time (`before` in `OrgSolver.lua`): sat out and none, then

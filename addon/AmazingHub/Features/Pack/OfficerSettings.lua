@@ -25,6 +25,7 @@ local TITLE = {
     warnings = "Warnings",
     notes = "Notes, safe list and history (this PC)",
     alerts = "Officer messages (this PC)",
+    reports = "Raids without an officer: who may pass on what",
     more = "More officer pages",
 }
 -- The planning numbers' sections, by their name in Raids > Planning (OrgPlanning.lua).
@@ -214,6 +215,21 @@ local function buildRaids(F)
     end
 end
 
+-- Who may hand out loot and report a raid without an officer (Features/Raids/OrgReport.lua; admin, 2027-01-02).
+local function buildReports(F)
+    local Rep = AmazingHub.OrgReport
+    if not Rep then return end
+    F:Section(TITLE.reports)
+    F:Note("For the whole guild: the lowest rank whose addon passes it on to the officers, and so to the collectors. The lead of a"
+        .. " published raid and a raid loot leader always may, for that raid.")
+    for _, k in ipairs(Rep.KINDS) do
+        choice(F, k[2] .. ":", function() return Rep.Choices(k[1]) end, function() return Rep.Limit(k[1]) end, function(v)
+            local ok, why = Rep.SetLimit(k[1], v)
+            if not ok and why then AmazingHub:Print(why) end
+        end)
+    end
+end
+
 ----------------------------------------------------------------------
 -- Warnings (Discipline.lua)
 ----------------------------------------------------------------------
@@ -356,6 +372,7 @@ function OS.Build(F, rules)
         .. " where they were.", { gap = 0 })
     part(F, buildLoot)
     part(F, buildRaids)
+    part(F, buildReports)
     if rules then part(F, rules, true) end
     part(F, buildWarnings)
     part(F, buildNotes)
@@ -378,6 +395,7 @@ function OS.Lines()
     for _, group in ipairs(AmazingHub.OrgSettings and AmazingHub.OrgSettings.groups or {}) do
         for _, item in ipairs(group[2]) do add(groupTitle(group[1]), item[2]) end
     end
+    for _, k in ipairs(AmazingHub.OrgReport and AmazingHub.OrgReport.KINDS or {}) do add(TITLE.reports, k[2]) end
     if AmazingHub.Discipline then
         add(TITLE.warnings, "A warning counts for (days)")
         add(TITLE.warnings, "Punishment rank")

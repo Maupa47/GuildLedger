@@ -20,7 +20,7 @@ The exact global reads and writes come from the compiled code (`test_compat.py`)
 - Version: `0.16.0`
 - SavedVariables: `AmazingHubDB`
 - OptionalDeps: `GuildLedger, AmazingHubDev`
-- files loaded: 236 (0 XML)
+- files loaded: 237 (0 XML)
 
 ## 2. Globals written
 
@@ -304,7 +304,7 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 | frame script | 24 | 1078 |
 | hook body | 0 | 21 |
 | slash | 0 | 1 |
-| timer | 39 | 176 |
+| timer | 39 | 181 |
 
 Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 
@@ -421,8 +421,8 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Raids/RaidTracker.lua:351 (timer)
 - AmazingHub/Features/Raids/RaidTracker.lua:434 (timer)
 - AmazingHub/Features/Raids/RaidTracker.lua:490 (timer)
-- AmazingHub/Features/Raids/RaidTracker.lua:592 (timer)
-- AmazingHub/Features/Raids/RaidTracker.lua:1462 (timer)
+- AmazingHub/Features/Raids/RaidTracker.lua:595 (timer)
+- AmazingHub/Features/Raids/RaidTracker.lua:1465 (timer)
 - AmazingHub/Features/Loot/LootTracker.lua:29 (event script)
 - AmazingHub/Features/Loot/LootMaster.lua:329 (event script)
 - AmazingHub/Features/Loot/LootMaster.lua:380 (hook body)
@@ -1393,7 +1393,7 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Pack/SettingsPlus.lua:509 (frame script)
 - AmazingHub/Features/Pack/SettingsPlus.lua:561 (frame script)
 - AmazingHub/Features/Pack/SettingsPlus.lua:601 (frame script)
-- AmazingHub/Features/Pack/OfficerSettings.lua:169 (frame script)
+- AmazingHub/Features/Pack/OfficerSettings.lua:170 (frame script)
 - AmazingHub/Features/Pack/Windows.lua:42 (frame script)
 - AmazingHub/Features/Pack/Windows.lua:69 (event script)
 - AmazingHub/Features/Pack/Windows.lua:74 (timer)
@@ -1484,8 +1484,8 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Raids/OrgNight.lua:245 (frame script)
 - AmazingHub/Features/Raids/OrgNight.lua:255 (frame script)
 - AmazingHub/Features/Raids/OrgNight.lua:283 (frame script)
-- AmazingHub/Features/Raids/OrgNight.lua:494 (frame script)
-- AmazingHub/Features/Raids/OrgNight.lua:497 (frame script)
+- AmazingHub/Features/Raids/OrgNight.lua:495 (frame script)
+- AmazingHub/Features/Raids/OrgNight.lua:498 (frame script)
 - AmazingHub/Features/Raids/OrgForm.lua:190 (frame script)
 - AmazingHub/Features/Raids/OrgForm.lua:300 (frame script)
 - AmazingHub/Features/Raids/OrgForm.lua:305 (frame script)
@@ -1517,7 +1517,7 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Raids/OrgPanel.lua:363 (frame script)
 - AmazingHub/Features/Raids/OrgPanel.lua:413 (frame script)
 - AmazingHub/Features/Raids/OrgPanel.lua:420 (frame script)
-- AmazingHub/Features/Raids/OrgPanel.lua:565 (frame script)
+- AmazingHub/Features/Raids/OrgPanel.lua:566 (frame script)
 - AmazingHub/Features/Loot/LootScreens.lua:237 (hook body)
 - AmazingHub/Features/Loot/LootScreens.lua:239 (hook body)
 - AmazingHub/Features/Loot/LootScreens.lua:310 (frame script)
@@ -1530,11 +1530,11 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Loot/LootScreens.lua:518 (frame script)
 - AmazingHub/Features/Loot/LootScreens.lua:547 (frame script)
 - AmazingHub/Features/Loot/LootBids.lua:94 (timer)
-- AmazingHub/Features/Loot/LootLead.lua:190 (timer)
-- AmazingHub/Features/Loot/LootLead.lua:274 (timer)
-- AmazingHub/Features/Loot/LootLead.lua:276 (timer)
-- AmazingHub/Features/Loot/LootLead.lua:333 (timer)
-- AmazingHub/Features/Loot/LootLead.lua:425 (timer)
+- AmazingHub/Features/Loot/LootLead.lua:197 (timer)
+- AmazingHub/Features/Loot/LootLead.lua:281 (timer)
+- AmazingHub/Features/Loot/LootLead.lua:283 (timer)
+- AmazingHub/Features/Loot/LootLead.lua:340 (timer)
+- AmazingHub/Features/Loot/LootLead.lua:432 (timer)
 - AmazingHub/Features/Loot/LootAlts.lua:320 (frame script)
 - AmazingHub/Features/Loot/LootAlts.lua:327 (frame script)
 - AmazingHub/Features/Loot/LootAlts.lua:349 (frame script)
@@ -1557,6 +1557,11 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Tour/PageHelp.lua:107 (frame script)
 - AmazingHub/Features/Roster/Guest.lua:448 (timer)
 - AmazingHub/Features/Crafts/TrainerSeen.lua:92 (event script)
+- AmazingHub/Features/Raids/OrgReport.lua:219 (timer)
+- AmazingHub/Features/Raids/OrgReport.lua:252 (timer)
+- AmazingHub/Features/Raids/OrgReport.lua:257 (timer)
+- AmazingHub/Features/Raids/OrgReport.lua:370 (timer)
+- AmazingHub/Features/Raids/OrgReport.lua:372 (timer)
 - AmazingHub/Features/Crafts/ItemCard.lua:56 (frame script)
 - AmazingHub/Features/Crafts/ItemCard.lua:57 (frame script)
 - AmazingHub/Features/Crafts/ItemCard.lua:61 (frame script)
