@@ -5,7 +5,7 @@ local _, ns = ...
 local S = {}
 ns.Store = S
 
-S.VERSION = "0.16.1"
+S.VERSION = "0.17.0"
 S.SCHEMA = 3
 S.MAX_LINKS = 500 -- collector: link requests kept until the companion uploads them (ring buffer)
 S.MAX_KEPT_LINKS = 200 -- member role: other members' link requests waiting for a collector
