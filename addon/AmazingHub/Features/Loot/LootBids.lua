@@ -27,13 +27,20 @@ function LB.MinOf(ask, key)
     return ask and ask.min or 0
 end
 
--- The highest bid heard for an answer: { n = bid, name, me = own }, or nil.
+-- The highest bid heard for an answer: { n = bid, name, me = own, more = how many others bid the same }, or nil.
 local function best(heard, key) return heard and heard.highs and heard.highs[key] end
 
--- The least this player may bid with `key` now.
+-- The least this player may bid with `key` now: as much as the best one is enough, then a roll decides (admin, 2027-01-02).
 function LB.Least(heard, ask, key)
     local top = best(heard, key)
-    return math.max(LB.MinOf(ask, key), top and top.n + (top.me and 1 or ask.step or 1) or 0)
+    return math.max(LB.MinOf(ask, key), top and top.n + (top.me and 1 or 0) or 0)
+end
+
+-- What a button alone bids: one more than the best bid, or the same when this player's points reach no further.
+function LB.Default(heard, ask, key)
+    local top, least = best(heard, key), LB.Least(heard, ask, key)
+    if not top or top.me or top.n < least then return least end
+    return (LB.CanPay(top.n + 1) or not LB.CanPay(top.n)) and top.n + 1 or top.n
 end
 
 -- Does this player hold a bid in the open roll, or the roll of a reserve? It stands: a pass does not take it back. Nor
@@ -60,12 +67,12 @@ local function bidClick(lm, ask, r, box, reply, link)
     local heard = lm.heard
     local typed = box and tonumber(box:GetText())
     local top = best(heard, r.key)
-    if not typed and top and top.me then
-        reply:SetText("You already have the highest bid.")
+    if not typed and top and top.me and not (top.more and LB.CanPay(top.n + 1)) then
+        reply:SetText(top.more and "You share the highest bid: a roll decides." or "You already have the highest bid.")
         return
     end
     local least = LB.Least(heard, ask, r.key)
-    local bid = typed or least
+    local bid = typed or LB.Default(heard, ask, r.key)
     if bid < least then
         reply:SetText(string.format("At least %d for %s now.", least, LB.Word(r.key)))
         return
@@ -128,7 +135,11 @@ end
 function LB.Heard(heard, popup, name, key, bid, mine)
     heard.highs = heard.highs or {}
     local top = heard.highs[key]
-    if not top or bid > top.n then heard.highs[key] = { n = bid, name = name, me = mine or nil } end
+    if not top or bid > top.n then
+        heard.highs[key] = { n = bid, name = name, me = mine or nil }
+    elseif bid == top.n and name ~= top.name then
+        top.more, top.me = (top.more or 0) + 1, top.me or mine or nil
+    end
     if mine then heard.mine = key end
     if not popup or popup.practice then return end
     if popup.extend then popup.extend(LB.EXTEND) end
@@ -139,6 +150,7 @@ end
 function LB.HighText(heard)
     for _, r in ipairs(heard.spec and heard.spec.responses or {}) do
         local top = best(heard, r.key)
+        if top and top.more then return string.format("Highest: %d (%s and %d more, %s)", top.n, top.name, top.more, LB.Word(r.key)) end
         if top then return string.format("Highest: %d (%s, %s)", top.n, top.name, LB.Word(r.key)) end
     end
     return "No bid yet"
@@ -146,7 +158,7 @@ end
 
 -- The small print under the buttons.
 function LB.Note(ask)
-    if ask.bids then return "No number needed: a button alone bids the lowest that wins. The winner pays the bid. The raid sees it in chat." end
+    if ask.bids then return "A button without a number bids the least that wins. The winner pays the bid. Same bid: a roll decides." end
     return "The button makes a /roll: the whole raid sees it. Main spec 1 to 100, off spec 1 to 99."
 end
 
@@ -172,10 +184,45 @@ function LB.LeastHere(lm, name, key)
     local sealed, min, step = LR:BidRules(rule)
     local least, me = r.min or min, AmazingHub:GetPlayerKey(name)
     if sealed then return least end
+    local other
     for k, row in pairs(lm.rolls or {}) do
-        if row.bid and row.rollType == key then least = math.max(least, row.bid + (k == me and 1 or step)) end
+        if row.bid and row.rollType == key then
+            if k ~= me then other = math.max(other or 0, row.bid) end
+            least = math.max(least, row.bid + (k == me and 1 or step))
+        end
     end
-    return least
+    -- Their points do not reach over the best bid, but to it: the same bid, and a roll decides.
+    local most = other and least == other + step and LP.MaxBid(name, AmazingHub.Points:Get(AmazingHub:GetPlayerKey(name, GetRealmName())))
+    return most and most == other and other or least
+end
+
+-- The time is over: everybody who shares a bid for the same answer gets a roll from 1 to 100, and the higher one goes first
+-- (admin, 2027-01-02: "if bidding ends in a tie with points there will be a roll"). The master looter's addon draws them;
+-- the raiders' windows show them (ROLL), the raid's chat hears them with the award's click (LootMaster.RollLines).
+function LB.DrawTies(lm, rule)
+    local loot, LR = lm.activeLoot, AmazingHub.LootRule
+    if not (loot and rule.pack and LR:HasBids(rule)) or loot.joined then return end
+    local groups = {}
+    for _, row in pairs(lm.rolls or {}) do
+        if row.bid and row.rollType ~= "PASS" and not row.softRes then
+            local id = row.rollType .. row.bid
+            groups[id] = groups[id] or {}
+            table.insert(groups[id], row)
+        end
+    end
+    for _, rows in pairs(groups) do
+        if #rows > 1 then
+            table.sort(rows, function(a, b) return tostring(a.name) < tostring(b.name) end)
+            local taken = {}
+            for _, row in ipairs(rows) do
+                local roll = math.random(1, 100)
+                while taken[roll] do roll = math.random(1, 100) end   -- no second tie
+                taken[roll] = true
+                row.roll, row.drawn = roll, true
+                if loot.sid then lm:SendEcho(string.format("ROLL|%s|%s|%s|%d", loot.sid, row.name, row.rollType, roll)) end
+            end
+        end
+    end
 end
 
 -- Why the pack's floor kept an answer out: "points" and what is needed.

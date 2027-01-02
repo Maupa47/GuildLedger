@@ -1982,7 +1982,7 @@ function LootMaster:TakeAnswerNow(name, key, bid, note)
             local least = min
             for k, r in pairs(self.rolls) do
                 if r.bid and r.rollType == key and r.rollType ~= "PASS" then
-                    least = math.max(least, k == rkey and (r.bid + 1) or (r.bid + step))
+                    least = math.max(least, k == rkey and (r.bid + 1) or (r.bid + (rule.pack and 0 or step)))   -- Amazing Hub: the same bid, then a roll
                 end
             end
             if bid < least then return nil, "low", least end
@@ -2240,7 +2240,8 @@ function LootMaster:OnAnswerEcho(cmd, rest, sender)
         if cmd == "BID" then
             hr.rows[name] = { k = key, b = number }
         elseif cmd == "ROLL" or (cmd == "ACK" and key ~= "PASS") then
-            hr.rows[name] = { k = key, r = cmd == "ROLL" and number or nil }
+            local was = hr.rows[name]   -- Amazing Hub: the roll for a shared bid keeps the bid (LootBids.DrawTies)
+            hr.rows[name] = { k = key, r = cmd == "ROLL" and number or nil, b = cmd == "ROLL" and was and was.k == key and was.b or nil }
         elseif cmd == "ACK" then
             hr.rows[name] = nil   -- passed after answering
         end
@@ -2341,6 +2342,7 @@ function LootMaster:EndRolling(byClick)
     -- The loot rule's order (issue #333): the same one the Master Loot window shows.
     local rule = self:Rule()
     self:InLootCore(self.RereadAccounts, self, rule)
+    if AmazingHub.LootBids then AmazingHub.LootBids.DrawTies(self, rule) end   -- Amazing Hub
     AmazingHub.LootRule:Sort(sorted, rule)
 
     self.activeLoot.sortedResults = sorted
@@ -4064,7 +4066,7 @@ function LootMaster:RefreshRollFrame()
             if r.rollType == "PASS" then
                 values.roll = "-"
             elseif r.bid then
-                values.roll = (sealed and not ended) and L["sealed"] or string.format(L["bid %d"], r.bid)
+                values.roll = (sealed and not ended) and L["sealed"] or string.format(L["bid %d"], r.bid) .. (r.roll and ", " .. r.roll or "")
             else
                 values.roll = self:RollText(r, rule)
             end
@@ -4203,6 +4205,9 @@ end
 -- The clause that says what put `a` ahead of `b` by `entry` of the rule's order.
 local function decidingClause(entry, a, b, rule)
     local LR = AmazingHub.LootRule
+    if rule.pack and a.bid and a.bid == b.bid and a.rollType == b.rollType and not a.roll then   -- Amazing Hub (LootBids.DrawTies)
+        return string.format("the same bid as %s: a roll decides at the end", b.name)
+    end
     if not entry then return string.format(L["everything ties with %s, and the name settles it"], b.name) end
     local k = entry.k
     if k == "response" then

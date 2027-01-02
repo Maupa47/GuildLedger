@@ -151,7 +151,8 @@ Both start by themselves on 6 January. Everybody should have this version by the
 out loot must have it.
 - Reserve two items a raid on your wishlist, before the raid starts. If somebody who reserved an item goes for it,
   only those who reserved it can roll for it.
-- Nobody reserved it: you bid with your points, and the highest bid wins.
+- Nobody reserved it: you bid with your points, and the highest bid wins. Two with the same
+  bid: a roll decides.
 
 LOOT WITHOUT AN OFFICER
 - Members of the rank just below the officers (Veterans) can be loot master in every raid. Nobody has to name them.

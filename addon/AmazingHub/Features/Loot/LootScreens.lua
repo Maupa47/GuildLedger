@@ -88,7 +88,7 @@ function LS.Card(n)
     local who = { "Who gets an item", "1. Main spec goes before off spec.", "2. Then the higher roll.",
         "3. On the same roll, whoever has more points." }
     if n.bids then
-        who = { "Who gets an item", "1. Main spec goes before off spec.", "2. Then the highest bid.",
+        who = { "Who gets an item", "1. Main spec goes before off spec.", "2. Then the highest bid. The same bid: a roll decides.",
             "Everybody sees the bids. You can bid higher until the time is up. After a new bid at least 10 seconds are left.",
             "A bid stands: you cannot take it back." }
     end
@@ -487,7 +487,7 @@ function LS.RollLines(entry)
             local answer = LS.ANSWER_NAMES[r.k] or tostring(r.k or "?")
             local won = entry.player and (r.n == entry.player or r.n:match("^[^-]+") == entry.player) and " (won)" or ""
             lines[#lines + 1] = string.format("%s, %s%s%s", r.n, answer,
-                type(r.b) == "number" and (", bid " .. r.b) or type(r.r) == "number" and (", " .. r.r) or "", won)
+                type(r.b) == "number" and (", bid " .. r.b .. (type(r.r) == "number" and ", roll " .. r.r or "")) or type(r.r) == "number" and (", " .. r.r) or "", won)
         end
     end
     return #lines > 0 and lines or nil
@@ -568,7 +568,7 @@ function LS.LiveLines(list, labels, isMe)
     local left, right = {}, two and {} or nil
     for i, r in ipairs(list) do
         local answer = (type(labels) == "table" and labels[r.k]) or tostring(r.k or "?")
-        local roll = type(r.b) == "number" and ("bid " .. r.b) or type(r.r) == "number" and r.r or nil
+        local roll = type(r.b) == "number" and ("bid " .. r.b .. (type(r.r) == "number" and ", roll " .. r.r or "")) or type(r.r) == "number" and r.r or nil
         local line
         if two then
             line = string.format("%d. %s%s, %s", i, r.s and "reserved" or LS.ANSWER_NAMES[r.k] and r.k or answer, roll and (" " .. roll) or "", tostring(r.n))

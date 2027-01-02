@@ -21,7 +21,7 @@ Post this in Discord (the **Loot** part is about bidding, which starts on 6 Janu
 >
 > **Loot**
 > • A window pops up for each item: bid for **Main spec** (from 60 points) or **Off spec** (from 40), or **Pass**. No number needed: the button alone bids the lowest that wins.
-> • Main spec goes first, then the highest bid. Only the winner pays, exactly the bid. You can raise a bid, not take it back.
+> • Main spec goes first, then the highest bid. The same bid twice: a roll decides. Only the winner pays, exactly the bid. You can raise a bid, not take it back.
 > • Reserve two items for each raid: **Raids > Wishlists**, wish for it, press **Reserve** before the raid starts. When it drops, bid as always: from then on only those who reserved it roll, the highest roll wins and pays 40.
 > • The window lists everybody's bids as they come in (they are in raid chat too), and stays open after yours. Pass closes it.
 > • You start with 30 points (guests: 60). Each boss gives 10, each raid night 20. You can hold 90.
