@@ -83,10 +83,10 @@ function Rep.SetLimit(kind, rank)
 end
 -- What the setting offers for `kind`: { { rank, text }, ... }.
 function Rep.Choices(kind)
-    local top, out = officerRank(), {}
-    local last = kind == "loot" and top + 1 or math.max(top + 1, (GuildControlGetNumRanks and GuildControlGetNumRanks() or 10) - 1)
+    local top, out, ranks, nameOf = officerRank(), {}, _G.GuildControlGetNumRanks, _G.GuildControlGetRankName
+    local last = kind == "loot" and top + 1 or math.max(top + 1, (ranks and ranks() or 10) - 1)
     for rank = top, math.min(last, 9) do
-        local name = GuildControlGetRankName and GuildControlGetRankName(rank + 1)
+        local name = nameOf and nameOf(rank + 1)
         name = type(name) == "string" and name ~= "" and name or ("rank " .. rank + 1)
         out[#out + 1] = { rank, rank == top and "Officers only" or rank == last and kind ~= "loot" and "Everybody (" .. name .. ")" or name .. " and above" }
     end

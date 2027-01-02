@@ -128,9 +128,12 @@ end
 local LOW = 64
 local function cardPiece(art, piece, height)
     local P = SF.PIECES
-    local low = height < LOW and ((piece == P.card.rest and P.button.rest) or (piece == P.card.hover and P.button.hover)) or nil
+    local small = P.low or P.button
+    local low = height < LOW and ((piece == P.card.rest and small.rest) or (piece == P.card.hover and small.hover)) or nil
     SF.Piece(art, low or piece)
-    if low then art:SetVertexColor(0.85, 0.82, 0.8, 1) else art:SetVertexColor(1, 1, 1, 1) end
+    local tint = not low and piece.tint     -- a trial look lights its card by tint (Looks.lua)
+    if tint then art:SetVertexColor(tint[1], tint[2], tint[3], 1) return end
+    if low and not P.low then art:SetVertexColor(0.85, 0.82, 0.8, 1) else art:SetVertexColor(1, 1, 1, 1) end
 end
 
 ----------------------------------------------------------------------
@@ -149,7 +152,9 @@ end
 local function surface(frame, pieces, role)
     if frame.__amzWire then return end
     local art = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
-    art:SetAllPoints()
+    local out = pieces.out or 0      -- a frame with a soft shade around it reaches past the block by that much
+    art:SetPoint("TOPLEFT", -out, out)
+    art:SetPoint("BOTTOMRIGHT", out, -out)
     SF.Piece(art, pieces.rest or pieces)
     local c = C()
     local base = role == "well" and c.well or c.bg

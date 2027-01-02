@@ -42,7 +42,7 @@ bosses pay points only when the leader is an officer, and only an officer's loot
 3. **Loot > Rules**, at the bottom: the guild's **Disenchanters** and **Bank characters** (one list for all officers).
    An item goes to the first of them who is in the raid; with no disenchanter in the raid nothing is given.
 4. **Raids > Raid night**: press **Start raid** (or **Invite**). Each click does one step: invite, make
-   a raid, invite the rest, arrange the groups. The lines below say who is missing.
+   a raid, invite the rest, arrange the groups. Below, each name stands once under its role: a green light is online, a tick is in your group, faint is offline.
 5. Set the game's loot method to **Master Looter**.
 6. **Raid lead window** (same page, or `/amazing lead`): a small window that stays where you drag it. It shows who lacks
    buffs, blessings, flask or elixirs and food; **Tell** posts one line in raid chat, with the names. Also there: marks

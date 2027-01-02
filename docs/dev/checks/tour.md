@@ -31,7 +31,7 @@ group.
 | ST-17 | As an officer: **Run a loot night > Show me** | Three boxes: Raid night, Loot > Points, Raid night. Nobody is invited, no points change |
 | ST-18 | A member who is no officer looks at Now | No "Plan a raid week" and no "Run a loot night" |
 | ST-19 | BugSack | No new Lua error |
-| ST-20 | `/amazing`, look at the right end of the tabs | A button **Help**, gold (red in the Classic look) as long as a line on START HERE is open |
+| ST-20 | `/amazing`, look at the right end of the tabs | A button **Help**, always red, also when START HERE is done or put away (Modern look: red line and red text) |
 | ST-21 | **Help** on any page, then **All lessons** | The Now page with every lesson; the done ones have a green tick and a button **Again** |
 | ST-22 | **Again** on "Bid for your first item" | The practice window opens again; nothing is sent |
 | ST-23 | **Show less**, or close the hub and open it | The short list is back, or gone if all is done |

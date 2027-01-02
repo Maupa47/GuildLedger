@@ -248,6 +248,7 @@ local function makeCard(parent, title, open)
         card.arrow, card.open = arrow, hit
     end
     card.rows = {}
+    if AmazingHub.Style then AmazingHub.Style:After("CardHead", card) end
     return card
 end
 
@@ -647,6 +648,11 @@ function Now.Panel(panel, win)
     local banner
     if AmazingHub.StartHere then AmazingHub:SafeCall(function() banner = AmazingHub.StartHere.Banner(home) end) end
     panel.banner = banner
+    -- The War table look: the next raid as a picture across the page (UI/Style/Banners.lua), in place of its widget.
+    local hero
+    local Looks = AmazingHub.StyleLooks
+    if Looks and Looks.Banners then AmazingHub:SafeCall(function() hero = Looks.Banners.Hero(home) end) end
+    panel.hero = hero
 
     local width, shown = 0, {}
 
@@ -655,6 +661,15 @@ function Now.Panel(panel, win)
         if dash.setup then dash.setup:Hide() end   -- the guild website's setup steps: not part of this pack
         for _, card in pairs(cards) do card:Hide() end
         shown = Now.Shown(cards)
+        local heroH = hero and hero.Height() or 0
+        if heroH > 0 then
+            local cal = AmazingHub.Calendar
+            local sameEvent = cal and cal.NextEvent and cal:NextEvent() == hero.raid
+            for i = #shown, 1, -1 do
+                local id = shown[i].id
+                if id == "raid" or (id == "event" and sameEvent) then table.remove(shown, i) end
+            end
+        end
         local w = math.max(MIN_W, width)
         local g = UI.Agora.Gutter and UI.Agora.Gutter(w) or GUTTER
         local top = 0
@@ -667,6 +682,16 @@ function Now.Panel(panel, win)
                 banner:SetSize(w, h)
                 banner.Fill()
                 top = h + g
+            end
+        end
+        if hero then
+            hero:SetShown(heroH > 0)
+            if heroH > 0 then
+                hero:ClearAllPoints()
+                hero:SetPoint("TOPLEFT", 0, -top)
+                hero:SetSize(w, heroH)
+                hero.Fill()
+                top = top + heroH + g
             end
         end
         local cols = Now.Grid(w, #shown, g)
@@ -729,6 +754,8 @@ function Now.Panel(panel, win)
             ticks = ticks + 1
             if ticks % 10 == 0 then
                 refresh()
+            elseif hero and hero:IsShown() then
+                hero.Tick()
             elseif own.raid and own.raid:IsShown() then
                 own.raid.Tick()
             end
