@@ -229,8 +229,6 @@ local RT = AmazingHub.RaidTracker
 check(not RT:IsGuildRaid({ players = { ["Bob-TolBarad"] = {}, ["Zed-TolBarad"] = {}, ["Ana-Azralon"] = {} } }),
   "a raid of two strangers and one guildmate is not a guild raid, whatever their names share")
 check(RT:IsGuildRaid({ players = { ["Bob-Gallywix"] = {}, ["Zed-TolBarad"] = {} } }), "half of the guild is")
-local src = assert(io.open(ADDON .. "/Features/Roster/RosterFrame.lua", "rb")):read("*a")
-check(src:find("GM:GetRankIndex(data.fullName or data.name)", 1, true), "the roster's rank menu asks with the whole name")
 
 -- ── 4. Forever keeps the name alone ───────────────────────────────────
 B = load(false)

@@ -274,7 +274,7 @@ Templates inherited:
 - `Minimap`: 9 place(s): AmazingHub/UI/Minimap.lua:45, AmazingHub/UI/Minimap.lua:47, AmazingHub/UI/Minimap.lua:51, AmazingHub/UI/Minimap.lua:53, AmazingHub/UI/Minimap.lua:129, AmazingHub/UI/Minimap.lua:131, AmazingHub/UI/Minimap.lua:134, AmazingHub/Features/Compat/CompatLadder.lua:31 …
 - `ShowUIPanel`: 2 place(s): AmazingHub/Core/Compat.lua:372, AmazingHub/Core/Compat.lua:373
 - `ToggleWorldMap`: 2 place(s): AmazingHub/Core/Compat.lua:368, AmazingHub/Core/Compat.lua:369
-- `UIDropDownMenu_`: 51 place(s): AmazingHub/UI/Window.lua:149, AmazingHub/UI/Window.lua:151, AmazingHub/UI/Window.lua:158, AmazingHub/Features/Roster/RosterFrame.lua:1975, AmazingHub/Features/Roster/RosterFrame.lua:1984, AmazingHub/Features/Roster/RosterFrame.lua:1990, AmazingHub/Features/Roster/RosterFrame.lua:1998, AmazingHub/Features/Roster/RosterFrame.lua:2000 …
+- `UIDropDownMenu_`: 43 place(s): AmazingHub/UI/Window.lua:149, AmazingHub/UI/Window.lua:151, AmazingHub/UI/Window.lua:158, AmazingHub/Features/Roster/RosterFrame.lua:1967, AmazingHub/Features/Roster/RosterFrame.lua:1975, AmazingHub/Features/Roster/RosterFrame.lua:1977, AmazingHub/Features/Roster/RosterFrame.lua:1986, AmazingHub/Features/Roster/RosterFrame.lua:1991 …
 - `UISpecialFrames`: 23 place(s): AmazingHub/UI/Helpers.lua:806, AmazingHub/UI/Helpers.lua:1383, AmazingHub/Features/Raids/RaidPlanPanel.lua:35, AmazingHub/UI/Window.lua:744, AmazingHub/Features/Crafts/CraftFinder.lua:43, AmazingHub/Features/Crafts/CraftOrdersPanel.lua:784, AmazingHub/Features/Raids/CalendarPanel.lua:98, AmazingHub/UI/FeaturePanels.lua:257 …
 - `WorldMapFrame`: 5 place(s): AmazingHub/Core/Compat.lua:333, AmazingHub/Core/Compat.lua:340, AmazingHub/Core/Compat.lua:350, AmazingHub/Core/Compat.lua:357, AmazingHub/Core/Compat.lua:366
 
@@ -1057,20 +1057,20 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Roster/RosterFrame.lua:1865 (frame script)
 - AmazingHub/Features/Roster/RosterFrame.lua:1876 (frame script)
 - AmazingHub/Features/Roster/RosterFrame.lua:1903 (frame script)
-- AmazingHub/Features/Roster/RosterFrame.lua:2332 (frame script)
-- AmazingHub/Features/Roster/RosterFrame.lua:2337 (frame script)
-- AmazingHub/Features/Roster/RosterFrame.lua:2340 (frame script)
-- AmazingHub/Features/Roster/RosterFrame.lua:2528 (frame script)
-- AmazingHub/Features/Roster/RosterFrame.lua:2531 (frame script)
-- AmazingHub/Features/Roster/RosterFrame.lua:2536 (frame script)
-- AmazingHub/Features/Roster/RosterFrame.lua:2624 (frame script)
-- AmazingHub/Features/Roster/RosterFrame.lua:2630 (frame script)
-- AmazingHub/Features/Roster/RosterFrame.lua:2696 (frame script)
-- AmazingHub/Features/Roster/RosterFrame.lua:2702 (frame script)
-- AmazingHub/Features/Roster/RosterFrame.lua:2752 (frame script)
-- AmazingHub/Features/Roster/RosterFrame.lua:2759 (event script)
-- AmazingHub/Features/Roster/RosterFrame.lua:2763 (timer)
-- AmazingHub/Features/Roster/RosterFrame.lua:2773 (frame script)
+- AmazingHub/Features/Roster/RosterFrame.lua:2272 (frame script)
+- AmazingHub/Features/Roster/RosterFrame.lua:2277 (frame script)
+- AmazingHub/Features/Roster/RosterFrame.lua:2280 (frame script)
+- AmazingHub/Features/Roster/RosterFrame.lua:2468 (frame script)
+- AmazingHub/Features/Roster/RosterFrame.lua:2471 (frame script)
+- AmazingHub/Features/Roster/RosterFrame.lua:2476 (frame script)
+- AmazingHub/Features/Roster/RosterFrame.lua:2564 (frame script)
+- AmazingHub/Features/Roster/RosterFrame.lua:2570 (frame script)
+- AmazingHub/Features/Roster/RosterFrame.lua:2636 (frame script)
+- AmazingHub/Features/Roster/RosterFrame.lua:2642 (frame script)
+- AmazingHub/Features/Roster/RosterFrame.lua:2692 (frame script)
+- AmazingHub/Features/Roster/RosterFrame.lua:2699 (event script)
+- AmazingHub/Features/Roster/RosterFrame.lua:2703 (timer)
+- AmazingHub/Features/Roster/RosterFrame.lua:2713 (frame script)
 - AmazingHub/Features/Roster/MemberDetail.lua:101 (frame script)
 - AmazingHub/Features/Roster/MemberDetail.lua:110 (frame script)
 - AmazingHub/Features/Roster/MemberDetail.lua:178 (frame script)
