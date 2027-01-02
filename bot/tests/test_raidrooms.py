@@ -13,7 +13,7 @@ import pytest
 dpy = pytest.importorskip("discord")
 
 from discord import app_commands  # noqa: E402
-from guildledger_bot.community import raidmessages, raidrooms, raidrooms_ui  # noqa: E402
+from guildledger_bot.community import raidmessages, raidping, raidrooms, raidrooms_ui  # noqa: E402
 from guildledger_bot.community.link import Links  # noqa: E402
 from guildledger_bot.community.raidmessages import Book, press  # noqa: E402
 from guildledger_bot.community.raidpost import numbers, raids_of, when  # noqa: E402
@@ -36,6 +36,10 @@ def refuse(kind, status):
 class Role:
     def __init__(self, server, rid, name):
         self.server, self.id, self.name, self.mention = server, rid, name, f"<@&{rid}>"
+
+    @property
+    def members(self):
+        return [p for p in self.server.people.values() if self.id in p.roles]
 
     def is_default(self):
         return False
@@ -292,10 +296,10 @@ def test_a_published_raid_gets_its_channel_and_only_its_people(w):
     assert not rights[w.room()["role_id"]].manage_channels and set(rights) == {0, OFFICERS, 999, w.room()["role_id"]}
     first = next(iter(ch.box.values()))
     assert first.pinned and "❔ Ann" in first.text and "Lea Der" in first.text and "16 seats open" in first.text and len(first.view.children) == 2
-    assert w.room()["voice_id"] is None and len(ch.box) == 1
+    assert w.room()["voice_id"] is None and len(ch.box) == 2 and "`/raidping`" in ch.texts()[1]
     assert sum("Not Linked" in t for t in w.officers.texts()) == 1
     w.rounds(3)
-    assert len(w.officers.box) == 1 and len(ch.box) == 1, "nothing is said twice"
+    assert len(w.officers.box) == 1 and len(ch.box) == 2, "nothing is said twice"
 
 
 def test_a_changed_week(w):
@@ -371,6 +375,72 @@ def test_a_second_night_shares_the_channel(w):
     w.rounds()
     assert ANN not in w.inside()
     assert w.room()["until"] == when(WEEK, 5, None, USUAL, TZ) + 3 * 3600 + 2 * 86400
+
+
+def test_raidping(w, monkeypatch):
+    monkeypatch.setattr(raidping, "PAUSE", 0)
+    w.publish([raid(20, 3, GROUP)])
+    w.rounds()
+    ch, role = w.text(), w.room()["role_id"]
+    ch.guild = w.server
+
+    def ping(uid, officer=False, channel=ch, roles=()):
+        user = SimpleNamespace(id=uid, display_name="Me*", roles=roles)
+        return asyncio.run(raidping.ping(w.bot, channel, user, officer, "Invites at 19:45 @everyone"))
+    before = len(ch.box)
+    assert "Only this raid's lead" in ping(ANN) and "raid's text channel" in ping(LEA, channel=w.officers) and len(ch.box) == before
+    said = ping(LEA)                                                     # the raid lead
+    assert "Sent" in said and "Not Linked" in said and "Ann" not in said
+    assert ch.texts()[-1] == f"📣 <@&{role}> **Me\\*:** Invites at 19:45 @everyone"
+    allowed = ch.mentions[-1]
+    assert [r.id for r in allowed.roles] == [role] and allowed.everyone is False and allowed.users is False
+    assert "Sent" in ping(HAND, officer=True) and "Sent" in ping(HAND, roles=[SimpleNamespace(id=OFFICERS)])
+    assert len(ch.box) == before + 3
+
+
+def test_raidping_writes_to_everybody_in_the_raid(w, monkeypatch):
+    monkeypatch.setattr(raidping, "PAUSE", 0)
+    w.publish([raid(20, 3, [*GROUP, ("Lea Der", "D")])])
+    w.rounds(6)
+    ch = w.text()
+    ch.guild = w.server
+    guest = Person(w.server, HAND)
+    guest.roles.add(w.room()["role_id"])                                 # a guest who got the role by hand
+    w.press(BOB, "stop")
+    w.server.people[CID].dms = False
+
+    def ping():
+        had = {u: len(p.got()) for u, p in w.server.people.items()}
+        said = asyncio.run(raidping.ping(w.bot, ch, SimpleNamespace(id=LEA, display_name="Me", roles=()), False, "Bring flasks"))
+        return said, {u for u, p in w.server.people.items() if len(p.got()) > had[u]}
+    said, got = ping()
+    assert got == {ANN, LEA, HAND} and "3 got it, 1 take none from this server, 1 stopped my raid messages." in said
+    assert w.server.people[ANN].got()[-1] == f"📣 **Me** in <#{ch.id}> (Raid 1 Hyjal Summit):\nBring flasks"
+    w.settings.set("raidrooms.messages", "me")
+    w.settings.set("raidrooms.messages_to", ANN)
+    assert ping()[1] == {ANN}
+    w.settings.set("raidrooms.messages", "off")
+    said, got = ping()
+    assert got == set() and "switched off" in said
+    w.settings.set("raidrooms.messages", "on")
+
+    async def busy(*a, **kw):
+        raise refuse(dpy.HTTPException, 429)
+    w.server.people[LEA].send = busy
+    said, got = ping()
+    assert got == {ANN} and "1 got it, then Discord stopped me; 2 did not get it" in said
+
+
+def test_the_note_gets_commands_to_click_and_comes_into_old_channels(w):
+    w.publish([raid(20, 3, GROUP)])
+    w.rounds()
+    ch = w.text()
+    last = max(ch.box)
+    ch.box.pop(last)                                                     # a channel from before the note
+    w.bot._rooms.put(ROOT, message_ids=json.dumps([min(ch.box)]), hash="old")
+    w.bot._command_ids = {"raidping": 77}
+    w.rounds(2)
+    assert len(ch.box) == 2 and "</raidping:77>" in ch.texts()[1] and "`/dkp`" in ch.texts()[1]
 
 
 def test_both_nights_share_the_voice_room(w):
