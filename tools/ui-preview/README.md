@@ -6,6 +6,7 @@ shows as a picture. Claude Code uses it to look at a UI change before and after,
 
 ```
 python tools/ui-preview/preview.py roster                 the Roster tab, Classic look, default window (1000 x 620)
+python tools/ui-preview/preview.py roster --style book    a look on trial: bronze, wartable, book (--art DIR: a folder with the game's art as .png)
 python tools/ui-preview/preview.py roster --style modern  the Modern look: look at both for every UI change
 python tools/ui-preview/preview.py raids --width 600      a narrow window (the resize ladder)
 python tools/ui-preview/preview.py loot --sub accounts    a sub-tab (the ids UI:OpenWindow takes)

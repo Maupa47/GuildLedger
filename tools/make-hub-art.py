@@ -2,6 +2,7 @@
 
 Writes into addon/AmazingHub/Media/, beside the hub's own art:
     parchment.tga   512 x 512   dark parchment: the page under the tabs, wells and cards (tinted by the addon)
+    paper.tga       256 x 256   light parchment: the page of the Open book look where the game's own is missing
     leather.tga     512 x 128   dark leather: title strips, tabs, header bars, the footer
     piece-*.tga                 containers with corners cut at 45 degrees, clear outside the cut, a thin bronze
                                 line and a plain canvas fill: card (rest, hover, selected), well, button (rest,
@@ -147,6 +148,26 @@ PIECES = {
 }
 
 
+# The three extra looks (Looks.lua, 2027-01-02): the same pieces in bronze and for a light page. "paper-*" are see-through
+# (FILL_ALPHA), so the page's own paper shows under a card or a list.
+PIECES.update({
+    "bar-bronze":          (128, 32, 2, 8, (74, 47, 24), (146, 104, 54), (108, 74, 41), (42, 26, 13), 4.0),
+    "card-bronze":         (128, 128, 8, 12, (22, 15, 11), (128, 96, 58), (72, 54, 33), (40, 29, 18), 1.6),
+    "card-bronze-hover":   (128, 128, 8, 12, (31, 22, 15), (190, 144, 80), (96, 72, 42), (52, 38, 23), 1.6),
+    "card-bronze-selected": (128, 128, 8, 12, (38, 27, 16), (232, 186, 60), (120, 90, 40), (60, 44, 20), 1.6),
+    "well-bronze":         (128, 128, 8, 12, (12, 9, 7), (96, 71, 41), (24, 18, 13), (5, 4, 3), 1.2),
+    "low-bronze":          (64, 32, 5, 8, (22, 15, 11), (128, 96, 58), None, None, 1.6),
+    "low-bronze-hover":    (64, 32, 5, 8, (36, 25, 16), (190, 144, 80), None, None, 1.6),
+    "paper-low":           (64, 32, 5, 8, (255, 238, 196), (122, 82, 40), None, None, 1.2),
+    "paper-low-hover":     (64, 32, 5, 8, (255, 244, 212), (122, 42, 16), None, None, 1.2),
+    "paper-card":          (128, 128, 8, 12, (255, 238, 196), (122, 82, 40), None, None, 1.2),
+    "paper-card-hover":    (128, 128, 8, 12, (255, 244, 212), (122, 42, 16), None, None, 1.2),
+    "paper-card-selected": (128, 128, 8, 12, (255, 246, 216), (150, 30, 10), (150, 30, 10), (150, 30, 10), 1.2),
+    "paper-well":          (128, 128, 8, 12, (150, 104, 54), (122, 82, 40), None, None, 1.2),
+})
+FILL_ALPHA = {"paper-low": 70, "paper-low-hover": 120, "paper-card": 70, "paper-card-hover": 120, "paper-card-selected": 120, "paper-well": 46}
+
+
 def piece(name: str) -> tuple[int, int, list]:
     w, h, cut, m, fill, line, light, dark, grain = PIECES[name]
     cw, ch = w - 2 * m, h - 2 * m
@@ -188,10 +209,62 @@ def piece(name: str) -> tuple[int, int, list]:
                 row.append((*(light if lit else dark), 255))
             else:
                 v = g[(y - m) % ch][(x - m) % cw]   # the same grain in the middle and along the edges: they tile
-                row.append((*(max(0, min(255, round(c + v))) for c in fill), 255))
+                row.append((*(max(0, min(255, round(c + v))) for c in fill), FILL_ALPHA.get(name, 255)))
         px.append(row)
     return w, h, px
 
+
+# A window tab, 64 x 32, margin 8: round shoulders, open at the foot, lit from above. (top fill, foot fill, line, the
+# lighter line inside it). Drawn stretched, not tiled: the shade runs from top to foot.
+TABS = {
+    "tab-dark":         ((38, 28, 20), (20, 15, 11), (104, 78, 46), (62, 47, 31)),
+    "tab-dark-hover":   ((66, 46, 29), (36, 26, 17), (160, 118, 64), (98, 72, 43)),
+    "tab-bronze":       ((186, 112, 40), (96, 54, 20), (236, 182, 92), (222, 152, 74)),
+    "tab-leather":      ((88, 54, 29), (58, 35, 19), (122, 84, 46), (112, 74, 42)),
+    "tab-leather-hover": ((118, 74, 40), (80, 49, 26), (176, 126, 70), (146, 98, 56)),
+    "tab-paper":        ((250, 226, 168), (226, 190, 122), (150, 110, 58), (255, 244, 206)),
+}
+
+
+def tab_piece(name: str) -> tuple[int, int, list]:
+    w, h, r = 64, 32, 6
+    top, foot, line, inner = TABS[name]
+
+    def inside(x: float, y: float) -> bool:
+        if x < 0 or x > w - 1 or y < 0:
+            return False
+        dx, dy = max(0, r - min(x, w - 1 - x)), max(0, r - y)
+        return dx * dx + dy * dy <= r * r + 2
+
+    px = []
+    for y in range(h):
+        row = []
+        for x in range(w):
+            if not inside(x, y):
+                row.append((*line, 0))
+            elif not all(inside(x + i, y + j) for i, j in ((-1, 0), (1, 0), (0, -1))):
+                row.append((*line, 255))
+            elif not all(inside(x + i, y + j) for i, j in ((-2, 0), (2, 0), (0, -2))):
+                row.append((*inner, 255))
+            else:
+                t = y / (h - 1)
+                row.append((*(round(a + (b - a) * t) for a, b in zip(top, foot)), 255))
+        px.append(row)
+    return w, h, px
+
+
+def paper(size: int = 256) -> tuple[int, int, list]:
+    """Light parchment that tiles: the Open book's page on a client without the game's own book page."""
+    rng = random.Random(1603)
+    b = [[0.0] * size for _ in range(size)]
+    for cell, k in ((64, 5.0), (32, 4.0), (8, 2.2), (2, 2.0)):
+        add(b, noise(size, size, cell, rng), k)
+    for _ in range(420):
+        a = rng.choice((0.15, 1.2, 2.3)) + rng.uniform(-0.25, 0.25)
+        stroke(b, rng.uniform(0, size), rng.uniform(0, size), a, rng.uniform(6, 26), rng.uniform(-6, 5), rng)
+    base = (214, 180, 122)
+    px = [[tuple(max(0, min(255, round(c + v * (0.8 + 0.3 * i)))) for i, c in enumerate(base)) for v in row] for row in b]
+    return size, size, px
 
 def write_tga(path: Path, w: int, h: int, px) -> None:
     head = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, w, h, 32, 8)   # bottom-left origin, 8 alpha bits
@@ -215,7 +288,7 @@ def main() -> None:
     ap.add_argument("--preview", type=Path, help="also write .png copies into this folder")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, make in (("parchment", parchment), ("leather", leather)):
+    for name, make in (("parchment", parchment), ("leather", leather), ("paper", paper)):
         w, h, px = make()
         write_tga(OUT / f"{name}.tga", w, h, px)
         if a.preview:
@@ -224,8 +297,8 @@ def main() -> None:
             write_png(a.preview / f"{name}.png", 2 * w, h, [row + row for row in px])
         print(f"{name}.tga {w}x{h}")
     sheet = []
-    for name in PIECES:
-        w, h, px = piece(name)
+    for name in [*PIECES, *TABS]:
+        w, h, px = tab_piece(name) if name in TABS else piece(name)
         write_tga(OUT / f"piece-{name}.tga", w, h, px)
         # on the preview sheet over a mid grey, so the clear corners show
         sheet += [[(p[:3] if p[3] else (90, 90, 90)) for p in row] + [(90, 90, 90)] * (128 - w) for row in px]

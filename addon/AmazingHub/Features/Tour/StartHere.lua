@@ -197,6 +197,8 @@ function Start.Banner(parent)
     card.more:SetScript("OnClick", function() Start.ShowAll(not Start.all) end)
     card.count:SetPoint("RIGHT", card.more, "LEFT", -10, 0)
     card.rows, card.list = {}, {}
+    card.hdr, card.headH = head, 25
+    if AmazingHub.Style then AmazingHub.Style:After("CardHead", card) end
 
     function card.Height(width)
         card.wide = (width or 0) >= WIDE
@@ -236,8 +238,6 @@ end
 function Start.PaintTabs()
     local w = AmazingHub.RosterFrame
     if not (w and w.tabs) then return end
-    -- Help stands out as long as something is open
-    if w.helpButton and UI.SetButtonVariant then UI:SetButtonVariant(w.helpButton, #Start.Pending() > 0 and "primary" or nil) end
     local marked = {}
     for i, e in ipairs(Start.Pending()) do if i <= Start.SHOW and e.tab then marked[e.tab] = true end end
     for _, tab in ipairs(w.tabs) do

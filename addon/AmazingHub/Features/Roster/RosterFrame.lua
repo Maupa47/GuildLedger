@@ -632,7 +632,11 @@ function AmazingHub:CreateRosterPanel(parent, host)
             sub = UI:CreateText(card, subLabelText, 8, C.textDim.r, C.textDim.g, C.textDim.b)
             if thin then sub:SetPoint("LEFT", value, "RIGHT", 8, -6) else sub:SetPoint("BOTTOMLEFT", 12, 8) end
         else
-            if thin then lbl:SetPoint("LEFT", value, "RIGHT", 8, 0) else lbl:SetPoint("BOTTOMLEFT", 12, 8) end
+            if thin then
+                lbl:SetPoint("LEFT", value, "RIGHT", 8, 0)
+                lbl:SetPoint("RIGHT", -4, 0)      -- two lines in a narrow card
+                lbl:SetJustifyH("LEFT")
+            else lbl:SetPoint("BOTTOMLEFT", 12, 8) end
         end
 
         return value, sub

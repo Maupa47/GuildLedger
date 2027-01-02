@@ -213,7 +213,7 @@ addon/AmazingHub/Core/Probe.lua W113 GetNormalizedRealmName 1
 addon/AmazingHub/Core/Probe.lua W113 WOW_PROJECT_ID 1
 addon/AmazingHub/Core/Style.lua W113 AmazingHubDevKit 1
 addon/AmazingHub/Core/Style.lua W113 AmazingHubDevStyleProbe 2
-addon/AmazingHub/Core/Style.lua W212 10
+addon/AmazingHub/Core/Style.lua W212 9
 addon/AmazingHub/Core/SyncService.lua W113 wipe 1
 addon/AmazingHub/Core/SyncService.lua W212 3
 addon/AmazingHub/Core/Utils.lua W113 ERR_CHAT_PLAYER_NOT_FOUND_S 1

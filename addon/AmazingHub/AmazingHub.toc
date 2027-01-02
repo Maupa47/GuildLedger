@@ -191,6 +191,10 @@ Features\Now\NowWidgets.lua
 UI\Style\StyleForever.lua
 UI\Style\StyleKit.lua
 UI\Style\StyleWire.lua
+UI\Style\Looks.lua
+UI\Style\Ink.lua
+UI\Style\SideMenu.lua
+UI\Style\Banners.lua
 UI\Style\ModernColours.lua
 Features\Compat\CompatGuard.lua
 Features\Compat\CompatLadder.lua
@@ -213,6 +217,7 @@ Features\Raids\OrgDraft.lua
 Features\Raids\OrgInbox.lua
 Features\Raids\OrgWeek.lua
 Features\Raids\NightLoot.lua
+Features\Raids\NightCard.lua
 Features\Raids\OrgNight.lua
 Features\Raids\OrgForm.lua
 Features\Raids\OrgSteps.lua

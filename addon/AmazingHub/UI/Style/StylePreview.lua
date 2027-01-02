@@ -76,11 +76,12 @@ function Style:BuildPicker(parent, yOff)
     local UI, C = AmazingHub.UI, AmazingHub.Colors
     local styles = self:Available()
     if #styles < 2 then return yOff end
+    for _, id in ipairs(self:Trials()) do styles[#styles + 1] = id end
     local head = UI:CreateText(parent, L["Interface style"], 12, C.text.r, C.text.g, C.text.b)
     head:SetPoint("TOPLEFT", 8, -yOff)
     yOff = yOff + 20
     for _, id in ipairs(styles) do
-        local inUse = self:Current() == id
+        local inUse = self:Picked() == id
         local name = UI:CreateText(parent, self:Name(id), 12, C.text.r, C.text.g, C.text.b)
         name:SetPoint("TOPLEFT", 16, -yOff)
         local desc = UI:CreateText(parent, self:Description(id), 10, C.label.r, C.label.g, C.label.b)

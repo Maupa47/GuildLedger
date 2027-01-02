@@ -5,6 +5,7 @@
     python tools/ui-preview/preview.py loot --sub accounts       a sub-tab
     python tools/ui-preview/preview.py --all                     every tab an officer sees
     python tools/ui-preview/preview.py roster --style modern     the Modern look (default: Classic, as in the game)
+    python tools/ui-preview/preview.py roster --style wartable   a trial look: bronze, wartable, book
     python tools/ui-preview/preview.py roster --scale 1          a small screen: one pixel per unit
     python tools/ui-preview/preview.py roster --member           as a plain member
     python tools/ui-preview/preview.py roster --after "AmazingHub.RosterFrame.tabs[3]:Click()"
@@ -49,12 +50,12 @@ def report(name: str, opt: hub.Options, scene: hub.Scene, problems: list[dict]) 
     return "\n".join(lines) + "\n"
 
 
-def run(opt: hub.Options, name: str, out: Path, shot: bool = True) -> tuple[hub.Scene, list[dict], Path | None]:
+def run(opt: hub.Options, name: str, out: Path, shot: bool = True, art: Path | None = None) -> tuple[hub.Scene, list[dict], Path | None]:
     out.mkdir(parents=True, exist_ok=True)
     scene = hub.render_scene(opt)
     problems = checks.find_problems(scene)
     html_path = out / f"{name}.html"
-    html_path.write_text(page.build(scene, page.Art(out / "art")), "utf-8")
+    html_path.write_text(page.build(scene, page.Art(out / "art", art)), "utf-8")
     (out / f"{name}.txt").write_text(report(name, opt, scene, problems), "utf-8")
     png = None
     if shot:
@@ -85,6 +86,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--all", action="store_true", help="every tab, one picture each")
     ap.add_argument("--name", help="file name without extension (default: tab, sub, size, member)")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument("--art", type=Path, help="a folder with the game's own art as .png (not in the repo), drawn in place of "
+                                             "the stand-ins")
     ap.add_argument("--no-picture", action="store_true", help="HTML and report only, no browser")
     a = ap.parse_args(argv)
     sw, sh = (int(v) for v in a.screen.lower().split("x"))
@@ -94,9 +97,9 @@ def main(argv: list[str] | None = None) -> int:
                           style=a.style, scale=a.scale, gamma=a.gamma, dev=a.dev, before=a.before, after=a.after)
         name = a.name if (a.name and not a.all) else "-".join(
             p for p in [tab, a.sub, f"{a.width}x{a.height or 620}" if a.width or a.height else None,
-                        "member" if a.member else None, "modern" if a.style == "modern" else None,
+                        "member" if a.member else None, a.style if a.style != "classic" else None,
                         f"scale{a.scale:g}" if a.scale != hub.ttf.SCALE else None] if p)
-        scene, problems, png = run(opt, name, a.out, shot=not a.no_picture)
+        scene, problems, png = run(opt, name, a.out, shot=not a.no_picture, art=a.art)
         failed = failed or bool(scene.errors)
         target = png or a.out / f"{name}.html"
         shown = target.relative_to(hub.ROOT) if target.is_relative_to(hub.ROOT) else target

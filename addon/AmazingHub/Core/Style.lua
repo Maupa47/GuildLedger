@@ -16,7 +16,18 @@ Style.ORDER = { "forever", "amazinghub" }
 Style.ALIASES = { classic = "forever", modern = "amazinghub" }
 Style.current = "amazinghub" -- until Resolve at load picks the account's style (Classic by default)
 
+-- Three looks on trial (admin, 2027-01-02): the Classic look in other clothes (UI/Style/Looks.lua). They are offered in
+-- Settings and by /amazing style, not in the first-run welcome. Each is drawn as "forever" (Style.current stays that), so
+-- the choice is kept beside the style, in AmazingHubDB.look, and a version without them shows Classic.
+Style.LOOKS = { "bronze", "wartable", "book" }
+
 local INFO = {
+    bronze = { name = "Bronze", look = true,
+               desc = "On trial. Classic with more contrast: bronze frames and title bars, and the open tab stands out." },
+    wartable = { name = "War table", look = true,
+                 desc = "On trial. Bronze with a menu at the left side and the raids' own pictures." },
+    book = { name = "Open book", look = true,
+             desc = "On trial. A light parchment page with dark ink, like a quest log." },
     amazinghub = { name = "Modern", desc = "Flat and dark, with its own clean fonts." },
     forever = { name = "Classic",
                 desc = "Like the game's own windows: bronze frames, tabs and buttons, and the game's font." },
@@ -128,6 +139,7 @@ end
 ----------------------------------------------------------------------
 function Style:Has(id)
     if id == "amazinghub" then return true end
+    if INFO[id] and INFO[id].look then return AmazingHub.StyleLooks ~= nil and self:Has("forever") end
     if id ~= "forever" then return false end
     for _, n in ipairs(KEY_ATLASES) do
         if not atlasInfo(n) then return false end
@@ -143,6 +155,18 @@ function Style:Available()
     return out
 end
 
+-- The looks on trial this client can draw.
+function Style:Trials()
+    local out = {}
+    for _, id in ipairs(self.LOOKS) do
+        if self:Has(id) then out[#out + 1] = id end
+    end
+    return out
+end
+
+-- What the player picked and sees: a trial look, else the style.
+function Style:Picked() return self.look or self.current end
+
 function Style:Name(id) return INFO[id] and INFO[id].name or tostring(id) end
 function Style:Description(id) return INFO[id] and INFO[id].desc or "" end
 function Style:Current() return self.current end
@@ -153,7 +177,9 @@ function Style:Choose(id)
     if not INFO[id] then return false, "unknown" end
     if not self:Has(id) then return false, "unavailable" end
     if type(AmazingHubDB) ~= "table" then AmazingHubDB = {} end
-    AmazingHubDB.style = id
+    local look = INFO[id].look
+    AmazingHubDB.style = look and "forever" or id
+    AmazingHubDB.look = look and id or nil
     return true
 end
 
@@ -164,7 +190,7 @@ function Style:Resolve()
     -- Amazing Hub: the default is Classic, which needs the client's art; without it, Modern.
     local fallback = self:Has(self.DEFAULT) and self.DEFAULT or "amazinghub"
     local id = (want and self:Has(want)) and want or fallback
-    self.current, self.gameFont = id, nil
+    self.current, self.gameFont, self.look = id, nil, nil
     if want and want ~= id then
         AmazingHub:Print(string.format(L["The %s style is not available on this client; using %s."],
             self:Name(want), self:Name(id)))
@@ -172,6 +198,8 @@ function Style:Resolve()
     if id == "forever" then
         AmazingHub:RepointColors(self.FOREVER_PALETTE)
         self.gameFont = true
+        local look, Looks = type(AmazingHubDB) == "table" and AmazingHubDB.look or nil, AmazingHub.StyleLooks
+        if look and Looks and INFO[look] and Looks.Use(look) then self.look = look end
     elseif self.Tint then
         self.Tint.Apply()   -- Amazing Hub: the player's own base and accent colour (UI/Style/ModernColours.lua)
     end
@@ -207,7 +235,7 @@ function Style:Apply(id)
     local ok, why = self:Choose(id)
     if not ok then
         if why == "unknown" then
-            AmazingHub:Print(string.format(L["Unknown style: %s. Styles: %s"], tostring(id), "classic, modern"))
+            AmazingHub:Print(string.format(L["Unknown style: %s. Styles: %s"], tostring(id), "classic, modern, bronze, wartable, book"))
         else
             AmazingHub:Print(string.format(L["The %s style is not available on this client."], self:Name(id)))
         end
@@ -218,9 +246,13 @@ function Style:Apply(id)
 end
 
 function Style:PrintList()
-    for _, id in ipairs(self.ORDER) do
-        local tag = (id == self.current and L["in use"]) or ((not self:Has(id)) and L["not available here"]) or nil
-        AmazingHub:Print("  " .. self:Name(id):lower() .. " - " .. self:Name(id) .. (tag and (" (" .. tag .. ")") or ""))
+    local all = {}
+    for _, list in ipairs({ self.ORDER, self.LOOKS }) do
+        for _, id in ipairs(list) do all[#all + 1] = id end
+    end
+    for _, id in ipairs(all) do
+        local tag = (id == self:Picked() and L["in use"]) or ((not self:Has(id)) and L["not available here"]) or nil
+        AmazingHub:Print("  " .. self:Name(id):lower():gsub(" ", ""):gsub("openbook", "book") .. " - " .. self:Name(id) .. (tag and (" (" .. tag .. ")") or ""))
     end
 end
 
@@ -473,6 +505,7 @@ end
 function Style:TabState(tab)
     local art, p = tab.isActive and self.FOREVER.tab.active or self.FOREVER.tab.rest, tab.__three
     setAtlas(p.Left, art.Left); setAtlas(p.Center, art.Center); setAtlas(p.Right, art.Right)
+    self:After("TabState", tab)
 end
 
 function Style:SkinCheckbox(_, border, fill, mark)

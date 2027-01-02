@@ -60,9 +60,11 @@ def text_html(s: str, size: float = 12) -> str:
 class Art:
     """The addon's own textures as .png files in `folder`, made once each."""
 
-    def __init__(self, folder: Path):
+    def __init__(self, folder: Path, real: Path | None = None):
         self.folder = folder
+        self.real = real      # the game's own art as .png (--art): <atlas name>[-c60][-2x].png, <file id>.png; never in the repo
         self.done: dict[str, str | None] = {}
+        self.scales: dict[str, float] = {}
         self.sizes: dict[str, tuple[int, int]] = {}      # each picture's width and height, by its url
 
     def url(self, game_path: str) -> str | None:
@@ -83,6 +85,29 @@ class Art:
                     break
         self.done[game_path] = url
         return url
+
+
+    def game(self, name: str) -> tuple[str, float] | None:
+        """The game's own picture of an atlas (or file id) from --art: its url and how much larger than 1 : 1 it is."""
+        if not self.real:
+            return None
+        key = "game:" + name
+        if key not in self.done:
+            self.done[key] = None
+            stem = name.lower().replace("!", "v_").removesuffix("-c60")
+            for end, k in (("-c60-2x", 2), ("-c60", 1), ("-2x", 2), ("", 1)):
+                src = self.real / f"{stem}{end}.png"
+                if src.is_file():
+                    self.folder.mkdir(parents=True, exist_ok=True)
+                    dst = self.folder / f"game_{src.name}"
+                    dst.write_bytes(src.read_bytes())
+                    w, h = struct.unpack(">II", src.read_bytes()[16:24])
+                    self.done[key] = f"{self.folder.name}/{dst.name}"
+                    self.sizes[self.done[key]] = (w / k, h / k)
+                    self.scales[self.done[key]] = k
+                    break
+        url = self.done[key]
+        return (url, self.scales[url]) if url else None
 
 
 READ_AT = 1.2            # the game's Gamma when the colours below were read off its screenshots
@@ -218,20 +243,25 @@ def _texture(e: dict, base: str, title: str, art: Art) -> str:
         return _metal(e, title, e["atlas"].endswith("ring"))
     if e.get("atlas") and e.get("blend") == "ADD":
         base += "mix-blend-mode:plus-lighter;"
-    if e.get("atlas"):
+    if tex.startswith("atlas:") and not e.get("atlas") and not art.game(tex[6:]):
+        return _stand_in(tex[6:], base, title)
+    if tex.startswith("atlas:"):
+        tex = tex[6:]
+    real = art.game(e["atlas"]) if e.get("atlas") else art.game(tex) if tex and "\\" not in tex else None
+    if e.get("atlas") and not real:
         return _stand_in(e["atlas"].replace("blizzard:", ""), base, title)
-    url = art.url(tex) if tex else None
+    url, big = real if real else (art.url(tex) if tex else None, 1)
     if not url:
         return _stand_in(re.split(r"[\\/]", tex)[-1] or tex, base, title, v)
     if e.get("slice"):       # corners kept, edges and middle repeated (SetTextureSliceMargins)
         m = e["slice"]
-        wide = " ".join(f"{q:g}" for q in (m[1], m[2], m[3], m[0]))
+        wide = " ".join(f"{q * big:g}" for q in (m[1], m[2], m[3], m[0]))
         # a box smaller than the picture gets all of it smaller, corners and lines too (measured 2026-12-15)
         tw, th = art.sizes.get(url, (1, 1))
         k = min(1.0, e["w"] / tw, e["h"] / th)
         drawn = " ".join(f"{q * k:.3f}px" for q in (m[1], m[2], m[3], m[0]))
         return (f'<div title="{title}" style="{base}border-style:solid;border-width:{drawn};'
-                f"border-image:url('{url}') {wide} fill repeat\"></div>")
+                f"border-image:url('{url}') {wide} fill {'stretch' if real else 'repeat'}\"></div>")
     size, pos = "100% 100%", "0 0"
     rep = "repeat" if e.get("tiled") else "no-repeat"
     coord = e.get("coord") or []
