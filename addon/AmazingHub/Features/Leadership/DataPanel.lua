@@ -36,7 +36,7 @@ Data.PAGES = {
             { "late", "Late", 44 }, { "declined", "Declined", 66 }, { "noshow", "No-show", 64 }, { "excused", "Excused", 62 },
             { "last", "Last raid", 70 } } },
     { key = "nights", text = "Raid nights", sort = "st",
-        note = "Every published raid of the last weeks. Not recorded: no officer with the pack was in it, so nobody is counted as missing. "
+        note = "Every published raid of the last weeks. Not recorded: nobody with the pack who may report it was in it, so nobody is counted as missing. "
             .. "Click a raid for each raider.",
         empty = "No published raid is recorded yet.",
         cols = { { "st", "Date", 60 }, { "name", "Raid", 170 }, { "came", "Came", 50 }, { "extra", "Extra", 48 }, { "late", "Late", 44 },
@@ -409,6 +409,12 @@ function AmazingHub.BuildDataSub(_, panel)
             if page.key == "raiders" then
                 local p = AmazingHub.OrgStrikes.Now()[open.id]
                 total = p and string.format(": %s strikes. Each raid shows what it added or took away.", tostring(p.strikes)) or ""
+            end
+            if page.key == "nights" then   -- a raid without an officer (OrgReport.lua)
+                local rec, by = AmazingHub.OrgRecord.Nights()[open.id], {}
+                for name in pairs(rec and rec.rp or {}) do by[#by + 1] = name end
+                table.sort(by)
+                if #by > 0 then total = ". Reported by " .. table.concat(by, ", ") .. "." end
             end
             note:SetText((page.key == "raiders" and short(open.id) or open.title) .. total)
             empty:SetShown(false)

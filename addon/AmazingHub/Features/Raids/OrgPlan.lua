@@ -1073,7 +1073,9 @@ local function onAnswer(env, sender)
     local d = env.data
     if type(d) ~= "table" or type(d.w) ~= "number" or type(d.id) ~= "string" then return end
     local key = AmazingHub:LocalMemberKey(sender)
-    if takeAnswer(d.w, d.id, key, d.a, d.t, d.y) and Org.OnChanged then pcall(Org.OnChanged) end
+    local new = takeAnswer(d.w, d.id, key, d.a, d.t, d.y)
+    if new and AmazingHub.OrgReport then AmazingHub.OrgReport.Heard(d.w, d.id, key, d.a, d.t, d.y) end
+    if new and Org.OnChanged then pcall(Org.OnChanged) end
 end
 
 -- A seated member: "I'll be there" / "Can't make it". Also the calendar's own answer for the raid's event.
@@ -1089,6 +1091,7 @@ function Plan.Answer(week, raidId, yes, why, fromCal)
     if (why or fromCal) and held then t = math.max(t, held.t + 1) end   -- a click in the same second is still the newer answer
     takeAnswer(week, raidId, key, a, t, why)
     publish("answer", { w = week, id = raidId, a = a, t = t, y = why }, "NORMAL")
+    if AmazingHub.OrgReport then AmazingHub.OrgReport.Heard(week, raidId, key, a, t, why) end
     local o, Cal = db(), AmazingHub.Calendar
     local ev = o and o.events[raidId]
     if Cal and Cal.Rsvp and ev and not why and not fromCal then pcall(Cal.Rsvp, Cal, ev, a, Org.ROLE_KEYS[seat.r], true) end

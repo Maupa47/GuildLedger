@@ -236,6 +236,7 @@ Features\Crafts\RecipeSkill.lua
 Features\Crafts\TrainerSeen.lua
 Features\Crafts\DropSeen.lua
 Features\Loot\RaidDrops.lua
+Features\Raids\OrgReport.lua
 Data\ItemSources.lua
 Features\Crafts\ItemDB.lua
 Features\Crafts\ItemCard.lua

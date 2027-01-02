@@ -581,6 +581,9 @@ function RaidTracker:EndSession(away, at)
         AmazingHub:Print(L["|cffFF9900Raid ended — less than 50% guild members, attendance not counted.|r"])
     end
 
+    -- Amazing Hub: a raid without an officer is reported to them (Features/Raids/OrgReport.lua)
+    if self.currentRaid.isGuildRaid and AmazingHub.OrgReport then AmazingHub:SafeCall(AmazingHub.OrgReport.Ended, self.currentRaid) end
+
     AmazingHub:Print(L["Raid tracking ended: |cffFFD700"] .. self.currentRaid.name .. "|r")
     -- The night's guests leave with it, but those marked to stay (issue #340).
     if AmazingHub.CoreManager and AmazingHub.CoreManager.EndNight then
