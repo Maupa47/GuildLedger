@@ -238,18 +238,33 @@ def _merge_signup(db, guild, r, collector, res):
     res.signups += 1
 
 
+def _newest_answers(held, new):
+    """{raid: {member: {"a", "t", ...}}} of both, the newest answer of each raider: a "no" after a "yes" counts."""
+    out: dict[str, dict] = {}
+    for side in (held, new):
+        for raid, given in side.items():
+            for who, a in given.items() if isinstance(given, dict) else ():
+                mine = out.setdefault(raid, {})
+                if isinstance(a, dict) and (who not in mine or float(a.get("t") or 0) > float(mine[who].get("t") or 0)):
+                    mine[who] = a
+    return out
+
+
 def _merge_plan(db, guild, r, collector, res):
+    """The newest plan, and the newest answer of each raider whichever upload brought it."""
     week, rev, at = int(r["week"]), int(r["rev"]), int(r.get("at") or 0)
-    answers = json.dumps(r.get("answers") or {}, sort_keys=True)
-    old = db.execute("SELECT rev, at, answers FROM raid_plans WHERE guild=? AND week=?", (guild, week)).fetchone()
-    if old and (old[0], old[1]) > (rev, at):
-        return
-    if old and (old[0], old[1]) == (rev, at) and len(old[2]) >= len(answers):
-        return   # the same week, no answers more than held
+    by, plan, given = r.get("by"), json.dumps(r["plan"], sort_keys=True), r.get("answers")
+    given = given if isinstance(given, dict) else {}
+    old = db.execute("SELECT rev, at, by, plan, answers FROM raid_plans WHERE guild=? AND week=?", (guild, week)).fetchone()
+    answers = json.dumps(_newest_answers(json.loads(old[4]) if old else {}, given), sort_keys=True)
+    if old and (old[0], old[1]) >= (rev, at):
+        if old[4] == answers:
+            return
+        rev, at, by, plan = old[0], old[1], old[2], old[3]
     db.execute("INSERT INTO raid_plans(guild, week, rev, at, by, plan, answers, uploaded) VALUES(?,?,?,?,?,?,?,0)"
                " ON CONFLICT(guild, week) DO UPDATE SET rev=excluded.rev, at=excluded.at, by=excluded.by,"
                " plan=excluded.plan, answers=excluded.answers, uploaded=0",
-               (guild, week, rev, at, r.get("by"), json.dumps(r["plan"], sort_keys=True), answers))
+               (guild, week, rev, at, by, plan, answers))
     res.plans += 1
 
 
