@@ -37,6 +37,10 @@ class Role:
     def __init__(self, server, rid, name):
         self.server, self.id, self.name, self.mention = server, rid, name, f"<@&{rid}>"
 
+    @property
+    def members(self):
+        return [p for p in self.server.people.values() if self.id in p.roles]
+
     def is_default(self):
         return False
 
@@ -385,7 +389,8 @@ def test_a_second_night_shares_the_channel(w):
     assert w.room()["until"] == when(WEEK, 5, None, USUAL, TZ) + 3 * 3600 + 2 * 86400
 
 
-def test_raidping(w):
+def test_raidping(w, monkeypatch):
+    monkeypatch.setattr(raidping, "PAUSE", 0)
     w.publish([raid(20, 3, GROUP)])
     w.rounds()
     ch, role = w.text(), w.room()["role_id"]
@@ -403,6 +408,39 @@ def test_raidping(w):
     assert [r.id for r in allowed.roles] == [role] and allowed.everyone is False and allowed.users is False
     assert "Sent" in ping(HAND, officer=True) and "Sent" in ping(HAND, roles=[SimpleNamespace(id=OFFICERS)])
     assert len(ch.box) == before + 3
+
+
+def test_raidping_writes_to_everybody_in_the_raid(w, monkeypatch):
+    monkeypatch.setattr(raidping, "PAUSE", 0)
+    w.publish([raid(20, 3, [*GROUP, ("Lea Der", "D")])])
+    w.rounds(6)
+    ch = w.text()
+    ch.guild = w.server
+    guest = Person(w.server, HAND)
+    guest.roles.add(w.room()["role_id"])                                 # a guest who got the role by hand
+    w.press(BOB, "stop")
+    w.server.people[CID].dms = False
+
+    def ping():
+        had = {u: len(p.got()) for u, p in w.server.people.items()}
+        said = asyncio.run(raidping.ping(w.bot, ch, SimpleNamespace(id=LEA, display_name="Me", roles=()), False, "Bring flasks"))
+        return said, {u for u, p in w.server.people.items() if len(p.got()) > had[u]}
+    said, got = ping()
+    assert got == {ANN, LEA, HAND} and "3 got it, 1 take none from this server, 1 stopped my raid messages." in said
+    assert w.server.people[ANN].got()[-1] == f"📣 **Me** in <#{ch.id}> (Raid 1 Hyjal Summit):\nBring flasks"
+    w.settings.set("raidrooms.messages", "me")
+    w.settings.set("raidrooms.messages_to", ANN)
+    assert ping()[1] == {ANN}
+    w.settings.set("raidrooms.messages", "off")
+    said, got = ping()
+    assert got == set() and "switched off" in said
+    w.settings.set("raidrooms.messages", "on")
+
+    async def busy(*a, **kw):
+        raise refuse(dpy.HTTPException, 429)
+    w.server.people[LEA].send = busy
+    said, got = ping()
+    assert got == {ANN} and "1 got it, then Discord stopped me; 2 did not get it" in said
 
 
 def test_the_note_gets_commands_to_click_and_comes_into_old_channels(w):
