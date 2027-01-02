@@ -490,19 +490,16 @@ addon/AmazingHub/Features/Roster/OfficerSheet.lua W113 tinsert 2
 addon/AmazingHub/Features/Roster/RosterColumns.lua W212 4
 addon/AmazingHub/Features/Roster/RosterFrame.lua W113 CANCEL 3
 addon/AmazingHub/Features/Roster/RosterFrame.lua W113 CLASS_ICON_TCOORDS 5
-addon/AmazingHub/Features/Roster/RosterFrame.lua W113 CloseDropDownMenus 2
 addon/AmazingHub/Features/Roster/RosterFrame.lua W113 FauxScrollFrame_GetOffset 1
 addon/AmazingHub/Features/Roster/RosterFrame.lua W113 FauxScrollFrame_OnVerticalScroll 1
 addon/AmazingHub/Features/Roster/RosterFrame.lua W113 FauxScrollFrame_Update 1
-addon/AmazingHub/Features/Roster/RosterFrame.lua W113 GUILD_DEMOTE 1
-addon/AmazingHub/Features/Roster/RosterFrame.lua W113 GUILD_PROMOTE 1
 addon/AmazingHub/Features/Roster/RosterFrame.lua W113 GUILD_UNINVITE 1
 addon/AmazingHub/Features/Roster/RosterFrame.lua W113 INSPECT 1
 addon/AmazingHub/Features/Roster/RosterFrame.lua W113 InspectUnit 1
 addon/AmazingHub/Features/Roster/RosterFrame.lua W113 PARTY_INVITE 1
 addon/AmazingHub/Features/Roster/RosterFrame.lua W113 ToggleDropDownMenu 1
-addon/AmazingHub/Features/Roster/RosterFrame.lua W113 UIDropDownMenu_AddButton 16
-addon/AmazingHub/Features/Roster/RosterFrame.lua W113 UIDropDownMenu_CreateInfo 16
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 UIDropDownMenu_AddButton 12
+addon/AmazingHub/Features/Roster/RosterFrame.lua W113 UIDropDownMenu_CreateInfo 12
 addon/AmazingHub/Features/Roster/RosterFrame.lua W113 UIDropDownMenu_Initialize 1
 addon/AmazingHub/Features/Roster/RosterFrame.lua W113 WHISPER_MESSAGE 1
 addon/AmazingHub/Features/Roster/RosterFrame.lua W113 WHO 1
