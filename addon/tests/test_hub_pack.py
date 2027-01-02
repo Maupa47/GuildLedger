@@ -25,6 +25,17 @@ def test_pack_steps_through_the_real_functions():
     assert lua.execute(Path(__file__).with_name("hub_pack_hooks.lua").read_text("utf-8")) == "ok"
 
 
+def test_officer_settings_page():
+    """Settings > Officers: every officer setting is on it, saved by the setters of the screens it came from."""
+    from test_toc_load import load
+
+    lua, errors = load("AmazingHub")
+    assert errors == []
+    frames = Path(__file__).with_name("hub_pack_hooks.lua").read_text("utf-8").split("local A, UI =")[0]
+    checks = Path(__file__).with_name("hub_officer_settings.lua").read_text("utf-8")
+    assert lua.execute(frames + "\n" + checks) == "ok"
+
+
 def wrappers_in(feature: str) -> list[str]:
     """What the files of Features/<feature> wrap or replace in other files (cleanup C4b). A file that keeps a function
     in a local and then defines it again is a wrapper, and one that defines a function another file defines replaces
