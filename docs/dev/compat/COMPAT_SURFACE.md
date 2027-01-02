@@ -299,7 +299,7 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 |---|---|---|
 | chat filter | 0 | 3 |
 | event script | 26 | 45 |
-| frame script | 24 | 1068 |
+| frame script | 24 | 1070 |
 | hook body | 0 | 19 |
 | slash | 0 | 1 |
 | timer | 38 | 174 |
@@ -1365,7 +1365,9 @@ Not visibly guarded (a central dispatcher may still guard them; K3 decides):
 - AmazingHub/Features/Raids/RaidHUD.lua:655 (frame script)
 - AmazingHub/Features/Pack/PackTweaks.lua:62 (event script)
 - AmazingHub/Features/Pack/PackTweaks.lua:133 (timer)
-- AmazingHub/Features/Pack/TableSort.lua:80 (frame script)
+- AmazingHub/Features/Pack/TableSort.lua:81 (frame script)
+- AmazingHub/Features/Pack/TableSort.lua:82 (frame script)
+- AmazingHub/Features/Pack/TableSort.lua:84 (frame script)
 - AmazingHub/Features/Loot/WishImport.lua:68 (timer)
 - AmazingHub/Features/Loot/WishImport.lua:117 (frame script)
 - AmazingHub/Features/Loot/WishImport.lua:139 (frame script)
