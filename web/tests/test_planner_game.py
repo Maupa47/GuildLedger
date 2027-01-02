@@ -45,6 +45,8 @@ def _guild(seed: int, n: int, twinks: int = 0):
             rec["h"] = h
         if rng.random() < 0.2:
             rec["d"] = {(dt.date(2026, 12, 16) + dt.timedelta(days=rng.randrange(7))).strftime("%Y%m%d"): rng.choice("WCBN")}
+            if len(recs) % 2:                             # as the dates after the first 20 travel
+                rec["d2"] = "".join(*rec.pop("d").items())
         recs[name], m = rec, mkey(name)
         index[m] = {"member": m, "name": name, "cls": cls, "class": cls.title(), "level": level, "in_guild": 1}
         signups[m] = {"name": name, "rec": rec, "off": 0, "src": "game", "at": rec["at"]}

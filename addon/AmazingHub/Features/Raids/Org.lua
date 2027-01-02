@@ -49,7 +49,10 @@ Org.CFG_RANGE = {
     tries = { 0, 100 },
 }
 Org.MIN_HOURS = 3   -- the guild raids 3 hours at least (admin, 2026-12-15); a stored 1 or 2 is read as 3 (Org.Cfg)
-Org.MAX_DATES = 20
+Org.MAX_DATES = 60       -- single dates of one sign-up (admin, 2027-01-02; 20 before)
+Org.NEAR_DATES = 20      -- of these in `d`: a client up to 0.16.1 refuses a sign-up with more; the later ones are in `d2`, `d3`
+Org.LATER = { "d2", "d3" }
+Org.LATER_DAYS = 52      -- days in each of the two: text of at most FUTURE_TEXT, so older clients pass it on
 Org.NAME_MAX = 48
 Org.RELAY_EVERY = 600       -- seconds between two relays from one officer
 Org.RELAY_DAYS = 3          -- a relay carries sign-ups stored in the last 3 days
@@ -137,6 +140,7 @@ local KNOWN = { v = true, at = true, ok = true, r = true, l = true, s = true, n 
     m = true,    -- m: "C" competitive, "R" relaxed, "CR" either (admin, 2026-12-16); missing: did not say
     p = true, a1 = true, a2 = true, a3 = true, a4 = true, a5 = true,   -- the player's characters (admin, 2026-12-26; OrgAlts.lua)
     x = true,    -- x: the officer who changed or removed this sign-up (admin, 2026-12-16; OrgFix.lua)
+    d2 = true, d3 = true,   -- the dates after the first 20 (admin, 2027-01-02; Org.SplitDates)
     web = true } -- web: saved on the guild website (admin, 2026-12-25; OrgInbox.lua)
 Org.FUTURE_MAX, Org.FUTURE_TEXT = 8, 60
 local function keepFuture(rec, out)
@@ -171,6 +175,57 @@ function Org.DayHours()
 end
 function Org.HoursKey(from, to) return string.format("%02d%02d", from % 24, to % 24) end
 
+-- Single dates as a sign-up carries them (admin, 2027-01-02): the nearest NEAR_DATES in `d`, the later ones as text in `d2`
+-- and `d3`: the first day's key, then a letter a day, "-" for a day without one: "20270210W--N". The form has all in one table.
+function Org.SplitDates(all)
+    local days, near, later = {}, nil, {}
+    for k in pairs(all or {}) do days[#days + 1] = Org.DaysOfKey(k) end
+    table.sort(days)
+    for i, day in ipairs(days) do
+        local key = Org.KeyOfDays(day)
+        if i <= Org.NEAR_DATES then
+            near = near or {}
+            near[key] = all[key]
+        else
+            local last = later[#later]
+            if not last or day - last.from >= Org.LATER_DAYS then
+                last = { from = day, text = key }
+                later[#later + 1] = last
+            end
+            last.text = last.text .. ("-"):rep(day - last.from - (#last.text - 8)) .. all[key]
+        end
+    end
+    return near, later[1] and later[1].text, later[2] and later[2].text
+end
+local function laterText(t)   -- checked: the text and its first day
+    local from = type(t) == "string" and #t <= 8 + Org.LATER_DAYS and t:match("^%d+[WCBN%-]+$") and Org.DaysOfKey(t:sub(1, 8))
+    if from then return t, from end
+end
+-- The answer `d2` or `d3` has for a date, or nil.
+local function laterOn(rec, key)
+    if not rec.d2 and not rec.d3 then return nil end
+    local day = Org.DaysOfKey(key)
+    for _, f in ipairs(Org.LATER) do
+        local t, from = laterText(rec[f])
+        if t and day and day >= from then
+            local s = t:sub(9 + day - from, 9 + day - from)
+            if s ~= "" and s ~= "-" then return s end
+        end
+    end
+end
+-- All single dates of a sign-up in one new table, or nil.
+function Org.Dates(rec)
+    local out = {}
+    for _, f in ipairs(Org.LATER) do
+        local t, from = laterText(rec[f])
+        for i = 9, t and #t or 0 do
+            if t:sub(i, i) ~= "-" then out[Org.KeyOfDays(from + i - 9)] = t:sub(i, i) end
+        end
+    end
+    for k, v in pairs(rec.d or {}) do out[k] = v end
+    return next(out) and out or nil
+end
+
 -- A sign-up as it may travel, or nil and why. Returns a clean copy: the known fields checked, later ones kept.
 -- A record of a later version (v > 1) is read by its version-1 fields.
 function Org.Validate(rec)
@@ -204,7 +259,7 @@ function Org.Validate(rec)
         local count = 0
         for k, v in pairs(rec.d) do
             count = count + 1
-            if count > Org.MAX_DATES or not Org.DaysOfKey(k) or type(v) ~= "string"
+            if count > Org.NEAR_DATES or not Org.DaysOfKey(k) or type(v) ~= "string"
                 or not v:match("^[WCBN]$") then
                 return nil, "dates"
             end
@@ -220,6 +275,7 @@ function Org.Validate(rec)
     local e = rec.e == true and not rec.l or nil
     local h = Org.HoursOf(rec.h) and rec.h or nil   -- odd hours are dropped: the guild's time counts instead
     return keepFuture(rec, alts(rec, { v = rec.v, at = rec.at, ok = ok, r = r, l = rec.l, e = e, s = rec.s, n = rec.n, w = rec.w, d = d, b = b,
+        d2 = laterText(rec.d2) and rec.d2 or nil, d3 = laterText(rec.d3) and rec.d3 or nil,
         b2 = name(rec.b2), b3 = name(rec.b3), f = f, h = h, x = name(rec.x), web = rec.web == true or nil,
         m = Org.STYLES[rec.m] and rec.m or nil }))
 end
@@ -255,7 +311,7 @@ end
 -- The state of one night: the single date wins over the weekday (decision 5). `i` = 1..7 from the reset day.
 function Org.StateOn(rec, i, dateKey)
     if type(rec) ~= "table" or rec.off or type(rec.w) ~= "string" then return "N" end
-    local o = rec.d and rec.d[dateKey]
+    local o = rec.d and rec.d[dateKey] or laterOn(rec, dateKey)
     if o then return o end
     return rec.w:sub(i, i)
 end
@@ -570,10 +626,11 @@ function Org.After(old) return math.max(serverNow(), type(old) == "table" and (o
 -- The sign-up of `key` at `now` from what the form hands over, in place of `old`. Returns the record, or nil and a
 -- sentence for the player. Org.Save and an officer's change (OrgFix.lua) both make it here.
 function Org.Build(fields, key, old, now)
+    local d, d2, d3 = Org.SplitDates(Org.DropPast(fields.d, Org.Today()))
     local rec = {
         v = Org.VERSION, at = now, ok = now, r = fields.r, l = fields.l and true or nil,
         e = fields.e and not fields.l or nil, s = fields.s, n = fields.n,
-        w = fields.w, d = Org.DropPast(fields.d, Org.Today()),
+        w = fields.w, d = d, d2 = d2, d3 = d3,
         h = Org.HoursOf(fields.h) and fields.h or nil, m = fields.m, p = fields.p,
         f = math.min(Org.SignedAt(old) or now, now),
     }

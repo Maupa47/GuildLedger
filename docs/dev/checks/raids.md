@@ -238,4 +238,17 @@ without an officer in it, best a published one in which V has a seat.
 | VR-10 | No officer online: a seated raider clicks **Can't make it**. Then you log in (V online, the raider offline), wait 5 minutes | Raids > This week shows the no |
 | VR-11 | BugSack on both | No new Lua error |
 
+## Raids DT60: 60 single dates and a calendar of 12 weeks (2027-01-02)
+
+Not in 0.16.1: the version after it.
+
+| # | Do | Expect |
+|---|---|---|
+| DT60-1 | `/amazing`, **Raids**, **My sign-up**, scroll down | The calendar shows 12 weeks, this week first |
+| DT60-2 | Click a date in the first row, one in the middle and one in the last row, pick **No** each time | The small menu is readable each time, above or below the date |
+| DT60-3 | Set more than 20 dates, **Save**, `/reload`, look again | All dates are still there, also those in the last weeks |
+| DT60-4 | An officer on 0.16.1 or 0.16.0: **Raids**, **Planning** | You are still in the list of sign-ups (that version knows your nearest 20 dates) |
+| DT60-5 | An officer on the new version: **Planning**, **Edit** on your sign-up, scroll down | The same 12 weeks with all your dates |
+| DT60-6 | **Go through all steps**, step 4 | "Nothing is different" stands above the calendar when no date is set |
+
 Result: (pending)

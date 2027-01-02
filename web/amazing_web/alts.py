@@ -13,7 +13,7 @@ from typing import Any, Callable
 from .raidweek import mkey, short
 
 FIELDS = ("a1", "a2", "a3", "a4", "a5")
-SHARED = ("v", "at", "ok", "s", "n", "w", "d", "h", "b", "b2", "b3", "m", "l", "e", "x", "web")
+SHARED = ("v", "at", "ok", "s", "n", "w", "d", "d2", "d3", "h", "b", "b2", "b3", "m", "l", "e", "x", "web")
 NAMES = {1: "First choice", 2: "Also good", 3: "Only if needed", 0: "Not raiding"}
 
 

@@ -15,7 +15,7 @@ F.STEPS = { { "role", "Role" }, { "raids", "Raids" }, { "week", "My week" }, { "
 F.STATES = { "W", "C", "B", "N" }
 F.SHORT = { W = "Want", C = "Can", B = "Backup", N = "No" }
 F.HEX = { W = "59c75c", C = "fadb47", B = "f5851f", N = "e05a50" }
-F.WEEKS = 6
+F.WEEKS = 12   -- of the calendar (admin, 2027-01-02; 6 before)
 F.OPEN = "???????"   -- a first sign-up's week: no day answered yet
 
 local floor = math.floor
@@ -33,8 +33,7 @@ function F.Of(mine)
     if type(mine) == "table" and not mine.off then
         local f = {}
         for k, v in pairs(mine) do f[k] = v end
-        f.d = nil
-        for k, v in pairs(mine.d or {}) do f.d = f.d or {}; f.d[k] = v end
+        f.d, f.d2, f.d3 = Org.Dates(mine), nil, nil
         f.lead = mine.l and "yes" or mine.e and "res" or "no"
         return f
     end

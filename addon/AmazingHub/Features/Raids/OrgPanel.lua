@@ -304,7 +304,7 @@ local function buildEdit(panel, E)
     local hoursHint = text("", 11, colour("label", 0.7, 0.7, 0.7))
     y = y + 26
 
-    -- Single dates: the next six weeks.
+    -- Single dates: as many weeks as the player's own calendar.
     section("Single dates (override the weekday)")
     local headers, dateBtns = {}, {}
     for i = 1, 7 do
@@ -313,7 +313,7 @@ local function buildEdit(panel, E)
         headers[i] = h
     end
     y = y + 16
-    for row = 1, 6 do
+    for _ = 1, AmazingHub.OrgForm.WEEKS do
         for col = 1, 7 do
             local b = UI:CreateButton(content, "", DATE_W, DATE_H)
             b.col, b.y = col - 1, y
