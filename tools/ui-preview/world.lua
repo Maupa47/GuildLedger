@@ -227,6 +227,14 @@ local ATLAS = {
   ["uiframe-activetab-left"] = "35x42", ["uiframe-activetab-right"] = "37x42", ["uiframe-tab-left"] = "35x36",
   ["uiframe-tab-right"] = "37x36",
 }
+-- The trial looks' art (UI/Style/Looks.lua): named in the client's own atlas tables (1.60.1.71619), not yet seen in game.
+ATLAS["Legacy-Rewards-Tracker-Cards"], ATLAS["Legacy-Challenge-BG"] = "216x241", "813x510"
+ATLAS["bank-frame-background"], ATLAS["ui-stables-footer-bg"] = "256x256", "428x151"
+ATLAS["common-button-tertiary-selected"] = "46x34"
+for _, n in ipairs({ "warrior", "paladin", "hunter", "rogue", "priest", "shaman", "mage", "warlock", "druid" }) do
+  ATLAS["groupfinder-icon-class-" .. n] = "22x22"
+end
+for _, n in ipairs({ "tank", "heal", "dps" }) do ATLAS["groupfinder-icon-role-large-" .. n] = "27x27" end
 -- Art the Classic look asks for by name and the probe did not measure: there in game, its size a guess.
 for _, n in ipairs({ "common-internaltab", "OptionsFrame-NineSlice-CornerTopLeft", "Talents-Checkmark-c60" }) do
   ATLAS[n] = "30x30"
@@ -246,7 +254,8 @@ C_Texture = { GetAtlasInfo = function(name)
   local w, h, tiles = (ATLAS[name] or ""):match("^(%d+)x(%d+)(.*)$")
   if not w then return nil end
   return { width = tonumber(w), height = tonumber(h), tilesHorizontally = tiles:find("h") ~= nil,
-           tilesVertically = tiles:find("v") ~= nil }
+           tilesVertically = tiles:find("v") ~= nil, file = "atlas:" .. name,   -- page.py draws such a "file" as the atlas
+           leftTexCoord = 0, rightTexCoord = 1, topTexCoord = 0, bottomTexCoord = 1 }
 end }
 C_Map = { GetBestMapForUnit = function() return nil end, GetMapInfo = function() return nil end,
           GetPlayerMapPosition = function() return nil end }

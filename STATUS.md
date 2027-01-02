@@ -34,7 +34,10 @@ bot then holds chat 60 s before posting.
    round OP (`docs/dev/checks/settings.md`).
 0c. **Raid lead window** (admin's go 2026-12-31): built, not released (next pack after 0.16.0; addon only). Left: round RW
    (`docs/dev/checks/raidlead.md`).
-0d. **Promote, Demote and Set Rank gone from the Roster's right-click menu** (admin, 2027-01-01): built, for the version after 0.16.1. Round RM
+0d. **Help button always red** (admin, 2027-01-01): built, after 0.16.1 (addon only). Left: ST-20 in `docs/dev/checks/tour.md`. 
+0e. **Three new looks on trial** (admin, 2027-01-02): Bronze, War table, Open book, in Settings > Interface; Raid night by role in every look.
+   Built, after 0.16.1 (addon only). Left: rounds LK1 and RN in `docs/dev/checks/looks.md`. All five styles stay to choose from.
+0f. **Promote, Demote and Set Rank gone from the Roster's right-click menu** (admin, 2027-01-01): built, for the version after 0.16.1. Round RM
    (`docs/dev/checks/roster.md`).
 0a. **Instant link with a matching key** (admin's go 2026-12-29): built for 0.16.0 (addon, companion, bot, one text on the
    website). Left: the release (bot before companion), then round IK (`docs/dev/checks/discord.md`).

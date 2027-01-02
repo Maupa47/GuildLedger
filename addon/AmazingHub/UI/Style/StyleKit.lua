@@ -88,14 +88,23 @@ function SF.Sliced(tex, atlas, margin)
 end
 
 -- One of our pieces over a texture of any size: corners kept, edges and middle tiled. On a client that
--- cannot slice, the piece is stretched whole.
+-- cannot slice, the piece is stretched whole. A piece with an `atlas` is the game's own art, the file its stand-in on a
+-- client without it (the trial looks, Looks.lua).
 function SF.Piece(tex, p)
+    if p.atlas and SF.Sliced(tex, p.atlas, p.margin) then
+        tex.piece, tex.__atlasPiece = p, true
+        return true
+    end
+    if tex.__atlasPiece then       -- a file after an atlas: the atlas's corner coordinates would stay
+        tex.__atlasPiece = nil
+        tex:SetTexCoord(0, 1, 0, 1)
+    end
     tex:SetTexture(p.file)
     if tex.SetTextureSliceMargins and tex.SetTextureSliceMode and Enum and Enum.UITextureSliceMode then
         local m = p.margin
         pcall(function()
             tex:SetTextureSliceMargins(m, m, m, m)
-            tex:SetTextureSliceMode(Enum.UITextureSliceMode.Tiled or Enum.UITextureSliceMode.Stretched)
+            tex:SetTextureSliceMode(not p.stretch and Enum.UITextureSliceMode.Tiled or Enum.UITextureSliceMode.Stretched)
         end)
     end
     tex.piece = p
