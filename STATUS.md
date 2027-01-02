@@ -32,6 +32,8 @@ bot then holds chat 60 s before posting.
 
 0c. **Raid lead window** (admin's go 2026-12-31): built, not released (next pack after 0.16.0; addon only). Left: round RW
    (`docs/dev/checks/raidlead.md`).
+0d. **Promote, Demote and Set Rank gone from the Roster's right-click menu** (admin, 2027-01-01): built, for the version after 0.16.1. Round RM
+   (`docs/dev/checks/roster.md`).
 0a. **Instant link with a matching key** (admin's go 2026-12-29): built for 0.16.0 (addon, companion, bot, one text on the
    website). Left: the release (bot before companion), then round IK (`docs/dev/checks/discord.md`).
 0a2. **Guests' reserves from softres.it, the hand-over list, the tooltip's "Reserved by"** (admin's go 2026-12-31): built, after 0.16.0. Round GS
