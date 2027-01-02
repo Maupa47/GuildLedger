@@ -27,7 +27,7 @@ Post this in Discord (the **Loot** part is about bidding, which starts on 6 Janu
 > • You start with 30 points (guests: 60). Each boss gives 10, each raid night 20. You can hold 90.
 > • Nobody goes below -30: you need at least 30 points to bid for main spec, and 10 for off spec.
 > • All your characters share your points. Raiding on an alt? Log in once on each character, type `/amazing myalts`, press **Link**, and tell an officer.
-> • Your points and all rules: `/amazing`, **Loot > Rules**. Who asked for an item and what they bid: **Loot > History**, click the item; or click it in **Loot > Items** and then a name under *Won by*.
+> • Your points and all rules: `/amazing`, **Loot > Rules**. Who asked for an item and what they bid: **Loot > History**, click the item; or click it in **Loot > Wishlists** and then a name under *Won by*.
 
 ## Raid lead and loot master
 
@@ -61,7 +61,8 @@ bosses pay points only when the leader is an officer, and only an officer's loot
 
 An item in your bags: Alt + click it to start its roll.
 
-**Guests who want to reserve** (from 6 January): make the raid on softres.it (WoW Forever, 2 soft-reserves, the raid's date in its settings) and send guests the link.
+**Guests who want to reserve** (from 6 January): a guest with the addon wishes and reserves in **Raids > Wishlists** or **Loot > Wishlists**, like members; the raid's addons hear it in the group.
+For guests without the addon: make the raid on softres.it (WoW Forever, 2 soft-reserves, the raid's date in its settings) and send guests the link.
 Its **User Protection** is on by itself: guests must then log in there; switch it off to let them reserve without an account. Before the
 raid the master looter copies the export for Gargul there and pastes it under **Raids > Raid night > Loot > Hand over > Import** (or `/amazing softres`, for a loot master who is no officer). Names it
 did not find in the raid get a list **This is ...** to pick from. Members keep reserving on their wishlist.

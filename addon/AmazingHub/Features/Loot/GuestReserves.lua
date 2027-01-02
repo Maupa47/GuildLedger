@@ -114,7 +114,8 @@ local function find(name, raid)
 end
 
 -- Everybody on the sheet: { guest, as = their name in the raid, state }. States: "raid" (here, their reserves count),
--- "away" (nobody in the raid has this name), "unclear" (several could be meant), "member" (their wishlist counts instead).
+-- "away" (nobody in the raid has this name), "unclear" (several could be meant), "member" (their wishlist counts
+-- instead), "own" (a guest who has the addon and reserved there: that counts instead).
 function GR.Rows()
     local s, raid, out, here = GR.Sheet(), GR.Raid(), {}, {}
     for _, n in ipairs(raid) do here[n] = true end
@@ -123,6 +124,7 @@ function GR.Rows()
         if g.as and here[g.as] then as = g.as else as, several = find(g.name, raid) end
         local state = as and "raid" or several and "unclear" or "away"
         if state ~= "unclear" and LP.InGuild(as or g.name) then state = "member" end
+        if (state == "raid" or state == "away") and R.GuestHas(as or g.name) then state = "own" end
         out[#out + 1] = { guest = g, as = as, state = state }
     end
     return out
@@ -172,11 +174,11 @@ function GR.Won(name, item, won)
     end
 end
 
--- For the tooltip: the sheet's names (no members) with `item`.
+-- For the tooltip: the sheet's names (nobody whose wishlist counts) with `item`.
 function GR.Reserved(item)
     local out = {}
     for _, r in ipairs(GR.Sheet() and GR.Rows() or {}) do
-        if r.state ~= "member" and has(r.guest, item) then out[#out + 1] = r.as or r.guest.name end
+        if r.state ~= "member" and r.state ~= "own" and has(r.guest, item) then out[#out + 1] = r.as or r.guest.name end
     end
     return out
 end
