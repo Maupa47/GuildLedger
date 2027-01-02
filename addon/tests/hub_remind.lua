@@ -115,4 +115,22 @@ do   -- a changed day counts, however the window closes (admin, 2026-12-28)
   fight = true; R.Check(); fight = false
   check(not c.shown and Org.Mine() == newest, "not over a sign-up saved elsewhere")
 end
+-- The wishlist's line (admin, 2027-01-01)
+check(R.WishText() == nil, "no wishlists here: no line")
+local mine, soft = {}, true
+AmazingHub.Wishes = { Raids = function() return { {} } end, Mine = function() return mine end, MyKey = function() return "me" end }
+AmazingHub.Reserves = { Of = function() return { [1] = 5 } end, Enabled = function() return soft end }
+check(R.WishText():find("is empty", 1, true), "an empty list")
+mine = { 1, 2, 3 }
+check(R.WishText() == "Your wishlist: 3 items, 1 reserved. Anything to change?", "what is on it: " .. R.WishText())
+soft = false
+check(R.WishText() == "Your wishlist: 3 items. Anything to change?", "reserves are off")
+clock = clock + 30 * DAY
+assert(Org.Save({ r = "TD", s = 3, n = 2, w = "WNCBWNN" }))
+clock = clock + 2 * DAY
+check(R.Check() and R.card.wishes.shown and R.card.wish.text:find("3 items", 1, true), "in the window")
+opened = nil
+R.card.wishes.scripts.OnClick()
+check(opened == "raids" and not R.card:IsShown(), "the button opens the page")
+check(not R.Check(), "and the window waits as after Later")
 return "ok"

@@ -83,7 +83,7 @@ Settings: `raidHUDDismissed`, `readyMinIlvlAt`.
   `Plan.Answer`; admin, 2026-12-28); "Tentative" leaves the seat's answer alone.
 - The officers' Edit is
   `OrgPanel.lua`'s one-page form. `news[key].steps`: this character went through the steps once.
-- The reminder (`OrgRemind.lua`; same day): `remindDays` after `ok`, shown by RaidNews's timer when its card is not up; it shows the
+- The reminder (`OrgRemind.lua`; same day; since 2027-01-01 with a line about the own wishlist and a button to it, `Remind.WishText`): `remindDays` after `ok`, shown by RaidNews's timer when its card is not up; it shows the
   next week that is not published. `news[key].later` = "Later" was pressed; `news[key].noraid` = "I don't raid" on the weekly card.
 - Withdrawing is a record of its own, `{ v, at, off = true }` (`Org.Withdraw`): a field left out never clears a
   receiver's copy.

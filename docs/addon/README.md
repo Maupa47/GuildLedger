@@ -89,17 +89,17 @@ A guild window with:
     **Publish**: one calendar event per raid; the dialog names who a change moves), *Raid night* (**Start raid**
     invites the seated raiders step by step, who is missing, who runs no raid addon, **Close the night** counts who came;
     its *Loot* page has the loot table, your group's points and what dropped tonight).
-  - Guests: players outside the guild who raid with you can install the pack; they see only the raids and the loot
-    rules. An officer accepts them once in *Planning*.
+  - Guests: players outside the guild who raid with you can install the pack; they see only the raids, their own
+    wishlist and the loot rules. An officer accepts them once in *Planning*.
 - **Loot**: the guild's loot rules (points: main spec before off spec; from 6 January 2027 the
   highest bid wins and is what the winner pays, from 60 for main spec and 40 for off spec; until then the highest roll, for 30 and 20). *Rules* explains them, *Points* shows the standings. All
   characters of a player share one balance: link yours with `/amazing myalts`, an officer confirms. Officers award
-  and charge points there. *Items*: raids, bosses and what the guild saw them drop. Click an item (also in the
-  search, the bank or *History*) for its card: where it drops, who crafts it, the bank's stock, who won it (click a name: who rolled what). The roll window lists everybody's answers and rolls
+  and charge points there. *Wishlists*: the raids, their bosses and items; wish for some and reserve two a raid (the same page as
+  *Raids → Wishlists*). Click an item (also in the search, the bank or *History*) for its card: where it drops, who crafts it, the bank's stock, who won it (click a name: who rolled what). The roll window lists everybody's answers and rolls
   as they come in. *History → All drops*: every green or better item your PC saw
   drop in a raid, per night, with who got it.
 - **Start here**: the first card on the Now page, a short list of what you can do: get into a raid, practise a loot roll,
-  wish for an item, connect your Discord; officers also plan a raid week and run a loot night. Each line has a lesson of a few clicks and is ticked when you really did it; the x takes a line
+  wish for an item, connect your Discord, find anything with the search, have something crafted; officers also plan a raid week and run a loot night. Each line has a lesson of a few clicks and is ticked when you really did it; the x takes a line
   off. A yellow ! marks the tabs it leads to. **Help** at the right end of the tabs explains the open page.
   `/amazing tour` brings the list back, `/amazing tour skip` puts it away.
 

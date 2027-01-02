@@ -25,6 +25,13 @@ def test_the_wishlist_screen_searches_and_filters():
     assert _whole_hub_with("hub_wishpanel.lua") == "ok"
 
 
+def test_guests_have_a_wishlist_and_the_loot_tab_shows_it():
+    _luajit()
+    from test_hub_tour import _whole_hub_with
+
+    assert _whole_hub_with("hub_guest_wishes.lua") == "ok"
+
+
 def test_no_loot_file_reads_the_wishes():
     for f in (HUB / "Features/Loot").rglob("*.lua"):
         assert "AmazingHub.Wishes" not in f.read_text(encoding="utf-8"), f"{f.name}: a wish is information only"

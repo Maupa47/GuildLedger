@@ -208,7 +208,7 @@ website) says nothing about reserves: the receiver keeps the ones it holds for t
 | `ask` `{ n, h, hr, c }` (how many lists I hold, their checksum, the reserves' checksum, how many wishes; `hr` and `c` are compared only when they are there) | every member | 20-60 s after login, then every 600-1200 s (until 0.16.0 once) | ≈ 25 B |
 | `lists` `{ l = { { k, at, w, r, o, m, s, sr } } }` (`s`, `sr` on the first row: the checksums of the whole book) | officers; since 2026-12-31 members too (a client until 0.16.0 takes them from officers only) | after an `ask` whose sums differ: an officer after 2-10 s, a member after 25-60 s; only lists nobody passed on in the last 120 s, `s` and `sr` only when it is the whole book; at most one answer per 300 s (member: 900 s); after lists from the website | ≤ 40 lists a message (≈ 4 KB before compression), 30 s apart |
 
-Nothing in a lockdown or a boss fight; guests neither send nor keep. A client that does not know the domain ignores it. Saved:
+Nothing in a lockdown or a boss fight; guests neither send nor keep this domain (theirs: `AmzHubGuest`, `a = "w"` below). A client that does not know the domain ignores it. Saved:
 `wishBook = { lists = { [key] = { at, w, r, o, m } }, sent = { [own key] = time } }`; the old hub's `wishlists` and `guildWishlists`
 stay untouched and unread.
 
@@ -263,6 +263,11 @@ pause. `a = "o"` officer -> WHISPER: `at` of the sign-up, `q`, `acc` accepted, `
 `a = "p"` officer -> PARTY/RAID: `p = { [name] = points }` of the guests in the group (at most 40), sent by the group's
 leader or the loot master if an officer, when a balance changed (2 s after an entry, else the 15 s check) and for all
 every 5 min. The only kind a guest takes from the group; it keeps its own number, for display only.
+`a = "w"` guest -> PARTY/RAID (admin, 2026-12-31; Features/Wishes/GuestWishes.lua): the guest's own wishlist, `c` class, `at`, `w`, `r` as in
+domain `wish`; 1-4 parts, BULK, never in a lockdown or a boss fight: 5 s after the last click, on joining a group, and at most
+every 5 min when more players are in the group than last time. No answer. Every member's hub in the group keeps it (only the sender's own, only for somebody who is not on
+the roster); it is not passed on, a client until 0.16.1 ignores it. Saved apart from the guild's lists: `wishBook.guests = { [key] = { at, w, r, c, t = heard,
+h = last heard with a reserve } }`, at most 100, 14 days; not in the checksums, not uploaded. The guest keeps the list in `packGuest.wishBook`.
 
 ## 6. Discord link (schema 3, docs/dev/archive/PACK_PLAN.md section 10)
 

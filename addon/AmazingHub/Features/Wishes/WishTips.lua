@@ -1,7 +1,7 @@
 ----------------------------------------------------------------------
 -- Amazing Hub - who reserved an item and who wishes for it, on its tooltip (Amazing Forever Guild Pack; our own file)
 -- Admin, 2026-12-31. Shown under the same setting as the hub's other lines on items (AmazingHub:ShowsItemTooltipInfo), and
--- only lists the player may see (W.Raiders). Guests' reserves from softres.it are known to whoever imported them.
+-- only lists the player may see (W.Raiders; guests who have the addon are in it). Guests' reserves from softres.it are known to whoever imported them.
 ----------------------------------------------------------------------
 local WT = {}
 AmazingHub.WishTips = WT
@@ -23,7 +23,7 @@ local function lists()
         for _, item in ipairs(W.Of(r.key)) do
             local to = mine[item] and held.reserved or held.wished
             to[item] = to[item] or {}
-            table.insert(to[item], { name = r.name, class = r.class })
+            table.insert(to[item], { name = r.name .. (r.guest and " (guest)" or ""), class = r.class })
         end
     end
     return held

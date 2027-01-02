@@ -63,12 +63,12 @@ bot then holds chat 60 s before posting.
    (export of 2026-12-26). Then round DB (`docs/dev/checks/crafts.md`).
    **Wishlists** (2026-12-26, built, not released): Raids > Wishlists, the website's Loot > Wishlist, and the way between them
    (new companion). Then round WL (`docs/dev/checks/wishes.md`). **Wishlist round** (2026-12-31, built, not released): regular ask for missing lists,
-   60 wishes, search over all raids, filters for slot, class and "my class", who reserved an item, "On your wishlist" in the roll window (round WR). **Soft reserves** (2026-12-29, built, not released): two wishes a raid; the first of them who
+   60 wishes, search over all raids, filters for slot, class and "my class", who reserved an item, "On your wishlist" in the roll window (round WR). **Loot > Wishlists instead of Items, and wishlists for guests; own filters for a list; the wishlist in the two-day reminder** (2026-12-31 and 2027-01-01, for the version after 0.16.1; addon only): round WG. **Soft reserves** (2026-12-29, built, not released): two wishes a raid; the first of them who
    presses starts a roll among those who reserved the item, for the off-spec price; from 6 January 2027, with an officers' switch (round SR, `wishes.md`). A new game build is looked for daily (workflow `catalog-check`).
 
 0c. **The new tutorial** (admin, 2026-12-26), built, not released: the Start here list, the practice roll, the "?" on
    every page instead of the tour. Left: round ST (`docs/dev/checks/tour.md`),
-   three members try it before the release.
+   three members try it before the release. Two lessons more (2027-01-01, after 0.16.1): the search and the Crafts tab (ST-26 to ST-31).
 
 1. **Officers:** update the pack to 0.16.0 (why: OPEN.md sections 11 to 13); `/collector invite` for the two officers (bot needs *Manage Webhooks* in `#gl-ingest`).
 2. **The addon's in-game checks all passed** (admin, 2026-12-24: tested over several days, everything worked); the
